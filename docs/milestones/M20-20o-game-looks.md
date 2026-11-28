@@ -1,6 +1,6 @@
 # M20 20o — the two game looks, built into the games
 
-**Status:** planned (drafted 2026-11-28; waits on the human's "Approve 20o" and on the three things under "Waits on the human")
+**Status:** in progress (approved 2026-11-28, the human: "Approve 20o", which was asked as "Approve 20o, with a hand-written font per game and steps at 100, 175, 250 points?"; 20o-1, Fragments as the doodle, is built and reviewed, in a PR; 20o-2, Offbeat, and 20o-3, the bands, are not started)
 
 ## Goal
 Fragments plays as the marker doodle and Offbeat as the sticker album whose page gets fancier as the run scores, on each game's start card, play screen and result, with the band of its card on Today restyled to match.
@@ -28,7 +28,7 @@ Fragments plays as the marker doodle and Offbeat as the sticker album whose page
 - DESIGN.md's Rules for everything the look does not own (the card, buttons, chips).
 - No source covers the dark versions, the start cards or the results: answer 140 gives them to the agent's judgement.
 
-## Waits on the human
+## Waited on the human (all three approved with "Approve 20o", 2026-11-28)
 1. **This reverses two recorded decisions, and a decision change is the human's to make.** DECISIONS.md, 2026-11-10: "The games go plain" (the human: "go plain for both"), and 2026-10-28: one font, Baloo 2, "with no exception". The looks need a hand-written font each on the game's own screens: Caveat Brush for Fragments, Gochi Hand for Offbeat, as in the mocks, on the question, the score and the drawn labels only; everything read at length and every control stays Baloo 2. Proposed entry: "A game's own screens have their own look and may have one font of their own for display text, committed in `src/app/fonts/` with its OFL licence and loaded with `next/font/local`; the 2026-11-10 'games go plain' entry is superseded."
 2. **Two rows in SOURCES.md** for those fonts' Google Fonts pages (a source is added only on the human's OK).
 3. **The album's steps.** "About 100 points" is the human's (answer 126); 175 and 250 are the mock's guesses. Nothing else gives them. Proposed: keep 100, 175, 250 in `tunables.ts` and look at real runs once the clock game has a week of play.
@@ -71,7 +71,7 @@ Fragments plays as the marker doodle and Offbeat as the sticker album whose page
 ## Plan
 One PR per sub-ticket, each from `m20-design-rules-and-clean-up`, each with a failing check first and the `reviewer` agent before it is called done; design work by a Fable design agent, the main session reading every file it writes.
 
-1. **20o-0, the ground** (needs "Waits on the human" 1 and 2): the DECISIONS entry and SOURCES rows; the two font files and licences; a `data-look` wrapper that sets a look's light or dark variables → verify: `npm run build` offline passes; a test finds no font request to another host; lint passes with no hex colour outside the looks' own art files.
+1. **20o-0, the ground, is folded into 20o-1 and 20o-2** (2026-11-28: a font and a wrapper with no screen using them would be code nothing uses; each arrives with the first screen that needs it; Caveat Brush in 20o-1, Gochi Hand in 20o-2). What it held: the DECISIONS entry and SOURCES rows; the two font files and licences; a `data-look` wrapper that sets a look's light or dark variables → verify: `npm run build` offline passes; a test finds no font request to another host; lint passes with no hex colour outside the looks' own art files.
 2. **20o-1, Fragments as the doodle**: play screen, then start card and result → verify: the new `@visual` tests fail first, then pass; Fragments' existing e2e files pass unchanged; contrast check passes in both versions.
 3. **20o-2, Offbeat as the album**: first read what an accepted answer returns (the sticker's kind) → verify: written down in this ticket before any code. Then the page, the sticker row, the three steps → verify: the step test and the no-overlap test fail first, then pass; `clock.e2e.ts` passes unchanged; Reduce motion test passes.
 4. **20o-3, the bands on Today and the front page** → verify: a `@visual` test finds each band's look; `today-games.e2e.ts` and the front page's tests pass unchanged.
@@ -88,9 +88,30 @@ Expected: the plain styling of the three screens of each game that the looks rep
 ## Source diff
 | Source says | We built | Why different |
 |---|---|---|
+| **20o-1.** Mock D: the main button has a 3px slanted shadow | the kit's straight 4px edge and press, in the highlighter's yellow | `buttons.e2e.ts` holds Try level with the field, and the kit's hover and press set their own shadows; the kit is not forked |
+| Mock D: Score beside its number | Score over its number | `play2.e2e.ts` asserts it |
+| Mock D: a list of the words played | the letters-used tracker on that slip | the real screen has no such list, and copy and logic do not change in 20o |
+| Mock D: letters appear one by one as typed, the word grows, points are circled on accept | a real text field; the played word's highlighter swipe (200ms), a refused slip's shake (340ms) and red scribble (300ms) | the word box is an input; the shake plays on a round's first refusal only, as the status slip stays in the page for screen readers |
+| Mock D: the emblem at the top | the game's name in Caveat Brush | emblems are out of scope (answer 139) |
+| Mock D: a blob outline on ×, a filled How to play | the kit's × and How to play in the look's colours | no fork of the kit |
+| Mock D: quieter writing `#5b4660` | `#543f59` | 4.5 to 1 over the pink margin line |
+| Mock D: the clock line eases | it steps once a second from the time left when the round showed | the shared countdown's behaviour, unchanged |
+| No source (answer 140): the dark version | dark sketchbook paper `#1f1724`, card `#2b2031`, squares `#3b2e45`, margin `#6e3346`; chalk `#f4e9f6`, quieter `#cbbcd2`, pencil `#b9b0a8`, red `#ff8a7a`, pink `#ff8fc0`; highlighter `#ffe14a` as a fill with `#2a1230` writing, sunk to `#7d5f00` (pink `#7a2f55`) behind the chalk's own writing; the band the site's plum in both | the agent's judgement, each text at 4.5 to 1 or more by the test |
+| No source (answer 140): the start card | a sheet of squared paper with a strip of pink tape round the kit's card, the card one outlined slip, the name in Caveat Brush over the day, an arrow drawn toward Start | the agent's judgement |
+| No source (answer 140): the result | the big score over a highlighter swipe with three rays; score lines on ruled lines; the Total ringed and tilted 4 degrees; each round's letters a chip in Caveat Brush on yellow, tilted 2 degrees | the agent's judgement |
+| Not in mock D | the bonus letter ringed over pink; a star and squiggle at a round's foot; the play column 430px at most; the marker's focus ring inside the look | the agent's judgement: a yellow ring does not show on the paper; desktop reads as one notebook page |
+| The ticket: "Reduce motion on" | `prefers-reduced-motion` only | the app has no setting of its own for it |
+| The plan: 20o-0 as its own PR | folded into 20o-1 and 20o-2 | a font and wrapper no screen uses would be unused code |
 
 ## Evidence
+**20o-1 (2026-11-28, slot 2).** Built by a design agent on Fable, read by the main session, which looked at its screenshots of play (light and dark), the start card and the dark result.
+- Failing first, `npx playwright test e2e/fragments-look.e2e.ts`: 4 of 4 failed, `Locator: locator('[data-look="doodle"]').visible()  Expected: 1  Received: 0`.
+- The review's blocking finding, failing first: `expect(received).toEqual(expected)` at `e2e/fragments-look.e2e.ts:115` (the empty slip's visibility, `hidden`), `1 failed, 1 passed`.
+- After: `npx playwright test e2e/fragments-look.e2e.ts e2e/play2.e2e.ts`: `13 passed (3.8m)`. The builder's one run of `fragments-test-run`, `substring-days`, `guest-play`, `themes`, `today-games`, `play2`, `buttons`, `how-to-play`, `paused-note`: 54 passed, 1 failed (`paused-note`, phone, Offbeat's page, waiting for the sign-in email before any Fragments screen); `paused-note` alone again: 8 passed. No expectation in an existing test was changed.
+- `npx tsc --noEmit` clean; `npm run lint` clean; `npm test`: 82 files, 1011 tests passed.
+- Criteria: 1 (the look's marker on the three screens, the font on the fragment and not on a control), 5 for Fragments (free-standing drawings clear of the protected parts at both sizes), 6 for Fragments in Paper and Night, 8 (one more font request on a Fragments screen, none on Today, all to the app's own host), 9 for Fragments. **Not evidenced here:** a build with no network (CI's build is the nearest); the three other themes (the look reads `color-scheme`, not the theme); a real phone; the How to play dialog inside the look; the full e2e suite, which CI runs. The TLA+ recheck was not run: nothing it names changed.
+- The CI run's `e2e-videos` and the PR number are added once the PR's checks have run.
 
 ## Review
-- Blocking findings and how each was fixed:
-- Deferred to ROADMAP "For M20":
+- **20o-1** (`reviewer`, fresh context, Sonnet, 2026-11-28). Blocking, one: the empty refused-try slip was `visibility: hidden`, so some screen readers would not read the reason when it arrived (M14 14b-21). Fixed with a failing check first: the slip is undrawn while empty but stays in the page. Nothing else blocking: no change to logic, copy, routes or timing; the clock game sees no change from the shared countdown and frame; the new checks can fail.
+- Deferred to ROADMAP "For M20": the overlap check sees only free-standing drawings, not ornaments drawn as pseudo-elements; light and dark are checked in Paper and Night only; hover, focus and disabled colours are not contrast-checked; `<mark>` round the played word may be read as "highlight".
