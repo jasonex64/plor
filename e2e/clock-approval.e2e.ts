@@ -39,10 +39,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   if (draftFile) rmSync(draftFile);
-  if (createdFolder && readdirSync(DRAFTS).length === 0) {
-    rmdirSync(DRAFTS);
-    rmdirSync(join(process.cwd(), "content"));
-  }
+  if (createdFolder && readdirSync(DRAFTS).length === 0) rmdirSync(DRAFTS);
   await DB.query("delete from private.puzzle where game_id = 'offbeat' and puzzle_date = $1::date", [ahead]);
   await DB.query("delete from auth.users where email like $1", [`${RUN}-%@example.test`]);
   await removeResearched(DB, loaded);
