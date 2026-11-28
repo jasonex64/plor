@@ -129,7 +129,8 @@ test("the Friends leaderboard switches to each week's race; a tap or Find picks 
   await withFriends(page, "gv");
   await pick(page, "Last week");
 
-  // List on load; Graph beside it (answer 3).
+  // List on load; Graph beside it (answer 3), behind More (M25 25b).
+  await board(page).getByRole("button", { name: "More", exact: true }).click();
   const view = board(page).getByRole("radiogroup", { name: "View" });
   await expect(view.getByRole("radio", { name: "List" })).toBeChecked();
   await expect(week(page, "Last week").getByRole("listitem").first()).toContainText("Ana");
@@ -264,6 +265,7 @@ test("a name typed in full that starts others picks it and still lists them all"
   await DB.query("update private.profile set display_name = 'Be' where username = $1", [`gfcleo${RUN}`]);
   await page.reload();
   await pick(page, "Last week");
+  await board(page).getByRole("button", { name: "More", exact: true }).click();
   await board(page).getByRole("radiogroup", { name: "View" }).getByText("Graph", { exact: true }).click();
   const find = board(page).getByRole("combobox", { name: "Find a player" });
   await find.fill("Be");
@@ -297,6 +299,7 @@ test("a day the viewer is still playing is flat, struck through and noted, and '
   });
   await page.reload();
   await pick(page, "Last week");
+  await board(page).getByRole("button", { name: "More", exact: true }).click();
   await board(page).getByRole("radiogroup", { name: "View" }).getByText("Graph", { exact: true }).click();
 
   // Wednesday adds nothing for anyone: Ana 33 (36 less 3), you 29 (35 less 6).

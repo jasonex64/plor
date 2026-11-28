@@ -58,8 +58,33 @@ const lastWeek = (page: Page, board: string) =>
 
 async function bothViews(page: Page, board: string, x: string, y: string) {
   const region = page.getByRole("region", { name: board });
+  const more = region.getByRole("button", { name: "More", exact: true });
+  const lastWeekChoice = region.getByRole("radio", { name: "Last week", exact: true });
+  // M25 25b (docs/milestones/M25-less-on-the-page.md, answer 7): Game and Period and no other switch. A game's Today
+  // has no other, so no More either.
+  await expect(region.getByRole("radiogroup")).toHaveCount(2);
+  await expect(more).toHaveCount(0);
+  // A week's List or Graph is behind More, closed, a 44px button that says so.
+  await lastWeekChoice.check();
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await expect(region.getByRole("radiogroup")).toHaveCount(2);
+  expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await more.click();
+  await expect(more).toHaveAttribute("aria-expanded", "true");
+  await expect(region.getByRole("radiogroup", { name: "View" }).getByRole("radio", { name: "List" })).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  // Closed again after a reload.
+  await page.reload();
+  await lastWeekChoice.check();
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await expect(region.getByRole("radiogroup")).toHaveCount(2);
+  await region.getByRole("radiogroup", { name: "Period" }).getByRole("radio", { name: "Today", exact: true }).check();
+
   await region.getByRole("radiogroup", { name: "Game" }).getByText("Overall").click();
   await expect(region.getByRole("radiogroup", { name: "Game" }).getByRole("radio", { name: "Overall" })).toBeChecked();
+  // Overall's Sum or Average is behind More too, on Today as well.
+  await expect(region.getByRole("radiogroup")).toHaveCount(2);
+  await more.click();
   // List only: Sum or Average in the place of List or Graph, Sum first.
   await expect(region.getByRole("radiogroup", { name: "View" })).toHaveCount(0);
   const count = region.getByRole("radiogroup", { name: "Count" });
@@ -67,7 +92,7 @@ async function bothViews(page: Page, board: string, x: string, y: string) {
   await expect(region.getByText("Each day adds your score out of 100 in each game.")).toBeVisible();
   await expect(region.getByText("Offbeat joins once its typical score is known.")).toBeVisible();
   // One period shows at a time, Today on load (docs/milestones/M20-design-rules-and-clean-up.md, 20i).
-  await region.getByRole("radio", { name: "Last week", exact: true }).check();
+  await lastWeekChoice.check();
   await expect(lastWeek(page, board)).toHaveText([new RegExp(`${y}: 60$`), new RegExp(`${x} \\(you\\): 0$`)]);
   await count.getByText("Average").click();
   await expect(region.getByText("Your average score out of 100, per game played.")).toBeVisible();
@@ -101,6 +126,15 @@ test("the overall board shows Sum and Average of the games with a par on the Fri
 
   await page.goto("/friends");
   await bothViews(page, "Friends leaderboard", xName, yName);
+  // Leaving the tab closes More: back on Friends without a reload, the board is on what was picked and More is closed.
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.getByRole("link", { name: "Today", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await nav.getByRole("link", { name: "Friends", exact: true }).click();
+  const friends = page.getByRole("region", { name: "Friends leaderboard" });
+  await expect(friends.getByRole("radio", { name: "Last week", exact: true })).toBeChecked();
+  await expect(friends.getByRole("button", { name: "More", exact: true })).toHaveAttribute("aria-expanded", "false");
+  await expect(friends.getByRole("radiogroup")).toHaveCount(2);
   await page.goto(`/groups/${rows[0].id}`);
   await bothViews(page, "Group leaderboard", xName, yName);
 });

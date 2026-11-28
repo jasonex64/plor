@@ -320,9 +320,8 @@ test("a friend's question and points show live on the board", { tag: "@visual" }
 // A friend's row on Friends today (M25 25a, answers 4 to 6, 12 and 13): the name and the points, and the whole row opens
 // the rest: how the run stands, the place once the viewer has finished too, the reactions and a Profile link. Closed
 // again after a reload and after leaving the tab.
-test("a friend's row is a name and points, and opens on a tap to the rest", { tag: "@visual" }, async ({ browser }) => {
+test("a friend's row is a name and points, and opens on a tap to the rest", { tag: "@visual" }, async ({ browser, page: watcher }) => {
   test.slow();
-  const watcher = await (await browser.newContext()).newPage();
   const player = await (await browser.newContext()).newPage();
   await watcher.goto("/friends");
   await signInAndPick(watcher, "ow");
