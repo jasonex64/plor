@@ -38,7 +38,7 @@ Fragments plays as the marker doodle and Offbeat as the sticker album whose page
 - Offbeat means the clock game (`src/app/clock-game.tsx`). The seven-question Offbeat (`offbeat.tsx`) is being removed by M23's PR #329 and gets no look.
 - "Build both now" (answer 137) is done by keeping this ticket's Offbeat edits to new files and to `clock-game.module.css` and the class names in `clock-game.tsx`, merging `main` in before each PR; the game's logic, routes and tests' meaning are M23's and are not changed here. A conflict is resolved in M23's favour and the look re-applied.
 - A theme is light or dark by its `color-scheme`; the look reads that, not the theme's name.
-- An answer's "kind" for its sticker is the tier the server already returns with an accepted answer (*unverified*: read in 20o-2's first step; if it is not returned, stop and ask rather than add to M23's route).
+- An answer's "kind" for its sticker is its tier, which an accepted answer already carries on the play screen (`src/app/clock-game.tsx:269`, read 2026-11-28), so nothing is added to M23's routes.
 
 ## Acceptance criteria
 - [ ] Fragments' start card, play screen and result draw as mock D in a light theme, and in a dark version in a dark theme; a Playwright `@visual` test finds the look's marker (`data-look="doodle"`) on each of the three and the display font on the round's fragment.
