@@ -6,7 +6,7 @@ import { Pool } from "pg";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, signInAndPick, playToEnd } from "./players";
+import { RUN, openCard, signInAndPick, playToEnd } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const ROUNDS = ["zx", "zy", "zqp", "zrs", "ztv", "zwu", "zkl"];
@@ -83,6 +83,7 @@ test("a button beside a field stands as tall as the field, raised or flat", asyn
 
   await page.goto("/friends");
   const find = page.getByRole("region", { name: "Find a player" });
+  await openCard(page, "Find a player");
   await sameRow(find.getByLabel("Their exact username"), find.getByRole("button", { name: "Find" }));
 
   await DB.query("insert into private.admin (user_id) select id from auth.users where email = $1", [`${RUN}-bf@example.test`]);

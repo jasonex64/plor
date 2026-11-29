@@ -103,6 +103,47 @@
   padding-bottom: 8px;
 }
 
+/* A card that is a heading until it is tapped (fold.tsx; M25 25c): the heading, its count at the card's right, then the
+   arrow that says the card opens, turned down while it is open; one control, 44px tall. The arrow is not read out: the
+   summary says whether it is open itself. Open, its parts are 10px apart, as a card's are. */
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold > summary > h2 {
+  flex: 1;
+  margin: 0;
+}
+
+.fold > summary::after {
+  content: "▸" / "";
+  color: var(--muted);
+}
+
+.fold[open] > summary::after {
+  content: "▾" / "";
+}
+
+.folded {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.folded > :where(h3, p) {
+  margin: 0;
+}
+
 /* The player's own row on a board, in the soft tint (14b-10, answer 11). */
 .row.you {
   background: var(--soft);

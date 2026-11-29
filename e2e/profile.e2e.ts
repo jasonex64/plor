@@ -4,7 +4,7 @@
 // friend's fuller profile, reached from the friends list too.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { befriend, RUN, signInAndPick } from "./players";
+import { befriend, openCard, RUN, signInAndPick } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 
@@ -29,6 +29,7 @@ const tab = (page: Page) => page.getByRole("navigation", { name: "Main" }).getBy
 const you = (page: Page) => page.getByRole("region", { name: "You and this player" });
 async function find(page: Page, typed: string) {
   const card = page.getByRole("region", { name: "Find a player" });
+  await openCard(page, "Find a player");
   await card.getByLabel("Their exact username").fill(typed);
   await card.getByRole("button", { name: "Find" }).click();
 }
@@ -75,6 +76,7 @@ test("a player is found by username, sent a request from their profile, and show
 
   // A reaches B's profile from the friends list, and their own name opens with a way to Me.
   await page.goto("/friends");
+  await openCard(page, "Your friends");
   await page.getByRole("region", { name: "Your friends" }).getByRole("link", { name: B, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/u/${B}$`));
   await expect(you(page)).toContainText("You're friends.");
