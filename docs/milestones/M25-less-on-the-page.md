@@ -136,6 +136,7 @@ Hypothesis for step 1: the Friends tab's screen is drawn again each time the tab
 - `npm run test:e2e -- account.e2e.ts buttons.e2e.ts me.e2e.ts profile.e2e.ts shell.e2e.ts headings-invites.e2e.ts jumps-and-finds.e2e.ts look.e2e.ts`: `45 passed`, `1 failed (10.7m)`: `shell.e2e.ts:139` (the sidebar from 768px, 30 s), which opens no list; alone, `1 passed (35.6s)`. Taken as this PC's long-run flakiness, *unverified*.
 - After the review: `npm run test:e2e -- calm.e2e.ts -g "44px tall"`: `1 passed`, with the two lists opened on `/friends` so the star and the ⋯ are measured.
 - `npm test`: `Test Files 75 passed`, `Tests 878 passed`. `npx tsc --noEmit -p .` and `npm run lint`: clean.
+- CI's first e2e run on the PR (https://github.com/jasonex64/plor/actions/runs/46208772157) failed two tests the local runs had not included, both 25c's doing and both fixed: `e2e/kit.e2e.ts` wants every piece in DESIGN.md's Rules table on `/admin/kit`, so the kit page has a "Card that opens" sample; `e2e/feel.e2e.ts:77` waits for the friends list's skeleton, now inside the closed card, so it opens the card first. `npm run test:e2e -- kit.e2e.ts feel.e2e.ts --project=chromium`: `9 passed`. The same run marked `live-board.e2e.ts:29` flaky (a deleted comment still in the feed; passed on its retry), which reads no list.
 - Eight older test files read a list's inside; each now opens the card first (`openCard`, `e2e/players.ts`). None skipped or weakened.
 - Not looked at by eye by the agent; CI's `e2e-videos` show it.
 

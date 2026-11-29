@@ -91,6 +91,8 @@ test("a section waiting for its data shows its skeleton, not Loading text", asyn
   ]) {
     const release = await hold(page, path);
     await nav.getByRole("link", { name: tab }).click();
+    // The friends list is a closed heading (M25 25c): its skeleton is inside, so the card is opened first.
+    if (tab === "Friends") await page.getByRole("region", { name: "Your friends" }).locator("summary").click();
     await expect(page.locator(`[data-loading="${label}"]`)).toBeVisible();
     await expect(page.getByText("Loading…")).toHaveCount(0);
     release();
