@@ -1,6 +1,6 @@
 # M20 20o — the two game looks, built into the games
 
-**Status:** in progress (approved 2026-11-28, the human: "Approve 20o", which was asked as "Approve 20o, with a hand-written font per game and steps at 100, 175, 250 points?"; 20o-1, Fragments as the doodle, is built and reviewed, in a PR; 20o-2, Offbeat, and 20o-3, the bands, are not started)
+**Status:** in progress (approved 2026-11-28, the human: "Approve 20o", which was asked as "Approve 20o, with a hand-written font per game and steps at 100, 175, 250 points?"; 20o-1, Fragments as the doodle, is merged, #331, 2026-11-29, merge commit `27826d4`, on nine green checks at `3db1001`, the human's "Merge when green"; 20o-2, Offbeat as the sticker album, is being built; 20o-3, the bands, is not started)
 
 ## Goal
 Fragments plays as the marker doodle and Offbeat as the sticker album whose page gets fancier as the run scores, on each game's start card, play screen and result, with the band of its card on Today restyled to match.
@@ -110,7 +110,7 @@ Expected: the plain styling of the three screens of each game that the looks rep
 - After: `npx playwright test e2e/fragments-look.e2e.ts e2e/play2.e2e.ts`: `13 passed (3.8m)`. The builder's one run of `fragments-test-run`, `substring-days`, `guest-play`, `themes`, `today-games`, `play2`, `buttons`, `how-to-play`, `paused-note`: 54 passed, 1 failed (`paused-note`, phone, Offbeat's page, waiting for the sign-in email before any Fragments screen); `paused-note` alone again: 8 passed. No expectation in an existing test was changed.
 - `npx tsc --noEmit` clean; `npm run lint` clean; `npm test`: 82 files, 1011 tests passed.
 - Criteria: 1 (the look's marker on the three screens, the font on the fragment and not on a control), 5 for Fragments (free-standing drawings clear of the protected parts at both sizes), 6 for Fragments in Paper and Night, 8 (one more font request on a Fragments screen, none on Today, all to the app's own host), 9 for Fragments. **Not evidenced here:** a build with no network (CI's build is the nearest); the three other themes (the look reads `color-scheme`, not the theme); a real phone; the How to play dialog inside the look; the full e2e suite, which CI runs. The TLA+ recheck was not run: nothing it names changed.
-- The CI run's `e2e-videos` and the PR number are added once the PR's checks have run.
+- PR #331, merged, #331, 2026-11-29, merge commit `27826d4`, on nine green checks at `3db1001`, the human's "Merge when green", after `main` was merged into the branch (M23 23f-3a; one conflict, in DESIGN.md). Its CI e2e run, with the artifact `e2e-videos`: https://github.com/jasonex64/plor/actions/runs/46204196354. The agent sent the human the look's two videos (phone and desktop) and six phone screenshots.
 
 ## Review
 - **20o-1** (`reviewer`, fresh context, Sonnet, 2026-11-28). Blocking, one: the empty refused-try slip was `visibility: hidden`, so some screen readers would not read the reason when it arrived (M14 14b-21). Fixed with a failing check first: the slip is undrawn while empty but stays in the page. Nothing else blocking: no change to logic, copy, routes or timing; the clock game sees no change from the shared countdown and frame; the new checks can fail.
