@@ -5,12 +5,16 @@
 // given and the ones missed, and Share. Game (src/app/game.tsx) hands over to it when today's state says `format: 4`. The server decides every
 // move, so this screen holds only the state it was last given and the last thing typed's outcome; a reload or a second tab
 // reads the same run from the server (answer 32), and a tab that is behind is brought up to date by asking again.
+// The three screens wear the game's own look, the sticker album (src/app/album.tsx; docs/milestones/M20-20o-game-looks.md,
+// 20o-2): what is drawn comes from the run's points and its answers' tiers, as this screen already holds them.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { Tier } from "@/content/puzzle";
 import type { ClockAnswer, ClockState, MissedQuestion } from "@/game/clock-state";
 import { clockShareText } from "@/game/share";
 import { api, ApiError } from "@/lib/api-client";
+import { Album, Doodle, PAGE, PageArt, Samples, StickerRow } from "./album";
+import { albumStep } from "./album-step";
 import { GuestPeek } from "./guest-peek";
 import { ButtonLink } from "./button-link";
 import { Banner, BigScore, Facts, playText, pointsText, ResetCountdown } from "./game";
@@ -127,46 +131,57 @@ export function ClockGame({
   }
 
   const leave = () => router.push("/", { transitionTypes: BACK });
+  // The look's page is a step fancier at each of its thresholds of points (src/app/album-step.ts).
+  const step = albumStep(run.points);
 
   if (playing)
     return (
-      <PlayFrame steps={CLOCK_STEPS} out="Back to Today" onLeave={leave}>
-        {error && <p role="alert">{error}</p>}
-        <Play
-          key={run.question!.index}
-          run={run}
-          busy={busy}
-          onAnswer={answer}
-          onNext={() => void send(routes.next, { index: run.question!.index })}
-          onFinish={() => void send(routes.finish)}
-          onTimeUp={() => load()}
-        />
-      </PlayFrame>
+      <Album step={step}>
+        <PlayFrame steps={CLOCK_STEPS} out="Back to Today" onLeave={leave} className={PAGE}>
+          {error && <p role="alert">{error}</p>}
+          <Play
+            key={run.question!.index}
+            run={run}
+            busy={busy}
+            onAnswer={answer}
+            onNext={() => void send(routes.next, { index: run.question!.index })}
+            onFinish={() => void send(routes.finish)}
+            onTimeUp={() => load()}
+          />
+          <PageArt gap />
+          <StickerRow tiers={run.answers.map((a) => a.tier)} />
+        </PlayFrame>
+      </Album>
     );
   return (
     <div className={game.game}>
-      {/* One card, as the other games' (docs/milestones/M20-design-rules-and-clean-up.md, 20n-4). */}
-      <Banner date={run.date} page>
-        {run.status === "not_started" ? (
-          <>
-            {/* The seconds on the clock, the time each tier adds and its points are judged in SQL (private.clock_start_ms,
-                clock_added_ms, clock_points), so the rules say them without numbers. */}
-            <div className={styles.rules}>
-              <p>
-                <strong>{run.total} questions, one clock.</strong>
-              </p>
-              <p>Every answer adds time.</p>
-              <p>Rarer answers add more time and more points.</p>
-            </div>
-            <button type="button" className={`${kit.primary} ${game.start}`} disabled={busy} onClick={() => void start()}>
-              Start
-            </button>
-            <HowToPlay steps={CLOCK_STEPS} />
-          </>
-        ) : (
-          <End run={run} focus={seen} />
-        )}
-      </Banner>
+      <Album sheet step={step}>
+        {/* One card, as the other games' (docs/milestones/M20-design-rules-and-clean-up.md, 20n-4). */}
+        <Banner date={run.date} page>
+          {run.status === "not_started" ? (
+            <>
+              {/* The seconds on the clock, the time each tier adds and its points are judged in SQL (private.clock_start_ms,
+                  clock_added_ms, clock_points), so the rules say them without numbers. */}
+              <div className={styles.intro}>
+                <div className={styles.rules}>
+                  <p>
+                    <strong>{run.total} questions, one clock.</strong>
+                  </p>
+                  <p>Every answer adds time.</p>
+                  <p>Rarer answers add more time and more points.</p>
+                </div>
+                <Samples />
+              </div>
+              <button type="button" className={`${kit.primary} ${game.start}`} disabled={busy} onClick={() => void start()}>
+                Start
+              </button>
+              <HowToPlay steps={CLOCK_STEPS} />
+            </>
+          ) : (
+            <End run={run} focus={seen} />
+          )}
+        </Banner>
+      </Album>
       {over && family === "guest" && <GuestPeek />}
       {error && <p role="alert">{error}</p>}
     </div>
@@ -216,18 +231,21 @@ function Play({
   }
 
   return (
-    <div className={`${kit.card} ${kit.soft}`}>
-      <p className={kit.head}>
-        <span className={`${kit.chip} ${kit.dark}`}>
+    <div className={`${kit.card} ${kit.soft} ${styles.play}`}>
+      <p className={`${kit.head} ${styles.head}`}>
+        <span className={`${kit.chip} ${kit.dark} ${styles.place}`}>
           Question {question.index + 1} of {run.total}
         </span>
-        <span className={kit.chip}>{pointsText(run.points)}</span>
+        <Doodle of="loops" />
+        <span className={`${kit.chip} ${styles.points}`}>{pointsText(run.points)}</span>
       </p>
-      <h2 className={game.prompt}>{question.prompt}</h2>
+      <h2 className={`${game.prompt} ${styles.question}`}>{question.prompt}</h2>
       {/* Keyed by each state the server sent, so the count restarts from that state's own time left; at zero the server is
           asked again and decides (the same as the other games'). */}
-      <Countdown key={`${question.index}:${run.msLeft}`} msLeft={run.msLeft!} onTimeUp={onTimeUp} />
-      <form onSubmit={submit}>
+      <div className={styles.clock}>
+        <Countdown key={`${question.index}:${run.msLeft}`} msLeft={run.msLeft!} onTimeUp={onTimeUp} />
+      </div>
+      <form onSubmit={submit} className={styles.entry}>
         <label>
           Your answer
           <input
@@ -247,7 +265,7 @@ function Play({
         <p role="status" aria-label="Last answer" className={styles.outcome}>
           <Said outcome={outcome} />
         </p>
-        <span className={kit.chip}>{answersText(given)}</span>
+        <span className={`${kit.chip} ${styles.count}`}>{answersText(given)}</span>
       </div>
       {last ? (
         <button type="button" className={kit.primary} disabled={busy} onClick={onFinish}>
@@ -264,16 +282,22 @@ function Play({
 
 function Said({ outcome }: { outcome: Outcome | null }) {
   if (!outcome) return null;
-  if (outcome.kind === "repeat") return <>Already said</>;
-  if (outcome.kind === "miss") return <>Not on the list</>;
+  // The look: a refusal is written in the red pen, and an accepted answer is a sticker of its tier's kind, keyed by the
+  // answer so each new one is stuck on afresh.
+  if (outcome.kind === "repeat") return <span className={styles.refused}>Already said</span>;
+  if (outcome.kind === "miss") return <span className={styles.refused}>Not on the list</span>;
   const { answer, tier, addedMs, points } = outcome.answer;
   return (
-    <>
-      <span>{answer.name}</span>
-      <span className={kit.chip}>{TIER_WORD[tier]}</span>
-      <span>{addedText(addedMs)}</span>
-      <span>+{pointsText(points)}</span>
-    </>
+    <span key={answer.id} className={styles.stuck} data-tier={tier}>
+      <span className={styles.label}>
+        <span className={styles.name}>{answer.name}</span>
+        <span className={kit.chip} data-tier={tier}>
+          {TIER_WORD[tier]}
+        </span>
+        <span>{addedText(addedMs)}</span>
+        <span>+{pointsText(points)}</span>
+      </span>
+    </span>
   );
 }
 
@@ -287,8 +311,12 @@ function End({ run, focus }: { run: ClockState; focus: boolean }) {
   }, [focus]);
   return (
     <>
-      <BigScore points={run.points} />
+      <div className={styles.big}>
+        <BigScore points={run.points} />
+        <Doodle of="burst" />
+      </div>
       <Facts facts={[answersText(run.answers.length)]} />
+      <StickerRow tiers={run.answers.map((a) => a.tier)} kept />
       <div id="result" className={game.result}>
         <h2 ref={heading} tabIndex={-1}>
           Your answers
@@ -309,7 +337,9 @@ function End({ run, focus }: { run: ClockState; focus: boolean }) {
                       {answers.map((a) => (
                         <li key={a.answer.id}>
                           <span>{a.answer.name}</span>
-                          <span className={kit.chip}>{TIER_WORD[a.tier]}</span>
+                          <span className={kit.chip} data-tier={a.tier}>
+                            {TIER_WORD[a.tier]}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -338,7 +368,9 @@ function Missed({ question }: { question: MissedQuestion }) {
       <ul className={styles.given}>
         {groups.map((g) => (
           <li key={g.tier}>
-            <span className={kit.chip}>{TIER_WORD[g.tier]}</span>
+            <span className={kit.chip} data-tier={g.tier}>
+              {TIER_WORD[g.tier]}
+            </span>
             <span>{g.names.join(", ")}</span>
           </li>
         ))}
