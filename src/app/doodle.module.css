@@ -1,0 +1,144 @@
+/* Fragments' own look, the marker doodle (src/app/doodle.tsx; docs/milestones/M20-20o-game-looks.md, 20o-1). Drawn art
+   keeps its own colours (DECISIONS.md, Styling, and the 2026-11-28 entry): they are declared once here, each in a light
+   and a dark version picked by the theme's own color-scheme (MDN light-dark(); globals.css sets color-scheme on every
+   theme), and the screens name them (substrings.module.css). The light values, the two wobbly outlines, the blob and the
+   squared paper are mock D's (docs/research/mocks/20m/d-fragments-doodle.html, its :root and .phone). The dark values were
+   never drawn: they are this ticket's judgement (answer 140), a page of dark sketchbook paper drawn on in chalk and gel
+   pen, each text held to 4.5 to 1 by e2e/fragments-look.e2e.ts. */
+.look {
+  /* The paper, the cards laid on it, its squares and its red margin line. */
+  --doodle-paper: light-dark(#f8f6ee, #1f1724);
+  --doodle-card: light-dark(#fffdf6, #2b2031);
+  --doodle-grid: light-dark(#c3d5ef, #3b2e45);
+  --doodle-margin: light-dark(#f0a3ad, #6e3346);
+  /* The marker, Fragments' plum; on dark paper a chalk white with the plum still in it. */
+  --doodle-ink: light-dark(#3f1d44, #f4e9f6);
+  /* Quieter writing: mock D's placeholder plum, a step darker (#5b4660 there) so it reads at 4.5 to 1 across the margin
+     line too. */
+  --doodle-faint: light-dark(#543f59, #cbbcd2);
+  /* The yellow highlighter as a fill, the same in both versions, and the writing on it, which stays dark. */
+  --doodle-highlighter: #ffe14a;
+  --doodle-on-highlighter: light-dark(#3f1d44, #2a1230);
+  /* A highlighter's swipe behind the marker's own writing: on dark paper the yellow and the pink sink in, so the chalk
+     still reads on them. */
+  --doodle-swipe: light-dark(#ffe14a, #7d5f00);
+  --doodle-pink-swipe: light-dark(#ffa9cd, #7a2f55);
+  /* The pink highlighter where nothing is written on it (the tape). */
+  --doodle-pink: light-dark(#ffa9cd, #ff8fc0);
+  /* The pencil, the red pen, and the eraser's rubber. */
+  --doodle-pencil: light-dark(#5e5a55, #b9b0a8);
+  --doodle-red: light-dark(#c3251c, #ff8a7a);
+  --doodle-eraser: #f39bb0;
+  --doodle-wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --doodle-wobble-2: 15px 225px 15px 255px / 255px 15px 225px 15px;
+  --doodle-blob: 50% 46% 52% 44% / 48% 54% 44% 52%;
+  /* A highlighter's stroke end (mock D, mark). */
+  --doodle-stroke-end: 3px 8px 4px 9px;
+  --doodle-display: var(--font-doodle), cursive;
+
+  /* The kit's pieces read the theme's slots (globals.css), so inside the look they draw in the look's colours with no
+     copy of the kit: the page and the cards, the marker for text and outlines, the highlighter for the main button and
+     the soft fills a wash of the marker (10% and 20%, as the themes' own are). A button's corners are the second
+     wobble, a field's and a flat button's the small one of mock D's keys (.kr b). */
+  --bg: var(--doodle-paper);
+  --surface: var(--doodle-card);
+  --text: var(--doodle-ink);
+  --ink: var(--doodle-ink);
+  --muted: var(--doodle-faint);
+  --line: var(--doodle-grid);
+  --edge: var(--doodle-pencil);
+  --accent: var(--doodle-highlighter);
+  --on-accent: var(--doodle-on-highlighter);
+  --soft: light-dark(#3f1d441a, #f4e9f61a);
+  --soft-strong: light-dark(#3f1d4433, #f4e9f633);
+  --danger: var(--doodle-red);
+  --r-button: var(--doodle-wobble-2);
+  --r-small: 12px 5px 11px 6px / 6px 11px 5px 12px;
+  background-color: var(--doodle-paper);
+  color: var(--doodle-ink);
+}
+
+/* The focus ring in the marker: the accent here is the highlighter, which doesn't show on the paper (WCAG 2.2 2.4.7,
+   1.4.11). */
+.look :focus-visible {
+  outline-color: var(--doodle-ink);
+}
+
+/* Squared paper with a red margin line (mock D, .phone): 18px squares in 1px lines, the margin 9px in and 2px wide. */
+.look.paper,
+.look .paper {
+  background:
+    linear-gradient(90deg, transparent 9px, var(--doodle-margin) 9px 11px, transparent 11px),
+    linear-gradient(var(--doodle-grid) 1px, transparent 1px) 0 0 / 100% 18px,
+    linear-gradient(90deg, var(--doodle-grid) 1px, transparent 1px) 0 0 / 18px 100%,
+    var(--doodle-paper);
+}
+
+/* In play the look covers the window, as the play frame inside it does (play-frame.module.css, .frame). */
+.cover {
+  position: fixed;
+  inset: 0;
+}
+
+/* In the play frame the page's column is mock D's phone at its widest, 430px (.phone), so a round reads as one page of
+   a notebook on a computer too. */
+.look .page > div {
+  max-width: 430px;
+}
+
+/* Out of the frame (answer 140: the start card and the result were never drawn): a sheet of the paper around the game's
+   card, a pencil line for its edge and its shadow on the desk, 20px clear at the top for the tape and at the left for
+   the margin line. */
+.sheet {
+  position: relative;
+  padding: 20px 12px 14px 20px;
+  border: 1.5px solid var(--doodle-pencil);
+  border-radius: 4px 10px 6px 12px / 10px 5px 12px 6px;
+  box-shadow: 3px 4px 0 var(--doodle-grid);
+}
+
+/* A strip of pink tape holding the sheet, across its top edge. */
+.tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  border-radius: 2px 6px 3px 5px;
+  background: var(--doodle-pink);
+  opacity: 0.85;
+  transform: translateX(-50%) rotate(-3deg);
+  pointer-events: none;
+}
+
+/* The free-standing drawings (doodle.tsx, Drawing): the marker's stroke, mock D's 2.5px with round ends (.dsvg path). */
+.drawing {
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--doodle-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.highlight {
+  stroke: var(--doodle-swipe);
+  stroke-width: 14;
+}
+
+.arrow {
+  width: 72px;
+  height: 44px;
+}
+
+.rays {
+  width: 40px;
+  height: 44px;
+}
+
+.star {
+  width: 120px;
+  height: 36px;
+}

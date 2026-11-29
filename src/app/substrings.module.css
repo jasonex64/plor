@@ -1,21 +1,66 @@
-/* Game 2's plain screen (M16 16d-2): only what makes it readable. */
-.title {
-  margin: 0 0 12px;
+/* Fragments' screens in its own look, the marker doodle (docs/milestones/M20-20o-game-looks.md, 20o-1): the layout and the
+   type here, the look's colours, outlines and paper in doodle.module.css. The play screen's sizes, strokes and motions
+   are mock D's (docs/research/mocks/20m/d-fragments-doodle.html), each rule naming its own; the start card and the
+   result were never drawn and are in the same hand (answer 140). The look's font (--doodle-display, Caveat Brush) is on
+   the round's letters, the scores and the drawn labels only; everything else is the app's Baloo 2, inherited
+   (DECISIONS.md, 2026-11-28). */
+
+/* A slip of card on the paper: mock D's .card, the marker's 2.5px outline in the first wobble. */
+.slip {
+  border: 2.5px solid var(--ink);
+  border-radius: var(--doodle-wobble);
+  background: var(--surface);
+}
+
+/* In play the kit's card is the page itself: its parts lie on the paper, 9px apart (mock D, .play). */
+section.onPaper {
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Out of a run the card is one slip on the sheet, its band cut to the outline. */
+section.onSheet {
+  border-width: 2.5px;
+  border-radius: var(--doodle-wobble);
+  overflow: clip;
+}
+
+/* On the sheet the band reads down, the name over the day, so a phone's width never leaves the dot between them at a
+   line's end; the dot isn't drawn. */
+section.onSheet > div:first-child {
+  flex-direction: column;
+}
+
+section.onSheet > div:first-child > span {
+  display: none;
+}
+
+/* The game's name in the look's hand, on the band and above a run in play: a drawn label. */
+.title,
+section.onSheet > div:first-child h2 {
+  margin: 0;
+  font-family: var(--doodle-display);
+  font-size: 1.625rem;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .heading {
   margin: 12px 0 8px;
 }
 
-.progress {
-  margin: 4px 0;
-  color: var(--muted);
+/* Start with an arrow drawn toward it. */
+.go {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
-/* The top bar, kept for the running score (docs/milestones/M14-14c-9-plain-game-2.md, answer 6): the round at the left,
-   the score at the right. The values are the deleted village's (src/brew/brew.module.css at b4ac330: .top, lines
-   106-111, 12px between the round and the score; .score, lines 121-138, its label at 0.6875rem bold with 0.08em
-   spacing in --muted, its number at 1.75rem and weight 800). */
+/* The top row (docs/milestones/M14-14c-9-plain-game-2.md, answer 6): the round at the left, the score at the right, each
+   on its own slip (mock D, .hdr: the labels 13.5px bold, the slips padded 2px 12px 0, the score's in the second
+   wobble). The label stays over the number, as the plain screen had it (e2e/play2.e2e.ts). */
 .top {
   display: flex;
   align-items: center;
@@ -23,39 +68,231 @@
   gap: 12px;
 }
 
-.topScore {
+.round {
+  composes: slip;
   margin: 0;
+  padding: 2px 12px 0;
+  font-size: 0.84375rem;
+  font-weight: 700;
+}
+
+.topScore {
+  composes: slip;
+  margin: 0;
+  padding: 4px 12px 0;
+  border-radius: var(--doodle-wobble-2);
   text-align: right;
   line-height: 1;
 }
 
 .topScore small {
   display: block;
-  color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: 0.84375rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
+/* The number in the look's font at 30px over a swipe of highlighter (mock D, .score b). */
 .topScore b {
-  font-size: 1.75rem;
-  font-weight: 800;
-}
-
-.letters {
-  margin: 12px 0 4px;
-  font-size: 48px;
-  font-weight: 800;
+  background: linear-gradient(transparent 62%, var(--doodle-swipe) 62% 92%, transparent 92%);
+  font-family: var(--doodle-display);
+  font-size: 1.875rem;
+  font-weight: 400;
   line-height: 1.1;
 }
 
+/* The round's letters (mock D, .chunk): 84px in the look's font on a slip with a 4px outline, tilted 2 degrees, and a
+   second 3px outline drawn round it a little off. */
+.letters {
+  composes: slip;
+  position: relative;
+  align-self: center;
+  margin: 8px 0 6px;
+  padding: 0 34px 6px;
+  border-width: 4px;
+  font-family: var(--doodle-display);
+  font-size: 5.25rem;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transform: rotate(-2deg);
+}
+
+.letters::after {
+  content: "";
+  position: absolute;
+  inset: -7px -5px -6px -8px;
+  border: 3px solid var(--ink);
+  border-radius: var(--doodle-wobble-2);
+  transform: rotate(1.4deg);
+  pointer-events: none;
+}
+
+/* On a short window the letters are 60px (mock D's own rule for it). */
+@media (max-height: 760px) {
+  .letters {
+    padding-inline: 26px;
+    font-size: 3.75rem;
+  }
+}
+
+/* The clock (mock D, .clock, .line, .rub): the shared countdown (src/app/countdown-bar.tsx) on a slip, its number at
+   30px with "seconds left" beside it at 12px, and in place of the bar a pencil line that an eraser rubs out from the
+   right as the time goes, a faint trace left where it was. The countdown gives the share left as --left; its fill is
+   scaled to that share, so the fill clips the line and the line inside it is scaled back to its own length. In the last
+   seconds (data-low) the number and the line are the red pen's. */
+.clock {
+  composes: slip;
+  padding: 2px 14px 2px 12px;
+  --pencil-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 10C22 5 38 14 58 9S92 13 118 8s40 6 62 2 44 5 62-1 38 4 55 1' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --pencil-trace: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 10C22 5 38 14 58 9S92 13 118 8s40 6 62 2 44 5 62-1 38 4 55 1' fill='none' stroke='black' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.clock > div {
+  gap: 10px;
+}
+
+.clock > div > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.clock [role="timer"] {
+  min-width: 1.3em;
+  font-size: 1.875rem;
+  line-height: 1.2;
+  text-align: right;
+}
+
+/* "seconds left" on two lines, a word a line (the body breaks a word anywhere, globals.css; not here). */
+.clock span[aria-hidden="true"] {
+  width: min-content;
+  overflow-wrap: normal;
+}
+
+.clock > div > div:last-child {
+  height: 26px;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+.clock > div > div:last-child::before,
+.clock > div > div:last-child > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--doodle-pencil);
+}
+
+.clock > div > div:last-child::before {
+  opacity: 0.2;
+  mask: var(--pencil-trace) center / 100% 100% no-repeat;
+}
+
+.clock > div > div:last-child > div {
+  background: none;
+  overflow: hidden;
+}
+
+.clock > div > div:last-child > div::before {
+  mask: var(--pencil-line) center / 100% 100% no-repeat;
+  transform: scaleX(calc(1 / var(--left)));
+  transform-origin: left;
+}
+
+.clock > div > div:last-child::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--left) * 100%);
+  width: 22px;
+  height: 13px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--doodle-eraser);
+  transform: translate(-20%, -70%) rotate(-24deg);
+}
+
+.clock [data-low="true"] [role="timer"] {
+  color: var(--doodle-red);
+}
+
+.clock [data-low="true"] > div:last-child > div::before {
+  background: var(--doodle-red);
+}
+
+/* The day's bonus letter, a drawn label: the letter in the look's font, ringed as mock D rings a big word's points
+   (.rowd.big .pt: the blob, the 2.5px outline, 4 degrees of tilt) over the pink highlighter. */
+.bonus {
+  margin: 0;
+  font-size: 0.84375rem;
+  font-weight: 700;
+}
+
+.bonus b {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 9px 2px;
+  border: 2.5px solid var(--ink);
+  border-radius: var(--doodle-blob);
+  background: var(--doodle-pink-swipe);
+  font-family: var(--doodle-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+  transform: rotate(-4deg);
+}
+
+/* M16 16e: the letters a run has used, on the slip where mock D lists the words (.list, padded 14px, the second
+   wobble). The count is a label; the row of letters is drawn in the look's font, a letter not yet used in pencil and a
+   used one in the marker under a swipe of highlighter (mock D, mark). */
+.tracker {
+  composes: slip;
+  padding: 6px 14px 8px;
+  border-radius: var(--doodle-wobble-2);
+}
+
+.count {
+  margin: 0;
+  font-size: 0.84375rem;
+  font-weight: 700;
+}
+
+.alphabet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  max-width: none;
+  margin: 2px 0 0;
+  color: var(--doodle-pencil);
+  font-family: var(--doodle-display);
+  font-size: 1.3125rem;
+  line-height: 1.2;
+}
+
+.used {
+  margin: 0 -3px;
+  padding: 0 3px;
+  border-radius: var(--doodle-stroke-end);
+  background: linear-gradient(transparent 14%, var(--doodle-swipe) 14% 88%, transparent 88%);
+  color: var(--text);
+}
+
+/* The word box and Try (mock D, .entry and .field: the box's 2.5px outline in the second wobble, its writing 23px
+   bold, padded 14px). The box keeps the controls' 44px so Try stands level with it (e2e/buttons.e2e.ts). */
 .form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 4px;
 }
 
 .form label {
@@ -63,54 +300,227 @@
   flex: 1 1 200px;
   flex-direction: column;
   gap: 4px;
+  font-size: 0.84375rem;
+  font-weight: 700;
 }
 
+.form label input {
+  padding: 0 14px;
+  border-width: 2.5px;
+  border-radius: var(--doodle-wobble-2);
+  font-size: 1.4375rem;
+  font-weight: 700;
+}
+
+/* Why a try failed (mock D, .note: a slip at the left, 15px bold, there only when it has words), crossed under by the
+   red pen's scribble (.dsvg.scr, 3px), and shaken once as mock D shakes the box (dShake, 340ms). */
 .reason {
-  min-height: 1.5em;
-  margin: 8px 0 0;
+  composes: slip;
+  position: relative;
+  align-self: flex-start;
+  min-height: 26px;
+  margin: 0;
+  padding: 2px 12px 9px;
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
+/* Empty, the slip is not drawn but stays in the page: a live region hidden until its words arrive is not read out by
+   some screen readers (docs/milestones/M14-14b-21-screen-readers.md). */
+.reason:empty {
+  border-color: transparent;
+  background: none;
+}
+
+.reason:empty::after {
+  content: none;
+}
+
+.reason::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 3px;
+  left: 10px;
+  height: 7px;
+  background: var(--doodle-red);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 14' preserveAspectRatio='none'%3E%3Cpath d='M2 10L11 3l7 9L29 3l7 9L47 3l8 9L66 3l6 9L84 3l6 8 8-7' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.reason:not(:empty) {
+  animation: shake 340ms var(--ease);
+}
+
+.reason:not(:empty)::after {
+  animation: write 300ms linear both;
+}
+
+/* A round's sentence (mock D's note again, at the list's 17px bold): the word under a swipe of highlighter that is
+   drawn across it (dSwipe, 200ms); a round with no word in the red pen. */
+.played {
+  composes: slip;
+  align-self: flex-start;
+  margin: 0;
+  padding: 6px 14px 4px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.played mark {
+  margin: 0 -1px;
+  padding: 0 3px;
+  border-radius: var(--doodle-stroke-end);
+  background: linear-gradient(transparent 14%, var(--doodle-swipe) 14% 88%, transparent 88%) no-repeat;
+  color: inherit;
+  animation: swipe 200ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+.missed {
+  color: var(--doodle-red);
+}
+
+/* The star at the foot of a round, at the right. */
+.foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@keyframes shake {
+  16% {
+    transform: translateX(-9px) rotate(-0.8deg);
+  }
+  34% {
+    transform: translateX(8px) rotate(0.8deg);
+  }
+  52% {
+    transform: translateX(-6px);
+  }
+  72% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes swipe {
+  from {
+    background-size: 0 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+/* Nothing of the look moves for a player who asks for less (WCAG 2.2 2.3.3; MDN prefers-reduced-motion). */
+@media (prefers-reduced-motion: reduce) {
+  .reason:not(:empty),
+  .reason:not(:empty)::after,
+  .played mark {
+    animation: none;
+  }
+}
+
+/* The result (answer 140). The big score in the look's font over a swipe of highlighter, with rays drawn beside it. */
+.big {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.big p {
+  padding: 0 4px;
+  background: linear-gradient(transparent 62%, var(--doodle-swipe) 62% 92%, transparent 92%);
+  font-family: var(--doodle-display);
+  font-weight: 400;
+}
+
+.big p span {
+  font-weight: 400;
+}
+
+/* The score's lines on the paper's own rules, the total ringed as the bonus letter is. */
+.score {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin: 0;
+}
+
+.score dt,
+.score dd {
+  padding: 4px 0 3px;
+  border-bottom: 1.5px solid var(--line);
+}
+
+.score dd {
+  margin: 0;
+  padding-left: 16px;
+  text-align: right;
+}
+
+.score dt:last-of-type,
+.score dd:last-of-type {
+  border-bottom: 0;
+}
+
+.score dt:last-of-type {
+  font-weight: 800;
+}
+
+.score .total {
+  justify-self: end;
+  margin-top: 6px;
+  padding: 0 11px 2px;
+  border: 2.5px solid var(--ink);
+  border-radius: var(--doodle-blob);
+  font-family: var(--doodle-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.1;
+  transform: rotate(-4deg);
+}
+
+/* Each round on a ruled line, its letters in the look's font on a stroke of the highlighter. */
 .results {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* M16 16e: the letters a run has used, and its score at the end. */
-.tracker {
-  margin-top: 8px;
+.results li {
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--line);
 }
 
-.alphabet {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.results li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.results .fragment {
+  margin-right: 4px;
+  padding: 0 9px 1px;
+  border-radius: var(--doodle-stroke-end);
+  background: var(--doodle-highlighter);
+  color: var(--doodle-on-highlighter);
+  font-family: var(--doodle-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.15;
+  transform: rotate(-2deg);
+}
+
+.examples {
   margin: 4px 0 0;
   color: var(--muted);
-  font-family: ui-monospace, monospace;
-}
-
-.used {
-  color: var(--text);
-  font-weight: 800;
-  text-decoration: underline;
-}
-
-.score {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 16px;
-  margin: 0;
-}
-
-.score dd {
-  margin: 0;
-  text-align: right;
-}
-
-.total {
-  font-weight: 800;
 }
