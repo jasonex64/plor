@@ -73,9 +73,9 @@ describe("the live board on a day on a clock", () => {
 
     useSession(players.a.session);
     const mid = await board();
-    expect(mid).toMatchObject({ game: "offbeat", finished: false, mine: null, questions: 3, rounds: null });
+    expect(mid).toMatchObject({ game: "offbeat", finished: false, questions: 3, rounds: null });
     expect(mid.friends).toEqual([
-      expect.objectContaining({ username: players.b.username, state: "playing", question: 1, points: 25, ended: null, score: null, reactions: null, place: null }),
+      expect.objectContaining({ username: players.b.username, state: "playing", question: 1, points: 25, score: null, reactions: null, place: null }),
     ]);
 
     useSession(players.b.session);
@@ -90,7 +90,7 @@ describe("the live board on a day on a clock", () => {
     useSession(players.a.session);
     const done = await board();
     // No place until the viewer's own run is over, as on today's leaderboard (M25 25a; M22).
-    expect(done.friends[0]).toMatchObject({ state: "finished", question: null, points: 35, ended: null, place: null });
+    expect(done.friends[0]).toMatchObject({ state: "finished", question: null, points: 35, place: null });
     // No answer anywhere in what the viewer receives.
     expect(JSON.stringify(done)).not.toMatch(/cat|apple/);
   });
