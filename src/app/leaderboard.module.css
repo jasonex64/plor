@@ -46,6 +46,20 @@
   font-weight: 700;
 }
 
+/* More, which opens the board's other switch (M25 25b): a flat button at the card's left, an arrow after its word that
+   turns down while it is open. Not read out: the button says whether it is open itself. */
+.more {
+  align-self: flex-start;
+}
+
+.more::after {
+  content: " ▸" / "";
+}
+
+.more[aria-expanded="true"]::after {
+  content: " ▾" / "";
+}
+
 .board select {
   display: block;
   width: 100%;

@@ -21,6 +21,7 @@ import styles from "./leaderboard.module.css";
 import { dayText } from "./day-text";
 import { FindPlayer } from "./find-player";
 import { errorText } from "./messages";
+import { useOpen } from "./open";
 import { Race, RaceTable, hiddenText } from "./race";
 import raceStyles from "./race.module.css";
 import { Line, Skeleton } from "./skeleton";
@@ -85,6 +86,9 @@ export function Leaderboard({
   const [average, setAverage] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [period, setPeriod] = useState<keyof typeof BOARD_PERIODS>("today");
+  // Game and Period show; the board's other switch is behind More, closed on each visit
+  // (docs/milestones/M25-less-on-the-page.md, 25b, answers 3, 7 and 13).
+  const [more, setMore] = useOpen();
   const name = useId();
   const countName = useId();
   const periodName = useId();
@@ -123,9 +127,15 @@ export function Leaderboard({
           </label>
         ))}
       </div>
+      {/* More is there while it has a switch to open: a game's Today has none. */}
+      {(overall || period !== "today") && (
+        <button type="button" className={`${kit.link} ${styles.more}`} aria-expanded={more} onClick={() => setMore(!more)}>
+          More
+        </button>
+      )}
       {/* The overall board is a list (answer 33): Sum or Average in the place of List or Graph. List or Graph is a week's
           (the graph is the week's race), so Today has neither. */}
-      {overall ? (
+      {!more ? null : overall ? (
         <div role="radiogroup" aria-label="Count" className={styles.switch}>
           {([false, true] as const).map((a) => (
             <label key={String(a)} className={average === a ? `${styles.choice} ${styles.on}` : styles.choice}>

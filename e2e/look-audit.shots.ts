@@ -242,6 +242,8 @@ async function boardShots(page: Page, look: Look, title: string, prefix: string,
   for (const [name, period, graph] of views) {
     await shoot(page, look, `${prefix}-${name}`, async () => {
       await board.getByRole("radiogroup", { name: "Period" }).getByRole("radio", { name: period, exact: true }).check();
+      const more = board.getByRole("button", { name: "More", exact: true });
+      if ((await more.getAttribute("aria-expanded")) === "false") await more.click();
       await board.getByRole("radiogroup", { name: "View" }).getByText(graph ? "Graph" : "List", { exact: true }).click();
       await expect(board.getByRole("alert")).toHaveCount(0);
     });

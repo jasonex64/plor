@@ -1,6 +1,6 @@
 # M25 — Less on the page: simple by default, tap for more
 
-**Status:** in progress: approved 2026-11-28 (the human: "Approve M25"), from the thirteen answers below. 25a, Friends today's rows, is built and reviewed, in its PR. Next: 25b, the leaderboard's switches, once 25a's PR is merged.
+**Status:** in progress: approved 2026-11-28 (the human: "Approve M25"), from the thirteen answers below. 25a, Friends today's rows, is built, reviewed and merged (#328, 2026-11-28, merge commit `a6d8bb5`, on nine green checks and the human's "Merge when green"; on plor.app). 25b, the leaderboard's "More", is built and reviewed, in its PR. Next: 25c, the Friends tab's lists, once 25b's PR is merged.
 
 ## Goal
 The Friends and Groups tabs show the least a player needs before a tap (a name and points, the boards, two switches), and everything else opens on a tap and is closed again on the next visit.
@@ -54,7 +54,7 @@ No sub-ticket has a migration or a security change; none needs a database push.
 - [x] **25a** On a day with a friend's run, the friend's row on Friends today shows the name and the points and nothing else; a tap or Enter on the row opens how the run stands, "nth of m", the reactions and a "Profile" link that goes to `/u/<username>`; after a reload the row is closed. Playwright, `@visual`.
 - [x] **25a** A friend's place is not in the board's response before the viewer has finished: db tests through the board's route (which connects as `plor_app`) on a Fragments day, a clock day and an old Offbeat day. (As drafted: "wherever their points are not"; built stricter, see the Source diff.)
 - [x] **25a** Each row's control is at least 44px tall and says whether it is open (WCAG 2.5.8, 4.1.2). Playwright measures the height; "says whether it is open" rests on the native `<details>` and is not asserted by a test.
-- [ ] **25b** The Friends leaderboard shows Game and Period and no Count or View until "More" is pressed; the group leaderboard the same; after a reload they are hidden again. Playwright, `@visual`.
+- [x] **25b** The Friends leaderboard shows Game and Period and no Count or View until "More" is pressed; the group leaderboard the same; after a reload they are hidden again. Playwright, `@visual`.
 - [ ] **25c** With no request waiting, the Friends tab shows three closed headings with their counts and the boards; with one waiting, Friend requests is open and the other two closed. Playwright, `@visual`.
 - [ ] **25d** A group's screen shows the dropdown, the leaderboard and three closed headings (Group details, the thread with its count, Members with its count); each opens on a tap and is closed after a reload. Playwright, `@visual`.
 - [ ] Every e2e test that reads a part now closed opens it first, and none is skipped or weakened: `npm run test:e2e` green in CI on each PR.
@@ -99,6 +99,7 @@ Hypothesis for step 1: the Friends tab's screen is drawn again each time the tab
 | M20 answers 5 and 9, M23 answer 47: the chip reads "Question 2 of 3 · 180 points" mid-run | 25a: the chip is the points; the question is in the opened row | The human, answer 5: "Name and points" |
 | Inbox #270: a run's ⋯ is hidden until its row is hovered | 25a: in an opened row the ⋯ always shows | The row was opened to reach it; a closed row has no ⋯ at all |
 | DECISIONS.md, Network messages: a changed response shape raises the protocol | 25a: `GET /api/board` gains `place` on each friend and the protocol stays | An older page ignores a field it does not read; nothing it reads changed (as M24's row for its added fields) |
+| This ticket, 25b: "a 'More' button on the card" | 25b: More is on the card only while the board has another switch (a week's List / Graph, Overall's Count); a game's Today has no More | On a game's Today it would open nothing. A Graph or Average picked behind it stays picked while More is closed |
 | This ticket's plan, step 1's hypothesis: a tab's screen is drawn again each time | Disproved: the page is kept hidden with its state (`cacheComponents`) | The human was asked (answer 13) and `src/app/open.ts` closes a part as its page is hidden |
 
 ## Evidence
@@ -115,6 +116,16 @@ Hypothesis for step 1: the Friends tab's screen is drawn again each time the tab
 - Not looked at by eye by the agent: the row was measured by the tests. CI's `e2e-videos` show it.
 - `verify-offbeat-run`, `verify-fragments-run`: not rerun; 25a reads runs and changes nothing about how one starts, is judged or ends.
 
+**25a, after the merge:** #328's e2e run is https://github.com/jasonex64/plor/actions/runs/46132480024 (artifact `e2e-videos`), but it holds no clip of the row: the row's test opened its own browser page, and only the `page` fixture is filmed (`playwright.config.ts`). In 25b's PR the test takes the fixture as its watcher, so that PR's run films it.
+
+**25b** (slot 3, 2026-11-28; the built app Playwright starts, slot 3's local stack):
+- Failing first: `npm run test:e2e -- overall-board.e2e.ts --project=chromium`: `1 failed`, no "More" button on the Friends leaderboard after Last week was picked.
+- Then `npm run test:e2e -- overall-board.e2e.ts leaderboard-graph.e2e.ts boards.e2e.ts`: `18 passed (1.5m)`, the overall test at both sizes. It checks, on the Friends board and a group's: two switches and no More on a game's Today; on Last week More is there, closed (`aria-expanded="false"`), 44px or more, still two switches; a tap shows View with List picked and no sideways scroll; closed again after a reload; on Overall, Count is behind More; and, on Friends, More is closed after going to Today and back by the tab links, with Last week still picked.
+- `npm run test:e2e -- clock.e2e.ts -g "opens on a tap"`: `2 passed`, the row's test with the filmed page.
+- `npm test`, `npx tsc --noEmit -p .`, `npm run lint`: clean.
+- Not looked at by eye by the agent; CI's `e2e-videos` show it.
+
 ## Review
 - **25a** (the `reviewer` agent, 2026-11-28, read the working tree's diff; ran lint and the type check, no e2e and no db test): one blocking finding, fixed before the PR: no db test covered the place on a Fragments day, whose scores come by another path (`runTotals`). `substrings.db.test.ts` now asserts no place before the viewer has finished, none for a friend still playing, none for a viewer who hasn't finished, and 1 and 2 of 2 for two finished players from either side. Checked with no problem found: the place cannot reach a viewer who hasn't finished on any of the three kinds of day; `onStatus`'s reload; `open.ts` against the guide; no test weakened; no orphaned export or class; DESIGN.md's new line references. One stale comment at the top of `board.tsx` was corrected.
 - Deferred to ROADMAP "Next revision" (For M25): the four non-blocking findings.
+- **25b** (the `reviewer` agent, 2026-11-28, read the working tree's diff; ran lint and the type check, no e2e): no blocking finding. Checked with no problem found: when More and each switch show; the button's name and state (WCAG 4.1.2); no test weakened, each older test only opens More first; no other test reads Count or View; nothing orphaned; DESIGN.md's line references. Deferred to ROADMAP "Next revision" (For M25): More staying open in state across a game's Today, a picked Graph or Average unseen while More is closed, and `aria-controls` and the arrow's `content` form.
