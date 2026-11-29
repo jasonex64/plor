@@ -1,8 +1,8 @@
-// The paused site's note (docs/milestones/M23-23f-the-switch.md, 23f-1; answers 69 to 71): with no day approved for either
-// game, a guest and a signed-in player read "Plor is being rebuilt. Back soon." where the old "no puzzle" line was, on both
-// games, with no "A new day starts in" beside it; and the signed-out front page's line for Offbeat is the clock game's own.
-// Like play2.e2e.ts's test of a day with no puzzle, it needs today free of a day for each game, and says so if one is there
-// (as e2e/puzzle.ts does): the other files add their days to the shared database and remove them in afterAll.
+// A day with no puzzle (docs/milestones/M23-23f-the-switch.md, 23f-1 and 23f-3b; answers 69 to 71): Offbeat says "There's no
+// puzzle today." with "A new day starts in" and its countdown, signed in or not; Fragments, which has no days for now, says
+// "Plor is being rebuilt. Back soon." and no countdown (answer 70); the signed-out front page's line for Offbeat is the clock
+// game's own. Like play2.e2e.ts's test of a day with no puzzle, it needs today free of a day for each game, and says so if one is
+// there (as e2e/puzzle.ts does): the other files add their days to the shared database and remove them in afterAll.
 import { expect, test } from "@playwright/test";
 import { Pool } from "pg";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
@@ -11,6 +11,7 @@ import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const NOTE = "Plor is being rebuilt. Back soon.";
+const NO_PUZZLE = "There's no puzzle today.";
 const COUNTDOWN = "A new day starts in";
 
 test.beforeAll(async () => {
@@ -23,29 +24,32 @@ test.afterAll(async () => {
   await DB.end();
 });
 
-test("a guest's front page says the site is being rebuilt, and Offbeat's line is the clock game's", { tag: "@visual" }, async ({ page }) => {
+test("a guest's front page says there is no puzzle today, and Offbeat's line is the clock game's", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
-  // With neither game's day approved only Offbeat's card shows, and it carries the note (src/app/today-games.ts).
-  await expect(page.getByRole("region", { name: GAME.name, exact: true }).getByText(NOTE)).toBeVisible();
-  await expect(page.getByText(NOTE)).toHaveCount(1);
-  await expect(page.getByText(COUNTDOWN)).toHaveCount(0);
+  // With neither game's day approved only Offbeat's card shows, and it carries the line and its countdown (src/app/today-games.ts).
+  const card = page.getByRole("region", { name: GAME.name, exact: true });
+  await expect(card.getByText(NO_PUZZLE)).toBeVisible();
+  await expect(card.getByText(COUNTDOWN)).toBeVisible();
+  await expect(page.getByText(NOTE)).toHaveCount(0);
   await expect(page.getByText("Three questions, one clock. Name as many as you can.", { exact: true })).toBeVisible();
 });
 
-test("a player's Today says the site is being rebuilt", { tag: "@visual" }, async ({ page }) => {
+test("a player's Today says there is no puzzle today", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
   await signInAndPick(page, "pnote");
-  await expect(page.getByRole("region", { name: GAME.name, exact: true }).getByText(NOTE)).toBeVisible();
-  await expect(page.getByText(NOTE)).toHaveCount(1);
-  await expect(page.getByText(COUNTDOWN)).toHaveCount(0);
+  const card = page.getByRole("region", { name: GAME.name, exact: true });
+  await expect(card.getByText(NO_PUZZLE)).toBeVisible();
+  await expect(card.getByText(COUNTDOWN)).toBeVisible();
+  await expect(page.getByText(NOTE)).toHaveCount(0);
 });
 
-test("Offbeat's page says the site is being rebuilt", { tag: "@visual" }, async ({ page }) => {
+test("Offbeat's page says there is no puzzle today, with the countdown", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
   await signInAndPick(page, "pnoteo");
   await page.goto(GAME.path);
-  await expect(page.getByText(NOTE)).toBeVisible();
-  await expect(page.getByText(COUNTDOWN)).toHaveCount(0);
+  await expect(page.getByText(NO_PUZZLE)).toBeVisible();
+  await expect(page.getByText(COUNTDOWN)).toBeVisible();
+  await expect(page.getByText(NOTE)).toHaveCount(0);
 });
 
 test("Fragments' page says the site is being rebuilt", { tag: "@visual" }, async ({ page }) => {
@@ -54,5 +58,6 @@ test("Fragments' page says the site is being rebuilt", { tag: "@visual" }, async
   await page.goto("/play2");
   await expect(page.getByRole("heading", { name: SUBSTRINGS.name, exact: true })).toBeVisible();
   await expect(page.getByText(NOTE)).toBeVisible();
+  await expect(page.getByText(NO_PUZZLE)).toHaveCount(0);
   await expect(page.getByText(COUNTDOWN)).toHaveCount(0);
 });

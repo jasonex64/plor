@@ -9,7 +9,7 @@ import type { ClockState } from "@/game/clock-state";
 import { api } from "@/lib/api-client";
 import { useCountdown } from "./countdown";
 import { BACK } from "./slide";
-import { errorText, PAUSED_NOTE } from "./messages";
+import { errorText } from "./messages";
 import styles from "./game.module.css";
 import kit from "./kit.module.css";
 import { gameColour } from "./game-colour";
@@ -75,7 +75,7 @@ function useRun({ onOver, onDayOver }: DayHooks, family: RunFamily = "account") 
 export function TodayBanner({ main, family = "account", ...hooks }: DayHooks & { main: boolean; family?: RunFamily }) {
   const { clock, noPuzzle, error } = useRun(hooks, family);
   if (clock) return <ClockTodayBanner run={clock} main={main} family={family} />;
-  if (noPuzzle) return <NoPuzzleBanner />;
+  if (noPuzzle) return <NoPuzzleBanner msToReset={noPuzzle.msToReset} />;
   return error ? <p role="alert">{error}</p> : <BannerSkeleton />;
 }
 
@@ -109,7 +109,7 @@ function Waiting({ noPuzzle, error, onPlaying }: { noPuzzle: NoPuzzle | null; er
   // (src/app/to-play.ts).
   const [expectPlay] = useState(expectingPlay);
   useEffect(spendToPlay, []);
-  if (noPuzzle) return <NoPuzzleBanner />;
+  if (noPuzzle) return <NoPuzzleBanner msToReset={noPuzzle.msToReset} />;
   if (error) return <p role="alert">{error}</p>;
   // The frame is up while the state loads on the way into a run, so the page doesn't show its cards for a moment first.
   return expectPlay ? (
@@ -121,10 +121,11 @@ function Waiting({ noPuzzle, error, onPlaying }: { noPuzzle: NoPuzzle | null; er
   );
 }
 
-function NoPuzzleBanner() {
+function NoPuzzleBanner({ msToReset }: { msToReset: number }) {
   return (
     <Banner>
-      <Facts facts={[PAUSED_NOTE]} />
+      <Facts facts={["There's no puzzle today."]} />
+      <ResetCountdown label="A new day starts in" msToReset={msToReset} />
     </Banner>
   );
 }

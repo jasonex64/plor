@@ -1,4 +1,4 @@
--- The answer database behind a format-3 day (docs/milestones/M13-13a-the-base.md, "13a-2 and 13a-3"; the
+-- The answer database behind a day on a clock (docs/milestones/M13-13a-the-base.md, "13a-2 and 13a-3"; the
 -- baseline migration): the IDs an import gives, the display name a merge keeps, and resolving answers as
 -- the base stood when the day was approved. Run with `npm run test:sql`.
 begin;
@@ -31,14 +31,14 @@ select is((select name from private.thing where id = '00000000-0000-5000-8000-00
 
 select private.define_category('ae_animal', 'animal', 'wikidata', 'ae-animal', null);
 -- A day approved now, whose start has passed (so its answers are fixed as of the approval, 13b): question 1 is "Name
--- an animal" with bear as the host answer; question 2 the animals that are member_of the pack (only dog).
+-- an animal"; question 2 the animals that are member_of the pack (only dog). A day on a clock has no host answers, so nothing
+-- resolves as caught (M23 23f-3b; before it a format 3 day's host answer caught what sat under it).
 insert into private.puzzle (game_id, puzzle_date, content) values ('offbeat', '2000-01-01', jsonb_build_object(
-  'format', 3, 'game_id', 'offbeat', 'date', '2000-01-01', 'approved_at', now(), 'questions', jsonb_build_array(jsonb_build_object(
-    'prompt', 'Name an animal', 'category', 'ae_animal', 'host_bank', jsonb_build_array('00000000-0000-5000-8000-00000000ae01'),
-    'host_answers', jsonb_build_array('00000000-0000-5000-8000-00000000ae01'), 'levels', '{}'::jsonb,
+  'format', 4, 'game_id', 'offbeat', 'date', '2000-01-01', 'approved_at', now(), 'questions', jsonb_build_array(jsonb_build_object(
+    'prompt', 'Name an animal', 'category', 'ae_animal', 'levels', '{}'::jsonb,
     'root', '00000000-0000-5000-8000-00000000ae00', 'member_of', null, 'members', 3),
   jsonb_build_object(
-    'prompt', 'Name a pack animal', 'category', 'ae_pack', 'host_bank', '[]'::jsonb, 'host_answers', '[]'::jsonb, 'levels', '{}'::jsonb,
+    'prompt', 'Name a pack animal', 'category', 'ae_pack', 'levels', '{}'::jsonb,
     'root', '00000000-0000-5000-8000-00000000ae00', 'member_of', '00000000-0000-5000-8000-00000000ae05', 'members', 1))));
 create function pg_temp.resolve(p_texts text[]) returns table (alias text, thing_id uuid, caught boolean)
   language sql as 'select r.alias, r.thing_id, r.caught from private.resolve_answer(''offbeat'', ''2000-01-01'', 0, p_texts) r order by r.alias';
@@ -46,8 +46,8 @@ create function pg_temp.resolve(p_texts text[]) returns table (alias text, thing
 select results_eq($$select * from pg_temp.resolve(array['ae dog'])$$, $$values ('ae dog'::text, '00000000-0000-5000-8000-00000000ae03'::uuid, false)$$,
   'a member resolves, not caught');
 select results_eq($$select * from pg_temp.resolve(array['ae polar bear', 'ae ursus maritimus'])$$,
-  $$values ('ae polar bear'::text, '00000000-0000-5000-8000-00000000ae02'::uuid, true), ('ae ursus maritimus', '00000000-0000-5000-8000-00000000ae02'::uuid, true)$$,
-  'what sits under the host answer is caught, by any name');
+  $$values ('ae polar bear'::text, '00000000-0000-5000-8000-00000000ae02'::uuid, false), ('ae ursus maritimus', '00000000-0000-5000-8000-00000000ae02'::uuid, false)$$,
+  'what sits under the category''s root resolves by any name, and is caught by no host answer');
 select is_empty($$select * from pg_temp.resolve(array['ae rock'])$$, 'a thing outside the category resolves to nothing');
 select is_empty($$select * from pg_temp.resolve(array['ae animal'])$$, 'nor does the category''s root, by its own name');
 select ok(array['00000000-0000-5000-8000-00000000ae01'::uuid, '00000000-0000-5000-8000-00000000ae00'::uuid]
@@ -73,7 +73,7 @@ insert into private.puzzle (game_id, puzzle_date, content)
 select is_empty($$select * from private.resolve_answer('offbeat', '2000-01-03', 0, array['ae dog'])$$,
   'an alias added after the day was approved doesn''t resolve');
 select throws_ok($$select * from private.resolve_answer('offbeat', '2000-01-02', 0, array['ae dog'])$$, 'P0001', null,
-  'a day that isn''t an approved format-3 day can''t be resolved');
+  'a day that isn''t an approved day on a clock can''t be resolved');
 
 select is((select name from private.thing_names(array['00000000-0000-5000-8000-00000000ae02'::uuid])), 'polar bear', 'thing_names gives main names');
 

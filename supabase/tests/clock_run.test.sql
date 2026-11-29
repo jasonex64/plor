@@ -6,7 +6,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(88);
+select plan(86);
 
 -- Real puzzles and runs may exist for the days used here. The whole file runs in one transaction that is rolled back.
 delete from private.guest_run where puzzle_date between private.today() - 1 and private.today();
@@ -165,11 +165,10 @@ select is(pg_temp.status(side, 3, 'status'), 'in_progress', side || ': 22 second
 select pg_temp.pass(side, 3, '2 seconds') from sides;
 select is(pg_temp.status(side, 3, 'status'), 'survived', side || ': and is over once those have passed') from sides order by side;
 
--- ---- A day of another format keeps its own rules ----
+-- ---- A day of another format takes no clock row ----
 select pg_temp.run(side, 4, private.today() - 1) from sides;
 select throws_ok(format('select pg_temp.ans(%L, 4, private.today() - 1, 0, ''c1'')', side), 'OB018', null, side || ': no clock answer on a day of another format') from sides order by side;
 select throws_ok(format('select pg_temp.fin(%L, 4, private.today() - 1)', side), 'OB018', null, side || ': no Finish there') from sides order by side;
-select throws_ok(format('select pg_temp.open(%L, 4, private.today() - 1, 1)', side), 'OB002', null, side || ': and its Next still waits for an answer') from sides order by side;
 
 select throws_ok(format('select pg_temp.ans(%L, 9, private.today(), 0, ''c1'')', side), '23503', null, side || ': no answer without a run') from sides order by side;
 

@@ -32,7 +32,7 @@ create function pg_temp.judge(p_user uuid, p_typed text, p_missed text[] default
 
 -- What a test run must leave as it was: every game table's count.
 create function pg_temp.counts() returns bigint[] language sql return array[
-  (select count(*) from private.puzzle), (select count(*) from private.run), (select count(*) from private.run_event),
+  (select count(*) from private.puzzle), (select count(*) from private.run),
   (select count(*) from private.question_open), (select count(*) from private.round_word), (select count(*) from private.round_reject),
   (select count(*) from private.points_ledger), (select count(*) from private.guest_run), (select count(*) from private.dictionary_word)];
 create temp table before as select pg_temp.counts() as counts;

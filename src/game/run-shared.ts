@@ -28,16 +28,15 @@ export async function msToReset(db: Db): Promise<number> {
   return rows[0].ms;
 }
 
-// Logs typed text that named no entry for the question the player is on, at no cost to the run (human, 2026-10-18). On a day
-// on a clock private.record_miss only stores the text and decides nothing from it (supabase/migrations/20261126081829_
-// clock_day_misses.sql), so the arguments it takes for judging a miss are passed as nothing. The table's check allows 1 to 40
-// characters; longer text is rejected and nothing is stored.
+// Logs typed text that named no entry for the question the player is on, at no cost to the run (human, 2026-10-18).
+// private.record_miss only stores the text and decides nothing from it (supabase/migrations/20261128234918_wipe_old_offbeat.sql).
+// The table's check allows 1 to 40 characters; longer text is rejected and nothing is stored.
 export async function logMiss(db: Db, userId: string, date: string, index: number, typed: string): Promise<void> {
   let logged: boolean;
   try {
     ({
       rows: [{ logged }],
-    } = await db.query<{ logged: boolean }>("select private.record_miss($1, $2, $3::date, $4, $5, $6, false, false, 0, 0) as logged", [
+    } = await db.query<{ logged: boolean }>("select private.record_miss($1, $2, $3::date, $4, $5, $6) as logged", [
       userId,
       GAME_ID,
       date,
