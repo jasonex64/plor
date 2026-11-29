@@ -71,9 +71,22 @@ export const lowContrast = (look: Locator) =>
 
 // No decoration's box crosses a protected thing's (criterion 5): the look has at least one decoration on the screen,
 // so the check isn't of nothing, and each protected thing is on show. mark: the attribute the look's decorations carry.
+// And a look keeps the app's rule that only what can be pressed is raised (docs/DESIGN.md, Rules; e2e/calm.e2e.ts,
+// `shadowed`, which reads only the pages it visits): nothing in it but an enabled button or a link casts a shadow, as
+// a box-shadow that isn't inset or as a drop-shadow filter.
 export async function expectUncovered(look: Locator, kept: Locator[], mark: "data-doodle" | "data-album" = "data-doodle"): Promise<void> {
   const decorations = look.locator(`[${mark}]`).filter({ visible: true });
   expect(await decorations.count()).toBeGreaterThan(0);
+  const raised = await look.evaluate((root) =>
+    [root, ...root.querySelectorAll("*")]
+      .filter((el) => el.getClientRects().length > 0 && !((el.tagName === "BUTTON" && !(el as HTMLButtonElement).disabled) || el.tagName === "A"))
+      .filter((el) => {
+        const style = getComputedStyle(el);
+        return style.filter.includes("drop-shadow") || (style.boxShadow !== "none" && style.boxShadow.split(/,(?![^(]*\))/).some((layer) => !layer.includes("inset")));
+      })
+      .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class")).slice(0, 40)}`),
+  );
+  expect(raised).toEqual([]);
   const boxes = await decorations.evaluateAll((els, mark) => els.map((el) => ({ name: el.getAttribute(mark), ...el.getBoundingClientRect().toJSON() })), mark);
   for (const thing of kept) {
     await expect(thing).toBeVisible();

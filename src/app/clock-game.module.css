@@ -265,7 +265,7 @@ div.play > button {
 
 /* An accepted answer is a sticker of its tier's kind (mock E3, .stk): white paper 5px wide round a frame, the frame
    round a white label that holds the answer's name over its tier, its seconds and its points; tilted 2 degrees, with
-   the paper's hairline edge and shadow. A Common one's frame is a 1.5px line of the album's navy, an Uncommon one's 6px
+   the paper's hairline edge. A Common one's frame is a 1.5px line of the album's navy, an Uncommon one's 6px
    of navy and pale-blue stripes, a Rare one's 7px of foil. Its colours are the sticker's own in both versions. */
 .stuck {
   position: relative;
@@ -275,9 +275,7 @@ div.play > button {
   border: 5px solid var(--album-sticker);
   border-radius: 13px 17px 12px 18px / 17px 12px 18px 13px;
   background: var(--album-navy);
-  box-shadow:
-    0 0 0 1px var(--album-sticker-edge),
-    1.5px 2.5px 0 var(--album-sticker-shade);
+  outline: 1px solid var(--album-sticker-edge);
   color: var(--album-sticker-ink);
   rotate: -2deg;
   animation: stick 300ms var(--ease) both;

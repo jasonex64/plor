@@ -14,9 +14,7 @@
   /* The page, the card laid on it (the answer box, a result's rows), and the edges of the pages under it. */
   --album-page: light-dark(#f8f3e4, #15161b);
   --album-card: light-dark(#fffdf6, #20222a);
-  --album-edge-near: light-dark(#ece5d0, #3b3e49);
   --album-edge-mid: light-dark(#8d8672, #0b0c10);
-  --album-edge-far: light-dark(#6f6957, #2c2f38);
   --album-rule: light-dark(#d9d2bd, #33363f);
   /* The writing: the page's ink, quieter writing (mock E3's placeholder), the ballpoint and the red pen; on a black page
      a white, a pale blue and a coral gel pen. */
@@ -30,14 +28,13 @@
   --album-pale: light-dark(#d5e0f8b3, #a9bde880);
   --album-lattice: light-dark(#a9bde84d, #a9bde838);
   /* The stickers, the same in both versions: white paper with the album's ink on it, the navy and pale-blue stripes of
-     an Uncommon one, the foil's yellow of a Rare one's label, and the paper's hairline edge and shadow. */
+     an Uncommon one, the foil's yellow of a Rare one's label, and the paper's hairline edge. */
   --album-sticker: #ffffff;
   --album-sticker-ink: #212b43;
   --album-navy: #2f3d5c;
   --album-stripe: #a9bde8;
   --album-lit: #ffd84d;
   --album-sticker-edge: light-dark(#2f3d5c55, #00000080);
-  --album-sticker-shade: light-dark(#2f3d5c40, #000000a6);
   --album-holo: conic-gradient(from 40deg at 28% 35%, #ffd84d, #ffb3dc, #9fdcff, #b9f7be, #ffe95c, #cdb8ff, #ffbe94, #ffd84d);
   /* Gold foil, still: a band's run of stops (mock E3's #fg, 31px across and 58px down a repeat) and a star's ten flat
      facets (STARP), clockwise from its top point. */
@@ -94,17 +91,15 @@
 }
 
 /* The album's page (mock E3, .sheet): the play frame's column, 430px at its widest (.phone), its parts 8px apart, with
-   the edges of the pages under it showing at its right and foot. */
+   the edges of the pages under it showing at its right and foot, drawn as a flat double line: only what can be
+   pressed casts a shadow (docs/DESIGN.md, Rules). */
 .look .page > div,
 .leaf {
   position: relative;
   border-radius: var(--album-page-corners);
   background: var(--album-page);
-  box-shadow:
-    2px 2.5px 0 var(--album-edge-near),
-    2.5px 3px 0 var(--album-edge-mid),
-    4.5px 5.5px 0 var(--album-edge-near),
-    5px 6px 0 var(--album-edge-far);
+  border: double var(--album-edge-mid);
+  border-width: 0 5px 6px 0;
 }
 
 .look .page > div {
@@ -143,10 +138,7 @@
 .leaf > div > div:first-child {
   margin: -6px -6px 2px;
   border-radius: var(--album-label-corners);
-  box-shadow:
-    0 0 0 3px var(--album-sticker),
-    0 0 0 4px var(--album-sticker-edge),
-    2px 3px 0 4px var(--album-sticker-shade);
+  outline: 3px solid var(--album-sticker);
   rotate: -0.5deg;
 }
 
@@ -299,13 +291,12 @@
   right: -5px;
 }
 
-/* A foil star (mock E3, STARP): ten flat facets inside a white die-cut edge, with the sticker's shadow. On each corner
+/* A foil star (mock E3, STARP): ten flat facets inside a white die-cut edge. On each corner
    of the page at step 3 it is 22px (the mock's 76px drawing at 0.3), centred 1px out from the corner, so it reaches 10px
    into the page, short of the 12px its margin keeps clear. */
 .star {
   width: 22px;
   height: 22px;
-  filter: drop-shadow(0.5px 1px 0 var(--album-sticker-shade));
 }
 
 .star::before,
@@ -457,9 +448,7 @@
   padding: 2.5px;
   border-radius: 5px 7px 5px 7px / 7px 5px 7px 5px;
   background: var(--album-sticker);
-  box-shadow:
-    0 0 0 0.8px var(--album-sticker-edge),
-    0 0.5px 2.5px var(--album-sticker-shade);
+  outline: 0.8px solid var(--album-sticker-edge);
   rotate: var(--a);
 }
 
@@ -519,7 +508,6 @@
   inset: -1px -8px;
   border-radius: 9px;
   background: var(--album-cover);
-  box-shadow: 0 0 4px 3px var(--album-cover);
 }
 
 /* On the start card: one sticker of each kind, stuck beside the rules that tell them apart. */

@@ -87,14 +87,13 @@
 }
 
 /* Out of the frame (answer 140: the start card and the result were never drawn): a sheet of the paper around the game's
-   card, a pencil line for its edge and its shadow on the desk, 20px clear at the top for the tape and at the left for
+   card, a pencil line for its edge, 20px clear at the top for the tape and at the left for
    the margin line. */
 .sheet {
   position: relative;
   padding: 20px 12px 14px 20px;
   border: 1.5px solid var(--doodle-pencil);
   border-radius: 4px 10px 6px 12px / 10px 5px 12px 6px;
-  box-shadow: 3px 4px 0 var(--doodle-grid);
 }
 
 /* A strip of pink tape holding the sheet, across its top edge. */
