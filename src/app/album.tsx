@@ -213,3 +213,24 @@ export function Samples() {
     </div>
   );
 }
+
+// The game's band on its card on Today and the front page (src/app/game.tsx, Band; 20o-3): the class that gives the band
+// the look's colours and none of the theme's slots, and its two stickers, an Uncommon one at the left end and a Rare one
+// at the right, sized as the row's are (docs/research/mocks/20m-3/e3-fancier-page-and-stickers.html, DIM), each centred
+// 24px in from its end and halfway down, tilted as the start card's samples are.
+export const BAND = styles.band;
+
+const BAND_STICKERS: [Tier, Record<string, string>][] = [
+  ["uncommon", { "--w": "37px", "--h": "18px", "--c": "0", "--j": "24px", "--y": "50%", "--a": "-7deg" }],
+  ["rare", { "--w": "39px", "--h": "19px", "--c": "1", "--j": "-24px", "--y": "50%", "--a": "5deg" }],
+];
+
+export function BandArt() {
+  return (
+    <>
+      {BAND_STICKERS.map(([tier, at]) => (
+        <i key={tier} aria-hidden="true" data-album="band-sticker" data-tier={tier} className={styles.mini} style={at as CSSProperties} />
+      ))}
+    </>
+  );
+}

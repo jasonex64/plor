@@ -85,7 +85,7 @@ test("Offbeat's start card, play screen and result wear the album, light and dar
   await page.goto("/");
   await signInAndPick(page, "og");
   await expect(page.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
-  // Today has asked for no font of the look's: the card there is plain until 20o-3.
+  // Today has asked for no font of the look's: the band of the card there wears the look in the app's own font (20o-3).
   await page.evaluate(() => document.fonts.ready);
   const before = fonts.size;
 

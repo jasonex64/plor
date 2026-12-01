@@ -4,8 +4,10 @@
    theme), and the screens name them (substrings.module.css). The light values, the two wobbly outlines, the blob and the
    squared paper are mock D's (docs/research/mocks/20m/d-fragments-doodle.html, its :root and .phone). The dark values were
    never drawn: they are this ticket's judgement (answer 140), a page of dark sketchbook paper drawn on in chalk and gel
-   pen, each text held to 4.5 to 1 by e2e/fragments-look.e2e.ts. */
-.look {
+   pen, each text held to 4.5 to 1 by e2e/fragments-look.e2e.ts. The game's band on its card on Today and the front page
+   (.band, below; 20o-3) takes the same colours and none of the theme's slots, so the card under it stays Plor's own. */
+.look,
+.band {
   /* The paper, the cards laid on it, its squares and its red margin line. */
   --doodle-paper: light-dark(#f8f6ee, #1f1724);
   --doodle-card: light-dark(#fffdf6, #2b2031);
@@ -34,8 +36,12 @@
   --doodle-blob: 50% 46% 52% 44% / 48% 54% 44% 52%;
   /* A highlighter's stroke end (mock D, mark). */
   --doodle-stroke-end: 3px 8px 4px 9px;
+  /* The small wobble of the keys in mock D (.kr b). */
+  --doodle-key: 12px 5px 11px 6px / 6px 11px 5px 12px;
   --doodle-display: var(--font-doodle), cursive;
+}
 
+.look {
   /* The kit's pieces read the theme's slots (globals.css), so inside the look they draw in the look's colours with no
      copy of the kit: the page and the cards, the marker for text and outlines, the highlighter for the main button and
      the soft fills a wash of the marker (10% and 20%, as the themes' own are). A button's corners are the second
@@ -53,7 +59,7 @@
   --soft-strong: light-dark(#3f1d4433, #f4e9f633);
   --danger: var(--doodle-red);
   --r-button: var(--doodle-wobble-2);
-  --r-small: 12px 5px 11px 6px / 6px 11px 5px 12px;
+  --r-small: var(--doodle-key);
   background-color: var(--doodle-paper);
   color: var(--doodle-ink);
 }
@@ -140,4 +146,60 @@
 .star {
   width: 120px;
   height: 36px;
+}
+
+/* The game's band on its card on Today and the signed-out front page (src/app/game.tsx, Band; docs/milestones/
+   M20-20o-game-looks.md, 20o-3, answers 138 and 139; never drawn, so this ticket's judgement, answer 140). Only the band
+   wears the look, and it keeps the game's own plum as its ground (answer 139; e2e/today-games.e2e.ts holds it), so the
+   emblem's white lines read as they always did: the paper's 18px squares are ruled over the plum at a quarter strength,
+   the game's name is on a slip of the paper, outlined in the marker over a stroke of the highlighter, and a squiggle
+   and a star are drawn in the two highlighters in the room game.module.css keeps at the band's ends. The name stays in
+   the app's own font: Today asks for no font of a look's (e2e/fragments-look.e2e.ts). */
+.band[data-look-band] {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--doodle-grid) 25%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--doodle-grid) 25%, transparent) 1px, transparent 1px);
+  background-size:
+    100% 18px,
+    18px 100%;
+}
+
+/* The slip: the paper's card with the marker's outline drawn inside its edge, so the band is no taller for it, its
+   corners the small wobble of mock D's keys, and the highlighter across the lower half of the name (mock D, mark). */
+.band[data-look-band] h2 {
+  padding: 0 10px;
+  border-radius: var(--doodle-key);
+  background: linear-gradient(transparent 52%, var(--doodle-swipe) 52% 90%, transparent 90%) 6px 0 / calc(100% - 12px) 100% no-repeat var(--doodle-card);
+  box-shadow: inset 0 0 0 2px var(--doodle-ink);
+  color: var(--doodle-ink);
+}
+
+/* The band's two drawings, the marker's 2.5px stroke (.drawing) in the highlighters, which show on the plum in both
+   versions: each 8px in from an end, halfway down. */
+.bandArt {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  overflow: visible;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.squiggle {
+  left: 8px;
+  width: 32px;
+  height: 13px;
+  stroke: var(--doodle-pink);
+  rotate: -6deg;
+}
+
+.bandStar {
+  right: 8px;
+  width: 26px;
+  height: 24px;
+  stroke: var(--doodle-highlighter);
+  rotate: 8deg;
 }
