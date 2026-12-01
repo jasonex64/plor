@@ -5,8 +5,11 @@
    edges, the stickers and the foil are mock E3's (docs/research/mocks/20m-3/e3-fancier-page-and-stickers.html, its :root,
    .phone, .sheet, .ms, .stk and the script's foil stops). The dark values were never drawn: they are this ticket's
    judgement (answer 140), a dark-covered album with black pages written on in gel pen, its stickers and foil as bright
-   as in the light one, each text held to 4.5 to 1 by e2e/offbeat-look.e2e.ts. */
-.look {
+   as in the light one, each text held to 4.5 to 1 by e2e/offbeat-look.e2e.ts. The game's band on its card on Today and
+   the front page (.band, below; 20o-3) takes the same colours and none of the theme's slots, so the card under it stays
+   Plor's own. */
+.look,
+.band {
   /* The album's cover, Offbeat's navy, and the two slants of its cross-hatch. */
   --album-cover: light-dark(#2f3d5c, #1c2540);
   --album-hatch-up: light-dark(#ffffff0b, #ffffff0a);
@@ -46,7 +49,9 @@
   --album-box-corners: 9px 6px 10px 5px / 5px 10px 6px 9px;
   --album-label-corners: 9px 12px 8px 13px / 12px 8px 13px 9px;
   --album-display: var(--font-album), cursive;
+}
 
+.look {
   /* The kit's pieces read the theme's slots (globals.css), so inside the look they draw in the look's colours with no
      copy of the kit: the page and the card on it, the ink for text and outlines, the navy label for the main button and
      the soft fills a wash of the pen (10% and 20% light, 15% and 30% dark, as the themes' own are). */
@@ -607,4 +612,26 @@
   .mini.landing {
     animation: none;
   }
+}
+
+/* The game's band on its card on Today and the signed-out front page (src/app/game.tsx, Band; docs/milestones/
+   M20-20o-game-looks.md, 20o-3, answers 138 and 139; never drawn, so this ticket's judgement, answer 140). Only the band
+   wears the look, and it keeps the game's own navy as its ground (answer 139; e2e/today-games.e2e.ts holds it), which
+   is the album's cover: the cover's cross-hatch is drawn over it, the game's name is on a slip of the album's page,
+   underlined in the pen and level, so its box stays in its line (e2e/guest-play.e2e.ts reads it), and a small sticker lies at each end, in the room
+   game.module.css keeps there. The name stays in the app's own font: Today asks for no font of a look's
+   (e2e/offbeat-look.e2e.ts). */
+.band[data-look-band] {
+  background-image:
+    repeating-linear-gradient(58deg, var(--album-hatch-up) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-58deg, var(--album-hatch-down) 0 1px, transparent 1px 7px);
+}
+
+.band[data-look-band] h2 {
+  padding: 0 10px;
+  border-radius: var(--album-page-corners);
+  background: var(--album-page);
+  color: var(--album-ink);
+  text-decoration: underline 1.5px var(--album-pen);
+  text-underline-offset: 3px;
 }

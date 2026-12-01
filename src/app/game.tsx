@@ -21,6 +21,8 @@ import { Line, Skeleton } from "./skeleton";
 import { expectingPlay, spendToPlay } from "./to-play";
 import { runRoutes, type RunFamily } from "./run-routes";
 import { ClockGame, ClockTodayBanner } from "./clock-game";
+import { BAND as ALBUM_BAND, BandArt as AlbumBandArt } from "./album";
+import { BAND as DOODLE_BAND, BandArt as DoodleBandArt } from "./doodle";
 
 // run is null on a day with no puzzle, with the time to the reset (M12 12f, F2).
 type RunResponse = { run: ClockState } | { run: null; msToReset: number };
@@ -181,19 +183,31 @@ export const playText = (family: RunFamily) => (family === "guest" ? "Play witho
 export function Banner({ date, game = GAME, page = false, children }: { date?: string; game?: typeof GAME | typeof SUBSTRINGS; page?: boolean; children?: ReactNode }) {
   return (
     <div className={`${kit.card} ${styles.banner} ${gameColour(game.id)}${page ? ` ${styles.page}` : ""}`}>
-      {/* The emblem is on Today's cards and the front page, not on the game's own screen (20n-7, answer 100). */}
-      <Band game={game} date={date} emblem={!page} />
+      {/* The emblem and the look are on Today's cards and the front page; the game's own screen wears its look whole
+          (20n-7, answer 100; 20o-3, answer 138). */}
+      <Band game={game} date={date} card={!page} />
       {children}
     </div>
   );
 }
 
+// Each game's look as its card's band wears it (src/app/album.tsx and doodle.tsx, BAND and BandArt).
+const BAND_LOOKS = {
+  [GAME.id]: { name: "album", band: ALBUM_BAND, Art: AlbumBandArt },
+  [SUBSTRINGS.id]: { name: "doodle", band: DOODLE_BAND, Art: DoodleBandArt },
+};
+
 // A game's band, the first thing in its card: its name, the card's heading, and the day (M20 20k-3, answers 54 and 55).
 // The card's own game class colours it (kit .offbeat, .fragments).
-export function Band({ game, date, emblem = false }: { game: typeof GAME | typeof SUBSTRINGS; date?: string; emblem?: boolean }) {
+// card: the band of a game's card on Today or the front page, which has the game's emblem and wears the game's look, the
+// one part of the card that does (docs/milestones/M20-20o-game-looks.md, 20o-3, answer 138): marked data-look-band, with
+// the look's colours and its drawings, which are for the eye only.
+export function Band({ game, date, card = false }: { game: typeof GAME | typeof SUBSTRINGS; date?: string; card?: boolean }) {
+  const look = card ? BAND_LOOKS[game.id] : null;
   return (
-    <div className={styles.band}>
-      {emblem && <Emblem game={game.id} />}
+    <div data-look-band={look?.name} className={look ? `${styles.band} ${look.band}` : styles.band}>
+      {look && <look.Art />}
+      {card && <Emblem game={game.id} />}
       <h2>{game.name}</h2>
       {/* "Offbeat · Tuesday 17 November", as the Balanced sample's band reads; the dot is seen, not read, and is its own
           element so the day's is the day alone. */}
