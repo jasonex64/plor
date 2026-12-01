@@ -1,4 +1,5 @@
--- The game tables enforce their own rules (docs/milestones/M00-data-design.md §4, §5, §7, §8; M02 ticket).
+-- The game tables enforce their own rules (docs/milestones/M00-data-design.md §4, §5, §7, §8; M02 ticket). The answer-order and
+-- timer rules of the old seven-question run went with it (M23 23f-3b); a day on a clock's are in clock_run.test.sql.
 -- DST instants are tested in src/game/day.db.test.ts, where the dates come from the IANA tz data, not by hand.
 -- Run with `npm run test:sql`.
 begin;
@@ -6,7 +7,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(22);
 
 -- Real puzzles and runs may exist for the days used here (staging during the playtest). The whole file runs in
 -- one transaction that is rolled back, so clearing them changes nothing outside the test (2b review).
@@ -58,76 +59,6 @@ select throws_ok($$insert into private.run (user_id, game_id, puzzle_date) value
 select throws_ok($$insert into private.run (user_id, game_id, puzzle_date) values ('00000000-0000-0000-0000-0000000000a1', 'offbeat', private.today() + 5)$$,
   '23503', null, 'a run needs a published puzzle');
 
--- §5: answers in order, nothing after a match, nothing after the day.
-select throws_ok($$insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched)
-                   values ('00000000-0000-0000-0000-0000000000a1', 'offbeat', private.today(), 1, 'x', false)$$,
-  'OB002', null, 'question 2 cannot be answered before question 1');
-select lives_ok($$insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched)
-                  values ('00000000-0000-0000-0000-0000000000a1', 'offbeat', private.today(), 0, 'x', false)$$,
-  'question 1 is answered');
-select is((select status from private.run_status where user_id = '00000000-0000-0000-0000-0000000000a1'), 'in_progress',
-  'a run with questions left and no match is in_progress');
-select throws_ok($$insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched)
-                   values ('00000000-0000-0000-0000-0000000000a1', 'offbeat', private.today(), 0, 'y', false)$$,
-  'OB002', null, 'an answered question cannot be answered again');
--- M04 13c-4: after an answer, the reveal waits for Next; question 2 opens with a question_open row.
-select is((select deadline from private.run_status where user_id = '00000000-0000-0000-0000-0000000000a1'), null,
-  'a run at the reveal has no deadline');
-select throws_ok($$insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched)
-                   values ('00000000-0000-0000-0000-0000000000a1', 'offbeat', private.today(), 1, 'host', true)$$,
-  'OB006', null, 'question 2 cannot be answered before Next opens it');
-select throws_ok($$insert into private.question_open (user_id, game_id, puzzle_date, question_idx)
-                   values ('00000000-0000-0000-0000-0000000000a1', 'offbeat', private.today(), 0)$$,
-  'OB002', null, 'Next cannot open question 1 again: Start opened it, and it is answered');
-select throws_ok($$insert into private.question_open (user_id, game_id, puzzle_date, question_idx)
-                   values ('00000000-0000-0000-0000-0000000000a1', 'offbeat', private.today(), 2)$$,
-  'OB002', null, 'Next opens only the question after the last answer');
-select lives_ok($$insert into private.question_open (user_id, game_id, puzzle_date, question_idx)
-                  values ('00000000-0000-0000-0000-0000000000a1', 'offbeat', private.today(), 1)$$,
-  'Next opens question 2');
-select lives_ok($$insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched)
-                  values ('00000000-0000-0000-0000-0000000000a1', 'offbeat', private.today(), 1, 'host', true)$$,
-  'question 2 is answered with a match');
-select is((select status from private.run_status where user_id = '00000000-0000-0000-0000-0000000000a1'), 'died',
-  'a run with a match died');
-
-insert into private.run (user_id, game_id, puzzle_date) values ('00000000-0000-0000-0000-0000000000a2', 'offbeat', private.today());
-insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched) values
-  ('00000000-0000-0000-0000-0000000000a2', 'offbeat', private.today(), 0, 'x', true);
-select throws_ok($$insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched)
-                   values ('00000000-0000-0000-0000-0000000000a2', 'offbeat', private.today(), 1, 'y', false)$$,
-  'OB003', null, 'nothing can be answered after a match');
-
-insert into private.run (user_id, game_id, puzzle_date) values ('00000000-0000-0000-0000-0000000000a3', 'offbeat', private.today());
-insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched) values
-  ('00000000-0000-0000-0000-0000000000a3', 'offbeat', private.today(), 0, 'x', false);
-insert into private.question_open (user_id, game_id, puzzle_date, question_idx) values
-  ('00000000-0000-0000-0000-0000000000a3', 'offbeat', private.today(), 1);
-insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched) values
-  ('00000000-0000-0000-0000-0000000000a3', 'offbeat', private.today(), 1, 'y', false);
-select is((select status from private.run_status where user_id = '00000000-0000-0000-0000-0000000000a3' and puzzle_date = private.today()),
-  'survived', 'a run that answered every question without a match survived');
-select throws_ok($$insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched)
-                   values ('00000000-0000-0000-0000-0000000000a3', 'offbeat', private.today(), 2, 'z', false)$$,
-  'OB003', null, 'nothing can be answered after the last question');
-
--- M04 13c-2: 20 seconds per question, and the timer, not midnight, ends an unfinished run (human, 2026-10-21).
--- Yesterday's run started just now, as if just before midnight: it can still be answered.
-insert into private.run (user_id, game_id, puzzle_date) values ('00000000-0000-0000-0000-0000000000a3', 'offbeat', private.today() - 1);
-select lives_ok($$insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched)
-                  values ('00000000-0000-0000-0000-0000000000a3', 'offbeat', private.today() - 1, 0, 'x', false)$$,
-  'a run started before the reset can be answered after it');
-select is((select status from private.run_status where user_id = '00000000-0000-0000-0000-0000000000a3' and puzzle_date = private.today() - 1),
-  'in_progress', 'it is still in progress while its question has time left');
--- A run whose current question started 21 seconds ago.
-insert into private.run (user_id, game_id, puzzle_date, started_at)
-  values ('00000000-0000-0000-0000-0000000000a2', 'offbeat', private.today() + 1, statement_timestamp() - interval '21 seconds');
-select throws_ok($$insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched)
-                   values ('00000000-0000-0000-0000-0000000000a2', 'offbeat', private.today() + 1, 0, 'x', false)$$,
-  'OB005', null, 'an answer after the question''s 20 seconds is time_up, raised by the trigger');
-select is((select status from private.run_status where user_id = '00000000-0000-0000-0000-0000000000a2' and puzzle_date = private.today() + 1),
-  'timed_out', 'a run whose question ran out of time is timed out');
-
 -- Logged misses: 1 to 40 characters, already trimmed.
 select lives_ok($$insert into private.missed_answer (user_id, game_id, puzzle_date, question_idx, typed)
                   values ('00000000-0000-0000-0000-0000000000a1', 'offbeat', private.today(), 0, repeat('a', 40))$$,
@@ -144,16 +75,15 @@ select throws_ok($$insert into private.missed_answer (user_id, game_id, puzzle_d
 
 -- §7: append-only for plor_app; service_role gets nothing.
 select ok(not has_table_privilege('plor_app', t, 'update, delete, truncate'), t || ': plor_app cannot update, delete or truncate')
-  from unnest(array['private.run', 'private.run_event', 'private.missed_answer', 'private.puzzle']) as t;
+  from unnest(array['private.run', 'private.missed_answer', 'private.puzzle']) as t;
 select ok(not has_table_privilege('plor_app', t, 'insert, update, delete, truncate'), t || ': plor_app writes it only through its guarded function (M06)')
   from unnest(array['private.puzzle']) as t;
 
--- §7: account deletion (M12) cascades through runs, answers and misses even though nobody holds DELETE.
+-- §7: account deletion (M12) cascades through runs and misses even though nobody holds DELETE.
 delete from auth.users where id = '00000000-0000-0000-0000-0000000000a1';
 select is((select count(*)::int from private.run where user_id = '00000000-0000-0000-0000-0000000000a1')
-        + (select count(*)::int from private.run_event where user_id = '00000000-0000-0000-0000-0000000000a1')
         + (select count(*)::int from private.missed_answer where user_id = '00000000-0000-0000-0000-0000000000a1'),
-  0, 'deleting the auth user deletes their runs, answers and misses');
+  0, 'deleting the auth user deletes their runs and misses');
 
 select * from finish();
 rollback;

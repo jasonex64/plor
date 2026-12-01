@@ -10,10 +10,6 @@ played from two tabs at once, checked in every order of steps by TLC. An answer,
 insert whose trigger takes the run's row lock before it reads, so the check and the write are one step; the model also
 holds the run without that lock, to show the rules need it (docs/milestones/PROCESS-formal-verification.md).
 
-The seven-question run of a format 3 day is no longer modelled: 23c replaced its model with this one, and 23f removes
-its code. Until then a change to `answer_rule`, `open_rule`, `check_run_event` or `run_status`'s first branch has no
-check here.
-
 ## The rules
 
 Each holds in the code today, in every order of steps, with each tab free to send any question number and any answer
@@ -87,4 +83,3 @@ Once the check passes and the model describes the code at the new commit, move t
 - The time between a trigger's check and its commit: a reader in those few milliseconds can see a run as over that an
   answer on its way then extends.
 - The day ending at midnight, the guest purge, the ledger, the live board, more than two tabs.
-- The seven-question run (above).

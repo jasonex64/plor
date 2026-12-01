@@ -1,7 +1,7 @@
 -- The live board on a day on a clock (docs/milestones/M23-23d-the-screens.md, "The live board"; the human, 2026-11-25, answer
 -- 47): a run's start, each accepted answer, each Next and its Finish reach the player's own board and every friend's, a friend
 -- who has not played included, as friend_status version 3 with the run's points. A stranger hears nothing, and no message holds an
--- answer. A format 3 day's messages are live_board.test.sql's. Run with `npm run test:sql`. Needs the Realtime service running.
+-- answer. Who may read a board is live_board.test.sql's. Run with `npm run test:sql`. Needs the Realtime service running.
 begin;
 -- Same preamble as plor_app_role.test.sql: remote runs log in as cli_login_postgres.
 set local role postgres;

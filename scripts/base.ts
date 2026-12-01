@@ -278,7 +278,7 @@ async function fetchTaxa(root: string): Promise<Map<string, Taxon>> {
       if (!list.includes(r.name.value)) list.push(r.name.value);
     }
   });
-  // Ancestors of the named taxa, up to root: the tree a host answer covers.
+  // Ancestors of the named taxa, up to root: the tree the answers sit in.
   const climb = [...taxa.keys()];
   while (climb.length) {
     const id = climb.pop()!;

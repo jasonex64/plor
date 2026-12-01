@@ -1,21 +1,20 @@
 -- Guest play's data (docs/milestones/M18-guest-play.md, 18b; DECISIONS.md, Current, "Guest play"): the tables, what
--- plor_app may touch, the tally, the two delete functions, and the same order, clock and round rules as a signed-in
--- run's, run on both table sets with the same cases. Run with `npm run test:sql`.
+-- plor_app may touch, the purge, and the same round rules as a signed-in Fragments run's, run on both table sets with the
+-- same cases (a day on a clock's are clock_run.test.sql's; the old seven-question run's went with it, M23 23f-3b). Run with `npm run test:sql`.
 begin;
 -- Same preamble as plor_app_role.test.sql: remote runs log in as cli_login_postgres.
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(115);
+select plan(64);
 
 -- Real puzzles and runs may exist for the days used here. The whole file runs in one transaction that is rolled back.
 delete from private.guest_run where puzzle_date between private.today() - 1 and private.today() + 445;
 delete from private.run where puzzle_date between private.today() - 1 and private.today() + 445;
 delete from private.puzzle where puzzle_date between private.today() - 1 and private.today() + 445;
-delete from private.guest_tally where puzzle_date between private.today() - 1 and private.today() + 445;
 
 create function pg_temp.puzzle(day date) returns jsonb language sql
-  return jsonb_build_object('format', 1, 'game_id', 'offbeat', 'date', day::text, 'questions', '[{}, {}]'::jsonb);
+  return jsonb_build_object('format', 4, 'game_id', 'offbeat', 'date', day::text, 'questions', '[{}, {}, {}]'::jsonb);
 insert into private.puzzle (game_id, puzzle_date, content) values
   ('offbeat', private.today() - 1, pg_temp.puzzle(private.today() - 1)),
   ('offbeat', private.today(), pg_temp.puzzle(private.today()));
@@ -47,11 +46,6 @@ begin
   execute format('insert into private.%I (%I, game_id, puzzle_date, started_at) values (%L, %L, %L, statement_timestamp() - %L::interval)',
     pg_temp.pre(side) || 'run', pg_temp.kc(side), pg_temp.key(side, n), game, day, ago);
 end $$;
-create function pg_temp.ev(side text, n int, day date, idx int, entry text, matched boolean) returns void language plpgsql as $$
-begin
-  execute format('insert into private.%I (%I, game_id, puzzle_date, question_idx, entry_id, matched) values (%L, ''offbeat'', %L, %s, %L, %L)',
-    pg_temp.pre(side) || 'run_event', pg_temp.kc(side), pg_temp.key(side, n), day, idx, entry, matched);
-end $$;
 create function pg_temp.open(side text, n int, day date, idx int, game text default 'offbeat') returns void language plpgsql as $$
 begin
   execute format('insert into private.%I (%I, game_id, puzzle_date, question_idx) values (%L, %L, %L, %s)',
@@ -63,13 +57,6 @@ begin
   execute format('select status from private.%I where %I = %L and game_id = %L and puzzle_date = %L',
     pg_temp.pre(side) || 'run_status', pg_temp.kc(side), pg_temp.key(side, n), game, day) into s;
   return s;
-end $$;
-create function pg_temp.deadline_null(side text, n int, day date) returns boolean language plpgsql as $$
-declare b boolean;
-begin
-  execute format('select deadline is null from private.%I where %I = %L and game_id = ''offbeat'' and puzzle_date = %L',
-    pg_temp.pre(side) || 'run_status', pg_temp.kc(side), pg_temp.key(side, n), day) into b;
-  return b;
 end $$;
 -- A table's row count for one key, whatever the side (the tables of a game 2 run).
 create function pg_temp.rows_of(side text, n int, tbl text) returns int language plpgsql as $$
@@ -114,29 +101,19 @@ select is((select count(*)::int from pg_constraint c
 select is((select count(*)::int from pg_trigger t
            where t.tgrelid::regclass::text like 'private.guest\_%' and t.tgfoid = 'private.broadcast_board()'::regprocedure), 0,
   'no guest table has a board broadcast trigger');
-select is((select array_agg(column_name::text order by ordinal_position) from information_schema.columns
-           where table_schema = 'private' and table_name = 'guest_tally'),
-  array['game_id', 'puzzle_date', 'question_idx', 'entry_id', 'matched', 'n'],
-  'guest_tally holds the day, the question, the answer, whether it caught, and a count');
-select is((select count(*)::int from information_schema.columns
-           where table_schema = 'private' and table_name = 'guest_tally' and column_name ~* '(token|hash|run|time|_at$|created|order|seq|id$)' and column_name <> 'game_id' and column_name <> 'entry_id'), 0,
-  'and no column that names a run, a token, a time or an order');
 select ok((select bool_and(c.relrowsecurity) from pg_class c where c.relnamespace = 'private'::regnamespace and c.relname like 'guest\_%' and c.relkind = 'r'),
   'every guest table has row-level security on');
 select is((select count(*)::int from pg_policies where schemaname = 'private' and tablename like 'guest\_%' and roles <> '{plor_app}'), 0,
   'and its policies are for plor_app alone');
 
--- What plor_app may touch: no wider than the player tables' (select and insert on the three run tables, select on the
--- status view), the tally and round words read only, nothing on round_reject, no delete anywhere.
-select ok(has_table_privilege('plor_app', 'private.guest_run', 'select, insert') and has_table_privilege('plor_app', 'private.guest_run_event', 'select, insert')
-  and has_table_privilege('plor_app', 'private.guest_question_open', 'select, insert'), 'plor_app reads and inserts guest runs, answers and opens');
+-- What plor_app may touch: no wider than the player tables' (select and insert on the run and the opens, select on the
+-- status view), round words read only, nothing on round_reject, no delete anywhere.
+select ok(has_table_privilege('plor_app', 'private.guest_run', 'select, insert') and has_table_privilege('plor_app', 'private.guest_question_open', 'select, insert'),
+  'plor_app reads and inserts guest runs and opens');
 select ok(not has_table_privilege('plor_app', 'private.guest_run', 'update, delete, truncate, references, trigger')
-  and not has_table_privilege('plor_app', 'private.guest_run_event', 'update, delete, truncate, references, trigger')
   and not has_table_privilege('plor_app', 'private.guest_question_open', 'update, delete, truncate, references, trigger'), 'and changes none of them');
 select ok(not (select bool_or(has_table_privilege('plor_app', c.oid, 'delete')) from pg_class c
                where c.relnamespace = 'private'::regnamespace and c.relname like 'guest\_%' and c.relkind = 'r'), 'plor_app cannot delete from any guest table');
-select ok(has_table_privilege('plor_app', 'private.guest_tally', 'select')
-  and not has_table_privilege('plor_app', 'private.guest_tally', 'insert, update, delete, truncate, references, trigger'), 'plor_app reads guest_tally and writes none of it');
 select ok(has_table_privilege('plor_app', 'private.guest_round_word', 'select')
   and not has_table_privilege('plor_app', 'private.guest_round_word', 'insert, update, delete, truncate, references, trigger'), 'plor_app reads guest_round_word and cannot insert');
 select ok(not has_table_privilege('plor_app', 'private.guest_round_reject', 'select, insert, update, delete, truncate, references, trigger'), 'plor_app has nothing on guest_round_reject');
@@ -144,41 +121,10 @@ select ok(has_table_privilege('plor_app', 'private.guest_run_status', 'select'),
 select ok(has_function_privilege('plor_app', 'private.guest_judge_word(text,date,text,text,text)', 'execute')
   and has_function_privilege('plor_app', 'private.guest_round_examples(text,date)', 'execute')
   and has_function_privilege('plor_app', 'private.purge_guest_days()', 'execute'), 'plor_app runs the guest judge, the examples and the purge');
-select ok(not has_function_privilege('plor_app', 'private.count_guest_answer()', 'execute')
-  and not has_function_privilege('plor_app', 'private.judge_core(text,text,text,text,text,text,timestamptz,timestamptz,boolean)', 'execute')
-  and not has_function_privilege('plor_app', 'private.round_examples_core(date,int[])', 'execute'), 'but not the tally trigger or the judge''s and examples'' cores');
+select ok(not has_function_privilege('plor_app', 'private.judge_core(text,text,text,text,text,text,timestamptz,timestamptz,boolean)', 'execute')
+  and not has_function_privilege('plor_app', 'private.round_examples_core(date,int[])', 'execute'), 'but not the judge''s and examples'' cores');
 select throws_ok($$insert into private.guest_run (token_hash, game_id, puzzle_date) values ('not a hash', 'offbeat', private.today())$$,
   '23514', null, 'a guest run needs a hashed token');
-
--- ====================================================================================================================
--- The same order, clock and "over" rules on both table sets (game.test.sql's cases: OB002, OB003, OB005, OB006)
--- ====================================================================================================================
-select pg_temp.run(side, 1, private.today()) from sides;
-select throws_ok(format('select pg_temp.ev(%L, 1, private.today(), 1, ''x'', false)', side), 'OB002', null, side || ': question 2 cannot be answered before question 1') from sides order by side;
-select lives_ok(format('select pg_temp.ev(%L, 1, private.today(), 0, ''x'', false)', side), side || ': question 1 is answered') from sides order by side;
-select is(pg_temp.status(side, 1, private.today()), 'in_progress', side || ': a run with questions left and no match is in progress') from sides order by side;
-select throws_ok(format('select pg_temp.ev(%L, 1, private.today(), 0, ''y'', false)', side), 'OB002', null, side || ': an answered question cannot be answered again') from sides order by side;
-select ok(pg_temp.deadline_null(side, 1, private.today()), side || ': a run at the reveal has no deadline') from sides order by side;
-select throws_ok(format('select pg_temp.ev(%L, 1, private.today(), 1, ''host'', true)', side), 'OB006', null, side || ': question 2 cannot be answered before Next opens it') from sides order by side;
-select throws_ok(format('select pg_temp.open(%L, 1, private.today(), 0)', side), 'OB002', null, side || ': Next cannot open question 1 again') from sides order by side;
-select throws_ok(format('select pg_temp.open(%L, 1, private.today(), 2)', side), 'OB002', null, side || ': Next opens only the question after the last answer') from sides order by side;
-select lives_ok(format('select pg_temp.open(%L, 1, private.today(), 1)', side), side || ': Next opens question 2') from sides order by side;
-select lives_ok(format('select pg_temp.ev(%L, 1, private.today(), 1, ''y'', false)', side), side || ': question 2 is answered') from sides order by side;
-select is(pg_temp.status(side, 1, private.today()), 'survived', side || ': a run that answered every question without a match survived') from sides order by side;
-select throws_ok(format('select pg_temp.ev(%L, 1, private.today(), 2, ''z'', false)', side), 'OB003', null, side || ': nothing can be answered after the last question') from sides order by side;
-
-select pg_temp.run(side, 2, private.today()) from sides;
-select pg_temp.ev(side, 2, private.today(), 0, 'x', true) from sides;
-select is(pg_temp.status(side, 2, private.today()), 'died', side || ': a run with a match died') from sides order by side;
-select throws_ok(format('select pg_temp.ev(%L, 2, private.today(), 1, ''y'', false)', side), 'OB003', null, side || ': nothing can be answered after a match') from sides order by side;
-select throws_ok(format('select pg_temp.open(%L, 2, private.today(), 1)', side), 'OB003', null, side || ': Next opens nothing after a match') from sides order by side;
-
--- 20 seconds a question: the timer, not midnight, ends an unfinished run.
-select pg_temp.run(side, 3, private.today() - 1) from sides;
-select lives_ok(format('select pg_temp.ev(%L, 3, private.today() - 1, 0, ''x'', false)', side), side || ': a run started before the reset can be answered after it') from sides order by side;
-select pg_temp.run(side, 4, private.today(), 'offbeat', interval '21 seconds') from sides;
-select throws_ok(format('select pg_temp.ev(%L, 4, private.today(), 0, ''x'', false)', side), 'OB005', null, side || ': an answer after the question''s 20 seconds is time_up') from sides order by side;
-select is(pg_temp.status(side, 4, private.today()), 'timed_out', side || ': a run whose question ran out of time is timed out') from sides order by side;
 
 -- ====================================================================================================================
 -- Game 2's lockout and round rules on both table sets (game_2_rounds.test.sql's cases)
@@ -224,40 +170,16 @@ select is(
   0, side || ': a round with a word gets none') from sides order by side;
 
 -- ====================================================================================================================
--- The tally: counts answers with no one attached, only while the answer's day is open, once per answer
+-- A closed day's purge: no row carries the token's hash (a finished run is kept until then, M19 19d)
 -- ====================================================================================================================
-create function pg_temp.tally(day date) returns int language sql as $$
-  select coalesce(sum(n), 0)::int from private.guest_tally where game_id = 'offbeat' and puzzle_date = day and question_idx = 0 and entry_id = 'shared' $$;
-select is(pg_temp.tally(private.today()), 0, 'before the answers, the tally holds none for the entry');
-select pg_temp.run('guest', 10 + n, private.today()) from generate_series(1, 5) n;
-select pg_temp.ev('guest', 10 + n, private.today(), 0, 'shared', n = 1) from generate_series(1, 5) n;
-select is(pg_temp.tally(private.today()), 5, 'five guest answers to one entry add exactly five');
-select is((select n from private.guest_tally where puzzle_date = private.today() and question_idx = 0 and entry_id = 'shared' and matched), 1, 'the catch is counted apart: one caught');
-select is((select n from private.guest_tally where puzzle_date = private.today() and question_idx = 0 and entry_id = 'shared' and not matched), 4, 'and four that were not');
-select throws_ok($$insert into private.guest_run_event (token_hash, game_id, puzzle_date, question_idx, entry_id, matched)
-  values (pg_temp.key('guest', 12), 'offbeat', private.today(), 0, 'shared', false)$$, 'OB002', null, 'a retried answer is refused by the order rule before any count (the before-insert trigger runs ahead of on conflict)');
-select is(pg_temp.tally(private.today()), 5, 'and the tally has not moved');
-select pg_temp.run('player', 9, private.today());
-select pg_temp.ev('player', 9, private.today(), 0, 'player-only', false);
-select is((select count(*)::int from private.guest_tally where entry_id = 'player-only'), 0, 'a player''s answer never reaches the tally');
--- The day closed: a run on yesterday, answered now, is an answer after that day's midnight.
 select pg_temp.run('guest', 20, private.today() - 1);
-select pg_temp.ev('guest', 20, private.today() - 1, 0, 'shared', false);
-select is(pg_temp.tally(private.today() - 1), 0, 'an answer after the day''s midnight leaves the tally unchanged');
-select is(pg_temp.rows_of('guest', 20, 'run_event'), 1, 'though its answer row is written and the run goes on');
-
--- ====================================================================================================================
--- A closed day's purge: no row carries the token's hash, the tally stays (a finished run is kept until then, M19 19d)
--- ====================================================================================================================
-select is(pg_temp.tally(private.today()), 5, 'the tally holds every answer given');
-select is((select count(*)::int from private.guest_tally where puzzle_date = private.today() and entry_id = 'x'), 2, 'a refused answer is not counted');
--- A closed day's runs go at the next purge, and only they.
+select pg_temp.run('guest', 21, private.today());
+select pg_temp.run('guest', 22, private.today());
 select lives_ok($$select private.purge_guest_days()$$, 'a purge runs');
 select is((select count(*)::int from private.guest_run where puzzle_date < private.today()), 0, 'no guest run of a closed day is left');
-select is((select count(*)::int from private.guest_run_event where puzzle_date < private.today()), 0, 'nor its answers');
-select is(pg_temp.rows_of('guest', 20, 'run') + pg_temp.rows_of('guest', 20, 'run_event'), 0, 'no row carries its hash');
-select ok((select count(*)::int from private.guest_run where puzzle_date = private.today()) > 0, 'today''s runs stay');
-select is((select count(*)::int from private.guest_run), 9, 'and exactly today''s nine (finished runs are kept until their day closes)');
+select is(pg_temp.rows_of('guest', 20, 'run'), 0, 'no row carries its hash');
+select is(pg_temp.rows_of('guest', 21, 'run') + pg_temp.rows_of('guest', 22, 'run'), 2, 'today''s runs stay');
+select is((select count(*)::int from private.guest_run), 3, 'and exactly those and the game 2 run of a later day (finished runs are kept until their day closes)');
 
 select * from finish();
 rollback;

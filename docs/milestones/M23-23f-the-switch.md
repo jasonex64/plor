@@ -1,6 +1,6 @@
 # M23, 23f: the switch
 
-**Status:** designed 2026-11-26 from answers 58 to 69 in `M23-offbeat-on-a-clock.md`; **approved 2026-11-26** (the human: "Approve 23f"), the security changes below and the two reused numbers included. **23f-1 is merged, #325. 23f-2 is merged, #326.** 23f-3 (the human, 2026-11-28: "Build 23f-3") is in two PRs: **23f-3a, the old game's code out, is built and reviewed, its PR open**; 23f-3b, the wipe, starts when 3a is merged.
+**Status:** designed 2026-11-26 from answers 58 to 69 in `M23-offbeat-on-a-clock.md`; **approved 2026-11-26** (the human: "Approve 23f"), the security changes below and the two reused numbers included. **23f-1 is merged, #325. 23f-2 is merged, #326.** 23f-3 (the human, 2026-11-28: "Build 23f-3") is in two PRs: **23f-3a, the old game's code out, is merged, #329**; **23f-3b, the wipe, is built and reviewed, its PR open.** It reaches plor.app's database only by the human's own `npx supabase db push`.
 
 ## Goal
 Offbeat on plor.app is the game on a clock and nothing else: every page reads a clock day rightly, the old seven-question game and its data are gone, and the boards start from the switch day.
@@ -146,6 +146,18 @@ Steps, 23f-3b (one migration, made with `npx supabase migration new`):
 - Deviation: with neither game's day approved, Today and the guest front page show one card, Offbeat's (`src/app/today-games.ts`, as before this change), so the note shows once there, not on two cards. Fragments' own page shows it.
 - Not changed: the error text "There's no puzzle today yet. Check back later." (`src/app/messages.ts`), as the plan said.
 
+**23f-3b** (the wipe; one migration, `supabase/migrations/20261128234918_wipe_old_offbeat.sql`).
+- **The wipe is checked by a script, not pgTAP** (plan step 8 left the way open). pgTAP runs after every migration, when the tables a test would seed are gone. `npm run wipe:check` (`scripts/wipe-check.ts`) resets this slot's local database to the migration before, seeds an old day with every kind of row beside a Fragments day and a clock day, runs the migration file itself in one transaction with triggers on, makes 14 checks, rolls back and resets the database to every migration. It is not in CI, and goes once the migration is on plor.app (ROADMAP).
+- **Kept, though step 9 listed them:** `private.resolve_answer` (format 4 only now), `private.answers_as_of` (it had no old branch), `private.record_miss`, trimmed to storing a clock run's missed text, its ten arguments now six (`src/game/run-shared.ts` changed with it).
+- **Dropped, though no list named it:** `private.category_questions`, called only by the old `record_miss` and granted to nobody.
+- **Left, though the old game was their only reason:** `private.load_finish`'s `touched` result (the approved days a load changed a host answer of; always empty now) and the `caught` column `resolve_in` and `resolve_answer` return (always false now); `private.category_pool`, the Bank page's read, still granted to the app role. Each is in ROADMAP, For M23.
+- Deleting an old day's comments and reactions sends the feed's "something changed" message for each (9 comments and 2 reactions on plor.app), with no content; the sender swallows its own errors, so it cannot stop the migration.
+- **Between this PR's merge and the push**, the app calls the six-argument `record_miss`, which plor.app's database has only after the push: a miss on a clock day would be an error. No clock day exists there, and none can be approved before the push (the four migrations before this one are not pushed either).
+- *Unverified:* that `npx supabase db push` runs one migration file as one transaction, so a failure midway changes nothing. The drops use no `cascade`, so a missed dependency fails the file; the check script ran it as one transaction.
+- pgTAP: `answer_search`, `audit_near`, `misses`, `test_misses` and `test_runs` are deleted with what they tested; `puzzle_entry` now tests the refusals (not an admin, a past day, formats 3 and 2 and none); the old cases are out of `game`, `guest_play`, `clock_misses`, `database_gaps`, `subsets`, `load_sync`, `live_board`, `clock_run` and `fragments_test_run`; `plor_app_role`'s grant list shrinks. `load_sync`'s days are format 4 with host answers written by hand so `touched` is still exercised, a path no real day reaches (ROADMAP).
+- `.claude/skills/verify-offbeat-run/SKILL.md` loses its two notes about the old rules; its table of which migration it covers does not name the new one (the builder's edit was refused by the permission system and not retried).
+- DECISIONS.md's rows for run events, the points ledger, par, guests and the game's heading state what is built.
+
 **23f-3a** (the old game out of the app; no migration).
 - As the plan's readings: the admin Insights page, the answer search and the rarest-answers lines on Me went with the old game, though design 7 does not name them. The 15 drafted format 3 days are deleted, so `content/offbeat/` is not in git until a clock day is drafted; `readDrafts` (`src/admin/puzzles.ts`) and `scripts/draft.ts` read a missing folder as no drafts, as Fragments' reader already did.
 - **Not done from step 7: the statechart.** `docs/statecharts/a-days-game/` still draws the old game's Safe, Caught and survived. Redrawing it is the `/statechart` skill's work; it is in ROADMAP, For M23.
@@ -170,6 +182,14 @@ Steps, 23f-3b (one migration, made with `npx supabase migration new`):
 - Words the builders chose, for the human to confirm: the chips "avg. points a day" and "best score", the chart's caption "Points, last 7 days" and its "not scored" / "not scored yet", a calendar day's ", 340 points".
 
 ## Evidence
+**23f-3b** (2026-11-28, slot 1; the orchestrator's own runs unless said), at `83c3898`:
+- `npm run wipe:check`: `all 14 checks passed against 20261128234918_wipe_old_offbeat.sql`. The builder's run against an empty migration, from a copy of the script without the resets: 9 of 13 checks failed.
+- `npm run test:sql`: `Files=43, Tests=814`, `Result: PASS`. `npm run test:db`: 62 files, 496 tests pass. `npm test`: 75 files, 878 tests pass. `npx tsc --noEmit` and `npx eslint src e2e scripts --quiet`: no output.
+- The builder's query for any function, view or trigger still naming a dropped object: `(0 rows)`; the reviewer's own query agreed.
+- `npm run verify -- offbeat-run`, the builder's run: "every rule holds (233 distinct states)".
+- `e2e/paused-note.e2e.ts`, the builder's runs: 6 failed, 2 passed with `game.tsx` as it was; 8 passed after. `e2e/admin-base.e2e.ts`: 1 passed.
+- plor.app, read through the connector on 2026-11-28 after the build, unchanged from the morning: 5 old Offbeat days (2026-11-17 to 22), 34 runs by 18 players, 72 answers, 34 ledger rows, 9 comments, 98 missed texts, 23 review rows, 2 guest runs with 4 answers, 19 guest tallies, 0 kept and 0 deleted-comment records, 0 clock days; Fragments' 6 days, 35 runs and 3 comments, which stay. Its last migration is `20261125231600`.
+
 **23f-3a** (2026-11-28, slot 1; the orchestrator's own runs unless said), at `4bcf90a`:
 - `npx tsc --noEmit`: no output. `npx eslint src e2e scripts --quiet`: no output.
 - `npm test`: 74 files, 874 tests pass (81 files and 1,007 tests before; the old game's went).
@@ -205,6 +225,8 @@ Steps, 23f-3b (one migration, made with `npx supabase migration new`):
 - Not verified: the whole e2e suite locally (CI runs it); the note on a real phone.
 
 ## Review
+**23f-3b:** the `reviewer` agent, fresh context, 2026-11-28 (it ran the type check, lint and SQL tests and read the local database; not the db tests, e2e or the wipe check). It read the migration line by line and found no way it deletes a row that is not an old Offbeat day's, the delete order right, each rewritten view and function its earlier self less the old branch with the same security settings and grants, and no dropped object still named. Blocking: only that the ticket, ROADMAP and handoff were not yet written (this commit). The rest is in ROADMAP, "Next revision", For M23.
+
 **23f-3a:** the `reviewer` agent, fresh context, 2026-11-28 (it ran the type check, lint and unit tests, not the db or e2e tests). Blocking, fixed: `DECISIONS.md`'s Game 1 block still stated the old rules (rewritten as the clock game, each value cited); the "Where everyone ended" row's CSS and `DESIGN.md` rows, and the Caught chip and its colours, were orphaned (removed); the privacy page said a run stores a host match (corrected, the wording the human's to change); the NUL and 41-character refusals had lost their test (a unit test added); the ticket, ROADMAP and handoff were not yet written (this commit). One finding was wrong: the five tests it wanted tagged `@visual` open their own sized window. It found `settleRuns`, `logMiss`, the run routes, matching, the boards and feed and the bug fix right, and corrected 3b's plan: `resolve_answer` and `answers_as_of` are still called and must stay. The rest is in ROADMAP, "Next revision", For M23.
 
 **23f-2:** the `reviewer` agent, fresh context, 2026-11-27 (it ran the type check, lint and unit tests, not the db or e2e tests). Blocking, fixed: a branch of today's closed line for two games on the combined board, which can no longer happen (`src/app/leaderboard.tsx`). Taken now though filed as next revision: `{ tag: "@visual" }` on the two changed tests in `e2e/offbeat.e2e.ts` and `e2e/me.e2e.ts`. It judged each changed assertion as made untrue by the ticket, not weakened, and found Yesterday's read exposes no player, no guest answer, nothing of today and nothing under the minimum. The rest is in ROADMAP, "Next revision", For M23.

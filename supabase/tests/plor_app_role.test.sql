@@ -64,16 +64,9 @@ create function pg_temp.grants(who text) returns text[] language sql return (
   ) as held);
 select is(pg_temp.grants('plor_app'), array[
   'private.admin select',
-  -- The answer and Next rules, written once and called by the player and the guest triggers, which run as plor_app (M18 18b).
-  'private.answer_rule(integer,boolean,integer,integer,timestamp with time zone) execute',
   -- Puzzle entry (M06): an admin's approval goes through a guarded function, never the table (M13 13d dropped the
   -- questions an admin typed, and their function).
   'private.approve_puzzle(uuid,jsonb) execute',
-  -- The audit of what was learned from misses (M13 13b): admin-only functions read it, count what waits, and decide.
-  'private.audit_decide(uuid,bigint,text,uuid) execute', 'private.audit_list(uuid) execute',
-  -- What a waiting near-typo could be linked to, in one click (M14 14b-2b-2b).
-  'private.audit_near(uuid,bigint,text[]) execute',
-  'private.audit_open_count(uuid) execute',
   -- The answer database (M13 13a, D1 a): no table grant; an admin's lookup goes through one guarded function.
   'private.base_lookup(uuid,text) execute',
   -- Blocks (M17 17a, D4): read and added; an unblock goes through private.unblock, one pair a call, so there is no delete.
@@ -124,16 +117,14 @@ select is(pg_temp.grants('plor_app'), array[
   'private.guest_round_examples(text,date) execute',
   'private.guest_round_word select',
   'private.guest_run insert', 'private.guest_run select',
-  'private.guest_run_event insert', 'private.guest_run_event select',
   'private.guest_run_status select',
-  'private.guest_tally select',
   -- Held usernames (M17 17b, E5): read only, to follow an old name to its player; the hold trigger writes and frees them.
   'private.held_username select',
   -- A Fragments test run's one word-list function, admins only, writing nothing (M15 15f-2).
   'private.judge_test_word(uuid,text,text,text,text[]) execute',
   'private.judge_word(uuid,date,text,text,text) execute',
   'private.keep_reported_comment(uuid,bigint) execute',
-  -- Misses are read for the insights; one is logged only through private.record_miss (M13 13b).
+  -- Misses are read by the app; one is logged only through private.record_miss (M13 13b).
   -- The admin's review of a researched list (M23 23b-2): four writes and one read, each refusing a non-admin; the two
   -- tables are granted to nobody. 23e-2 adds a tier change and its undo, a dismissed text and the read of the texts on no
   -- list (list_set_tier, list_unset_tier, list_dismiss, list_unlisted), each refusing a non-admin; the dismissals' table is
@@ -145,7 +136,6 @@ select is(pg_temp.grants('plor_app'), array[
   'private.missed_answer select',
   -- The reset countdown (M04 13c-4).
   'private.next_reset() execute',
-  'private.open_rule(integer,boolean,integer,integer) execute',
   -- A group is created, read and deleted; its creator renames it and resets its link (M10 10b, G10).
   'private.player_group delete', 'private.player_group insert', 'private.player_group select',
   'private.player_group.invite_code update', 'private.player_group.name update',
@@ -169,23 +159,17 @@ select is(pg_temp.grants('plor_app'), array[
   -- Reactions (M08 8b, D8): read, react, and remove or replace your own (no update: a replace is a delete and an
   -- insert; the route scopes both to the signed-in player).
   'private.reaction delete', 'private.reaction insert', 'private.reaction select',
-  -- Logging a miss, and learning from it once enough players typed it (M13 13b, D4).
-  'private.record_miss(uuid,text,date,integer,text,text,boolean,boolean,integer,numeric) execute',
-  -- A test run's refused text goes to the audit, admins only (M14 14b-11c).
-  'private.report_test_miss(uuid,jsonb,text) execute',
-  -- A format-3 day's answers are resolved against the base, and named, through two guarded read-only functions (M13 13a-2).
+  -- Logging a miss on a day on a clock: it stores the text and decides nothing (M23 23f-3b).
+  'private.record_miss(uuid,text,date,integer,text,text) execute',
+  -- A day's answers are resolved against the base through one guarded read-only function (M13 13a-2).
   'private.resolve_answer(text,date,integer,text[]) execute',
-  'private.resolve_draft_answer(uuid,jsonb,text[]) execute',
   -- Game 2's words go through the judge alone, and a finished run's examples through round_examples; the status view
   -- reads round_word as plor_app (M16 16d).
   'private.round_examples(uuid,date) execute',
   'private.round_open_rule(integer,integer,integer,boolean,timestamp with time zone) execute',
   'private.round_word select',
   'private.run insert', 'private.run select',
-  'private.run_event insert', 'private.run_event select',
   'private.run_status select',
-  -- A finished player searches a question's answers (M14 14b-12).
-  'private.search_answers(uuid,text,date,integer,text,integer,integer) execute',
   'private.take_auth_attempt(text,text,integer,interval) execute',
   'private.thing_names(uuid[]) execute',
   'private.today() execute',
