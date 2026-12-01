@@ -53,3 +53,21 @@ export function Drawing({ of }: { of: keyof typeof DRAWINGS }) {
     </svg>
   );
 }
+
+// The game's band on its card on Today and the front page (src/app/game.tsx, Band; 20o-3): the class that gives the band
+// the look's colours and none of the theme's slots, and its two drawings, a squiggle in the pink highlighter and a star
+// in the yellow, the shapes of a round's foot (DRAWINGS.star) cut to the band's ends.
+export const BAND = styles.band;
+
+export function BandArt() {
+  return (
+    <>
+      <svg aria-hidden="true" data-doodle="band-squiggle" className={`${styles.bandArt} ${styles.squiggle}`} viewBox="0 0 40 16">
+        <path d="M3 8c7-8 10 8 17 0s10 8 17 0" />
+      </svg>
+      <svg aria-hidden="true" data-doodle="band-star" className={`${styles.bandArt} ${styles.bandStar}`} viewBox="0 0 32 30">
+        <path d="M16 2l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z" />
+      </svg>
+    </>
+  );
+}
