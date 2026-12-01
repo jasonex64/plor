@@ -199,3 +199,9 @@ export const QUESTIONS_PER_CLOCK_DAY = 3;
 export const RARE_PER_CLOCK_QUESTION = 6;
 // Squares per line in the share text (the human, 2026-11-25, answer 46: "Wrap every 10 (Recommended)").
 export const SHARE_SQUARES_PER_LINE = 10;
+
+// The sticker album's steps: the run's points at which Offbeat's page is dressed up one step more (docs/milestones/
+// M20-20o-game-looks.md, Numbers). 100 is the human's, 2026-11-26, answer 126: "Early, about 100 points"; 175 and 250 are
+// mock E3's (docs/research/mocks/20m-3/e3-fancier-page-and-stickers.html, STEPS), approved with the ticket (human,
+// 2026-11-28: "Approve 20o", asked as "with a hand-written font per game and steps at 100, 175, 250 points?").
+export const ALBUM_STEP_POINTS = [100, 175, 250] as const;

@@ -1,0 +1,610 @@
+/* Offbeat's own look, the sticker album (src/app/album.tsx; docs/milestones/M20-20o-game-looks.md, 20o-2). Drawn art keeps
+   its own colours (DECISIONS.md, Styling, and the 2026-11-28 entry): they are declared once here, each in a light and a
+   dark version picked by the theme's own color-scheme (MDN light-dark(); globals.css sets color-scheme on every theme),
+   and the screens name them (clock-game.module.css). The light values, the cover's cross-hatch, the page and its stack of
+   edges, the stickers and the foil are mock E3's (docs/research/mocks/20m-3/e3-fancier-page-and-stickers.html, its :root,
+   .phone, .sheet, .ms, .stk and the script's foil stops). The dark values were never drawn: they are this ticket's
+   judgement (answer 140), a dark-covered album with black pages written on in gel pen, its stickers and foil as bright
+   as in the light one, each text held to 4.5 to 1 by e2e/offbeat-look.e2e.ts. */
+.look {
+  /* The album's cover, Offbeat's navy, and the two slants of its cross-hatch. */
+  --album-cover: light-dark(#2f3d5c, #1c2540);
+  --album-hatch-up: light-dark(#ffffff0b, #ffffff0a);
+  --album-hatch-down: light-dark(#0000001c, #00000038);
+  /* The page, the card laid on it (the answer box, a result's rows), and the edges of the pages under it. */
+  --album-page: light-dark(#f8f3e4, #15161b);
+  --album-card: light-dark(#fffdf6, #20222a);
+  --album-edge-mid: light-dark(#8d8672, #0b0c10);
+  --album-rule: light-dark(#d9d2bd, #33363f);
+  /* The writing: the page's ink, quieter writing (mock E3's placeholder), the ballpoint and the red pen; on a black page
+     a white, a pale blue and a coral gel pen. */
+  --album-ink: light-dark(#212b43, #eef0f6);
+  --album-faint: light-dark(#4d5670, #b9bfd0);
+  --album-pen: light-dark(#2a4192, #a9c1ff);
+  --album-red: light-dark(#b3261e, #ff8f85);
+  /* The main button, a navy label; a touch lighter on the black page so its face stands off it. */
+  --album-button: light-dark(#2f3d5c, #34446b);
+  /* What the pen draws on the cover: pale doodles and a lattice, fainter on the dark cover. */
+  --album-pale: light-dark(#d5e0f8b3, #a9bde880);
+  --album-lattice: light-dark(#a9bde84d, #a9bde838);
+  /* The stickers, the same in both versions: white paper with the album's ink on it, the navy and pale-blue stripes of
+     an Uncommon one, the foil's yellow of a Rare one's label, and the paper's hairline edge. */
+  --album-sticker: #ffffff;
+  --album-sticker-ink: #212b43;
+  --album-navy: #2f3d5c;
+  --album-stripe: #a9bde8;
+  --album-lit: #ffd84d;
+  --album-sticker-edge: light-dark(#2f3d5c55, #00000080);
+  --album-holo: conic-gradient(from 40deg at 28% 35%, #ffd84d, #ffb3dc, #9fdcff, #b9f7be, #ffe95c, #cdb8ff, #ffbe94, #ffd84d);
+  /* Gold foil, still: a band's run of stops (mock E3's #fg, 31px across and 58px down a repeat) and a star's ten flat
+     facets (STARP), clockwise from its top point. */
+  --album-foil: repeating-linear-gradient(152deg, #ffd84d 0, #fff3a6 8.6px, #fffbe0 12.5px, #ffd84d 17.8px, #f5b93a 31.6px, #ffe26a 39.5px, #f1ad2e 50px, #ffe680 59.2px, #ffd84d 65.8px);
+  --album-facets: conic-gradient(#fff3a6 0 36deg, #f5b93a 0 72deg, #ffe26a 0 108deg, #ffd0e6 0 144deg, #fff6c4 0 180deg, #f1ad2e 0 216deg, #ffe680 0 252deg, #c9ecff 0 288deg, #fff0a0 0 324deg, #f7c248 0);
+  --album-star: polygon(50% 0%, 62.8% 32.4%, 97.6% 34.5%, 70.7% 56.7%, 79.4% 90.5%, 50% 71.8%, 20.6% 90.5%, 29.3% 56.7%, 2.4% 34.5%, 37.2% 32.4%);
+  /* The hand's uneven corners: a page, a box drawn in pen, a label, a small sticker. */
+  --album-page-corners: 5px 9px 6px 10px / 9px 5px 10px 6px;
+  --album-box-corners: 9px 6px 10px 5px / 5px 10px 6px 9px;
+  --album-label-corners: 9px 12px 8px 13px / 12px 8px 13px 9px;
+  --album-display: var(--font-album), cursive;
+
+  /* The kit's pieces read the theme's slots (globals.css), so inside the look they draw in the look's colours with no
+     copy of the kit: the page and the card on it, the ink for text and outlines, the navy label for the main button and
+     the soft fills a wash of the pen (10% and 20% light, 15% and 30% dark, as the themes' own are). */
+  --bg: var(--album-page);
+  --surface: var(--album-card);
+  --text: var(--album-ink);
+  --ink: var(--album-ink);
+  --muted: var(--album-faint);
+  --line: var(--album-rule);
+  --edge: var(--album-faint);
+  --accent: var(--album-button);
+  --on-accent: #ffffff;
+  --soft: light-dark(#2a41921a, #a9c1ff26);
+  --soft-strong: light-dark(#2a419233, #a9c1ff4d);
+  --danger: var(--album-red);
+  --r-button: var(--album-label-corners);
+  --r-small: var(--album-box-corners);
+  background:
+    repeating-linear-gradient(58deg, var(--album-hatch-up) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-58deg, var(--album-hatch-down) 0 1px, transparent 1px 7px),
+    var(--album-cover);
+  color: var(--album-ink);
+}
+
+/* The focus ring in the pen: the accent here is the button's navy, which doesn't show on a dark page (WCAG 2.2 2.4.7,
+   1.4.11). */
+.look :focus-visible {
+  outline-color: var(--album-pen);
+}
+
+/* In play the look covers the window, as the play frame inside it does (play-frame.module.css, .frame). The frame itself
+   is clear, so the cover and what is drawn on it show round the page; 12px of cover at the sides and the top, and under
+   the page the 35px band where the row of stickers lies (mock E3, .play: 27px, and the keys' own 8px). */
+.cover {
+  position: fixed;
+  inset: 0;
+}
+
+.look .page {
+  padding: 12px 12px 47px;
+  background: none;
+}
+
+/* The album's page (mock E3, .sheet): the play frame's column, 430px at its widest (.phone), its parts 8px apart, with
+   the edges of the pages under it showing at its right and foot, drawn as a flat double line: only what can be
+   pressed casts a shadow (docs/DESIGN.md, Rules). */
+.look .page > div,
+.leaf {
+  position: relative;
+  border-radius: var(--album-page-corners);
+  background: var(--album-page);
+  border: double var(--album-edge-mid);
+  border-width: 0 5px 6px 0;
+}
+
+.look .page > div {
+  max-width: 430px;
+  padding: 12px 14px 14px;
+  gap: 8px;
+}
+
+/* The frame's own two buttons sit in the page's top row without the buttons' 8px above and below. */
+.look .page > div > div:first-child button {
+  margin: 0;
+}
+
+/* Out of the frame (answer 140: the start card and the result were never drawn): the album lying shut-side up, its cover
+   round one page, the game's card. 12px of cover round the page, 18px at its foot for the pages' edges. */
+.sheet {
+  position: relative;
+  padding: 12px 12px 18px;
+  border-radius: 10px 14px 11px 15px / 14px 10px 15px 11px;
+  overflow: clip;
+}
+
+/* The page holds the kit's card with no outline or fill of the card's own, 10px in from the page's edge, where the red
+   pen's lace runs at step 2. */
+.leaf {
+  padding: 10px;
+}
+
+.leaf > div {
+  border: 0;
+  background: none;
+}
+
+/* The game's band as a label stuck on the page: the site's navy still (answer 139), with a sticker's white edge, tilted
+   half a degree, the game's name on it in the look's hand. */
+.leaf > div > div:first-child {
+  margin: -6px -6px 2px;
+  border-radius: var(--album-label-corners);
+  outline: 3px solid var(--album-sticker);
+  rotate: -0.5deg;
+}
+
+/* The name over the day, so a phone's width never leaves the dot between them at a line's end; the dot isn't drawn (as
+   Fragments' band, substrings.module.css). */
+.leaf > div > div:first-child {
+  flex-direction: column;
+}
+
+.leaf > div > div:first-child > span {
+  display: none;
+}
+
+.leaf > div > div:first-child h2 {
+  font-family: var(--album-display);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+/* What the pen and the foil add to the cover, a layer a step, under the page (mock E3, #dU). Each is a mask over one
+   colour, tiled from the cover's corner on one lattice: diamonds 24px across and 38.4px down (mock E3's hw and hh for a
+   390px phone, 11.9 by 19), so the doodles sit in diamonds, the lattice runs round them and the studs sit on its
+   crossings. */
+.art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* From 768px, where the shell's sidebar begins and the cover fills a computer's window round the page, what is drawn on
+   it is at 60% (this ticket's judgement, looked at in both versions: at full strength the whole window competes with
+   the page). */
+@media (min-width: 768px) {
+  .art {
+    opacity: 0.6;
+  }
+}
+
+/* Step 1: pale doodles in some of the diamonds. */
+.cover1 {
+  background: var(--album-pale);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 153.6' fill='none' stroke='black' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 14.2l2.9 9-7.7-5.5h9.6l-7.7 5.5zM70 14q-.6 4-.4 7M69.7 23.8l.1.1M74.4 13.8q-.4 4-.2 7.4M74.3 24.2l.1.1M108 38.4q1.5-2 3 0 1 3-3 3.5-4.5-.5-4-5 1-4.5 6-4 5 1 5 6M42 59.6c2 0 4-6 2-6s-1 6 2 6 4-6 2-6-1 6 2 6 4-6 2-6-1 6 2 6M128 76.8h8M130 73.3l4 7M134 73.3l-4 7M84 71.8l2.9 9-7.7-5.5h9.6l-7.7 5.5zM6 78.8l3-4 3 4 3-4 3 4M48 96q1.5-2 3 0 1 3-3 3.5-4.5-.5-4-5 1-4.5 6-4 5 1 5 6M102 117.2c2 0 4-6 2-6s-1 6 2 6 4-6 2-6-1 6 2 6 4-6 2-6-1 6 2 6M22 129.2q-.6 4-.4 7M21.7 139l.1.1M26.4 129q-.4 4-.2 7.4M26.3 139.4l.1.1M68 134.4h8M70 130.9l4 7M74 130.9l-4 7M54 117.2l3-4 3 4 3-4 3 4M120 15.2l2.3 7.2-6.2-4.4h7.7l-6.2 4.4z'/%3E%3C/svg%3E") 0 0 / 144px 153.6px;
+}
+
+/* Step 2: a lattice drawn on the cross-hatch's own slant. */
+.cover2 {
+  background: var(--album-lattice);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 76.8' fill='none' stroke='black' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M0 0Q7.5 8.4 12 19.2T24 38.4T36 57.6T48 76.8M24 0Q31.5 8.4 36 19.2T48 38.4M0 38.4Q7.5 46.8 12 57.6T24 76.8M48 0Q40.5 8.4 36 19.2T24 38.4T12 57.6T0 76.8M24 0Q16.5 8.4 12 19.2T0 38.4M48 38.4Q40.5 46.8 36 57.6T24 76.8'/%3E%3C/svg%3E") 0 0 / 48px 76.8px;
+}
+
+/* Step 3: a foil stud, an eight-pointed star 3.3px to its points (mock E3, u3), on every other crossing: the mock studs
+   each one, which on the slivers of cover a phone shows is a sprinkle and on a computer's whole window was a glare. */
+.cover3 {
+  background: var(--album-foil);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 38.4'%3E%3Cpath d='M0-3.3l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9zM24-3.3l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9zM0 35.1l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9zM24 35.1l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z'/%3E%3C/svg%3E") 0 0 / 24px 38.4px;
+}
+
+/* A layer a step has just added comes up out of the cover over the fade's own time (--fade). */
+.art.fresh {
+  animation: surface var(--fade) ease-out both;
+}
+
+/* What the steps add to the page itself (mock E3, #dO), each piece a free-standing element marked data-album, so a test
+   can hold them clear of what the player reads and presses (e2e/offbeat-look.e2e.ts). */
+.lace,
+.foil,
+.star {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Step 2: a scalloped edge in the red pen, inside the page's own margin: scallops 9.5px long and about 5px deep, drawn
+   1.5px wide, a 7px strip along each side that stops 9px short of the corners (mock E3, dScal: b 1.7, c 8.5, am 2.8). */
+.lace {
+  background: var(--album-red);
+}
+
+.lace.top,
+.lace.bottom {
+  right: 9px;
+  left: 9px;
+  height: 7px;
+  mask-size: 38px 7px;
+  mask-repeat: round no-repeat;
+}
+
+.lace.left,
+.lace.right {
+  top: 9px;
+  bottom: 9px;
+  width: 7px;
+  mask-size: 7px 38px;
+  mask-repeat: no-repeat round;
+}
+
+.lace.top {
+  top: 1px;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M0 1.2Q4.75 9.6 9.5 1.2Q14.4 9 19 1.2Q23.6 10 28.5 1.2Q33.4 9.2 38 1.2'/%3E%3C/svg%3E");
+}
+
+.lace.bottom {
+  bottom: 1px;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M0 5.8Q4.75-2.6 9.5 5.8Q14.4-2 19 5.8Q23.6-3 28.5 5.8Q33.4-2.2 38 5.8'/%3E%3C/svg%3E");
+}
+
+.lace.left {
+  left: 1px;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 38' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1.2 0Q9.6 4.75 1.2 9.5Q9 14.4 1.2 19Q10 23.6 1.2 28.5Q9.2 33.4 1.2 38'/%3E%3C/svg%3E");
+}
+
+.lace.right {
+  right: 1px;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 38' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M5.8 0Q-2.6 4.75 5.8 9.5Q-2 14.4 5.8 19Q-3 23.6 5.8 28.5Q-2.2 33.4 5.8 38'/%3E%3C/svg%3E");
+}
+
+/* Step 3: a still band of foil 5.6px wide just outside the page's edge, over the edges of the pages under it (mock E3,
+   .fo: e 2.3). */
+.foil {
+  background: var(--album-foil);
+}
+
+.foil.top,
+.foil.bottom {
+  right: -5px;
+  left: -5px;
+  height: 5.6px;
+}
+
+.foil.left,
+.foil.right {
+  top: -5px;
+  bottom: -5px;
+  width: 5.6px;
+}
+
+.foil.top {
+  top: -5px;
+}
+
+.foil.bottom {
+  bottom: -5px;
+}
+
+.foil.left {
+  left: -5px;
+}
+
+.foil.right {
+  right: -5px;
+}
+
+/* A foil star (mock E3, STARP): ten flat facets inside a white die-cut edge. On each corner
+   of the page at step 3 it is 22px (the mock's 76px drawing at 0.3), centred 1px out from the corner, so it reaches 10px
+   into the page, short of the 12px its margin keeps clear. */
+.star {
+  width: 22px;
+  height: 22px;
+}
+
+.star::before,
+.star::after {
+  content: "";
+  position: absolute;
+  clip-path: var(--album-star);
+}
+
+.star::before {
+  inset: 0;
+  background: var(--album-sticker);
+}
+
+.star::after {
+  inset: 13%;
+  background: var(--album-facets);
+}
+
+.star.topLeft {
+  top: -12px;
+  left: -12px;
+  rotate: 11deg;
+}
+
+.star.topRight {
+  top: -12px;
+  right: -12px;
+  rotate: -9deg;
+}
+
+.star.bottomRight {
+  right: -13px;
+  bottom: -13px;
+  rotate: 7deg;
+}
+
+.star.bottomLeft {
+  bottom: -12px;
+  left: -12px;
+  rotate: -14deg;
+}
+
+/* A step's new pieces draw themselves on once, then are still (mock E3: eDraw 0.26s a side, the sides 0.22s apart;
+   dPop 0.36s): the lace and the band are written along their sides in turn, the stars pop. */
+.lace.fresh,
+.foil.fresh {
+  animation: write 260ms ease-out both;
+}
+
+.fresh.right {
+  animation-name: write-down;
+  animation-delay: 220ms;
+}
+
+.fresh.bottom {
+  animation-name: write-back;
+  animation-delay: 440ms;
+}
+
+.fresh.left {
+  animation-name: write-up;
+  animation-delay: 660ms;
+}
+
+.star.fresh {
+  animation: pop 360ms var(--ease) both;
+}
+
+/* Step 1 on the page: doodles in the ballpoint, in the gaps of the page's top rows and beside a result's score (mock
+   E3, .bl: 1.5px, round ends; its second pass at half strength). */
+.doodle {
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--album-pen);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.doodle path + path {
+  opacity: 0.5;
+}
+
+.doodle.fresh path {
+  stroke-dasharray: 1;
+  animation: draw 300ms ease-out both;
+}
+
+.doodle.fresh path + path {
+  animation-delay: 180ms;
+}
+
+/* In the gap of the frame's top row, between How to play and the ×: against the ×, 10px off it, and narrower as the gap
+   is (the row's two buttons and their gaps come to about 250px of the page). */
+.gap {
+  position: absolute;
+  top: 12px;
+  right: 68px;
+  width: clamp(0px, 100% - 250px, 104px);
+  height: 44px;
+}
+
+/* Between the question's place and the points, in the row's own flow, so it can cover neither. */
+.loops {
+  flex: 0 1 104px;
+  min-width: 0;
+  height: 28px;
+}
+
+.burst {
+  width: 84px;
+  height: 40px;
+}
+
+/* The row of small stickers (mock E3, .row and .ms): one for each accepted answer, with no words on it, in the band of
+   cover under the page; 7.5px under the page's edge, clear of the pages under it, 25.5px deep and 15px in from the
+   page's sides (rowGeo). Each sticker's size, tilt and place come from its own number in the run (album.tsx, place). */
+.row {
+  position: absolute;
+  top: calc(100% + 7.5px);
+  right: 15px;
+  left: 15px;
+  height: 25.5px;
+  pointer-events: none;
+}
+
+/* On the result the same row lies on the page, in the card's own flow. */
+.row.kept {
+  position: relative;
+  top: 0;
+  right: 0;
+  left: 0;
+  /* No wider than a phone's row (a 390px phone's page less the row's 15px each side), so a wide card doesn't spread it. */
+  max-width: 336px;
+  margin: 2px 15px;
+}
+
+.mini {
+  position: absolute;
+  top: var(--y);
+  left: calc(var(--c) * 100% + var(--j));
+  box-sizing: border-box;
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  padding: 2.5px;
+  border-radius: 5px 7px 5px 7px / 7px 5px 7px 5px;
+  background: var(--album-sticker);
+  outline: 0.8px solid var(--album-sticker-edge);
+  rotate: var(--a);
+}
+
+.mini::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 3px 5px 3px 5px / 5px 3px 5px 3px;
+}
+
+.mini[data-tier="common"]::before {
+  box-shadow: inset 0 0 0 1.4px var(--album-navy);
+}
+
+.mini[data-tier="uncommon"]::before {
+  background: repeating-linear-gradient(-52deg, var(--album-navy) 0 3px, var(--album-stripe) 3px 6px);
+}
+
+.mini[data-tier="rare"]::before {
+  background: var(--album-holo);
+}
+
+/* A Rare sticker's small foil star, 17px, at its right end: there from step 3 (mock E3, .mstar). */
+.mini .star {
+  display: none;
+  top: 50%;
+  right: -3px;
+  width: 17px;
+  height: 17px;
+  margin-top: -8.5px;
+  rotate: 11deg;
+}
+
+.look[data-step="3"] .mini .star {
+  display: block;
+}
+
+/* A sticker only ever moves inside the band (mock E3, msIn): it comes in small from a little to the right, swells a
+   touch past its size (more for a rarer answer) and settles; 0.32s, 0.4s and 0.5s by tier, 0.14s after the answer. */
+.mini.landing {
+  animation: land 320ms var(--ease) 140ms both;
+}
+
+.mini.landing[data-tier="uncommon"] {
+  animation-duration: 400ms;
+}
+
+.mini.landing[data-tier="rare"] {
+  animation-duration: 500ms;
+}
+
+/* Under the stickers the cover is left clear of the lattice and the studs (mock E3: "the band under the page belongs to
+   the row of stickers"). */
+.look:is([data-step="2"], [data-step="3"]) .row:not(.kept)::before {
+  content: "";
+  position: absolute;
+  inset: -1px -8px;
+  border-radius: 9px;
+  background: var(--album-cover);
+}
+
+/* On the start card: one sticker of each kind, stuck beside the rules that tell them apart. */
+.samples {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 64px;
+}
+
+@keyframes surface {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes write-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes write-back {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes write-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes pop {
+  0% {
+    scale: 0;
+    rotate: -50deg;
+  }
+  60% {
+    scale: 1.1;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes land {
+  0% {
+    translate: 16px 2px;
+    rotate: calc(var(--a) + 26deg);
+    scale: 0.3;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  62% {
+    translate: 0 0;
+    rotate: var(--a);
+    scale: var(--pk);
+  }
+}
+
+/* Nothing of the look moves for a player who asks for less, and a step's new pieces are there at once (WCAG 2.2 2.3.3;
+   MDN prefers-reduced-motion). */
+@media (prefers-reduced-motion: reduce) {
+  .art.fresh,
+  .lace.fresh,
+  .foil.fresh,
+  .star.fresh,
+  .doodle.fresh path,
+  .mini.landing {
+    animation: none;
+  }
+}

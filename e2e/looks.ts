@@ -1,6 +1,7 @@
 // What a game's own look is held to, read from the page as drawn (docs/milestones/M20-20o-game-looks.md, criteria 5 and
 // 6): every text at 4.5 to 1 against what is behind it (WCAG 2.2 1.4.3), and no decoration over what the player reads or
-// presses. A look marks itself with data-look and each free-standing decoration with data-doodle.
+// presses. A look marks itself with data-look and each free-standing decoration with an attribute of its own: Fragments' doodle
+// with data-doodle, Offbeat's album with data-album.
 import { expect, type Locator } from "@playwright/test";
 
 // The texts inside `look` whose contrast is under 4.5 to 1, each with its colours. A text is every text node that
@@ -69,11 +70,24 @@ export const lowContrast = (look: Locator) =>
   });
 
 // No decoration's box crosses a protected thing's (criterion 5): the look has at least one decoration on the screen,
-// so the check isn't of nothing, and each protected thing is on show.
-export async function expectUncovered(look: Locator, kept: Locator[]): Promise<void> {
-  const decorations = look.locator("[data-doodle]").filter({ visible: true });
+// so the check isn't of nothing, and each protected thing is on show. mark: the attribute the look's decorations carry.
+// And a look keeps the app's rule that only what can be pressed is raised (docs/DESIGN.md, Rules; e2e/calm.e2e.ts,
+// `shadowed`, which reads only the pages it visits): nothing in it but an enabled button or a link casts a shadow, as
+// a box-shadow that isn't inset or as a drop-shadow filter.
+export async function expectUncovered(look: Locator, kept: Locator[], mark: "data-doodle" | "data-album" = "data-doodle"): Promise<void> {
+  const decorations = look.locator(`[${mark}]`).filter({ visible: true });
   expect(await decorations.count()).toBeGreaterThan(0);
-  const boxes = await decorations.evaluateAll((els) => els.map((el) => ({ name: el.getAttribute("data-doodle"), ...el.getBoundingClientRect().toJSON() })));
+  const raised = await look.evaluate((root) =>
+    [root, ...root.querySelectorAll("*")]
+      .filter((el) => el.getClientRects().length > 0 && !((el.tagName === "BUTTON" && !(el as HTMLButtonElement).disabled) || el.tagName === "A"))
+      .filter((el) => {
+        const style = getComputedStyle(el);
+        return style.filter.includes("drop-shadow") || (style.boxShadow !== "none" && style.boxShadow.split(/,(?![^(]*\))/).some((layer) => !layer.includes("inset")));
+      })
+      .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class")).slice(0, 40)}`),
+  );
+  expect(raised).toEqual([]);
+  const boxes = await decorations.evaluateAll((els, mark) => els.map((el) => ({ name: el.getAttribute(mark), ...el.getBoundingClientRect().toJSON() })), mark);
   for (const thing of kept) {
     await expect(thing).toBeVisible();
     const box = (await thing.boundingBox())!;
