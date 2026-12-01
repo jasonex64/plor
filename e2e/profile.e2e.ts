@@ -135,6 +135,7 @@ test("a name opens its profile on the board, the leaderboard, the feed and a gro
   await DB.query("insert into private.group_member (group_id, user_id) values ($1, $2)", [page.url().split("/").pop(), friendId]);
   await page.reload();
   const members = page.getByRole("region", { name: "Members" });
+  await openCard(page, "Members");
   await toProfile(members, friend, `/u/${friend}`);
   await toProfile(members, me, "/me");
 

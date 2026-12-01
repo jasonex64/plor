@@ -79,6 +79,7 @@ test("a button beside a field stands as tall as the field, raised or flat", asyn
   await groups.getByRole("button", { name: "Create group" }).click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
   const group = page.getByRole("region", { name: "Group" });
+  await openCard(page, "Group");
   await sameRow(group.getByLabel("Group name"), group.getByRole("button", { name: "Rename" }));
 
   await page.goto("/friends");

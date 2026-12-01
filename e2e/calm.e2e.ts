@@ -112,6 +112,8 @@ test("only what can be pressed has a shadow, and every control is 44px tall", as
       await expect(page.locator("[data-loading]")).toHaveCount(0);
       // The Friends tab's lists are closed headings (M25 25c): opened, so their controls are measured too.
       if (path === "/friends") for (const card of ["Find a player", "Your friends"]) await openCard(page, card);
+      // So are a group's details, thread and members (25d); the Groups tab opens the player's group.
+      if (path === "/groups" || path === group) for (const card of ["Group", "Comments", "Members"]) await openCard(page, card);
       for (const name of SHOWN[path] ?? (path === group ? ["Rename"] : [])) await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();
       const where = `${path} at ${viewport.width}px`;
       const shadows = await shadowed(page);
@@ -125,6 +127,7 @@ test("only what can be pressed has a shadow, and every control is 44px tall", as
 
   // The group's name and Rename line up, top and bottom.
   await page.goto(group);
+  await openCard(page, "Group");
   const name = page.getByLabel("Group name");
   const rename = page.getByRole("button", { name: "Rename" });
   const [a, b] = [(await name.boundingBox())!, (await rename.boundingBox())!];
