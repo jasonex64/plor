@@ -1,6 +1,6 @@
 # M23, 23f: the switch
 
-**Status:** designed 2026-11-26 from answers 58 to 69 in `M23-offbeat-on-a-clock.md`; **approved 2026-11-26** (the human: "Approve 23f"), the security changes below and the two reused numbers included. **23f-1 is merged, #325. 23f-2 is merged, #326.** 23f-3 (the human, 2026-11-28: "Build 23f-3") is in two PRs: **23f-3a, the old game's code out, is merged, #329**; **23f-3b, the wipe, is merged, #332.** It reaches plor.app's database only by the human's own `npx supabase db push`.
+**Status:** designed 2026-11-26 from answers 58 to 69 in `M23-offbeat-on-a-clock.md`; **approved 2026-11-26** (the human: "Approve 23f"), the security changes below and the two reused numbers included. **23f-1 is merged, #325. 23f-2 is merged, #326.** 23f-3 (the human, 2026-11-28: "Build 23f-3") is in two PRs: **23f-3a, the old game's code out, is merged, #329**; **23f-3b, the wipe, is merged, #332, and on plor.app's database** (the human, 2026-12-01: "its pushed"; read back the same day, below). **23f-4, the privacy page's wording and the wipe check removed, is built, its PR open.**
 
 ## Goal
 Offbeat on plor.app is the game on a clock and nothing else: every page reads a clock day rightly, the old seven-question game and its data are gone, and the boards start from the switch day.
@@ -61,6 +61,10 @@ Three PRs, in this order, so that plor.app is never showing a half-switched game
 - The old game's own tables are dropped by the wipe's migration: "Drop them (Recommended)".
 - Deleted-comment records name no game and are left alone: "Leave them alone (Recommended)". Kept records are tied through their comment and go with an old day's.
 - The research test's setup limit becomes 30 seconds, as its own quick fix.
+
+## Answered after the push (2026-12-01; answers 76 and 77 in the M23 ticket)
+- The privacy page's wording is the agent's to write: "the privacy page u can come up with it".
+- The Skip the game screen switch stays: "the skip the game screen swtich can stay fo rnow".
 
 ## Acceptance criteria
 - [ ] 23f-1: with no day approved, /play, the Today card and the guest front page show the note → `e2e/`, `@visual`.
@@ -146,6 +150,15 @@ Steps, 23f-3b (one migration, made with `npx supabase migration new`):
 - Deviation: with neither game's day approved, Today and the guest front page show one card, Offbeat's (`src/app/today-games.ts`, as before this change), so the note shows once there, not on two cards. Fragments' own page shows it.
 - Not changed: the error text "There's no puzzle today yet. Check back later." (`src/app/messages.ts`), as the plan said.
 
+**23f-4** (the privacy page; the wipe check removed; no migration). Who uses this: anyone reading plor.app/privacy. What breaks without it: the page says things the app no longer does (the page's own rule is that every statement matches the code).
+- **Your games** now reads: "each day you play, the answers you gave and when. In Offbeat, also how rare each answer was and the time and points it earned; if you type an answer that isn't on our list, we keep what you typed (up to 40 characters) so a person can review it. In Fragments, a word that isn't accepted isn't kept, only when you tried it." From `private.clock_answer` (entry, tier, time added, points), `private.missed_answer` (typed, 40 characters), `private.round_word` and `private.round_reject` ("when, with no word").
+- **Playing without an account**: "Your answers are added to the day's counts of how many people gave each answer, with nothing that says who gave them." becomes "Your answers are kept with your run, with nothing that says who you are." The tally went with the wipe; a guest's answers are rows of `private.guest_clock_answer` and `guest_round_word` under the token's hash. The rest of the item (approved 2026-11-13) is unchanged.
+- **Keeping and deleting**: "an answer that enough players typed stays in the game" becomes "an answer we added to a list after players typed it stays in the game": nothing counts typed texts into answers now (`private.record_miss` only stores), and a list changes only by a person's edit.
+- **Data sources**: "A new answer that players add waits for a person's review if it holds a word on the English list of …" becomes "To find words to keep out of the game, Plor checks its word lists against the English list of …". The list (`src/game/misses.ts`) is now read only by `scripts/base.ts`, `scripts/dictionary.ts` and `scripts/substrings.ts`, which flag or drop listed words; the CC BY credit stays.
+- "Last updated" is 2026-12-01. The account item still names the Skip the game screen setting, which stays (answer 77).
+- "so a person can review it": Admin → Lists reads the missed texts (`private.list_unlisted`, `src/admin/lists.ts`; found by the review). The page's other items were read by the reviewer, who found none made false by the old game's removal.
+- `scripts/wipe-check.ts` and `npm run wipe:check` are removed, as the wipe is on plor.app (ROADMAP said they go then). The migration's own comment still names the script; a pushed migration is not edited.
+
 **23f-3b** (the wipe; one migration, `supabase/migrations/20261128234918_wipe_old_offbeat.sql`).
 - **The wipe is checked by a script, not pgTAP** (plan step 8 left the way open). pgTAP runs after every migration, when the tables a test would seed are gone. `npm run wipe:check` (`scripts/wipe-check.ts`) resets this slot's local database to the migration before, seeds an old day with every kind of row beside a Fragments day and a clock day, runs the migration file itself in one transaction with triggers on, makes 14 checks, rolls back and resets the database to every migration. It is not in CI, and goes once the migration is on plor.app (ROADMAP).
 - **Kept, though step 9 listed them:** `private.resolve_answer` (format 4 only now), `private.answers_as_of` (it had no old branch), `private.record_miss`, trimmed to storing a clock run's missed text, its ten arguments now six (`src/game/run-shared.ts` changed with it).
@@ -182,6 +195,11 @@ Steps, 23f-3b (one migration, made with `npx supabase migration new`):
 - Words the builders chose, for the human to confirm: the chips "avg. points a day" and "best score", the chart's caption "Points, last 7 days" and its "not scored" / "not scored yet", a calendar day's ", 340 points".
 
 ## Evidence
+**23f-4** (2026-12-01, slot 1; the orchestrator's own runs):
+- plor.app after the human's push, read through the connector: its migration list ends `20261126003223`, `20261126070647`, `20261126081829`, `20261126082113`, `20261128234918`; 0 Offbeat days, runs and comments; Fragments' 6 days, 35 runs and 3 comments as before; none of `run_event`, `guest_run_event`, `guest_tally`, `miss_review` or the nine dropped functions asked for is left; `record_miss` takes 6 arguments.
+- `npx tsc --noEmit` and `npx eslint src e2e scripts --quiet`: no output. `grep -rn "wipe-check\|wipe:check"` outside `docs/`: only the pushed migration's comment.
+- `npm run test:e2e -- e2e/controls-and-state.e2e.ts e2e/text-size.e2e.ts e2e/themes.e2e.ts -g "Privacy|privacy"`: `2 passed (21.9s)` (the page's line wrapping and width; no test reads its wording).
+
 **23f-3b** (2026-11-28, slot 1; the orchestrator's own runs unless said), at `83c3898`:
 - `npm run wipe:check`: `all 14 checks passed against 20261128234918_wipe_old_offbeat.sql`. The builder's run against an empty migration, from a copy of the script without the resets: 9 of 13 checks failed.
 - `npm run test:sql`: `Files=43, Tests=814`, `Result: PASS`. `npm run test:db`: 62 files, 496 tests pass. `npm test`: 75 files, 878 tests pass. `npx tsc --noEmit` and `npx eslint src e2e scripts --quiet`: no output.
@@ -225,6 +243,8 @@ Steps, 23f-3b (one migration, made with `npx supabase migration new`):
 - Not verified: the whole e2e suite locally (CI runs it); the note on a real phone.
 
 ## Review
+**23f-4:** the `reviewer` agent, fresh context, 2026-12-01 (it read the code and migrations; it ran nothing). Blocking: none; it checked each of the four changed passages against the tables and functions and found each true, and no other sentence on the page made false by the old game's removal. It corrected this ticket's note that nothing reads the missed texts (Admin → Lists does). Not done: its two cosmetic notes (a long source line in the guest item; a past design bullet that names the removed script in the present tense).
+
 **23f-3b:** the `reviewer` agent, fresh context, 2026-11-28 (it ran the type check, lint and SQL tests and read the local database; not the db tests, e2e or the wipe check). It read the migration line by line and found no way it deletes a row that is not an old Offbeat day's, the delete order right, each rewritten view and function its earlier self less the old branch with the same security settings and grants, and no dropped object still named. Blocking: only that the ticket, ROADMAP and handoff were not yet written (this commit). The rest is in ROADMAP, "Next revision", For M23.
 
 **23f-3a:** the `reviewer` agent, fresh context, 2026-11-28 (it ran the type check, lint and unit tests, not the db or e2e tests). Blocking, fixed: `DECISIONS.md`'s Game 1 block still stated the old rules (rewritten as the clock game, each value cited); the "Where everyone ended" row's CSS and `DESIGN.md` rows, and the Caught chip and its colours, were orphaned (removed); the privacy page said a run stores a host match (corrected, the wording the human's to change); the NUL and 41-character refusals had lost their test (a unit test added); the ticket, ROADMAP and handoff were not yet written (this commit). One finding was wrong: the five tests it wanted tagged `@visual` open their own sized window. It found `settleRuns`, `logMiss`, the run routes, matching, the boards and feed and the bug fix right, and corrected 3b's plan: `resolve_answer` and `answers_as_of` are still called and must stay. The rest is in ROADMAP, "Next revision", For M23.
