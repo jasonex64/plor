@@ -165,7 +165,9 @@ test("Your Offbeat and Me show the best score, the average points a day and a ch
   await expect(card.locator("div", { has: page.getByText("best score", { exact: true }) }).locator("dd")).toHaveText("340");
   await expect(card.locator("div", { has: page.getByText("avg. points a day", { exact: true }) }).locator("dd")).toHaveText("340");
   await expect(card).not.toContainText(/survived|full runs/);
-  await expect(page.getByRole("region", { name: "Calendar" }).getByRole("img")).toHaveAttribute("aria-label", /, 340 points/);
+  // The calendar is this month's, so on the 1st yesterday's day is last month's and isn't on it: nothing played yet.
+  const first = (await DB.query<{ first: boolean }>("select extract(day from private.today()) = 1 as first")).rows[0].first;
+  await expect(page.getByRole("region", { name: "Calendar" }).getByRole("img")).toHaveAttribute("aria-label", first ? /: 0 of the 1 days so far$/ : /, 340 points/);
 });
 
 // Criteria 6 and 7.
