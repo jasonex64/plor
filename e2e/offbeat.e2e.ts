@@ -165,7 +165,13 @@ test("Your Offbeat and Me show the best score, the average points a day and a ch
   await expect(card.locator("div", { has: page.getByText("best score", { exact: true }) }).locator("dd")).toHaveText("340");
   await expect(card.locator("div", { has: page.getByText("avg. points a day", { exact: true }) }).locator("dd")).toHaveText("340");
   await expect(card).not.toContainText(/survived|full runs/);
-  await expect(page.getByRole("region", { name: "Calendar" }).getByRole("img")).toHaveAttribute("aria-label", /, 340 points/);
+  // The calendar is this month's alone: on a month's first day yesterday's run is not on it (the test failed all of
+  // 2026-12-01, #339's CI).
+  const { rows: day } = await DB.query<{ same_month: boolean }>("select date_trunc('month', private.today()) = date_trunc('month', private.today() - 1) as same_month");
+  await expect(page.getByRole("region", { name: "Calendar" }).getByRole("img")).toHaveAttribute(
+    "aria-label",
+    day[0].same_month ? /, 340 points/ : /: 0 of the 1 days so far$/,
+  );
 });
 
 // Criteria 6 and 7.
