@@ -5,7 +5,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { PROTOCOL_VERSION } from "../src/lib/protocol";
-import { befriend, RUN, signInAndPick } from "./players";
+import { befriend, openCard, RUN, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -47,6 +47,7 @@ test("a request shows on the Friends tab and its page, is accepted, and a block 
   await expect(tab(other)).toContainText("Friends (1)");
   await expect(requests(other).getByRole("list", { name: "Requests to you" }).getByRole("listitem")).toHaveText([new RegExp(`^${A}`)]);
   await page.reload();
+  await openCard(page, "Friend requests");
   const sentList = requests(page).getByRole("list", { name: "Requests you sent" });
   await expect(sentList.getByRole("listitem")).toContainText([B]);
   await expect(sentList.getByRole("button", { name: "Cancel" })).toBeVisible();
@@ -54,10 +55,12 @@ test("a request shows on the Friends tab and its page, is accepted, and a block 
 
   // B accepts: the request and the count go, and each is in the other's friends.
   await requests(other).getByRole("button", { name: "Accept" }).click();
+  await openCard(other, "Your friends");
   await expect(friends(other).getByRole("listitem")).toContainText([A]);
   await expect(requests(other)).toHaveCount(0);
   await expect(tab(other)).toHaveAccessibleName("Friends");
   await page.reload();
+  await openCard(page, "Your friends");
   await expect(friends(page).getByRole("listitem")).toContainText([B]);
   await expect(requests(page)).toHaveCount(0);
 
@@ -74,6 +77,7 @@ test("a request shows on the Friends tab and its page, is accepted, and a block 
   await expect(friends(page).getByText("No friends yet.")).toBeVisible();
   await expect(board).not.toContainText(B);
   await other.reload();
+  await openCard(other, "Your friends");
   await expect(friends(other).getByText("No friends yet.")).toBeVisible();
 
   // Settings lists B as blocked; Unblock empties the list and brings back no friendship.
@@ -82,6 +86,7 @@ test("a request shows on the Friends tab and its page, is accepted, and a block 
   await blocked.getByRole("button", { name: "Unblock" }).click();
   await expect(blocked.getByText("You haven't blocked anyone.")).toBeVisible();
   await page.reload();
+  await openCard(page, "Your friends");
   await expect(friends(page).getByText("No friends yet.")).toBeVisible();
   await other.context().close();
 });
@@ -103,6 +108,7 @@ test("Decline and block takes the request off the blocker's page, and the sender
   await expect((await blockedList(page)).getByRole("listitem")).toContainText([`frd${RUN}`]);
   // The blocked sender's page reads as if nothing happened.
   await other.reload();
+  await openCard(other, "Friend requests");
   await expect(requests(other).getByRole("list", { name: "Requests you sent" }).getByRole("listitem")).toContainText([`frc${RUN}`]);
   await other.context().close();
 });
@@ -122,6 +128,7 @@ test("on a phone a friend's row is their name on one line, the link to their pro
   const name = "Bartholomew Fitzwilliams";
   await DB.query("update private.profile set display_name = $2 where username = $1", [`frf${RUN}`, name]);
   await page.goto("/friends");
+  await openCard(page, "Your friends");
 
   const row = friends(page).getByRole("listitem");
   const link = row.getByRole("link", { name, exact: true });
@@ -147,6 +154,79 @@ test("on a phone a friend's row is their name on one line, the link to their pro
 
 // M24 24c (docs/milestones/M24-groups-tab-and-favourites.md, answers 16 and 19): a star on a friend's row makes them a
 // favourite, first in Your friends and on the Friends today card, kept after a reload; the friend sees nothing of it.
+// M25 25c (docs/milestones/M25-less-on-the-page.md, answers 3, 8, 13 and 14): Find a player, Friend requests and Your
+// friends are closed headings that open on a tap, closed again on each visit; Friend requests isn't there with no
+// request, and is open by itself while one waits for the player's answer.
+test("the Friends tab's lists are closed headings with their counts, and Friend requests opens by itself while one waits", { tag: "@visual" }, async ({ page, browser }) => {
+  test.slow();
+  // The test runs at phone and desktop size at once, so each size has its own two players.
+  const size = page.viewportSize()!.width < 600 ? "p" : "d";
+  const [me, them] = [`fl${size}m`, `fl${size}t`];
+  const other = await (await browser.newContext({ viewport: page.viewportSize() })).newPage();
+  await page.goto("/friends");
+  await signInAndPick(page, me);
+  await other.goto("/friends");
+  await signInAndPick(other, them);
+  const find = page.getByRole("region", { name: "Find a player" });
+  const open = (card: ReturnType<typeof friends>) => card.locator("details[open]");
+
+  // No request: two closed headings, each a 44px control, nothing of theirs shown, no sideways scroll.
+  await expect(friends(page).locator("summary")).toHaveText("Your friends0 friends");
+  await expect(find.locator("summary")).toHaveText("Find a player");
+  await expect(requests(page)).toHaveCount(0);
+  for (const card of [find, friends(page)]) {
+    await expect(open(card)).toHaveCount(0);
+    expect((await card.locator("summary").boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  await expect(find.getByLabel("Their exact username")).toHaveCount(0);
+  await expect(friends(page).getByText("No friends yet.")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  // A tap opens one, Enter on it closes and opens it, and a reload closes it.
+  await find.locator("summary").click();
+  await expect(find.getByLabel("Their exact username")).toBeVisible();
+  await friends(page).locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(friends(page).getByText("No friends yet. Find a player by their username, above.")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(friends(page).getByText("No friends yet.")).toHaveCount(0);
+  await page.reload();
+  await expect(find.locator("summary")).toBeVisible();
+  await expect(open(find)).toHaveCount(0);
+
+  // A request sent: the sender's card is there, closed, as nothing waits for their answer.
+  await send(other, `${me}${RUN}`);
+  await other.reload();
+  await expect(requests(other).locator("summary")).toHaveText("Friend requests");
+  await expect(open(requests(other))).toHaveCount(0);
+  await requests(other).locator("summary").click();
+  await expect(requests(other).getByRole("list", { name: "Requests you sent" }).getByRole("listitem")).toContainText([`${me}${RUN}`]);
+
+  // The one it waits for sees the card open by itself, with its count, and the other two closed.
+  await page.reload();
+  await expect(requests(page).locator("summary")).toHaveText("Friend requests1 waiting for your answer");
+  await expect(requests(page).getByRole("button", { name: "Accept" })).toBeVisible();
+  await expect(open(find)).toHaveCount(0);
+  await expect(open(friends(page))).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  // Closed by a tap, it stays closed; back on the tab without a reload, it is open by itself again.
+  await requests(page).locator("summary").click();
+  await expect(requests(page).getByRole("button", { name: "Accept" })).toHaveCount(0);
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.getByRole("link", { name: "Today", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await nav.getByRole("link", { name: /^Friends/ }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/friends");
+
+  // Accepted: the card goes, and Your friends counts one, still closed.
+  await requests(page).getByRole("button", { name: "Accept" }).click();
+  await expect(requests(page)).toHaveCount(0);
+  await expect(friends(page).locator("summary")).toHaveText("Your friends1 friend");
+  await expect(open(friends(page))).toHaveCount(0);
+  await friends(page).locator("summary").click();
+  await expect(friends(page).getByRole("listitem")).toContainText([`${them}${RUN}`]);
+});
+
 test("a starred friend comes first in Your friends and on Friends today, after a reload too, and isn't told", { tag: "@visual" }, async ({ page, browser }) => {
   test.slow(); // three sign-ins and two friendships made on the screens
   // The test runs at phone and desktop size at once, so each size has its own three players.
@@ -165,6 +245,7 @@ test("a starred friend comes first in Your friends and on Friends today, after a
     else zedsPage = other;
   }
   await page.goto("/friends");
+  await openCard(page, "Your friends");
   const rows = friends(page).getByRole("listitem");
   const today = page.getByRole("region", { name: "Friends today" }).getByRole("listitem");
   await expect(rows).toContainText(["Abe", "Zed"]);
@@ -187,11 +268,13 @@ test("a starred friend comes first in Your friends and on Friends today, after a
   await expect(rows).toContainText(["Zed", "Abe"]);
   await expect(today).toContainText(["Zed", "Abe"]);
   await page.reload();
+  await openCard(page, "Your friends");
   await expect(rows).toContainText(["Zed", "Abe"]);
   await expect(today).toContainText(["Zed", "Abe"]);
   await expect(star).toHaveAttribute("aria-pressed", "true");
   // Zed's own list says nothing of it: their star on the player is still empty.
   await zedsPage.goto("/friends");
+  await openCard(zedsPage, "Your friends");
   await expect(friends(zedsPage).getByRole("button", { name: /^Favourite / })).toHaveAttribute("aria-pressed", "false");
 
   // Tapped again, the star clears and the names are in their usual order.

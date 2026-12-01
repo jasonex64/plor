@@ -5,7 +5,7 @@ import { Pool } from "pg";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, signInAndPick, playToEnd } from "./players";
+import { RUN, openCard, signInAndPick, playToEnd } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -101,6 +101,7 @@ test("names carry an avatar slot, and the Friends tab says Plor is better with f
   await expect(board.getByRole("heading", { name: "Plor is better with friends" })).toBeVisible();
   await expect(board).toContainText("compare scores every week, in whichever games you both play.");
   // The friends list sits below (docs/milestones/M14-14a-3b-settings.md, criterion 7), pointing to Find a player (M17 17c, G3).
+  await openCard(page, "Your friends");
   await expect(page.getByRole("region", { name: "Your friends" })).toContainText("No friends yet. Find a player by their username, above.");
 
   // The leaderboards: the player's own row, on This week (one period at a time since M20 20i).

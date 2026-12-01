@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Friend, ListedFriend } from "@/friends/friends";
 import { api } from "@/lib/api-client";
+import { Fold } from "./fold";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
 import { PlayerAvatar, PlayerLink, PlayerName } from "./player-link";
@@ -77,8 +78,10 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
   );
   return (
     <>
-      <section aria-label="Find a player" className={kit.card}>
-        <h2>Find a player</h2>
+      {/* Each list is a heading that opens on a tap (M25 25c, answers 8 and 14), so what a change answered is said
+          here, above them, where a closed card can't hide it. */}
+      {error && <p role="alert">{error}</p>}
+      <Fold label="Find a player" title="Find a player">
         <form onSubmit={open} className={kit.chips}>
           <label className={kit.grow}>
             Their exact username
@@ -88,18 +91,22 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
             Find
           </button>
         </form>
-      </section>
+      </Fold>
+      {/* Not there with no request; open by itself while one waits for the player's answer. */}
       {lists && lists.requests.length + lists.sent.length > 0 && (
-        <section aria-label="Friend requests" className={kit.card}>
-          <div className={kit.head}>
-            <h2>Friend requests</h2>
-            {lists.requests.length > 0 && (
+        <Fold
+          label="Friend requests"
+          title="Friend requests"
+          byItself={lists.requests.length > 0}
+          chip={
+            lists.requests.length > 0 && (
               <span className={kit.chip}>
                 {lists.requests.length}
                 <span className="sr-only"> waiting for your answer</span>
               </span>
-            )}
-          </div>
+            )
+          }
+        >
           {lists.requests.length > 0 && (
             <ul className={kit.rows} aria-label="Requests to you">
               {lists.requests.map((p) => (
@@ -134,19 +141,21 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
               </ul>
             </>
           )}
-        </section>
+        </Fold>
       )}
       {/* Mockup 3's "Your friends": a card, its count as a chip, a row for each friend with Remove as a minor button. */}
-      <section aria-label="Your friends" className={kit.card}>
-        <div className={kit.head}>
-          <h2>Your friends</h2>
-          {friends && (
+      <Fold
+        label="Your friends"
+        title="Your friends"
+        chip={
+          friends && (
             <span className={kit.chip}>
               {friends.length}
               <span className="sr-only"> {friends.length === 1 ? "friend" : "friends"}</span>
             </span>
-          )}
-        </div>
+          )
+        }
+      >
         {friends && friends.length === 0 && <p>No friends yet. Find a player by their username, above.</p>}
         {friends && friends.length > 0 && (
           <ul className={kit.rows}>
@@ -187,8 +196,7 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
             <Line />
           </Skeleton>
         )}
-        {error && <p role="alert">{error}</p>}
-      </section>
+      </Fold>
     </>
   );
 }

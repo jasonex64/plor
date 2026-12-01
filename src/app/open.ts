@@ -4,8 +4,9 @@
 // is hidden, in a layout effect's cleanup, before it could show open on the way back.
 import { useLayoutEffect, useState } from "react";
 
-export function useOpen(): [boolean, (open: boolean) => void] {
-  const [open, setOpen] = useState(false);
-  useLayoutEffect(() => () => setOpen(false), []);
-  return [open, setOpen];
+// byItself: the part is open until the player closes it, and again on the next visit (answer 8: a request waiting).
+export function useOpen(byItself = false): [boolean, (open: boolean) => void] {
+  const [picked, setPicked] = useState<boolean | null>(null);
+  useLayoutEffect(() => () => setPicked(null), []);
+  return [picked ?? byItself, setPicked];
 }

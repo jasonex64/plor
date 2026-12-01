@@ -3,7 +3,7 @@
 // Night following the device; fonts served by Plor, not Google; and the focus ring on the tabs.
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, play, signInAndPick } from "./players";
+import { RUN, openCard, play, signInAndPick } from "./players";
 import { answerBox } from "./game";
 import { fixedWidth } from "./fixed-width";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
@@ -110,6 +110,7 @@ test("on a phone, a control scrolled into view stops above the tab bar", async (
   // A small phone (iPhone SE, 320 by 568: the 320px reflow floor), where Find starts below the screen (Reset link was the control until 17c took it away).
   const { page, nav } = await player(browser, "tx", { width: 320, height: 568 });
   await nav.getByRole("link", { name: "Friends" }).click();
+  await openCard(page, "Find a player");
   const find = page.getByRole("region", { name: "Find a player" }).getByRole("button", { name: "Find" });
   await expect(find).toBeVisible();
   const bar = (await nav.boundingBox())!.y;

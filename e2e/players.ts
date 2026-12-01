@@ -117,6 +117,13 @@ export async function befriend(sender: Page, senderName: string, receiver: Page,
   await expect(you(receiver)).toContainText("You're friends.");
 }
 
+// Opens a card that is a closed heading until tapped (src/app/fold.tsx; M25 25c), named by its region, if it isn't open.
+export async function openCard(page: Page, name: string): Promise<void> {
+  const card = page.getByRole("region", { name, exact: true }).locator("details");
+  await expect(card.locator("summary")).toBeVisible();
+  if (!(await card.evaluate((d) => (d as HTMLDetailsElement).open))) await card.locator("summary").click();
+}
+
 // Opens a page, the Friends tab unless another is named, and waits until its board channel has joined (Realtime
 // replies ok to the join). Today joins the channel too, for the feed.
 export async function openBoard(page: Page, path = "/friends"): Promise<void> {

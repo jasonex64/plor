@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, sent, signInAndPick, befriend, playToEnd } from "./players";
+import { RUN, sent, signInAndPick, befriend, openCard, playToEnd } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const PHONE = { width: 390, height: 844 };
@@ -110,6 +110,8 @@ test("only what can be pressed has a shadow, and every control is 44px tall", as
       await page.goto(path);
       // Measured once every section has loaded: no skeleton left, and the page's own small controls on screen.
       await expect(page.locator("[data-loading]")).toHaveCount(0);
+      // The Friends tab's lists are closed headings (M25 25c): opened, so their controls are measured too.
+      if (path === "/friends") for (const card of ["Find a player", "Your friends"]) await openCard(page, card);
       for (const name of SHOWN[path] ?? (path === group ? ["Rename"] : [])) await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();
       const where = `${path} at ${viewport.width}px`;
       const shadows = await shadowed(page);

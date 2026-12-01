@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import admin from "../admin.module.css";
 import kit from "../../kit.module.css";
 import { ButtonLink } from "../../button-link";
+import { Fold } from "../../fold";
 import { PlaceBadge } from "../../place-badge";
 import { Reactions } from "../../reactions";
 import type { Reactions as ReactionsData } from "@/reactions/reactions";
@@ -97,6 +98,11 @@ export function Kit() {
           <h2>A soft card</h2>
           <p>Its heading is the card heading.</p>
         </div>
+      </Piece>
+      <Piece name="Card that opens" when="A section that is only its heading until tapped: the heading line is the control, with its count.">
+        <Fold label="A card that opens" title="A card that opens" chip={<span className={kit.chip}>2</span>}>
+          <p>Its parts are drawn only while it is open.</p>
+        </Fold>
       </Piece>
       <Piece name="Row" when="One item in a list. Your own row takes the soft tint; any row takes it under the pointer.">
         <ul className={kit.rows}>
