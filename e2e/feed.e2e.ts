@@ -97,12 +97,18 @@ const comment = (userId: string, body: string, minutesAgo: number, game = "offbe
   });
 
 // A finished run of Offbeat, two answers for 35 points (dog, cat), and of Fragments, a word in its last round: written as the db tests do.
+// Its times are an hour and fifty minutes ago, or the day's first moment in the hour after Pacific midnight: the feed
+// counts only the answers given on the puzzle's own day (src/comments/feed-page.ts), so earlier ones scored nothing.
+const TODAY_STARTED = "(private.today()::timestamp at time zone 'America/Los_Angeles')";
 const offbeatDone = (userId: string) =>
   seed(async (q) => {
-    await q("insert into private.run (user_id, game_id, puzzle_date, started_at) values ($1, 'offbeat', private.today(), now() - interval '1 hour')", [userId]);
+    await q(
+      `insert into private.run (user_id, game_id, puzzle_date, started_at) values ($1, 'offbeat', private.today(), greatest(now() - interval '1 hour', ${TODAY_STARTED}))`,
+      [userId],
+    );
     for (const [slug, tier, points] of [["dog", "common", 10], ["cat", "uncommon", 25]] as const)
       await q(
-        "insert into private.clock_answer (user_id, game_id, puzzle_date, question_idx, entry_id, tier, added_ms, points, created_at) values ($1, 'offbeat', private.today(), 0, $2, $3, 3000, $4, now() - interval '50 minutes')",
+        `insert into private.clock_answer (user_id, game_id, puzzle_date, question_idx, entry_id, tier, added_ms, points, created_at) values ($1, 'offbeat', private.today(), 0, $2, $3, 3000, $4, greatest(now() - interval '50 minutes', ${TODAY_STARTED}))`,
         [userId, fixtureId(0, slug), tier, points],
       );
   });
