@@ -13,6 +13,7 @@ import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel
 import { LiveStatus } from "./live-status";
 import { PlayerAvatar, PlayerName } from "./player-link";
 import { Comments } from "./comments";
+import { Fold, Folded } from "./fold";
 import kit from "./kit.module.css";
 import { Leaderboard } from "./leaderboard";
 import { errorText } from "./messages";
@@ -256,22 +257,25 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
               </button>
             </div>
             {creating && <CreateGroup />}
-            {/* How old the group is (inbox #233; the human 2026-11-16: "Started Nov 2"). The day is already Pacific
-                text, so it's read in UTC and can't shift a day. */}
-            <p>
-              Started {new Date(`${group.startedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
-            </p>
-            {group.creator && (
-              <form onSubmit={rename} className={kit.chips}>
-                <label className={kit.grow}>
-                  Group name
-                  <input value={draft} onChange={(e) => setDraft(e.target.value)} />
-                </label>
-                <button type="submit" disabled={busy}>
-                  Rename
-                </button>
-              </form>
-            )}
+            {/* Behind "Group details" until tapped (M25 25d, answer 10). How old the group is (inbox #233; the human
+                2026-11-16: "Started Nov 2"): the day is already Pacific text, so it's read in UTC and can't shift a
+                day. */}
+            <Folded title="Group details" inCard>
+              <p>
+                Started {new Date(`${group.startedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
+              </p>
+              {group.creator && (
+                <form onSubmit={rename} className={kit.chips}>
+                  <label className={kit.grow}>
+                    Group name
+                    <input value={draft} onChange={(e) => setDraft(e.target.value)} />
+                  </label>
+                  <button type="submit" disabled={busy}>
+                    Rename
+                  </button>
+                </form>
+              )}
+            </Folded>
           </>
         )}
         {!group && !error && (
@@ -294,8 +298,16 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
       {/* Loaded again when the clock bar's time runs out: the thread opens once the run is over (the frame's timeUps). */}
       {group && <Comments key={`${day}-${timeUps}`} username={username} name={name} runOver={false} nudge={threadNudge} games={BOTH_GAMES} group={id} />}
       {group && link && (
-        <section aria-label="Members" className={kit.card}>
-          <h2>Members</h2>
+        <Fold
+          label="Members"
+          title="Members"
+          chip={
+            <span className={kit.chip}>
+              {group.members.length}
+              <span className="sr-only"> {group.members.length === 1 ? "member" : "members"}</span>
+            </span>
+          }
+        >
           <ul className={kit.rows}>
             {group.members.map((m) => (
               <li key={m.username} className={kit.row}>
@@ -349,7 +361,7 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
             )}
           </p>
           {goToday}
-        </section>
+        </Fold>
       )}
     </>
   );

@@ -116,6 +116,7 @@ test("names carry an avatar slot, and the Friends tab says Plor is better with f
   await page.getByRole("region", { name: "Groups" }).getByLabel("New group's name").fill("Owls");
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
+  await openCard(page, "Members");
   const members = page.getByRole("listitem").filter({ hasText: `mc${RUN} (creator)` });
   await expect(members.locator("[data-initial='M']")).toHaveCount(1);
 

@@ -10,7 +10,7 @@ import { Pool } from "pg";
 import { FEED_PAGE_SIZE } from "../src/config/tunables";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
 import { fixtureId } from "../src/test/answer-fixture";
-import { RUN, playToEnd, sent, signInAndPick } from "./players";
+import { RUN, openCard, playToEnd, sent, signInAndPick } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 
@@ -378,6 +378,7 @@ test("a group's page lists both games' comments for the day, each tagged, and it
   await fragmentsDone(await idOf("fn"));
   await page.goto(group);
   const thread = page.getByRole("region", { name: "Comments" });
+  await openCard(page, "Comments");
   // The game as a switch (answer 39).
   const games = thread.getByRole("radiogroup", { name: "Game" });
   await expect(games.getByRole("radio")).toHaveCount(2);

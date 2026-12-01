@@ -7,7 +7,7 @@ import { Pool } from "pg";
 import { GAME } from "../src/platform/game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, emailedCode, emailsTo, forwardPlayerIp, signInAndPick, befriend, playToEnd } from "./players";
+import { RUN, emailedCode, emailsTo, forwardPlayerIp, signInAndPick, befriend, openCard, playToEnd } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const PHONE = { width: 390, height: 844 };
@@ -159,6 +159,7 @@ test("a refused clipboard shows the link to copy, for a group and the result", a
   await page.getByLabel("New group's name").fill("Copy Club");
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
+  await openCard(page, "Members");
   await check("Share group link", new RegExp(`^${localStack().appUrl}/g/[A-Za-z0-9_-]{10}$`));
 
   await page.goto("/");
