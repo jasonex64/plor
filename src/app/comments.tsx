@@ -16,11 +16,12 @@ import { latestOnly } from "@/lib/latest";
 import { choose } from "@/reactions/choose";
 import type { Emoji } from "@/reactions/reactions";
 import type { Held } from "@/lib/hold";
-import { Avatar } from "./avatar";
+import { PlayerAvatar, PlayerName } from "./player-link";
 import kit from "./kit.module.css";
 import { GameSwitch } from "./leaderboard";
 import styles from "./comments.module.css";
 import { dayText, shiftDay } from "./day-text";
+import { Fold } from "./fold";
 import { errorText } from "./messages";
 import { ReactMenu, Reactions, reactionText } from "./reactions";
 import { useHeldChanges, useUndo } from "./undo";
@@ -190,7 +191,7 @@ export function Comments({
 
   // After Delete or Report, once the comment has left the list: focus on the next comment's ⋯, or the one before if it
   // was the last, or the feed's heading if none is left (docs/milestones/M14-14b-21-screen-readers.md, answer 4).
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const leaving = useRef<{ id: string; day: string; next: string | null } | null>(null);
   useEffect(() => {
@@ -205,12 +206,9 @@ export function Comments({
 
   const shown = shownThread?.date ?? null;
   const isToday = shown !== null && shown === today;
-  return (
-    <section aria-label={group ? "Comments" : title} className={kit.card}>
-      <h2 ref={heading} tabIndex={-1}>
-        {group ? "Comments" : isToday || !shown ? title : "Friends' comments"}
-        {shown && !isToday && ` on ${dayText(shown)}`}
-      </h2>
+  const on = shown && !isToday ? ` on ${dayText(shown)}` : "";
+  const body = (
+    <>
       {shown && (
         <p>
           <button type="button" className={kit.link} onClick={() => setDate(shiftDay(shown, -1))}>
@@ -316,6 +314,42 @@ export function Comments({
         </Skeleton>
       )}
       {error && <p role="alert">{error}</p>}
+    </>
+  );
+  // A group's thread is a heading with the shown day's count until tapped (M25 25d, answer 10); it still loads and
+  // listens while closed, so the count is the thread's own.
+  if (group)
+    return (
+      <Fold
+        label="Comments"
+        title={`Comments${on}`}
+        focusRef={heading}
+        // A load or a change that failed opens the card, so its alert isn't hidden behind the heading.
+        byItself={error !== null}
+        chip={
+          shownThread?.comments && (
+            <span className={kit.chip}>
+              {shownThread.comments.length}
+              <span className="sr-only"> {shownThread.comments.length === 1 ? "comment" : "comments"}</span>
+            </span>
+          )
+        }
+      >
+        {body}
+      </Fold>
+    );
+  return (
+    <section aria-label={title} className={kit.card}>
+      <h2
+        ref={(el) => {
+          heading.current = el;
+        }}
+        tabIndex={-1}
+      >
+        {isToday || !shown ? title : "Friends' comments"}
+        {on}
+      </h2>
+      {body}
     </section>
   );
 }
@@ -396,10 +430,14 @@ export function CommentContent({
 }) {
   return (
     <>
-      <Avatar name={comment.name} />
+      <PlayerAvatar name={comment.name} username={comment.username} me={mine} />
       <div className={kit.grow}>
         <div className={kit.head}>
-          <strong id={ids?.name}>{comment.name}</strong>
+          <strong id={ids?.name}>
+            <PlayerName username={comment.username} me={mine}>
+              {comment.name}
+            </PlayerName>
+          </strong>
           <span className={kit.chip}>
             {/* One flex item, so the chip's words wrap as text rather than as separate boxes. */}
             <span>

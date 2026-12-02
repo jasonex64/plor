@@ -3,18 +3,28 @@
 import { createHash } from "node:crypto";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { GAME } from "../src/platform/game";
+import { finishClockRun } from "./game";
 import { localStack } from "../scripts/slot.ts";
 
 const MAILPIT = localStack().mailpitUrl;
 export const RUN = Date.now().toString(36);
 
-export async function emailedCode(email: string): Promise<string> {
+const mailTo = async (email: string) => (await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json()).messages ?? [];
+
+// How many emails the address has had: read before asking for a sign-in code, and given to emailedCode.
+export const emailsTo = async (email: string): Promise<number> => (await mailTo(email)).length;
+
+// The code in the email that came after the `had` the address already had. Without that, an address another test
+// used earlier in the run (a name used twice) gave its old email's code at once, the sign-in was refused and the
+// username step never came (feel.e2e.ts after feed.e2e.ts, both "fl", on every CI run until PR #318's were read).
+export async function emailedCode(email: string, had: number): Promise<string> {
   let code: string | undefined;
   await expect
     .poll(async () => {
-      const list = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json();
-      if (!list.messages?.length) return false;
-      const message = await (await fetch(`${MAILPIT}/api/v1/message/${list.messages[0].ID}`)).json();
+      // Newest first.
+      const mail = await mailTo(email);
+      if (mail.length <= had) return false;
+      const message = await (await fetch(`${MAILPIT}/api/v1/message/${mail[0].ID}`)).json();
       code = /<strong>(\d+)<\/strong>/.exec(message.HTML)?.[1];
       return Boolean(code);
     })
@@ -39,21 +49,25 @@ export async function signInAndPick(page: Page, name: string): Promise<void> {
   const email = `${RUN}-${name}@example.test`;
   await forwardPlayerIp(page, email);
   const field = page.getByLabel("Email");
-  const link = page.getByRole("link", { name: "Sign in", exact: true });
+  // The front page's button under its cards (M20 20n-7, answer 99), or a guest game's "Sign in".
+  const link = page.getByRole("link", { name: /^Sign in( to see how your friends did)?$/ });
   await expect(field.or(link)).toBeVisible();
   const throughLink = !(await field.isVisible());
   const from = page.url();
   if (throughLink) {
     // A press that lands while the page is still starting up can go nowhere (seen on shell.e2e.ts, 2026-11-12): pressed
-    // again until the address is the form's.
+    // again until the address is the form's. Pressed without scrolling to it: the button is at the foot of the front
+    // page since M20 20n-7, and on a phone the scroll a real press makes there came back later, on Back, on another
+    // page (jumps-and-finds.e2e.ts failed on it in PR #309; ROADMAP, "For M20", has the behaviour as its own item).
     await expect(async () => {
-      if (!/\/\?sign-in$/.test(page.url())) await link.click();
+      if (!/\/\?sign-in$/.test(page.url())) await link.dispatchEvent("click");
       await expect(page).toHaveURL(/\/\?sign-in$/);
     }).toPass();
   }
   await field.fill(email);
+  const had = await emailsTo(email);
   await page.getByRole("button", { name: "Email me a sign-in code" }).click();
-  await page.getByLabel("Code").fill(await emailedCode(email));
+  await page.getByLabel("Code").fill(await emailedCode(email, had));
   await page.getByRole("button", { name: "Sign in" }).click();
   // The visible step: signed in from a guest game, the game's page is still in the document, hidden, with a step of its
   // own (seen in guest-play.e2e.ts, 2026-11-12: two Username fields).
@@ -81,6 +95,15 @@ export async function play(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Start", exact: true }).click();
 }
 
+// From Today, a whole run on a clock: Play, Start, then question 1 to the result (finishClockRun), giving `onFirst` on question 1. With
+// no answer the run scores 0 points, the points of the tests that only need a finished run.
+export async function playToEnd(page: Page, onFirst: string[] = []): Promise<void> {
+  await page.getByRole("region", { name: GAME.name, exact: true }).getByRole("link", { name: "Play", exact: true }).click();
+  await expect(page).toHaveURL(/\/play$/);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await finishClockRun(page, onFirst);
+}
+
 // Makes two signed-in players friends on the screens: one sends a friend request from the other's profile, who
 // accepts it from the sender's (docs/milestones/M17-profiles-and-friend-requests.md, 17a and 17b; friend invite links
 // ended in 17c). Players are named by the name they signed in with (signInAndPick). Each is left on the other's profile.
@@ -92,6 +115,13 @@ export async function befriend(sender: Page, senderName: string, receiver: Page,
   await receiver.goto(`/u/${senderName}${RUN}`);
   await you(receiver).getByRole("button", { name: "Accept" }).click();
   await expect(you(receiver)).toContainText("You're friends.");
+}
+
+// Opens a card that is a closed heading until tapped (src/app/fold.tsx; M25 25c), named by its region, if it isn't open.
+export async function openCard(page: Page, name: string): Promise<void> {
+  const card = page.getByRole("region", { name, exact: true }).locator("details");
+  await expect(card.locator("summary")).toBeVisible();
+  if (!(await card.evaluate((d) => (d as HTMLDetailsElement).open))) await card.locator("summary").click();
 }
 
 // Opens a page, the Friends tab unless another is named, and waits until its board channel has joined (Realtime

@@ -28,11 +28,6 @@
   line-height: 1;
 }
 
-.muted {
-  color: var(--muted);
-  font-size: var(--text-note);
-}
-
 /* The totals: two to a row, each a stat with its number above its label, split by a thin cross of --line (14b-15,
    answer 5). */
 .totals {
@@ -98,10 +93,13 @@
   font-size: var(--text-subheading);
 }
 
-/* The game's plain block beside its name, edged like the kit's tiles. */
+/* The game's block beside its name, edged like the kit's tiles, its emblem in the middle (src/app/emblem.tsx; M20
+   20n-10, answers 115 and 116). 40px at the default text size; in rem, so it grows with the emblem's 1.5rem. */
 .block {
-  width: 40px;
-  height: 40px;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
   flex-shrink: 0;
   border: 2px solid var(--ink);
   border-radius: var(--r-small);
@@ -153,19 +151,4 @@
 /* A played day, in the strongest of the calendar's four shades (--shade-4); the others stay for the guest peek's drawing. */
 .played {
   background: var(--shade-4);
-}
-
-/* A rare answer's name over its prompt, beside its place badge. */
-.rare {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.rare strong {
-  font-size: var(--text-subheading);
-}
-
-.rare .muted {
-  font-size: var(--text-caption);
 }

@@ -3,10 +3,9 @@
 // staying signed in to say so when that fails.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, play, signInAndPick } from "./players";
-import { caughtToCards } from "./game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
+import { RUN, signInAndPick, playToEnd } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -25,8 +24,7 @@ test.afterAll(async () => {
 async function ready(page: Page, name: string) {
   await page.goto("/");
   await signInAndPick(page, name);
-  await play(page);
-  await caughtToCards(page, puzzle.hostAnswer);
+  await playToEnd(page);
   await expect(page.locator("#result")).toBeVisible();
   await page.goto("/");
   await expect(page.getByLabel("Comment to your friends")).toBeVisible();
@@ -104,8 +102,8 @@ test("signing out sends a held post first, waits for its answer, and signs out o
     button.click();
     button.click();
   });
-  // Signed out on Today's address: the front page's small Sign in link (docs/milestones/M18-guest-play.md, answer 32).
-  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+  // Signed out on Today's address: the front page's Sign in button (M18, answer 32; M20 20n-7, answer 99).
+  await expect(page.getByRole("link", { name: "Sign in to see how your friends did", exact: true })).toBeVisible();
   expect(order).toEqual(["post answered", "sign-out"]);
   expect(await comments("us")).toEqual(["Sent before I go."]);
 });
@@ -122,7 +120,7 @@ test("when that send fails, the player stays signed in and chooses", async ({ pa
   // Still signed in: the sheet still holds the account.
   await expect(sheet.getByRole("button", { name: "Try again" })).toBeVisible();
   await sheet.getByRole("button", { name: "Sign out without it" }).click();
-  // Signed out on Today's address: the front page's small Sign in link (docs/milestones/M18-guest-play.md, answer 32).
-  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+  // Signed out on Today's address: the front page's Sign in button (M18, answer 32; M20 20n-7, answer 99).
+  await expect(page.getByRole("link", { name: "Sign in to see how your friends did", exact: true })).toBeVisible();
   expect(await comments("uf")).toEqual([]);
 });

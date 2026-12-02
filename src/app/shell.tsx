@@ -11,7 +11,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import type { RunState } from "@/game/runs";
+import type { ClockState } from "@/game/clock-state";
 import type { Profile, Settings } from "@/lib/profile";
 import { api } from "@/lib/api-client";
 import { Avatar } from "./avatar";
@@ -26,7 +26,8 @@ import { CountUp } from "./count-up";
 import { useNew } from "./shown";
 import kit from "./kit.module.css";
 import styles from "./shell.module.css";
-import { GAME } from "@/platform/game";
+import { Wordmark } from "./logo";
+import { GAME, SUBSTRINGS } from "@/platform/game";
 import { FORWARD } from "./slide";
 import { markToPlay } from "./to-play";
 
@@ -168,7 +169,7 @@ function TabIcon({ art }: { art: TabArt }) {
 function current(path: string, href: string, sidebar: boolean): "page" | "true" | undefined {
   if (path === href) return "page";
   // The game screen is opened from Today (docs/milestones/M14-14a-2b-game-screen.md).
-  if (href === "/" && path === GAME.path) return "true";
+  if (href === "/" && (path === GAME.path || path === SUBSTRINGS.path)) return "true";
   // On phones Admin is reached from the Me tab (MeAdminLink), so the admin pages sit under it; the sidebar has its own
   // Admin (round 10).
   if (href === "/me" && !sidebar && (path === "/admin" || path.startsWith("/admin/"))) return "true";
@@ -248,8 +249,8 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
       {/* Anchored while a detail page slides (globals.css; M14 14b-6e), as are the tab bar and the clock bar: named
           inline, as the guide does, since a CSS Module would rename them and the global rules wouldn't match. */}
       <header className={styles.top} style={{ viewTransitionName: "plor-top" }}>
-        <span className={styles.topWord} aria-hidden="true">
-          Plor
+        <span className={styles.topWord}>
+          <Wordmark />
         </span>
         <div className={styles.me}>
           <StreakPill days={streak} />
@@ -259,8 +260,8 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
         </div>
       </header>
       <nav ref={nav} aria-label="Main" className={styles.nav} style={{ viewTransitionName: "plor-nav" }}>
-        <span className={styles.word} aria-hidden="true">
-          Plor
+        <span className={styles.word}>
+          <Wordmark />
         </span>
         <div className={styles.who}>
           <Avatar name={profile.username} />
@@ -363,10 +364,10 @@ export function MeAdminLink() {
 // a link to the result. The database stays the judge of the timer; this is only a display. Nothing shows without a
 // question in play.
 export function ClockBar({ onTimeUp }: { onTimeUp: () => void }) {
-  const [run, setRun] = useState<RunState | null>(null);
+  const [run, setRun] = useState<ClockState | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    api<{ run: RunState | null }>("/api/run", { method: "GET" }).then(
+    api<{ run: ClockState | null }>("/api/run", { method: "GET" }).then(
       (r) => setRun(r.run),
       (err) => setError(errorText(err)),
     );

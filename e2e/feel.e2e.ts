@@ -5,13 +5,13 @@
 // criterion 6).
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
+import { finishClockRun } from "./game";
 import { UNDO_SECONDS } from "../src/config/tunables";
 import { GAME } from "../src/platform/game";
-import { RUN, play, sent, signInAndPick } from "./players";
-import { caughtToCards } from "./game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { slideOf, watchSlides } from "./slides";
 import { localStack } from "../scripts/slot.ts";
+import { RUN, play, sent, signInAndPick, playToEnd } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -43,8 +43,8 @@ async function hold(page: Page, path: string): Promise<() => void> {
 test("the pages' static text is served without JavaScript", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("/");
-  await expect(page.getByText("Plor is a small site with a daily word game.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Today's game:/ })).toBeVisible();
+  await expect(page.getByText("Plor is a small site with two daily word games.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How Offbeat works", exact: true })).toBeVisible();
   await page.goto("/g/AAAAAAAAAA");
   await expect(page.getByText("You were invited to a group on Plor")).toBeVisible();
 });
@@ -91,6 +91,8 @@ test("a section waiting for its data shows its skeleton, not Loading text", asyn
   ]) {
     const release = await hold(page, path);
     await nav.getByRole("link", { name: tab }).click();
+    // The friends list is a closed heading (M25 25c): its skeleton is inside, so the card is opened first.
+    if (tab === "Friends") await page.getByRole("region", { name: "Your friends" }).locator("summary").click();
     await expect(page.locator(`[data-loading="${label}"]`)).toBeVisible();
     await expect(page.getByText("Loading…")).toHaveCount(0);
     release();
@@ -134,8 +136,7 @@ test("comments and reactions show at once, with Undo before they're sent", async
   test.slow();
   await page.goto("/");
   await signInAndPick(page, "fu");
-  await play(page);
-  await caughtToCards(page, puzzle.hostAnswer);
+  await playToEnd(page);
   const thread = page.getByRole("region", { name: `${GAME.name} comments` });
   const toast = page.getByRole("status").filter({ has: page.getByRole("button", { name: "Undo" }) });
   const posts: number[] = [];
@@ -221,7 +222,7 @@ test("a question shows its seconds with the prompt, and nothing else until the r
   ];
   for (const part of hidden) await expect(part).toHaveCount(0);
 
-  await caughtToCards(page, puzzle.hostAnswer);
+  await finishClockRun(page);
   for (const part of hidden) await expect(part).toBeVisible();
 });
 
@@ -246,7 +247,7 @@ test("detail pages slide in and back, tabs don't, and reduced motion stills them
 
   const before = (await slides()).length;
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Me" }).click();
-  await expect(page.getByRole("region", { name: "Your rarest answers" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "All games" })).toBeVisible();
   const after = (await slides()).slice(before);
   expect(after.flatMap((s) => s.types)).toEqual([]);
   expect(after.flatMap((s) => s.animations).filter((a) => a.name === "slide")).toEqual([]);

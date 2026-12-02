@@ -55,13 +55,13 @@ exception when sqlstate 'OB009' then
   return detail::jsonb;
 end
 $$;
-select ok(pg_temp.problems(jsonb_build_object('format', 3, 'game_id', 'offbeat', 'date', '2999-01-02', 'questions', jsonb_build_array(
-    jsonb_build_object('prompt', 'Name a tf', 'category', 'tf; two', 'host_bank', '[]'::jsonb, 'host_answers', '[]'::jsonb, 'levels', '{}'::jsonb))))
+select ok(pg_temp.problems(jsonb_build_object('format', 4, 'game_id', 'offbeat', 'date', '2999-01-02', 'questions', jsonb_build_array(
+    jsonb_build_object('prompt', 'Name a tf', 'category', 'tf; two', 'levels', '{}'::jsonb))))
   ? 'question 1: no category tf; two', 'a problem holding "; " is one item of the list');
 select is(pg_temp.problems(jsonb_build_object('format', 2, 'game_id', 'offbeat', 'date', '2999-01-02', 'questions', '[]'::jsonb)),
-  '["format 3 expected"]'::jsonb, 'the format refusal is a list too');
-select is(jsonb_typeof(pg_temp.problems(jsonb_build_object('format', 3, 'game_id', 'offbeat', 'date', '2999-01-02', 'questions', jsonb_build_array(
-    jsonb_build_object('prompt', 'Name a tf', 'category', 'tf_none', 'host_bank', '[]'::jsonb, 'host_answers', '[]'::jsonb, 'levels', '{}'::jsonb))))),
+  '["format 4 expected"]'::jsonb, 'the format refusal is a list too');
+select is(jsonb_typeof(pg_temp.problems(jsonb_build_object('format', 4, 'game_id', 'offbeat', 'date', '2999-01-02', 'questions', jsonb_build_array(
+    jsonb_build_object('prompt', 'Name a tf', 'category', 'tf_none', 'levels', '{}'::jsonb))))),
   'array', 'every refusal''s detail is a JSON list');
 
 select * from finish();

@@ -1,7 +1,8 @@
 "use client";
 
-// Game 2's plain screen (docs/milestones/M14-14c-9-plain-game-2.md, Plan 1): the round as 16d-2 built it
-// (docs/milestones/M16-16d-playing-it.md), inside 14c-8's play frame. Each round: its letters, the clock and a box that stays usable through the lockout, as the
+// Game 2's screen (docs/milestones/M14-14c-9-plain-game-2.md, Plan 1): the round as 16d-2 built it
+// (docs/milestones/M16-16d-playing-it.md), inside 14c-8's play frame, in the game's own look, the marker doodle
+// (src/app/doodle.tsx; docs/milestones/M20-20o-game-looks.md, 20o-1). Each round: its letters, the clock and a box that stays usable through the lockout, as the
 // server enforces it and a player can still type (M16 16b, answer 6). Between rounds the next letters stay hidden until Next
 // starts the clock (16d, answer 5). The top row's running score, each word's points and the end's score come from the server
 // (16e); the end shows each round's word, and examples for one missed.
@@ -12,15 +13,15 @@ import { ApiError, api } from "@/lib/api-client";
 import { substringShareText } from "@/game/share";
 import { SUBSTRINGS } from "@/platform/game";
 import { Countdown } from "./countdown-bar";
+import { Doodle, Drawing, PAGE } from "./doodle";
 import { GAME_2_STEPS, HowToPlay } from "./how-to-play";
 import kit from "./kit.module.css";
 import { Band, BigScore } from "./game";
 import { gameColour } from "./game-colour";
-import { errorText } from "./messages";
+import { errorText, PAUSED_NOTE } from "./messages";
 import { ordinal } from "./ordinal";
 import { startBody, substringRoutes, type RunFamily } from "./run-routes";
 import { GuestPeek } from "./guest-peek";
-import { resultExtras } from "./result-extras";
 import { PlayFrame, StatusMessage } from "./play-frame";
 import { ShareResult } from "./share";
 import { BACK } from "./slide";
@@ -62,7 +63,7 @@ const BEHIND = ["no_run", "no_puzzle_today", "run_over", "round_running"];
 // family: which routes it plays (src/app/run-routes.ts); a guest's Start runs botCheck first and sends its token (as game.tsx).
 // onPlaying: whether the play frame is up, when the screen shows only the game (src/app/guest-game.tsx). onOver: whether the
 // run is over, which opens the day's comments (src/app/fragments.tsx). test: an admin's test run in place of a player's, with
-// no Share (src/app/result-extras.ts).
+// no Share.
 export function SubstringsScreen({
   family = "account",
   botCheck,
@@ -137,14 +138,20 @@ export function SubstringsScreen({
   const over = run?.status === "finished";
   useEffect(() => onOver?.(over), [onOver, over]);
   const card = (
-    <section aria-label={SUBSTRINGS.name} className={`${kit.card} ${gameColour(SUBSTRINGS.id)}`}>
+    <section aria-label={SUBSTRINGS.name} className={`${kit.card} ${gameColour(SUBSTRINGS.id)} ${inFrame ? styles.onPaper : styles.onSheet}`}>
       {/* Once the run is over, the top of the card is Today's: the band and the big score, as Offbeat's screen is
           (docs/milestones/M20-design-rules-and-clean-up.md, answer 55). */}
       {over && !inFrame ? (
         <>
           <Band game={SUBSTRINGS} date={run!.date} />
-          <BigScore points={run!.score!.total} />
+          <div className={styles.big}>
+            <BigScore points={run!.score!.total} />
+            <Drawing of="rays" />
+          </div>
         </>
+      ) : run?.status === "not_started" ? (
+        // Before the run the card opens with the band too, as Offbeat's does (answer 83).
+        <Band game={SUBSTRINGS} date={run.date} />
       ) : (
         <h2 className={styles.title}>{SUBSTRINGS.name}</h2>
       )}
@@ -152,13 +159,16 @@ export function SubstringsScreen({
       {run === undefined ? (
         !error && <LoadingStatus>Loading the game</LoadingStatus>
       ) : run === null ? (
-        <p>There&apos;s no puzzle today.</p>
+        <p>{PAUSED_NOTE}</p>
       ) : run.status === "not_started" ? (
         <>
           <p>{run.total} rounds. Each gives you a few letters and 20 seconds to type a word that holds them.</p>
-          <button type="button" className={kit.primary} disabled={starting} onClick={() => void startRun()}>
-            Start
-          </button>
+          <div className={styles.go}>
+            <button type="button" className={kit.primary} disabled={starting} onClick={() => void startRun()}>
+              Start
+            </button>
+            <Drawing of="arrow" />
+          </div>
           <HowToPlay steps={GAME_2_STEPS} />
         </>
       ) : run.status === "finished" ? (
@@ -170,16 +180,20 @@ export function SubstringsScreen({
       )}
     </section>
   );
+  // Each of the three screens wears the look (20o-1): in play the frame is its page of squared paper; out of a run the
+  // card lies on a sheet of it.
   return inFrame ? (
-    <PlayFrame steps={GAME_2_STEPS} out={test ? "Back to Puzzles" : "Back to Today"} onLeave={test ? test.onLeave : () => router.push("/", { transitionTypes: BACK })}>
-      {test?.label}
-      {card}
-    </PlayFrame>
+    <Doodle>
+      <PlayFrame steps={GAME_2_STEPS} out={test ? "Back to Puzzles" : "Back to Today"} onLeave={test ? test.onLeave : () => router.push("/", { transitionTypes: BACK })} className={PAGE}>
+        {test?.label}
+        {card}
+      </PlayFrame>
+    </Doodle>
   ) : (
     <>
-      {card}
+      <Doodle sheet>{card}</Doodle>
       {/* Under a guest's result (docs/milestones/M18-guest-play.md, answer 2). */}
-      {run?.status === "finished" && resultExtras(family).peek && <GuestPeek />}
+      {run?.status === "finished" && family === "guest" && <GuestPeek />}
     </>
   );
 }
@@ -232,8 +246,12 @@ function Round({ run, tryWord, onChange, onTimeUp }: { run: SubstringRun; tryWor
     <>
       <Top round={open.index + 1} total={run.total} score={run.score!.total} />
       <p className={styles.letters}>{open.letters}</p>
-      <Countdown key={open.msLeft} msLeft={open.msLeft} onTimeUp={onTimeUp} />
-      <p className={styles.progress}>Bonus letter {run.bonusLetter}</p>
+      <div className={styles.clock}>
+        <Countdown key={open.msLeft} msLeft={open.msLeft} onTimeUp={onTimeUp} />
+      </div>
+      <p className={styles.bonus}>
+        Bonus letter <b>{run.bonusLetter}</b>
+      </p>
       <Tracker used={run.score!.used} />
       <form onSubmit={submit} className={styles.form}>
         <label>
@@ -249,7 +267,17 @@ function Round({ run, tryWord, onChange, onTimeUp }: { run: SubstringRun; tryWor
         {reason}
       </p>
       {error && <p role="alert">{error}</p>}
+      <Foot />
     </>
+  );
+}
+
+// The look's star, drawn at the foot of a run in play.
+function Foot() {
+  return (
+    <div className={styles.foot}>
+      <Drawing of="star" />
+    </div>
   );
 }
 
@@ -258,7 +286,7 @@ function Round({ run, tryWord, onChange, onTimeUp }: { run: SubstringRun; tryWor
 function Top({ round, total, score }: { round: number; total: number; score: number }) {
   return (
     <div className={styles.top}>
-      <p className={styles.progress}>
+      <p className={styles.round}>
         Round {round} of {total}
       </p>
       <p className={styles.topScore}>
@@ -276,13 +304,21 @@ function Between({ run, onNext }: { run: SubstringRun; onNext: () => void }) {
     <>
       <Top round={run.rounds.length} total={run.total} score={run.score!.total} />
       {/* The sentence is a status message for screen readers (WCAG 2.2 4.1.3), as game 1's result is. */}
-      <p>{sentence}</p>
+      {last.word === null ? (
+        <p className={`${styles.played} ${styles.missed}`}>{sentence}</p>
+      ) : (
+        // The same words, the word itself under the highlighter.
+        <p className={styles.played}>
+          You played <mark>{last.word}</mark>: {scored(last)}.
+        </p>
+      )}
       <StatusMessage text={sentence} />
       <Tracker used={run.score!.used} />
       {/* Focus moves here as the box goes, so Enter goes on (WCAG 2.2 2.4.3). */}
       <button type="button" className={kit.primary} autoFocus onClick={onNext}>
         {run.status === "finished" ? "See results" : "Next"}
       </button>
+      <Foot />
     </>
   );
 }
@@ -294,7 +330,7 @@ const scored = (round: PlayedRound) => `${round.points} points${round.bonus > 0 
 function Tracker({ used }: { used: string }) {
   return (
     <div className={styles.tracker}>
-      <p className={styles.progress}>
+      <p className={styles.count}>
         Letters used: {used.length} of {ALPHABET.length}
       </p>
       <p aria-hidden="true" className={styles.alphabet}>
@@ -357,8 +393,8 @@ function Results({ run, focus, share }: { run: SubstringRun; focus: boolean; sha
       <ol aria-label="Your rounds" className={styles.results}>
         {run.rounds.map((round) => (
           <li key={round.letters}>
-            <span className={kit.chip}>{round.letters}</span> {round.word === null ? "Missed" : `${round.word}, ${scored(round)}`}
-            {round.examples.length > 0 && <p className={styles.progress}>You could have played {round.examples.join(", ")}</p>}
+            <span className={`${kit.chip} ${styles.fragment}`}>{round.letters}</span> {round.word === null ? "Missed" : `${round.word}, ${scored(round)}`}
+            {round.examples.length > 0 && <p className={styles.examples}>You could have played {round.examples.join(", ")}</p>}
           </li>
         ))}
       </ol>

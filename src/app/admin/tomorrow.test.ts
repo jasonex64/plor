@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import type { DayView } from "@/admin/puzzles";
 import { tomorrowOf, warningOf } from "./tomorrow";
 
-const day = (date: string, draft: boolean, live: boolean): DayView => ({ date, draft: draft ? [] : null, live: live ? [] : null, started: false });
+const day = (date: string, draft: boolean, live: boolean): DayView => ({
+  date,
+  started: false,
+  clock: { draft: draft ? { picks: [], questions: [], menu: [] } : null, live: live ? [] : null },
+});
 
 describe("tomorrowOf and warningOf", () => {
   it("finds no warning when tomorrow is approved, across a month's end", () => {
@@ -26,3 +30,4 @@ describe("tomorrowOf and warningOf", () => {
     });
   });
 });
+

@@ -4,7 +4,7 @@
 // Friends tab.
 import { expect, test } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, signInAndPick, forwardPlayerIp, befriend } from "./players";
+import { RUN, signInAndPick, forwardPlayerIp, befriend, openCard } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -83,8 +83,8 @@ test("a player deletes their account from the settings sheet", async ({ browser 
   await expect(button).toBeEnabled();
   await button.click();
 
-  // Signed out, the front page offers its small Sign in link (docs/milestones/M18-guest-play.md, answer 32).
-  const signIn = page.getByRole("link", { name: "Sign in", exact: true });
+  // Signed out, the front page offers its Sign in button (M18, answer 32; M20 20n-7, answer 99).
+  const signIn = page.getByRole("link", { name: "Sign in to see how your friends did", exact: true });
   await expect(signIn).toBeVisible();
   await page.goto("/");
   await expect(signIn).toBeVisible();
@@ -104,6 +104,7 @@ test("nothing offers an invite link, an old one is not found, and removing a fri
   await expect(board.getByRole("heading", { name: "Plor is better with friends" })).toBeVisible();
   await expect(inviter.getByRole("region", { name: "Find a player" })).toBeVisible();
   const friends = inviter.getByRole("region", { name: "Your friends" });
+  await openCard(inviter, "Your friends");
   await expect(friends.getByText("No friends yet. Find a player by their username, above.")).toBeVisible();
   // Nothing on the tab offers an invite link any more.
   await expect(inviter.getByRole("button", { name: /Invite|Reset link/ })).toHaveCount(0);
@@ -126,6 +127,7 @@ test("nothing offers an invite link, an old one is not found, and removing a fri
   await befriend(friend, "if", inviter, "iv");
 
   await inviter.goto("/friends");
+  await openCard(inviter, "Your friends");
   const row = friends.getByRole("listitem").filter({ hasText: `if${RUN}` });
   await expect(row).toBeVisible();
   // The moved list carries the avatar slots (L37).
@@ -136,11 +138,14 @@ test("nothing offers an invite link, an old one is not found, and removing a fri
     asked = dialog.message();
     void dialog.dismiss();
   });
+  await row.getByRole("button", { name: /^Actions for / }).click();
   await row.getByRole("button", { name: "Remove" }).click();
   expect(asked).toBe(`Remove if${RUN} as a friend? To be friends again, one of you sends a friend request.`);
   await inviter.reload();
+  await openCard(inviter, "Your friends");
   await expect(row).toBeVisible();
   inviter.once("dialog", (d) => void d.accept());
+  await row.getByRole("button", { name: /^Actions for / }).click();
   await row.getByRole("button", { name: "Remove" }).click();
   await expect(friends.getByText("No friends yet. Find a player by their username, above.")).toBeVisible();
 });

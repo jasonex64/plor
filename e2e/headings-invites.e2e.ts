@@ -5,10 +5,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { GAME } from "../src/platform/game";
-import { RUN, emailedCode, forwardPlayerIp, play, signInAndPick, befriend } from "./players";
-import { caughtToCards } from "./game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
+import { RUN, emailedCode, emailsTo, forwardPlayerIp, signInAndPick, befriend, openCard, playToEnd } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const PHONE = { width: 390, height: 844 };
@@ -25,7 +24,7 @@ test.afterAll(async () => {
   await DB.end();
 });
 
-const INTRO = "Plor is a small site with a daily word game.";
+const INTRO = "Plor is a small site with two daily word games.";
 
 // What the browser says when the page may not write to the clipboard (MDN, Clipboard.writeText: NotAllowedError).
 const refuseClipboard = (page: Page) =>
@@ -90,11 +89,12 @@ test("signed in, Today's introduction never shows, not even before the profile l
   // Signed in, on the pick-username step.
   const email = `${RUN}-hi@example.test`;
   await forwardPlayerIp(page, email);
-  // The form opens from the front page's small Sign in link (docs/milestones/M18-guest-play.md, answer 32).
-  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  // The form opens from the front page's Sign in button (M18, answer 32; M20 20n-7, answer 99).
+  await page.getByRole("link", { name: "Sign in to see how your friends did", exact: true }).click();
   await page.getByLabel("Email").fill(email);
+  const had = await emailsTo(email);
   await page.getByRole("button", { name: "Email me a sign-in code" }).click();
-  await page.getByLabel("Code").fill(await emailedCode(email));
+  await page.getByLabel("Code").fill(await emailedCode(email, had));
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pick a username" })).toBeVisible();
   await expect(page.getByText(INTRO)).toBeHidden();
@@ -159,11 +159,11 @@ test("a refused clipboard shows the link to copy, for a group and the result", a
   await page.getByLabel("New group's name").fill("Copy Club");
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
+  await openCard(page, "Members");
   await check("Share group link", new RegExp(`^${localStack().appUrl}/g/[A-Za-z0-9_-]{10}$`));
 
   await page.goto("/");
-  await play(page);
-  await caughtToCards(page, puzzle.hostAnswer);
+  await playToEnd(page);
   await expect(page.locator("#result")).toBeVisible();
   await check("Share", new RegExp(`${localStack().appUrl}/$`));
 });
@@ -192,8 +192,7 @@ test("the feed's comments have no bullets, reactions are apart, and back arrows 
   await befriend(page, "hx", friend, "hw");
   for (const p of [friend, page]) {
     await p.goto("/");
-    await play(p);
-    await caughtToCards(p, puzzle.hostAnswer);
+    await playToEnd(p);
     await expect(p.locator("#result")).toBeVisible();
   }
   // The friend's comment, with a reaction from each of them, written straight to the database: the reaction rules

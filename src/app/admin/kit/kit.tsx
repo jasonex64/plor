@@ -7,6 +7,8 @@ import type { ReactNode } from "react";
 import admin from "../admin.module.css";
 import kit from "../../kit.module.css";
 import { ButtonLink } from "../../button-link";
+import { Fold } from "../../fold";
+import { PlaceBadge } from "../../place-badge";
 import { Reactions } from "../../reactions";
 import type { Reactions as ReactionsData } from "@/reactions/reactions";
 import { Looks } from "./looks";
@@ -37,6 +39,10 @@ const SIZES = [
 // The names box's sample, not a rule: three 😂, one of them yours, and one ❤️ (docs/milestones/M20-design-rules-and-clean-up.md, 20j).
 const SAMPLE_REACTIONS: ReactionsData = { counts: [{ emoji: "😂", count: 3, names: ["Ana", "Sam"] }, { emoji: "❤️", count: 1, names: ["Ben"] }], mine: "😂" };
 
+// The board's places on the sample: the top three, each with its drawing, and the first plain one
+// (docs/milestones/M20-design-rules-and-clean-up.md, 20n-6a, answers 94 to 96).
+const PLACES = [1, 2, 3, 4];
+
 export function Kit() {
   return (
     <div className={styles.page}>
@@ -52,7 +58,7 @@ export function Kit() {
           <button type="button">How to play</button>
           <button type="button" disabled>How to play</button>
           <ButtonLink href="/admin/kit">A link drawn as a button</ButtonLink>
-          <button type="button" className={kit.link}>Profile</button>
+          <button type="button" className={kit.link}>Cancel</button>
         </div>
       </Piece>
       <Piece name="Danger" when="A warning or a step that can't be undone: the danger colour on a button's edge and text, or a chip's.">
@@ -93,6 +99,11 @@ export function Kit() {
           <p>Its heading is the card heading.</p>
         </div>
       </Piece>
+      <Piece name="Card that opens" when="A section that is only its heading until tapped: the heading line is the control, with its count.">
+        <Fold label="A card that opens" title="A card that opens" chip={<span className={kit.chip}>2</span>}>
+          <p>Its parts are drawn only while it is open.</p>
+        </Fold>
+      </Piece>
       <Piece name="Row" when="One item in a list. Your own row takes the soft tint; any row takes it under the pointer.">
         <ul className={kit.rows}>
           <li className={kit.row}>
@@ -128,18 +139,22 @@ export function Kit() {
           </li>
         </ul>
       </Piece>
-      <Piece name="Chip" when="A short fact beside something else; the dark, safe and caught kinds.">
+      <Piece name="Chip" when="A short fact beside something else; the dark and safe kinds.">
         <div className={kit.chips}>
           <span className={kit.chip}>7 rounds</span>
           <span className={`${kit.chip} ${kit.dark}`}>Question 1 of 7</span>
           <span className={`${kit.chip} ${kit.safe}`}>Safe</span>
-          <span className={`${kit.chip} ${kit.caught}`}>Caught</span>
         </div>
       </Piece>
-      <Piece name="Badge" when="A place or a count in a round badge; the first is the accent one.">
+      <Piece name="Badge" when="A place or a count in a round badge; the first is the accent one. On a board the top three stand out: a crown, then ribbon tails.">
         <div className={kit.chips}>
           <span className={`${kit.badge} ${kit.hot}`} data-place="1" />
           <span className={kit.badge} data-place="2" />
+        </div>
+        <div className={`${kit.chips} ${styles.places}`}>
+          {PLACES.map((place) => (
+            <PlaceBadge key={place} place={place} />
+          ))}
         </div>
       </Piece>
       <Piece name="Names box" when="Who used a reaction, under its line: hover or focus a reaction, or hold it on a phone.">

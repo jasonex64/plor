@@ -1,7 +1,7 @@
 import { createAuthClient, requireUserId } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { AppError, checkProtocol, handle } from "@/lib/http";
-import { isAdmin } from "@/insights/queries";
+import { isAdmin } from "@/admin/is-admin";
 import { listDays, readDrafts } from "@/admin/puzzles";
 import { listSubstringDays, readSubstringDrafts } from "@/admin/substrings";
 import { STATUS } from "@/lib/status";
@@ -13,5 +13,5 @@ export const GET = handle(async (request) => {
   const userId = await requireUserId(await createAuthClient());
   const db = getPool();
   if (!(await isAdmin(db, userId))) throw new AppError("admins_only", STATUS.forbidden);
-  return Response.json({ ok: true, ...(await listDays(db, readDrafts())), substringDays: await listSubstringDays(db, readSubstringDrafts()) });
+  return Response.json({ ok: true, ...(await listDays(db, readDrafts(), userId)), substringDays: await listSubstringDays(db, readSubstringDrafts()) });
 });

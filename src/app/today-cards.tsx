@@ -2,7 +2,7 @@
 
 // Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2; the human's answers 5, 7, 16, 25, 40 and 42).
 // On phones one card is in front, 82% of the row, with a strip of the next, under a row "Today's games" with Previous and
-// Next and "1 of 2"; once the cards' own row is 768px wide the two sit side by side with no arrows (the human, 2026-11-14:
+// Next and "1 of 2"; once the cards' own row is 560px wide (M20 answer 78) the two sit side by side with no arrows (the human, 2026-11-14:
 // "Side by side only with room": beside the sidebar a tablet's row is too narrow for two names). A day with an approved day in only one game shows
 // that card alone (src/app/today-games.ts). The row follows the WAI-ARIA APG Carousel pattern as How to play's steps do
 // (src/app/how-to-play.tsx): a carousel group, each card a slide named "N of 2", the arrows' state in aria-disabled.
@@ -10,34 +10,38 @@
 // onView tells the page which games have a card, which is in front or opened in front, and whether the cards sit side
 // by side or in the carousel, for Today's live board, which follows the front card in the carousel and has its own
 // switch beside it (16f-6, answers 4 and 57).
+// family: the signed-out front page shows the same cards from the guest's runs (M20 20n-7, answer 98). raise: whether the
+// card in front holds the screen's raised button; not while the front page's sign-in form is open (answer 47).
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { BoardGame } from "@/friends/leaderboard";
 import type { SubstringRun } from "@/game/substring-state";
-import { FINISHED, type RunStatus } from "@/game/status";
+import type { ClockState } from "@/game/clock-state";
 import { api } from "@/lib/api-client";
 import { GAME, SUBSTRINGS } from "@/platform/game";
 import { BannerSkeleton, TodayBanner } from "./game";
 import { errorText } from "./messages";
-import { runRoutes, substringRoutes } from "./run-routes";
+import { runRoutes, substringRoutes, type RunFamily } from "./run-routes";
 import { todayCards } from "./today-games";
 import { FragmentsBanner } from "./today-fragments";
 import styles from "./today-cards.module.css";
 
-type OffbeatState = { run: { status: RunStatus; msToReset: number } } | { run: null; msToReset: number };
+type OffbeatState = { run: Pick<ClockState, "status" | "msToReset"> } | { run: null; msToReset: number };
 type Days = { offbeat: OffbeatState; fragments: SubstringRun | null };
 // games: the cards in order; front: the one opened in front; wide and at: whether they sit side by side, and the card the
 // carousel is on.
 export type CardsView = { games: BoardGame[]; front: number; wide: boolean; at: number };
 
 export function TodayCards({
-  skip,
+  family = "account",
+  raise = true,
   day,
   timeUps,
   onOver,
   onDayOver,
   onView,
 }: {
-  skip: boolean;
+  family?: RunFamily;
+  raise?: boolean;
   day: number;
   timeUps: number;
   onOver: (over: boolean) => void;
@@ -49,19 +53,19 @@ export function TodayCards({
   // Read again on the new day, when the clock bar's time runs out and when Today shows again, so the card in front
   // follows what the player has played.
   useEffect(() => {
-    Promise.all([api<OffbeatState>(runRoutes("account").state, { method: "GET" }), api<{ run: SubstringRun | null }>(substringRoutes("account").state, { method: "GET" })]).then(
+    Promise.all([api<OffbeatState>(runRoutes(family).state, { method: "GET" }), api<{ run: SubstringRun | null }>(substringRoutes(family).state, { method: "GET" })]).then(
       ([offbeat, fragments]) => {
         setDays({ offbeat, fragments: fragments.run });
         setError(null);
       },
       (err) => setError(errorText(err)),
     );
-  }, [day, timeUps]);
+  }, [family, day, timeUps]);
 
   const { cards, front } = useMemo(
     () =>
       days
-        ? todayCards(days.offbeat.run && { over: FINISHED.includes(days.offbeat.run.status) }, days.fragments && { over: days.fragments.status === "finished" })
+        ? todayCards(days.offbeat.run && { over: days.offbeat.run.status === "over" }, days.fragments && { over: days.fragments.status === "finished" })
         : { cards: [], front: 0 },
     [days],
   );
@@ -81,11 +85,11 @@ export function TodayCards({
   const shown = cards.map((card, i) =>
     card === GAME.id ? (
       <section key={card} id="offbeat" aria-label={GAME.name}>
-        <TodayBanner key={`game-${day}-${timeUps}`} skip={skip} main={i === front} onOver={onOver} onDayOver={onDayOver} />
+        <TodayBanner key={`game-${day}-${timeUps}`} family={family} main={raise && i === front} onOver={onOver} onDayOver={onDayOver} />
       </section>
     ) : (
       <section key={card} aria-label={SUBSTRINGS.name}>
-        <FragmentsBanner run={days!.fragments!} msToReset={days!.offbeat.run ? days!.offbeat.run.msToReset : days!.offbeat.msToReset} main={i === front} />
+        <FragmentsBanner run={days!.fragments!} msToReset={days!.offbeat.run ? days!.offbeat.run.msToReset : days!.offbeat.msToReset} main={raise && i === front} family={family} />
       </section>
     ),
   );
@@ -95,12 +99,12 @@ export function TodayCards({
 }
 
 function Carousel({ front, onPlace, children }: { front: number; onPlace: (place: { wide: boolean; at: number }) => void; children: ReactNode[] }) {
-  // Wide: the row itself, not the window, is at least the app's tablet width (src/app/min-width.ts's 768px).
+  // Wide: the row itself, not the window, has room for two cards.
   const [wide, setWide] = useState(false);
   const row = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = row.current!;
-    const observer = new ResizeObserver(() => setWide(el.clientWidth >= 768)); // docs/milestones/M16-16f-the-shared-pieces.md, Numbers (answers 42 and 43)
+    const observer = new ResizeObserver(() => setWide(el.clientWidth >= 560)); // docs/milestones/M20-design-rules-and-clean-up.md, 20n-2 (answer 78), in place of M16 16f's 768px
     observer.observe(el);
     return () => observer.disconnect();
   }, []);

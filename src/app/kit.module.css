@@ -85,8 +85,8 @@
   background: var(--surface);
 }
 
-/* A row that opens (the board's "Where everyone ended"): its summary is the whole row, 44px tall for one line, the
-   controls' height (docs/DESIGN.md; docs/milestones/M14-14b-23-small-jumps-and-finds.md, answer 4). */
+/* A row that opens (a friend's row on Friends today, src/app/board.tsx; M25 25a): its summary is the whole row, 44px
+   tall for one line, the controls' height (docs/DESIGN.md; docs/milestones/M14-14b-23-small-jumps-and-finds.md, answer 4). */
 .row:has(> details) {
   padding-block: 0;
 }
@@ -103,9 +103,57 @@
   padding-bottom: 8px;
 }
 
+/* A card that is a heading until it is tapped (fold.tsx; M25 25c): the heading, its count at the card's right, then the
+   arrow that says the card opens, turned down while it is open; one control, 44px tall. The arrow is not read out: the
+   summary says whether it is open itself. Open, its parts are 10px apart, as a card's are. */
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold > summary > :is(h2, h3) {
+  flex: 1;
+  margin: 0;
+}
+
+.fold > summary::after {
+  content: "▸" / "";
+  color: var(--muted);
+}
+
+.fold[open] > summary::after {
+  content: "▾" / "";
+}
+
+.folded {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.folded > :where(h3, p) {
+  margin: 0;
+}
+
 /* The player's own row on a board, in the soft tint (14b-10, answer 11). */
 .row.you {
   background: var(--soft);
+}
+
+/* On a tinted thing, your own row or the soft card, a chip's fill is the stronger tint, twice the soft one, so it
+   still shows there (M20 20n-9, answers 108 and 113). A row under the pointer likewise, below. */
+.row.you,
+.soft {
+  --chip-fill: var(--soft-strong);
 }
 
 /* The hover rule (docs/milestones/M20-design-rules-and-clean-up.md, 20a): anything pressable that isn't the main
@@ -126,6 +174,10 @@
   .hover:not(.primary):hover {
     background: var(--soft);
     color: var(--text);
+  }
+
+  .row:hover {
+    --chip-fill: var(--soft-strong);
   }
 
   /* A warning keeps its danger text under the pointer: the rule changes the fill, not the warning (20a's review). */
@@ -158,16 +210,18 @@
   margin-top: 6px;
 }
 
-/* A fact as a chip (mockup 3's .chip), and its dark, safe and caught kinds. Its text wraps rather than push the page
-   sideways when it can't fit (14b-17, answer 6). */
+/* A fact as a chip (mockup 3's .chip), and its dark and safe kinds. Its text wraps rather than push the page
+   sideways when it can't fit (14b-17, answer 6). Soft-filled, the theme's tint with no outline (M20 20n-8, the human's
+   pick; 20n-9): the 1.5px border stays, clear, so a chip is the size it was and still has an edge where the system
+   draws its own colours. The badge below keeps its ink (answer 112). */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 2px 9px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid transparent;
   border-radius: var(--r-small);
-  background: var(--surface);
+  background: var(--chip-fill, var(--soft));
   color: var(--text);
   font-size: 0.75rem;
   font-weight: 700;
@@ -193,11 +247,6 @@ form.chips {
 .safe {
   background: var(--safe-bg);
   color: var(--safe);
-}
-
-.caught {
-  background: var(--caught-bg);
-  color: var(--caught);
 }
 
 /* A number as a stat: a cell on its card, its number over its label, centred, with no box of its own, so a card of stats
@@ -310,6 +359,11 @@ button.link {
 :is(button, a, span).danger {
   border-color: var(--danger);
   color: var(--danger);
+}
+
+/* The one outlined chip: a warning keeps its edge, on the card's own fill (M20 20n-9, answer 109). */
+.chip.danger {
+  background: var(--surface);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -433,4 +487,21 @@ button.link {
   appearance: none;
   width: 100%;
   padding-right: 42px;
+}
+
+/* A row's star (a favourite friend, M24 24c): a mark with no border, at the buttons' one 44px, faint while empty and
+   the text's colour once filled. */
+.star {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.star[aria-pressed="true"] {
+  color: var(--text);
 }

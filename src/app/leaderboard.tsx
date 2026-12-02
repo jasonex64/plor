@@ -13,13 +13,15 @@ import { ranked } from "@/friends/rank";
 import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { GAME, OVERALL, SUBSTRINGS } from "@/platform/game";
-import { Avatar } from "./avatar";
+import { PlaceBadge } from "./place-badge";
+import { PlayerAvatar, PlayerName } from "./player-link";
 import kit from "./kit.module.css";
 import { gameColour } from "./game-colour";
 import styles from "./leaderboard.module.css";
 import { dayText } from "./day-text";
 import { FindPlayer } from "./find-player";
 import { errorText } from "./messages";
+import { useOpen } from "./open";
 import { Race, RaceTable, hiddenText } from "./race";
 import raceStyles from "./race.module.css";
 import { Line, Skeleton } from "./skeleton";
@@ -47,19 +49,46 @@ export function GameSwitch<T extends string>({ choices, value, onChange }: { cho
 // title names the board (its heading and region); path is the API route that returns it, which the game is added to;
 // todayPath is today's (docs/milestones/M22-todays-board.md, answer 9). One period shows at a time, chosen by the Period
 // switch, Today on every load (inbox #248; docs/milestones/M20-design-rules-and-clean-up.md, answer 27).
-export function Leaderboard({ title, path, todayPath }: { title: string; path: string; todayPath: string }) {
+// opensOn: the game the address names (Today's place strip's link, /friends?board=<game>); onPick: a game was picked on
+// the board while the address named one.
+export function Leaderboard({
+  title,
+  path,
+  todayPath,
+  opensOn = null,
+  onPick,
+}: {
+  title: string;
+  path: string;
+  todayPath: string;
+  opensOn?: string | null;
+  onPick?: () => void;
+}) {
   const [board, setBoard] = useState<Board | OverallBoard | null>(null);
   const [today, setToday] = useState<TodayBoard | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Today's own, so the week's answer arriving after a failed Today doesn't clear it (M22 review).
   const [todayError, setTodayError] = useState<string | null>(null);
-  const [game, setGame] = useState<(typeof GAMES)[number]["id"]>(GAME.id);
+  // The game shown is the one the address names, while it names one of the board's; otherwise the one last picked here,
+  // Offbeat on every load. Picking one here drops the address's (onPick), so the pick stands. A tab visited before stays
+  // in the document with its state, so a link that opens it again on a game is read from the address each time, not
+  // only on the first load (20n-6b's review).
+  const [chosen, setChosen] = useState<(typeof GAMES)[number]["id"]>(GAME.id);
+  const named = GAMES.find((g) => g.id === opensOn)?.id;
+  const game = named ?? chosen;
+  const setGame = (to: (typeof GAMES)[number]["id"]) => {
+    setChosen(to);
+    if (named) onPick?.();
+  };
   // List on every load (answer 3); the player found, by username, the same in both weeks (answer 18).
   const [graph, setGraph] = useState(false);
   // The overall board's Sum on every load, or its Average (answer 29).
   const [average, setAverage] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [period, setPeriod] = useState<keyof typeof BOARD_PERIODS>("today");
+  // Game and Period show; the board's other switch is behind More, closed on each visit
+  // (docs/milestones/M25-less-on-the-page.md, 25b, answers 3, 7 and 13).
+  const [more, setMore] = useOpen();
   const name = useId();
   const countName = useId();
   const periodName = useId();
@@ -98,9 +127,15 @@ export function Leaderboard({ title, path, todayPath }: { title: string; path: s
           </label>
         ))}
       </div>
+      {/* More is there while it has a switch to open: a game's Today has none. */}
+      {(overall || period !== "today") && (
+        <button type="button" className={`${kit.link} ${styles.more}`} aria-expanded={more} onClick={() => setMore(!more)}>
+          More
+        </button>
+      )}
       {/* The overall board is a list (answer 33): Sum or Average in the place of List or Graph. List or Graph is a week's
           (the graph is the week's race), so Today has neither. */}
-      {overall ? (
+      {!more ? null : overall ? (
         <div role="radiogroup" aria-label="Count" className={styles.switch}>
           {([false, true] as const).map((a) => (
             <label key={String(a)} className={average === a ? `${styles.choice} ${styles.on}` : styles.choice}>
@@ -160,8 +195,15 @@ export function Leaderboard({ title, path, todayPath }: { title: string; path: s
         </Skeleton>
       )}
       {period === "today" ? todayError && <p role="alert">{todayError}</p> : error && <p role="alert">{error}</p>}
+      {overall && <OffbeatJoins />}
     </section>
   );
+}
+
+// Offbeat has no par on a clock, so it is no part of the overall board for now (M23 23f-2, answer 60): under every
+// overall board, the line the ticket's approval gave.
+function OffbeatJoins() {
+  return <p className={styles.note}>Offbeat joins once its typical score is known.</p>;
 }
 
 const BOARD_PERIODS = { today: "Today", this: "This week", last: "Last week" } as const;
@@ -259,6 +301,7 @@ export function LeaderboardCard() {
           </Skeleton>
         )}
       </section>
+      {game === OVERALL.id && <OffbeatJoins />}
       {groupsError && <p role="alert">{groupsError}</p>}
       {error && <p role="alert">{error}</p>}
     </section>
@@ -273,8 +316,7 @@ function TodayStandings({ board, game, average }: { board: TodayBoard; game: (ty
   // Claude's words for Overall and for a day with no game (M22, Design), the human's for a game (answer 10).
   if (board.games.length === 0) return <p className={styles.note}>{game === OVERALL.id ? "No games today." : `No ${named(game)} today.`}</p>;
   if (!board.open) {
-    const what = board.games.length === 2 ? "both of today's games" : `today's ${named(board.games[0])}`;
-    return <p className={styles.note}>Finish {what} to see today&apos;s board.</p>;
+    return <p className={styles.note}>Finish today&apos;s {named(board.games[0])} to see today&apos;s board.</p>;
   }
   const entries =
     game === OVERALL.id && average ? ranked((board.entries as OverallEntry[]).map((e) => ({ ...e, points: e.average })), (e) => e.points) : board.entries;
@@ -285,12 +327,12 @@ function TodayStandings({ board, game, average }: { board: TodayBoard; game: (ty
         <ul className={kit.rows}>
           {board.rest.map((r) => (
             <li key={r.username} className={r.you ? `${kit.row} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.board} ${styles.entry}`}>
-              <Avatar name={r.name} />
-              <span className={`${kit.grow} ${styles.name}`}>
+              <PlayerAvatar name={r.name} username={r.username} me={r.you} />
+              <PlayerName username={r.username} me={r.you} className={`${kit.grow} ${styles.name}`}>
                 {r.name}
                 {r.you && " (you)"}
-                <span className="sr-only">: </span>
-              </span>
+              </PlayerName>
+              <span className="sr-only">: </span>
               <span>{r.state === "playing" ? "playing" : "not played yet"}</span>
             </li>
           ))}
@@ -344,7 +386,7 @@ function OverallStandings({ label, week, average }: { label: string; week: Overa
   );
 }
 
-// Mockup 3's rows: the place as a badge (the first in the accent), the avatar, the name, the points. The list's own order
+// Mockup 3's rows: the place as a badge (place-badge.tsx: the first in the accent under a crown, the second and third with ribbon tails), the avatar, the name, the points. The list's own order
 // is the place for screen readers, so the badge's number is drawn by CSS (kit.module.css's [data-place]) and isn't in
 // the row's text; a hidden ": " keeps the row read as "name: 3 points". The overall board's number is its par scores
 // added up, the plain total the note explains (M16 16e, answer 24; M15 15i).
@@ -353,13 +395,13 @@ function Entries({ entries, places = false }: { entries: LeaderboardEntry[]; pla
     <ol className={kit.rows}>
       {entries.map((e, i) => (
         <li key={e.username} className={e.you ? `${kit.row} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.board} ${styles.entry}`}>
-          <span className={i === 0 ? `${kit.badge} ${kit.hot}` : kit.badge} data-place={i + 1} aria-hidden="true" />
-          <Avatar name={e.name} />
-          <span className={`${kit.grow} ${styles.name}`}>
+          <PlaceBadge place={i + 1} />
+          <PlayerAvatar name={e.name} username={e.username} me={e.you} />
+          <PlayerName username={e.username} me={e.you} className={`${kit.grow} ${styles.name}`}>
             {e.name}
             {e.you && " (you)"}
-            <span className="sr-only">: </span>
-          </span>
+          </PlayerName>
+          <span className="sr-only">: </span>
           <b>{places ? e.points : e.points === 1 ? "1 point" : `${e.points} points`}</b>
         </li>
       ))}

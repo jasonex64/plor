@@ -1,14 +1,14 @@
 // Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2): Fragments' card before, during and after a
 // run, and the cards as a carousel on phones (the card left to play in front, arrows and keyboard, one card a day when
-// only one game has a day) and side by side from 768px. Fragments' day and words are this file's own, as the real list
+// only one game has a day) and side by side once their row is 560px wide. Fragments' day and words are this file's own, as the real list
 // isn't in git (as play2.e2e.ts); its runs are put in their states in the database, as each state's screens are other
 // files' (play2.e2e.ts plays a whole day).
 import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { PERCENTILE_MIN_PLAYERS, SUBSTRING_ROUNDS } from "../src/config/tunables";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
-import { asked, caughtToCards } from "./game";
-import { RUN, signInAndPick } from "./players";
+import { finishClockRun } from "./game";
+import { RUN, signInAndPick, playToEnd } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 
@@ -18,8 +18,10 @@ const ADMIN = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 1
 const PHONE = { width: 390, height: 844 };
 // The app's tablet width (src/app/min-width.ts, used by src/app/today-cards.tsx).
 const TABLET = { width: 768, height: 1024 };
-// Wide enough that the cards' own row, beside the 280px sidebar, is at least 768px.
+// Wide enough that the cards' own row, beside the 280px sidebar, is far past the 560px it needs.
 const ROOMY = { width: 1100, height: 900 };
+// The desktop size every @visual test runs at (CLAUDE.md, Testing): the right column leaves the row 592px.
+const DESKTOP = { width: 1280, height: 720 };
 const ROUNDS = ["qk", "qm", "qnp", "qrs", "qtv", "qwx", "qyz"];
 let puzzle: TodayPuzzle;
 let today = "";
@@ -77,13 +79,9 @@ const noArrows = async (page: Page) => {
   await expect(carousel(page)).toHaveCount(0);
 };
 
-// Plays Offbeat's run to a caught first answer, from Today's card, and leaves the player on Today.
+// Plays Offbeat's run on a clock from Today's card to its result, with no answer, and leaves the player on Today.
 async function finishOffbeat(page: Page) {
-  await offbeat(page).getByRole("link", { name: "Play", exact: true }).click();
-  await expect(page).toHaveURL(/\/play$/);
-  await page.getByRole("button", { name: "Start", exact: true }).click();
-  await asked(page, "Name an animal");
-  await caughtToCards(page, puzzle.hostAnswer);
+  await playToEnd(page);
   await page.goto("/");
 }
 
@@ -158,7 +156,7 @@ test("on a phone Today opens on the game left to play, 82% of the row, with the 
   await expect(place(page, "1 of 2")).toBeVisible();
 });
 
-test("the two cards sit side by side, with no arrows, once their row is 768px wide; a tablet keeps the carousel", async ({ browser }) => {
+test("the two cards sit side by side, with no arrows, once their row is 560px wide; a tablet keeps the carousel", async ({ browser }) => {
   await addDay();
   // At 768px the sidebar leaves the row too narrow for two cards (human, 2026-11-14: "Side by side only with room").
   const tablet = await player(browser, "gcb", TABLET);
@@ -174,6 +172,14 @@ test("the two cards sit side by side, with no arrows, once their row is 768px wi
   expect(right!.x).toBeGreaterThan(left!.x + left!.width - 1);
   expect(right!.y).toBeCloseTo(left!.y, 0);
   await noArrows(page);
+  // M20 20n-2 (the second look audit's finding 4; answer 78, "560px"): at 1280 x 720 the right column leaves the row
+  // 592px, and the two cards still sit side by side, each with its name on one line.
+  await page.setViewportSize(DESKTOP);
+  await noArrows(page);
+  const [l, r] = await Promise.all([offbeat(page).boundingBox(), fragments(page).boundingBox()]);
+  expect(r!.x).toBeGreaterThan(l!.x + l!.width - 1);
+  expect(r!.y).toBeCloseTo(l!.y, 0);
+  for (const card of [offbeat(page), fragments(page)]) expect((await card.getByRole("heading").boundingBox())!.height).toBeLessThan(60);
 });
 
 test("a day with an approved day in only one game shows that card and no arrows", async ({ browser }) => {
@@ -267,6 +273,12 @@ test("each game's card is a white card with its game's band, and once played the
     await expect(band(region)).toBeVisible();
     expect(await fill(cardOf(region))).toBe(await slot("--surface"));
     expect(await fill(band(region))).toBe(await slot(game));
+    // 20n-7 (answers 100 to 103): the game's emblem is in the band before its name, 24px, and hidden from screen readers.
+    const emblem = band(region).locator("svg[data-emblem]");
+    await expect(emblem).toHaveAttribute("aria-hidden", "true");
+    const [mark, name] = [(await emblem.boundingBox())!, (await band(region).getByRole("heading", { level: 2 }).boundingBox())!];
+    expect([mark.width, mark.height]).toEqual([24, 24]);
+    expect(mark.x + mark.width).toBeLessThanOrEqual(name.x);
   }
   // Once played: the score big and popping in, on Today's card and at the top of the game's own screen.
   await finishOffbeat(page);
@@ -281,5 +293,114 @@ test("each game's card is a white card with its game's band, and once played the
     await expect(score(region)).toBeVisible();
     expect(await fill(band(region))).toBe(await slot(game));
     expect(await score(region).evaluate((e) => getComputedStyle(e).fontSize)).toBe("30px");
+  }
+});
+
+// M20 20n-4 (the second look audit's findings 6 and 8; answers 83 and 84): each game's start screen has Back to Today
+// above one card that holds the game's band, the rules, Start and How to play, with Today marked; each result is one
+// card, the band and the score over the details, with no Result button leading to where the player already is.
+test("each game's start is Back to Today and one card with its band, the rules, Start and How to play; each result is one card", { tag: "@visual" }, async ({ page }) => {
+  test.slow();
+  await addDay();
+  await page.goto("/");
+  await signInAndPick(page, "gcs");
+  const main = page.getByRole("main");
+  const tab = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Today/ }).filter({ visible: true });
+  // The card an element is in: its band's heading, whether the band has the day, and the card's buttons on show (How to
+  // play's closed dialog is in the card too).
+  // The kit's card: a class that ends in "_card", as the build names kit.module.css's .card.
+  const CARD = "[class$='_card'], [class*='_card ']";
+  const cardOf = (el: Locator) =>
+    el.evaluate((node, CARD) => {
+      const card = node.closest(CARD);
+      const band = card?.querySelector("h2");
+      if (!card || !band) return { band: null, day: false, buttons: [] };
+      return { band: band.textContent, day: band.parentElement!.querySelector("p") !== null, buttons: [...card.querySelectorAll("button")].filter((b) => b.checkVisibility()).map((b) => b.textContent) };
+    }, CARD);
+  for (const game of [GAME, SUBSTRINGS]) {
+    await page.goto(game.path);
+    const start = main.getByRole("button", { name: "Start", exact: true }).filter({ visible: true });
+    await expect(start).toBeVisible();
+    await expect(main.getByRole("link", { name: "Today", exact: true }).filter({ visible: true })).toHaveAttribute("href", "/");
+    await expect(tab).toHaveAttribute("aria-current", "true");
+    expect(await cardOf(start), game.name).toEqual({ band: game.name, day: true, buttons: ["Start", "How to play"] });
+    // The emblems are on Today's cards and the front page, not on the game's own screen (20n-7, answer 100).
+    await expect(main.locator("svg[data-emblem]")).toHaveCount(0);
+    // The rules are in the card too, above Start.
+    expect(await start.evaluate((b, CARD) => /\d+ (questions|rounds)/.test(b.closest(CARD)!.textContent!), CARD), game.name).toBe(true);
+  }
+
+  await page.goto("/");
+  await finishOffbeat(page);
+  await finishFragments(await idOf("gcs"));
+  for (const [game, detail] of [[GAME, /^0 answers$/], [SUBSTRINGS, "Your score"]] as const) {
+    await page.goto(game.path);
+    const words = main.getByText(detail).filter({ visible: true });
+    await expect(words).toBeVisible();
+    expect((await cardOf(words)).band, game.name).toBe(game.name);
+    await expect(main.getByRole("link", { name: "Result", exact: true }).filter({ visible: true })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: "Today", exact: true }).filter({ visible: true })).toHaveAttribute("href", "/");
+  }
+});
+
+// M20 20n-5 (the second look audit's finding 7; answer 88), as the result on a clock keeps it: a question's row is stacked, not a
+// sentence: the question in bold, then its count and points, the answers given each with its tier chip, then the ones missed.
+test("Offbeat's result rows are stacked: the question in bold, its count and points, the answers with their tiers, then what was missed", { tag: "@visual" }, async ({ page }) => {
+  test.slow();
+  await page.goto("/");
+  await signInAndPick(page, "gcr");
+  await offbeat(page).getByRole("link", { name: "Play", exact: true }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await finishClockRun(page, ["dog", "cat"]);
+
+  const result = page.locator("#result");
+  const rows = result.locator(":scope > ol > li");
+  await expect(rows).toHaveCount(3);
+  const read = (row: Locator) =>
+    row.evaluate((li) => {
+      const [question, count, given, missed] = [li.querySelector("strong")!, li.querySelector("span[class*='small']")!, li.querySelector("ul")!, li.querySelectorAll("ul")[1]];
+      const top = (el: Element | undefined) => (el ? Math.round(el.getBoundingClientRect().top) : null);
+      return {
+        question: question.textContent,
+        bold: Number(getComputedStyle(question).fontWeight) >= 700,
+        count: count.textContent,
+        chips: [...(given?.querySelectorAll("[class*='_chip']") ?? [])].map((c) => c.textContent),
+        stacked: top(question)! < top(count)! && top(count)! < (top(given) ?? Infinity) && (top(given) ?? 0) <= (top(missed) ?? Infinity),
+        missed: li.textContent!.includes("You missed"),
+      };
+    });
+  expect(await read(rows.nth(0))).toEqual({ question: "Name an animal", bold: true, count: "2 answers · 35 points", chips: ["Common", "Uncommon"], stacked: true, missed: true });
+  expect(await read(rows.nth(1))).toMatchObject({ question: "Name a fruit", bold: true, count: "0 answers · 0 points", missed: true });
+  await expect(result).not.toContainText("you said");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+// M20 20n-10 (answers 114 to 116): on Me, each game's card has its emblem inside the game's colour block beside the
+// name, the same 24px as on Today's band, hidden from screen readers.
+test("Me's game cards each have the game's emblem inside its colour block", { tag: "@visual" }, async ({ page }) => {
+  await page.goto("/");
+  await signInAndPick(page, "gcm");
+  await page.goto("/me");
+  const slot = (name: string) =>
+    page.evaluate((n) => {
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.color = `var(${n})`;
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }, name);
+  for (const [game, colour] of [[GAME, "--offbeat"], [SUBSTRINGS, "--fragments"]] as const) {
+    const name = page.getByRole("region", { name: game.name, exact: true }).getByRole("heading", { level: 2, name: game.name, exact: true });
+    await expect(name).toBeVisible();
+    const emblem = name.locator("..").locator(`svg[data-emblem='${game.id}']`);
+    await expect(emblem).toHaveAttribute("aria-hidden", "true");
+    const block = emblem.locator("..");
+    expect(await block.evaluate((el) => getComputedStyle(el).backgroundColor), game.name).toBe(await slot(colour));
+    const [mark, tile, text] = [(await emblem.boundingBox())!, (await block.boundingBox())!, (await name.boundingBox())!];
+    expect([mark.width, mark.height], game.name).toEqual([24, 24]);
+    // Centred in the block, and the block before the name.
+    expect(Math.abs(mark.x + mark.width / 2 - (tile.x + tile.width / 2)), game.name).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(mark.y + mark.height / 2 - (tile.y + tile.height / 2)), game.name).toBeLessThanOrEqual(0.5);
+    expect(tile.x + tile.width, game.name).toBeLessThanOrEqual(text.x);
   }
 });

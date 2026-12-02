@@ -8,18 +8,19 @@
 // a player: a username opens that player's profile, which is the search (17b, E1 and E6); each friend's row opens theirs.
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import type { Friend, FriendWithId } from "@/friends/friends";
+import type { Friend, ListedFriend } from "@/friends/friends";
 import { api } from "@/lib/api-client";
-import { Avatar } from "./avatar";
-import { ButtonLink } from "./button-link";
+import { Fold } from "./fold";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
+import { PlayerAvatar, PlayerLink, PlayerName } from "./player-link";
+import { ReactMenu } from "./reactions";
 import { Line, Skeleton } from "./skeleton";
 
 type Who = { username: string } | { userId: string };
 const byName = (p: Friend): Who => ({ username: p.username });
 
-type Lists = { friends: FriendWithId[]; requests: Friend[]; sent: Friend[] };
+type Lists = { friends: ListedFriend[]; requests: Friend[]; sent: Friend[] };
 
 // What a block does, said before it happens, as it ends a friendship and is undone only from Settings (answers 12, 13,
 // 20 and 21).
@@ -54,7 +55,7 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
   // One change to a player, named by `who`, then the lists again. A refusal is shown, and the lists are still read
   // again: it usually means they changed elsewhere (a request its sender cancelled). Removing a friend names the ID, not
   // the username, which can change hands while the page is open (M19 19e).
-  async function change(path: string, who: Who, question?: string) {
+  async function change(path: string, who: Who | { userId: string; favourite: boolean }, question?: string) {
     if (question && !window.confirm(question)) return;
     setBusy(true);
     setError(null);
@@ -77,8 +78,10 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
   );
   return (
     <>
-      <section aria-label="Find a player" className={kit.card}>
-        <h2>Find a player</h2>
+      {/* Each list is a heading that opens on a tap (M25 25c, answers 8 and 14), so what a change answered is said
+          here, above them, where a closed card can't hide it. */}
+      {error && <p role="alert">{error}</p>}
+      <Fold label="Find a player" title="Find a player">
         <form onSubmit={open} className={kit.chips}>
           <label className={kit.grow}>
             Their exact username
@@ -88,25 +91,29 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
             Find
           </button>
         </form>
-      </section>
+      </Fold>
+      {/* Not there with no request; open by itself while one waits for the player's answer. */}
       {lists && lists.requests.length + lists.sent.length > 0 && (
-        <section aria-label="Friend requests" className={kit.card}>
-          <div className={kit.head}>
-            <h2>Friend requests</h2>
-            {lists.requests.length > 0 && (
+        <Fold
+          label="Friend requests"
+          title="Friend requests"
+          byItself={lists.requests.length > 0}
+          chip={
+            lists.requests.length > 0 && (
               <span className={kit.chip}>
                 {lists.requests.length}
                 <span className="sr-only"> waiting for your answer</span>
               </span>
-            )}
-          </div>
+            )
+          }
+        >
           {lists.requests.length > 0 && (
             <ul className={kit.rows} aria-label="Requests to you">
               {lists.requests.map((p) => (
                 <li key={p.username} className={kit.row}>
-                  <Avatar name={p.name} />
+                  <PlayerAvatar name={p.name} username={p.username} />
                   <div className={kit.grow}>
-                    {p.name}
+                    <PlayerName username={p.username}>{p.name}</PlayerName>
                     <div className={kit.below}>
                       {action("Accept", "/api/friends/requests/accept", byName(p))}
                       {action("Decline", "/api/friends/requests/decline", byName(p))}
@@ -124,44 +131,62 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
               <ul className={kit.rows} aria-label="Requests you sent">
                 {lists.sent.map((p) => (
                   <li key={p.username} className={kit.row}>
-                    <Avatar name={p.name} />
-                    <span className={kit.grow}>{p.name}</span>
+                    <PlayerAvatar name={p.name} username={p.username} />
+                    <span className={kit.grow}>
+                      <PlayerName username={p.username}>{p.name}</PlayerName>
+                    </span>
                     {action("Cancel", "/api/friends/requests/cancel", byName(p))}
                   </li>
                 ))}
               </ul>
             </>
           )}
-        </section>
+        </Fold>
       )}
       {/* Mockup 3's "Your friends": a card, its count as a chip, a row for each friend with Remove as a minor button. */}
-      <section aria-label="Your friends" className={kit.card}>
-        <div className={kit.head}>
-          <h2>Your friends</h2>
-          {friends && (
+      <Fold
+        label="Your friends"
+        title="Your friends"
+        chip={
+          friends && (
             <span className={kit.chip}>
               {friends.length}
               <span className="sr-only"> {friends.length === 1 ? "friend" : "friends"}</span>
             </span>
-          )}
-        </div>
+          )
+        }
+      >
         {friends && friends.length === 0 && <p>No friends yet. Find a player by their username, above.</p>}
         {friends && friends.length > 0 && (
           <ul className={kit.rows}>
             {friends.map((f) => (
               <li key={f.username} className={kit.row}>
-                <Avatar name={f.name} />
-                <span className={kit.grow}>{f.name}</span>
-                <ButtonLink href={`/u/${f.username}`} aria-label={`${f.name}'s profile`}>
-                  Profile
-                </ButtonLink>
-                {action(
-                  "Remove",
-                  "/api/friends/remove",
-                  { userId: f.userId },
-                  `Remove ${f.name} as a friend? To be friends again, one of you sends a friend request.`,
-                )}
-                {action("Block", "/api/friends/block", byName(f), blockQuestion(f.name))}
+                <PlayerLink name={f.name} username={f.username} />
+                {/* The player's own star on a friend, whom it puts first here and on Friends today; the friend isn't
+                    told (M24 24c, answers 16 and 19). Filled or outlined, not only coloured (WCAG 1.4.1). */}
+                <button
+                  type="button"
+                  className={kit.star}
+                  aria-label={`Favourite ${f.name}`}
+                  title="Favourite"
+                  aria-pressed={f.favourite}
+                  disabled={busy}
+                  onClick={() => void change("/api/friends/favourite", { userId: f.userId, favourite: !f.favourite })}
+                >
+                  {f.favourite ? "★" : "☆"}
+                </button>
+                {/* Remove and Block are behind the row's ⋯, so a phone's row keeps the name whole (M20 answer 79). */}
+                <ReactMenu
+                  label={`Actions for ${f.name}`}
+                  actions={[
+                    {
+                      name: "Remove",
+                      run: () =>
+                        !busy && void change("/api/friends/remove", { userId: f.userId }, `Remove ${f.name} as a friend? To be friends again, one of you sends a friend request.`),
+                    },
+                    { name: "Block", run: () => !busy && void change("/api/friends/block", byName(f), blockQuestion(f.name)) },
+                  ]}
+                />
               </li>
             ))}
           </ul>
@@ -171,8 +196,7 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
             <Line />
           </Skeleton>
         )}
-        {error && <p role="alert">{error}</p>}
-      </section>
+      </Fold>
     </>
   );
 }

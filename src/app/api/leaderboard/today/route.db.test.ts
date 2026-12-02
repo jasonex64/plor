@@ -2,23 +2,25 @@
 // viewer; F and P are V's friends; S is in V's group but not V's friend; X is in neither. Runs are played through the
 // routes, so each score is checked against what the player's own result screen was given. Fragments' runs use a few
 // words of this file's own, as the real list isn't in git. P only starts Fragments: a Fragments run between rounds stays
-// in progress whatever its clock says, so P stays "playing" however long the file takes.
+// in progress whatever its clock says, so P stays "playing" however long the file takes. Overall counts only the games
+// with a par, which is Fragments alone while Offbeat has none (M23 23f-2, answer 60). Today's Offbeat day is the fixture's day on a
+// clock, which scores a run by the points of its answers: a common answer 10, an uncommon one 25.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { POST as createProfile } from "@/app/api/profile/route";
 import { POST as answerRoute } from "@/app/api/run/answer/route";
+import { POST as finishRoute } from "@/app/api/run/finish/route";
 import { POST as offbeatNext } from "@/app/api/run/next/route";
 import { POST as startOffbeat } from "@/app/api/run/start/route";
 import { POST as fragmentsNext } from "@/app/api/substrings/next/route";
 import { POST as startFragments } from "@/app/api/substrings/start/route";
 import { POST as tryWord } from "@/app/api/substrings/try/route";
 import { PAR_POINTS } from "@/config/tunables";
-import type { ApprovedPuzzle } from "@/content/puzzle";
 import { parScore, scoreAverage, scoreTotal } from "@/game/par";
 import { scoreRun } from "@/game/substring-scoring";
 import { getPool } from "@/lib/db";
 import { GAME_ID, SUBSTRINGS_ID } from "@/platform/game";
 import { signIn, useLocalStack, useSession } from "@/test/local-stack";
-import { ensurePuzzle, hostName, removeFixtures, safeEntry, typeableName } from "@/test/puzzles";
+import { ensurePuzzle, removeFixtures } from "@/test/puzzles";
 import { apiRequest } from "@/test/request-scope";
 import { GET as todayRoute } from "./route";
 
@@ -32,9 +34,8 @@ type Player = { username: string; userId: string; session: Map<string, string> }
 const player = (tag: string): Player => ({ username: `${tag}${RUN}`, userId: "", session: new Map() });
 const [V, F, P, S, X] = ["tv", "tf", "tp", "ts", "tx"].map(player);
 let today = "";
-let puzzle: ApprovedPuzzle;
 let club = "";
-// What each player's result screen was given for their Offbeat run: points + bonus.
+// What each player's result screen was given for their Offbeat run: its points.
 const shown = new Map<string, number>();
 
 async function call(response: Promise<Response>) {
@@ -56,14 +57,22 @@ async function answer(index: number, text: string) {
   expect(r.status).toBe(200);
   return r.body.run;
 }
-// Survives question 1, then is caught on question 2: a score with a ladder and a bonus.
-async function playOffbeat(who: Player) {
+// Starts the run, gives each of these texts to its question, goes on to the last question and Finishes.
+async function playOffbeat(who: Player, texts: string[]) {
   expect((await call(startOffbeat(apiRequest("/api/run/start", { method: "POST" })))).status).toBe(200);
-  await answer(0, typeableName(puzzle, 0, safeEntry(puzzle, 0))!);
-  expect((await call(offbeatNext(apiRequest("/api/run/next", { method: "POST" })))).status).toBe(200);
-  const run = await answer(1, hostName(puzzle, 1));
-  expect(run.status).toBe("died");
-  shown.set(who.username, run.points + run.bonus);
+  let run;
+  for (const [index, text] of texts.entries()) {
+    if (index > 0) expect((await call(offbeatNext(apiRequest("/api/run/next", { method: "POST", body: { index: index - 1 } })))).status).toBe(200);
+    run = await answer(index, text);
+  }
+  for (let index = texts.length - 1; index < 2; index++) {
+    expect((await call(offbeatNext(apiRequest("/api/run/next", { method: "POST", body: { index } })))).status).toBe(200);
+  }
+  const finished = await call(finishRoute(apiRequest("/api/run/finish", { method: "POST" })));
+  expect(finished.status).toBe(200);
+  expect(finished.body.run.status).toBe("over");
+  shown.set(who.username, finished.body.run.points);
+  return run;
 }
 async function playFragments() {
   expect((await call(startFragments(apiRequest("/api/substrings/start", { method: "POST" })))).status).toBe(200);
@@ -74,13 +83,13 @@ async function playFragments() {
   }
 }
 const fragmentsPoints = scoreRun(WORDS, "j").total;
-const fragmentsPar = parScore(fragmentsPoints, PAR_POINTS.substrings);
+const fragmentsPar = parScore(fragmentsPoints, PAR_POINTS.substrings!);
 
 beforeAll(async () => {
   useLocalStack();
   const db = getPool();
   today = (await db.query<{ d: string }>("select private.today()::text as d")).rows[0].d;
-  puzzle = await ensurePuzzle(today);
+  await ensurePuzzle(today);
   await db.query("insert into private.dictionary_word (word_key, spelling, plain, everyday) select w, w, w, true from unnest($1::text[]) as w on conflict do nothing", [WORDS]);
 });
 
@@ -116,6 +125,13 @@ describe("today's board", () => {
     ).rows[0].id;
   });
 
+  // Signed in but with no profile: before a username is picked, or once the account's profile is gone. It was a 500,
+  // "Cannot read properties of undefined (reading 'statuses')", seen twice in a CI run's server log (2026-11-29).
+  it("refuses a signed-in person who has no profile, as the app's other routes do", async () => {
+    await signIn(`${RUN}-n@example.test`);
+    expect(await call(todayRoute(apiRequest(`/api/leaderboard/today?game=${GAME_ID}`, { method: "GET" })))).toEqual({ status: 409, body: { ok: false, error: "no_profile" } });
+  });
+
   it("says there's no board for a game with no day today", async () => {
     useSession(V.session);
     expect(await board(SUBSTRINGS_ID)).toEqual({ date: today, games: [], open: false, entries: [], rest: [] });
@@ -123,7 +139,7 @@ describe("today's board", () => {
 
   it("is closed, with no score and no one's state, until the viewer has finished", async () => {
     useSession(F.session);
-    await playOffbeat(F);
+    await playOffbeat(F, ["cat", "apple"]);
     useSession(V.session);
     const closed = await board(GAME_ID);
     expect(closed).toEqual({ date: today, games: [GAME_ID], open: false, entries: [], rest: [] });
@@ -133,17 +149,15 @@ describe("today's board", () => {
 
   it("opens once the viewer has finished: finished players ranked with their result screen's score, then the rest", async () => {
     useSession(V.session);
-    await playOffbeat(V);
+    await playOffbeat(V, ["dog"]);
     const open = await board(GAME_ID);
     expect(open.open).toBe(true);
-    // Both played the same answers, so they tie: alphabetically by name.
-    expect(rows(open)).toEqual(
-      [
-        [F.username, shown.get(F.username), false],
-        [V.username, shown.get(V.username), true],
-      ].sort((a, b) => (b[1] as number) - (a[1] as number) || String(a[0]).localeCompare(String(b[0]))),
-    );
-    expect(shown.get(V.username)).toBeGreaterThan(0);
+    // F: cat (uncommon, 25) and apple (common, 10); V: dog (common, 10).
+    expect([shown.get(F.username), shown.get(V.username)]).toEqual([35, 10]);
+    expect(rows(open)).toEqual([
+      [F.username, 35, false],
+      [V.username, 10, true],
+    ]);
     // A friend who hasn't played; never a stranger.
     expect(waiting(open)).toEqual([[P.username, "not_played"]]);
     expect(JSON.stringify(open)).not.toContain(X.username);
@@ -174,10 +188,11 @@ describe("today's board", () => {
     await playFragments();
     useSession(V.session);
     expect(await board(SUBSTRINGS_ID)).toEqual({ date: today, games: [SUBSTRINGS_ID], open: false, entries: [], rest: [] });
-    expect(await board("overall")).toEqual({ date: today, games: [GAME_ID, SUBSTRINGS_ID], open: false, entries: [], rest: [] });
+    // Offbeat has no par, so it is no part of Overall: only Fragments is asked, and V has not finished it.
+    expect(await board("overall")).toEqual({ date: today, games: [SUBSTRINGS_ID], open: false, entries: [], rest: [] });
   });
 
-  it("shows Fragments as points (issue #265), and Overall as both games' par scores, with a one-game player's one", async () => {
+  it("shows Fragments as points (issue #265), and Overall as Fragments' par scores alone, Offbeat having none", async () => {
     useSession(V.session);
     await playFragments();
     const fragments = await board(SUBSTRINGS_ID);
@@ -188,27 +203,22 @@ describe("today's board", () => {
     expect(waiting(fragments)).toEqual([[P.username, "playing"]]);
 
     const overall = await board("overall");
-    const both = (p: Player) => scoreTotal([parScore(shown.get(p.username)!, PAR_POINTS.offbeat), fragmentsPar]);
-    expect(rows(overall)).toEqual(
-      [
-        [F.username, both(F), false],
-        [V.username, both(V), true],
-      ].sort((a, b) => (b[1] as number) - (a[1] as number) || String(a[0]).localeCompare(String(b[0]))),
-    );
-    expect(overall.entries.find((e: { you: boolean }) => e.you).average).toBe(scoreAverage([parScore(shown.get(V.username)!, PAR_POINTS.offbeat), fragmentsPar]));
+    expect(overall.games).toEqual([SUBSTRINGS_ID]);
+    expect(rows(overall)).toEqual([
+      [F.username, scoreTotal([fragmentsPar]), false],
+      [V.username, scoreTotal([fragmentsPar]), true],
+    ]);
+    expect(overall.entries.find((e: { you: boolean }) => e.you).average).toBe(scoreAverage([fragmentsPar]));
     // P has started Fragments only: playing.
     expect(waiting(overall)).toEqual([[P.username, "playing"]]);
 
-    // S played Offbeat only: on the group's Overall with that game's par score.
+    // S played Offbeat only, which is no part of Overall: on the group's Overall still to play Fragments.
     useSession(S.session);
-    await playOffbeat(S);
+    await playOffbeat(S, ["dog"]);
     useSession(V.session);
     const group = await board("overall", club);
-    expect(group.entries.map((e: { username: string; points: number }) => [e.username, e.points])).toContainEqual([
-      S.username,
-      parScore(shown.get(S.username)!, PAR_POINTS.offbeat),
-    ]);
-    expect(group.rest).toEqual([]);
+    expect(rows(group)).toEqual([[V.username, scoreTotal([fragmentsPar]), true]]);
+    expect(waiting(group)).toEqual([[S.username, "not_played"]]);
   });
 
   it("writes no ledger row for today", async () => {

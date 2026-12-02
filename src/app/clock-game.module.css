@@ -1,0 +1,533 @@
+/* The clock game's screens (docs/milestones/M23-23d-the-screens.md, 23d-1) in the game's own look, the sticker album
+   (docs/milestones/M20-20o-game-looks.md, 20o-2): the layout and the type here, the look's colours, page, cover and
+   drawings in album.module.css. The play screen's shapes, strokes and motions are mock E3's (docs/research/mocks/20m-3/
+   e3-fancier-page-and-stickers.html), each rule naming its own; the start card and the result were never drawn and are
+   in the same hand (answer 140). The look's font (--album-display, Gochi Hand) is on the question, the scores and the
+   game's name only; everything else is the app's Baloo 2, inherited (DECISIONS.md, 2026-11-28). Every size of text is
+   one of the kit's (kit.module.css; src/app/font-sizes.test.ts), the nearest to the mock's. */
+
+/* Before the run: the rules, three short lines, 4px apart, read from the left as the game's card reads, with one sticker
+   of each kind stuck beside them. */
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rules p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* In play the kit's card is the album's page itself (album.module.css, the play frame's column): its parts lie on the
+   page 8px apart (mock E3, .sheet), each the page's width, but for the count of answers and the main button, which share
+   the last line (.foot). */
+div.play {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+div.play > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* The question's place and the points (mock E3, .hdr: 36px, .lab 13.5px bold). The place is a plain label; the points
+   are in the look's hand inside an oval the pen drew twice (.sc, data-pen="oval"). */
+.head {
+  min-height: 36px;
+  flex-wrap: nowrap;
+}
+
+.head .place {
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+}
+
+.head .points {
+  position: relative;
+  padding: 1px 13px 0;
+  border: 1.5px solid var(--album-pen);
+  border-radius: 50% 46% 52% 44% / 54% 48% 56% 46%;
+  background: none;
+  color: var(--album-pen);
+  font-family: var(--album-display);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: 1.15;
+  white-space: nowrap;
+  rotate: -2deg;
+}
+
+.head .points::after {
+  content: "";
+  position: absolute;
+  inset: -3px -2px -2px -4px;
+  border: 1.2px solid var(--album-pen);
+  border-radius: 46% 52% 44% 50% / 50% 44% 54% 48%;
+  opacity: 0.5;
+  rotate: 2.5deg;
+  pointer-events: none;
+}
+
+/* The question (mock E3, .qw and #q): in the look's hand and the pen's blue, centred, tilted 1.2 degrees, at least 70px
+   of the page, with the pen's two strokes under it. 30px, the mock's own size on a short window. */
+h2.question {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70px;
+  padding: 0 4px 12px;
+  color: var(--album-pen);
+  font-family: var(--album-display);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: 1.06;
+  text-align: center;
+  rotate: -1.2deg;
+}
+
+h2.question::after {
+  content: "";
+  position: absolute;
+  right: 6%;
+  bottom: 0;
+  left: 7%;
+  height: 10px;
+  background: var(--album-pen);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none' fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath d='M1 3.5C22 2 58 5 99 2' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M11 8.2C36 6.6 63 9 89 7.4' stroke-width='1.3' stroke-opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* The clock (mock E3, .clock and .tally): the shared countdown (src/app/countdown-bar.tsx), its number at 30px with
+   "seconds left" beside it at 12px on two lines, and in place of the bar a row of the pen's tally marks in fives, 7.6px
+   apart, struck off from the right as the time goes; only whole fives are drawn, spaced out along the row. The countdown gives the share of its time left as --left, not the
+   seconds, so the marks are a share of the row, not one a second. Its fill is scaled to that share and clips the marks
+   still standing, which are scaled back to their own size inside it; the ones gone are faint and struck through. In the
+   last seconds (data-low) the number and the standing marks are the red pen's. */
+.clock {
+  --tally: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 45.5 30' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 4Q4 15 5.6 26.5M12.4 5Q13.4 15 12 27.5M20.6 3.5Q19.4 15 20.2 27M27.5 5Q28.6 15 27.9 27.5M35.6 4Q34.6 15 35.2 26.5'/%3E%3C/svg%3E");
+  --tally-gone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 45.5 30' fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='2' stroke-opacity='.3' d='M5 4Q4 15 5.6 26.5M12.4 5Q13.4 15 12 27.5M20.6 3.5Q19.4 15 20.2 27M27.5 5Q28.6 15 27.9 27.5M35.6 4Q34.6 15 35.2 26.5'/%3E%3Cpath stroke-width='1.5' stroke-opacity='.75' d='M.6 21L9.6 9M8 22L17 10.5M15.8 20.5L24.8 9.5M23.2 22L32.2 10M30.8 21L39.8 9.5'/%3E%3C/svg%3E");
+}
+
+.clock > div {
+  gap: 9px;
+}
+
+.clock > div > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.clock [role="timer"] {
+  min-width: 1.25em;
+  font-size: var(--text-display);
+  line-height: 1.1;
+  text-align: right;
+}
+
+/* "seconds left" on two lines, a word a line (the body breaks a word anywhere, globals.css; not here). */
+.clock span[aria-hidden="true"] {
+  width: min-content;
+  overflow-wrap: normal;
+}
+
+.clock > div > div:last-child {
+  height: 30px;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+.clock > div > div:last-child::before,
+.clock > div > div:last-child > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--album-pen);
+}
+
+.clock > div > div:last-child::before {
+  mask: var(--tally-gone) left center / 45.5px 30px space no-repeat;
+  clip-path: inset(0 0 0 calc(var(--left) * 100%));
+}
+
+.clock > div > div:last-child > div {
+  background: none;
+  overflow: hidden;
+}
+
+.clock > div > div:last-child > div::before {
+  mask: var(--tally) left center / 45.5px 30px space no-repeat;
+  transform: scaleX(calc(1 / var(--left)));
+  transform-origin: left;
+}
+
+.clock [data-low="true"] [role="timer"] {
+  color: var(--album-red);
+}
+
+.clock [data-low="true"] > div:last-child > div::before {
+  background: var(--album-red);
+}
+
+/* The answer box (mock E3, .fw and .field: the card's fill inside a box the pen drew, its writing 23px bold, padded
+   14px, and the pen's hatching for its shadow below and to the right, data-pen="boxhat"). The label is the page's own
+   small bold label. */
+.entry label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+
+.entry label::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  left: 7px;
+  height: 44px;
+  border-radius: var(--album-box-corners);
+  background: repeating-linear-gradient(-52deg, var(--album-pen) 0 1.1px, transparent 1.1px 5.5px);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.entry label input {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0 14px;
+  border-color: var(--album-pen);
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+/* The last answer's place and the count of this question's answers. The place is the page's own slot (mock E3, .slotw:
+   a box the pen dashed, data-pen="dash"), the page's width and 80px deep with nothing in it, so Next and Finish don't
+   move when the first answer lands; it is always on the page, as it is the live region each outcome is read from. The
+   count shares the line under it with the main button (.foot: the count at the left, 15px bold in the mock). */
+.last {
+  display: contents;
+}
+
+.outcome {
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: none;
+  min-height: 80px;
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border: 1.6px dashed var(--album-pen);
+  border-radius: var(--album-box-corners);
+  font-weight: 700;
+}
+
+.last .count {
+  grid-column: 1;
+  justify-self: start;
+  padding: 0;
+  background: none;
+  font-size: var(--text-note);
+}
+
+div.play > button {
+  grid-column: 2;
+  justify-self: end;
+}
+
+/* An accepted answer is a sticker of its tier's kind (mock E3, .stk): white paper 5px wide round a frame, the frame
+   round a white label that holds the answer's name over its tier, its seconds and its points; tilted 2 degrees, with
+   the paper's hairline edge. A Common one's frame is a 1.5px line of the album's navy, an Uncommon one's 6px
+   of navy and pale-blue stripes, a Rare one's 7px of foil. Its colours are the sticker's own in both versions. */
+.stuck {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  padding: 1.5px;
+  border: 5px solid var(--album-sticker);
+  border-radius: 13px 17px 12px 18px / 17px 12px 18px 13px;
+  background: var(--album-navy);
+  outline: 1px solid var(--album-sticker-edge);
+  color: var(--album-sticker-ink);
+  rotate: -2deg;
+  animation: stick 300ms var(--ease) both;
+}
+
+.stuck[data-tier="uncommon"] {
+  padding: 6px;
+  background: repeating-linear-gradient(-52deg, var(--album-navy) 0 6px, var(--album-stripe) 6px 12px);
+  rotate: 1.8deg;
+  animation-duration: 360ms;
+}
+
+.stuck[data-tier="rare"] {
+  padding: 7px;
+  background:
+    linear-gradient(118deg, transparent 0 30%, #ffffffb0 36%, transparent 43% 64%, #ffffff90 70%, transparent 76%),
+    var(--album-holo);
+  rotate: -3deg;
+  animation: stick-big 520ms var(--ease) both;
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 9px;
+  padding: 1px 13px 4px;
+  border-radius: 8px 11px 7px 12px / 11px 7px 12px 8px;
+  background-color: var(--album-sticker);
+  font-size: var(--text-note);
+  line-height: 1.3;
+}
+
+.label > span {
+  white-space: nowrap;
+}
+
+.label > .name {
+  flex-basis: 100%;
+  white-space: normal;
+  font-size: var(--text-heading);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* A Rare sticker's foil star (mock E3, .star: ten facets in a white die-cut edge, tilted 11 degrees) at its right end,
+   in room the label keeps clear for it. */
+.stuck[data-tier="rare"] .label {
+  padding: 2px 52px 5px 14px;
+}
+
+.stuck[data-tier="rare"]::before,
+.stuck[data-tier="rare"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  clip-path: var(--album-star);
+  rotate: 11deg;
+  animation: star 340ms var(--ease) 400ms both;
+}
+
+.stuck[data-tier="rare"]::before {
+  right: -16px;
+  width: 62px;
+  height: 62px;
+  margin-top: -33px;
+  background: var(--album-sticker);
+}
+
+.stuck[data-tier="rare"]::after {
+  right: -8px;
+  width: 46px;
+  height: 46px;
+  margin-top: -25px;
+  background: var(--album-facets);
+}
+
+/* An answer's tier as a small label of its sticker's kind (mock E3, .tier), on the play screen and in the result's
+   lists: Common white with a navy line round it, Uncommon the navy, Rare the foil's yellow with an ink line. */
+.label [data-tier],
+.given [data-tier] {
+  border-radius: 9px 7px 10px 6px / 7px 10px 6px 9px;
+  background: var(--album-sticker);
+  box-shadow: inset 0 0 0 1.5px var(--album-navy);
+  color: var(--album-sticker-ink);
+  font-weight: 800;
+}
+
+.label [data-tier="uncommon"],
+.given [data-tier="uncommon"] {
+  background: var(--album-navy);
+  box-shadow: none;
+  color: var(--album-sticker);
+}
+
+.label [data-tier="rare"],
+.given [data-tier="rare"] {
+  background: var(--album-lit);
+  box-shadow: inset 0 0 0 1.5px var(--album-sticker-ink);
+}
+
+/* "Already said" and "Not on the list" (mock E3, .said): in the red pen, 21px bold in the mock, tilted 1.5 degrees,
+   with a squiggle written under it, shaken once as it arrives (eNo, 340ms; the squiggle's eDraw, 300ms after 120ms). */
+.refused {
+  position: relative;
+  padding: 0 4px 7px;
+  color: var(--album-red);
+  font-size: var(--text-subheading);
+  font-weight: 800;
+  rotate: -1.5deg;
+  animation: shake 340ms var(--ease);
+}
+
+.refused::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 9px;
+  background: var(--album-red);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C14 2 22 9 34 5S56 8 68 4s20 4 30 1' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  animation: write 300ms ease-out 120ms both;
+}
+
+/* The result (answer 140). The points in the look's hand and the pen's blue over the pen's two strokes, as the question
+   is, with step 1's doodles beside them. */
+.big {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.big p {
+  position: relative;
+  padding: 0 6px 9px 2px;
+  color: var(--album-pen);
+  font-family: var(--album-display);
+  font-weight: 400;
+}
+
+.big p::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 9px;
+  background: var(--album-pen);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none' fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath d='M1 3.5C22 2 58 5 99 2' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M11 8.2C36 6.6 63 9 89 7.4' stroke-width='1.3' stroke-opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.big p span {
+  font-weight: 400;
+}
+
+/* The answers a question was given, on the result: one per line, its tier beside it. The missed answers use it too. */
+.given {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.given li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* What a question's answers missed, under the answers given: a small label, a line per tier and the count of the rest, 4px
+   apart as the answers given are. */
+.missed {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* A sticker comes down onto the page from above and to the right, a little too big, and settles (mock E3, eStick and
+   eStickBig); a Rare one's star spins in after it (eStar). */
+@keyframes stick {
+  0% {
+    translate: 16px -30px;
+    scale: 1.2;
+  }
+  55% {
+    translate: 0 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes stick-big {
+  0% {
+    translate: 26px -54px;
+    scale: 1.5;
+  }
+  40% {
+    translate: 0 0;
+    scale: 0.93;
+  }
+  66% {
+    scale: 1.04;
+  }
+}
+
+@keyframes star {
+  0% {
+    scale: 0;
+    rotate: -50deg;
+  }
+  60% {
+    scale: 1.22;
+    rotate: 18deg;
+  }
+}
+
+@keyframes shake {
+  16% {
+    translate: -9px 0;
+  }
+  34% {
+    translate: 8px 0;
+  }
+  52% {
+    translate: -6px 0;
+  }
+  72% {
+    translate: 4px 0;
+  }
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Nothing of the look moves for a player who asks for less (WCAG 2.2 2.3.3; MDN prefers-reduced-motion). */
+@media (prefers-reduced-motion: reduce) {
+  .stuck,
+  .stuck[data-tier="rare"],
+  .stuck[data-tier="rare"]::before,
+  .stuck[data-tier="rare"]::after,
+  .refused,
+  .refused::after {
+    animation: none;
+  }
+}

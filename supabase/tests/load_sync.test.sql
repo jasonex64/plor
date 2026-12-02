@@ -13,7 +13,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(50);
+select plan(49);
 lock table private.thing_alias, private.fact, private.number_fact in access exclusive mode nowait;
 truncate private.thing_alias, private.fact, private.number_fact;
 
@@ -149,20 +149,19 @@ select ok(not exists (select from private.fact where thing_id = pg_temp.id('ls-b
 select ok(not exists (select from private.number_fact where thing_id = pg_temp.id('ls-a') and removed_at is not null), 'the dropped population is erased');
 select is((select count(*)::int from private.thing_alias where origin = 'players' and alias = 'ls player'), 1, 'a player''s name is never erased');
 
--- Categories the file dropped are kept while a player's miss, an admin's addition or a day from yesterday on uses them.
+-- Categories the file dropped are kept while an admin's addition or a day from yesterday on uses them.
 -- (The files give ls-root first: in an open load a category names only what they give.)
 select pg_temp.load('ls', 'B');
 select private.define_category('ls_extra', 'ls extra', 'oewn', 'ls-root', null);
 select private.define_category('ls_day', 'ls day', 'oewn', 'ls-root', null);
 select private.define_category('ls_old', 'ls old', 'oewn', 'ls-root', null);
-insert into private.miss_review (category, text, outcome, thing_id, players, answered) values ('ls_root', 'ls typed', 'held', null, 3, 3);
 insert into private.category_extra (category, thing_id, added_by) values ('ls_extra', pg_temp.id('ls-a'), gen_random_uuid());
 insert into private.puzzle (game_id, puzzle_date, content) values
   ('offbeat', private.today() - 1, jsonb_build_object('format', 2, 'game_id', 'offbeat', 'date', (private.today() - 1)::text, 'questions', '[{"category": "ls_day"}]'::jsonb)),
   ('offbeat', private.today() - 2, jsonb_build_object('format', 2, 'game_id', 'offbeat', 'date', (private.today() - 2)::text, 'questions', '[{"category": "ls_old"}]'::jsonb));
-select is(private.load_finish(pg_temp.categories(array[]::text[])) - 'at' - 'aliases' - 'facts' - 'links' - 'numbers' - 'renamed' - 'touched',
-  '{"categories": ["ls_old"], "kept_categories": ["ls_day", "ls_extra", "ls_root"]}'::jsonb,
-  'kept: a player''s miss, an admin''s addition, yesterday''s day; erased: one only an older day names');
+select is(private.load_finish(pg_temp.categories(array['ls_root'])) - 'at' - 'aliases' - 'facts' - 'links' - 'numbers' - 'renamed' - 'touched',
+  '{"categories": ["ls_old"], "kept_categories": ["ls_day", "ls_extra"]}'::jsonb,
+  'kept: an admin''s addition, yesterday''s day; erased: one only an older day names');
 
 -- 13f-3b-1, the load's gaps (docs/milestones/M13-13f-3-import-and-draft-tools.md).
 -- 1. The load is the session's: load_finish releases it, and finishing with none open is refused. (A second session's
@@ -233,34 +232,23 @@ select private.import_source('oewn', 'load-sync-test', pg_temp.reversed('ls'));
 select is(private.load_finish(pg_temp.categories(array['ls_root', 'ls_extra', 'ls_day'])) ->> 'renamed', '0', 'a reload renames nothing');
 select is((select name from private.thing where id = private.thing_by_ref('wikidata', 'ls-n')), 'ls you', 'and keeps it');
 
--- 6. A run waits at a reveal until Next, so a category only an older day names stays while a run of it is unfinished;
--- and a missing category is an error when a miss is recorded, not a quiet return.
+-- 6. A run on a clock that has not run out keeps its day's category, so a category only an older day names stays while a run of
+-- it is unfinished.
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000015a1', 'ls01@load-sync.example.test');
 select private.load_begin();
 select private.import_source('oewn', 'load-sync-test', pg_temp.reversed('ls'));
 select private.define_category('ls_run', 'ls run', 'oewn', 'ls-root', null);
 select private.load_finish(pg_temp.categories(array['ls_root', 'ls_extra', 'ls_day', 'ls_run']));
 insert into private.puzzle (game_id, puzzle_date, content) values
-  ('offbeat', private.today() - 3, jsonb_build_object('format', 2, 'game_id', 'offbeat', 'date', (private.today() - 3)::text,
-    'questions', '[{"category": "ls_run"}, {"category": "ls_run"}]'::jsonb)),
-  ('offbeat', private.today() - 4, jsonb_build_object('format', 2, 'game_id', 'offbeat', 'date', (private.today() - 4)::text,
-    'questions', '[{"category": "ls_none"}, {"category": "ls_none"}]'::jsonb));
-insert into private.run (user_id, game_id, puzzle_date) values
-  ('00000000-0000-0000-0000-0000000015a1', 'offbeat', private.today() - 3), ('00000000-0000-0000-0000-0000000015a1', 'offbeat', private.today() - 4);
--- Question 1 answered without a match, question 2 not opened: waiting at the reveal.
-insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched) values
-  ('00000000-0000-0000-0000-0000000015a1', 'offbeat', private.today() - 3, 0, 'ls', false),
-  ('00000000-0000-0000-0000-0000000015a1', 'offbeat', private.today() - 4, 0, 'ls', false);
+  ('offbeat', private.today() - 3, jsonb_build_object('format', 4, 'game_id', 'offbeat', 'date', (private.today() - 3)::text,
+    'questions', '[{"category": "ls_run"}, {"category": "ls_run"}, {"category": "ls_run"}]'::jsonb));
+insert into private.run (user_id, game_id, puzzle_date) values ('00000000-0000-0000-0000-0000000015a1', 'offbeat', private.today() - 3);
 select private.load_begin();
 select private.import_source('oewn', 'load-sync-test', pg_temp.reversed('ls'));
 select is(private.load_finish(pg_temp.categories(array['ls_root', 'ls_extra', 'ls_day'])) -> 'kept_categories' ? 'ls_run', true,
   'a category an unfinished run of an older day names is kept');
-select throws_like($$ select private.record_miss('00000000-0000-0000-0000-0000000015a1', 'offbeat', private.today() - 4, 1, 'x', 'x', false, false, 3, 1) $$,
-  'record_miss: %names a category the base doesn''t have', 'a miss on a question whose category is missing is an error');
--- Once the run ends (a match on question 2, opened now), the next load erases it.
-insert into private.question_open (user_id, game_id, puzzle_date, question_idx) values ('00000000-0000-0000-0000-0000000015a1', 'offbeat', private.today() - 3, 1);
-insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched) values
-  ('00000000-0000-0000-0000-0000000015a1', 'offbeat', private.today() - 3, 1, 'ls', true);
+-- Once the run's clock has run out, the next load erases it.
+update private.run set started_at = now() - interval '2 hours' where user_id = '00000000-0000-0000-0000-0000000015a1';
 select private.load_begin();
 select private.import_source('oewn', 'load-sync-test', pg_temp.reversed('ls'));
 select is(private.load_finish(pg_temp.categories(array['ls_root', 'ls_extra', 'ls_day'])) -> 'categories', '["ls_run"]'::jsonb,
@@ -271,7 +259,8 @@ select is(private.load_finish(pg_temp.categories(array['ls_root', 'ls_extra', 'l
 -- still resolves today but not tomorrow.
 update private.thing_alias set added_at = pg_temp.days_back(added_at, 2) where thing_id in (select id from private.thing where name like 'ls %');
 update private.fact set added_at = pg_temp.days_back(added_at, 2) where thing_id in (select id from private.thing where name like 'ls %');
-create function pg_temp.day(d date) returns jsonb language sql return jsonb_build_object('format', 3, 'game_id', 'offbeat',
+-- A day's host answers are what load_finish names a changed day by (a day on a clock has none; the check stays as it was).
+create function pg_temp.day(d date) returns jsonb language sql return jsonb_build_object('format', 4, 'game_id', 'offbeat',
   'date', d::text, 'approved_at', now() - interval '2 days', 'questions', jsonb_build_array(jsonb_build_object(
     'prompt', 'Name an ls', 'category', 'ls_root', 'host_bank', jsonb_build_array(pg_temp.id('ls-a')),
     'host_answers', jsonb_build_array(pg_temp.id('ls-a')), 'levels', '{}'::jsonb, 'root', pg_temp.id('ls-root'),

@@ -9,10 +9,9 @@ import { Pool } from "pg";
 import { SUBSTRING_ROUNDS } from "../src/config/tunables";
 import { scoreRun } from "../src/game/substring-scoring";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
-import { asked, caughtToCards } from "./game";
-import { RUN, openBoard, play, signInAndPick } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
+import { RUN, openBoard, signInAndPick, playToEnd } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 // A player who never signs in, and a finished run of Fragments with no word, are written with the round rules off, which needs
@@ -21,8 +20,8 @@ const ADMIN = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 1
 const PHONE = { width: 390, height: 844 };
 // The app's tablet width (src/app/min-width.ts): Today shows the board from here, its cards still a carousel.
 const TABLET = { width: 768, height: 1024 };
-// Wide enough that Today's cards sit side by side (e2e/today-games.e2e.ts), beside the right column. At 1440px their row
-// was exactly 768px, the least, and the scrollbar's room the page keeps (M20 answer 43) leaves it 753px.
+// Wide enough that Today's cards sit side by side (e2e/today-games.e2e.ts), beside the right column: their row needs
+// 560px (M20 answer 78) and is far past it here.
 const WIDE = { width: 1920, height: 900 };
 const ROUNDS = ["qk", "qm", "qnp", "qrs", "qtv", "qwx", "qyz"];
 // A word for each round, as the keys score: the run's score is the scoring function's, from them.
@@ -113,13 +112,9 @@ async function finishFragments(userId: string) {
   }
 }
 
-// Plays Offbeat's run to a caught first answer, from Today's card, and leaves the player on Today.
+// Plays Offbeat's run on a clock from Today's card to its result, and leaves the player on Today.
 async function finishOffbeat(page: Page) {
-  await page.getByRole("region", { name: GAME.name, exact: true }).getByRole("link", { name: "Play", exact: true }).click();
-  await expect(page).toHaveURL(/\/play$/);
-  await page.getByRole("button", { name: "Start", exact: true }).click();
-  await asked(page, "Name an animal");
-  await caughtToCards(page, puzzle.hostAnswer);
+  await playToEnd(page);
   await page.goto("/");
 }
 
@@ -127,7 +122,8 @@ const board = (page: Page) => page.getByRole("region", { name: "Friends today", 
 const gameSwitch = (page: Page) => board(page).getByRole("radiogroup", { name: "Game", exact: true });
 // A friend's row on the board's plain list, not the lists inside "where everyone ended".
 const row = (page: Page, username: string) => board(page).locator(":scope > ul > li").filter({ hasText: username });
-const started = "started (you'll see how it's going once you finish)";
+// A closed row's short word (M25 25a); "You'll see how it's going once you finish" is in the opened row.
+const started = "Started";
 
 test("a friend's Fragments row moves live to the round they're on, then to their score, on its own board", async ({ browser }) => {
   test.slow();
@@ -149,13 +145,16 @@ test("a friend's Fragments row moves live to the round they're on, then to their
   // The viewer has finished Fragments, so the friend's progress shows as it happens: the round, counted against the day's
   // rounds, then the score once they finish too.
   await beginRun(friend.id);
-  await expect(row(page, friend.username)).toContainText(`${friend.username}: on round 1 of ${SUBSTRING_ROUNDS.length}`);
+  // Closed, the row says only that they're playing; opened (M25 25a), the round.
+  await expect(row(page, friend.username)).toHaveText(`${friend.username}: Playing`);
+  await row(page, friend.username).locator("summary").click();
+  await expect(row(page, friend.username)).toContainText(`On round 1 of ${SUBSTRING_ROUNDS.length}`);
   await giveWord(friend.id, 0);
-  await expect(row(page, friend.username)).toContainText(`on round 2 of ${SUBSTRING_ROUNDS.length}`);
+  await expect(row(page, friend.username)).toContainText(`On round 2 of ${SUBSTRING_ROUNDS.length}`);
   for (let round = 1; round < ROUNDS.length - 1; round++) {
     await openRound(friend.id, round);
     await giveWord(friend.id, round);
-    await expect(row(page, friend.username)).toContainText(`on round ${round + 2} of ${SUBSTRING_ROUNDS.length}`);
+    await expect(row(page, friend.username)).toContainText(`On round ${round + 2} of ${SUBSTRING_ROUNDS.length}`);
   }
   await openRound(friend.id, ROUNDS.length - 1);
   await giveWord(friend.id, ROUNDS.length - 1);
@@ -221,7 +220,7 @@ test("with the cards in a carousel, Today's board has no switch and follows the 
   await expect(row(page, friend.username)).toContainText(started);
 });
 
-test("Today's leaderboard card switches between Offbeat, Fragments and Overall", async ({ browser }) => {
+test("Today's leaderboard card switches between Offbeat, Fragments and Overall", { tag: "@visual" }, async ({ browser }) => {
   await addDay();
   const page = await viewer(browser, "bve");
   const friend = await friendOf("bve", "bfe");
@@ -233,12 +232,12 @@ test("Today's leaderboard card switches between Offbeat, Fragments and Overall",
   // Offbeat on load, as the other leaderboards, in points.
   await expect(choices.getByRole("radio", { name: GAME.name, exact: true })).toBeChecked();
   await expect(choices.getByRole("radio")).toHaveCount(3);
-  // Today on load, closed until the viewer has finished that game, or both for Overall (docs/milestones/M22-todays-board.md,
-  // answers 3, 6 and 10).
+  // Today on load, closed until the viewer has finished that game, or each game with a par for Overall, Fragments alone
+  // while Offbeat has none (docs/milestones/M22-todays-board.md, answers 3, 6 and 10; M23 23f-2, answer 60).
   await expect(card.getByRole("radio", { name: "Today", exact: true })).toBeChecked();
   for (const [game, line] of [
     [SUBSTRINGS.name, `Finish today's ${SUBSTRINGS.name} to see today's board.`],
-    ["Overall", "Finish both of today's games to see today's board."],
+    ["Overall", `Finish today's ${SUBSTRINGS.name} to see today's board.`],
     [GAME.name, `Finish today's ${GAME.name} to see today's board.`],
   ] as const) {
     await choices.getByText(game, { exact: true }).click();
@@ -267,9 +266,8 @@ test("Today's leaderboard card switches between Offbeat, Fragments and Overall",
 test("today's board opens once the viewer has finished, on Today's card and the Friends tab", async ({ browser }) => {
   const page = await viewer(browser, "bvt", WIDE);
   const friend = await friendOf("bvt", "bft");
-  await play(page);
-  await caughtToCards(page, puzzle.hostAnswer);
-  await expect(page.locator("#result")).toContainText("You survived 0 of 7 questions");
+  await playToEnd(page);
+  await expect(page.getByText("0 points", { exact: true })).toBeVisible();
   const rows = [`bvt${RUN} (you): 0 points`, `${friend.username}: not played yet`];
   await page.goto("/");
   const card = page.getByRole("region", { name: "Leaderboard", exact: true });
@@ -298,55 +296,6 @@ test("a long name is cut with an ellipsis on one line and every status chip ends
   // The chip is inside its row, with the same right edge on both.
   expect(longChip!.x + longChip!.width).toBeLessThanOrEqual(longRow!.x + longRow!.width);
   expect(longChip!.x + longChip!.width).toBeCloseTo(shortChip!.x + shortChip!.width, 0);
-});
-
-// #257's review: a long finished status beside a long name on a 320px phone. The status wraps to a second line inside its
-// chip rather than take the name's room (the human, 2026-11-17: "Wrap them to a second line"); the chip still ends at the
-// row's right edge.
-test("a long finished status wraps inside its chip and leaves the name its room", async ({ browser }) => {
-  test.slow();
-  await removeDay();
-  const page = await viewer(browser, "bvw", { width: 320, height: 640 });
-  const longName = "W".repeat(24);
-  const [caught, waiting] = [await friendOf("bvw", "bfw"), await friendOf("bvw", "bfx")];
-  await DB.query("update private.profile set display_name = $2 where username = $1", [caught.username, longName]);
-  // The friend was caught on question 1, written as feed.e2e.ts writes it, with the rules off.
-  const client = await ADMIN.connect();
-  try {
-    await client.query("begin");
-    await client.query("set local session_replication_role = replica");
-    await client.query("insert into private.run (user_id, game_id, puzzle_date, started_at) values ($1, 'offbeat', private.today(), now() - interval '1 hour')", [caught.id]);
-    await client.query(
-      `insert into private.run_event (user_id, game_id, puzzle_date, question_idx, entry_id, matched, created_at)
-       select $1, 'offbeat', private.today(), 0, content #>> '{questions,0,host_answers,0}', true, now() - interval '30 minutes'
-       from private.puzzle where game_id = 'offbeat' and puzzle_date = private.today()`,
-      [caught.id],
-    );
-    await client.query("commit");
-  } finally {
-    client.release();
-  }
-  // How a friend's run ended shows only to a viewer who has finished (M12 12d).
-  await finishOffbeat(page);
-  await openBoard(page);
-  const [longRow, shortRow] = [row(page, longName), row(page, waiting.username)];
-  await expect(longRow).toContainText(`${longName}: caught on question 1 by "`);
-  const longChip = longRow.getByText(/^caught on question 1 by "/);
-  const shortChip = shortRow.getByText("Not yet", { exact: true });
-  const [name, avatar, chip, notYet, box] = await Promise.all([
-    longRow.getByText(longName, { exact: true }).boundingBox(),
-    longRow.locator("[data-initial]").boundingBox(),
-    longChip.boundingBox(),
-    shortChip.boundingBox(),
-    longRow.boundingBox(),
-  ]);
-  // The status takes more than one line: its chip is taller than the one-line "Not yet".
-  expect(chip!.height).toBeGreaterThan(notYet!.height);
-  // The name keeps room: wider than the avatar beside it, so its first letters show before the ellipsis.
-  expect(name!.width).toBeGreaterThan(avatar!.width);
-  // The chip is inside its row, with the same right edge as the one-line chip's.
-  expect(chip!.x + chip!.width).toBeLessThanOrEqual(box!.x + box!.width);
-  expect(chip!.x + chip!.width).toBeCloseTo(notYet!.x + notYet!.width, 0);
 });
 
 // M20 20i (inbox #248; docs/milestones/M20-design-rules-and-clean-up.md, answer 27): the Friends tab's and a group's
@@ -408,4 +357,85 @@ test("a board's rows are a hairline with their game's edge, and your own row the
   const mine = leaderboard.getByRole("region", { name: "This week" }).getByRole("listitem").filter({ hasText: "(you)" });
   await expect(mine).toBeVisible();
   expect(await looks(mine)).toEqual({ border: await slot("--line"), edge: `${await slot("--accent")} 4px 0px 0px 0px inset`, weight: "700" });
+});
+
+// M20 20n-6a (inbox #268; answers 90 and 94 to 96): on a board, 1st's badge wears a small crown, 2nd's and 3rd's have
+// two ribbon tails, 4th's is plain; the drawings are for the eye only and make no row taller.
+test("the top three stand out on a board: a crown on 1st, ribbon tails on 2nd and 3rd, 4th plain", async ({ browser }) => {
+  const page = await viewer(browser, "bvm", WIDE);
+  for (const name of ["bfm", "bfn", "bfo"]) await friendOf("bvm", name);
+  await page.goto("/friends");
+  const card = page.getByRole("region", { name: "Friends leaderboard", exact: true });
+  await card.getByRole("radiogroup", { name: "Period", exact: true }).getByText("This week", { exact: true }).click();
+  const places = card.getByRole("region", { name: "This week", exact: true }).locator("ol > li");
+  await expect(places).toHaveCount(4);
+  const drawn = await places.evaluateAll((rows) =>
+    rows.map((li) => {
+      const badge = li.querySelector("[data-place]")!;
+      return {
+        place: badge.getAttribute("data-place"),
+        crown: badge.querySelector("[data-crown]") !== null,
+        tails: badge.querySelector("[data-tails]") !== null,
+        hidden: badge.getAttribute("aria-hidden") === "true",
+        height: Math.round(li.getBoundingClientRect().height),
+      };
+    }),
+  );
+  const height = drawn[3].height;
+  expect(drawn).toEqual([
+    { place: "1", crown: true, tails: false, hidden: true, height },
+    { place: "2", crown: false, tails: true, hidden: true, height },
+    { place: "3", crown: false, tails: true, hidden: true, height },
+    { place: "4", crown: false, tails: false, hidden: true, height },
+  ]);
+  // The crown is over the badge's top and the tails under its foot, each showing outside the badge's circle.
+  const box = (selector: string) => places.locator(selector).first().boundingBox();
+  const [first, crown, second, tails] = [await box("[data-place='1']"), await box("[data-crown] path"), await box("[data-place='2']"), await box("[data-tails] path")];
+  expect(crown!.y).toBeLessThan(first!.y);
+  expect(tails!.y + tails!.height).toBeGreaterThan(second!.y + second!.height);
+});
+
+// M20 20n-6b (the second look audit's finding 3; answers 77 and 91 to 93): once the player has finished a game that a
+// friend has finished too, Today says the player's place in it under the cards, one line a game, and the line opens the
+// Friends tab's board on that game. No friend finished, no strip.
+test("Today says your place in each game you and a friend have finished, and the line opens that game's board on Friends", async ({ browser }) => {
+  test.slow(); // a sign-in, two page loads and two trips to Friends
+  await addDay();
+  const page = await viewer(browser, "bvq", PHONE);
+  const friend = await friendOf("bvq", "bfq");
+  const strip = page.getByRole("region", { name: "Among friends today", exact: true });
+  await finishFragments(await idOf("bvq"));
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: SUBSTRINGS.name, exact: true }).getByRole("link", { name: "Result", exact: true })).toBeVisible();
+  // Alone on the board: nothing to stand among.
+  await page.waitForLoadState("networkidle");
+  await expect(strip).toHaveCount(0);
+
+  await finishFragments(friend.id);
+  await page.reload();
+  const line = strip.getByRole("link");
+  await expect(line).toHaveCount(1);
+  await expect(line).toHaveText(new RegExp(`^${SUBSTRINGS.name}: (1st|2nd) of 2$`));
+  await expect(line).toHaveAttribute("href", "/friends?board=substrings");
+  // Under the cards, above the feed.
+  const [cards, place, feed] = await Promise.all([page.getByRole("group", { name: "Today's games", exact: true }).boundingBox(), strip.boundingBox(), page.getByRole("region", { name: "Feed", exact: true }).boundingBox()]);
+  expect(place!.y).toBeGreaterThan(cards!.y + cards!.height - 1);
+  expect(place!.y + place!.height).toBeLessThan(feed!.y + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await line.click();
+  await expect(page).toHaveURL(/\/friends\?board=substrings$/);
+  const card = page.getByRole("region", { name: "Friends leaderboard", exact: true });
+  await expect(card.getByRole("radiogroup", { name: "Game", exact: true }).getByRole("radio", { name: SUBSTRINGS.name, exact: true })).toBeChecked();
+  await expect(card.getByRole("radiogroup", { name: "Period", exact: true }).getByRole("radio", { name: "Today", exact: true })).toBeChecked();
+
+  // Pressed again after the board was moved to another game, with Friends already visited: it opens on the line's game
+  // again (20n-6b's review).
+  await card.getByRole("radiogroup", { name: "Game", exact: true }).getByText(GAME.name, { exact: true }).click();
+  await expect(card.getByRole("radiogroup", { name: "Game", exact: true }).getByRole("radio", { name: GAME.name, exact: true })).toBeChecked();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Today/ }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await strip.getByRole("link").click();
+  await expect(page).toHaveURL(/\/friends\?board=substrings$/);
+  await expect(page.getByRole("region", { name: "Friends leaderboard", exact: true }).filter({ visible: true }).getByRole("radiogroup", { name: "Game", exact: true }).getByRole("radio", { name: SUBSTRINGS.name, exact: true })).toBeChecked();
 });

@@ -18,7 +18,6 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useState,
   type FormEvent,
   type ReactNode,
@@ -26,7 +25,7 @@ import {
 import { createPortal } from "react-dom";
 import { INVITE_CODE } from "@/friends/invite-code";
 import { api } from "@/lib/api-client";
-import { FINISHED, type RunStatus } from "@/game/status";
+import type { ClockState } from "@/game/clock-state";
 import type { Profile } from "@/lib/profile";
 import { AdminArea, type AdminPage } from "./admin/admin-area";
 import { Board } from "./board";
@@ -34,7 +33,8 @@ import { ButtonLink } from "./button-link";
 import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
 import { Feed } from "./feed";
 import { FriendsList } from "./friends-list";
-import { GroupPage } from "./groups";
+import { GroupPage, Groups } from "./groups";
+import { PlaceStrip } from "./place-strip";
 import { PlayerPage } from "./player";
 import { Leaderboard, LeaderboardCard } from "./leaderboard";
 import { MeStats } from "./me";
@@ -42,7 +42,7 @@ import { useMinWidth } from "./min-width";
 import { errorText, messageForRedirect } from "./messages";
 import { LiveStatus } from "./live-status";
 import { FragmentsScreen } from "./fragments";
-import { OffbeatScreen, TestScreen } from "./offbeat";
+import { OffbeatScreen } from "./offbeat";
 import { SideColumn } from "./side-column";
 import { TodayCards, type CardsView } from "./today-cards";
 import { SIGN_IN_HREF, signInOpen } from "./sign-in-open";
@@ -53,7 +53,7 @@ import { applyTheme } from "./theme";
 import { ClockBar, MeAdminLink, Shell } from "./shell";
 import styles from "./today.module.css";
 import { UndoProvider } from "./undo";
-import { BACK, FORWARD } from "./slide";
+import { BACK } from "./slide";
 import { PAGE_BACK } from "./page-back";
 import kit from "./kit.module.css";
 import { GAME, SUBSTRINGS } from "@/platform/game";
@@ -295,36 +295,41 @@ export function Signed({ children, signedOut }: { children: ReactNode; signedOut
   return children;
 }
 
+const NOTHING = () => {};
+
 // The front page for a signed-out visitor: play first, sign in second (human, 2026-11-11: "Play first, sign in second
-// (Recommended)"; docs/milestones/M18-guest-play.md, Answers, 26). The sign-in is a small link, and the form shows at the
-// address the link goes to (answers 32 and 33).
+// (Recommended)"; docs/milestones/M18-guest-play.md, Answers, 26). The two games' cards as Today's are, from the guest's
+// own runs, each with "Play without an account" (docs/milestones/M20-design-rules-and-clean-up.md, 20n-7, answers 97
+// and 98). The sign-in form shows at the address every "Sign in" goes to (M18, answers 32 and 33), first on the page,
+// above the cards, so a visitor sent here to sign in meets it at once; it then holds the page's one raised button
+// (M20, answer 47).
 export function PlayFirst() {
   const { loadMe } = useFrame();
   const open = signInOpen(useSearchParams());
+  const [day, setDay] = useState(0);
+  const nextDay = useCallback(() => setDay((d) => d + 1), []);
   return (
     <>
-      <p>
-        {/* The page's one raised button: the first game's, or the sign-in form's once it's open
-            (docs/milestones/M20-design-rules-and-clean-up.md, answer 47). */}
-        <ButtonLink href={GAME.path} transitionTypes={FORWARD} className={open ? undefined : kit.primary}>
-          Play {GAME.name} without an account
-        </ButtonLink>
-      </p>
-      <p>
-        <ButtonLink href={SUBSTRINGS.path} transitionTypes={FORWARD}>
-          Play {SUBSTRINGS.name} without an account
-        </ButtonLink>
-      </p>
-      {open ? (
-        <SignIn onSignedIn={loadMe} />
-      ) : (
-        <p>
-          <ButtonLink href={SIGN_IN_HREF}>
-            Sign in
-          </ButtonLink>
-        </p>
+      {open && (
+        <div className={styles.signIn}>
+          <SignIn onSignedIn={loadMe} />
+        </div>
       )}
+      <TodayCards family="guest" raise={!open} day={day} timeUps={0} onOver={NOTHING} onDayOver={nextDay} onView={NOTHING} />
     </>
+  );
+}
+
+// The front page's sign-in for a signed-out visitor, under the cards and the words: one outlined button (20n-7, answer
+// 99). Gone once the form is open above.
+export function SignInBelow() {
+  const { me } = useFrame();
+  const open = signInOpen(useSearchParams());
+  if (!me || me.signedIn || open) return null;
+  return (
+    <p>
+      <ButtonLink href={SIGN_IN_HREF}>Sign in to see how your friends did</ButtonLink>
+    </p>
   );
 }
 
@@ -352,7 +357,7 @@ function RedirectError() {
 // Each page's section, with what it needs from the player.
 export function TodayTab() {
   const { player, timeUps } = usePlayer();
-  return <Today username={player.username} name={nameOf(player)} skip={player.settings.skipGameScreen} timeUps={timeUps} />;
+  return <Today username={player.username} name={nameOf(player)} timeUps={timeUps} />;
 }
 
 export function FriendsTab() {
@@ -396,28 +401,6 @@ function BackTo({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-// A test run (docs/milestones/M14-14b-11-test-runs.md) of a date: a draft's when hosts holds the host answers its page
-// showed, as JSON (Play test on the admin puzzles page writes it), otherwise the approved day. The route checks the
-// admin, so a player who isn't one gets its refusal and no game.
-export function TestTab({ date, hosts }: { date: string; hosts: string | null }) {
-  // Parsed once per link, so the run isn't sent again on each render.
-  const hostAnswers = useMemo(() => (hosts === null ? null : hostLists(hosts)), [hosts]);
-  if (hostAnswers === undefined) return <p role="alert">This link&apos;s host answers can&apos;t be read. Open Play test from the puzzles page again.</p>;
-  return <TestScreen date={date} hostAnswers={hostAnswers} />;
-}
-
-// The link's host answers, one list of IDs per question, or undefined when it holds something else (a link typed or
-// cut short: user input). The route checks them against the draft.
-function hostLists(text: string): string[][] | undefined {
-  try {
-    const value: unknown = JSON.parse(text);
-    return Array.isArray(value) && value.every((l) => Array.isArray(l) && l.every((id) => typeof id === "string")) ? value : undefined;
-  } catch (err) {
-    if (err instanceof SyntaxError) return undefined;
-    throw err;
-  }
-}
-
 export function StreakTab() {
   const { player } = usePlayer();
   return (
@@ -441,6 +424,12 @@ export function GroupTab({ id }: { id: string }) {
       <GroupPage id={id} username={player.username} name={nameOf(player)} timeUps={timeUps} />
     </>
   );
+}
+
+// The Groups tab: the player's default group, or Create (docs/milestones/M24-groups-tab-and-favourites.md, 24b).
+export function GroupsTab() {
+  const { player, timeUps } = usePlayer();
+  return <Groups username={player.username} name={nameOf(player)} timeUps={timeUps} />;
 }
 
 // A player's profile, opened from Find a player or a friend's row (docs/milestones/M17-profiles-and-friend-requests.md,
@@ -600,7 +589,7 @@ function PickUsername({ onDone }: { onDone: () => void }) {
 // the one leaderboard card and the feed;
 // from 768px the live board too (L42), and from 1200px the board and the card in the right column (SideColumn). The page listens to
 // the board's channel for the feed's nudges (M08 8d, M11 11b); from 768px the board brings its own.
-function Today({ username, name, skip, timeUps }: { username: string; name: string; skip: boolean; timeUps: number }) {
+function Today({ username, name, timeUps }: { username: string; name: string; timeUps: number }) {
   const [runOver, setRunOver] = useState(false);
   const [commentsNudge, setCommentsNudge] = useState(0);
   const nudgeComments = useCallback(() => setCommentsNudge((n) => n + 1), []);
@@ -625,7 +614,9 @@ function Today({ username, name, skip, timeUps }: { username: string; name: stri
   return (
     <div className={styles.today}>
       <div className={styles.game}>
-        <TodayCards skip={skip} day={day} timeUps={timeUps} onOver={setRunOver} onDayOver={nextDay} onView={setView} />
+        <TodayCards day={day} timeUps={timeUps} onOver={setRunOver} onDayOver={nextDay} onView={setView} />
+        {/* Read again when the day turns, a run times out or the player's run ends (M20 20n-6b). */}
+        <PlaceStrip key={`place-${day}-${timeUps}-${runOver}`} />
       </div>
       {/* The circle is from 768px only: the feed is endless, so on phones the leaderboard card is off Today (M16 16f-5, the
           human's answer 19). */}
@@ -655,10 +646,10 @@ function FriendsFeed({ username, name, timeUps }: { username: string; name: stri
   // Read again on the new day and when the clock bar's time runs out (the frame's timeUps), so the feed opens once the run
   // is over, whichever page the player is on.
   useEffect(() => {
-    type RunResponse = { run: { status: RunStatus; msToReset: number } } | { run: null; msToReset: number };
+    type RunResponse = { run: Pick<ClockState, "status" | "msToReset"> } | { run: null; msToReset: number };
     api<RunResponse>("/api/run", { method: "GET" }).then(
       (r) => {
-        setRun(r.run ? { over: FINISHED.includes(r.run.status), msToReset: r.run.msToReset } : { over: false, msToReset: r.msToReset });
+        setRun(r.run ? { over: r.run.status === "over", msToReset: r.run.msToReset } : { over: false, msToReset: r.msToReset });
         setError(null);
       },
       (err) => setError(errorText(err)),
@@ -701,6 +692,9 @@ function Friends({ username, timeUps, onRequestsChanged }: { username: string; t
   // Counts the changes made in the friends list (a request answered, a friend removed or blocked): the board starts
   // again at each, so a blocked player leaves it at once (docs/milestones/M17-profiles-and-friend-requests.md, 17a, D5).
   const [changes, setChanges] = useState(0);
+  // Today's place strip opens the leaderboard on a game: /friends?board=<game> (M20 20n-6b, answer 92).
+  const opensOn = useSearchParams().get("board");
+  const router = useRouter();
   useEffect(() => {
     api<{ run: { msToReset: number } } | { run: null; msToReset: number }>("/api/run", { method: "GET" }).then(
       (r) => setReset({ ms: r.run ? r.run.msToReset : r.msToReset }),
@@ -720,7 +714,7 @@ function Friends({ username, timeUps, onRequestsChanged }: { username: string; t
     <Fragment key={day}>
       {error && <p role="alert">{error}</p>}
       <Board key={`${timeUps}-${changes}`} username={username} betterWithFriends />
-      <Leaderboard title="Friends leaderboard" path="/api/leaderboard" todayPath="/api/leaderboard/today" />
+      <Leaderboard title="Friends leaderboard" path="/api/leaderboard" todayPath="/api/leaderboard/today" opensOn={opensOn} onPick={() => router.replace("/friends", { scroll: false })} />
       <FriendsList
         onRequestsChanged={() => {
           setChanges((n) => n + 1);

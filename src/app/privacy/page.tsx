@@ -10,7 +10,7 @@ export default function Privacy() {
   return (
     <main className="reading">
       <h1>Plor privacy policy</h1>
-      <p>Last updated: 2026-11-13</p>
+      <p>Last updated: 2026-12-01</p>
       <p>
         Plor (plor.app) is a small daily word game. This page says what we keep about you, why, and how to have it
         deleted. Questions: <a href="mailto:privacy@plor.app">privacy@plor.app</a>.
@@ -24,11 +24,14 @@ export default function Privacy() {
           Google also shares your name, and your profile picture if you have one; they are stored with your
           account. Plor doesn&apos;t show or use them.
         </li>
+        {/* "Your games" and the guest item's "kept with your run": docs/milestones/M23-23f-the-switch.md, answer 76 (the
+            human, 2026-12-01: the wording is the agent's to write). What is stored: private.clock_answer, missed_answer,
+            round_word and round_reject. */}
         <li>
-          <strong>Your games:</strong> each day you play, which answer you picked for each question, whether it matched
-          the host, and when. If you send an answer that isn&apos;t on our list, we keep what you typed (up to 40
-          characters). Once enough players type the same answer, it can become an answer everyone can give, shown
-          without who typed it.
+          <strong>Your games:</strong> each day you play, the answers you gave and when. In Offbeat, also how rare each
+          answer was and the time and points it earned; if you type an answer that isn&apos;t on our list, we keep what
+          you typed (up to 40 characters) so a person can review it. In Fragments, a word that isn&apos;t accepted
+          isn&apos;t kept, only when you tried it.
         </li>
         {/* The next two, the guest cookie under "Sign-in cookies" and Cloudflare below: docs/milestones/M18-guest-play.md,
             "Privacy page draft" (approved 2026-11-13); the guest item's run-keeping words: docs/milestones/M19-pre-beta-fixes.md,
@@ -36,8 +39,7 @@ export default function Privacy() {
         <li>
           <strong>Playing without an account:</strong> you can play a day&apos;s game as a guest. While you play, a
           cookie holds a random code so the game knows which run is yours; it is not an account and has no name.
-          Your answers are added to the day&apos;s counts of how many people gave each answer, with nothing that says
-          who gave them. Your run is kept until that day ends, so you can see your result again, and is then deleted,
+          Your answers are kept with your run, with nothing that says who you are. Your run is kept until that day ends, so you can see your result again, and is then deleted,
           finished or not. Text you type that isn&apos;t on our list isn&apos;t kept. A guest has no streak, points or history;
           making an account starts fresh.
         </li>
@@ -56,7 +58,7 @@ export default function Privacy() {
           username (not by display name or part of a username) and open your profile. A signed-in player who isn&apos;t
           your friend sees your username, your display name if you set one, your points, days played and streaks, and
           your best and average results in the daily game. Your friends also see when you started playing, your
-          calendar of days played this month, your rarest answers and a chart of your last 7 days. Nobody who is signed
+          calendar of days played this month and a chart of your last 7 days. Nobody who is signed
           out can see a profile. If you change your username, the old one still opens your profile for 30 days and no
           one else can take it; if you delete your account in that time, the old username is freed at once.
         </li>
@@ -126,8 +128,8 @@ export default function Privacy() {
       <p>
         We keep your account and games until you delete them. You can delete your account yourself in Settings (the
         gear): it removes your account together with all your games, unlisted answers, points, comments, reactions,
-        reports, friends, friend requests, blocks and any old username held for you, straight away. A group you made stays with its other members, and an answer that enough
-        players typed stays in the game, without your name. For anything else, email{" "}
+        reports, friends, friend requests, blocks and any old username held for you, straight away. A group you made stays with its other members, and an answer we added
+        to a list after players typed it stays in the game, without your name. For anything else, email{" "}
         <a href="mailto:privacy@plor.app">privacy@plor.app</a> from the address you sign in with. Our providers&apos;
         logs are not part of your account and expire on their own schedules.
       </p>
@@ -152,7 +154,7 @@ export default function Privacy() {
         </li>
       </ul>
       <p>
-        A new answer that players add waits for a person&apos;s review if it holds a word on the English list of{" "}
+        To find words to keep out of the game, Plor checks its word lists against the English list of{" "}
         <a href="https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words">
           List of Dirty, Naughty, Obscene and Otherwise Bad Words
         </a>{" "}
