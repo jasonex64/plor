@@ -1,6 +1,6 @@
 # M26 — Post opens a writing box
 
-**Status:** in progress: approved 2026-12-01 (the human: "Approve M26"), from the eight answers below. 26a, the writing box on Today's Feed, is built and reviewed, in its PR. Next: 26b, the three threads, once 26a's PR is merged.
+**Status:** in progress: approved 2026-12-01 (the human: "Approve M26"), from the eight answers below. 26a, the writing box on Today's Feed, is built, reviewed and merged (#342, 2026-12-01, merge commit `f6373f1`, on nine green checks and the human's "Merge when green"; on plor.app). 26b, the three threads, the milestone's last, is built and reviewed, in its PR. When it is merged the milestone is done: free slot 3 and delete the branch.
 
 ## Goal
 Every place a player can comment shows a "Post" button where the always-there comment box was; pressing it fades the screen and opens a separate box to write in.
@@ -52,8 +52,8 @@ Every place a player can comment shows a "Post" button where the always-there co
 - [x] **26a** A post the box refuses (over 280 characters, or empty) leaves the box open and says why. Playwright.
 - [x] **26a** At 390 × 844 and at 320px wide the box fits the screen with no sideways scroll; its × and text box are at least 44px tall and its Post the kit's main button, a 40px face on its 4px edge (WCAG 2.5.8, 1.4.10). Playwright measures. (As drafted: 44px for every control.)
 - [x] **26a** A player who has finished both games picks the game in the writing box, and the comment goes to that game's thread. Playwright.
-- [ ] **26b** Under Offbeat, under Fragments and in a group's opened Comments card, the same Post button and box replace the comment box, and a comment posted from each lands in that thread. Playwright, `@visual`.
-- [ ] **26b** No always-there comment box is left in the app: `grep` finds one `<textarea` for comments, in the shared piece.
+- [x] **26b** Under Offbeat, under Fragments and in a group's opened Comments card, the same Post button and box replace the comment box, and a comment posted from each lands in that thread. Playwright, `@visual`.
+- [x] **26b** No always-there comment box is left in the app: `grep` finds one `<textarea` for comments, in the shared piece.
 - [ ] Every e2e test that posts a comment opens the box first, and none is skipped or weakened: the whole suite green locally before each PR, and in CI on it.
 - [ ] `docs/DESIGN.md` says what was built, with its file and line, and the kit's sample page has the piece if the Rules table gains a row.
 
@@ -97,6 +97,7 @@ Hypothesis for step 1: the Settings sheet's dialog code (open, backdrop tap, clo
 | Answer 3: "Card in the middle" at every size | 26a: in the middle from 768px; on a phone the same card 16px from the top | Plan step 1: nothing in the app moves a box above a phone's keyboard (the game's answer box sits at the top of its screen), and a modal box centred in the screen would have its Post under the keyboard. At the top it is always above it |
 | Answer 5: the Post button is flat | 26a: the card's Post is flat; the Post inside the writing box is the kit's main button | The answer was about the card's button. The box is its own screen while it is open and Post is its one main action, as Next is in How to play's box (M20 answers 6, 45 and 47) |
 | This ticket's plan, step 1's hypothesis: the Settings sheet's dialog code can be shared without change to Settings | Partly: the tap on the dimmed page is now `src/app/backdrop.ts`, used by both, and Settings' own handlers are gone; the rest of the box follows How to play's, which already is a card in the middle | Settings is a sheet at the bottom or a panel at the side, not a card in the middle |
+| The threads' comment box was under the comments | 26b: Post is at the top of each thread's card, above the comments | Answer 2: "Top of the card", as on the Feed, whose box was already at its top |
 | `comments.tsx` held the count and `characters` | 26a: they live in `post-box.tsx`, with the count's styles | The writing box needs them and the threads will import the writing box in 26b; the other way round the two files would import each other |
 
 ## Evidence
@@ -112,6 +113,20 @@ Hypothesis for step 1: the Settings sheet's dialog code (open, backdrop tap, clo
 - Tests write a comment through `commentBox` and `postButton` (`e2e/players.ts`), which open the writing box where the card has one. No test was skipped; none lost an assertion.
 - Not looked at by eye by the agent; CI's `e2e-videos` show it.
 
+**26a, after #342's merge:** #342's e2e run, https://github.com/jasonex64/plor/actions/runs/46826169134 (artifact `e2e-videos`), green on its first try, holds the clips of "Post opens a writing box over a faded screen…"; the agent sent the two (phone and desktop) to the human in the app.
+
+**26b** (slot 3, 2026-12-01; the built app Playwright starts, slot 3's local stack):
+- Failing first: `npm run test:e2e -- feed.e2e.ts --project=chromium -g "threads under each game"`: the thread under Offbeat still had its text box (expected 0, received 1).
+- Then the same at both sizes: `2 passed (1.0m)`. The test: under Offbeat and under Fragments the thread has a Post button and no text box; the box, named "Comment to your friends", opens with its text box focused; Post closes it and the comment is in that thread, the database holding one comment for each game; a box left open under Offbeat is closed after going back to Me and forward again, and opens again; in a new group nothing of the thread shows until Comments is opened, then Post at its top opens the box named "Comment" and the comment lands in the group's thread.
+- `grep -rn "<textarea" src/app`: one for comments, `src/app/post-box.tsx:84` (the other, `share.tsx:49`, is the read-only field a refused clipboard shows).
+- The whole suite, `npm run test:e2e`: `280 passed`, `5 failed (26.4m)`: four tests that typed in a thread's old box (`feed.e2e.ts:532`, `feel.e2e.ts:134`, `player-screens.e2e.ts:82`, `screen-readers.e2e.ts:212`), each then changed to open the box first, and `play2.e2e.ts:132` ("Too quick" not shown, a timing step that writes no comment).
+- After those changes, `npm run test:e2e -- feed.e2e.ts feel.e2e.ts play2.e2e.ts player-screens.e2e.ts screen-readers.e2e.ts --project=chromium`: `45 passed`, `2 failed (7.4m)`, both the test's own steps (the group test picked a game with the box closed after its first post; the Undo test read the closed box by role); fixed, and the two alone: `2 passed (1.5m)`. `play2.e2e.ts:132` passed in that run: taken as flaky, *unverified*.
+- `npx tsc --noEmit -p .` and `npm run lint`: clean.
+- What two older tests now mean: "a comment draft in the right column stays when the window crosses 1200px" and "crossing 1200px keeps focus in the comment box" each write in the open writing box and check the text, and the focus, across the widths with the box open.
+- Not looked at by eye by the agent; CI's `e2e-videos` show it.
+
 ## Review
 - **26a** (the `reviewer` agent, 2026-12-01, read the working tree's diff; ran lint and the type check, no e2e): no blocking finding. Checked with no problem found: Settings' tap on the dimmed page is the same handlers after the move to `backdrop.ts`; the box's opening, closing, focus and keys; its name and the one reachable "Post" while it is open; nothing orphaned in the styles; every converted test keeps its assertions; no unconverted test posts through the Feed; DESIGN.md's new references. Three of its notes were fixed in the PR, being a line or two each: DESIGN.md's references into `settings.tsx`, which the change had moved; an unused test helper (`writingBox`) removed; and the count under a thread's always-there box, which had lost its 4px above it when its styles moved.
-- Deferred to ROADMAP "Next revision" (For M26): the box's closing when its page is hidden has no test; a refusal's reason is still showing when the box is opened again; `autoFocus` in place of the explicit focus.
+- Deferred to ROADMAP "Next revision" (For M26): the box's closing when its page is hidden has no test (26b's test now covers it); a refusal's reason is still showing when the box is opened again; `autoFocus` in place of the explicit focus.
+- **26b** (the `reviewer` agent, 2026-12-01, read the working tree's diff; ran lint and the type check, no e2e): no blocking finding. Checked with no problem found: the box inside a group's card that opens (it goes with the card's body and the text is kept by the thread); focus after a deleted comment; the Game switch in the box; Post at the top against answer 2 and the Feed; nothing left of the old form, its styles or its handling; no test still types in an always-there box; no converted test lost an assertion; no page with two Post buttons in reach at once.
+- Deferred to ROADMAP "Next revision" (For M26): a box open while the window crosses 1200px, read from the code and not run: the Feed's column is moved in the page then, which by the HTML rules leaves the box open but no longer over a dimmed, inert page; the two tests that cross the width check only the text and the focus. Also: the Undo test reads the kept text without opening the box again, and every card's Post has the same name for a screen reader's list of buttons.

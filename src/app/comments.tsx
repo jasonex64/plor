@@ -8,7 +8,7 @@
 // in one list, each comment tagged with its game, and the box picks the game among those the writer has finished
 // (docs/milestones/M16-16f-the-shared-pieces.md, 16f-5; answer 50). Today's feed, with every game's comments and
 // results in one list, is src/app/feed.tsx, which shows a comment as CommentContent does here.
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Comment, Thread } from "@/comments/comments";
 import type { BoardGame } from "@/friends/leaderboard";
 import { api } from "@/lib/api-client";
@@ -22,7 +22,7 @@ import { GameSwitch } from "./leaderboard";
 import styles from "./comments.module.css";
 import { dayText, shiftDay } from "./day-text";
 import { Fold } from "./fold";
-import { Count, characters } from "./post-box";
+import { PostBox, characters } from "./post-box";
 import { errorText } from "./messages";
 import { ReactMenu, Reactions, reactionText } from "./reactions";
 import { useHeldChanges, useUndo } from "./undo";
@@ -155,15 +155,15 @@ export function Comments({
   // The game the box posts to now: the one picked if the player may still post to it, else the first they may.
   const postTo = thread && (picked && thread.canPost.includes(picked) ? picked : thread.canPost[0]);
 
-  function post(event: FormEvent) {
-    event.preventDefault();
-    if (!thread || !postTo) return;
+  // Whether the text was taken: the writing box closes on a post that was (post-box.tsx).
+  function post(): boolean {
+    if (!thread || !postTo) return false;
     const body = draft.trim();
     // Stopped here, as the database would refuse it once sent (comment_body_format), so nothing shows and then fails.
     const length = characters(body);
     if (length === 0 || length > COMMENT_MAX_LENGTH) {
       setRefused(length === 0 ? "Write something first" : `${COMMENT_MAX_LENGTH} characters at most`);
-      return;
+      return false;
     }
     const day = thread.date;
     const game = postTo;
@@ -179,6 +179,7 @@ export function Comments({
       // The text goes back in the box, unless the player has started another.
       () => setDraft((d) => (d === "" ? body : d)),
     );
+    return true;
   }
 
   function report(id: string) {
@@ -210,6 +211,26 @@ export function Comments({
   const on = shown && !isToday ? ` on ${dayText(shown)}` : "";
   const body = (
     <>
+      {/* Post at the top of the card, as on the Feed (M26, answer 2). */}
+      {shownThread && postTo && (
+        // The friends thread's box says so (M11 H2 (a); M12 12f, F5).
+        <PostBox
+          label={group ? "Comment" : "Comment to your friends"}
+          draft={draft}
+          onDraft={(text) => {
+            setDraft(text);
+            setRefused(null);
+          }}
+          refused={refused}
+          onPost={post}
+        >
+          {/* The game as the boards' switch, not the browser's dropdown (docs/milestones/M20-design-rules-and-clean-up.md,
+              answer 39). */}
+          {shownThread.canPost.length > 1 && (
+            <GameSwitch choices={shownThread.canPost.map((id) => ({ id, name: gameName(id) }))} value={postTo} onChange={setPicked} />
+          )}
+        </PostBox>
+      )}
       {shown && (
         <p>
           <button type="button" className={kit.link} onClick={() => setDate(shiftDay(shown, -1))}>
@@ -283,31 +304,6 @@ export function Comments({
             );
           })}
         </ul>
-      )}
-      {shownThread && postTo && (
-        <form onSubmit={post} className={styles.compose}>
-          {/* The game as the boards' switch, not the browser's dropdown (docs/milestones/M20-design-rules-and-clean-up.md,
-              answer 39). */}
-          {shownThread.canPost.length > 1 && (
-            <GameSwitch choices={shownThread.canPost.map((id) => ({ id, name: gameName(id) }))} value={postTo} onChange={setPicked} />
-          )}
-          <label>
-            {/* The friends thread's box says so (M11 H2 (a); M12 12f, F5). */}
-            {group ? "Comment" : "Comment to your friends"}
-            <textarea
-              value={draft}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                setRefused(null);
-              }}
-            />
-          </label>
-          <Count text={draft} />
-          {refused && <p role="alert">{refused}</p>}
-          <button type="submit">
-            Post
-          </button>
-        </form>
       )}
       {!shownThread && !error && (
         <Skeleton label="Loading comments">

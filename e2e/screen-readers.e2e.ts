@@ -215,7 +215,8 @@ test("crossing 1200px keeps focus in the comment box", async ({ page }) => {
   await signInAndPick(page, "qx");
   await caught(page);
   await page.goto(GAME.path);
-  const box = page.getByRole("region", { name: `${GAME.name} comments` }).getByLabel("Comment to your friends");
+  // The thread's writing box (M26), open across the widths.
+  const box = await commentBox(page.getByRole("region", { name: `${GAME.name} comments` }));
   await box.fill("Half a thought");
   await box.focus();
   await page.setViewportSize({ width: 1100, height: 900 });

@@ -223,6 +223,67 @@ second line`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
+// M26 26b (docs/milestones/M26-post-box.md, answers 1 and 6): the threads under Offbeat, under Fragments and in a group
+// post through the same writing box; in a group its Post button is inside the opened Comments card. A box left open is
+// closed when its page is left.
+test("the threads under each game and in a group post through the writing box", { tag: "@visual" }, async ({ page }) => {
+  test.slow();
+  // The test runs at phone and desktop size at once, so each size has its own player.
+  const size = page.viewportSize()!.width < 600 ? "p" : "d";
+  await page.goto("/");
+  await signInAndPick(page, `ft${size}`);
+  await finishOffbeat(page);
+  await fragmentsDone(await idOf(`ft${size}`));
+
+  const postIn = async (thread: Locator, label: string, body: string) => {
+    const opener = thread.getByRole("button", { name: "Post", exact: true });
+    const box = thread.getByRole("dialog", { name: label, exact: true });
+    await expect(opener).toBeVisible();
+    await expect(thread.getByRole("textbox")).toHaveCount(0);
+    await opener.click();
+    await expect(box.getByRole("textbox", { name: label, exact: true })).toBeFocused();
+    await box.getByRole("textbox").fill(body);
+    await box.getByRole("button", { name: "Post", exact: true }).click();
+    await expect(box).toBeHidden();
+    await expect(thread.getByRole("listitem").filter({ hasText: body })).toBeVisible();
+    await sent(page, "/api/comments");
+  };
+  for (const game of [GAME, SUBSTRINGS]) {
+    await page.goto(game.path);
+    await postIn(page.getByRole("region", { name: `${game.name} comments`, exact: true }), "Comment to your friends", `under ${game.name} ${RUN}${size}`);
+  }
+  const games = await DB.query<{ game_id: string }>("select game_id from private.comment where body like $1 order by game_id", [`under % ${RUN}${size}`]);
+  expect(games.rows.map((r) => r.game_id)).toEqual(["offbeat", "substrings"]);
+
+  // A box left open is closed when its page is left: back to it, the page can be used and the box opens again.
+  const offbeat = page.getByRole("region", { name: `${GAME.name} comments`, exact: true });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Me", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/me");
+  await page.goto(GAME.path);
+  await offbeat.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(offbeat.getByRole("dialog")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL((url) => url.pathname === "/me");
+  await page.goForward();
+  await expect(page).toHaveURL((url) => url.pathname === GAME.path);
+  await expect(offbeat.getByRole("dialog")).toBeHidden();
+  await offbeat.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(offbeat.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // A group: nothing of the thread until Comments is opened, then Post at its top.
+  await page.goto("/groups");
+  await page.getByRole("region", { name: "Groups" }).getByLabel("New group's name").fill("Box Club");
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
+  const thread = page.getByRole("region", { name: "Comments", exact: true });
+  await expect(thread.locator("summary")).toBeVisible();
+  await expect(thread.getByRole("button", { name: "Post", exact: true })).toHaveCount(0);
+  await openCard(page, "Comments");
+  await postIn(thread, "Comment", `in the group ${RUN}${size}`);
+});
+
 test("45 items load 20 at a time as the last comes on screen, and the last is reached", async ({ browser }) => {
   const page = await viewer(browser, "fa");
   const friend = await friendOf("fb", "fa");
@@ -483,7 +544,8 @@ test("a group's page lists both games' comments for the day, each tagged, and it
   await page.goto(group);
   const thread = page.getByRole("region", { name: "Comments" });
   await openCard(page, "Comments");
-  // The game as a switch (answer 39).
+  // The game as a switch (answer 39), in the writing box.
+  await commentBox(thread, "Comment");
   const games = thread.getByRole("radiogroup", { name: "Game" });
   await expect(games.getByRole("radio")).toHaveCount(2);
   await expect(thread.locator("select")).toHaveCount(0);
@@ -492,8 +554,10 @@ test("a group's page lists both games' comments for the day, each tagged, and it
     [SUBSTRINGS.name, `owls fragments ${RUN}`],
   ];
   for (const [game, body] of posts) {
+    // The box closes on each post, so it is opened for each.
+    const box = await commentBox(thread, "Comment");
     await games.getByText(game, { exact: true }).click();
-    await (await commentBox(thread, "Comment")).fill(body);
+    await box.fill(body);
     await postButton(thread).click();
     await sent(page, "/api/comments");
   }

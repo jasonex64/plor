@@ -11,7 +11,7 @@ import { GAME } from "../src/platform/game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { slideOf, watchSlides } from "./slides";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, play, sent, signInAndPick, playToEnd } from "./players";
+import { RUN, play, sent, signInAndPick, playToEnd, commentBox, postButton } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -144,10 +144,10 @@ test("comments and reactions show at once, with Undo before they're sent", async
     if (r.method() === "POST" && new URL(r.url()).pathname === "/api/comments") posts.push(Date.now());
   });
 
-  // Undone: back in the box, never sent.
-  const box = page.getByLabel("Comment to your friends");
-  await box.fill(`undone ${RUN}`);
-  await page.getByRole("button", { name: "Post" }).click();
+  // Undone: back in the box, never sent. The box is the thread's writing box (M26), opened for each comment.
+  const box = thread.locator("textarea");
+  await (await commentBox(thread)).fill(`undone ${RUN}`);
+  await postButton(thread).click();
   await expect(thread.getByRole("listitem").filter({ hasText: `undone ${RUN}` })).toBeVisible();
   await expect(toast).toContainText("Comment posted");
   await toast.getByRole("button", { name: "Undo" }).click();
@@ -157,8 +157,8 @@ test("comments and reactions show at once, with Undo before they're sent", async
   expect(posts).toEqual([]);
 
   // Kept: sent once when the window ends, then it has its buttons.
-  await box.fill(`kept ${RUN}`);
-  await page.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(thread)).fill(`kept ${RUN}`);
+  await postButton(thread).click();
   const kept = thread.getByRole("listitem").filter({ hasText: `kept ${RUN}` });
   await expect(kept).toBeVisible();
   expect(posts).toEqual([]);
@@ -186,8 +186,8 @@ test("comments and reactions show at once, with Undo before they're sent", async
 
   // An earlier day opened while a comment is held stays open after the send, without the comment, and Later day
   // brings today's back with it (14b-6b review, finding 1).
-  await box.fill(`earlier ${RUN}`);
-  await page.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(thread)).fill(`earlier ${RUN}`);
+  await postButton(thread).click();
   await thread.getByRole("button", { name: "Earlier day" }).click();
   await expect(thread.getByRole("heading", { level: 2 })).toContainText("Friends' comments on");
   await expect(thread.getByRole("listitem").filter({ hasText: `earlier ${RUN}` })).toHaveCount(0);
@@ -197,9 +197,9 @@ test("comments and reactions show at once, with Undo before they're sent", async
   await expect(thread.getByRole("listitem").filter({ hasText: `earlier ${RUN}` })).toBeVisible();
 
   // Leaving the page sends at once, before the window would end.
-  await box.fill(`leaving ${RUN}`);
+  await (await commentBox(thread)).fill(`leaving ${RUN}`);
   const posted = Date.now();
-  await page.getByRole("button", { name: "Post" }).click();
+  await postButton(thread).click();
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Me" }).click();
   await expect.poll(() => posts.length).toBe(3);
   expect(posts[2] - posted).toBeLessThan(UNDO_SECONDS * 1000);

@@ -8,7 +8,7 @@ import { answerBox } from "./game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, play, signInAndPick, befriend, playToEnd } from "./players";
+import { RUN, play, signInAndPick, befriend, playToEnd, commentBox } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -82,7 +82,8 @@ test("the room for the clock bar and the right column goes with the page that sh
 test("a comment draft in the right column stays when the window crosses 1200px", async ({ browser }) => {
   const page = await player(browser, "xb", WIDE);
   await caught(page);
-  const box = page.getByLabel("Comment to your friends");
+  // Written in the Feed's writing box (M26), which stays open across the widths.
+  const box = await commentBox(page.getByRole("complementary", { name: /feed$/i }));
   await box.fill("a draft that must stay");
   await page.setViewportSize({ width: 1100, height: 900 });
   await expect(page.getByRole("complementary", { name: "Feed" })).toBeVisible();
