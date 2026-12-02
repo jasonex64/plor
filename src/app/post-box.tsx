@@ -18,7 +18,7 @@ export const characters = (text: string) => Array.from(text.trim()).length;
 
 // The count under the box, from 20 left (docs/milestones/M14-14b-20-comments-and-undo.md, answer 9); past the limit, how many too many, in
 // the danger colour. A status, so screen readers hear it without leaving the box (WCAG 2.2, 4.1.3).
-export function Count({ text }: { text: string }) {
+function Count({ text }: { text: string }) {
   const left = COMMENT_MAX_LENGTH - characters(text);
   return (
     <p role="status" className={left < 0 ? `${styles.count} ${styles.over}` : styles.count}>

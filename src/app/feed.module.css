@@ -12,8 +12,7 @@
   overflow-wrap: break-word;
 }
 
-/* An earlier day's line, at the top of that day's first article: the muted small bold of the composer's label
-   (comments.module.css .compose). */
+/* An earlier day's line, at the top of that day's first article: the muted small bold of a caption. */
 .date {
   margin: 8px 0 6px;
   color: var(--muted);

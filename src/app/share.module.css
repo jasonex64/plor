@@ -1,5 +1,5 @@
 /* The text to copy when the clipboard refused it (src/app/share.tsx, CopyField): its label above it and the field full
-   width, as the comment box's (comments.module.css, .compose; mockup 3's composer). */
+   width (mockup 3's composer). */
 .copy {
   display: flex;
   flex-direction: column;

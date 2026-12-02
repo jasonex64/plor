@@ -310,8 +310,8 @@ test("a whole day: a word, each reason, a lockout, a timeout, Next, round 7's se
   // Windows' clipboard hands the line breaks back as CRLF; the text itself is src/game/share.test.ts's.
   const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n");
   expect(copied).toBe(`${SUBSTRINGS.name} · ${day}\n🟩🟩⬜⬜⬜⬜⬜ 255\n${localStack().appUrl}/`);
-  // The comment box is under the result, for the day's Fragments thread (16f-3).
-  await expect(thread(page).getByLabel("Comment to your friends")).toBeVisible();
+  // Post, which opens the writing box (M26), is under the result, for the day's Fragments thread (16f-3).
+  await expect(thread(page).getByRole("button", { name: "Post", exact: true })).toBeVisible();
 
   // A page opened on a finished run never saw it in play: the cards, with no frame and no See results.
   await page.reload();
@@ -378,7 +378,7 @@ test("a comment posted from Fragments' result is in its thread, shut to a friend
     // The friend has a run in neither game: the thread is shut, with none of its words in the page.
     await friend.goto("/play2");
     await expect(thread(friend).getByText("Finish today's puzzle to see your friends' comments.")).toBeVisible();
-    await expect(thread(friend).getByLabel("Comment to your friends")).toHaveCount(0);
+    await expect(thread(friend).getByRole("button", { name: "Post", exact: true })).toHaveCount(0);
     expect(await friend.content()).not.toContain(body);
   } finally {
     await page.context().close();

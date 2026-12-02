@@ -10,29 +10,6 @@
   margin: 0;
 }
 
-/* The comment box, its label above it and full width, Post under it (mockup 3's composer). */
-.compose > label {
-  display: flex;
-  flex-direction: column;
-  color: var(--muted);
-  font-size: var(--text-caption);
-  font-weight: 700;
-}
-
-.compose textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 64px;
-  resize: vertical;
-  color: var(--text);
-}
-
-/* The count under a thread's always-there box (post-box.tsx, Count), 4px under it, until the threads take the writing
-   box (M26 26b). */
-.compose > [role="status"] {
-  margin-top: 4px;
-}
-
 /* A time or a name that stays whole when its chip wraps, so "1:06 PM" isn't split across lines in a narrow column. */
 .nowrap {
   white-space: nowrap;

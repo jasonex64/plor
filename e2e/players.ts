@@ -117,9 +117,8 @@ export async function befriend(sender: Page, senderName: string, receiver: Page,
   await expect(you(receiver)).toContainText("You're friends.");
 }
 
-// A card's text box for a comment, by its name: the writing box's, opened first by the card's Post button where the card
-// has no box showing (M26; the threads keep their always-there box until 26b). The scope is the card, or the page when
-// it shows one such card.
+// A card's text box for a comment, by its name: the writing box's (src/app/post-box.tsx; M26), opened first by the
+// card's Post button unless it is open already. The scope is the card, or the page when it shows one such card.
 export async function commentBox(scope: Page | Locator, label = "Comment to your friends"): Promise<Locator> {
   const box = scope.getByRole("textbox", { name: label, exact: true });
   if (!(await box.isVisible())) await scope.getByRole("button", { name: "Post", exact: true }).click();
