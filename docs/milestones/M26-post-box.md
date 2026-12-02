@@ -1,6 +1,6 @@
 # M26 — Post opens a writing box
 
-**Status:** in progress: approved 2026-12-01 (the human: "Approve M26"), from the eight answers below. 26a, the writing box on Today's Feed, is built, reviewed and merged (#342, 2026-12-01, merge commit `f6373f1`, on nine green checks and the human's "Merge when green"; on plor.app). 26b, the three threads, the milestone's last, is built and reviewed, in its PR. When it is merged the milestone is done: free slot 3 and delete the branch.
+**Status:** done: approved 2026-12-01 (the human: "Approve M26"), from the eight answers below. 26a, the writing box on Today's Feed, is built, reviewed and merged (#342, 2026-12-01, merge commit `f6373f1`, on nine green checks and the human's "Merge when green"; on plor.app). 26b, the three threads, the milestone's last, is built, reviewed and merged (#343, 2026-12-02, merge commit `0206be6`, on nine green checks and the human's "Merge when green"; on plor.app). Slot 3 is freed and the branch deleted.
 
 ## Goal
 Every place a player can comment shows a "Post" button where the always-there comment box was; pressing it fades the screen and opens a separate box to write in.
@@ -54,8 +54,8 @@ Every place a player can comment shows a "Post" button where the always-there co
 - [x] **26a** A player who has finished both games picks the game in the writing box, and the comment goes to that game's thread. Playwright.
 - [x] **26b** Under Offbeat, under Fragments and in a group's opened Comments card, the same Post button and box replace the comment box, and a comment posted from each lands in that thread. Playwright, `@visual`.
 - [x] **26b** No always-there comment box is left in the app: `grep` finds one `<textarea` for comments, in the shared piece.
-- [ ] Every e2e test that posts a comment opens the box first, and none is skipped or weakened: the whole suite green locally before each PR, and in CI on it.
-- [ ] `docs/DESIGN.md` says what was built, with its file and line, and the kit's sample page has the piece if the Rules table gains a row.
+- [x] Every e2e test that posts a comment opens the box first, and none is skipped or weakened: the whole suite green locally before each PR, and in CI on it.
+- [x] `docs/DESIGN.md` says what was built, with its file and line, and the kit's sample page has the piece if the Rules table gains a row.
 
 ## Out of scope
 - A floating Post button, a full-screen or bottom-sheet box on phones (answers 2 and 3).
@@ -124,6 +124,8 @@ Hypothesis for step 1: the Settings sheet's dialog code (open, backdrop tap, clo
 - `npx tsc --noEmit -p .` and `npm run lint`: clean.
 - What two older tests now mean: "a comment draft in the right column stays when the window crosses 1200px" and "crossing 1200px keeps focus in the comment box" each write in the open writing box and check the text, and the focus, across the widths with the box open.
 - Not looked at by eye by the agent; CI's `e2e-videos` show it.
+
+**26b, after #343's merge:** #343's e2e run, https://github.com/jasonex64/plor/actions/runs/46836106444 (artifact `e2e-videos`), green on its first try, holds the clips of "the threads under each game and in a group post through the writing box"; the agent sent the two (phone and desktop) to the human in the app. The e2e check was green on both PRs' merged heads (#342, #343). The Rules table in DESIGN.md gained no row (the box is built from the kit's Flat button, Close button, Field and main button), so the kit's sample page is unchanged.
 
 ## Review
 - **26a** (the `reviewer` agent, 2026-12-01, read the working tree's diff; ran lint and the type check, no e2e): no blocking finding. Checked with no problem found: Settings' tap on the dimmed page is the same handlers after the move to `backdrop.ts`; the box's opening, closing, focus and keys; its name and the one reachable "Post" while it is open; nothing orphaned in the styles; every converted test keeps its assertions; no unconverted test posts through the Feed; DESIGN.md's new references. Three of its notes were fixed in the PR, being a line or two each: DESIGN.md's references into `settings.tsx`, which the change had moved; an unused test helper (`writingBox`) removed; and the count under a thread's always-there box, which had lost its 4px above it when its styles moved.
