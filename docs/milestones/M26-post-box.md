@@ -1,6 +1,6 @@
 # M26 — Post opens a writing box
 
-**Status:** planned: drafted 2026-12-01 from the eight answers below, waiting for the human's approval. Nothing is built.
+**Status:** in progress: approved 2026-12-01 (the human: "Approve M26"), from the eight answers below. 26a, the writing box on Today's Feed, is built and reviewed, in its PR. Next: 26b, the three threads, once 26a's PR is merged.
 
 ## Goal
 Every place a player can comment shows a "Post" button where the always-there comment box was; pressing it fades the screen and opens a separate box to write in.
@@ -46,12 +46,12 @@ Every place a player can comment shows a "Post" button where the always-there co
 - **26b, the three threads.** The comments under Offbeat, under Fragments and in a group use the same piece in place of their comment box; in a group the Post button is inside the opened Comments card.
 
 ## Acceptance criteria
-- [ ] **26a** On Today, a player who has finished a game sees a flat "Post" button at the top of the Feed card and no comment box; pressing it opens a modal box in the middle of a faded screen, holding the label, the text box, the count and Post; the page behind can't be pressed. Playwright, `@visual` (phone and desktop).
-- [ ] **26a** Typing a comment and pressing Post closes the box at once, shows the comment in the Feed and the Undo toast; Ctrl+Enter posts the same way; Enter alone makes a new line. Playwright.
-- [ ] **26a** Closing by ×, by Escape and by a tap on the faded screen each keeps the typed text for the next opening, and returns focus to the card's Post button; after a post the box opens empty. Playwright.
-- [ ] **26a** A post the box refuses (over 280 characters, or empty) leaves the box open and says why. Playwright.
-- [ ] **26a** At 390 × 844 and at 320px wide the box fits the screen with no sideways scroll, and every control in it is at least 44px tall (WCAG 2.5.8, 1.4.10). Playwright measures.
-- [ ] **26a** A player who has finished both games picks the game in the writing box, and the comment goes to that game's thread. Playwright.
+- [x] **26a** On Today, a player who has finished a game sees a flat "Post" button at the top of the Feed card and no comment box; pressing it opens a modal box in the middle of a faded screen, holding the label, the text box, the count and Post; the page behind can't be pressed. Playwright, `@visual` (phone and desktop).
+- [x] **26a** Typing a comment and pressing Post closes the box at once, shows the comment in the Feed and the Undo toast; Ctrl+Enter posts the same way; Enter alone makes a new line. Playwright.
+- [x] **26a** Closing by ×, by Escape and by a tap on the faded screen each keeps the typed text for the next opening, and returns focus to the card's Post button; after a post the box opens empty. Playwright.
+- [x] **26a** A post the box refuses (over 280 characters, or empty) leaves the box open and says why. Playwright.
+- [x] **26a** At 390 × 844 and at 320px wide the box fits the screen with no sideways scroll; its × and text box are at least 44px tall and its Post the kit's main button, a 40px face on its 4px edge (WCAG 2.5.8, 1.4.10). Playwright measures. (As drafted: 44px for every control.)
+- [x] **26a** A player who has finished both games picks the game in the writing box, and the comment goes to that game's thread. Playwright.
 - [ ] **26b** Under Offbeat, under Fragments and in a group's opened Comments card, the same Post button and box replace the comment box, and a comment posted from each lands in that thread. Playwright, `@visual`.
 - [ ] **26b** No always-there comment box is left in the app: `grep` finds one `<textarea` for comments, in the shared piece.
 - [ ] Every e2e test that posts a comment opens the box first, and none is skipped or weakened: the whole suite green locally before each PR, and in CI on it.
@@ -69,7 +69,9 @@ Every place a player can comment shows a "Post" button where the always-there co
 |---|---|---|
 | 280 | the most characters in a comment | `COMMENT_MAX_LENGTH`, `src/config/tunables.ts:36`; unchanged |
 | 44px | the smallest height of the Post button, the × and the box's Post | DESIGN.md, the kit's controls; WCAG 2.2, 2.5.8 |
-| the box's width | the writing box on a wide screen | not given: the kit's or Settings' existing dialog width is read in plan step 1 and used; if neither fits, stop and ask |
+| 440px, and no wider than the window less 16px each side | the writing box's width | How to play's box (`src/app/how-to-play.module.css:5-14`), itself the settings panel's width: the app's one box in the middle of a dimmed page, read in plan step 1 |
+| 16px | the box's distance from the top of a phone's screen (below 768px) | the page's gutter (`globals.css`, `main`); Claude's choice, so a phone's keyboard doesn't cover the box (Source diff) |
+| 96px | the text box's least height | Claude's choice: four lines of text, half again the old box's 64px (`comments.module.css`), as the box now has the screen to itself; say so if it should differ |
 
 ## Plan
 Each sub-ticket starts with its failing Playwright test (taking the `page` fixture, so CI films it), then the screen, then `npm run lint`, the type check, the whole e2e suite locally (one e2e run at a time on this PC) and DESIGN.md.
@@ -92,9 +94,24 @@ Hypothesis for step 1: the Settings sheet's dialog code (open, backdrop tap, clo
 ## Source diff
 | Source says | We built | Why different |
 |---|---|---|
+| Answer 3: "Card in the middle" at every size | 26a: in the middle from 768px; on a phone the same card 16px from the top | Plan step 1: nothing in the app moves a box above a phone's keyboard (the game's answer box sits at the top of its screen), and a modal box centred in the screen would have its Post under the keyboard. At the top it is always above it |
+| Answer 5: the Post button is flat | 26a: the card's Post is flat; the Post inside the writing box is the kit's main button | The answer was about the card's button. The box is its own screen while it is open and Post is its one main action, as Next is in How to play's box (M20 answers 6, 45 and 47) |
+| This ticket's plan, step 1's hypothesis: the Settings sheet's dialog code can be shared without change to Settings | Partly: the tap on the dimmed page is now `src/app/backdrop.ts`, used by both, and Settings' own handlers are gone; the rest of the box follows How to play's, which already is a card in the middle | Settings is a sheet at the bottom or a panel at the side, not a card in the middle |
+| `comments.tsx` held the count and `characters` | 26a: they live in `post-box.tsx`, with the count's styles | The writing box needs them and the threads will import the writing box in 26b; the other way round the two files would import each other |
 
 ## Evidence
+**26a** (slot 3, 2026-12-01; the built app Playwright starts, slot 3's local stack):
+- Plan step 1: the app's box in the middle of a dimmed page is How to play's (`src/app/how-to-play.module.css:5-14`, 440px); Settings is a sheet or a side panel (`settings.module.css`), so only its tap on the dimmed page is shared (`src/app/backdrop.ts`). Nothing in `src/app` reads the visual viewport or moves a box for a phone's keyboard (`grep visualViewport`: no match), so the box sits at the top on a phone (Source diff). The kept-state guide is the one M25 used (`preserving-ui-state.md`).
+- Failing first: `npm run test:e2e -- feed.e2e.ts --project=chromium -g "Post opens"`: the Feed still had its text box (`getByRole('textbox')`, expected 0, received 1).
+- Then the same at both sizes: `2 passed (52.3s)`. The test: the card has a flat Post (no shadow, 44px) and no text box; pressed, a modal box (`:modal`) inside the screen with its text box focused, no sideways scroll, the × 44px, the text box 44px or more, the box's Post 40px or more; closed by the ×, by Escape and by a tap on the dimmed page, the text is kept each time and focus is on the card's Post after the first two; an empty post says "Write something first" and 281 characters "280 characters at most", the box still open; Enter makes a new line; Post closes the box, the comment is in the feed with Undo; opened again it is empty; Ctrl+Enter posts.
+- The game picked in the box: `feed.e2e.ts`, "the comment box posts to a game the writer has finished today, chosen in the box" (no Post button and no text box before a game is finished; the Game switch in the box; the comment's row in the database is Fragments') and "the chosen game in the comment box looks as it does on the board's switch", both passing in the run below.
+- The whole suite, `npm run test:e2e`: `274 passed`, `9 failed (37.1m)`: eight tests that wrote in the Feed's old box (`comments-and-undo.e2e.ts` ×4, `controls-and-state.e2e.ts:130`, `feed.e2e.ts:359` and `:404`, `player-screens.e2e.ts:95`), each then changed to open the box first, and `alive.e2e.ts:92` (a hovered button's lift), which opens no box.
+- After those changes, `npm run test:e2e -- comments-and-undo.e2e.ts controls-and-state.e2e.ts feed.e2e.ts player-screens.e2e.ts alive.e2e.ts`: `45 passed`, `2 failed (4.9m)`, both in `alive.e2e.ts` (`:92` again and `:151`, a row's tint under the pointer), neither at a line that posts. The two alone: `2 passed (57.5s)`; with 26a's changes stashed, `:151` failed and `:92` passed. Taken as hover tests that are flaky on this PC whatever the change (`:92` was marked flaky in CI on #338 too), *unverified*.
+- `npm test`: `Test Files 76 passed`, `Tests 880 passed`. `npx tsc --noEmit -p .` and `npm run lint`: clean.
+- At 320 × 568 the same test opens the box once more: inside the screen, no sideways scroll.
+- Tests write a comment through `commentBox` and `postButton` (`e2e/players.ts`), which open the writing box where the card has one. No test was skipped; none lost an assertion.
+- Not looked at by eye by the agent; CI's `e2e-videos` show it.
 
 ## Review
-- Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+- **26a** (the `reviewer` agent, 2026-12-01, read the working tree's diff; ran lint and the type check, no e2e): no blocking finding. Checked with no problem found: Settings' tap on the dimmed page is the same handlers after the move to `backdrop.ts`; the box's opening, closing, focus and keys; its name and the one reachable "Post" while it is open; nothing orphaned in the styles; every converted test keeps its assertions; no unconverted test posts through the Feed; DESIGN.md's new references. Three of its notes were fixed in the PR, being a line or two each: DESIGN.md's references into `settings.tsx`, which the change had moved; an unused test helper (`writingBox`) removed; and the count under a thread's always-there box, which had lost its 4px above it when its styles moved.
+- Deferred to ROADMAP "Next revision" (For M26): the box's closing when its page is hidden has no test; a refusal's reason is still showing when the box is opened again; `autoFocus` in place of the explicit focus.

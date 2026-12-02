@@ -11,7 +11,7 @@ import { execSync } from "node:child_process";
 import { answerBox, finishClockRun } from "./game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { currentSlot, localStack } from "../scripts/slot.ts";
-import { RUN, play, sent, signInAndPick, befriend, openBoard, playToEnd } from "./players";
+import { RUN, play, sent, signInAndPick, befriend, openBoard, playToEnd, commentBox, postButton } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -159,8 +159,8 @@ test("a friend's run shows up live, with no spoiler", async ({ browser }) => {
   await openBoard(player, "/");
   await openBoard(watcher, "/");
   const body = `report me ${RUN}`;
-  await player.getByLabel("Comment to your friends").fill(body);
-  await player.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(player)).fill(body);
+  await postButton(player).click();
   const playerComment = player.getByRole("region", { name: "Feed" }).getByRole("article").filter({ hasText: body });
   await expect(playerComment).toBeVisible();
   await sent(player, "/api/comments");
@@ -171,8 +171,8 @@ test("a friend's run shows up live, with no spoiler", async ({ browser }) => {
   await sent(watcher, "/api/reactions");
   await expect(playerComment.getByText(/^😂 1/)).toHaveText("😂 1");
   const kept = `keep me ${RUN}`;
-  await player.getByLabel("Comment to your friends").fill(kept);
-  await player.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(player)).fill(kept);
+  await postButton(player).click();
   await sent(player, "/api/comments");
   const watcherKept = watcher.getByRole("region", { name: "Feed" }).getByRole("article").filter({ hasText: kept });
   for (const c of [watcherComment, watcherKept]) {

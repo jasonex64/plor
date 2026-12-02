@@ -7,7 +7,7 @@ import { Pool } from "pg";
 import { GAME } from "../src/platform/game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, play, sent, signInAndPick, befriend, playToEnd } from "./players";
+import { RUN, play, sent, signInAndPick, befriend, playToEnd, commentBox, postButton } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -37,8 +37,8 @@ const focused = (page: Page) =>
   });
 
 async function post(page: Page, body: string) {
-  await page.getByLabel("Comment to your friends").fill(body);
-  await page.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(page)).fill(body);
+  await postButton(page).click();
 }
 
 test("a loading page says Loading once, however many parts load", async ({ page }) => {

@@ -7,7 +7,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, sent, signInAndPick, befriend, playToEnd } from "./players";
+import { RUN, sent, signInAndPick, befriend, playToEnd, commentBox, postButton } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const WIDE = { width: 1440, height: 900 };
@@ -177,8 +177,8 @@ test("a friend's row takes the tint under the pointer, and a reaction you add an
   await page.goto("/");
   const feed = page.getByRole("region", { name: "Feed" });
   const mine = feed.getByRole("article").filter({ hasText: "First, mine." });
-  await page.getByLabel("Comment to your friends").fill("First, mine.");
-  await page.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(page)).fill("First, mine.");
+  await postButton(page).click();
   await expect(mine).toBeVisible();
   expect(await motion(mine)).toEqual({ kind: "fade", ms: "0.4s" });
   await sent(page, "/api/comments");
@@ -187,8 +187,8 @@ test("a friend's row takes the tint under the pointer, and a reaction you add an
 
   // The player's Today is open when the friend's comment arrives: it pops; the comment already there doesn't.
   await friend.goto("/");
-  await friend.getByLabel("Comment to your friends").fill("Then, theirs.");
-  await friend.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(friend)).fill("Then, theirs.");
+  await postButton(friend).click();
   await sent(friend, "/api/comments");
   const theirs = feed.getByRole("article").filter({ hasText: "Then, theirs." });
   await expect(theirs).toBeVisible();

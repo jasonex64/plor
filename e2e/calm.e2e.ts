@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, sent, signInAndPick, befriend, openCard, playToEnd } from "./players";
+import { RUN, sent, signInAndPick, befriend, openCard, playToEnd, commentBox, postButton } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const PHONE = { width: 390, height: 844 };
@@ -99,8 +99,8 @@ test("only what can be pressed has a shadow, and every control is 44px tall", as
     await playToEnd(player);
     await expect(player.getByText("0 points", { exact: true })).toBeVisible();
     await player.goto("/");
-    await player.getByLabel("Comment to your friends").fill(body);
-    await player.getByRole("button", { name: "Post" }).click();
+    await (await commentBox(player)).fill(body);
+    await postButton(player).click();
     await sent(player, "/api/comments");
   }
 

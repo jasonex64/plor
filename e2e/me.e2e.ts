@@ -5,7 +5,7 @@ import { Pool } from "pg";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, openCard, signInAndPick, playToEnd } from "./players";
+import { RUN, openCard, signInAndPick, playToEnd, commentBox, postButton } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -123,8 +123,8 @@ test("names carry an avatar slot, and the Friends tab says Plor is better with f
   // A comment, once the run is over.
   await page.goto("/");
   await playToEnd(page);
-  await page.getByLabel("Comment to your friends").fill(`slots ${RUN}`);
-  await page.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(page)).fill(`slots ${RUN}`);
+  await postButton(page).click();
   const comment = page.getByRole("region", { name: `${GAME.name} comments` }).getByRole("listitem").filter({ hasText: `slots ${RUN}` });
   await expect(comment.locator("[data-initial='M']")).toHaveCount(1);
 });

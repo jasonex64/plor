@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
 import { countdown, expectCountdown, fillScale } from "./game";
-import { RUN, sent, signInAndPick } from "./players";
+import { RUN, sent, signInAndPick, commentBox, postButton } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -370,8 +370,8 @@ test("a comment posted from Fragments' result is in its thread, shut to a friend
     const body = `fragments words ${RUN}`;
     await page.goto("/play2");
     await expect(page.getByRole("heading", { name: "Your score" })).toBeVisible();
-    await thread(page).getByLabel("Comment to your friends").fill(body);
-    await thread(page).getByRole("button", { name: "Post" }).click();
+    await (await commentBox(thread(page))).fill(body);
+    await postButton(thread(page)).click();
     await expect(thread(page).getByText(body)).toBeVisible();
     await sent(page, "/api/comments");
 

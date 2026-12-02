@@ -9,7 +9,7 @@
 // name, the game and the time, and "Play to see", which opens the game (answers 14, 26, 48, 51); it clears once the player
 // finishes that game, because the feed is read again from the top when their run ends and on the new day. An earlier day
 // begins with a date line inside its first article (answer 49). Reactions: today's items only (answer 54).
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { FeedCommentItem, FeedPage, FeedResultItem } from "@/comments/feed-page";
 import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
@@ -21,7 +21,7 @@ import { GAME, GAME_ID, SUBSTRINGS } from "@/platform/game";
 import { COMMENT_MAX_LENGTH } from "@/config/tunables";
 import { PlayerAvatar, PlayerName } from "./player-link";
 import { ButtonLink } from "./button-link";
-import { Count, CommentContent, PENDING, characters, useArrived } from "./comments";
+import { CommentContent, PENDING, useArrived } from "./comments";
 import commentStyles from "./comments.module.css";
 import { endedText } from "./ended-text";
 import { dateLine, gameName, instant, itemKey, mergeFirstPage, neighbourComment, postableGames } from "./feed-logic";
@@ -30,6 +30,7 @@ import kit from "./kit.module.css";
 import { GameSwitch } from "./leaderboard";
 import { errorText } from "./messages";
 import { ReactMenu, Reactions, reactionText } from "./reactions";
+import { PostBox, characters } from "./post-box";
 import { Line, Skeleton } from "./skeleton";
 import { FORWARD } from "./slide";
 import { useHeldChanges, useUndo } from "./undo";
@@ -161,14 +162,14 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
   const posted = useRef(0);
   const games = shown ? postableGames(shown.finishedToday) : [];
   const postTo = games.find((g) => g.id === picked) ?? games[0];
-  function post(event: FormEvent) {
-    event.preventDefault();
-    if (!shown || !postTo) return;
+  // Whether the text was taken: the writing box closes on a post that was (post-box.tsx).
+  function post(): boolean {
+    if (!shown || !postTo) return false;
     const body = draft.trim();
     const length = characters(body);
     if (length === 0 || length > COMMENT_MAX_LENGTH) {
       setRefused(length === 0 ? "Write something first" : `${COMMENT_MAX_LENGTH} characters at most`);
-      return;
+      return false;
     }
     const game = postTo.id;
     setDraft("");
@@ -195,6 +196,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
       // The text goes back in the box, unless the player has started another.
       () => setDraft((d) => (d === "" ? body : d)),
     );
+    return true;
   }
 
   // After Delete or Report, once the comment has left the list: focus on the next comment's ⋯, or the one before if it was
@@ -293,27 +295,21 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
       </h2>
       {shown && games.length === 0 && <p>Finish today&apos;s game to join in.</p>}
       {shown && postTo && (
-        <form onSubmit={post} className={commentStyles.compose}>
+        // The box posts to the friends thread only (M11 H2 (a)), so it says so (M12 12f, F5).
+        <PostBox
+          label="Comment to your friends"
+          draft={draft}
+          onDraft={(text) => {
+            setDraft(text);
+            setRefused(null);
+          }}
+          refused={refused}
+          onPost={post}
+        >
           {/* The game as the boards' switch, not the browser's dropdown (docs/milestones/M20-design-rules-and-clean-up.md,
               answer 39). */}
           {games.length > 1 && <GameSwitch choices={games} value={postTo.id} onChange={setPicked} />}
-          <label>
-            {/* The box posts to the friends thread only (M11 H2 (a)), so it says so (M12 12f, F5). */}
-            Comment to your friends
-            <textarea
-              value={draft}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                setRefused(null);
-              }}
-            />
-          </label>
-          <Count text={draft} />
-          {refused && <p role="alert">{refused}</p>}
-          <button type="submit">
-            Post
-          </button>
-        </form>
+        </PostBox>
       )}
       {shown && items.length === 0 && <p>No comments yet.</p>}
       {items.length > 0 && (
