@@ -22,7 +22,6 @@
     "lists": "node --env-file-if-exists=.env.local scripts/lists.ts",
     "substrings": "node scripts/substrings.ts",
     "verify": "node scripts/verify.ts",
-    "wipe:check": "node scripts/wipe-check.ts",
     "test:e2e": "playwright test",
     "look-audit": "playwright test --config playwright.look-audit.config.ts"
   },

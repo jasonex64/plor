@@ -125,6 +125,13 @@ describe("today's board", () => {
     ).rows[0].id;
   });
 
+  // Signed in but with no profile: before a username is picked, or once the account's profile is gone. It was a 500,
+  // "Cannot read properties of undefined (reading 'statuses')", seen twice in a CI run's server log (2026-11-29).
+  it("refuses a signed-in person who has no profile, as the app's other routes do", async () => {
+    await signIn(`${RUN}-n@example.test`);
+    expect(await call(todayRoute(apiRequest(`/api/leaderboard/today?game=${GAME_ID}`, { method: "GET" })))).toEqual({ status: 409, body: { ok: false, error: "no_profile" } });
+  });
+
   it("says there's no board for a game with no day today", async () => {
     useSession(V.session);
     expect(await board(SUBSTRINGS_ID)).toEqual({ date: today, games: [], open: false, entries: [], rest: [] });

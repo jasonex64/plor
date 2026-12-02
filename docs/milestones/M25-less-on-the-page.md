@@ -1,6 +1,6 @@
 # M25 — Less on the page: simple by default, tap for more
 
-**Status:** in progress: approved 2026-11-28 (the human: "Approve M25"), from the thirteen answers below; a fourteenth was asked for 25c. 25a, Friends today's rows, is built, reviewed and merged (#328, 2026-11-28, merge commit `a6d8bb5`, on nine green checks and the human's "Merge when green"; on plor.app). 25b, the leaderboard's "More", is built, reviewed and merged (#330, 2026-11-28, merge commit `8e4f17b`, on nine green checks and the human's "Merge when green", after main's M23 merge was merged into the branch; on plor.app). 25c, the Friends tab's lists, is built, reviewed and merged (#333, 2026-11-30, merge commit `a7cee78`, on nine green checks and the human's "Merge when green"; on plor.app). 25d, the Groups tab, the milestone's last, is built and reviewed, in its PR. When it is merged the milestone is done: free slot 3 and delete the branch.
+**Status:** done: approved 2026-11-28 (the human: "Approve M25"), from the thirteen answers below; a fourteenth was asked for 25c. 25a, Friends today's rows, is built, reviewed and merged (#328, 2026-11-28, merge commit `a6d8bb5`, on nine green checks and the human's "Merge when green"; on plor.app). 25b, the leaderboard's "More", is built, reviewed and merged (#330, 2026-11-28, merge commit `8e4f17b`, on nine green checks and the human's "Merge when green", after main's M23 merge was merged into the branch; on plor.app). 25c, the Friends tab's lists, is built, reviewed and merged (#333, 2026-11-30, merge commit `a7cee78`, on nine green checks and the human's "Merge when green"; on plor.app). 25d, the Groups tab, the milestone's last, is built, reviewed and merged (#337, 2026-11-30, merge commit `00f5bdf`, on nine green checks and the human's "Merge when green"; on plor.app). Slot 3 is freed and the branch deleted.
 
 ## Goal
 The Friends and Groups tabs show the least a player needs before a tap (a name and points, the boards, two switches), and everything else opens on a tap and is closed again on the next visit.
@@ -58,8 +58,8 @@ No sub-ticket has a migration or a security change; none needs a database push.
 - [x] **25b** The Friends leaderboard shows Game and Period and no Count or View until "More" is pressed; the group leaderboard the same; after a reload they are hidden again. Playwright, `@visual`.
 - [x] **25c** With no request at all, the Friends tab shows two closed headings, Find a player and Your friends with its count, and the boards (answer 14; as drafted, "three closed headings"); with only a sent request, Friend requests is there, closed; with one waiting for the player, it is open with its count and the other two closed. Playwright, `@visual`.
 - [x] **25d** A group's screen shows the dropdown, the leaderboard and three closed headings (Group details, the thread with its count, Members with its count); each opens on a tap and is closed after a reload. Playwright, `@visual`.
-- [ ] Every e2e test that reads a part now closed opens it first, and none is skipped or weakened: `npm run test:e2e` green in CI on each PR.
-- [ ] `docs/DESIGN.md` says what each sub-ticket built, with its file and line.
+- [x] Every e2e test that reads a part now closed opens it first, and none is skipped or weakened: `npm run test:e2e` green in CI on each PR.
+- [x] `docs/DESIGN.md` says what each sub-ticket built, with its file and line.
 
 ## Out of scope
 - Today's tab, the Me tab, Today's leaderboard card and the feed (answer 1).
@@ -152,6 +152,8 @@ Hypothesis for step 1: the Friends tab's screen is drawn again each time the tab
 - Seven older test files read a part of a group's screen; each now opens it first (`openCard`). None skipped or weakened.
 - `verify-group-membership`: not rerun; 25d moves the Leave, Remove and Delete buttons behind a heading and changes nothing about what they do.
 - Not looked at by eye by the agent; CI's `e2e-videos` show it.
+
+**25d, after #337's merge:** #337's e2e run, https://github.com/jasonex64/plor/actions/runs/46593175677 (artifact `e2e-videos`), green on its first try, holds the clips of "a group's details, thread and members are closed headings that open on a tap"; the agent sent the two (phone and desktop) to the human in the app. The e2e check was green on each of the four PRs' merged heads (#328, #330, #333 after one fix, #337).
 
 ## Review
 - **25a** (the `reviewer` agent, 2026-11-28, read the working tree's diff; ran lint and the type check, no e2e and no db test): one blocking finding, fixed before the PR: no db test covered the place on a Fragments day, whose scores come by another path (`runTotals`). `substrings.db.test.ts` now asserts no place before the viewer has finished, none for a friend still playing, none for a viewer who hasn't finished, and 1 and 2 of 2 for two finished players from either side. Checked with no problem found: the place cannot reach a viewer who hasn't finished on any of the three kinds of day; `onStatus`'s reload; `open.ts` against the guide; no test weakened; no orphaned export or class; DESIGN.md's new line references. One stale comment at the top of `board.tsx` was corrected.
