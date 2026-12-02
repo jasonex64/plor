@@ -6,7 +6,7 @@ import { asked, finishClockRun } from "./game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, play, sent, signInAndPick, befriend, playToEnd } from "./players";
+import { RUN, play, sent, signInAndPick, befriend, playToEnd, commentBox, postButton } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -131,8 +131,8 @@ test("before playing, a friend's comment is in the feed whole, with its game; th
   await friend.goto("/");
   await playToEnd(friend);
   const body = `the words ${RUN}`;
-  await friend.getByLabel("Comment to your friends").fill(body);
-  await friend.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(friend)).fill(body);
+  await postButton(friend).click();
   // Posted on the game screen, whose feed is `${GAME.name} comments` (14a-2c); Today's below stays "Feed".
   await expect(friend.getByRole("region", { name: `${GAME.name} comments` }).getByText(body)).toBeVisible();
   await sent(friend, "/api/comments");

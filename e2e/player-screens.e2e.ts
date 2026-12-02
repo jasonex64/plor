@@ -101,7 +101,7 @@ test("a question's time running out on another page opens the friends feed there
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Me" }).click();
   const feed = page.getByRole("complementary", { name: "Friends feed" });
   await expect(feed.getByText("Finish today's game to join in.")).toBeVisible();
-  await expect(feed.getByLabel("Comment to your friends")).toHaveCount(0);
+  await expect(feed.getByRole("button", { name: "Post", exact: true })).toHaveCount(0);
   // The browser's clock is faked, the database's isn't: question 1's deadline is the run's started_at plus 20 seconds
   // (private.question_started_at), so the run is moved back past it, as if the time had passed there too.
   await DB.query(
@@ -110,7 +110,8 @@ test("a question's time running out on another page opens the friends feed there
   );
   await page.clock.fastForward("00:21");
   await expect(page.getByRole("region", { name: "Question in play" }).getByRole("status")).toHaveText("Time's up on question 1");
-  await expect(feed.getByLabel("Comment to your friends")).toBeVisible();
+  // The feed's Post button, which opens the writing box (M26).
+  await expect(feed.getByRole("button", { name: "Post", exact: true })).toBeVisible();
 });
 
 // The same on Today from 768px, where the board sits in the page: once the run is over, today's card shows its end (the

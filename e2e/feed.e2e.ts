@@ -10,7 +10,7 @@ import { Pool } from "pg";
 import { FEED_PAGE_SIZE } from "../src/config/tunables";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
 import { fixtureId } from "../src/test/answer-fixture";
-import { RUN, openCard, playToEnd, sent, signInAndPick } from "./players";
+import { RUN, openCard, playToEnd, sent, signInAndPick, commentBox, postButton } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 
@@ -127,6 +127,101 @@ async function finishOffbeat(page: Page) {
 
 const feedOf = (page: Page) => page.getByRole("feed", { name: "Feed" });
 const articles = (page: Page) => feedOf(page).getByRole("article");
+
+// M26 26a (docs/milestones/M26-post-box.md, answers 1 to 8): the Feed has a flat Post button where its comment box was;
+// it opens a writing box in the middle of a faded screen, which posts at once, keeps unsent text and closes three ways.
+test("Post opens a writing box over a faded screen, which posts at once and keeps unsent text", { tag: "@visual" }, async ({ page }) => {
+  test.slow();
+  // The test runs at phone and desktop size at once, so each size has its own player.
+  const size = page.viewportSize()!.width < 600 ? "p" : "d";
+  await page.goto("/");
+  await signInAndPick(page, `fw${size}`);
+  await finishOffbeat(page);
+  const feed = page.getByRole("region", { name: "Feed" });
+  const opener = feed.getByRole("button", { name: "Post", exact: true });
+  const box = feed.getByRole("dialog", { name: "Comment to your friends" });
+  const text = box.getByRole("textbox", { name: "Comment to your friends" });
+
+  // The card: a flat Post button, 44px, and no comment box.
+  await expect(opener).toBeVisible();
+  await expect(feed.getByRole("textbox")).toHaveCount(0);
+  expect((await opener.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect(await opener.evaluate((el) => getComputedStyle(el).boxShadow)).toBe("none");
+
+  // Pressed: a modal box inside the screen, its text box focused, every control 44px, the page behind out of reach.
+  await opener.click();
+  await expect(box).toBeVisible();
+  await expect(text).toBeFocused();
+  expect(await box.evaluate((el) => el.matches(":modal"))).toBe(true);
+  const [frame, view] = [(await box.boundingBox())!, page.viewportSize()!];
+  expect(frame.x).toBeGreaterThanOrEqual(0);
+  expect(frame.x + frame.width).toBeLessThanOrEqual(view.width);
+  expect(frame.y).toBeGreaterThanOrEqual(0);
+  expect(frame.y + frame.height).toBeLessThanOrEqual(view.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  expect((await box.getByRole("button", { name: "Close", exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // The box's Post is the kit's main button: a 40px face on its 4px edge (kit.module.css, .primary).
+  expect((await box.getByRole("button", { name: "Post", exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(40);
+  expect((await text.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+  // Closed by the ×, by Escape and by a tap on the faded screen, the text is kept and focus is back on the card's Post.
+  await text.fill("kept words");
+  await box.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(box).toBeHidden();
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await expect(text).toHaveValue("kept words");
+  await page.keyboard.press("Escape");
+  await expect(box).toBeHidden();
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await expect(text).toHaveValue("kept words");
+  await page.mouse.click(4, view.height - 4);
+  await expect(box).toBeHidden();
+  await opener.click();
+  await expect(text).toHaveValue("kept words");
+
+  // A post the box refuses stays open and says why: nothing written, then too long.
+  await text.fill("");
+  await box.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(box.getByRole("alert")).toHaveText("Write something first");
+  await text.fill("x".repeat(281));
+  await box.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(box.getByRole("alert")).toHaveText("280 characters at most");
+  await expect(box).toBeVisible();
+
+  // Enter makes a new line; Post closes the box at once, with the comment in the feed and the Undo toast.
+  const first = `first line ${RUN}${size}`;
+  await text.fill(first);
+  await text.press("Enter");
+  await text.pressSequentially("second line");
+  await expect(text).toHaveValue(`${first}
+second line`);
+  await box.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(box).toBeHidden();
+  await expect(articles(page).filter({ hasText: first })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Undo", exact: true })).toBeVisible();
+  await sent(page, "/api/comments");
+
+  // Opened again it is empty; Ctrl+Enter posts.
+  await opener.click();
+  await expect(text).toHaveValue("");
+  const second = `by keys ${RUN}${size}`;
+  await text.fill(second);
+  await text.press("Control+Enter");
+  await expect(box).toBeHidden();
+  await expect(articles(page).filter({ hasText: second })).toBeVisible();
+  await sent(page, "/api/comments");
+
+  // On the narrowest phone, 320px, the box is still inside the screen with no sideways scroll (WCAG 1.4.10).
+  await page.setViewportSize({ width: 320, height: 568 });
+  await opener.click();
+  const narrow = (await box.boundingBox())!;
+  expect(narrow.x).toBeGreaterThanOrEqual(0);
+  expect(narrow.x + narrow.width).toBeLessThanOrEqual(320);
+  expect(narrow.y + narrow.height).toBeLessThanOrEqual(568);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
 
 test("45 items load 20 at a time as the last comes on screen, and the last is reached", async ({ browser }) => {
   const page = await viewer(browser, "fa");
@@ -278,17 +373,19 @@ test("the comment box posts to a game the writer has finished today, chosen in t
   const section = page.getByRole("region", { name: "Feed" });
   // Nothing finished: no box, and a line saying so.
   await expect(section.getByText("Finish today's game to join in.")).toBeVisible();
-  await expect(section.getByLabel("Comment to your friends")).toHaveCount(0);
+  await expect(section.getByRole("button", { name: "Post", exact: true })).toHaveCount(0);
+  await expect(section.getByRole("textbox")).toHaveCount(0);
 
-  // One game finished: the box, with no choice to make.
+  // One game finished: Post opens the box, with no choice to make.
   await finishOffbeat(page);
-  await expect(section.getByLabel("Comment to your friends")).toBeVisible();
+  await commentBox(section);
   await expect(section.getByLabel("Game")).toHaveCount(0);
 
   // Both: the box offers each, by its shown name, as a switch like the boards' (docs/milestones/
   // M20-design-rules-and-clean-up.md, answer 39), not the browser's dropdown.
   await fragmentsDone(await idOf("fi"));
   await page.goto("/");
+  await commentBox(section);
   const game = section.getByRole("radiogroup", { name: "Game" });
   await expect(game.getByRole("radio")).toHaveCount(2);
   await expect(section.locator("select")).toHaveCount(0);
@@ -296,8 +393,8 @@ test("the comment box posts to a game the writer has finished today, chosen in t
   await game.getByText(SUBSTRINGS.name, { exact: true }).click();
   await expect(game.getByRole("radio", { name: SUBSTRINGS.name })).toBeChecked();
   const body = `to fragments ${RUN}`;
-  await section.getByLabel("Comment to your friends").fill(body);
-  await section.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(section)).fill(body);
+  await postButton(section).click();
   const mine = articles(page).filter({ hasText: body });
   await expect(mine).toContainText(SUBSTRINGS.name);
   await sent(page, "/api/comments");
@@ -321,6 +418,7 @@ test("the chosen game in the comment box looks as it does on the board's switch"
   await finishOffbeat(page);
   await fragmentsDone(await idOf("fo"));
   await page.goto("/");
+  await commentBox(page.getByRole("region", { name: "Feed" }));
   const box = page.getByRole("region", { name: "Feed" }).getByRole("radiogroup", { name: "Game" });
   const board = page.getByRole("region", { name: "Leaderboard" }).getByRole("radiogroup", { name: "Game" });
   await expect(box.getByRole("radio")).toHaveCount(2);
@@ -395,8 +493,8 @@ test("a group's page lists both games' comments for the day, each tagged, and it
   ];
   for (const [game, body] of posts) {
     await games.getByText(game, { exact: true }).click();
-    await thread.getByLabel("Comment", { exact: true }).fill(body);
-    await thread.getByRole("button", { name: "Post" }).click();
+    await (await commentBox(thread, "Comment")).fill(body);
+    await postButton(thread).click();
     await sent(page, "/api/comments");
   }
   // One list, oldest first, each comment tagged with its game.

@@ -22,6 +22,7 @@ import { GameSwitch } from "./leaderboard";
 import styles from "./comments.module.css";
 import { dayText, shiftDay } from "./day-text";
 import { Fold } from "./fold";
+import { Count, characters } from "./post-box";
 import { errorText } from "./messages";
 import { ReactMenu, Reactions, reactionText } from "./reactions";
 import { useHeldChanges, useUndo } from "./undo";
@@ -351,21 +352,6 @@ export function Comments({
       </h2>
       {body}
     </section>
-  );
-}
-
-// Characters as the database counts them (char_length): by code point, so an emoji is one (14b-6b dropped maxLength
-// for counting it as two). Trimmed, as the comment is sent.
-export const characters = (text: string) => Array.from(text.trim()).length;
-
-// The count under the box, from 20 left (docs/milestones/M14-14b-20-comments-and-undo.md, answer 9); past the limit, how many too many, in
-// the danger colour. A status, so screen readers hear it without leaving the box (WCAG 2.2, 4.1.3).
-export function Count({ text }: { text: string }) {
-  const left = COMMENT_MAX_LENGTH - characters(text);
-  return (
-    <p role="status" className={left < 0 ? `${styles.count} ${styles.over}` : styles.count}>
-      {left <= 20 && (left >= 0 ? `${left} left` : `${-left} too many`)}
-    </p>
   );
 }
 

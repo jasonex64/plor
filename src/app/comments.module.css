@@ -27,21 +27,10 @@
   color: var(--text);
 }
 
-/* The count under the box (src/app/comments.tsx, Count), in the composer label's muted 13px; past the limit, the danger
-   colour (docs/milestones/M14-14b-20-comments-and-undo.md, answer 9). Empty, it takes no room. */
-.count {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: var(--text-caption);
-  font-weight: 700;
-}
-
-.count:empty {
-  display: none;
-}
-
-.over {
-  color: var(--danger);
+/* The count under a thread's always-there box (post-box.tsx, Count), 4px under it, until the threads take the writing
+   box (M26 26b). */
+.compose > [role="status"] {
+  margin-top: 4px;
 }
 
 /* A time or a name that stays whole when its chip wraps, so "1:06 PM" isn't split across lines in a narrow column. */

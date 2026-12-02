@@ -8,7 +8,7 @@ import { Pool } from "pg";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, openCard, sent, signInAndPick, sharedLink, playToEnd } from "./players";
+import { RUN, openCard, sent, signInAndPick, sharedLink, playToEnd, commentBox, postButton } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -137,8 +137,8 @@ test("a group is made on the Groups tab and joined by its link", async ({ browse
   // The group's own thread: from 1200px the friends feed beside it has a Post too (docs/milestones/M14-14b-2b-1-shell.md).
   const thread = joiner.getByRole("region", { name: "Comments" });
   await openCard(joiner, "Comments");
-  await thread.getByLabel("Comment", { exact: true }).fill(body);
-  await thread.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(thread, "Comment")).fill(body);
+  await postButton(thread).click();
   await expect(joiner.getByRole("region", { name: "Comments" }).getByRole("listitem").filter({ hasText: body })).toBeVisible();
   await sent(joiner, "/api/comments");
   await expect(creatorThread.getByRole("listitem").filter({ hasText: body })).toBeVisible();
@@ -154,8 +154,8 @@ test("a group is made on the Groups tab and joined by its link", async ({ browse
   });
   const refetch = creator.waitForRequest((r) => nudged && r.url().includes("/api/feed/items"));
   const second = `home too ${RUN}`;
-  await thread.getByLabel("Comment", { exact: true }).fill(second);
-  await thread.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(thread, "Comment")).fill(second);
+  await postButton(thread).click();
   await refetch;
   await expect(feed.getByRole("article").filter({ hasText: second })).toContainText("Book Club");
 });

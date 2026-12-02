@@ -9,7 +9,7 @@ import { answerBox, countdown, expectCountdown, fillScale, finishClockRun } from
 import { GAME } from "../src/platform/game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, play, signInAndPick, befriend, playToEnd } from "./players";
+import { RUN, play, signInAndPick, befriend, playToEnd, commentBox } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const PHONE = { width: 390, height: 844 };
@@ -132,9 +132,9 @@ test("the comment box and the pickers are 16px, and follow the browser's text si
   await signInAndPick(page, "cf");
   await caught(page);
   await page.goto("/");
-  const box = page.getByLabel("Comment to your friends");
+  // The comment box is the writing box's, opened by the Feed's Post (M26).
+  const box = await commentBox(page);
   const picker = page.getByRole("combobox").first();
-  await expect(box).toBeVisible();
   expect(await box.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
   expect(await picker.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
   // Any field, not only these two: a textarea and a select with no class of their own (Insights' day picker is one).
@@ -148,7 +148,7 @@ test("the comment box and the pickers are 16px, and follow the browser's text si
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
   await page.reload();
-  await expect(box).toBeVisible();
+  await commentBox(page);
   expect(await box.evaluate((el) => getComputedStyle(el).fontSize)).toBe("32px");
 });
 

@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, signInAndPick, playToEnd } from "./players";
+import { RUN, signInAndPick, playToEnd, commentBox, postButton } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -27,7 +27,8 @@ async function ready(page: Page, name: string) {
   await playToEnd(page);
   await expect(page.locator("#result")).toBeVisible();
   await page.goto("/");
-  await expect(page.getByLabel("Comment to your friends")).toBeVisible();
+  // The Feed's Post button, which opens the writing box (M26).
+  await expect(page.getByRole("region", { name: "Feed" }).getByRole("button", { name: "Post", exact: true })).toBeVisible();
 }
 
 const comments = (name: string) =>
@@ -39,15 +40,15 @@ test("a comment of only spaces, or over 280 characters, is stopped at Post with 
   page.on("request", (r) => {
     if (r.method() === "POST" && new URL(r.url()).pathname === "/api/comments") posts.push(r.url());
   });
-  const box = page.getByLabel("Comment to your friends");
+  const box = await commentBox(page);
   await box.fill("    ");
-  await page.getByRole("button", { name: "Post" }).click();
+  await postButton(page).click();
   await expect(page.getByText("Write something first")).toBeVisible();
   await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
 
   // 281 characters as the database counts them: an emoji is one.
   await box.fill(`😀${"a".repeat(280)}`);
-  await page.getByRole("button", { name: "Post" }).click();
+  await postButton(page).click();
   await expect(page.getByText("280 characters at most")).toBeVisible();
   await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
   await page.waitForTimeout(500);
@@ -56,7 +57,7 @@ test("a comment of only spaces, or over 280 characters, is stopped at Post with 
 
 test("the count shows from 20 characters left, counting an emoji as one, and past the limit says how many too many", async ({ page }) => {
   await ready(page, "uc");
-  const box = page.getByLabel("Comment to your friends");
+  const box = await commentBox(page);
   const count = page.getByText(/ (left|too many)$/);
   await box.fill("a".repeat(259));
   await expect(count).toHaveCount(0);
@@ -76,7 +77,7 @@ test("the count shows from 20 characters left, counting an emoji as one, and pas
   // 280 exactly posts.
   await box.fill(`😀${"a".repeat(279)}`);
   await expect(count).toHaveText("0 left");
-  await page.getByRole("button", { name: "Post" }).click();
+  await postButton(page).click();
   await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
 });
 
@@ -93,8 +94,8 @@ test("signing out sends a held post first, waits for its answer, and signs out o
   page.on("request", (r) => {
     if (r.method() === "POST" && new URL(r.url()).pathname === "/api/auth/sign-out") order.push("sign-out");
   });
-  await page.getByLabel("Comment to your friends").fill("Sent before I go.");
-  await page.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(page)).fill("Sent before I go.");
+  await postButton(page).click();
   await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
   await page.getByRole("button", { name: "Settings" }).filter({ visible: true }).click();
   // Two taps at once.
@@ -111,8 +112,8 @@ test("signing out sends a held post first, waits for its answer, and signs out o
 test("when that send fails, the player stays signed in and chooses", async ({ page }) => {
   await ready(page, "uf");
   await page.route("**/api/comments", (route) => (route.request().method() === "POST" ? route.abort("failed") : route.continue()));
-  await page.getByLabel("Comment to your friends").fill("This one won't go.");
-  await page.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(page)).fill("This one won't go.");
+  await postButton(page).click();
   await page.getByRole("button", { name: "Settings" }).filter({ visible: true }).click();
   const sheet = page.getByRole("dialog", { name: "Settings" });
   await sheet.getByRole("button", { name: "Sign out" }).click();

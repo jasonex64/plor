@@ -117,6 +117,19 @@ export async function befriend(sender: Page, senderName: string, receiver: Page,
   await expect(you(receiver)).toContainText("You're friends.");
 }
 
+// A card's text box for a comment, by its name: the writing box's, opened first by the card's Post button where the card
+// has no box showing (M26; the threads keep their always-there box until 26b). The scope is the card, or the page when
+// it shows one such card.
+export async function commentBox(scope: Page | Locator, label = "Comment to your friends"): Promise<Locator> {
+  const box = scope.getByRole("textbox", { name: label, exact: true });
+  if (!(await box.isVisible())) await scope.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(box).toBeVisible();
+  return box;
+}
+
+// The Post that sends what the box holds: the writing box's, which comes after the card's own Post button.
+export const postButton = (scope: Page | Locator): Locator => scope.getByRole("button", { name: "Post", exact: true }).last();
+
 // Opens a card that is a closed heading until tapped (src/app/fold.tsx; M25 25c), named by its region, if it isn't open.
 export async function openCard(page: Page, name: string): Promise<void> {
   const card = page.getByRole("region", { name, exact: true }).locator("details");

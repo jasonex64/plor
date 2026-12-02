@@ -12,6 +12,7 @@
 // box) closes it too, when the press both starts and ends there: a text selection dragged out of a box, or a tap on the
 // side panel's own border, leaves it open (closedby="any" isn't in Safari; docs/milestones/M14-14b-2c-review-items.md,
 // item 26).
+import { useBackdropClose } from "./backdrop";
 import { ButtonLink } from "./button-link";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import type { Friend } from "@/friends/friends";
@@ -22,12 +23,6 @@ import kit from "./kit.module.css";
 import styles from "./settings.module.css";
 import { applyTheme } from "./theme";
 import { useUndo } from "./undo";
-
-// Whether a pointer is outside the dialog's own box, on the dimmed page.
-function onBackdrop(dialog: HTMLDialogElement, event: { clientX: number; clientY: number }): boolean {
-  const box = dialog.getBoundingClientRect();
-  return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
-}
 
 export function SettingsSheet({
   dialog,
@@ -52,7 +47,7 @@ export function SettingsSheet({
     close();
     onSignedOut();
   };
-  const pressedOutside = useRef(false);
+  const backdrop = useBackdropClose(close);
   // Counts the times the sheet closed: the account's forms start again closed, with no draft, the next time it opens
   // (item 27). The settings keep theirs, so a save under way finishes as it is.
   const [closings, setClosings] = useState(0);
@@ -62,19 +57,7 @@ export function SettingsSheet({
       aria-labelledby="settings-title"
       className={styles.dialog}
       onClose={() => setClosings((n) => n + 1)}
-      onPointerDown={(event) => {
-        pressedOutside.current = onBackdrop(event.currentTarget, event);
-      }}
-      // A press that became a scroll never ends in a click, so it's forgotten here
-      // (docs/milestones/M14-14b-22-settings-and-invites.md).
-      onPointerCancel={() => {
-        pressedOutside.current = false;
-      }}
-      onClick={(event) => {
-        // A click from the keyboard has no press and no count (detail 0), so it never closes the sheet.
-        if (event.detail > 0 && pressedOutside.current && onBackdrop(event.currentTarget, event)) close();
-        pressedOutside.current = false;
-      }}
+      {...backdrop}
     >
       <div className={styles.sheet}>
         <span className={styles.handle} aria-hidden="true" />

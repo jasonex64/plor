@@ -7,7 +7,7 @@ import { Pool } from "pg";
 import { REACTIONS } from "../src/config/tunables";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, sent, signInAndPick, befriend, playToEnd } from "./players";
+import { RUN, sent, signInAndPick, befriend, playToEnd, commentBox, postButton } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const PHONE = { width: 390, height: 844 };
@@ -31,8 +31,8 @@ async function caught(page: Page) {
 
 async function comment(page: Page, body: string) {
   await page.goto("/");
-  await page.getByLabel("Comment to your friends").fill(body);
-  await page.getByRole("button", { name: "Post" }).click();
+  await (await commentBox(page)).fill(body);
+  await postButton(page).click();
   await sent(page, "/api/comments");
 }
 
