@@ -1,6 +1,6 @@
 # M23, 23f: the switch
 
-**Status:** designed 2026-11-26 from answers 58 to 69 in `M23-offbeat-on-a-clock.md`; **approved 2026-11-26** (the human: "Approve 23f"), the security changes below and the two reused numbers included. **23f-1 is merged, #325. 23f-2 is merged, #326.** 23f-3 (the human, 2026-11-28: "Build 23f-3") is in two PRs: **23f-3a, the old game's code out, is merged, #329**; **23f-3b, the wipe, is merged, #332, and on plor.app's database** (the human, 2026-12-01: "its pushed"; read back the same day, below). **23f-4, the privacy page's wording and the wipe check removed, is built, #339 open.**
+**Status:** designed 2026-11-26 from answers 58 to 69 in `M23-offbeat-on-a-clock.md`; **approved 2026-11-26** (the human: "Approve 23f"), the security changes below and the two reused numbers included. **23f-1 is merged, #325. 23f-2 is merged, #326.** 23f-3 (the human, 2026-11-28: "Build 23f-3") is in two PRs: **23f-3a, the old game's code out, is merged, #329**; **23f-3b, the wipe, is merged, #332, and on plor.app's database** (the human, 2026-12-01: "its pushed"; read back the same day, below). **23f-4, the privacy page's wording and the wipe check removed, is merged, #339.**
 
 ## Goal
 Offbeat on plor.app is the game on a clock and nothing else: every page reads a clock day rightly, the old seven-question game and its data are gone, and the boards start from the switch day.
