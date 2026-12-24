@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Favorites: crayon scribble mock</title>
-<meta name="claude:search" content="A throwaway look mock for Favorites, a live party game planned for the Plor site, drawn as wax crayon on paper with eight crayon colours. It has five screens: the room with a working drawing pad, picking categories, ranking answers, a playable round of tricks against scripted players, and the end screen. All players and answers are made up, and nothing here is app code.">
+<meta name="claude:search" content="A throwaway look mock for Favorites, a live party game planned for the Plor site, drawn as wax crayon on paper with eight crayon colours. Its screens: the room with a working drawing pad, picking three categories, ranking answers, and a whole match against scripted players at a round table: hidden cards played at once on a timer, a picked objective, card swaps, the Stack final and the end screen. A late joiner's watching view is included. All players and answers are made up, and nothing here is app code.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap">
@@ -14,9 +14,10 @@
   --sheet: #fffaf0;
   --ink: #2a211c;
   --soft: #5c5047;
-  --cardh: 132px;
+  --pencil: #a2968a;
   --disp: 'Gochi Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
   --body: 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
+  --hw: 86px; --hh: 118px; --handh: 136px; --lift: -72px; --grow: 1.22;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -31,7 +32,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; -webkit-tap-h
 button:disabled { cursor: default; }
 h1, h2, p, ol, ul { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
-:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- the mock's own strip, outside the game ---------- */
@@ -41,8 +42,9 @@ ol, ul { list-style: none; }
   font: 13px/1.2 system-ui, sans-serif;
 }
 .mockbar nav { display: flex; }
-.mockbar button { min-width: 62px; min-height: 44px; padding: 0 8px; color: #d9d1c5; font: inherit; }
+.mockbar button { min-width: 44px; min-height: 44px; padding: 0 7px; color: #d9d1c5; font: inherit; }
 .mockbar button[aria-current="true"] { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+.mockbar :focus-visible { outline-color: #fff; }
 
 /* ---------- frame: game + chat ---------- */
 .frame {
@@ -51,44 +53,69 @@ ol, ul { list-style: none; }
   background: var(--fibre, none), var(--paper);
 }
 .game { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
-.ghead { flex: none; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 16px 0; }
+.ghead { flex: none; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 16px 0; position: relative; z-index: 2; pointer-events: none; }
+.ghead > * { pointer-events: auto; }
 .wordmark { font: 30px/1 var(--disp); padding: 0 2px 6px; }
 .gcode { margin-left: auto; font: 20px/1 var(--disp); letter-spacing: 2px; color: var(--soft); }
 .iconbtn { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
 .iconbtn svg, .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #chatbtn .unread {
   position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
-  background: #b8322a; color: #fff; font: 700 12px/18px system-ui, sans-serif; text-align: center;
+  background: var(--ink); color: #fff; font: 700 12px/18px system-ui, sans-serif; text-align: center;
 }
 
 /* ---------- crayon lines ---------- */
 .rough { position: relative; isolation: isolate; }
 .rb { position: absolute; left: -8px; top: -8px; z-index: -1; pointer-events: none; overflow: visible; }
 .wax { -webkit-mask-image: var(--grain); mask-image: var(--grain); -webkit-mask-size: 128px 128px; mask-size: 128px 128px; }
-/* the boil: three drawings of every line, one shown at a time */
-.v1, .v2 { display: none; }
-html.f1 .v0, html.f2 .v0 { display: none; }
-html.f1 .v1, html.f2 .v2 { display: inline; }
+/* the breathing: each moving line is drawn several times along one slow drift, and one drawing shows at a time.
+   The rules that pick the drawing are written by the script (see setBoil). */
+
+/* ---------- room decor: pencil and kraft, behind everything ---------- */
+.decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.dd { position: absolute; fill: none; stroke: var(--pencil); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.d-win { left: 12px; top: 74px; width: 84px; }
+.d-plant { left: 18px; top: 286px; width: 70px; }
+.d-notes { right: 8px; top: 74px; width: 86px; }
+.d-shelf { right: 8px; top: 210px; width: 86px; }
+.d-cat { right: 6px; top: 366px; width: 88px; }
+.d-lamp, .d-band { display: none; }
+.d-band { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; }
+.d-band .dd { bottom: 6px; }
+.d-band .floor { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 4px; }
+.b-plant { left: 14px; width: 36px; }
+.b-cray { left: 66px; width: 58px; }
+.b-mug { right: 118px; width: 32px; }
+.b-cat { right: 14px; width: 88px; }
 
 /* ---------- shared parts ---------- */
-.screen { flex: 1; min-height: 0; display: none; flex-direction: column; gap: 10px; padding: 8px 16px 14px; overflow-x: hidden; overflow-y: auto; }
+.screen { flex: 1; min-height: 0; display: none; flex-direction: column; gap: 10px; padding: 8px 16px 14px; overflow-x: hidden; overflow-y: auto; position: relative; z-index: 1; }
 .screen.on { display: flex; }
 .col { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .btn { min-height: 48px; padding: 0 18px; font: 22px/1 var(--disp); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.btn:disabled { opacity: .45; }
+.btn.pri, .btn.on { color: var(--sheet); }
+.btn:disabled { opacity: .4; }
 .btn:not(:disabled):active { transform: translateY(1px); }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
 .title { font: 30px/1.1 var(--disp); }
 .hint { color: var(--soft); }
 .topline { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .topline .title { margin-right: auto; }
-.timer { display: flex; align-items: center; gap: 8px; width: 168px; flex: none; }
-.timer .bar { flex: 1; height: 16px; }
-.timer .bar i { display: block; height: 100%; width: 100%; background: #f59a45; border-radius: 8px; transform-origin: left; }
-.timer b { font: 20px/1 var(--disp); min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+.timer { display: flex; align-items: center; gap: 6px; flex: none; }
+.timer .ic { width: 22px; height: 22px; }
+.timer .bar { width: 96px; height: 12px; }
+.timer .bar i { display: block; height: 100%; width: 100%; background: var(--ink); border-radius: 6px; transform-origin: left; }
+.timer b { min-width: 44px; height: 34px; padding: 0 7px; display: grid; place-items: center; font: 400 23px/1 var(--disp); font-variant-numeric: tabular-nums; }
+.timer.low b { animation: tick .45s infinite alternate; }
+.timer.off { opacity: .3; }
+@keyframes tick { to { transform: scale(1.18); } }
 .av { display: inline-block; width: 28px; height: 28px; flex: none; vertical-align: middle; }
 .av .pic { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+/* every number: ink on paper white. Plus is a round chip, minus a solid ink ticket. */
+.chip { min-width: 34px; height: 34px; padding: 0 7px; display: inline-grid; place-items: center; font: 400 23px/1 var(--disp); font-variant-numeric: tabular-nums; color: var(--ink); }
+.chip.minus, .chip.dark { color: var(--sheet); }
+.chip.minus { min-width: 44px; height: 30px; }
+.chip .ic { width: 20px; height: 20px; }
 
 /* ---------- 1. room ---------- */
 .codeblock { display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -113,10 +140,10 @@ html.f1 .v1, html.f2 .v2 { display: inline; }
 .namerow label { display: flex; flex-direction: column; gap: 4px; color: var(--soft); font-size: 16px; }
 .field { display: flex; align-items: center; min-height: 48px; padding: 0 12px; }
 .field input { width: 100%; min-width: 0; height: 44px; border: 0; background: none; outline: none; font: 20px/1 var(--body); color: var(--ink); }
-.field:focus-within { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 10px; }
+.field:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 10px; }
 
 /* drawing pad */
-.modal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(246, 239, 224, .94); }
+.modal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(246, 239, 224, .96); }
 .padsheet { display: flex; flex-direction: column; gap: 14px; align-items: stretch; width: min(320px, 100%); }
 .pad { width: 100%; aspect-ratio: 1; touch-action: none; cursor: crosshair; }
 .pad svg.ink { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
@@ -134,121 +161,214 @@ html.f1 .v1, html.f2 .v2 { display: inline; }
 .pickcard.passed { opacity: .4; }
 
 /* ---------- 3. answer ---------- */
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.tab { min-height: 44px; padding: 0 10px; font: 19px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.tab { min-height: 44px; padding: 0 8px; font: 18px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .alist { display: flex; flex-direction: column; gap: 8px; }
 .arow { display: grid; grid-template-columns: 40px minmax(0, 1fr) 44px 44px; gap: 6px; align-items: center; }
 .arow.hate { margin-top: 10px; padding-top: 12px; }
-.badge { width: 40px; height: 40px; display: grid; place-items: center; font: 22px/1 var(--disp); }
+.badge { width: 40px; height: 40px; display: grid; place-items: center; font: 24px/1 var(--disp); }
+.badge.dark { color: var(--sheet); }
 .amove { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
 .amove.drag { position: relative; z-index: 3; }
 .grip { width: 44px; height: 48px; display: grid; place-items: center; touch-action: none; cursor: grab; color: var(--soft); }
 .arow .mv { width: 44px; height: 48px; display: grid; place-items: center; }
 .arow .mv:disabled { opacity: .3; }
 
-/* ---------- 4. play ---------- */
-#s-play { overflow: hidden; gap: 8px; }
-.trickbar { flex: none; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
-.where { font: 22px/1 var(--disp); margin-right: auto; }
-.rule { min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 18px; }
-.rule b { font: 19px/1 var(--disp); font-weight: 400; }
-.tablewrap { flex: 0 1 auto; min-height: 0; position: relative; overflow-x: hidden; overflow-y: auto; padding: 6px 8px; margin: 0 -8px; }
-.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-.slot, .pot { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.shead { display: flex; align-items: center; gap: 6px; height: 30px; min-width: 0; }
-.shead .sname { font: 19px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.shead .chip { margin-left: auto; flex: none; min-width: 30px; height: 30px; padding: 0 4px; display: grid; place-items: center; }
-.shead .score { font: 21px/1 var(--disp); font-weight: 400; font-variant-numeric: tabular-nums; }
-.shead .score.bump { animation: bump .5s; }
+/* ---------- 4. play: the round table ---------- */
+#s-play { overflow: hidden; gap: 6px; padding-bottom: 10px; }
+.trickbar { flex: none; position: relative; display: flex; align-items: center; gap: 10px; min-height: 46px; padding-bottom: 9px; }
+.obj { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 8px; font: 19px/1 var(--disp); white-space: nowrap; }
+.obj.pop { animation: markin .45s; }
+.opic { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.where { display: inline-flex; align-items: center; gap: 7px; margin-right: auto; font: 19px/1 var(--disp); color: var(--soft); white-space: nowrap; }
+.pips { display: inline-flex; gap: 4px; }
+.pips i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
+.pips i.on { background: var(--ink); }
+.trickbar .timer .bar { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: 5px; }
+
+.scene { flex: 1; min-height: 0; position: relative; }
+.under { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.under > * { position: absolute; }
+.grain { fill: none; stroke: #b9a67f; stroke-width: 1.6; stroke-linecap: round; opacity: .7; }
+.sd { position: absolute; }
+.sd-mug { left: 4px; top: 2px; width: 38px; }
+.sd-cray { right: 2px; top: 6px; width: 54px; }
+.sd-cat { right: 2px; bottom: 0; width: 92px; }
+.pseat { z-index: 3; position: absolute; transform: translate(-50%, -50%); width: var(--sw); height: var(--sh); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.pseat .who { position: relative; display: block; line-height: 0; }
+.pseat .av { width: var(--avs); height: var(--avs); }
+.pseat .sname { font: var(--nfs)/1 var(--disp); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pseat .score { position: absolute; right: -14px; top: -7px; min-width: 28px; height: 28px; padding: 0 4px; font-size: 19px; z-index: 2; }
+.score.bump { animation: bump .5s; }
 @keyframes bump { 40% { transform: scale(1.7); } }
-.sbody { height: var(--cardh); position: relative; }
-.ph { width: 100%; height: 100%; display: grid; place-items: center; text-align: center; color: var(--soft); font: 19px/1.1 var(--disp); }
-.slot.turn .ph { color: var(--ink); }
-.dots i { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: currentColor; animation: dot 1s infinite; }
-.dots i:nth-child(2) { animation-delay: .15s; }
-.dots i:nth-child(3) { animation-delay: .3s; }
-@keyframes dot { 30% { transform: translateY(-6px); } 60% { transform: none; } }
-.pot .shead { justify-content: center; color: var(--soft); }
-.coin { width: 68px; height: 68px; margin: auto; display: grid; place-items: center; font: 40px/1 var(--disp); }
-.pot .sbody { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.pot .sbody small { font-size: 16px; color: var(--soft); }
-
-.card {
-  width: 100%; height: var(--cardh); padding: 8px 8px 7px; display: flex; flex-direction: column; text-align: left;
-  color: var(--ink); min-width: 0;
-}
-.card .c-cat { font-size: 14px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card .c-ans { margin: auto 0; font: 21px/1.05 var(--disp); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.card .c-by { font-size: 16px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-button.card { transition: transform .12s; }
-button.card.sel { transform: translateY(-7px); }
-#hand.wait button.card { cursor: default; }
-.card.deal { animation: deal .4s backwards cubic-bezier(.3, 1.3, .5, 1); }
-@keyframes deal { from { transform: translateY(-70px) rotate(-14deg); opacity: 0; } }
-.card.laid { animation: laid .28s cubic-bezier(.3, 1.4, .5, 1); }
-@keyframes laid { from { transform: translateY(26px) scale(.9); opacity: 0; } }
-.rank { position: absolute; right: -5px; top: -6px; width: 38px; height: 38px; display: grid; place-items: center; font: 21px/1 var(--disp); z-index: 2; }
-.rank .ic { width: 22px; height: 22px; }
-.rank.flip { animation: flip .4s; }
-@keyframes flip { from { transform: rotateY(90deg) scale(1.3); } }
-.mark { position: absolute; right: -5px; bottom: -9px; min-width: 40px; height: 32px; padding: 0 8px; display: grid; place-items: center; font: 20px/1 var(--disp); z-index: 2; }
-.mark.pts { animation: markin .4s; }
+.pseat .score.delta { animation: markin .45s; }
+.pseat .score.minus { min-width: 36px; }
+.pseat .tick { position: absolute; left: -9px; top: -7px; width: 26px; height: 26px; min-width: 0; padding: 0; z-index: 3; animation: pop .3s; }
+.pseat .tick .ic { width: 16px; height: 16px; stroke-width: 3.4; }
+.pseat.watcher { width: 56px; height: 54px; color: var(--soft); }
+.pseat.watcher .av { width: 30px; height: 30px; }
+.pseat.watcher .sname { font-size: 15px; }
+.pseat.watcher .eye { position: absolute; right: -14px; top: -6px; width: 18px; height: 18px; }
 @keyframes markin { from { transform: scale(.4); } 60% { transform: scale(1.25); } }
-.winstar { position: absolute; left: -9px; top: -13px; width: 34px; height: 34px; z-index: 2; animation: pop .4s; }
-.winstar svg { width: 100%; height: 100%; fill: #f7d04a; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.slot.win .sbody { transform: translateY(-4px); }
-.sbody .card .c-cat { padding-right: 26px; }
-.lay { position: relative; }
-.duo { display: grid; grid-template-rows: 1fr 1fr; gap: 6px; }
-.duo .card { height: calc((var(--cardh) - 6px) / 2); padding: 5px 32px 5px 9px; justify-content: center; }
-.duo .c-cat { display: none; }
-.duo .card .c-ans { margin: 0; font-size: 17px; -webkit-line-clamp: 1; }
-.duo .card .c-by { font-size: 14px; line-height: 16px; }
-.duo .mark { height: 24px; min-width: 34px; font-size: 17px; top: calc(50% - 12px); bottom: auto; z-index: 3; }
-.duo .rank { width: 32px; height: 32px; font-size: 18px; top: calc(50% - 16px); }
 
-.announce { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 8px; background: rgba(246, 239, 224, .88); cursor: pointer; }
-.announce .sheet { width: min(360px, 100%); padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; animation: pop .35s; }
-.announce .kicker { font-size: 17px; }
-.announce .big { font: 44px/1 var(--disp); }
-.announce .line { font-size: 21px; }
-.deck { display: flex; height: 44px; margin-top: 4px; }
-.deck i { width: 30px; height: 42px; margin: 0 -6px; border-radius: 6px; border: 2.5px solid var(--ink); animation: shuf .5s infinite alternate ease-in-out; }
-.deck i:nth-child(2n) { animation-delay: -.25s; animation-direction: alternate-reverse; }
-@keyframes shuf { from { transform: translate(-16px, 3px) rotate(-12deg); } to { transform: translate(16px, -3px) rotate(12deg); } }
+.spot { position: absolute; transform: translate(-50%, -50%); width: var(--cw); height: var(--ch); }
+.spot .ph, .back, .tcard { position: absolute; inset: 0; }
+.back { display: grid; place-items: center; color: #8d8172; animation: slidein .4s cubic-bezier(.3, 1.3, .5, 1) backwards; }
+.back .ic { width: 55%; height: 55%; max-width: 44px; stroke-width: 2; }
+.spot.duo .back:nth-child(2) { transform: translate(7px, 6px) rotate(6deg); }
+@keyframes slidein { from { transform: translate(var(--fx), var(--fy)) scale(.5) rotate(-24deg); opacity: 0; } }
+.tcard { padding: 3px 6px; display: flex; flex-direction: column; justify-content: center; animation: flip .45s; }
+.tcard .c-ans { font: var(--tfs)/1.05 var(--disp); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.spot.duo { display: flex; flex-direction: column; gap: 4px; }
+.spot.duo .tcard { position: relative; inset: auto; flex: 1; min-height: 0; }
+.spot.duo .tcard .c-ans { font-size: calc(var(--tfs) - 2px); line-height: 1; padding-right: calc(var(--rk) - 12px); }
+.spot.duo .rank { width: calc(var(--rk) - 4px); height: calc(var(--rk) - 4px); font-size: calc(var(--rkf) - 3px); right: -8px; top: calc(50% - var(--rk) / 2 + 2px); }
+@keyframes flip { from { transform: rotateY(90deg) scale(1.15); } }
+.rank { position: absolute; right: -6px; top: -9px; width: var(--rk); height: var(--rk); min-width: 0; padding: 0; font-size: var(--rkf); z-index: 2; }
+.rank .ic { width: 62%; height: 62%; }
+.pseat .x2 { position: absolute; left: -15px; top: -5px; min-width: 30px; height: 22px; padding: 0 3px; font-size: 16px; z-index: 2; animation: markin .4s; }
+.spot.win { z-index: 2; }
+.obj.gone { visibility: hidden; }
+#go.gone { visibility: hidden; }
+.pot, .nextup { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.pot { min-width: 38px; height: 38px; padding: 0 4px; font-size: 22px; }
+.spot { z-index: 1; }
 
-.statusrow { flex: none; display: flex; align-items: center; gap: 10px; min-height: 30px; }
-#status { font: 22px/1.1 var(--disp); margin-right: auto; }
-.turnclock { display: inline-flex; align-items: center; gap: 4px; font: 20px/1 var(--disp); font-variant-numeric: tabular-nums; }
-#hand { flex: none; min-height: var(--cardh); padding-top: 7px; }
-.actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 4px; }
+/* objective cards */
+.ocard { padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: var(--ink); transition: transform .25s, opacity .25s; }
+.ocard .opic { width: 64px; height: 64px; }
+.ocard .oname { font: 28px/1 var(--disp); }
+.ocard .oline { font-size: 17px; line-height: 1.15; color: var(--soft); }
+.ocard.big { width: min(280px, 86%); padding: 20px 16px; gap: 8px; }
+.ocard.big .opic { width: 104px; height: 104px; }
+.ocard.big .oname { font-size: 40px; }
+.ocard.big .oline { font-size: 20px; }
+.ocard.mini { width: 150px; padding: 8px 8px 9px; gap: 2px; }
+.ocard.mini .opic { width: 38px; height: 38px; }
+.ocard.mini .oname { font-size: 21px; }
+.ocard.mini .oline { font-size: 15px; }
+.ocard .kick { font-size: 15px; color: var(--soft); }
+.ocard.out { opacity: .2; transform: scale(.9); }
+.ocard.took { transform: scale(1.06); }
+.moment { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(246, 239, 224, .93); }
+.moment .kick { display: flex; align-items: center; gap: 8px; font: 24px/1 var(--disp); }
+.moment .kick .av { width: 40px; height: 40px; }
+.moment .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(440px, 100%); }
+.land { animation: land .55s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes land { from { transform: scale(2.6) rotate(-10deg); opacity: 0; } }
+
+#status { flex: none; min-height: 26px; font: 22px/26px var(--disp); text-align: center; }
+.watchnote { flex: none; min-height: 48px; display: grid; place-items: center; font: 22px/1 var(--disp); color: var(--soft); }
+
+/* ---------- the hand ---------- */
+.handrow { flex: none; display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "hand hand" "dbl go"; gap: 6px 12px; }
+#hand { grid-area: hand; position: relative; height: var(--handh); touch-action: none; }
+#dbl { grid-area: dbl; }
+#go { grid-area: go; }
+#dbl.gone { visibility: hidden; }
+.hcard {
+  position: absolute; top: 0; width: var(--hw); height: var(--hh); padding: 7px 8px 6px; text-align: left; color: var(--ink);
+  transform: translateY(var(--y, 0)) rotate(var(--rot, 0deg)); transform-origin: 50% 100%;
+  transition: transform .16s cubic-bezier(.3, 1.3, .5, 1);
+}
+.hcard:hover, .hcard:focus-visible { transform: translateY(calc(var(--y, 0px) - 12px)) rotate(var(--rot, 0deg)); }
+.hcard:focus-visible { z-index: 19 !important; }
+/* a hovered card keeps the pointer while it lifts, so it cannot flicker at its edge */
+.hcard:hover::after { content: ""; position: absolute; inset: -4px -4px -16px; }
+.hcard.up { transform: translateY(var(--lift)) scale(var(--grow)); z-index: 20 !important; }
+.hcard .face { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+.c-cat { font-size: 13px; line-height: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hcard .c-ans { margin: auto 0; font: 19px/1.05 var(--disp); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hcard .c-ans.long, .scard .c-ans.long { font-size: 16px; }
+.hcard .c-ans.xlong, .scard .c-ans.xlong { font-size: 13px; }
+.tcard .c-ans.long { font-size: calc(var(--tfs) - 2px); }
+.tcard .c-ans.xlong { font-size: calc(var(--tfs) - 4px); }
+.c-by { font-size: 15px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spine { display: none; position: absolute; left: 3px; top: 8px; bottom: 8px; width: 24px; writing-mode: vertical-rl; transform: rotate(180deg); font: 16px/24px var(--disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: end; }
+.tight .hcard:not(.up):not(:last-child) .face { visibility: hidden; }
+.tight .hcard:not(.up):not(:last-child) .spine { display: block; }
+.hcard.deal { animation: deal .42s backwards cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes deal { from { transform: translateY(-90px) rotate(-16deg); opacity: 0; } }
+.hcard.toss { transform: translateY(-130px) rotate(22deg) scale(.8) !important; opacity: 0; transition: transform .32s ease-in, opacity .32s; }
+
+/* ---------- the Stack ---------- */
+.stackstage { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.scene.stacking .ring, .scene.stacking .under, .scene.stacking .sd { display: none; }
+.sothers { display: flex; gap: 14px; }
+.sothers .who { position: relative; line-height: 0; }
+.sothers .av { width: 36px; height: 36px; }
+.sothers .tick { position: absolute; right: -9px; top: -7px; width: 24px; height: 24px; min-width: 0; padding: 0; animation: pop .3s; }
+.sothers .tick .ic { width: 15px; height: 15px; stroke-width: 3.4; }
+.sboard { width: 100%; max-width: 720px; padding: 12px 10px 8px; display: flex; flex-direction: column; gap: 8px; color: var(--sheet); }
+.pays, .srow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.pays span { justify-self: center; }
+.paychip { min-width: 32px; height: 32px; padding: 0 5px; font-size: 21px; color: var(--sheet); transition: transform .15s; }
+.paychip.now { color: var(--ink); transform: scale(1.25); }
+.slot { height: var(--sloth, 128px); position: relative; }
+.slot .ph, .scard { position: absolute; inset: 0; }
+.scard { padding: 7px 8px 6px; text-align: left; color: var(--ink); transition: transform .14s; }
+.scard.sel { transform: translateY(-7px); }
+.scard:focus-visible { outline-color: var(--sheet); }
+.scard .c-ans { margin: auto 0; font: 20px/1.05 var(--disp); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.scard .face { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+.srow.tight .scard .face { display: none; }
+.srow.tight .scard .spine { display: block; left: calc(50% - 12px); }
+.sends { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1; }
+.sends i { flex: 1; height: 0; border-top: 2px dashed rgba(255, 250, 240, .5); }
+.sctl { display: flex; justify-content: center; gap: 12px; }
+.sctl button { width: 48px; height: 44px; display: grid; place-items: center; color: var(--sheet); }
+.sctl button:disabled { opacity: .28; }
+.sctl :focus-visible { outline-color: var(--sheet); }
+.sreveal { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 8px; }
+.skyboard { position: relative; padding: 12px 8px 10px 40px; }
+.levels { position: absolute; left: 6px; bottom: 10px; width: 30px; }
+.levels .chip { position: absolute; left: 0; min-width: 30px; height: 26px; padding: 0 3px; font-size: 19px; color: var(--sheet); }
+.towers, .feet { display: flex; justify-content: center; gap: var(--tg); }
+.feet { padding: 0 8px 0 40px; }
+.tower { width: var(--tw); height: var(--th); flex: none; position: relative; display: flex; flex-direction: column-reverse; gap: var(--sg); }
+.tower::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: -4px; border-top: 2px dashed rgba(255, 250, 240, .45); }
+.slab { height: var(--slh); flex: none; position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 5px; color: #8d8172; transition: transform .75s cubic-bezier(.35, 0, .6, 1), opacity .75s; animation: slabin .35s backwards cubic-bezier(.3, 1.3, .5, 1); }
+.slab.face { animation: flip .45s; color: var(--ink); }
+.slab .ic { width: 18px; height: 18px; stroke-width: 2; }
+.slab .chip { min-width: var(--srk); width: var(--srk); height: var(--srk); padding: 0; font-size: var(--srf); flex: none; }
+.slab .chip .ic { width: 60%; height: 60%; }
+.slab .c-ans { flex: 1; min-width: 0; font: 17px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes slabin { from { transform: translateY(-60px); opacity: 0; } }
+.tower .pay { position: absolute; left: 50%; margin-left: -19px; min-width: 38px; z-index: 3; animation: markin .45s; }
+.tower.fell .slab { opacity: .5; }
+.foot { width: var(--tw); flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.foot .who { position: relative; line-height: 0; }
+.foot .av { width: var(--fav); height: var(--fav); }
+.foot .sname { font: var(--ffs)/1 var(--disp); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foot .score { min-width: 28px; height: 28px; padding: 0 4px; font-size: 19px; }
+.foot .tick { position: absolute; right: -8px; top: -7px; width: 22px; height: 22px; min-width: 0; padding: 0; animation: pop .3s; }
+.foot .tick .ic { width: 14px; height: 14px; stroke-width: 3.4; }
+.foot.fell { opacity: .45; }
 
 /* ---------- 5. end ---------- */
-.endcols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: 100%; max-width: 920px; margin: 0 auto; }
+.endcols { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; width: 100%; max-width: 780px; margin: 0 auto; }
 .endcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .board { display: flex; flex-direction: column; gap: 8px; }
-.brow { display: grid; grid-template-columns: 26px 36px minmax(0, 1fr) auto 44px; gap: 8px; align-items: center; min-height: 48px; padding: 0 10px; animation: laid .4s backwards; }
+.brow { display: grid; grid-template-columns: 22px 36px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; padding: 0 8px 0 10px; animation: laid .4s backwards; }
+@keyframes laid { from { transform: translateY(26px) scale(.9); opacity: 0; } }
 .brow .place { font: 22px/1 var(--disp); }
 .brow .av { width: 36px; height: 36px; }
 .brow .bn { font: 21px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.brow .reads { display: inline-flex; align-items: center; gap: 5px; font-size: 16px; color: var(--soft); white-space: nowrap; }
-.brow .reads .av { width: 26px; height: 26px; }
-.brow .sc { font: 26px/1 var(--disp); text-align: right; font-variant-numeric: tabular-nums; }
 .brow .crown { position: absolute; left: 30px; top: -12px; width: 26px; height: 26px; z-index: 2; }
-.brow .crown svg { width: 100%; height: 100%; fill: #f7d04a; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.revtabs { display: flex; gap: 8px; }
+.brow .crown svg { width: 100%; height: 100%; fill: var(--sheet); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.revtabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .revtab { width: 48px; height: 48px; display: grid; place-items: center; }
 .revtab .av { width: 40px; height: 40px; }
 .revtab[aria-selected="true"] { outline: 3px solid var(--ink); outline-offset: 0; border-radius: 50%; }
-.revname { font: 22px/1 var(--disp); align-self: center; margin-left: 6px; }
-.revlists { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.rev { padding: 10px 12px 12px; min-width: 0; }
-.rev h3 { margin: 0 0 6px; font: 400 20px/1.1 var(--disp); }
-.rev li { display: flex; gap: 8px; align-items: center; min-height: 25px; font-size: 18px; line-height: 1.1; animation: laid .35s backwards; }
-.rev li b { width: 20px; flex: none; font: 20px/1 var(--disp); font-weight: 400; text-align: center; }
-.rev li .ic { width: 20px; height: 20px; flex: none; }
+.revname { font: 22px/1 var(--disp); margin-left: 6px; }
+.revlists { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 12px; }
+.rev { padding: 10px 10px 12px; min-width: 0; }
+.rev h3 { margin: 0 0 6px; font: 400 19px/1.1 var(--disp); }
+.rev li { display: flex; gap: 7px; align-items: center; min-height: 27px; font-size: 17px; line-height: 1.1; animation: laid .35s backwards; }
+.rev li .chip { min-width: 22px; width: 22px; height: 22px; padding: 0; font-size: 16px; flex: none; }
+.rev li .chip .ic { width: 13px; height: 13px; }
 .rev li span { overflow-wrap: anywhere; min-width: 0; }
-.endactions { width: 100%; max-width: 920px; margin: auto auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 6px; }
+.endactions { width: 100%; max-width: 780px; margin: auto auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 6px; }
 
 /* ---------- chat ---------- */
 .chat { flex: none; width: 300px; display: flex; flex-direction: column; padding: 8px 14px 14px; gap: 8px; background: var(--fibre, none), #efe6d2; z-index: 30; }
@@ -261,14 +381,14 @@ button.card.sel { transform: translateY(-7px); }
 .msg span { overflow-wrap: anywhere; }
 .msg.sys { display: block; color: var(--soft); font-size: 16px; }
 .chatform { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; }
-.chatform .send { width: 48px; height: 48px; display: grid; place-items: center; }
+.chatform .send { width: 48px; height: 48px; display: grid; place-items: center; color: var(--sheet); }
 
 /* ---------- phone ---------- */
 @media (max-width: 899px) {
-  :root { --cardh: 96px; }
   .mockbar { justify-content: center; padding: 3px 8px 0; }
   .mockbar nav { width: 100%; justify-content: space-between; }
   .screen { padding: 6px 14px 12px; }
+  .screen:not(#s-play) { margin-bottom: 58px; }
   .ghead { padding: 2px 14px 0; min-height: 48px; }
   .chat { position: absolute; left: 0; right: 0; bottom: 0; top: 18%; width: auto; transform: translateY(105%); transition: transform .22s; visibility: hidden; box-shadow: 0 -6px 24px rgba(42, 33, 28, .25); }
   .chat.open { transform: none; visibility: visible; }
@@ -276,32 +396,40 @@ button.card.sel { transform: translateY(-7px); }
   .seat .av, .seat .drawbtn { width: 64px; height: 64px; }
   .seat .burst { top: 32px; }
   .code span { width: 56px; height: 68px; font-size: 48px; }
-  .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  #hand { min-height: calc(var(--cardh) * 2 + 15px); }
-  .card { padding: 6px 7px 5px; }
-  .card .c-cat { font-size: 13px; line-height: 15px; }
-  .card .c-ans { font-size: 18px; -webkit-line-clamp: 2; }
-  .card .c-by { font-size: 15px; line-height: 16px; }
-  .where { font-size: 20px; }
-  .rule { font-size: 16px; padding: 0 9px; }
   .pickcard { min-height: 250px; }
   .pickcard .cat { font-size: 26px; }
   .endcols { grid-template-columns: 1fr; gap: 16px; }
   .title { font-size: 26px; }
-  .timer { width: 132px; }
+  .obj { font-size: 18px; padding: 0 9px 0 6px; }
+  .where { font-size: 17px; }
+  .d-win, .d-plant, .d-notes, .d-shelf, .d-cat { display: none; }
+  .d-lamp { display: block; left: 150px; top: 0; width: 46px; }
+  .d-band { display: block; }
+  .game.playing .d-band { display: none; }
+  .ocard .oname { font-size: 24px; }
+  .ocard .oline { font-size: 16px; }
 }
 @media (min-width: 900px) {
+  :root { --hw: 112px; --hh: 150px; --handh: 166px; --lift: -30px; --grow: 1.1; }
   #chatbtn { display: none; }
-  :root { --cardh: 156px; }
   .seat .av, .seat .drawbtn { width: 88px; height: 88px; }
   .seat .burst { top: 44px; }
   .seat .tag { margin-left: 22px; }
-  .card { padding: 10px 11px 9px; }
-  .card .c-cat { font-size: 16px; line-height: 18px; }
-  .card .c-ans { font-size: 25px; }
-  .card .c-by { font-size: 18px; line-height: 20px; }
-  .grid6 { gap: 14px; }
   .endactions { margin-top: 20px; }
+  #s-play { margin-top: -56px; padding-top: 5px; padding-bottom: 0; }
+  .trickbar { margin: 0 86px 0 176px; min-height: 50px; }
+  .handrow { grid-template-columns: 104px minmax(0, 1fr) 104px; grid-template-areas: "dbl hand go"; align-items: center; gap: 12px; }
+  .handrow .btn { padding: 0 8px; }
+  .hcard { padding: 9px 10px 8px; }
+  .hcard .c-ans { font-size: 20px; }
+  .hcard .c-ans.long, .scard .c-ans.long { font-size: 18px; }
+  .hcard .c-ans.xlong, .scard .c-ans.xlong { font-size: 15px; }
+  .c-cat { font-size: 15px; line-height: 17px; }
+  .c-by { font-size: 17px; line-height: 18px; }
+  .spine { font-size: 19px; left: 5px; }
+  .sd { display: none; }
+  .slot { --sloth: 140px; }
+  .sboard { padding: 14px 16px 10px; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -317,14 +445,18 @@ button.card.sel { transform: translateY(-7px); }
     <button type="button" data-go="pick">Pick</button>
     <button type="button" data-go="answer">Answer</button>
     <button type="button" data-go="play">Play</button>
+    <button type="button" data-go="objective">Goal</button>
+    <button type="button" data-go="swap">Swap</button>
+    <button type="button" data-go="stack">Stack</button>
     <button type="button" data-go="end">End</button>
   </nav>
 </div>
 
 <div class="frame">
-  <main class="game">
+  <main class="game" id="game">
+    <div class="decor" id="decor" aria-hidden="true"></div>
     <header class="ghead">
-      <span class="wordmark rough" data-shape="line" data-stroke="#b8322a" data-sw="4">Favorites</span>
+      <span class="wordmark rough" data-shape="line" data-sw="4">Favorites</span>
       <span class="gcode" aria-label="Room code">KXQT</span>
       <button type="button" class="iconbtn" id="chatbtn" aria-label="Open chat"><span class="unread" id="unread" hidden>1</span></button>
     </header>
@@ -341,7 +473,7 @@ button.card.sel { transform: translateY(-7px); }
           <label>Your name
             <span class="field rough" data-fill="#fffaf0"><input id="nameinput" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text"></span>
           </label>
-          <button type="button" class="btn rough" id="startbtn" data-fill="#7cc36a" disabled>Start</button>
+          <button type="button" class="btn pri rough" id="startbtn" data-fill="#2a211c" disabled>Start</button>
         </div>
       </div>
     </section>
@@ -351,7 +483,7 @@ button.card.sel { transform: translateY(-7px); }
       <div class="col">
         <div class="topline">
           <h1 class="title">Pick one</h1>
-          <span class="steps" id="pickstep">1 of 2</span>
+          <span class="steps" id="pickstep">1 of 3</span>
           <div class="timer" id="picktimer"></div>
         </div>
         <div class="pair" id="pair"></div>
@@ -366,31 +498,32 @@ button.card.sel { transform: translateY(-7px); }
           <div class="timer" id="anstimer"></div>
         </div>
         <div class="tabs" id="anstabs" role="tablist"></div>
-        <p class="hint">Your top 5 in order, then one you hate.</p>
+        <p class="hint">Top 5 in order, then one you hate.</p>
         <ol class="alist" id="alist"></ol>
-        <button type="button" class="btn rough" id="ansdone" data-fill="#7cc36a">Done</button>
+        <button type="button" class="btn pri rough" id="ansdone" data-fill="#2a211c">Done</button>
       </div>
     </section>
 
-    <!-- 4. Play -->
+    <!-- 4. Play: tricks, the objective, swaps and the Stack all happen at this table -->
     <section class="screen" id="s-play" aria-label="Play">
       <div class="trickbar">
+        <span class="obj rough still" id="obj" data-fill="#fffaf0" data-sw="2.6" data-r="10"></span>
         <span class="where" id="where"></span>
-        <span class="rule rough" id="rule"></span>
+        <div class="timer" id="clock"></div>
       </div>
-      <div class="tablewrap">
-        <div class="grid6" id="table"></div>
-        <div class="announce" id="announce" hidden></div>
+      <p id="status" aria-live="polite"></p>
+      <div class="scene" id="scene">
+        <div class="under" id="under"></div>
+        <div class="ring" id="ring"></div>
+        <div class="stackstage" id="stackstage" hidden></div>
+        <div class="moment" id="moment" hidden></div>
       </div>
-      <div class="statusrow">
-        <p id="status" aria-live="polite"></p>
-        <span class="turnclock" id="turnclock" hidden></span>
+      <div class="handrow" id="handrow">
+        <button type="button" class="btn rough" id="dbl" data-fill="#fffaf0" aria-pressed="false" disabled>Double</button>
+        <div id="hand" aria-label="Your hand"></div>
+        <button type="button" class="btn pri rough" id="go" data-fill="#2a211c" disabled>Play</button>
       </div>
-      <div class="grid6 wait" id="hand" aria-label="Your hand"></div>
-      <div class="actions">
-        <button type="button" class="btn rough" id="dbl" data-fill="#fffaf0" aria-pressed="false" disabled>Double &times;2</button>
-        <button type="button" class="btn rough" id="go" data-fill="#7cc36a" disabled>Play card</button>
-      </div>
+      <p class="watchnote" id="watchnote" hidden>You're in next match</p>
     </section>
 
     <!-- 5. End -->
@@ -408,7 +541,7 @@ button.card.sel { transform: translateY(-7px); }
         </div>
       </div>
       <div class="endactions">
-        <button type="button" class="btn rough" id="again" data-fill="#7cc36a">Play again</button>
+        <button type="button" class="btn pri rough" id="again" data-fill="#2a211c">Play again</button>
         <button type="button" class="btn rough" id="lobby" data-fill="#fffaf0">Return to lobby</button>
       </div>
     </section>
@@ -417,11 +550,11 @@ button.card.sel { transform: translateY(-7px); }
     <div class="modal" id="padmodal" hidden role="dialog" aria-label="Draw your picture">
       <div class="padsheet">
         <h2 class="title">Draw yourself</h2>
-        <div class="pad rough" id="pad" data-fill="#fffaf0" data-sw="4"><svg class="ink" id="padink" viewBox="0 0 100 100"></svg></div>
+        <div class="pad rough still" id="pad" data-fill="#fffaf0" data-sw="4"><svg class="ink" id="padink" viewBox="0 0 100 100"></svg></div>
         <div class="row3">
           <button type="button" class="btn rough" id="padundo" data-fill="#fffaf0">Undo</button>
           <button type="button" class="btn rough" id="padclear" data-fill="#fffaf0">Clear</button>
-          <button type="button" class="btn rough" id="paddone" data-fill="#7cc36a">Done</button>
+          <button type="button" class="btn pri rough" id="paddone" data-fill="#2a211c">Done</button>
         </div>
       </div>
     </div>
@@ -433,7 +566,7 @@ button.card.sel { transform: translateY(-7px); }
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <form class="chatform" id="chatform" autocomplete="off">
       <span class="field rough" data-fill="#fffaf0"><input id="chatinput" maxlength="120" placeholder="Say something" aria-label="Message"></span>
-      <button class="send rough" data-fill="#7cc36a" aria-label="Send"></button>
+      <button class="send rough" data-fill="#2a211c" aria-label="Send"></button>
     </form>
   </aside>
 </div>
@@ -442,12 +575,11 @@ button.card.sel { transform: translateY(-7px); }
 "use strict";
 
 /* =====================================================================
-   The card rules, in one pure function.
-   ranks: one number per played card, in the order they were played.
-          1 to 5 is the writer's rank; 6 is the card they hate.
-          In a Pairs trick each player plays two, so each entry is [rank, rank].
+   The card rules, as pure functions.
+   ranks: one number per played card. 1 to 5 is the writer's rank; 6 is the card they hate.
+          In Pairs each player plays two, so each entry is [rank, rank].
    kind:  "normal", "middle", "worst", "odd" or "pairs".
-   Returns the positions (indexes into ranks) that win. Empty means nobody.
+   trickWinners returns the positions (indexes into ranks) that win. Empty means nobody.
    ===================================================================== */
 function trickWinners(ranks, kind) {
   const all = ranks.map((_, i) => i);
@@ -475,7 +607,7 @@ function trickWinners(ranks, kind) {
   return withBest((r) => r);
 }
 
-/* Points for one trick. plays: [{pid, cards, double}] in play order; cards holds one card, or two in Pairs. */
+/* Points for one trick. plays: [{pid, cards, double}]; cards holds one card, or two in Pairs. */
 const playRank = (p, kind) => (kind === "pairs" ? p.cards.map((c) => c.rank) : p.cards[0].rank);
 function scoreTrick(plays, kind, value) {
   const win = trickWinners(plays.map((p) => playRank(p, kind)), kind);
@@ -484,6 +616,18 @@ function scoreTrick(plays, kind, value) {
     return p.double ? -value : 0;          // a wrong Double loses the trick's points
   });
   return { win, deltas };
+}
+
+/* The Stack. ranks: a stack's cards from the first laid to the last. It stands while each rank is
+   equal to or worse than the one before; stackFall gives the first card out of order, or -1. */
+const STACK_PAY = [2, 4, 7, 11, 16];       // for 2, 3, 4, 5 and 6 cards
+function stackFall(ranks) {
+  for (let i = 1; i < ranks.length; i++) if (ranks[i] < ranks[i - 1]) return i;
+  return -1;
+}
+function stackScore(ranks) {
+  if (ranks.length < 2 || ranks.length > 6) return 0;
+  return stackFall(ranks) < 0 ? STACK_PAY[ranks.length - 2] : 0;
 }
 
 /* ---------- small helpers ---------- */
@@ -511,23 +655,33 @@ function rng(seed) {                        // mulberry32
   };
 }
 const params = new URLSearchParams(location.search);
-const FAST = params.has("fast") ? 0.08 : 1;  // ?fast=1 speeds the scripted players up, for checks
+const fastAsked = +params.get("fast");
+const FAST = !params.has("fast") ? 1 : fastAsked > 0 && fastAsked < 1 ? fastAsked : 0.08;   // ?fast=1 speeds the scripted players, the waits and the timers up, for checks; ?fast=0.3 sets the factor
+const WATCH = params.has("watch");           // ?watch=1: the page of someone who joined after the start
+const FORCE_LAST = params.has("last");       // ?last=1: the viewer is the one who picks the objective
+const SEATS = Math.max(3, Math.min(8, +params.get("players") || 5));   // ?players=3..8
 let seedCounter = params.has("seed") ? +params.get("seed") : (Date.now() % 100000);
+const uiRand = Math.random;                  // timings and chatter only; the match itself runs on its seed
+
+/* seconds for each timed screen (the ticket's Numbers) */
+const T = { pick: 15, answer: 200, trick: 20, objective: 15, swap: 20, stack: 45 };
 
 /* ---------- icons, drawn ---------- */
 const ICONS = {
   chat: "M4 5.5h16v10.5h-9l-4.5 3.5v-3.5H4z",
   up: "M6 14.5l6-6 6 6",
   down: "M6 9.5l6 6 6-6",
+  left: "M14.5 6l-6 6 6 6",
+  right: "M9.5 6l6 6-6 6",
   grip: "M5 8.5h14M5 12.5h14M5 16.5h14",
   x: "M6 6l12 12M18 6L6 18",
   pencil: "M4.5 19.5l1-4.5L16.5 4l3.5 3.5L9 18.5zM14 6.5l3.5 3.5",
   crown: "M4 18.5L5.5 8l4.5 5 2-7.5 2 7.5 4.5-5L20 18.5z",
   hate: "M12 20C3 13.5 3.5 5.5 8 5.5c2.2 0 3.6 1.6 4 3 .4-1.4 1.8-3 4-3 4.5 0 5 8-4 14.5zM12 8.5l-1.8 3.2 3 1.8-1.7 3.2",
   clock: "M12 4.5a7.5 7.5 0 1 0 .01 0zM12 8v4.5l3 2",
-  star: "M12 3.5l2.5 5.6 6 .6-4.5 4 1.3 6-5.3-3.2-5.3 3.2 1.3-6-4.5-4 6-.6z",
   check: "M5 12.5l4.5 4.5L19 7",
   send: "M4 12l16-7-6 15-2.5-6z",
+  eye: "M3 12c3-4.6 6-6.5 9-6.5s6 1.9 9 6.5c-3 4.6-6 6.5-9 6.5S6 16.6 3 12zM12 9.6a2.4 2.4 0 1 0 .01 0z",
   plor: "M6 5.5h12a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 17V7A1.5 1.5 0 0 1 6 5.5zM9.5 15.5V9h3a2 2 0 0 1 0 4h-3",
   scribble: "M3.5 15c2-7 4-7 5-1s3 4 4-2 3-6 4 0 2 3 4 0"
 };
@@ -537,9 +691,12 @@ function icon(name) {
   return s;
 }
 
-/* ---------- crayons and players (all made up) ---------- */
+/* ---------- crayons and players (all made up) ----------
+   The eight crayon colours mean "this player" and nothing else. Numbers, buttons and decor never use them. */
 const INK = "#2a211c";
 const SHEET = "#fffaf0";
+const KRAFT = "#e6d9bd";
+const PENCIL = "#8d8172";
 const CRAYONS = [
   { name: "green",  wax: "#7cc36a", edge: "#3d8a34" },
   { name: "red",    wax: "#f0685c", edge: "#b8322a" },
@@ -548,7 +705,8 @@ const CRAYONS = [
   { name: "blue",   wax: "#6eb4ee", edge: "#2c6fb5" },
   { name: "purple", wax: "#b091e8", edge: "#6f4bb8" },
   { name: "pink",   wax: "#f49ac1", edge: "#c44d86" },
-  { name: "brown",  wax: "#c9976b", edge: "#8a5a33" }
+  { name: "brown",  wax: "#c9976b", edge: "#8a5a33" },
+  { name: "pencil", wax: "#ddd6ca", edge: PENCIL }      // someone watching: no crayon yet
 ];
 const arc = (cx, cy, rx, ry, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => {
   const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
@@ -558,6 +716,7 @@ const rays = (cx, cy, r0, r1, n) => Array.from({ length: n }, (_, i) => {
   const a = i / n * 2 * Math.PI;
   return [[cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)], [cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)]];
 });
+const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
 const PICS = {
   squiggle: [[[30, 34], [70, 38], [32, 48], [68, 54], [34, 64], [66, 70]]],
   smiley: [arc(50, 50, 30, 30, 0, 360, 12), [[38, 40], [39, 47]], [[62, 40], [61, 47]], arc(50, 52, 17, 15, 20, 160, 6)],
@@ -569,7 +728,8 @@ const PICS = {
           [[42, 44], [42, 50]], [[58, 44], [58, 50]]],
   flower: [arc(50, 42, 7, 7, 0, 360, 8), arc(50, 24, 8, 10, 0, 360, 8), arc(67, 36, 10, 8, 0, 360, 8), arc(61, 56, 8, 10, 0, 360, 8),
            arc(39, 56, 8, 10, 0, 360, 8), arc(33, 36, 10, 8, 0, 360, 8), [[50, 66], [48, 88]]],
-  star: [[[50, 16], [59, 40], [84, 41], [64, 57], [72, 82], [50, 67], [28, 82], [36, 57], [16, 41], [41, 40], [50, 16]]]
+  star: [[[50, 16], [59, 40], [84, 41], [64, 57], [72, 82], [50, 67], [28, 82], [36, 57], [16, 41], [41, 40], [50, 16]]],
+  glasses: [arc(36, 48, 12, 12, 0, 360, 10), arc(64, 48, 12, 12, 0, 360, 10), [[48, 46], [52, 46]], [[24, 46], [16, 40]], [[76, 46], [84, 40]], arc(50, 66, 10, 5, 20, 160, 5)]
 };
 const PLAYERS = [
   { name: "Robin", user: "@robin",   pic: PICS.squiggle },   // the viewer, and the host
@@ -579,58 +739,87 @@ const PLAYERS = [
   { name: "Bex",   user: "",         pic: PICS.fish },
   { name: "Otis",  user: "@otis88",  pic: PICS.ghost },
   { name: "Lark",  user: "",         pic: PICS.flower },
-  { name: "Kit",   user: "",         pic: PICS.star }
+  { name: "Kit",   user: "",         pic: PICS.star },
+  { name: "Pip",   user: "",         pic: PICS.glasses }     // joined late: watching
 ];
-const ME = 0;
-const MATCH_IDS = [1, 2, 3, 4, 0];           // the 5 player match: seats left to right, the viewer last
+const WATCHER = 8;
+const ME = WATCH ? WATCHER : 0;
 const nameOf = (pid) => PLAYERS[pid].name;
 const seatName = (pid) => (pid === ME ? "You" : nameOf(pid));
 
-/* The viewer's categories: [from Plor, written by a player] for each of the two picks. */
+/* The viewer's categories: [from Plor, written by a player] for each of the three picks. */
+const L = (cat, items) => ({ cat, items: items.split("|") });
 const PAIRS = [
-  [{ cat: "Pizza toppings",  items: ["Pepperoni", "Mushrooms", "Extra cheese", "Olives", "Jalapenos", "Pineapple"] },
-   { cat: "Rainy day plans", items: ["Movie marathon", "Baking", "Long nap", "Video games", "Puzzles", "Cleaning"] }],
-  [{ cat: "Movie snacks",    items: ["Popcorn", "Nachos", "Sour candy", "Pretzels", "Slushie", "Licorice"] },
-   { cat: "2am fast food",   items: ["Fries", "Nuggets", "Tacos", "Milkshake", "Burger", "Fish sandwich"] }]
+  [L("Pizza toppings", "Pepperoni|Mushrooms|Extra cheese|Olives|Jalapenos|Pineapple"),
+   L("Rainy day plans", "Movie marathon|Baking|Long nap|Video games|Puzzles|Cleaning")],
+  [L("Movie snacks", "Popcorn|Nachos|Sour candy|Pretzels|Slushie|Licorice"),
+   L("2am fast food", "Fries|Nuggets|Tacos|Milkshake|Burger|Fish sandwich")],
+  [L("Board games", "Catan|Uno|Scrabble|Clue|Jenga|Monopoly"),
+   L("At a picnic", "Sandwiches|Lemonade|Frisbee|Blanket|Watermelon|Ants")]
 ];
-const picks = [0, 0];
-const myLists = () => [PAIRS[0][picks[0]], PAIRS[1][picks[1]]];
+const picks = [0, 0, 0];
+const myLists = () => PAIRS.map((pair, i) => pair[picks[i]]);
 const BOT_LISTS = {
-  1: [{ cat: "Breakfasts",        items: ["Pancakes", "Bagel", "Waffles", "Omelette", "Cereal", "Oatmeal"] },
-      { cat: "Pets to own",       items: ["Dog", "Cat", "Rabbit", "Parrot", "Turtle", "Snake"] }],
-  2: [{ cat: "Ice cream flavors", items: ["Mint chip", "Vanilla", "Cookie dough", "Strawberry", "Pistachio", "Rum raisin"] },
-      { cat: "Karaoke picks",     items: ["Power ballad", "80s pop", "Boy band", "Country", "Rap", "Opera"] }],
-  3: [{ cat: "Road trip snacks",  items: ["Chips", "Gummy bears", "Beef jerky", "Trail mix", "Donuts", "Raisins"] },
-      { cat: "Superpowers",       items: ["Flying", "Time travel", "Invisibility", "Teleporting", "Mind reading", "Super smell"] }],
-  4: [{ cat: "Sandwiches",        items: ["Grilled cheese", "BLT", "Club", "Tuna melt", "Meatball sub", "Egg salad"] },
-      { cat: "Weekend plans",     items: ["Sleeping in", "Brunch", "Hiking", "Thrifting", "Beach day", "Errands"] }]
+  1: [L("Breakfasts", "Pancakes|Bagel|Waffles|Omelette|Cereal|Oatmeal"),
+      L("Pets to own", "Dog|Cat|Rabbit|Parrot|Turtle|Snake"),
+      L("Fruits", "Mango|Strawberry|Peach|Grapes|Apple|Grapefruit")],
+  2: [L("Ice cream flavors", "Mint chip|Vanilla|Cookie dough|Strawberry|Pistachio|Rum raisin"),
+      L("Karaoke picks", "Power ballad|80s pop|Boy band|Country|Rap|Opera"),
+      L("Weather", "Sunny|Snow|Thunderstorm|Fog|Drizzle|Humid")],
+  3: [L("Road trip snacks", "Chips|Gummy bears|Beef jerky|Trail mix|Donuts|Raisins"),
+      L("Superpowers", "Flying|Time travel|Invisibility|Teleporting|Mind reading|Super smell"),
+      L("Hobbies", "Painting|Climbing|Baking bread|Chess|Knitting|Jogging")],
+  4: [L("Sandwiches", "Grilled cheese|BLT|Club|Tuna melt|Meatball sub|Egg salad"),
+      L("Weekend plans", "Sleeping in|Brunch|Hiking|Thrifting|Beach day|Errands"),
+      L("Zoo animals", "Otter|Red panda|Penguin|Giraffe|Tiger|Flamingo")],
+  5: [L("Pasta shapes", "Rigatoni|Penne|Spaghetti|Bow ties|Shells|Angel hair"),
+      L("Card games", "Uno|Poker|Go Fish|Solitaire|Hearts|War"),
+      L("Camping", "Campfire|Stargazing|S'mores|Canoeing|Tent|Mosquitoes")],
+  6: [L("Flowers", "Sunflower|Tulip|Peony|Daisy|Lavender|Carnation"),
+      L("Drinks", "Lemonade|Iced tea|Cocoa|Coffee|Smoothie|Tomato juice"),
+      L("School subjects", "Art|Music|History|Science|Gym|Algebra")],
+  7: [L("Cookies", "Chocolate chip|Snickerdoodle|Shortbread|Oreo|Gingersnap|Oatmeal raisin"),
+      L("Vacation spots", "Beach|Mountains|Big city|Lake cabin|Theme park|Cruise"),
+      L("Vegetables", "Corn|Carrots|Potatoes|Broccoli|Peas|Beets")]
 };
-const listsOf = (pid) => (pid === ME ? myLists() : BOT_LISTS[pid]);
+const listsOf = (pid) => (pid === 0 ? myLists() : BOT_LISTS[pid]);
 
 /* =====================================================================
-   Crayon lines. Every .rough element gets an SVG behind it holding three
-   slightly different drawings of its outline; the boil shows one at a time.
+   Crayon lines. Every .rough element gets an SVG behind it holding its outline.
+   A line that breathes is drawn VARS times along one small, smooth drift, and the page steps
+   through the drawings there and back, about 11 a second. A .still element (a card, a number)
+   is drawn once and never moves.
    ===================================================================== */
 const PAD = 8;
+const VARS = 11;                 // drawings of one line: 20 steps there and back, about 1.8 s
+const STEP_MS = 90;
+const DRIFT = 0.55;              // px a point strays from its place while it breathes
+function drift(pts, rand, amp, count) {
+  const sway = pts.map(() => [(rand() * 2 - 1) * amp, (rand() * 2 - 1) * amp, (rand() * 2 - 1) * amp * 0.5, (rand() * 2 - 1) * amp * 0.5]);
+  return Array.from({ length: count }, (_, k) => {
+    const t = Math.PI * k / (VARS - 1), c1 = Math.cos(t), c2 = Math.cos(2 * t);
+    return pts.map((p, i) => [p[0] + sway[i][0] * c1 + sway[i][2] * c2, p[1] + sway[i][1] * c1 + sway[i][3] * c2]);
+  });
+}
+const fmt = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
 function smoothClosed(pts) {
   const n = pts.length;
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  const f = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
-  let d = "M" + f(mid(pts[n - 1], pts[0]));
-  for (let i = 0; i < n; i++) d += "Q" + f(pts[i]) + " " + f(mid(pts[i], pts[(i + 1) % n]));
+  let d = "M" + fmt(mid(pts[n - 1], pts[0]));
+  for (let i = 0; i < n; i++) d += "Q" + fmt(pts[i]) + " " + fmt(mid(pts[i], pts[(i + 1) % n]));
   return d + "Z";
 }
 function smoothOpen(pts) {
-  const f = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
-  if (pts.length === 1) return "M" + f(pts[0]) + "l0.1 0.1";
-  let d = "M" + f(pts[0]);
+  if (pts.length === 1) return "M" + fmt(pts[0]) + "l0.1 0.1";
+  let d = "M" + fmt(pts[0]);
   for (let i = 1; i < pts.length - 1; i++) {
     const m = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2];
-    d += "Q" + f(pts[i]) + " " + f(i === pts.length - 2 ? pts[i + 1] : m);
+    d += "Q" + fmt(pts[i]) + " " + fmt(i === pts.length - 2 ? pts[i + 1] : m);
   }
-  if (pts.length === 2) d += "L" + f(pts[1]);
+  if (pts.length === 2) d += "L" + fmt(pts[1]);
   return d;
 }
+const polyline = (pts) => "M" + pts.map(fmt).join("L");
 function rectPoints(w, h, r, j, rand) {
   const pts = [];
   const jit = () => (rand() * 2 - 1) * j;
@@ -667,34 +856,32 @@ function drawRough(e) {
   const shape = d.shape || "rect";
   const sw = +(d.sw || 3.2);
   const j = shape === "circle" ? Math.min(2.2, w / 22) : 1.9;
+  const count = e.classList.contains("still") ? 1 : VARS;
   svg.setAttribute("width", w + 2 * PAD);
   svg.setAttribute("height", h + 2 * PAD);
   svg.setAttribute("viewBox", -PAD + " " + -PAD + " " + (w + 2 * PAD) + " " + (h + 2 * PAD));
   svg.textContent = "";
-  for (let k = 0; k < 3; k++) {
-    const rand = rng(e._seed * 31 + k * 7);
-    const g = svgEl("g", { class: "v" + k });
-    const make = () => {
-      if (shape === "circle") return smoothClosed(circlePoints(w, h, j, rand));
-      if (shape === "line") return smoothOpen(linePoints(w, d.at === "top" ? 0 : h - 2, 1.6, rand));
-      return smoothClosed(rectPoints(w, h, Math.min(+(d.r || 13), w / 2, h / 2), j, rand));
-    };
-    const a = make();
-    if (d.fill && shape !== "line") {
-      const fill = svgEl("path", { d: a });
-      fill.style.fill = d.fill;
-      g.append(fill);
-    }
-    // two passes of the crayon, the second lighter
-    const first = svgEl("path", { d: a, fill: "none", "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round" });
-    first.style.stroke = d.stroke || INK;
-    if (d.dash) first.setAttribute("stroke-dasharray", d.dash);
-    g.append(first);
-    if (!d.dash) {
-      const second = svgEl("path", { d: make(), fill: "none", "stroke-width": sw * 0.6, "stroke-linecap": "round", opacity: ".5" });
-      second.style.stroke = d.stroke || INK;
-      g.append(second);
-    }
+  const rand = rng(e._seed * 31 + 7);
+  const outline = () => {
+    if (shape === "circle") return circlePoints(w, h, j, rand);
+    if (shape === "line") return linePoints(w, d.at === "top" ? 0 : h - 2, 1.6, rand);
+    return rectPoints(w, h, Math.min(+(d.r || 13), w / 2, h / 2), j, rand);
+  };
+  const toPath = shape === "line" ? smoothOpen : smoothClosed;
+  const first = drift(outline(), rand, DRIFT, count);
+  const second = d.dash ? null : drift(outline(), rand, DRIFT, count);   // a second, lighter pass of the crayon
+  if (d.fill && shape !== "line") {
+    const area = svgEl("path", { d: toPath(first[0]) });
+    area.style.fill = d.fill;
+    svg.append(area);
+  }
+  for (let k = 0; k < count; k++) {
+    const g = svgEl("g", { class: count === 1 ? "vs" : "v" + k, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" });
+    g.style.stroke = d.stroke || INK;
+    const a = svgEl("path", { d: toPath(first[k]), "stroke-width": sw });
+    if (d.dash) a.setAttribute("stroke-dasharray", d.dash);
+    g.append(a);
+    if (second) g.append(svgEl("path", { d: toPath(second[k]), "stroke-width": sw * 0.6, opacity: ".5" }));
     svg.append(g);
   }
 }
@@ -704,6 +891,35 @@ function roughBox(tag, cls, opts) {
   const e = el(tag, cls + " rough");
   Object.assign(e.dataset, opts || {});
   return rough(e);
+}
+/* change what a rough element holds without losing its outline */
+function setKids(e, ...kids) {
+  const keep = e._rb;
+  e.textContent = "";
+  if (keep) e.append(keep);
+  e.append(...kids);
+}
+function restyle(e, opts) { Object.assign(e.dataset, opts); drawRough(e); }
+
+/* a loose drawing from lists of points: a portrait, an objective's picture, a piece of decor */
+function sketch(strokes, o) {
+  const svg = svgEl("svg", { viewBox: o.vb, class: o.cls, "aria-hidden": "true" });
+  const count = o.still ? 1 : VARS;
+  const rand = rng(o.seed || 3);
+  const lines = strokes.map((s) => {
+    const pts = (s.p || s).map((q) => [q[0] + (rand() * 2 - 1) * o.jit, q[1] + (rand() * 2 - 1) * o.jit]);
+    return { fill: s.fill, moves: drift(pts, rand, o.amp, count) };
+  });
+  for (let k = 0; k < count; k++) {
+    const g = svgEl("g", { class: count === 1 ? "vs" : "v" + k });
+    lines.forEach((ln) => {
+      const path = svgEl("path", { d: o.curve ? smoothOpen(ln.moves[k]) : polyline(ln.moves[k]) });
+      if (ln.fill) path.style.fill = ln.fill;
+      g.append(path);
+    });
+    svg.append(g);
+  }
+  return svg;
 }
 
 /* paper tooth for the wax, and fibres for the paper: two small tiles made once */
@@ -730,39 +946,35 @@ function roughBox(tag, cls, opts) {
   document.documentElement.style.setProperty("--fibre", "url(" + f.toDataURL() + ")");
 })();
 
-/* the boil: step through the three drawings, four times a second */
+/* the breathing: step through the drawings, there and back. Off under reduced motion and while the tab is hidden. */
+(function boilRules() {
+  let css = "";
+  for (let k = 1; k < VARS; k++) {
+    css += ".v" + k + "{display:none}html[data-f=\"" + k + "\"] .v0{display:none}html[data-f=\"" + k + "\"] .v" + k + "{display:inline}";
+  }
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.append(style);
+})();
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let boilTimer = 0, boilFrame = 0;
+let boilTimer = 0, boilStep = 0;
 function setBoil() {
   clearInterval(boilTimer);
   boilTimer = 0;
-  document.documentElement.classList.remove("f1", "f2");
+  delete document.documentElement.dataset.f;
   if (reduceMotion.matches) return;
   boilTimer = setInterval(() => {
     if (document.hidden) return;
-    boilFrame = (boilFrame + 1) % 3;
-    const c = document.documentElement.classList;
-    c.toggle("f1", boilFrame === 1);
-    c.toggle("f2", boilFrame === 2);
-  }, 250);
+    boilStep = (boilStep + 1) % (2 * VARS - 2);
+    document.documentElement.dataset.f = String(boilStep < VARS ? boilStep : 2 * VARS - 2 - boilStep);
+  }, STEP_MS);
 }
 reduceMotion.addEventListener("change", setBoil);
 
 /* ---------- pictures ---------- */
 function picSvg(pid) {
-  const p = PLAYERS[pid];
-  const svg = svgEl("svg", { class: "pic wax", viewBox: "0 0 100 100", "aria-hidden": "true" });
+  const svg = sketch(PLAYERS[pid].pic, { vb: "0 0 100 100", cls: "pic wax", jit: 0.9, amp: 1, curve: true, seed: pid * 97 + 5 });
   svg.style.stroke = CRAYONS[pid].edge;
-  for (let k = 0; k < 3; k++) {
-    const rand = rng(pid * 97 + k * 13 + 5);
-    const g = svgEl("g", { class: "v" + k });
-    p.pic.forEach((stroke) => {
-      const ox = (rand() * 2 - 1) * 0.9, oy = (rand() * 2 - 1) * 0.9;
-      const pts = stroke.map((q) => [q[0] + ox + (rand() * 2 - 1) * 0.8, q[1] + oy + (rand() * 2 - 1) * 0.8]);
-      g.append(svgEl("path", { d: smoothOpen(pts) }));
-    });
-    svg.append(g);
-  }
   return svg;
 }
 function avatar(pid) {
@@ -771,50 +983,143 @@ function avatar(pid) {
   return a;
 }
 function refreshMyPics() {
-  document.querySelectorAll('.av[data-pid="0"] .pic').forEach((old) => old.replaceWith(picSvg(ME)));
+  document.querySelectorAll('.av[data-pid="0"] .pic').forEach((old) => old.replaceWith(picSvg(0)));
+}
+/* a number or a mark: always ink on paper white, or white on ink */
+function chip(text, cls, dark) {
+  const c = roughBox("span", "chip still " + (cls || "") + (dark ? " dark" : ""), dark ? { fill: INK, sw: "2", r: "5" } : { shape: "circle", fill: SHEET, sw: "2.6" });
+  if (text != null) c.append(text);
+  return c;
+}
+function rankChip(rank, cls) {
+  if (rank !== 6) return chip(String(rank), cls);
+  const c = roughBox("span", "chip still dark " + (cls || ""), { shape: "circle", fill: INK, sw: "2" });
+  c.append(icon("hate"), el("span", "vh", "hated"));
+  return c;
+}
+/* an answer as it is written on a card: a long word is written smaller instead of being broken */
+function answer(text) {
+  const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
+  return el("span", "c-ans" + (longest > 10 ? " xlong" : longest > 7 ? " long" : ""), text);
+}
+function tick() {
+  const t = roughBox("span", "chip still dark tick", { shape: "circle", fill: INK, sw: "2" });
+  t.append(icon("check"), el("span", "vh", "ready"));
+  return t;
 }
 
-/* ---------- screens and cancellable waits ---------- */
+/* ---------- decor: one room behind every screen, in pencil and kraft ---------- */
+const PALE = "#ece2cb";
+const DOODLES = {
+  window: { vb: "0 0 100 124", s: [
+    { p: box(10, 8, 80, 94), fill: "#f1e9d6" }, [[50, 8], [50, 102]], [[10, 55], [90, 55]],
+    { p: [[3, 104], [97, 104], [95, 112], [5, 112], [3, 104]], fill: PALE },
+    arc(71, 31, 9, 9, 50, 290, 8), [[24, 38], [25, 39]], [[36, 22], [37, 23]], [[30, 30], [31, 31]],
+    arc(22, 82, 6, 6, 180, 360, 5).concat(arc(33, 80, 8, 8, 200, 370, 6), [[41, 86], [16, 86]]),
+    arc(70, 78, 13, 4, 180, 360, 6) ] },
+  plant: { vb: "0 0 90 130", s: [
+    { p: [[46, 92], [32, 62], [22, 30], [40, 54], [46, 92]], fill: PALE }, { p: [[46, 92], [50, 52], [60, 16], [64, 54], [46, 92]], fill: PALE },
+    { p: [[46, 92], [66, 68], [84, 50], [74, 76], [46, 92]], fill: PALE }, { p: [[46, 92], [24, 78], [6, 70], [20, 86], [46, 92]], fill: PALE },
+    { p: [[24, 92], [68, 92], [62, 126], [30, 126], [24, 92]], fill: KRAFT }, [[28, 101], [64, 101]] ] },
+  notes: { vb: "0 0 100 96", s: [
+    { p: [[6, 12], [50, 6], [54, 48], [10, 54], [6, 12]], fill: "#f4ecd9" }, arc(29, 11, 3, 3, 0, 360, 6),
+    arc(30, 31, 7, 7, 0, 360, 8)].concat(rays(30, 31, 10, 14, 6), [
+    { p: [[52, 44], [94, 50], [90, 92], [48, 86], [52, 44]], fill: "#f4ecd9" }, arc(73, 49, 3, 3, 0, 360, 6),
+    [[71, 82], [60, 68], [64, 61], [71, 67], [78, 61], [82, 68], [71, 82]] ]) },
+  shelf: { vb: "0 0 100 74", s: [
+    [[2, 64], [98, 64]], [[12, 64], [12, 72]], [[88, 64], [88, 72]],
+    { p: [[10, 38], [12, 64], [36, 64], [38, 38], [10, 38]], fill: KRAFT }, arc(41, 50, 7, 8, -80, 80, 5),
+    [[20, 30], [17, 24], [22, 19]], [[29, 30], [26, 23], [31, 17]],
+    { p: [[60, 40], [62, 64], [84, 64], [86, 40], [60, 40]], fill: PALE },
+    [[66, 40], [63, 16], [68, 12], [71, 40]], [[73, 40], [76, 10], [81, 13], [79, 40]], [[80, 40], [88, 20], [92, 23], [85, 40]] ] },
+  cat: { vb: "0 0 120 70", s: [
+    { p: arc(64, 46, 46, 20, 168, 372, 12).concat([[18, 50]]), fill: KRAFT },
+    { p: arc(28, 36, 16, 13, 0, 360, 12), fill: KRAFT }, [[15, 28], [13, 13], [24, 23]], [[32, 23], [41, 12], [41, 27]],
+    [[20, 36], [23, 38], [26, 36]], [[31, 36], [34, 38], [37, 36]], [[27, 41], [29, 43], [31, 41]],
+    [[108, 46], [116, 56], [100, 64], [72, 62]], [[60, 30], [70, 27]], [[78, 28], [88, 30]] ] },
+  mug: { vb: "0 0 56 60", s: [
+    { p: [[10, 22], [12, 54], [36, 54], [38, 22], [10, 22]], fill: KRAFT }, arc(41, 36, 8, 9, -80, 80, 5),
+    [[19, 15], [16, 9], [21, 4]], [[29, 15], [26, 8], [31, 2]] ] },
+  crayons: { vb: "0 0 80 50", s: [
+    { p: [[6, 28], [40, 10], [43, 16], [9, 34], [6, 28]], fill: PALE }, [[40, 10], [50, 8], [43, 16]], [[16, 23], [19, 29]],
+    { p: [[20, 40], [60, 34], [61, 40], [21, 46], [20, 40]], fill: KRAFT }, [[60, 34], [70, 36], [61, 40]], [[32, 38], [33, 44]] ] },
+  lamp: { vb: "0 0 60 62", s: [
+    [[30, 0], [30, 22]], { p: [[14, 46], [22, 22], [38, 22], [46, 46], [14, 46]], fill: KRAFT }, arc(30, 47, 7, 7, 10, 170, 5),
+    [[14, 54], [10, 60]], [[30, 58], [30, 62]], [[46, 54], [50, 60]] ] }
+};
+function doodle(name, cls, seed) {
+  const d = DOODLES[name];
+  return sketch(d.s, { vb: d.vb, cls: "dd " + cls, jit: 0.7, amp: 0.7, seed: seed || 21 });
+}
+(function buildDecor() {
+  const room = $("#decor");
+  room.append(doodle("window", "d-win", 21), doodle("plant", "d-plant", 22), doodle("notes", "d-notes", 23),
+              doodle("shelf", "d-shelf", 24), doodle("cat", "d-cat", 25), doodle("lamp", "d-lamp", 26));
+  const band = el("div", "d-band");
+  const floor = el("span", "floor rough");
+  Object.assign(floor.dataset, { shape: "line", stroke: "#a2968a", sw: "2" });
+  band.append(doodle("plant", "b-plant", 27), doodle("crayons", "b-cray", 28), doodle("mug", "b-mug", 29), doodle("cat", "b-cat", 30), floor);
+  room.append(band);
+})();
+
+/* ---------- screens and waits ----------
+   Leaving a screen bumps the epoch; a wait or a timer that belongs to an older epoch never comes back. */
 let epoch = 0;
-const intervals = [];
-class Cancel {}
 function wait(ms) {
   const mine = epoch;
-  return new Promise((res, rej) => setTimeout(() => (mine === epoch ? res() : rej(new Cancel())), ms * FAST));
+  return new Promise((res) => setTimeout(() => { if (mine === epoch) res(); }, ms * FAST));
 }
-function run(fn) {
-  fn().catch((err) => { if (!(err instanceof Cancel)) throw err; });
+function live(promise) {
+  const mine = epoch;
+  return new Promise((res) => promise.then((v) => { if (mine === epoch) res(v); }));
 }
-function every(ms, fn) { intervals.push(setInterval(fn, ms)); }
-const SCREENS = { room: enterRoom, pick: enterPick, answer: enterAnswer, play: enterPlay, end: enterEnd };
+const SCREENS = {
+  room: enterRoom, pick: enterPick, answer: enterAnswer,
+  play: () => enterPlay(0), objective: () => enterPlay(1), swap: () => enterPlay(2), stack: () => enterPlay(5),
+  end: enterEnd
+};
+const SECTION = { objective: "play", swap: "play", stack: "play" };
 function show(name) {
   epoch++;
-  intervals.splice(0).forEach(clearInterval);
   $("#padmodal").hidden = true;
-  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === "s-" + name));
+  const section = SECTION[name] || name;
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === "s-" + section));
   document.querySelectorAll(".mockbar button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.go === name)));
+  $("#game").classList.toggle("playing", section === "play");
   SCREENS[name]();
 }
 
-/* a countdown: a clock, a bar that empties, and the seconds */
-function startTimer(box, secs, onEnd) {
-  box.textContent = "";
-  const bar = roughBox("div", "bar", { r: "8", sw: "2.6" });
-  const fill = el("i", "wax");
-  bar.append(fill);
-  const num = el("b");
-  box.append(icon("clock"), bar, num);
-  const t0 = Date.now();
+/* a countdown: a clock, a pencil bar that shortens, and the seconds. out resolves at 0; stop() freezes it. */
+function startTimer(holder, secs) {
+  holder.textContent = "";
+  holder.classList.remove("off", "low");
+  const bar = roughBox("div", "bar", { r: "6", sw: "2" });
+  const ink = el("i");
+  bar.append(ink);
+  const num = roughBox("b", "still", { fill: SHEET, sw: "2.6", r: "9" });
+  const txt = el("span");
+  num.append(txt);
+  holder.append(icon("clock"), bar, num);
+  const t0 = performance.now(), total = secs * 1000 * FAST, mine = epoch;
+  let fire, over = false;
+  const out = new Promise((res) => { fire = res; });
   const paint = () => {
-    const left = Math.max(0, secs - (Date.now() - t0) / 1000);
-    fill.style.transform = "scaleX(" + left / secs + ")";
-    const s = Math.ceil(left);
-    num.textContent = secs >= 60 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : String(s);
+    const left = Math.max(0, 1 - (performance.now() - t0) / total);
+    ink.style.transform = "scaleX(" + left + ")";
+    const s = Math.ceil(left * secs);
+    txt.textContent = secs >= 60 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : String(s);
+    holder.classList.toggle("low", s <= 5 && left > 0);
     return left;
   };
   paint();
-  let done = false;
-  every(250, () => { if (paint() === 0 && !done) { done = true; if (onEnd) onEnd(); } });
+  const id = setInterval(() => {
+    if (over || mine !== epoch) { clearInterval(id); return; }
+    if (paint() === 0) { over = true; clearInterval(id); fire(); }
+  }, 100);
+  return {
+    out,
+    stop() { over = true; clearInterval(id); holder.classList.remove("low"); holder.classList.add("off"); }
+  };
 }
 
 /* =====================================================================
@@ -833,9 +1138,9 @@ function say(pid, text) {
     body.append(el("b", "", nameOf(pid)), el("span", "", text));   // player text only ever goes in as text
     m.append(avatar(pid), body);
   }
-  const box = $("#msgs");
-  box.append(m);
-  box.scrollTop = box.scrollHeight;
+  const list = $("#msgs");
+  list.append(m);
+  list.scrollTop = list.scrollHeight;
   if (pid != null && pid !== ME && !chatSeen()) {
     unread++;
     $("#unread").textContent = String(unread);
@@ -873,13 +1178,13 @@ let joined = 0;
 function seatFor(pid) {
   const li = el("li", "seat");
   const p = PLAYERS[pid];
-  if (pid === ME) {
+  if (pid === 0) {
     const b = el("button", "drawbtn");
     b.type = "button";
     b.setAttribute("aria-label", "Draw your picture");
     const a = avatar(pid);
     a.style.width = a.style.height = "100%";
-    const pen = roughBox("span", "pen", { shape: "circle", fill: CRAYONS[ME].wax, sw: "2.4" });
+    const pen = roughBox("span", "pen still", { shape: "circle", fill: SHEET, sw: "2.4" });
     pen.append(icon("pencil"));
     b.append(a, pen);
     b.addEventListener("click", openPad);
@@ -891,7 +1196,7 @@ function seatFor(pid) {
     li.append(avatar(pid));
   }
   const nm = el("span", "nm", p.name);
-  if (pid === ME) nm.id = "myname";
+  if (pid === 0) nm.id = "myname";
   li.append(nm, el("span", "un", p.user));
   const burst = svgEl("svg", { class: "burst", viewBox: "0 0 120 120", "aria-hidden": "true" });
   burst.style.stroke = CRAYONS[pid].edge;
@@ -901,7 +1206,7 @@ function seatFor(pid) {
 }
 function emptySeat() {
   const li = el("li", "seat");
-  li.append(roughBox("span", "av", { shape: "circle", stroke: "#8d8172", sw: "2.6", dash: "3 9" }), el("span", "nm"), el("span", "un"));
+  li.append(roughBox("span", "av", { shape: "circle", stroke: PENCIL, sw: "2.6", dash: "3 9" }), el("span", "nm"), el("span", "un"));
   return li;
 }
 function enterRoom() {
@@ -910,41 +1215,42 @@ function enterRoom() {
   for (let i = 0; i < 8; i++) seats.append(emptySeat());
   joined = 0;
   $("#startbtn").disabled = true;
-  $("#nameinput").value = PLAYERS[ME].name;
+  $("#nameinput").value = PLAYERS[0].name;
   const join = (pid) => {
     const li = seatFor(pid);
     li.classList.add("in");
     seats.children[pid].replaceWith(li);
     joined++;
     $("#startbtn").disabled = joined < 3;
-    if (pid !== ME) say(null, nameOf(pid) + " joined");
+    if (pid !== 0) say(null, nameOf(pid) + " joined");
   };
-  join(ME);
-  run(async () => {
+  join(0);
+  (async () => {
     for (let pid = 1; pid < 8; pid++) {
       await wait(650);
       join(pid);
       if (pid === 2) say(2, "hiii");
       if (pid === 5) say(5, "draw yourself, cowards");
     }
-  });
+  })();
 }
 (function buildCode() {
-  "KXQT".split("").forEach((ch, i) => {
-    $("#code").append(roughBox("span", "", { fill: CRAYONS[[1, 3, 4, 6][i]].wax, stroke: CRAYONS[[1, 3, 4, 6][i]].edge, sw: "3.6" }));
-    $("#code").lastChild.append(ch);
+  "KXQT".split("").forEach((ch) => {
+    const tile = roughBox("span", "", { fill: SHEET, sw: "3.6" });
+    tile.append(ch);
+    $("#code").append(tile);
   });
 })();
 $("#nameinput").addEventListener("input", (ev) => {
   const clean = ev.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 12);   // letters and digits only, 12 at most
   if (clean !== ev.target.value) ev.target.value = clean;
   if (clean) {
-    PLAYERS[ME].name = clean;
+    PLAYERS[0].name = clean;
     const mine = $("#myname");
     if (mine) mine.textContent = clean;
   }
 });
-$("#nameinput").addEventListener("blur", (ev) => { ev.target.value = PLAYERS[ME].name; });
+$("#nameinput").addEventListener("blur", (ev) => { ev.target.value = PLAYERS[0].name; });
 $("#startbtn").addEventListener("click", () => show("pick"));
 
 /* the drawing pad: strokes are lists of points in a 100 by 100 square */
@@ -953,19 +1259,19 @@ let padLive = null;
 function paintPad() {
   const svg = $("#padink");
   svg.textContent = "";
-  svg.style.stroke = CRAYONS[ME].edge;
+  svg.style.stroke = CRAYONS[0].edge;
   padStrokes.forEach((s) => svg.append(svgEl("path", { d: smoothOpen(s) })));
 }
 function openPad() {
-  padStrokes = PLAYERS[ME].pic === PICS.squiggle ? [] : PLAYERS[ME].pic.map((s) => s.slice());
+  padStrokes = PLAYERS[0].pic === PICS.squiggle ? [] : PLAYERS[0].pic.map((s) => s.slice());
   paintPad();
   $("#padmodal").hidden = false;
   $("#paddone").focus();
 }
 function padPoint(ev) {
-  const box = $("#pad").getBoundingClientRect();
+  const r = $("#pad").getBoundingClientRect();
   const clamp = (v) => Math.max(3, Math.min(97, v));
-  return [clamp((ev.clientX - box.left) / box.width * 100), clamp((ev.clientY - box.top) / box.height * 100)];
+  return [clamp((ev.clientX - r.left) / r.width * 100), clamp((ev.clientY - r.top) / r.height * 100)];
 }
 $("#pad").addEventListener("pointerdown", (ev) => {
   ev.preventDefault();
@@ -985,34 +1291,35 @@ $("#pad").addEventListener("pointermove", (ev) => {
 $("#padundo").addEventListener("click", () => { padStrokes.pop(); paintPad(); });
 $("#padclear").addEventListener("click", () => { padStrokes = []; paintPad(); });
 $("#paddone").addEventListener("click", () => {
-  PLAYERS[ME].pic = padStrokes.length ? padStrokes : PICS.squiggle;
+  PLAYERS[0].pic = padStrokes.length ? padStrokes : PICS.squiggle;
   refreshMyPics();
   $("#padmodal").hidden = true;
 });
 
 /* =====================================================================
-   2. Pick
+   2. Pick: three times, one of two
    ===================================================================== */
 function enterPick() {
   let step = 0;
   const showPair = () => {
-    $("#pickstep").textContent = (step + 1) + " of 2";
+    $("#pickstep").textContent = (step + 1) + " of " + PAIRS.length;
     const pair = $("#pair");
     pair.textContent = "";
     let locked = false;
+    const clock = startTimer($("#picktimer"), T.pick);
     const choose = (which) => {
       if (locked) return;
       locked = true;
+      clock.stop();
       picks[step] = which;
       [...pair.children].forEach((c, i) => {
         c.classList.add(i === which ? "chosen" : "passed");
         c.disabled = true;
-        if (i === which) { c.dataset.fill = CRAYONS[ME].wax; c.dataset.sw = "4.6"; drawRough(c); }
+        if (i === which) restyle(c, { fill: CRAYONS[0].wax, sw: "4.6" });
       });
-      run(async () => {
-        await wait(900);
+      wait(900).then(() => {
         step++;
-        if (step < 2) showPair(); else show("answer");
+        if (step < PAIRS.length) showPair(); else show("answer");
       });
     };
     PAIRS[step].forEach((opt, i) => {
@@ -1020,20 +1327,19 @@ function enterPick() {
       c.type = "button";
       const from = el("span", "from");
       from.append(icon(i === 0 ? "plor" : "scribble"), el("span", "", i === 0 ? "from Plor" : "by a player"));
-      const tick = el("span", "tick");
-      tick.append(icon("check"));
-      c.append(from, el("span", "cat", opt.cat), tick);
+      const mark = el("span", "tick");
+      mark.append(icon("check"));
+      c.append(from, el("span", "cat", opt.cat), mark);
       c.addEventListener("click", () => choose(i));
       pair.append(c);
     });
-    intervals.splice(0).forEach(clearInterval);
-    startTimer($("#picktimer"), 15, () => choose(Math.random() < 0.5 ? 0 : 1));   // out of time: one is picked for you
+    live(clock.out).then(() => choose(uiRand() < 0.5 ? 0 : 1));   // out of time: one is picked for you
   };
   showPair();
 }
 
 /* =====================================================================
-   3. Answer
+   3. Answer: three lists of five and one hated
    ===================================================================== */
 let ansTab = 0;
 function enterAnswer() {
@@ -1044,21 +1350,20 @@ function enterAnswer() {
     const t = roughBox("button", "tab", {});
     t.type = "button";
     t.setAttribute("role", "tab");
-    t.textContent = (i + 1) + ". " + l.cat;
+    t.append(l.cat);
     t.addEventListener("click", () => { ansTab = i; paintAnswer(); });
     tabs.append(t);
   });
   paintAnswer();
-  startTimer($("#anstimer"), 150, () => show("play"));
+  const clock = startTimer($("#anstimer"), T.answer);
+  live(clock.out).then(() => show("play"));      // out of time: an empty line becomes a card reading "ran out of time"
 }
 function paintAnswer() {
   const list = myLists()[ansTab];
   $("#anscat").textContent = list.cat;
   [...$("#anstabs").children].forEach((t, i) => {
     t.setAttribute("aria-selected", String(i === ansTab));
-    t.dataset.fill = i === ansTab ? CRAYONS[ME].wax : SHEET;
-    t.dataset.sw = i === ansTab ? "4" : "2.6";
-    drawRough(t);
+    restyle(t, { fill: i === ansTab ? CRAYONS[0].wax : SHEET, sw: i === ansTab ? "4" : "2.6" });
   });
   const ol = $("#alist");
   ol.textContent = "";
@@ -1074,10 +1379,10 @@ function paintAnswer() {
     const hate = i === 5;
     const li = el("li", "arow" + (hate ? " hate rough" : ""));
     if (hate) { li.dataset.shape = "line"; li.dataset.at = "top"; li.dataset.sw = "2.4"; li.dataset.dash = "2 9"; }
-    const badge = roughBox("span", "badge", { shape: "circle", fill: hate ? "#f0685c" : "#f7d04a", sw: "2.8" });
-    if (hate) badge.append(icon("hate"), el("span", "vh", "Hate")); else badge.textContent = String(i + 1);
+    const badge = roughBox("span", "badge still" + (hate ? " dark" : ""), { shape: "circle", fill: hate ? INK : SHEET, sw: "2.8" });
+    if (hate) badge.append(icon("hate"), el("span", "vh", "Hate")); else badge.append(String(i + 1));
     const move = el("div", "amove");
-    const field = roughBox("span", "field", { fill: SHEET });
+    const field = roughBox("span", "field still", { fill: SHEET });
     const input = el("input");
     input.maxLength = 24;
     input.setAttribute("aria-label", hate ? "The one you hate" : "Favorite number " + (i + 1));
@@ -1145,16 +1450,18 @@ function paintAnswer() {
 $("#ansdone").addEventListener("click", () => show("play"));
 
 /* =====================================================================
-   The match engine (no drawing in here, so it can also be played out
-   silently to fill the End screen)
+   The match engine. No drawing in here: the table below drives it with the viewer's moves,
+   and playSilently plays a whole match with scripted players only.
    ===================================================================== */
 const KINDS = {
-  normal: { tag: "Best rank wins", sub: "hated beats #1" },
-  middle: { tag: "Middle", sub: "closest to #3 wins" },
-  worst:  { tag: "Worst", sub: "lowest rank wins, hated is best" },
-  odd:    { tag: "Odd one out", sub: "best rank nobody else played" },
-  pairs:  { tag: "Pairs", sub: "play 2, score if they match" }
+  normal: { tag: "Best rank wins", sub: "A hated card beats a #1." },
+  middle: { tag: "Middle", sub: "Closest to #3 wins." },
+  worst:  { tag: "Worst", sub: "Lowest rank wins. Hated is best." },
+  odd:    { tag: "Odd one out", sub: "Best rank nobody else played." },
+  pairs:  { tag: "Pairs", sub: "Play 2. Score if they match." },
+  stack:  { tag: "The Stack", sub: "Most liked to least. One slip and it falls." }
 };
+const HAND = [9, 7, 6];                     // cards in hand at round 1, round 2 and the final
 function shuffle(list, rand) {
   for (let i = list.length - 1; i > 0; i--) {
     const k = Math.floor(rand() * (i + 1));
@@ -1162,98 +1469,148 @@ function shuffle(list, rand) {
   }
   return list;
 }
-function newMatch(seed) {
-  const rand = rng(seed);
-  const m = { rand, ids: MATCH_IDS.slice(), scores: {}, reads: {}, special: [{}, {}], hands: {}, doubleUsed: {}, round: 0, leader: 0 };
-  m.ids.forEach((pid) => { m.scores[pid] = 0; m.reads[pid] = {}; });
-  // three special tricks, one in round 1 and two in round 2, their kinds drawn from the four without repeats.
-  // Mock only: Pairs is always the first of them, so it is seen early. It is never a round's last trick, where the
-  // two cards left would leave nothing to choose.
-  const kinds = ["pairs"].concat(shuffle(["middle", "worst", "odd"], rand).slice(0, 2));
-  m.special[0][Math.floor(rand() * 4)] = kinds[0];
-  const spots = shuffle([0, 1, 2, 3, 4], rand);
-  m.special[1][spots[0]] = kinds[1];
-  m.special[1][spots[1]] = kinds[2];
-  m.leader = m.ids[Math.floor(rand() * m.ids.length)];
+/* how a round is played: Pairs is two tricks of two cards, worth double */
+function roundPlan(round, kind) {
+  const pairs = kind === "pairs";
+  return { tricks: pairs ? 2 : 4, need: pairs ? 2 : 1, value: round === 0 ? 1 : pairs ? 4 : 2 };
+}
+/* players: how many (3 to 8), or the list of their ids. The same seed and answers give the same match. */
+function newMatch(seed, players) {
+  const ids = Array.isArray(players) ? players.slice() : Array.from({ length: Math.max(3, Math.min(8, players || 5)) }, (_, i) => i);
+  const rand = rng(seed), n = ids.length;
+  const m = { seed, rand, ids, scores: {}, reads: {}, piles: {}, hands: {}, doubleUsed: {}, offer: null, picker: null, objective: null, stacks: null, paid: null };
+  // each player owns 18 cards: three lists of five ranked answers and one hated
+  const own = ids.map((pid) => {
+    const cards = [];
+    listsOf(pid).forEach((list) => list.items.forEach((text, i) => cards.push({ writer: pid, rank: i + 1, cat: list.cat, text: text.trim() || "ran out of time" })));
+    return shuffle(cards, rand);
+  });
+  ids.forEach((pid) => { m.scores[pid] = 0; m.reads[pid] = {}; m.piles[pid] = []; m.hands[pid] = []; m.doubleUsed[pid] = [false, false]; });
+  // one pile of 18 each, none their own: every writer's k-th card moves the same number of seats round the table
+  for (let k = 0; k < 18; k++) {
+    const shift = 1 + Math.floor(rand() * (n - 1));
+    ids.forEach((pid, w) => m.piles[ids[(w + shift) % n]].push(own[w][k]));
+  }
+  ids.forEach((pid, i) => {
+    shuffle(m.piles[pid], rand);
+    // a scripted player's guess at each card's rank: the truth, blurred. One of them reads the others well.
+    const blur = i === 1 ? 1.2 : 2.6;
+    m.piles[pid].forEach((c) => { c.guess = Math.max(1, Math.min(6, c.rank + (rand() + rand() + rand() - 1.5) * blur)); });
+    draw(m, pid, HAND[0]);
+  });
   return m;
 }
-function dealRound(m, round) {
-  m.round = round;
-  const cards = [];
-  m.ids.forEach((pid) => {
-    const list = listsOf(pid)[round];
-    list.items.forEach((text, i) => cards.push({ writer: pid, rank: i + 1, cat: list.cat, text: text.trim() || "ran out of time" }));
+function draw(m, pid, count) {
+  const got = m.piles[pid].splice(0, Math.max(0, count));
+  m.hands[pid] = m.hands[pid].concat(got).sort((a, b) => a.writer - b.writer || (a.cat < b.cat ? -1 : a.cat > b.cat ? 1 : 0));
+  return got;
+}
+/* a swapped card is out of the match; its owner draws another */
+function swapCards(m, pid, cards) {
+  m.hands[pid] = m.hands[pid].filter((c) => !cards.includes(c));
+  return draw(m, pid, cards.length);
+}
+function applyTrick(m, plays, kind, value, round) {
+  const res = scoreTrick(plays, kind, value);
+  plays.forEach((p, i) => {
+    m.scores[p.pid] += res.deltas[i];
+    if (p.double) m.doubleUsed[p.pid][round] = true;
+    m.hands[p.pid] = m.hands[p.pid].filter((c) => !p.cards.includes(c));
+    if (res.win.includes(i)) new Set(p.cards.map((c) => c.writer)).forEach((w) => { m.reads[p.pid][w] = (m.reads[p.pid][w] || 0) + 1; });
   });
-  // six cards each, never your own: deal greedily and start over if it gets stuck
-  for (;;) {
-    const hands = {};
-    m.ids.forEach((pid) => { hands[pid] = []; });
-    let stuck = false;
-    for (const card of shuffle(cards.slice(), m.rand)) {
-      const open = m.ids.filter((pid) => pid !== card.writer && hands[pid].length < 6);
-      if (!open.length) { stuck = true; break; }
-      hands[open[Math.floor(m.rand() * open.length)]].push(card);
-    }
-    if (stuck) continue;
-    m.ids.forEach((pid) => {
-      hands[pid].sort((a, b) => m.ids.indexOf(a.writer) - m.ids.indexOf(b.writer));
-      // a scripted player's guess at each card's rank: the truth, blurred
-      hands[pid].forEach((c) => { c.guess = Math.max(1, Math.min(6, c.rank + (m.rand() + m.rand() + m.rand() - 1.5) * 2.6)); });
-      m.doubleUsed[pid] = false;
-    });
-    m.hands = hands;
-    return;
-  }
+  return res;
 }
-function turnOrder(m) {
-  const at = m.ids.indexOf(m.leader);
-  return m.ids.map((_, i) => m.ids[(at + i) % m.ids.length]);
+/* the player in last place; tied for last, one of them at random */
+function lastPlace(m) {
+  const low = Math.min(...m.ids.map((pid) => m.scores[pid]));
+  const tied = m.ids.filter((pid) => m.scores[pid] === low);
+  return tied[Math.floor(m.rand() * tied.length)];
 }
-function botChoose(m, pid, kind, leading, lastTrick) {
+function offerObjectives(m) {
+  m.offer = shuffle(["middle", "worst", "odd", "pairs"], m.rand).slice(0, 2);
+  m.picker = lastPlace(m);
+}
+function applyStacks(m, stacks) {
+  m.stacks = stacks;
+  m.paid = {};
+  m.ids.forEach((pid) => {
+    const pts = stackScore(stacks[pid].map((c) => c.rank));
+    m.paid[pid] = pts;
+    m.scores[pid] += pts;
+    m.hands[pid] = m.hands[pid].filter((c) => !stacks[pid].includes(c));
+    if (pts) new Set(stacks[pid].map((c) => c.writer)).forEach((w) => { m.reads[pid][w] = (m.reads[pid][w] || 0) + 1; });
+  });
+}
+
+/* ---------- the scripted players ---------- */
+function botChoose(m, pid, kind, round, lastTrick) {
   const hand = m.hands[pid];
   const by = (score) => hand.slice().sort((a, b) => score(a) - score(b))[0];
+  const free = !m.doubleUsed[pid][round];
   if (kind === "pairs") {                  // the two cards whose guessed ranks sit closest
     let best = null;
     hand.forEach((a, i) => hand.slice(i + 1).forEach((b) => {
       const gap = Math.abs(a.guess - b.guess);
       if (!best || gap < best.gap) best = { gap, cards: [a, b] };
     }));
-    return { cards: best.cards, double: !m.doubleUsed[pid] && best.gap < 0.15 };
+    return { cards: best.cards, double: free && best.gap < 0.1 && m.rand() < 0.3 };
   }
   let card;
   if (kind === "middle") card = by((c) => Math.abs(c.guess - 3));
   else if (kind === "worst") card = by((c) => -c.guess);
   else if (kind === "odd") card = hand[Math.floor(m.rand() * hand.length)];
-  else card = (!leading && m.rand() < 0.3) ? by((c) => -c.guess) : by((c) => c.guess);
+  else card = m.rand() < 0.12 ? by((c) => -c.guess) : by((c) => c.guess);
   let double = false;
-  if (!m.doubleUsed[pid]) {
-    if (kind === "normal" && card.guess < 1.6 && m.rand() < 0.7) double = true;
-    else if (lastTrick && m.rand() < 0.5) double = true;
+  if (free) {
+    if (kind === "normal" && card.guess < 1.4 && m.rand() < 0.45) double = true;
+    else if (lastTrick && m.rand() < 0.25) double = true;
   }
   return { cards: [card], double };
 }
-function applyTrick(m, plays, kind) {
-  const value = m.round + 1;
-  const res = scoreTrick(plays, kind, value);
-  plays.forEach((p, i) => {
-    m.scores[p.pid] += res.deltas[i];
-    if (p.double) m.doubleUsed[p.pid] = true;
-    m.hands[p.pid] = m.hands[p.pid].filter((c) => !p.cards.includes(c));
-    if (res.win.includes(i)) new Set(p.cards.map((c) => c.writer)).forEach((w) => { m.reads[p.pid][w] = (m.reads[p.pid][w] || 0) + 1; });
-  });
-  if (res.win.length) m.leader = plays[res.win[0]].pid;   // on a tie, the tied player who played first
-  return res;
+function botPickObjective(m) { return m.rand() < 0.5 ? 0 : 1; }
+/* which cards to throw in, knowing what comes next */
+function botSwap(m, pid, next) {
+  const use = {
+    middle: (c) => -Math.abs(c.guess - 3), worst: (c) => c.guess, odd: (c) => -c.guess,
+    pairs: () => 0, stack: (c) => Math.abs(c.guess - 3.5)
+  }[next];
+  const roll = m.rand();
+  const count = roll < 0.2 ? 0 : roll < 0.6 ? 1 : 2;
+  return m.hands[pid].slice().sort((a, b) => use(a) - use(b)).slice(0, count);
 }
-function playSilently(seed) {
-  const m = newMatch(seed);
-  for (let r = 0; r < 2; r++) {
-    dealRound(m, r);
-    for (let t = 0; t < 5; t++) {
-      const kind = m.special[r][t] || "normal";
-      const plays = turnOrder(m).map((pid, i) => Object.assign({ pid }, botChoose(m, pid, kind, i === 0, t === 4)));
-      applyTrick(m, plays, kind);
-    }
+/* a stack: some of the hand, spread from the best guess to the worst */
+function botStack(m, pid) {
+  const sorted = m.hands[pid].slice().sort((a, b) => a.guess - b.guess);
+  const size = Math.min(sorted.length, 2 + Math.floor(Math.pow(m.rand(), 1.4) * 5));
+  return Array.from({ length: size }, (_, k) => sorted[Math.round(k * (sorted.length - 1) / (size - 1))]);
+}
+/* The six steps of a match after the deal. The table plays the same steps with a viewer in them. */
+function silentRound(m, round) {
+  const kind = round === 0 ? "normal" : m.objective;
+  const plan = roundPlan(round, kind);
+  for (let t = 0; t < plan.tricks; t++) {
+    const plays = m.ids.map((pid) => Object.assign({ pid }, botChoose(m, pid, kind, round, t === plan.tricks - 1)));
+    applyTrick(m, plays, kind, plan.value, round);
   }
+}
+function silentSwap(m, next, upTo) {
+  m.ids.forEach((pid) => {
+    swapCards(m, pid, botSwap(m, pid, next));
+    draw(m, pid, upTo - m.hands[pid].length);
+  });
+}
+function playSilently(seed, players, steps) {
+  const m = newMatch(seed, players);
+  const all = [
+    () => silentRound(m, 0),
+    () => { offerObjectives(m); m.objective = m.offer[botPickObjective(m)]; },
+    () => silentSwap(m, m.objective, HAND[1]),
+    () => silentRound(m, 1),
+    () => silentSwap(m, "stack", HAND[2]),
+    () => { const stacks = {}; m.ids.forEach((pid) => { stacks[pid] = botStack(m, pid); }); applyStacks(m, stacks); }
+  ];
+  const stop = steps == null ? all.length : steps;
+  for (let i = 0; i < stop; i++) all[i]();
   return m;
 }
 function bestRead(m, pid) {
@@ -1270,389 +1627,916 @@ function bestRead(m, pid) {
    ===================================================================== */
 let M = null;               // the match on screen
 let finished = null;        // the last match played to its end
-const ui = { myTurn: false, sel: [], need: 1, double: false, resolve: null, next: null };
+/* what the viewer is being asked for. mode: "play", "swap", "stack", "next" or null (watching the table). */
+const ui = { mode: null, phase: "", round: 0, need: 1, sel: [], double: false, act: null, next: null, out: [], row: [], rowSel: -1, els: new Map(), fan: null };
+const playing = () => !WATCH && M && M.ids.includes(ME);
 
-function cardEl(card, tag) {
-  const c = roughBox(tag, "card", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "3.4", r: "12" });
-  c.append(el("span", "c-cat", card.cat), el("span", "c-ans", card.text),
-           el("span", "c-by", "by " + (card.writer === ME ? "you" : nameOf(card.writer))));
+/* ---------- the objective's pictures ---------- */
+const OBJ_PICS = {
+  normal: [arc(24, 29, 12, 12, 0, 360, 14), [[17, 19], [12, 4], [36, 4], [31, 19]], [[20, 27], [25, 23], [25, 36]]],
+  middle: [arc(9, 26, 5, 5, 0, 360, 10), { p: arc(24, 26, 9, 9, 0, 360, 14), fill: INK }, arc(39, 26, 5, 5, 0, 360, 10), [[4, 40], [44, 40]]],
+  worst: [[[24, 5], [24, 36]], [[12, 25], [24, 38], [36, 25]], [[9, 44], [39, 44]]],
+  odd: [arc(13, 13, 7, 7, 0, 360, 10), arc(35, 13, 7, 7, 0, 360, 10), arc(13, 35, 7, 7, 0, 360, 10), { p: [[35, 25], [45, 35], [35, 45], [25, 35], [35, 25]], fill: INK }],
+  pairs: [{ p: [[6, 12], [23, 9], [26, 37], [9, 40], [6, 12]], fill: SHEET }, { p: [[22, 11], [39, 8], [42, 36], [25, 39], [22, 11]], fill: SHEET }, [[28, 20], [36, 19]], [[29, 26], [37, 25]]],
+  stack: [box(9, 35, 30, 8), box(12, 25, 30, 8), box(7, 15, 30, 8), box(13, 5, 26, 8)]
+};
+function objPic(kind) {
+  return sketch(OBJ_PICS[kind], { vb: "0 0 48 48", cls: "opic", jit: 0.5, amp: 0.45, seed: 40 + kind.length * 7 + kind.charCodeAt(0) });
+}
+function objCard(kind, cls, tag) {
+  const c = roughBox(tag || "div", "ocard " + (cls || ""), { fill: SHEET, sw: "3.6", r: "16" });
+  if (tag === "button") c.type = "button";
+  c.append(objPic(kind), el("span", "oname", KINDS[kind].tag), el("span", "oline", KINDS[kind].sub));
   return c;
 }
-function buildTable() {
-  const table = $("#table");
-  table.textContent = "";
-  M.ids.forEach((pid) => {
-    const slot = el("div", "slot");
-    slot.dataset.pid = pid;
-    const head = el("div", "shead");
-    const score = el("b", "score", "0");
-    score.setAttribute("aria-label", "score");
-    const chip = roughBox("span", "chip", { shape: "circle", fill: SHEET, sw: "2.4" });
-    chip.append(score);
-    head.append(avatar(pid), el("span", "sname", seatName(pid)), chip);
-    slot.append(head, el("div", "sbody"));
-    table.append(slot);
-  });
-  const pot = el("div", "pot");
-  const body = el("div", "sbody");
-  const coin = roughBox("span", "coin", { shape: "circle", fill: "#f7d04a", stroke: "#b88d0c", sw: "4" });
-  coin.id = "coin";
-  body.append(coin, el("small", "", ""));
-  pot.append(el("div", "shead", "Each trick"), body);
-  table.append(pot);
+function paintObj(kind) {
+  const o = $("#obj");
+  setKids(o, objPic(kind), el("span", "", KINDS[kind].tag));
+  o.classList.remove("pop");
+  void o.offsetWidth;
+  o.classList.add("pop");
+  drawRough(o);
 }
-const slotOf = (pid) => $('.slot[data-pid="' + pid + '"]');
-function paintScores(bumpPids) {
-  M.ids.forEach((pid) => {
-    const s = $(".score", slotOf(pid));
-    s.textContent = String(M.scores[pid]);
-    if (bumpPids && bumpPids.includes(pid)) { s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump"); }
-  });
-}
-function clearTable() {
-  M.ids.forEach((pid) => {
-    const slot = slotOf(pid);
-    slot.classList.remove("turn", "win");
-    const body = $(".sbody", slot);
-    body.textContent = "";
-    body.classList.remove("duo");
-    body.append(roughBox("div", "ph", { stroke: "#8d8172", sw: "2.4", dash: "3 9", r: "12" }));
-  });
-}
-function markTurn(pid) {
-  M.ids.forEach((p) => slotOf(p).classList.toggle("turn", p === pid));
-  if (pid == null) return;
-  const ph = $(".ph", slotOf(pid));
-  ph.dataset.stroke = CRAYONS[pid].edge;
-  ph.dataset.sw = "4";
-  ph.dataset.dash = "10 9";
-  drawRough(ph);
-  if (pid === ME) {
-    ph.textContent = "Your turn";
-    ph.prepend(ph._rb);
-  } else {
-    const dots = el("span", "dots");
-    dots.append(el("i"), el("i"), el("i"));
-    ph.append(dots, el("span", "vh", "choosing"));
+function paintWhere(label, done, total) {
+  const w = $("#where");
+  w.textContent = "";
+  w.append(el("span", "", label));
+  if (total) {
+    const pips = el("span", "pips");
+    for (let i = 0; i < total; i++) pips.append(el("i", i <= done ? "on" : ""));
+    pips.setAttribute("role", "img");
+    pips.setAttribute("aria-label", "Trick " + (done + 1) + " of " + total);
+    w.append(pips);
   }
 }
-function layCard(play) {
-  const body = $(".sbody", slotOf(play.pid));
-  body.textContent = "";
-  body.classList.toggle("duo", play.cards.length === 2);
-  play.cards.forEach((card) => {
-    const lay = el("div", "lay");
-    const c = cardEl(card, "div");
-    c.classList.add("laid");
-    const rank = roughBox("span", "rank", { shape: "circle", fill: SHEET, sw: "2.8" });
-    rank.append("?");
-    lay.append(c, rank);
-    body.append(lay);
+function setStatus(text) { $("#status").textContent = text; }
+
+/* ---------- the round table, laid out by angle ---------- */
+const seatOf = (pid) => $('.pseat[data-pid="' + pid + '"]');
+const spotOf = (pid) => $('.spot[data-pid="' + pid + '"]');
+function buildScene() {
+  const ring = $("#ring"), under = $("#under");
+  ring.textContent = "";
+  under.textContent = "";
+  under.append(roughBox("div", "rug", { shape: "circle", fill: "#efe6d1", stroke: "#b5a88f", sw: "2.2", dash: "2 10" }),
+               roughBox("div", "tabletop", { shape: "circle", fill: KRAFT, stroke: "#7d6f5d", sw: "3.4" }));
+  const seat = (pid) => {
+    const s = el("div", "pseat");
+    s.dataset.pid = pid;
+    const who = el("span", "who");
+    who.append(avatar(pid));
+    s.append(who, el("span", "sname", seatName(pid)));
+    ring.append(s);
+    return who;
+  };
+  M.ids.forEach((pid) => {
+    const who = seat(pid);
+    const score = chip("0", "score");
+    score.setAttribute("aria-label", "score");
+    who.append(score);
+    const spot = el("div", "spot");
+    spot.dataset.pid = pid;
+    ring.append(spot);
   });
-  if (play.double) {
-    const mk = roughBox("span", "mark", { fill: "#f7d04a", sw: "2.8", r: "10" });
+  // whoever joined late sits off the table, in pencil
+  const who = seat(WATCHER);
+  seatOf(WATCHER).classList.add("watcher");
+  const eye = icon("eye");
+  eye.classList.add("eye");
+  who.append(eye, el("span", "vh", "watching"));
+  const pot = chip("", "pot");
+  pot.id = "pot";
+  ring.append(pot);
+  const sc = $("#scene");
+  sc.querySelectorAll(".sd").forEach((d) => d.remove());
+  sc.append(doodle("mug", "sd sd-mug", 31), doodle("crayons", "sd sd-cray", 32), doodle("cat", "sd sd-cat", 33));
+  layoutScene();
+}
+/* n places round an ellipse, evenly spaced along its edge, the first at the bottom */
+function ellipseStops(rx, ry, n) {
+  const N = 720, pts = [], run = [0];
+  for (let i = 0; i <= N; i++) {
+    const a = Math.PI / 2 + i / N * 2 * Math.PI;
+    pts.push([rx * Math.cos(a), ry * Math.sin(a)]);
+    if (i) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  }
+  const out = [];
+  let j = 0;
+  for (let k = 0; k < n; k++) {
+    while (run[j] < run[N] * k / n) j++;
+    out.push(pts[j]);
+  }
+  return out;
+}
+function layoutScene() {
+  const sc = $("#scene"), W = sc.clientWidth, H = sc.clientHeight;
+  if (!M || !W || !H || !$("#ring").children.length) return;
+  const big = W >= 700, n = M.ids.length;
+  const sw = big ? 96 : 66, sh = big ? 92 : 68;
+  const tall = ui.need === 2 ? 1.3 : 1;       // Pairs lays two cards in each place
+  const cw0 = big ? (n > 5 ? 118 : 136) : (n > 5 ? 66 : 84), ch0 = tall * (big ? (n > 5 ? 70 : 78) : (n > 5 ? 52 : 60));
+  const ryMost = H / 2 - sh / 2 - 2;
+  const rx = Math.max(sw, Math.min(W / 2 - sw / 2 - (big ? 104 : 2), ryMost * (n > 5 ? 1.9 : 1.55)));
+  const ry = Math.min(ryMost, rx * 1.3);            // never much taller than it is wide
+  const seats = ellipseStops(rx, ry, n);
+  // the cards lie on a smaller ring just inside the seats, each in front of its player; shrink them until none touch
+  // and, where there's room, slid toward the middle until it's clear of that player's name
+  const roomy = n <= 5 && ui.need !== 2;
+  const place = (s) => ellipseStops(Math.max(10, rx - sw / 2 - cw0 * s / 2 - 5), Math.max(10, ry - sh / 2 - ch0 * s / 2 - 5), n).map(([x, y], i) => {
+    const [px, py] = seats[i], hw = (sw + cw0 * s) / 2 - 10, hh = (sh + ch0 * s) / 2 - 2;
+    let k = 1;
+    while (roomy && k > 0.6 && Math.abs(px - x * k) < hw && Math.abs(py - y * k) < hh) k -= 0.02;
+    return [x * k, y * k];
+  });
+  let s = 1, spots = place(s);
+  // room is kept for the rank chip on a card's corner and for the coin in the middle
+  const clash = () => spots.some((a, i) => Math.abs(a[0]) < cw0 * s / 2 + 28 && Math.abs(a[1]) < ch0 * s / 2 + 30 ||
+    spots.some((b, k) => k > i && Math.abs(a[0] - b[0]) < cw0 * s + 9 && Math.abs(a[1] - b[1]) < ch0 * s + 12));
+  while (clash() && s > 0.55) { s -= 0.05; spots = place(s); }
+  const cw = Math.round(cw0 * s), ch = Math.round(ch0 * s);
+  const set = (k, v) => sc.style.setProperty(k, v);
+  set("--sw", sw + "px"); set("--sh", sh + "px"); set("--avs", (big ? 56 : 40) + "px"); set("--nfs", (big ? 19 : 16) + "px");
+  set("--cw", cw + "px"); set("--ch", ch + "px");
+  set("--tfs", Math.max(13, Math.round((big ? (n > 5 ? 17 : 20) : (n > 5 ? 14 : 15)) * Math.min(1, s + 0.1))) + "px");
+  set("--rk", (big ? 34 : 28) + "px"); set("--rkf", (big ? 23 : 20) + "px");
+  M.ids.forEach((pid, i) => {
+    const seat = seatOf(pid), spot = spotOf(pid);
+    seat.style.left = (W / 2 + seats[i][0]) + "px";
+    seat.style.top = (H / 2 + seats[i][1]) + "px";
+    spot.style.left = (W / 2 + spots[i][0]) + "px";
+    spot.style.top = (H / 2 + spots[i][1]) + "px";
+    spot.style.setProperty("--fx", (seats[i][0] - spots[i][0]) + "px");
+    spot.style.setProperty("--fy", (seats[i][1] - spots[i][1]) + "px");
+  });
+  const watcher = seatOf(WATCHER);
+  watcher.style.left = (big ? 52 : 30) + "px";
+  watcher.style.top = (H - 28) + "px";
+  const tw = 2 * (rx - sw / 2 + (big ? 14 : 8)), th = 2 * (ry - sh / 2 - 2);
+  const fit = (e, w, h) => Object.assign(e.style, { left: (W / 2 - w / 2) + "px", top: (H / 2 - h / 2) + "px", width: w + "px", height: h + "px" });
+  fit($(".tabletop"), tw, th);
+  fit($(".rug"), 2 * (rx + sw / 2 + 12), 2 * (ry + sh / 2 + 12));
+  // wood grain: a few long pencil lines along the table, and one knot
+  const old = $(".grain");
+  if (old) old.remove();
+  const lines = [-0.74, -0.5, 0.52, 0.76].map((v, i) => {
+    const half = tw / 2 * Math.sqrt(1 - v * v) * 0.82, y = th / 2 + v * th / 2;
+    const steps = Math.max(4, Math.round(half / 22));
+    return Array.from({ length: steps + 1 }, (_, k) => [tw / 2 - half + 2 * half * k / steps, y + Math.sin(k * 1.3 + i * 2) * 2.2]);
+  });
+  lines.push(arc(tw * 0.3, th * 0.37, 7, 3.5, 0, 330, 8));
+  const grain = sketch(lines, { vb: "0 0 " + tw.toFixed(0) + " " + th.toFixed(0), cls: "grain", jit: 0.6, amp: 0.6, curve: true, seed: 17 });
+  fit(grain, tw, th);
+  $("#under").append(grain);
+}
+new ResizeObserver(() => { layoutScene(); layoutHand(); }).observe($("#scene"));
+
+const minus = (n) => (n < 0 ? "\u2212" + Math.abs(n) : String(n));
+function paintScores() {
+  M.ids.forEach((pid) => {
+    const s = chip(minus(M.scores[pid]), "score");
+    s.setAttribute("aria-label", "score " + M.scores[pid]);
+    $(".score", seatOf(pid)).replaceWith(s);
+  });
+}
+function clearMarks() {
+  document.querySelectorAll(".pseat .tick, .pseat .x2").forEach((e) => e.remove());
+  paintScores();
+}
+function setReady(pid) {
+  const who = $(".who", seatOf(pid));
+  if (!$(".tick", who)) who.append(tick());
+}
+/* empty the table; with places, a dashed spot waits in front of each player */
+function clearSpots(places) {
+  clearMarks();
+  M.ids.forEach((pid) => {
+    const spot = spotOf(pid);
+    spot.className = "spot";
+    spot.textContent = "";
+    if (places) spot.append(roughBox("div", "ph", { stroke: "#a2937b", sw: "2.2", dash: "3 9", r: "10" }));
+  });
+}
+function setPot(value) {
+  const pot = $("#pot");
+  pot.hidden = value == null;
+  if (value == null) return;
+  setKids(pot, "+" + value);
+  pot.setAttribute("aria-label", value + (value === 1 ? " point" : " points") + " a trick");
+  drawRough(pot);
+}
+/* a card laid face down. It holds nothing: what it is stays off the page until the flip. */
+function layBack(pid, count) {
+  const spot = spotOf(pid);
+  spot.textContent = "";
+  spot.classList.toggle("duo", count === 2);
+  for (let i = 0; i < count; i++) {
+    const b = roughBox("div", "back still", { fill: "#d9c9a8", stroke: "#7d6f5d", sw: "2.6", r: "10" });
+    b.append(icon("scribble"));
+    spot.append(b);
+  }
+}
+function flipPlay(play) {
+  const spot = spotOf(play.pid);
+  spot.textContent = "";
+  play.cards.forEach((card) => {
+    const c = roughBox("div", "tcard still", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "3", r: "10" });
+    c.append(answer(card.text), rankChip(card.rank, "rank"));
+    c.setAttribute("aria-label", card.text + ", by " + (card.writer === ME ? "you" : nameOf(card.writer)) + ", " + (card.rank === 6 ? "hated" : "number " + card.rank));
+    spot.append(c);
+    fitWords($(".c-ans", c));
+  });
+  if (play.double) {                          // a Double shows at the flip, on the player who called it
+    const mk = roughBox("span", "chip still x2", { fill: SHEET, sw: "3.4", r: "6" });
     mk.append("\u00d72");
     mk.setAttribute("aria-label", "Double");
-    body.append(mk);
+    $(".who", seatOf(play.pid)).append(mk);
   }
 }
-function flipRank(play) {
-  [...slotOf(play.pid).querySelectorAll(".rank")].forEach((rank, i) => flipOne(rank, play.cards[i].rank));
+/* a word is never split on a small card: the type shrinks until the longest one fits */
+function fitWords(e) {
+  let px = parseFloat(getComputedStyle(e).fontSize);
+  while (e.scrollWidth > e.clientWidth && px > 9) e.style.fontSize = --px + "px";
 }
-function flipOne(rank, value) {
-  const keep = rank._rb;
-  rank.textContent = "";
-  rank.append(keep);
-  if (value === 6) {
-    rank.append(icon("hate"), el("span", "vh", "hated"));
-    rank.dataset.fill = "#f0685c";
-  } else {
-    rank.append("#" + value);
-    rank.dataset.fill = "#f7d04a";
-  }
-  drawRough(rank);
-  rank.classList.add("flip");
+/* what a trick gave or took, shown where the score is until the next trick: plus is a round chip, minus an ink ticket */
+function deltaChip(d) {
+  const c = d > 0 ? chip("+" + d, "score delta plus") : chip("\u2212" + Math.abs(d), "score delta minus", true);
+  c.setAttribute("aria-label", (d > 0 ? "plus " : "minus ") + Math.abs(d));
+  return c;
 }
 function showOutcome(plays, res) {
   plays.forEach((p, i) => {
-    const slot = slotOf(p.pid), body = $(".sbody", slot);
-    const d = res.deltas[i];
+    const spot = spotOf(p.pid);
     if (res.win.includes(i)) {
-      slot.classList.add("win");
-      body.querySelectorAll(".card").forEach((c) => {
-        c.dataset.stroke = INK;
-        c.dataset.sw = "5.5";
-        drawRough(c);
-      });
-      const star = el("span", "winstar");
-      const s = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
-      s.append(svgEl("path", { d: ICONS.star }));
-      star.append(s);
-      body.append(star);
+      spot.classList.add("win");
+      spot.querySelectorAll(".tcard").forEach((c) => restyle(c, { stroke: INK, sw: "5" }));
     }
-    if (d !== 0) {
-      let mk = $(".mark", body);
-      if (!mk) { mk = roughBox("span", "mark", { sw: "2.8", r: "10" }); body.append(mk); }
-      const keep = mk._rb;
-      mk.textContent = "";
-      if (keep) mk.append(keep);
-      mk.append((d > 0 ? "+" : "\u2212") + Math.abs(d));
-      mk.dataset.fill = d > 0 ? "#7cc36a" : "#f0685c";
-      mk.setAttribute("aria-label", (d > 0 ? "plus " : "minus ") + Math.abs(d));
-      mk.classList.add("pts");
-      drawRough(mk);
-    }
+    if (res.deltas[i] !== 0) $(".score", seatOf(p.pid)).replaceWith(deltaChip(res.deltas[i]));
   });
-  paintScores(plays.filter((p, i) => res.deltas[i] !== 0).map((p) => p.pid));
+}
+function listNames(pids) {
+  const names = pids.map((p, k) => (p === ME ? (k ? "you" : "You") : nameOf(p)));
+  return names.length < 2 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
 }
 function resultText(plays, res, kind) {
-  if (!res.win.length) return kind === "pairs" ? "No matches. Nobody scores." : "Every rank matched. Nobody wins.";
-  const names = res.win.map((i, k) => (plays[i].pid === ME && k > 0 ? "you" : seatName(plays[i].pid)));
-  let t;
-  if (kind === "pairs") return (names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]) + " got a match!";
-  if (names.length === 1) t = names[0] + (names[0] === "You" ? " win" : " wins");
-  else t = names.slice(0, -1).join(", ") + " and " + names[names.length - 1] + " tie. " + (names.length === 2 ? "Both" : "All") + " score.";
+  if (!res.win.length) return "Nobody scores";
+  const pids = res.win.map((i) => plays[i].pid);
+  if (kind === "pairs") return (pids.length > 3 ? pids.length + " players" : listNames(pids)) + " matched";
+  let t = pids.length === 1 ? listNames(pids) + (pids[0] === ME ? " win" : " wins") : pids.length > 3 ? pids.length + " tie" : listNames(pids) + " tie";
   const ranks = plays.map((p) => p.cards[0].rank);
   if (kind === "normal" && ranks.includes(1) && ranks.includes(6)) t = "Hated beats #1! " + t;
   return t;
 }
-function paintRule(kind) {
-  const rule = $("#rule");
-  const keep = rule._rb;
-  rule.textContent = "";
-  if (keep) rule.append(keep);
-  rule.append(el("b", "", KINDS[kind].tag + ":"), el("span", "", KINDS[kind].sub));
-  rule.dataset.fill = kind === "normal" ? SHEET : "#f59a45";
-  rule.dataset.sw = kind === "normal" ? "2.6" : "4";
-  drawRough(rule);
+
+/* ---------- a full-table moment: an objective lands ---------- */
+function landing(kicker, kind) {
+  const m = $("#moment");
+  m.textContent = "";
+  const card = objCard(kind, "big land");
+  m.append(el("p", "kick", kicker), card);
+  m.hidden = false;
+  $("#obj").classList.remove("gone");
+  paintObj(kind);
+  return live(Promise.race([wait(2600), new Promise((res) => m.addEventListener("click", res, { once: true }))]))
+    .then(() => { m.hidden = true; });
 }
-/* a sheet over the table: stays a moment, or until tapped */
-function announce(build, ms) {
-  const box = $("#announce");
-  box.textContent = "";
-  const sheet = roughBox("div", "sheet", { fill: SHEET, sw: "4.5", r: "18" });
-  build(sheet);
-  box.append(sheet);
-  box.hidden = false;
-  const mine = epoch;
-  return new Promise((res, rej) => {
-    const end = () => {
-      box.removeEventListener("click", end);
-      if (mine !== epoch) return rej(new Cancel());
-      box.hidden = true;
-      res();
-    };
-    box.addEventListener("click", end);
-    setTimeout(end, ms * FAST);
-  });
+
+/* ---------- the hand: a fan along the bottom ---------- */
+function handCards() {
+  if (!playing()) return [];
+  return M.hands[ME].filter((c) => !ui.out.includes(c) && !ui.row.includes(c));
 }
-function paintHand(deal) {
+function cardFace(card) {
+  const face = el("span", "face");
+  face.append(el("span", "c-cat", card.cat), answer(card.text), el("span", "c-by", "by " + (card.writer === ME ? "you" : nameOf(card.writer))));
+  return face;
+}
+function cardLabel(card) { return card.text + ", " + card.cat + ", by " + nameOf(card.writer); }
+function paintHand(fresh) {
   const hand = $("#hand");
   hand.textContent = "";
-  M.hands[ME].forEach((card, i) => {
-    const c = cardEl(card, "button");
+  ui.els = new Map();
+  handCards().forEach((card) => {
+    const c = roughBox("button", "hcard still", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "3.2", r: "12" });
     c.type = "button";
+    c.setAttribute("aria-label", cardLabel(card));
     c.setAttribute("aria-pressed", "false");
-    if (deal) { c.classList.add("deal"); c.style.animationDelay = (i * 90) + "ms"; }
-    c.addEventListener("click", () => {
-      if (!ui.myTurn) return;
-      // tap to pick; tapping a picked card in Pairs lets it go, and a new pick replaces the oldest
-      if (ui.sel.includes(card)) { if (ui.need === 2) ui.sel = ui.sel.filter((o) => o !== card); }
-      else ui.sel = ui.sel.concat(card).slice(-ui.need);
-      [...hand.children].forEach((o, k) => {
-        const own = M.hands[ME][k], on = ui.sel.includes(own);
-        if (o.classList.contains("sel") !== on) {
-          o.classList.toggle("sel", on);
-          o.setAttribute("aria-pressed", String(on));
-          o.dataset.stroke = on ? INK : CRAYONS[own.writer].edge;
-          o.dataset.sw = on ? "5.5" : "3.4";
-          drawRough(o);
-        }
-      });
-      $("#go").disabled = ui.sel.length !== ui.need;
+    c.append(el("span", "spine", card.text), cardFace(card));
+    if (fresh && fresh.includes(card)) { c.classList.add("deal"); c.style.animationDelay = (fresh.indexOf(card) * 80) + "ms"; }
+    c.addEventListener("click", (ev) => {
+      if (ui.scrubbed) { ui.scrubbed = false; return; }
+      let target = card;
+      // a raised card hangs over its neighbours: down in the fan, a tap belongs to the card whose edge is under the finger
+      const r = hand.getBoundingClientRect();
+      if (ev.detail && ui.fan && c.classList.contains("up") && ev.clientY > r.top + 6) target = handCards()[stripAt(ev.clientX - r.left)] || card;
+      tapCard(target);
+    });
+    c.addEventListener("keydown", (ev) => {
+      const to = ev.key === "ArrowLeft" ? c.previousElementSibling : ev.key === "ArrowRight" ? c.nextElementSibling : null;
+      if (to) { ev.preventDefault(); to.focus(); }
     });
     hand.append(c);
+    ui.els.set(card, c);
   });
+  layoutHand();
+  refreshHand();
 }
-function paintDouble() {
-  const b = $("#dbl");
-  const used = M.doubleUsed[ME];
-  b.disabled = used || !ui.myTurn;
-  b.setAttribute("aria-pressed", String(ui.double));
-  const keep = b._rb;
-  b.textContent = "";
-  if (keep) b.append(keep);
-  b.append(used ? "Double used" : ui.double ? "Double \u00d72 on" : "Double \u00d72");
-  b.dataset.fill = ui.double ? "#f7d04a" : SHEET;
-  b.dataset.sw = ui.double ? "5" : "3.2";
-  drawRough(b);
+function layoutHand() {
+  const hand = $("#hand"), kids = [...hand.children], n = kids.length, W = hand.clientWidth;
+  if (!n || !W) return;
+  const cw = kids[0].offsetWidth, big = W > 560, edge = big ? 22 : 10;
+  const step = n > 1 ? Math.min(cw + 8, (W - 2 * edge - cw) / (n - 1)) : 0;
+  const x0 = (W - (cw + step * (n - 1))) / 2;
+  hand.classList.toggle("tight", n > 1 && step < cw * 0.9);     // too close to read: each card shows its answer down its edge
+  const turn = Math.min(big ? 10 : 9, n * 1.6), sag = big ? 22 : 15;
+  kids.forEach((c, i) => {
+    const t = n > 1 ? i / (n - 1) * 2 - 1 : 0;
+    c.style.left = (x0 + i * step) + "px";
+    c.style.setProperty("--rot", (t * turn).toFixed(2) + "deg");
+    c.style.setProperty("--y", (t * t * sag).toFixed(1) + "px");
+    c.style.zIndex = String(i + 1);
+  });
+  ui.fan = { x0, step, n };
 }
-function setGo(label, enabled) {
-  const b = $("#go");
-  const keep = b._rb;
-  b.textContent = "";
-  if (keep) b.append(keep);
-  b.append(label);
-  b.disabled = !enabled;
+function stripAt(x) { return Math.max(0, Math.min(ui.fan.n - 1, Math.floor((x - ui.fan.x0) / Math.max(1, ui.fan.step)))); }
+/* tap once to raise a card, again to play it. With nothing asked of you, a tap only raises it to read. */
+function tapCard(card) {
+  const has = ui.sel.includes(card);
+  if (ui.mode === "stack") { ui.row.push(card); ui.rowSel = -1; paintRow(); paintHand(); return; }
+  if (ui.mode === "play" && ui.need === 1) {
+    if (has) { commit({ cards: [card], double: ui.double }); return; }
+    ui.sel = [card];
+  } else if (ui.mode === "play" || ui.mode === "swap") {
+    ui.sel = has ? ui.sel.filter((c) => c !== card) : ui.sel.concat(card).slice(-2);
+  } else {
+    ui.sel = has ? [] : [card];
+  }
+  refreshHand();
+}
+function refreshHand() {
+  ui.els.forEach((c, card) => {
+    const on = ui.sel.includes(card);
+    if (c.classList.contains("up") !== on) {
+      c.classList.toggle("up", on);
+      c.setAttribute("aria-pressed", String(on));
+      restyle(c, { stroke: on ? INK : CRAYONS[card.writer].edge, sw: on ? "5" : "3.2" });
+    }
+  });
+  refreshActions();
+}
+function refreshActions() {
+  const go = $("#go"), dbl = $("#dbl");
+  let label = "Play", ok = false;
+  if (ui.mode === "play") { label = ui.need === 2 ? "Play 2" : "Play"; ok = ui.sel.length === ui.need; }
+  else if (ui.mode === "swap") { label = ui.sel.length ? "Swap " + ui.sel.length : "Keep all"; ok = true; }
+  else if (ui.mode === "stack") { label = "Lock in"; ok = ui.row.length >= 2; }
+  else if (ui.mode === "next") { label = "Next"; ok = true; }
+  else if (ui.phase === "swap") label = "Keep all";
+  else if (ui.phase === "stack") label = "Lock in";
+  else if (ui.phase === "reveal") label = "Next";
+  go.classList.toggle("gone", ui.phase === "objective" || ui.phase === "reveal" && ui.mode !== "next");
+  setKids(go, label);
+  go.disabled = !ok;
+  const used = !playing() || M.doubleUsed[ME][ui.round];
+  dbl.classList.toggle("gone", ui.phase !== "trick");
+  dbl.disabled = used || ui.mode !== "play";
+  dbl.setAttribute("aria-pressed", String(ui.double));
+  dbl.classList.toggle("on", ui.double);
+  setKids(dbl, used && ui.phase === "trick" ? "Double used" : "Double");
+  restyle(dbl, { fill: ui.double ? INK : SHEET });
+}
+function ask(mode, need) {
+  ui.mode = mode;
+  ui.need = need || 1;
+  ui.sel = [];
+  ui.double = false;
+  refreshHand();
+  return new Promise((res) => { ui.act = res; });
+}
+function commit(value) {
+  const act = ui.act;
+  ui.act = null;
+  ui.mode = null;
+  refreshActions();
+  if (act) act(value);
+}
+function endAsk() {
+  ui.act = null;
+  ui.mode = null;
+  ui.sel = [];
+  ui.double = false;
+  refreshHand();
+}
+/* a result stays a moment, or until Next is pressed; the timer is stopped meanwhile */
+function pause(ms) {
+  if (!playing()) return wait(ms);
+  ui.mode = "next";
+  refreshActions();
+  return live(Promise.race([wait(ms), new Promise((res) => { ui.next = res; })])).then(() => {
+    ui.mode = null;
+    ui.next = null;
+    refreshActions();
+  });
 }
 $("#dbl").addEventListener("click", () => {
-  if (!ui.myTurn || M.doubleUsed[ME]) return;
+  if (ui.mode !== "play" || M.doubleUsed[ME][ui.round]) return;
   ui.double = !ui.double;
-  paintDouble();
+  refreshActions();
 });
 $("#go").addEventListener("click", () => {
-  if (ui.next) { const n = ui.next; ui.next = null; setGo("Play card", false); n(); return; }
-  if (ui.myTurn && ui.sel.length === ui.need && ui.resolve) {
-    const r = ui.resolve;
-    ui.resolve = null;
-    ui.myTurn = false;
-    r({ cards: ui.sel, double: ui.double });
-  }
+  if (ui.mode === "next") { if (ui.next) ui.next(); return; }
+  if (ui.mode === "play" && ui.sel.length === ui.need) commit({ cards: ui.sel.slice(), double: ui.double });
+  else if (ui.mode === "swap") commit(ui.sel.slice());
+  else if (ui.mode === "stack" && ui.row.length >= 2) commit(ui.row.slice());
 });
-function myTurn(need) {
-  ui.myTurn = true;
-  ui.sel = [];
-  ui.need = need;
-  ui.double = false;
-  $("#hand").classList.remove("wait");
-  paintDouble();
-  setGo(need === 2 ? "Play 2 cards" : "Play card", false);
-  // the turn clock: shown where it will live. In this mock it stops at 0 and plays nothing for you.
-  const clock = $("#turnclock");
-  clock.textContent = "";
-  const num = el("span", "", "15");
-  clock.append(icon("clock"), num);
-  clock.hidden = false;
-  const t0 = Date.now();
-  every(250, () => { num.textContent = String(Math.max(0, 15 - Math.floor((Date.now() - t0) / 1000))); });
-  return new Promise((res) => { ui.resolve = res; });
-}
-function endMyTurn() {
-  intervals.splice(0).forEach(clearInterval);
-  $("#turnclock").hidden = true;
-  $("#hand").classList.add("wait");
-  ui.double = false;
-  paintDouble();
-  setGo("Play card", false);
-}
-function nextPress(label) {
-  setGo(label, true);
-  return new Promise((res) => { ui.next = res; });
-}
-function setStatus(text) { $("#status").textContent = text; }
-
-function enterPlay() {
-  ui.myTurn = false; ui.sel = []; ui.double = false; ui.resolve = null; ui.next = null;
-  M = newMatch(seedCounter++);
-  buildTable();
-  $("#announce").hidden = true;
-  $("#turnclock").hidden = true;
-  $("#hand").textContent = "";
-  $("#hand").classList.add("wait");
-  run(async () => {
-    for (let r = 0; r < 2; r++) {
-      dealRound(M, r);
-      const value = r + 1;
-      const coin = $("#coin"), keep = coin._rb;
-      coin.textContent = "";
-      if (keep) coin.append(keep);
-      coin.append(String(value));
-      $(".pot small").textContent = value === 1 ? "point" : "points";
-      $("#where").textContent = "Round " + (r + 1) + " of 2";
-      paintRule("normal");
-      clearTable();
-      paintScores();
-      paintDouble();
-      setGo("Play card", false);
-      setStatus("Shuffling everyone's answers");
-      await announce((sheet) => {
-        const deck = el("div", "deck");
-        M.ids.forEach((pid) => { const i = el("i"); i.style.background = CRAYONS[pid].wax; deck.append(i); });
-        sheet.append(el("span", "big", "Round " + (r + 1)),
-                     el("span", "line", value === 1 ? "Each trick is worth 1 point" : "Each trick is worth 2 points"), deck);
-      }, 2000);
-      paintHand(true);
-
-      for (let t = 0; t < 5; t++) {
-        const kind = M.special[r][t] || "normal";
-        $("#where").textContent = "Round " + (r + 1) + " \u00b7 Trick " + (t + 1) + " of 5";
-        clearTable();
-        paintRule(kind);
-        if (kind !== "normal") {
-          setStatus("Special trick");
-          await announce((sheet) => {
-            sheet.dataset.fill = "#f59a45";
-            sheet.append(el("span", "kicker", "Special trick"), el("span", "big", KINDS[kind].tag),
-                         el("span", "line", KINDS[kind].sub.charAt(0).toUpperCase() + KINDS[kind].sub.slice(1)));
-          }, 2600);
-        }
-        const plays = [];
-        const order = turnOrder(M);
-        for (let i = 0; i < order.length; i++) {
-          const pid = order[i];
-          markTurn(pid);
-          let choice;
-          if (pid === ME) {
-            const need = kind === "pairs" ? 2 : 1;
-            setStatus(need === 2 ? "Your turn. Pick 2 cards." : "Your turn. Pick a card.");
-            choice = await myTurn(need);
-            endMyTurn();
-          } else {
-            setStatus(nameOf(pid) + " is choosing");
-            await wait(750 + M.rand() * 500);
-            choice = botChoose(M, pid, kind, i === 0, t === 4);
-          }
-          const play = { pid, cards: choice.cards, double: choice.double };
-          plays.push(play);
-          if (pid === ME) {
-            play.cards.forEach((c) => { $("#hand").children[M.hands[ME].indexOf(c)].style.visibility = "hidden"; });
-          }
-          layCard(play);
-        }
-        markTurn(null);
-        setStatus("Flipping");
-        await wait(650);
-        for (const play of plays) { flipRank(play); await wait(480); }
-        const res = applyTrick(M, plays, kind);
-        showOutcome(plays, res);
-        setStatus(resultText(plays, res, kind));
-        if (M.rand() < 0.45) {
-          const talkers = plays.filter((p) => p.pid !== ME);
-          say(talkers[Math.floor(M.rand() * talkers.length)].pid, BANTER[Math.floor(M.rand() * BANTER.length)]);
-        }
-        paintHand(false);
-        await nextPress(t < 4 ? "Next trick" : r === 0 ? "Next round" : "See results");
-      }
+/* slide a finger along the fan to raise the card under it; drag a raised card up to play it */
+(function handGestures() {
+  const hand = $("#hand");
+  let down = null;
+  hand.addEventListener("pointerdown", (ev) => { down = { x: ev.clientX, y: ev.clientY }; ui.scrubbed = false; });
+  hand.addEventListener("pointermove", (ev) => {
+    if (!down || !ui.fan || ui.mode === "swap" || ui.mode === "stack" || ui.need === 2 && ui.mode === "play") return;
+    const dx = ev.clientX - down.x, dy = ev.clientY - down.y;
+    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
+    ui.scrubbed = true;
+    const card = handCards()[stripAt(ev.clientX - hand.getBoundingClientRect().left)];
+    if (card && ui.sel[0] !== card) { ui.sel = [card]; refreshHand(); }
+  });
+  window.addEventListener("pointerup", (ev) => {
+    if (!down) return;
+    const dy = ev.clientY - down.y;
+    down = null;
+    if (dy < -60 && ui.mode === "play" && ui.need === 1 && ui.sel.length === 1) {
+      ui.scrubbed = true;
+      commit({ cards: ui.sel.slice(), double: ui.double });
     }
+  });
+  window.addEventListener("pointercancel", () => { down = null; });
+  new ResizeObserver(layoutHand).observe(hand);
+})();
+const pickSome = (list, count) => shuffle(list.slice(), uiRand).slice(0, count);
+
+/* ---------- one trick: everyone picks at once, face down, then all flip ---------- */
+async function trickPhase(round, t, kind, plan) {
+  ui.phase = "trick";
+  ui.round = round;
+  if (ui.need !== plan.need) { ui.need = plan.need; layoutScene(); }
+  paintWhere("Round " + (round + 1), t, plan.tricks);
+  clearSpots(true);
+  setPot(plan.value);
+  const plays = {}, inSet = new Set(), bots = M.ids.filter((pid) => pid !== ME);
+  bots.forEach((pid) => { plays[pid] = Object.assign({ pid }, botChoose(M, pid, kind, round, t === plan.tricks - 1)); });
+  let allIn, closed = false;
+  const everyone = new Promise((res) => { allIn = res; });
+  const arrive = (pid) => {
+    if (closed || inSet.has(pid)) return;
+    inSet.add(pid);
+    layBack(pid, plan.need);
+    if (inSet.size === M.ids.length) allIn();
+  };
+  const clock = startTimer($("#clock"), T.trick);
+  bots.forEach((pid) => wait(1400 + uiRand() * 6000).then(() => arrive(pid)));
+  const mine = (choice) => {
+    plays[ME] = { pid: ME, cards: choice.cards, double: choice.double };
+    ui.out = choice.cards;
+    ui.sel = [];
+    paintHand();
+    arrive(ME);
+  };
+  if (playing()) {
+    setStatus(plan.need === 2 ? "Pick 2" : "Pick a card");
+    ask("play", plan.need).then((choice) => { mine(choice); setStatus("Waiting"); });
+  } else {
+    setStatus("Picking");
+  }
+  await live(Promise.race([everyone, clock.out]));
+  clock.stop();
+  if (playing() && !inSet.has(ME)) {          // out of time: a card is played for you, at random
+    endAsk();
+    mine({ cards: pickSome(handCards(), plan.need), double: false });
+  }
+  bots.forEach(arrive);
+  closed = true;
+  endAsk();
+  await wait(650);
+  setStatus("Flip!");
+  const list = M.ids.map((pid) => plays[pid]);
+  setPot(null);
+  list.forEach(flipPlay);                     // all together
+  await wait(1100);
+  const res = applyTrick(M, list, kind, plan.value, round);
+  ui.out = [];
+  showOutcome(list, res);
+  setStatus(resultText(list, res, kind));
+  if (uiRand() < 0.45) say(bots[Math.floor(uiRand() * bots.length)], BANTER[Math.floor(uiRand() * BANTER.length)]);
+  await pause(3200);
+}
+
+/* ---------- the objective: round 1's lands; before round 2, last place picks one of two ---------- */
+async function objectivePhase() {
+  ui.phase = "objective";
+  refreshActions();
+  clearSpots(false);
+  setPot(null);
+  offerObjectives(M);
+  if (FORCE_LAST && playing()) M.picker = ME;
+  const botPick = botPickObjective(M);
+  paintWhere("Round 2");
+  $("#obj").classList.add("gone");
+  const m = $("#moment");
+  m.textContent = "";
+  const kick = el("p", "kick");
+  kick.append(avatar(M.picker), el("span", "", M.picker === ME ? "You pick" : nameOf(M.picker) + " picks"));
+  const two = el("div", "two");
+  let choose;
+  const chosen = new Promise((res) => { choose = res; });
+  const cards = M.offer.map((kind, i) => {
+    const c = objCard(kind, "", M.picker === ME ? "button" : "div");
+    if (M.picker === ME) c.addEventListener("click", () => choose(i));
+    two.append(c);
+    return c;
+  });
+  m.append(kick, two);
+  m.hidden = false;
+  setStatus(M.picker === ME ? "Pick one" : "");
+  const clock = startTimer($("#clock"), T.objective);
+  if (M.picker !== ME) wait(2600 + uiRand() * 3000).then(() => choose(botPick));
+  const which = await live(Promise.race([chosen, clock.out.then(() => 0)]));   // out of time: the first is taken
+  clock.stop();
+  M.objective = M.offer[which];
+  cards.forEach((c, i) => { c.classList.add(i === which ? "took" : "out"); c.disabled = true; });
+  setStatus("");
+  await wait(800);
+  await landing("Round 2", M.objective);
+  ui.phase = "";
+}
+
+/* ---------- the swap: throw in 1 or 2 cards, or keep all; then the draw ---------- */
+async function swapPhase(next, upTo) {
+  ui.phase = "swap";
+  paintWhere("Swap");
+  clearSpots(false);
+  setPot(null);
+  const up = objCard(next, "mini nextup");
+  up.prepend(el("span", "kick", next === "stack" ? "The Stack is next" : "Next"));
+  $("#ring").append(up);
+  const throws = {}, inSet = new Set(), bots = M.ids.filter((pid) => pid !== ME);
+  bots.forEach((pid) => { throws[pid] = botSwap(M, pid, next); });
+  let allIn, closed = false;
+  const everyone = new Promise((res) => { allIn = res; });
+  const arrive = (pid) => {
+    if (closed || inSet.has(pid)) return;
+    inSet.add(pid);
+    setReady(pid);
+    if (inSet.size === M.ids.length) allIn();
+  };
+  const clock = startTimer($("#clock"), T.swap);
+  bots.forEach((pid) => wait(1800 + uiRand() * 7000).then(() => arrive(pid)));
+  if (playing()) {
+    setStatus("Swap up to 2");
+    ask("swap").then((cards) => { throws[ME] = cards; arrive(ME); setStatus(cards.length ? "Swapping " + cards.length : "Keeping all"); });
+  } else {
+    setStatus("Swapping");
+  }
+  await live(Promise.race([everyone, clock.out]));
+  clock.stop();
+  if (playing() && !inSet.has(ME)) throws[ME] = [];        // out of time: no card is swapped
+  closed = true;
+  ui.act = null;
+  ui.mode = null;
+  refreshActions();
+  if (playing()) {
+    throws[ME].forEach((c) => { const e = ui.els.get(c); if (e) e.classList.add("toss"); });
+    await wait(380);
+  }
+  let fresh = [];
+  M.ids.forEach((pid) => { const got = swapCards(M, pid, throws[pid]); if (pid === ME) fresh = got; });
+  ui.sel = [];
+  paintHand(fresh);
+  await wait(1000);
+  fresh = [];
+  M.ids.forEach((pid) => { const got = draw(M, pid, upTo - M.hands[pid].length); if (pid === ME) fresh = got; });
+  paintHand(fresh);
+  setStatus("Everyone draws");
+  await wait(1300);
+  up.remove();
+  clearMarks();
+}
+
+/* ---------- the final: the Stack ---------- */
+function paintRow(focusAt) {
+  const pays = $("#spays"), row = $("#srow");
+  if (!row) return;
+  pays.textContent = "";
+  row.textContent = "";
+  const tight = row.clientWidth < 560;
+  let toFocus = null;
+  row.classList.toggle("tight", tight);
+  for (let i = 0; i < 6; i++) {
+    const cell = el("span");
+    if (i > 0) {
+      const now = ui.row.length === i + 1;
+      const c = roughBox("span", "chip still paychip" + (now ? " now" : ""), now ? { shape: "circle", fill: SHEET, stroke: SHEET, sw: "2" } : { shape: "circle", stroke: "rgba(255,250,240,.6)", sw: "2", dash: "3 6" });
+      c.append(String(STACK_PAY[i - 1]));
+      c.setAttribute("aria-label", (i + 1) + " cards pay " + STACK_PAY[i - 1]);
+      cell.append(c);
+    }
+    pays.append(cell);
+    const slot = el("div", "slot");
+    const card = ui.row[i];
+    if (card) {
+      const on = ui.rowSel === i;
+      const c = roughBox("button", "scard still" + (on ? " sel" : ""), { fill: CRAYONS[card.writer].wax, stroke: on ? SHEET : CRAYONS[card.writer].edge, sw: on ? "5" : "3", r: "11" });
+      c.type = "button";
+      c.setAttribute("aria-label", (i + 1) + ": " + cardLabel(card));
+      c.setAttribute("aria-pressed", String(on));
+      c.append(el("span", "spine", card.text), cardFace(card));
+      c.addEventListener("click", () => {
+        if (ui.rowSel >= 0 && ui.rowSel !== i) {             // tap one, then tap where it goes: they trade places
+          const a = ui.row[ui.rowSel];
+          ui.row[ui.rowSel] = ui.row[i];
+          ui.row[i] = a;
+          ui.rowSel = -1;
+        } else {
+          ui.rowSel = on ? -1 : i;
+        }
+        paintRow(i);
+      });
+      c.addEventListener("keydown", (ev) => {
+        if (ev.key === "ArrowLeft") { ev.preventDefault(); moveRow(i, -1); }
+        else if (ev.key === "ArrowRight") { ev.preventDefault(); moveRow(i, 1); }
+        else if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); dropRow(i); }
+      });
+      slot.append(c);
+      if (focusAt === i) toFocus = c;
+    } else {
+      slot.append(roughBox("div", "ph", { stroke: "rgba(255,250,240,.45)", sw: "2", dash: "3 9", r: "11" }));
+    }
+    row.append(slot);
+  }
+  if (toFocus) toFocus.focus();
+  const at = ui.rowSel;
+  $("#sleft").disabled = at <= 0;
+  $("#sright").disabled = at < 0 || at >= ui.row.length - 1;
+  $("#sout").disabled = at < 0;
+  refreshActions();
+}
+function moveRow(i, by) {
+  const to = i + by;
+  if (to < 0 || to >= ui.row.length) return;
+  const a = ui.row[i];
+  ui.row[i] = ui.row[to];
+  ui.row[to] = a;
+  ui.rowSel = to;
+  paintRow(to);
+}
+function dropRow(i) {
+  ui.row.splice(i, 1);
+  ui.rowSel = -1;
+  paintRow();
+  paintHand();
+}
+function buildBuilder(stage) {
+  const others = el("div", "sothers");
+  M.ids.filter((pid) => pid !== ME).forEach((pid) => {
+    const who = el("span", "who");
+    who.dataset.pid = pid;
+    who.append(avatar(pid));
+    others.append(who);
+  });
+  const board = roughBox("div", "sboard", { fill: INK, sw: "3", r: "18" });
+  const pays = el("div", "pays"), row = el("div", "srow"), ends = el("div", "sends"), ctl = el("div", "sctl");
+  pays.id = "spays";
+  row.id = "srow";
+  ends.append(el("span", "", "most liked"), el("i"), el("span", "", "least"));
+  [["sleft", "left", "Move earlier", () => moveRow(ui.rowSel, -1)], ["sright", "right", "Move later", () => moveRow(ui.rowSel, 1)],
+   ["sout", "x", "Take out", () => dropRow(ui.rowSel)]].forEach(([id, ic, label, fn]) => {
+    const b = el("button");
+    b.type = "button";
+    b.id = id;
+    b.setAttribute("aria-label", label);
+    b.append(icon(ic));
+    b.addEventListener("click", fn);
+    ctl.append(b);
+  });
+  board.append(pays, row, ends, ctl);
+  stage.append(others, board);
+}
+/* every stack as a tower, side by side: the first card laid is the bottom, and the marks on the left
+   show what a tower that tall pays */
+function buildSky(stage, scores) {
+  stage.textContent = "";
+  const W = stage.clientWidth, big = W >= 700, n = M.ids.length;
+  const gap = big ? 12 : 4, sg = big ? 5 : 4;
+  const slh = Math.max(26, Math.min(40, Math.floor((stage.clientHeight - 150) / 6) - sg));
+  const tw = Math.floor(Math.min(big ? 112 : 84, (Math.min(W, 760) - 48 - gap * (n - 1)) / n));
+  const reveal = el("div", "sreveal");
+  const set = (k, v) => reveal.style.setProperty(k, v);
+  set("--tw", tw + "px"); set("--tg", gap + "px"); set("--slh", slh + "px"); set("--sg", sg + "px");
+  set("--th", (6 * slh + 5 * sg) + "px"); set("--fav", Math.min(44, tw - 6) + "px"); set("--ffs", (tw < 50 ? 13 : 17) + "px");
+  set("--srk", (big ? 28 : 24) + "px"); set("--srf", (big ? 20 : 18) + "px");
+  const board = roughBox("div", "skyboard", { fill: INK, sw: "3", r: "18" });
+  const levels = el("div", "levels");
+  STACK_PAY.forEach((pay, i) => {
+    const c = roughBox("span", "chip still", { shape: "circle", stroke: "rgba(255,250,240,.6)", sw: "2", dash: "3 6" });
+    c.append(String(pay));
+    c.style.bottom = ((i + 1) * (slh + sg) + (slh - 26) / 2) + "px";
+    levels.append(c);
+  });
+  const towers = el("div", "towers"), feet = el("div", "feet");
+  M.ids.forEach((pid) => {
+    const t = el("div", "tower");
+    t.dataset.pid = pid;
+    towers.append(t);
+    const f = el("div", "foot");
+    f.dataset.pid = pid;
+    const who = el("span", "who");
+    who.append(avatar(pid));
+    f.append(who, el("span", "sname", seatName(pid)), chip(String((scores || M.scores)[pid]), "score"));
+    feet.append(f);
+  });
+  board.append(levels, towers);
+  reveal.append(board, feet);
+  stage.append(reveal);
+  return { tw, slh, sg };
+}
+const towerOf = (pid) => $('.tower[data-pid="' + pid + '"]');
+const footOf = (pid) => $('.foot[data-pid="' + pid + '"]');
+function slabBack() {
+  const s = roughBox("div", "slab still", { fill: "#d9c9a8", stroke: "#7d6f5d", sw: "2.4", r: "7" });
+  s.append(icon("scribble"));
+  return s;
+}
+function slabFace(card, wide) {
+  const s = roughBox("div", "slab face still", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "2.6", r: "7" });
+  s.append(rankChip(card.rank));
+  if (wide) s.append(el("span", "c-ans", card.text));
+  s.setAttribute("aria-label", card.text + ", " + (card.rank === 6 ? "hated" : "number " + card.rank));
+  return s;
+}
+async function stackPhase() {
+  ui.phase = "stack";
+  refreshActions();
+  clearSpots(false);
+  setPot(null);
+  paintWhere("The final");
+  setStatus("");
+  await landing("The final", "stack");
+  const stage = $("#stackstage");
+  stage.textContent = "";
+  stage.hidden = false;
+  $("#scene").classList.add("stacking");
+  const stacks = {}, inSet = new Set(), bots = M.ids.filter((pid) => pid !== ME);
+  bots.forEach((pid) => { stacks[pid] = botStack(M, pid); });
+  ui.row = [];
+  ui.rowSel = -1;
+  let dims = null;
+  if (playing()) { buildBuilder(stage); paintRow(); } else { dims = buildSky(stage); }
+  let allIn, closed = false;
+  const everyone = new Promise((res) => { allIn = res; });
+  const arrive = (pid) => {
+    if (closed || inSet.has(pid)) return;
+    inSet.add(pid);
+    const who = playing() ? $('.sothers .who[data-pid="' + pid + '"]') : $(".who", footOf(pid));
+    if (who) who.append(tick());
+    if (inSet.size === M.ids.length) allIn();
+  };
+  const clock = startTimer($("#clock"), T.stack);
+  bots.forEach((pid) => wait(5000 + uiRand() * 16000).then(() => arrive(pid)));
+  if (playing()) {
+    setStatus("Lay 2 to 6, most liked first");
+    ask("stack").then((cards) => { stacks[ME] = cards; arrive(ME); setStatus("Locked in"); });
+  } else {
+    setStatus("Stacking");
+  }
+  await live(Promise.race([everyone, clock.out]));
+  clock.stop();
+  if (playing() && !inSet.has(ME)) {          // out of time: what is laid stands if it is a stack; if not, two cards
+    stacks[ME] = ui.row.length >= 2 ? ui.row.slice() : ui.row.concat(pickSome(handCards(), 2 - ui.row.length));
+  }
+  closed = true;
+  ui.act = null;
+  ui.mode = null;
+  ui.phase = "reveal";
+  ui.row = [];
+  ui.out = playing() ? stacks[ME] : [];
+  paintHand();
+  const before = Object.assign({}, M.scores);
+  applyStacks(M, stacks);
+  ui.out = [];
+  await wait(500);
+
+  // the reveal: every tower goes up face down, then one card at a time flips in all of them together
+  dims = buildSky(stage, before);
+  setStatus("");
+  M.ids.forEach((pid) => stacks[pid].forEach((_, i) => {
+    const s = slabBack();
+    s.style.animationDelay = (i * 90) + "ms";
+    towerOf(pid).append(s);
+  }));
+  await wait(1700);
+  const alive = {};
+  M.ids.forEach((pid) => { alive[pid] = true; });
+  const wideSlab = dims.tw >= 96;
+  for (let k = 0; k < 6; k++) {
+    const up = M.ids.filter((pid) => alive[pid] && stacks[pid].length > k);
+    if (!up.length) break;
+    setStatus("Card " + (k + 1));
+    await wait(900 + k * 260);                // each card takes a little longer than the one before
+    const fell = [], stood = [];
+    up.forEach((pid) => {
+      const cards = stacks[pid];
+      towerOf(pid).children[k].replaceWith(slabFace(cards[k], wideSlab));
+      if (k > 0 && cards[k].rank < cards[k - 1].rank) { alive[pid] = false; fell.push(pid); }
+      else if (cards.length === k + 1) stood.push(pid);
+    });
+    await wait(650);
+    fell.forEach((pid) => {                   // out of order: the whole tower topples
+      const t = towerOf(pid);
+      t.classList.add("fell");
+      footOf(pid).classList.add("fell");
+      [...t.children].forEach((s, i) => {
+        const side = (i % 2 ? 1 : -1) * (3 + uiRand() * dims.tw * 0.16);
+        s.style.transform = "translate(" + side.toFixed(0) + "px, " + (i * (dims.slh + dims.sg) * 0.72).toFixed(0) + "px) rotate(" + ((uiRand() * 2 - 1) * 38).toFixed(0) + "deg)";
+      });
+    });
+    stood.forEach((pid) => {                  // all in order: it pays by its height
+      const pay = chip("+" + M.paid[pid], "pay plus");
+      pay.style.bottom = ((k + 1) * (dims.slh + dims.sg) + 2) + "px";
+      pay.setAttribute("aria-label", "plus " + M.paid[pid]);
+      towerOf(pid).append(pay);
+      const score = $(".score", footOf(pid));
+      setKids(score, String(M.scores[pid]));
+      score.classList.add("bump");
+    });
+    if (fell.length) setStatus(listNames(fell) + (fell.length === 1 && fell[0] !== ME ? " falls" : " fall"));
+    else if (stood.length) setStatus(stood.length === 1 ? listNames(stood) + " +" + M.paid[stood[0]] : listNames(stood) + " stand");
+    if (fell.length || stood.length) await wait(1300);
+  }
+  const top = Math.max(...M.ids.map((pid) => M.scores[pid]));
+  const winners = M.ids.filter((pid) => M.scores[pid] === top);
+  setStatus(listNames(winners) + (winners.length === 1 && winners[0] !== ME ? " wins!" : " win!"));
+  await pause(4200);
+}
+
+/* ---------- the whole match ---------- */
+function enterPlay(from) {
+  Object.assign(ui, { mode: null, phase: "", round: 0, need: 1, sel: [], double: false, act: null, next: null, out: [], row: [], rowSel: -1 });
+  M = from ? playSilently(seedCounter++, SEATS, from) : newMatch(seedCounter++, SEATS);
+  $("#moment").hidden = true;
+  $("#stackstage").hidden = true;
+  $("#scene").classList.remove("stacking");
+  $("#handrow").hidden = WATCH;
+  $("#watchnote").hidden = !WATCH;
+  $("#clock").textContent = "";
+  buildScene();
+  clearSpots(false);
+  setPot(null);
+  setStatus("");
+  paintObj(from > 1 ? M.objective : "normal");
+  paintWhere(from >= 5 ? "The final" : from ? "Round 2" : "Round 1");
+  refreshActions();
+  if (from) paintHand(handCards()); else $("#hand").textContent = "";
+  (async () => {
+    if (from < 1) {
+      await landing("Round 1", "normal");
+      paintHand(handCards());
+      const plan = roundPlan(0, "normal");
+      for (let t = 0; t < plan.tricks; t++) await trickPhase(0, t, "normal", plan);
+    }
+    if (from < 2) await objectivePhase();
+    if (from < 3) await swapPhase(M.objective, HAND[1]);
+    if (from < 4) {
+      const plan = roundPlan(1, M.objective);
+      for (let t = 0; t < plan.tricks; t++) await trickPhase(1, t, M.objective, plan);
+    }
+    if (from < 5) await swapPhase("stack", HAND[2]);
+    await stackPhase();
     finished = M;
     show("end");
-  });
+  })();
 }
 
 /* =====================================================================
    5. End
    ===================================================================== */
 function enterEnd() {
-  const m = finished || playSilently(seedCounter++);
+  const m = finished || playSilently(seedCounter++, SEATS);
   const order = m.ids.slice().sort((a, b) => m.scores[b] - m.scores[a]);
   const board = $("#board");
   board.textContent = "";
   order.forEach((pid, i) => {
     const place = 1 + order.filter((o) => m.scores[o] > m.scores[pid]).length;
-    const row = roughBox("li", "brow", { fill: place === 1 ? CRAYONS[pid].wax : SHEET, stroke: CRAYONS[pid].edge, sw: "3.2" });
+    const row = roughBox("li", "brow still", { fill: place === 1 ? CRAYONS[pid].wax : SHEET, stroke: CRAYONS[pid].edge, sw: "3.2" });
     row.style.animationDelay = (i * 130) + "ms";
-    const reads = el("span", "reads");
-    const best = bestRead(m, pid);
-    if (best) reads.append("read", avatar(best.writer), el("span", "", seatName(best.writer)));
     if (place === 1) {
-      reads.style.color = INK;
       const crown = el("span", "crown");
       const s = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
       s.append(svgEl("path", { d: ICONS.crown }));
       crown.append(s, el("span", "vh", "Winner"));
       row.append(crown);
     }
-    row.append(el("span", "place", String(place)), avatar(pid), el("span", "bn", seatName(pid)), reads, el("span", "sc", String(m.scores[pid])));
+    const score = chip(minus(m.scores[pid]));
+    row.append(el("span", "place", String(place)), avatar(pid), el("span", "bn", seatName(pid)), score);
     board.append(row);
   });
   // who read whom best, in one line
@@ -1661,9 +2545,7 @@ function enterEnd() {
     const b = bestRead(m, pid);
     if (b && (!top || b.n > top.n)) top = { pid, writer: b.writer, n: b.n };
   });
-  $("#readline").textContent = top
-    ? "Best read: " + seatName(top.pid) + " on " + (top.writer === ME ? "you" : nameOf(top.writer)) + ", " + top.n + " tricks won with their cards."
-    : "";
+  $("#readline").textContent = top ? "Best read: " + seatName(top.pid) + " on " + (top.writer === ME ? "you" : nameOf(top.writer)) + "." : "";
 
   const tabs = $("#revtabs");
   tabs.textContent = "";
@@ -1671,21 +2553,20 @@ function enterEnd() {
   const pickTab = (pid) => {
     [...tabs.querySelectorAll(".revtab")].forEach((t) => t.setAttribute("aria-selected", String(+t.dataset.pid === pid)));
     nameTag.textContent = pid === ME ? "Yours" : nameOf(pid) + "'s";
-    const box = $("#revlists");
-    box.textContent = "";
+    const lists = $("#revlists");
+    lists.textContent = "";
     listsOf(pid).forEach((list, k) => {
-      const card = roughBox("div", "rev", { fill: CRAYONS[pid].wax, stroke: CRAYONS[pid].edge, sw: "3.4" });
+      const card = roughBox("div", "rev still", { fill: CRAYONS[pid].wax, stroke: CRAYONS[pid].edge, sw: "3.4" });
       card.append(el("h3", "", list.cat));
       const ol = el("ol");
       list.items.forEach((text, i) => {
         const li = el("li");
         li.style.animationDelay = (k * 120 + i * 140) + "ms";
-        if (i === 5) li.append(icon("hate"), el("span", "vh", "Hated:")); else li.append(el("b", "", String(i + 1)));
-        li.append(el("span", "", text.trim() || "ran out of time"));
+        li.append(rankChip(i + 1), el("span", "", text.trim() || "ran out of time"));
         ol.append(li);
       });
       card.append(ol);
-      box.append(card);
+      lists.append(card);
     });
   };
   order.forEach((pid) => {
@@ -1701,18 +2582,25 @@ function enterEnd() {
   tabs.append(nameTag);
   pickTab(order[0]);
 }
-$("#again").addEventListener("click", () => { finished = null; show("pick"); });
-$("#lobby").addEventListener("click", () => { finished = null; show("room"); });
+$("#again").addEventListener("click", () => { finished = null; show(WATCH ? "play" : "pick"); });
+$("#lobby").addEventListener("click", () => { finished = null; show(WATCH ? "play" : "room"); });
 
 /* ---------- go ---------- */
-document.querySelectorAll(".mockbar button").forEach((b) => b.addEventListener("click", () => {
-  if (b.dataset.go !== "end") finished = null;
-  show(b.dataset.go);
-}));
+document.querySelectorAll(".mockbar button").forEach((b) => {
+  if (WATCH && ["room", "pick", "answer"].includes(b.dataset.go)) { b.hidden = true; return; }   // a late joiner never sees these
+  b.addEventListener("click", () => {
+    if (b.dataset.go !== "end") finished = null;
+    show(b.dataset.go);
+  });
+});
 document.querySelectorAll(".rough").forEach(rough);
 setBoil();
-window.FAV = { trickWinners, scoreTrick, get match() { return M; } };
-show(params.get("screen") in SCREENS ? params.get("screen") : "room");
+window.FAV = { trickWinners, scoreTrick, stackScore, newMatch, playSilently, get match() { return M; } };
+(function start() {
+  const asked = params.get("screen");
+  const ok = asked in SCREENS && !(WATCH && ["room", "pick", "answer"].includes(asked));
+  show(ok ? asked : WATCH ? "play" : "room");
+})();
 </script>
 </body>
 </html>

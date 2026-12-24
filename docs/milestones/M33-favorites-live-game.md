@@ -1,6 +1,6 @@
 # M33 — Favorites, the first live room game (working name)
 
-**Status:** planned. The three questions are answered (2026-12-24); 33a's mock is made and waits on the human's look. Also waits on their approval of the ticket, its security changes above all, before any app code.
+**Status:** planned. The three questions are answered and the rules reworked after the human played the first mock (2026-12-24); 33a's second mock waits on their look. Also waits on their approval of the ticket, its security changes above all, before any app code.
 
 ## Goal
 Up to 8 friends join a room by code and play one match: they rank their favorites, the answers are shuffled and dealt, and they win tricks by knowing each other.
@@ -24,60 +24,74 @@ Up to 8 friends join a room by code and play one match: they rank their favorite
 - **Chat:** "you should have chat built in. Emotes aren't needed, but chat definitely needs to be integrated in."
 - **The twist, asked:** "just a simple game of play the highest card is good enough as a game [...] maybe there should be some sort of twist on it."
 - **Answers to this ticket's three questions:** "Let's do the first twist, but also let's do like maybe instead of just strictly playing the highest card, we can do something where like every once in a while it'll be like a special round, like get the closest to 7 or try to be in the middle or play a different number than everyone else. So maybe something like that. And then everything else can be your recommendations is fine." Then: "let's have one where like you play 2 cards at the same time and try to see if it's the same number."
+- **After playing the first mock:**
+  - Look: "A little too much movement. I think the animation needs to be slightly higher frame rate"; the yellow numbers are "a little bit hard to read, especially when it blends into the person who's playing the yellow color", and "Same thing with like the +1 and -1"; "The table look should be more like a round table. Like everyone should be sitting in a circle roughly, and then you're playing stuff in the middle"; "there should also be some decor [...] the room just feels a little empty"; "your hand should feel like you actually have like a hand".
+  - Play: "There's got to be a timer on the actual game itself"; "player choices should be hidden until they all play"; "the hand should be bigger [...] you have a bunch of different cards, and then you might want to play certain cards at certain times. So whether that means that you're answering more questions, or [...] instead of like 1 to 5, we have 1 to 6 or something like that. Whatever change needs to be made for that, we should go ahead and make that change"; "after each round, you can mulligan 1 or 2 cards in anticipation for the next one"; "there should be like a clear transition phase where we're picking what the objective of the game is. Like maybe the first round, it's always best rank wins, but maybe after the next round we can do whatever".
+  - The final: "after 2 full rounds of tricks, there should be like a final mini game, kind of like how you know how in Quiplash [...] there's a third final round with a special twist on it, and it kind of like is worth all the marbles. So it's like kind of like all or nothing. Maybe you play multiple cards at once, or maybe you do something unique and go through with that."
+  - Watching: "give the ability for players that join after the room has started to spectate."
 
 ## Answers
-1. **Twist:** Double (the first option), plus special tricks (Rules, below).
-2. **X:** 2, the recommendation.
+1. **Twist:** Double (the first option). The special tricks became round 2's objective, and a final was added, after the first mock.
+2. **X:** 2 at first, the recommendation; now 3, Claude's call for the bigger hand (Numbers).
 3. **Profanity:** the bad-word list (`src/game/ldnoobw-en.ts`) checks room names and categories, not chat; the host can remove a player, since a drawing can't be checked. No profanity check on Plor's display names was found in the code: `profile_display_name_format` checks length and characters only, and that list is read only by `src/game/misses.ts`. Adding one to profiles is not part of this ticket.
 
 ## The match
 1. **Room.** One player makes a room and is its host. Others join by code or link, up to 8; each gets one of 8 crayon colours nobody else in the room has. While waiting they draw their picture in that colour and set their name. The host starts at 3 players or more.
 2. **Write.** Everyone writes X categories.
 3. **Pick.** X times, each player is shown two categories, one from the database and one another player wrote, and picks one. A player is never shown their own. Everyone writes X and is shown X player-written ones, so each written category is shown exactly once.
-4. **Answer.** Each player fills in all X categories at once: a top 5 in order, plus one thing they hate.
-5. **Play, one round per category.** The six cards each player wrote for that round are shuffled together and dealt, six to a player, none their own. A card shows its text, its category and its writer's colour, never its rank. Five tricks are played; the sixth card is left over, unless Pairs used it.
-6. **End.** Everyone's real lists are revealed, with the scores and who read whom best. Play again keeps the room; Return to lobby lets people change names and pictures.
+4. **Answer.** Each player fills in all X categories at once: a top 5 in order, plus one thing they hate. That makes 18 cards a player.
+5. **Deal.** All the cards are shuffled together into one face-down pile per player, 18 each, none their own. A card shows its text, its category and its writer's colour, never its rank. A hand can be held back and planned with, because it lasts the match.
+6. **Round 1:** nine cards in hand, four tricks, best rank wins, 1 point a trick.
+7. **Between rounds.** The last-placed player is shown two objectives and picks round 2's; the whole table sees it land. Then everyone may swap 1 or 2 cards, and draws two more: seven in hand.
+8. **Round 2:** the picked objective, 2 points a trick.
+9. **Between again.** Everyone may swap 1 or 2 cards, then draws up to six.
+10. **The final:** the Stack (below).
+11. **End.** Everyone's real lists are revealed, with the scores and who read whom best. Play again keeps the room; Return to lobby lets people change names and pictures.
 
-Chat is open on every screen.
+Everyone acts at the same time, against one timer. The table moves on as soon as all are in. Chat is open on every screen.
+
+**Watching.** Someone who joins after the start watches: they see what the table sees, and chat, but no hand and no hidden card. They get a seat in the next match if one is free.
 
 ## Rules of the cards
-- Players play one card each, in turn. When all are down, the ranks flip.
-- The best rank wins: 1 beats 2, and so on to 5. The hated card loses to everything, except that if any #1 is on the table, the hated cards win the trick.
+- Everyone picks a card at once and lays it face down. The table shows who is ready, not what they played. When all are in, or time is up, every card flips.
+- **Best rank** (round 1): 1 beats 2, and so on to 5. The hated card loses to everything, except that if any #1 is on the table, the hated cards win the trick.
 - Players tied for the best card **all** score.
-- A trick is worth the round's number: 1 point in round 1, 2 in round 2.
-- A random player starts the match. The winner starts the next trick; on a tie, the tied player who played first does; if nobody won, the same player starts again.
-- **Double:** once per round, a player may call Double as they play a card. If it wins they score twice the trick; if not, they lose the trick's points, below zero if need be. It works in special tricks too.
-- **Special tricks:** three of a match's ten tricks, one in round 1 and two in round 2, at random places. Their kinds are drawn at random from these four, never the same one twice in a match, and each is announced before anyone plays. The hated card has no power over a #1 in them.
-  - **Middle:** closest to 3 wins, so a #3 is best, then a 2 or 4, then a 1 or 5; the hated card is last. (The human's "closest to 7" and "in the middle" are one trick here, since ranks run 1 to 5.)
+- **Double:** once in round 1 and once in round 2, a player may call Double as they lay a card; it shows at the flip. If it wins they score twice the trick; if not, they lose the trick's points, below zero if need be.
+- **Round 2's objective** is one of these. The hated card has no power over a #1 in them.
+  - **Middle:** closest to 3 wins, so a #3 is best, then a 2 or 4, then a 1 or 5; the hated card is last. (The human's "closest to 7" and "in the middle" are one objective here, since ranks run 1 to 5.)
   - **Worst:** the lowest-ranked card wins, and the hated card beats them all.
   - **Odd one out:** the best rank nobody else played wins. If every rank was matched, nobody scores.
-  - **Pairs:** everyone plays two cards at once, and everyone whose two ranks match scores (two hated cards match). It uses up the sixth card. It is never a round's last trick, when the two cards left would leave nothing to choose.
+  - **Pairs:** two tricks of two cards each, worth 4 instead of 2, so it uses as many cards and pays as much as the others. Everyone whose two ranks match scores (two hated cards match).
+- **Picking the objective:** two of the four are drawn at random; the player in last place picks. Tied for last, one of them is drawn at random. Out of time, the first is taken.
+- **Swapping:** a swapped card is out of the match and its owner draws another from their pile. Swapping none is allowed.
+- **The final, the Stack:** each player lays 2 to 6 of their six cards face down in a row, from the one its writer likes most to the one they like least. The stacks flip one card at a time, everyone's together. A stack stands while each rank is equal to or worse than the one before (hated is the worst). All in order, it pays by its size: 2, 4, 7, 11 or 16 points for 2, 3, 4, 5 or 6 cards. One card out of order and it falls and pays nothing. No Double here.
 
 ### Why these: a simulation
-Made-up players, not real people: one reads the others well, the rest guess roughly. 8,000 matches per setting. The scripts are in the project's shared files (`live-games/`), not in this repo. A hint, not proof; a playtest decides.
+Made-up players, not real people: one reads the others well, the rest guess roughly. 2,500 matches per setting. The scripts are in the project's shared files (`live-games/favorites-sim-v2.py`), not in this repo. A hint, not proof; a playtest decides.
 
-| Players | Even share | Best reader wins, earliest tie wins, no Double | All tied score, no Double | All tied score, with Double |
+| Players | Even share | Best reader wins | Leader before the final wins: no final / with it | Last place before the final wins: no final / with it |
 |---|---|---|---|---|
-| 4 (3 rounds) | 25% | 36.5% | 38.3% | 42.6% |
-| 6 (2 rounds) | 16.7% | 21.2% | 22.0% | 25.8% |
-| 8 (2 rounds) | 12.5% | 14.5% | 15.7% | 20.1% |
+| 3 | 33.3% | 67.0% | 96.2% / 60.9% | 0.1% / 13.2% |
+| 4 | 25% | 59.7% | 94.8% / 53.5% | 0.0% / 7.2% |
+| 5 | 20% | 53.1% | 93.6% / 48.0% | 0.0% / 5.3% |
+| 6 | 16.7% | 47.5% | 92.9% / 44.5% | 0.0% / 4.2% |
+| 8 | 12.5% | 42.4% | 91.5% / 41.5% | 0.0% / 2.1% |
 
-- Without a twist, 8 players is close to luck. Double fixes more of that than anything else tried.
-- 59% of tricks tie for the best card with 8 players, so "earliest wins" would decide most of them by seating. Hence all tied players score.
-- Tried and dropped: nobody wins a tie and the pot rolls over (less skill); everyone reveals at once (luck); last place always plays last (did not help last place); a wrong Double costing nothing (about half the gain).
-- **Comebacks are only partly solved.** Double did not lift last place. What helped was fewer rounds and the later one worth more: with 4 players the leader going into the last round won 43% over two rounds and 52% over three.
-- **Special tricks** (same method, two rounds, Double on): the best reader's match wins stay level or rise by up to about 3 points at every size from 3 to 8, so they add variety without adding luck. Middle rewards reading most: with 8 players the best reader takes 20 to 22% of Middle tricks against 14% of normal ones. Odd one out ends with no winner 1 to 6% of the time. These runs were made before Pairs was added; on its own, a good reader finds a match about half the time and a rough one about a quarter, and nobody matches in about 1 Pairs trick in 7 with 5 players.
-- **To watch in a playtest:** in 3,000 matches played by the mock's scripted 5 players, a #1 on the table met a hated card 46% of the time, so a #1 may feel risky rather than strong.
+- **Hidden cards** cost skill in the first design, where a hand was six cards: the best of 4 players won about 26% against 39% when taking turns. With this hand the best reader wins well over an even share at every size, so the loss is made up.
+- **The final** is what gives last place a chance. It also rewards the best reader most, so it isn't a coin toss.
+- **Last place picking the objective** hardly helps: about 1 point more match wins than a random one. It is kept because a person choosing makes the moment, not as a comeback.
+- 59% of tricks tied for the best card with 8 players in the first design's runs, hence all tied players score.
+- **To watch in a playtest:** whether typing 18 answers takes too long; whether the hated card makes a #1 feel risky; whether 16 points for a full stack is too much.
 
 ## Source
 - `docs/DECISIONS.md`: Real-time transport, Guest play, Row-level security in `private`, App database role.
 - `docs/SOURCES.md`: Supabase Realtime (`/authorization`, `/broadcast`, `/limits`), Next.js.
-- The rules come from the human's words above and this ticket's approval. The starting point was the card game My Favourite Things; ours differs in the mixed hands, player-written categories, shared ties, round values, Double and special tricks. Its name, art and text are not used.
+- The rules come from the human's words above and this ticket's approval. The starting point was the card game My Favourite Things; ours differs in the mixed hands, player-written categories, shared ties, round values, Double, a chosen objective, swaps and the Stack. Its name, art and text are not used.
 
 ## Security changes proposed (each needs the human's yes)
 - **Guests in live rooms.** Today only a signed-in player can join a Realtime topic, and only their own. A room needs signed-out players to receive its updates. How is designed in 33b and approved there before it is built.
 - **New tables** in `private` for rooms, players, categories, answers and moves, with RLS and only the grants `plor_app` needs.
-- **The server runs the game.** Ranks, hands and turns live on the server; a player's page never receives a rank before it flips, or another player's hand.
+- **The server runs the game.** Ranks, hands and turns live on the server; a player's page never receives a rank before it flips, another player's hand, or what another player has laid. A watcher's page gets only what is face up.
 
 ## Parts, one PR each
 - **33a, the look:** private mock pages of the lobby with drawing, the answer screen, a trick and the end screen, in the scribble style, made by a Fable subagent (CLAUDE.md, Agent setup). Nothing in the app changes. Source: `docs/research/mocks/33a/favorites-scribble.html`.
@@ -86,36 +100,41 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 - **33d, admin:** the player-written categories, how often each was picked, and Add to the database.
 
 ## Acceptance criteria
-- [ ] 8 browsers, some signed in and some not, join one room and finish a match on a running server; a ninth is refused.
-- [ ] No response or broadcast to a player holds an unflipped rank or another player's hand (a test reads every message of a full match).
+- [ ] 8 browsers, some signed in and some not, join one room and finish a match on a running server; a ninth is refused before the start.
+- [ ] Someone joining after the start watches, can chat, can't play, and gets a free seat in the next match.
+- [ ] No response or broadcast to a player or a watcher holds an unflipped rank, a card laid but not flipped, or another player's hand (a test reads every message of a full match).
 - [ ] The same seed and moves give the same deal, tricks and scores, so a logged match can be replayed.
 - [ ] Nobody is shown their own category, or dealt their own card, at any size from 3 to 8.
-- [ ] Unit tests cover every card rule above, ties, a wrong Double and each special trick included.
+- [ ] Unit tests cover every card rule above, ties, a wrong Double, each objective, swaps and the Stack included.
+- [ ] When the timer runs out the server plays for whoever hasn't, on every timed screen.
 - [ ] A player who drops and returns has the same seat, hand and score; one who doesn't can't stall the match.
 - [ ] If the host leaves, the match goes on with a new host.
 - [ ] A player-written category appears on the admin page and, once added, is offered as a database category.
 - [ ] With reduced motion set, the idle wiggle stops.
 
 ## Out of scope
-- The other two live games; public rooms or matchmaking; points, streaks or leaderboards on the rest of Plor; emotes; watching a match without playing.
+- The other two live games; public rooms or matchmaking; points, streaks or leaderboards on the rest of Plor; emotes; watching by choice while a seat is free.
 
 ## Numbers
 | Value | Used for | Origin |
 |---|---|---|
 | 8 | most players in a room | the human, 2026-12-24 ("8 for now") |
 | 3 | fewest players | Claude's proposal: two make a card's writer obvious |
-| 2 | X: categories written, picked, answered, and rounds | Claude's recommendation, accepted by the human 2026-12-24: "1 or 2 categories" written, each used once, 12 answers to type, and closer finishes than 3 |
+| 3 | X: categories written, picked and answered | Claude's call, from the human's "answering more questions": 18 cards each is exactly what nine in hand, two swaps of 2 and two draws can use |
+| 9, 7, 6 | cards in hand at rounds 1 and 2 and the final | Claude's proposal, simulated |
+| 4 | tricks a round (Pairs: 2 of two cards) | Claude's proposal, simulated |
+| 1 or 2 | cards swapped between rounds | the human, 2026-12-24 |
+| 2, 4, 7, 11, 16 | the Stack, by size | Claude's proposal, simulated against 1, 3, 5, 8, 12: last place wins more often |
 | 5 + 1 | ranked answers, plus one hated | Claude's proposal, told to the human 2026-12-24, no objection |
-| 1, then 2 | special tricks in round 1, then round 2 | Claude's proposal, from the human's "every once in a while": three of the four kinds a match |
 | 1, 2 | points per trick by round | Claude's proposal, simulated |
 | 24 characters | a written category | Claude's proposal: cards on a phone cut longer ones short |
 | 12 characters, letters and digits only | room display name | characters: the human; 12: Claude's proposal |
-| 60 s, 15 s, 150 s, 15 s | writing, each pick, answering, each turn | Claude's guesses; a playtest sets them |
+| 60 s, 15 s, 200 s, 20 s, 15 s, 20 s, 45 s | writing, each pick, answering, each trick, the objective, swapping, the Stack | Claude's guesses; a playtest sets them |
 
 ## Assumptions
-- A slow or absent player is never waited on: out of time, a pick or a card is chosen at random, and an unwritten answer becomes a card reading "ran out of time".
+- A slow or absent player is never waited on: out of time, a pick or a card is chosen at random, no card is swapped, a Stack is two cards, and an unwritten answer becomes a card reading "ran out of time".
 - Recovery, as specified here: a page that loses its connection reconnects and asks the server for the room's whole state; each reconnect is logged and counted.
-- Joining closes once a match starts and opens again in the lobby.
+- After a match starts, joining means watching until the next one.
 - **Unverified:** which Supabase plan the project is on. Realtime's documented limits are 200 connections and 100 messages a second on Free, 10,000 and 2,500 on Pro (read 2026-12-24).
 
 ## Plan
@@ -132,6 +151,6 @@ Nothing: a new game beside the daily ones.
 |---|---|---|
 
 ## Evidence
-- **33a, the mock:** a private page, https://claude.ai/artifact/HTrP83Qxm87NzkW2eWrxt3. A Playwright script played all ten tricks at 390 x 844 and 1280 x 720: no console errors, no sideways scroll, no control under 44px, the wiggle off under reduced motion, and 19 rule cases right, Pairs included. Not tried on a real phone. Left out: the Write screen, the timer playing a card for you, removing a player.
+- **33a, the mock, second version:** the same private page, https://claude.ai/artifact/HTrP83Qxm87NzkW2eWrxt3. Playwright, at 390 x 844 and 1280 x 720: a whole match by real clicks and a whole match with no clicks (the timers play) both reach the end with no console errors; 28 rule cases right; 240 silent matches at 3 to 8 players deal 18 cards each, none a player's own; 3, 5 and 8 seats with no cards overlapping and no sideways scroll; watching never puts a hidden card in the page; the lines step 11 times a second, stray at most 1.1 px, and stop under reduced motion. At 390 wide a nine-card hand shows 32 px of each card, under 44: sliding along the hand and the arrow keys reach each one. Not tried on a real phone. Left out: the Write screen, removing a player.
 
 ## Review
