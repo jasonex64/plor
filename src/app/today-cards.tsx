@@ -7,13 +7,9 @@
 // that card alone (src/app/today-games.ts). The row follows the WAI-ARIA APG Carousel pattern as How to play's steps do
 // (src/app/how-to-play.tsx): a carousel group, each card a slide named "N of 2", the arrows' state in aria-disabled.
 // The cards scroll (CSS scroll-snap), so a swipe moves them too; the place and the arrows read the scroll position.
-// onView tells the page which games have a card, which is in front or opened in front, and whether the cards sit side
-// by side or in the carousel, for Today's live board, which follows the front card in the carousel and has its own
-// switch beside it (16f-6, answers 4 and 57).
 // family: the signed-out front page shows the same cards from the guest's runs (M20 20n-7, answer 98). raise: whether the
 // card in front holds the screen's raised button; not while the front page's sign-in form is open (answer 47).
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { BoardGame } from "@/friends/leaderboard";
 import type { LetterValuesRun } from "@/game/letter-values-state";
 import type { SubstringRun } from "@/game/substring-state";
 import type { ClockState } from "@/game/clock-state";
@@ -29,9 +25,6 @@ import styles from "./today-cards.module.css";
 
 type OffbeatState = { run: Pick<ClockState, "status" | "msToReset"> } | { run: null; msToReset: number };
 type Days = { offbeat: OffbeatState; fragments: SubstringRun | null; tilt: LetterValuesRun | null };
-// games: the cards in order; front: the one opened in front; wide and at: whether they sit side by side, and the card the
-// carousel is on.
-export type CardsView = { games: BoardGame[]; front: number; wide: boolean; at: number };
 
 export function TodayCards({
   family = "account",
@@ -40,7 +33,6 @@ export function TodayCards({
   timeUps,
   onOver,
   onDayOver,
-  onView,
 }: {
   family?: RunFamily;
   raise?: boolean;
@@ -48,7 +40,6 @@ export function TodayCards({
   timeUps: number;
   onOver: (over: boolean) => void;
   onDayOver: () => void;
-  onView: (view: CardsView) => void;
 }) {
   const [days, setDays] = useState<Days | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -79,11 +70,6 @@ export function TodayCards({
         : { cards: [], front: 0 },
     [days],
   );
-  // Where the carousel is, once it has said (it mounts after the days load); one card has no carousel.
-  const [place, setPlace] = useState<{ wide: boolean; at: number } | null>(null);
-  useEffect(() => {
-    if (days && (cards.length === 1 || place)) onView({ games: cards, front, wide: place?.wide ?? false, at: place?.at ?? 0 });
-  }, [days, cards, front, place, onView]);
   // Offbeat's banner sets the timer for the reset when it's there; the other games' states have no time to it.
   const untilReset = days && (days.offbeat.run ? days.offbeat.run.msToReset : days.offbeat.msToReset);
   const msToReset = cards[0] !== GAME.id ? untilReset : null;
@@ -110,10 +96,10 @@ export function TodayCards({
   );
   if (error) return <p role="alert">{error}</p>;
   if (!days) return <BannerSkeleton />;
-  return shown.length === 1 ? shown[0] : <Carousel front={front} onPlace={setPlace}>{shown}</Carousel>;
+  return shown.length === 1 ? shown[0] : <Carousel front={front}>{shown}</Carousel>;
 }
 
-function Carousel({ front, onPlace, children }: { front: number; onPlace: (place: { wide: boolean; at: number }) => void; children: ReactNode[] }) {
+function Carousel({ front, children }: { front: number; children: ReactNode[] }) {
   // Wide: the row itself, not the window, has room for two cards.
   const [wide, setWide] = useState(false);
   const row = useRef<HTMLDivElement>(null);
@@ -126,7 +112,6 @@ function Carousel({ front, onPlace, children }: { front: number; onPlace: (place
   const label = useId();
   const strip = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(front);
-  useEffect(() => onPlace({ wide, at }), [wide, at, onPlace]);
 
   // Where a card's left edge scrolls to: the last can't reach the strip's start, so it ends at the strip's end.
   const target = useCallback((i: number) => {

@@ -1,9 +1,11 @@
-// The live board's HTTP side against the local stack (run with `npm run test:db`): friends start today's run and each one's board
-// shows the other (docs/milestones/M07-friends-and-live-board.md, 7c), and what a board holds when a run's clock runs out. What a
-// friend's question and points show is in clock.db.test.ts. The Realtime side is in e2e/live-board.e2e.ts.
+// Friends today over HTTP against the local stack (run with `npm run test:db`; docs/milestones/M07-friends-and-live-board.md, 7c;
+// docs/milestones/M29-declutter.md): each friend with the games they have finished today, never a point, and what it holds when a
+// run's clock runs out. Tilt on it is in api/letter-values/everywhere.db.test.ts, and the Realtime side in
+// e2e/live-board.e2e.ts.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { POST as createProfile } from "@/app/api/profile/route";
 import { getPool } from "@/lib/db";
+import { GAME_ID } from "@/platform/game";
 import { signIn, useLocalStack, useSession } from "@/test/local-stack";
 import { startTodaysRun } from "@/test/clock-routes";
 import { ensurePuzzle, removeFixtures } from "@/test/puzzles";
@@ -30,7 +32,7 @@ async function call(response: Promise<Response>) {
   return { status: r.status, body: await r.json() };
 }
 const board = async (reason?: string) =>
-  (await call(boardRoute(apiRequest(reason ? `/api/board?game=offbeat&reason=${reason}` : "/api/board?game=offbeat", { method: "GET" })))).body.board;
+  (await call(boardRoute(apiRequest(reason ? `/api/board?reason=${reason}` : "/api/board", { method: "GET" })))).body.board;
 beforeAll(async () => {
   useLocalStack();
   const { rows } = await getPool().query<{ today: string }>("select private.today()::text as today");
@@ -60,33 +62,15 @@ describe("the live board over HTTP", () => {
     ]);
   });
 
-  it("shows a friend who hasn't played", async () => {
-    useSession(players.a.session);
-    expect(await board()).toMatchObject({
-      finished: false,
-      friends: [{ username: players.b.username, name: players.b.username, state: "not_started", question: null, points: null }],
-    });
-  });
-
-  it("shows a friend who has started, and what they have, from the start", async () => {
+  it("shows a friend who hasn't played, and one who has only started, with no game finished", async () => {
+    const nothing = { date: today, games: [GAME_ID], friends: [{ username: players.a.username, name: players.a.username, played: [] }] };
+    useSession(players.b.session);
+    expect(await board()).toEqual(nothing);
     useSession(players.a.session);
     expect((await startTodaysRun()).status).toBe(200);
+    // The whole answer: a run's points, question or place would be another field.
     useSession(players.b.session);
-    expect((await board()).friends[0]).toEqual({
-      userId: players.a.userId,
-      username: players.a.username,
-      name: players.a.username,
-      state: "playing",
-      question: 1,
-      // Their points so far (src/friends/board.ts).
-      points: 0,
-      // Fragments' score: always null on Offbeat's board.
-      score: null,
-      // Reactions on runs wait for the viewer's run too (M08 8b).
-      reactions: null,
-      // So does the place today (M25 25a).
-      place: null,
-    });
+    expect(await board()).toEqual(nothing);
   });
 
   it("logs a refetch after a reconnect, so reconnects are counted", async () => {
@@ -112,18 +96,13 @@ describe("the live board over HTTP", () => {
     expect(body.expiresAt).toBeGreaterThan(Date.now() / 1000);
   });
 
-  it("shows a playing friend's question to a viewer who has not played", async () => {
+  it("makes b and c friends, and c start", async () => {
     await getPool().query("insert into private.friendship (user_a, user_b) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))", [
       players.b.userId,
       players.c.userId,
     ]);
     useSession(players.c.session);
     expect((await startTodaysRun()).status).toBe(200);
-    useSession(players.b.session);
-    expect((await board()).friends.find((f: { username: string }) => f.username === players.c.username)).toMatchObject({
-      state: "playing",
-      question: 1,
-    });
   });
 
   // M19 19f: is the live board late? The end of a run's clock is a reading inside private.run_status, so nothing is written
@@ -131,7 +110,7 @@ describe("the live board over HTTP", () => {
   // and private.clock_finish only, so a friend's row on an open board changes at the next read.
   // The update below is this test's clock, not the app's write: it has no trigger, so a new answer row or a new Realtime
   // message could only come from the app, and none does.
-  it("a friend whose time ran out changes on the board only at the next read: nothing is written or sent when time runs out", async () => {
+  it("a friend whose time ran out has finished on the board only at the next read, for a viewer who has not played: nothing is written or sent when time runs out", async () => {
     const db = getPool();
     const sent = async () =>
       (await db.query<{ n: number }>("select count(*)::int as n from realtime.messages where payload ->> 'username' = $1", [players.c.username])).rows[0].n;
@@ -140,7 +119,7 @@ describe("the live board over HTTP", () => {
     const friendC = async () => (await board()).friends.find((f: { username: string }) => f.username === players.c.username);
 
     useSession(players.b.session);
-    expect(await friendC()).toMatchObject({ state: "playing", question: 1 });
+    expect(await friendC()).toMatchObject({ played: [] });
     const before = { sent: await sent(), events: await eventRows() };
     // Starting c's run sent at least one message, so the count is a real measure.
     expect(before.sent).toBeGreaterThan(0);
@@ -152,7 +131,7 @@ describe("the live board over HTTP", () => {
     ]);
 
     expect({ sent: await sent(), events: await eventRows() }).toEqual(before);
-    expect(await friendC()).toMatchObject({ state: "finished", question: null, points: 0 });
+    expect(await friendC()).toMatchObject({ played: [GAME_ID] });
     // Reading the board writes nothing either.
     expect({ sent: await sent(), events: await eventRows() }).toEqual(before);
   });

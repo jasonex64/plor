@@ -23,7 +23,7 @@ const game = (page: Page) => page.getByRole("region", { name: SUBSTRINGS.name, e
 const next = (page: Page) => game(page).getByRole("button", { name: "Next", exact: true });
 const seeResults = (page: Page) => game(page).getByRole("button", { name: "See results", exact: true });
 // Fragments' own comments (src/app/fragments.tsx).
-const thread = (page: Page) => page.getByRole("region", { name: `${SUBSTRINGS.name} comments`, exact: true });
+const thread = (page: Page) => page.getByRole("region", { name: "Comments", exact: true });
 const tabs = (page: Page) => page.getByRole("navigation", { name: "Main" });
 const wayOut = (page: Page) => page.getByRole("button", { name: "Back to Today" });
 // What a screen reader is told: the page's status messages that have text.
@@ -375,11 +375,12 @@ test("a comment posted from Fragments' result is in its thread, shut to a friend
     await expect(thread(page).getByText(body)).toBeVisible();
     await sent(page, "/api/comments");
 
-    // The friend has a run in neither game: the thread is shut, with none of its words in the page.
+    // The friend has a run in neither game: they read it all the same, and join in once they finish one
+    // (docs/milestones/M29-declutter.md, "you should be able to see comments for all the games").
     await friend.goto("/play2");
-    await expect(thread(friend).getByText("Finish today's puzzle to see your friends' comments.")).toBeVisible();
+    await expect(thread(friend).getByText(body)).toBeVisible();
+    await expect(thread(friend).getByText("Finish one of today's games to join in.")).toBeVisible();
     await expect(thread(friend).getByRole("button", { name: "Post", exact: true })).toHaveCount(0);
-    expect(await friend.content()).not.toContain(body);
   } finally {
     await page.context().close();
     await friend.context().close();
@@ -404,7 +405,7 @@ test("the friends leaderboard switches to game 2", async ({ page }) => {
   const board = page.getByRole("region", { name: "Friends leaderboard" });
   const games = board.getByRole("radiogroup", { name: "Game" });
   await expect(games.getByRole("radio", { name: GAME.name })).toBeChecked();
-  await games.getByText(SUBSTRINGS.name).click();
+  await games.getByRole("radio", { name: SUBSTRINGS.name }).check();
   await expect(games.getByRole("radio", { name: SUBSTRINGS.name })).toBeChecked();
   await expect(board.getByText(/score out of 100/)).toHaveCount(0);
   // A new player's week: their own row, in points, on This week (one period at a time since M20 20i).

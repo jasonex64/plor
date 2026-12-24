@@ -5,4 +5,5 @@
 // null on a day with no puzzle, instead of 404 (M12 12f, F2). 7: the weekly boards name their game, `game`, and are
 // refused without it (M16 16e-2). 8: comments and reactions name their game, `game`, and are refused without it (M16 16f-3).
 // 9: the live board and yesterday's board name their game, `game`, and are refused without it (M16 16f-6).
-export const PROTOCOL_VERSION = 9;
+// 10: comments, reactions and the live board name no game; the feed is comments only, and reactions are on comments only (M29).
+export const PROTOCOL_VERSION = 10;

@@ -46,12 +46,12 @@ async function call(route: (r: Request) => Promise<Response>, path: string, meth
   return { status: response.status, body: await response.json() };
 }
 type Comment = { id: string; username: string; body: string; reactions: { counts: { emoji: string; count: number }[] } };
-const thread = (query = "") => call(threadRoute, `/api/comments?game=${GAME_ID}${query.replace("?", "&")}`, "GET");
+const thread = (query = "") => call(threadRoute, `/api/comments${query}`, "GET");
 const comments = async (query = ""): Promise<Comment[]> => (await thread(query)).body.thread.comments;
 const bodies = async (query = "") => (await comments(query)).map((c) => c.body);
-const post = (body: string, group?: unknown, date = today) => call(postRoute, "/api/comments", "POST", { game: GAME_ID, date, body, group });
+const post = (body: string, group?: unknown, date = today) => call(postRoute, "/api/comments", "POST", { date, body, group });
 const react = (id: string, emoji: string) =>
-  call(reactRoute, "/api/reactions", "POST", { game: GAME_ID, date: today, target: { type: "comment", id }, emoji });
+  call(reactRoute, "/api/reactions", "POST", { date: today, comment: id, emoji });
 const notFound = { status: 404, body: { ok: false, error: "group_not_found" } };
 
 async function finishToday() {
@@ -96,11 +96,11 @@ describe("a group's thread", () => {
     );
   });
 
-  it("hides today's group thread, and refuses a post to it, until the member's run is over (G4, M08)", async () => {
+  it("opens today's group thread to a member who hasn't played, and refuses their post until a run is over (G4, M08, M29)", async () => {
     useSession(B.session);
     expect(await thread(`?group=${club}`)).toEqual({
       status: 200,
-      body: { ok: true, thread: { date: today, canPost: false, comments: null } },
+      body: { ok: true, thread: { date: today, played: [], canPost: false, comments: [] } },
     });
     expect(await post("too early", club)).toEqual({ status: 409, body: { ok: false, error: "not_finished" } });
   });
@@ -145,7 +145,7 @@ describe("a group's thread", () => {
     useSession(A.session);
     expect(await thread(`?group=${club}&date=${yesterday}`)).toEqual({
       status: 200,
-      body: { ok: true, thread: { date: yesterday, canPost: false, comments: [] } },
+      body: { ok: true, thread: { date: yesterday, played: [], canPost: false, comments: [] } },
     });
     expect(await post("late", club, yesterday)).toEqual({ status: 409, body: { ok: false, error: "day_past" } });
   });
@@ -250,7 +250,7 @@ describe("a member leaving while a reaction on their comment is replaced", () =>
         return client;
       },
     } as unknown as Pool;
-    const replaced = await setReaction(holding, A.userId, GAME_ID, today, { type: "comment", id: bComment }, "❤️").then(
+    const replaced = await setReaction(holding, A.userId, today, bComment, "❤️").then(
       () => undefined,
       (err: unknown) => err,
     );
