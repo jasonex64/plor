@@ -17,7 +17,9 @@ import { ButtonLink } from "./button-link";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import type { Friend } from "@/friends/friends";
 import type { Profile, Settings, Theme } from "@/lib/profile";
+import { SCHEMES } from "@/lib/schemes";
 import { api } from "@/lib/api-client";
+import { Folded } from "./fold";
 import { errorText } from "./messages";
 import kit from "./kit.module.css";
 import styles from "./settings.module.css";
@@ -256,16 +258,41 @@ const SWITCHES: { key: "skipGameScreen"; label: string; line: string }[] = [
   { key: "skipGameScreen", label: "Skip the game screen", line: "Play goes straight to question 1." },
 ];
 
-// The six themes (L21), each tile drawn in its own theme's background and accent through its data-theme; Follow
+// Plor's six themes (L21), each tile drawn in its own theme's background and accent through its data-theme; Follow
 // device is drawn as Paper, with round 7's half-moon.
 const TILES: { theme: Theme; label: string; drawn: Exclude<Theme, "device"> }[] = [
   { theme: "device", label: "Follow device", drawn: "paper" },
   { theme: "paper", label: "Paper", drawn: "paper" },
   { theme: "night", label: "Night", drawn: "night" },
   { theme: "sky", label: "Sky", drawn: "sky" },
-  { theme: "moonlit", label: "Moonlit", drawn: "moonlit" },
+  { theme: "moonlit", label: "Rosé Pine Moon", drawn: "moonlit" },
   { theme: "ink", label: "Ink", drawn: "ink" },
 ];
+
+// The schemes borrowed from Monkeytype, dark and light apart, in a part that opens on a tap
+// (docs/milestones/M31-more-colour-schemes.md).
+const BORROWED = [
+  { title: "Dark", schemes: SCHEMES.filter((s) => s.dark) },
+  { title: "Light", schemes: SCHEMES.filter((s) => !s.dark) },
+];
+
+function Tile({ label, drawn, checked, onPick, children }: {
+  label: string;
+  drawn: Exclude<Theme, "device">;
+  checked: boolean;
+  onPick: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <label className={styles.tile}>
+      <input type="radio" name="theme" className="sr-only" checked={checked} onChange={onPick} />
+      <span data-theme={drawn} className={styles.swatch}>
+        {children}
+        {label}
+      </span>
+    </label>
+  );
+}
 
 // Round 7's switch, in its wording (provisional, L32), and its theme picker: radio buttons, so the chosen one is
 // announced as checked, and drawn with a thick outline alone (L47). Each is saved as it's changed, and shown at once
@@ -281,6 +308,8 @@ function Preferences({ settings, onSettings }: { settings: Settings; onSettings:
   const newest = useRef<Partial<Record<keyof Settings, number>>>({});
   const count = useRef(0);
   const shown: Settings = { ...settings, ...pending };
+  // A borrowed scheme in use is named on the closed part.
+  const picked = SCHEMES.find((s) => s.id === shown.theme);
   // The theme shown is the one being saved, else the account's (the frame applies the account's too, once it's saved).
   useLayoutEffect(() => applyTheme(shown.theme), [shown.theme]);
 
@@ -326,21 +355,23 @@ function Preferences({ settings, onSettings }: { settings: Settings; onSettings:
         <legend>Theme</legend>
         <div className={styles.tiles}>
           {TILES.map((t) => (
-            <label key={t.theme} className={styles.tile}>
-              <input
-                type="radio"
-                name="theme"
-                className="sr-only"
-                checked={shown.theme === t.theme}
-                onChange={() => save({ theme: t.theme })}
-              />
-              <span data-theme={t.drawn} className={styles.swatch}>
-                {t.theme === "device" && <span aria-hidden="true">◐ </span>}
-                {t.label}
-              </span>
-            </label>
+            <Tile key={t.theme} label={t.label} drawn={t.drawn} checked={shown.theme === t.theme} onPick={() => save({ theme: t.theme })}>
+              {t.theme === "device" && <span aria-hidden="true">◐ </span>}
+            </Tile>
           ))}
         </div>
+        <Folded inCard title="More themes" chip={<span className={kit.chip}>{picked?.name ?? SCHEMES.length}</span>}>
+          {BORROWED.map((part) => (
+            <div key={part.title}>
+              <h4 className={styles.kind}>{part.title}</h4>
+              <div className={styles.tiles}>
+                {part.schemes.map((s) => (
+                  <Tile key={s.id} label={s.name} drawn={s.id} checked={shown.theme === s.id} onPick={() => save({ theme: s.id })} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </Folded>
       </fieldset>
       {error && <p role="alert">{error}</p>}
     </div>

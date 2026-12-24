@@ -1,11 +1,12 @@
 // Every colour pairing the screens use passes WCAG 2.2 in Paper and Night (docs/milestones/M14-14a-1-shell.md,
 // criterion 7): text at 4.5:1 (1.4.3) and control outlines at 3:1 (1.4.11); the calendar's shades at 3:1 on the card,
 // with their numbers at 4.5:1, and the danger colour (docs/milestones/M14-14a-3b-settings.md, criteria 6 and 9). The
-// slots are read from globals.css, so a changed colour is checked where it's defined.
+// slots are read from globals.css and schemes.css, so a changed colour is checked where it's defined.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { SCHEMES } from "@/lib/schemes";
 
-const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8") + readFileSync(new URL("./schemes.css", import.meta.url), "utf8");
 
 // The custom properties declared in the first block after `marker`, a slot named as another (`var(--text)`) read as
 // that slot's colour in the same block.
@@ -51,6 +52,8 @@ const themes = {
   Sky: slots('[data-theme="sky"]'),
   Moonlit: slots('[data-theme="moonlit"]'),
   Ink: slots('[data-theme="ink"]'),
+  // The borrowed schemes, written by `npm run schemes` (docs/milestones/M31-more-colour-schemes.md).
+  ...Object.fromEntries(SCHEMES.map((s) => [s.name, slots(`[data-theme="${s.id}"]`)])),
 };
 
 describe("Night", () => {

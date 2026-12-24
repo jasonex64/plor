@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink } from "../button-link";
 import { SUBSTRINGS } from "@/platform/game";
-import { dictionaryNotices } from "./licence";
+import { dictionaryNotices, paletteNotices } from "./licence";
 
 export const metadata: Metadata = { title: "About Plor" };
 
 // What Plor is, who makes it, its credits and its use of AI (docs/milestones/M14-14b-1-themes.md; M14 L48). The
 // human chose its parts (2026-10-25: "What Plor is", "Who makes it, contact", "by jason") and the AI line, at the
-// bare minimum ("Plor is built with help from AI."). Moonlit's colours are monkeytype's "rose pine moon"
-// (frontend/src/ts/constants/themes.ts, read 2026-10-25), from the Rosé Pine palette. The answer data's credits stay
+// bare minimum ("Plor is built with help from AI."). The borrowed themes are
+// Monkeytype's (frontend/src/ts/constants/themes.ts, read 2026-10-25 and 2026-12-24), credited with the keycap sets' makers
+// that were confirmed and the open palettes' notices (docs/milestones/M31-more-colour-schemes.md). The answer data's credits stay
 // on the privacy page. The dictionary's licence notices come from data/licences (docs/milestones/
 // M16-game-2-substrings.md, 16h).
 export default function About() {
@@ -30,9 +31,16 @@ export default function About() {
 
       <h2>Credits</h2>
       <p>
-        The Moonlit theme uses the colours of <a href="https://monkeytype.com/">monkeytype</a>&apos;s &quot;rose pine
-        moon&quot; theme, from the <a href="https://rosepinetheme.com/">Rosé Pine</a> palette.
+        Most of Plor&apos;s themes are adapted from <a href="https://monkeytype.com/">Monkeytype</a>&apos;s, some of them
+        adjusted so they stay readable here. They keep the names they have there, but for a few that go by our own. Many
+        began as keycap sets or code editor themes: Olivia is by olivia, Serika and Nautilus by Zambumon, and Bento and Dots
+        by biip. Plor isn&apos;t connected with any of them.
       </p>
+      <p>
+        <a href="https://rosepinetheme.com/">Rosé Pine</a>, Catppuccin, Dracula, Nord, Gruvbox, Solarized, Sonokai, One Dark,
+        Everblush, Iceberg, Vesper and Alduin are open palettes. The notices their licences ask for follow.
+      </p>
+      <pre>{paletteNotices()}</pre>
       <p>
         The open data sets behind Plor&apos;s answers are credited on the <Link href="/privacy">privacy policy</Link>.
       </p>
