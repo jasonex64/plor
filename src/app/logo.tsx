@@ -11,11 +11,11 @@ const PETAL_FILL = "#ffffff";
 
 // The square and its petals in the 64 box. `corner` is 0 for an icon the phone cuts to its own shape.
 function Icon({ corner }: { corner: number }) {
-  const { turns, about, scale, at } = PETALS;
+  const { turns, about, scale, from, at } = PETALS;
   return (
     <>
       <rect data-square="" width={BOX} height={BOX} rx={corner} fill={BLUE} />
-      <g fill={PETAL_FILL} transform={`translate(${at[0]} ${at[1]}) scale(${scale}) translate(${-about[0]} ${-about[1]})`}>
+      <g fill={PETAL_FILL} transform={`translate(${at[0]} ${at[1]}) scale(${scale}) translate(${-from[0]} ${-from[1]})`}>
         {turns.map((deg) => (
           <path key={deg} data-petal="" d={PETAL} transform={`rotate(${deg} ${about[0]} ${about[1]})`} />
         ))}

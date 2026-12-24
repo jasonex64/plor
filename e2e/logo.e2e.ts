@@ -68,5 +68,23 @@ test("the page links a tab icon, a home-screen icon and a manifest, and every ic
     expect([url, answer.status(), answer.headers()["content-type"]]).toEqual([url, 200, "image/png"]);
     // A PNG's first bytes.
     expect((await answer.body()).subarray(1, 4).toString()).toBe("PNG");
+    // And it draws the logo: Plor's blue at the middle of its top edge's inside, and white petals over part of it.
+    const seen = await page.evaluate(async (src) => {
+      const picture = await createImageBitmap(await (await fetch(src)).blob());
+      const canvas = new OffscreenCanvas(picture.width, picture.height);
+      const pen = canvas.getContext("2d")!;
+      pen.drawImage(picture, 0, 0);
+      const data = pen.getImageData(0, 0, picture.width, picture.height).data;
+      // docs/research/mocks/M32/4-petals-in-a-square.html, `tile`: a tenth of the way down the middle is square, above the petals.
+      const top = (Math.floor(picture.height / 10) * picture.width + Math.floor(picture.width / 2)) * 4;
+      let white = 0;
+      // Four bytes a pixel; 250 of 255 and up in each colour is white, short of the petals' soft edges.
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 250 && data[i + 1] > 250 && data[i + 2] > 250 && data[i + 3] === 255) white++;
+      return { top: [data[top], data[top + 1], data[top + 2]], white: white / (picture.width * picture.height) };
+    }, url);
+    expect([url, seen.top]).toEqual([url, [36, 87, 214]]);
+    // The three petals: more than a dot, less than half of the square (docs/milestones/M32-logo.md, Review).
+    expect(seen.white).toBeGreaterThan(0.05);
+    expect(seen.white).toBeLessThan(0.5);
   }
 });

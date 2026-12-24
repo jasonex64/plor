@@ -22,8 +22,10 @@ function petalPoints(): [number, number][] {
   return PETALS.turns.flatMap((deg) => {
     const [cos, sin] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
     return points.map(([x, y]): [number, number] => {
+      // Turned about the point the petals meet at, then that drawing's `from` point is put on the square's `at`.
       const [dx, dy] = [x - PETALS.about[0], y - PETALS.about[1]];
-      return [PETALS.at[0] + PETALS.scale * (dx * cos - dy * sin), PETALS.at[1] + PETALS.scale * (dx * sin + dy * cos)];
+      const [tx, ty] = [PETALS.about[0] + dx * cos - dy * sin, PETALS.about[1] + dx * sin + dy * cos];
+      return [PETALS.at[0] + PETALS.scale * (tx - PETALS.from[0]), PETALS.at[1] + PETALS.scale * (ty - PETALS.from[1])];
     });
   });
 }

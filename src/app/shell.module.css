@@ -38,9 +38,8 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* The logo, drawn (src/app/logo.tsx; M32): its square is as tall as the old word was, so the bar keeps its height
-   (docs/milestones/M32-logo.md, Numbers). That was the sidebar's 2.125rem less by the two headings' sizes, 1.5rem over
-   1.875rem (kit.module.css, --text-heading and --text-display; M20 20g, assumption 2). */
+/* The logo, drawn (src/app/logo.tsx; M32, Numbers): as tall as the old word was, the sidebar's 2.125rem less by the
+   two headings' sizes, 1.5rem over 1.875rem (kit.module.css, --text-heading and --text-display; M20 20g, assumption 2). */
 .topWord svg {
   height: 1.7rem;
 }

@@ -13,7 +13,9 @@ export const PETALS = {
   about: [32, 34],
   // docs/research/mocks/M32/4-petals-in-a-square.html, `tile`: their size in the square.
   scale: 0.62,
-  // docs/research/mocks/M32/4-petals-in-a-square.html, `tile`: where their meeting point sits in the square.
+  // docs/research/mocks/M32/4-petals-in-a-square.html, `tile`: this point of the petals' drawing
+  from: [32, 33],
+  // docs/research/mocks/M32/4-petals-in-a-square.html, `tile`: goes to this point of the square.
   at: [33.5, 32.5],
 };
 

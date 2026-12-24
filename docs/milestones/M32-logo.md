@@ -58,7 +58,7 @@ So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the
 |---|---|---|
 | The petal, `M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z` in a 64 box, turned 0, 120 and 240 degrees about (32, 34) | the mark | sheet 3's D; the human, 2026-12-24: "we can do the petals" |
 | The square's corner, 18 of 64 (28%) | the icon | sheet 4, seen by the human before answer 4; not picked by name, easy to change |
-| The petals at 62% of the square, centred on (33.5, 32.5) | the icon | sheet 4, the same |
+| The petals at 62% of the square, the point (32, 33) of their drawing put on (33.5, 32.5) | the icon | sheet 4, the same |
 | Outfit, weight 700, letter spacing -0.01em | the word | sheet 4's B; the human, 2026-12-24: "b" |
 | The icon 1.12 times the word's font size, a gap of 0.26em | the lockup | sheet 4, the same |
 | `#2457d6` in every theme, the petals `#ffffff` | the square | the blue: M20 20g, answer 130; one icon everywhere: the coordinator, 2026-12-24, not the human |
@@ -89,7 +89,7 @@ The peeking o: `FULL`, `SMALL`, `ICON_SCALE`, `facePoints`, `facePath` and `Draw
 
 ## Evidence
 - `npm test -- logo`, before the new shape existed: `Tests  3 failed (3)`; after: `Tests  3 passed (3)`.
-- `npx playwright test e2e/logo.e2e.ts`, after the build (not run before it): `3 passed`, chromium and phone. It asks for the icon then the word, a square icon as tall as the logo with three petals inside it, `rgb(36, 87, 214)` and `rgb(255, 255, 255)` in Paper and in Night, the word in the body's colour, and every icon a PNG.
+- `npx playwright test e2e/logo.e2e.ts`, after the build (not run before it): `3 passed`, chromium and phone. It asks for the icon then the word, a square icon as tall as the logo with three petals inside it, `rgb(36, 87, 214)` and `rgb(255, 255, 255)` in Paper and in Night, the word in the body's colour, and every icon a PNG whose pixels are Plor's blue with white on part of it (added after the review; run again then, `3 passed`).
 - `npx playwright test e2e/frame.e2e.ts e2e/streak.e2e.ts`: `6 passed` (the bars' places and heights; unchanged tests).
 - `grep -rn "PeekingO\|facePath" src`: prints nothing.
 - `npm run lint`: exit 0. `npx tsc --noEmit`: exit 0 (after a build made Next's route types). `npm test`: `Tests  930 passed (930)`.
@@ -98,5 +98,6 @@ The peeking o: `FULL`, `SMALL`, `ICON_SCALE`, `facePoints`, `facePath` and `Draw
 - The sheets, each checked by the agent at 390 and 1280 wide: no console error, no sideways scroll; sheet 4's four fonts reported loaded by the browser. *Unverified:* a real phone, Safari.
 
 ## Review
-- Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+- The `reviewer` agent, fresh context, 2026-12-24. It re-derived the word's path from Google's file and got the same path, checked the baseline arithmetic and the sheet's numbers, and ran lint, the type check and the unit tests; it ran no Playwright and saw no picture.
+- Blocking findings and how each was fixed: (1) the petals were placed by their meeting point, (32, 34), where the sheet places the point (32, 33), so they sat 0.62 of a unit high: `PETALS.from` now holds the sheet's point, and the test and the docs follow. (2) A comment in `shell.module.css` grew by a line and put DESIGN.md's citations below it off by one: it is two lines again. (3) "the icons draw the square" had no check: `e2e/logo.e2e.ts` now reads each icon's pixels, Plor's blue near the top and white over between 5% and 50% of it.
+- Deferred to ROADMAP "Next revision": the loose word-box test, a test of a constant, HANDOFF.md's "Updated last" line ("For M32").
