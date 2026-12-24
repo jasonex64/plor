@@ -352,7 +352,7 @@ test("a board's rows have no outline, and your own row is tinted and bold", asyn
   await page.goto("/friends");
   const friendRow = row(page, friend.username);
   await expect(friendRow).toBeVisible();
-  expect(await looks(friendRow)).toEqual({ border: CLEAR, edge: "none", fill: CLEAR, weight: "400" });
+  expect(await looks(friendRow)).toEqual({ border: CLEAR, edge: "none", fill: await slot("--surface"), weight: "400" });
   const leaderboard = page.getByRole("region", { name: "Friends leaderboard" });
   await leaderboard.getByRole("radio", { name: "This week", exact: true }).check();
   const mine = leaderboard.getByRole("region", { name: "This week" }).getByRole("listitem").filter({ hasText: "(you)" });

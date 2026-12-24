@@ -68,7 +68,7 @@ This replaces their October pick for corners, "Nearly square (5px)" (`M14-14b-8-
 
 ## Evidence
 All on the built app (`next build`, `next start`) and the local stack, 2026-12-24.
-- 1, 2, 4, 5: `npx playwright test` on the 40 or so e2e files that touch a player's screen, in parts: 113 of 139, 67 of 72, 87 of 87, then 35 of 38 after the review's fixes. Of the first run's 26 failures, 16 stated the old look and pass since they were changed, 4 (`frame.e2e.ts`) were a missing browser here and pass, and 6 are guest runs, which need Cloudflare's bot check, blocked in this container; the last run's 3 are the same guest tests. CI runs them.
+- 1, 2, 4, 5: `npx playwright test` on the 40 or so e2e files that touch a player's screen, in parts: 113 of 139, 67 of 72, 87 of 87, then 35 of 38 after the review's fixes. Of the first run's 26 failures, 16 stated the old look and pass since they were changed, 4 (`frame.e2e.ts`) were a missing browser here and pass, and 6 are guest runs, which need Cloudflare's bot check, blocked in this container; the last run's 3 are the same guest tests. CI runs them. CI's first run found the one changed test those parts had missed, `boards.e2e.ts`'s row test, which expected a clear row where a row has the card's fill; corrected, that file passes 11 of 11.
 - 2: `settings-sheet.e2e.ts`, "the settings sheet's buttons are one size, in one column", phone and computer; `friend-requests.e2e.ts` for Unblock.
 - 3: `npx vitest run src/app/colors.test.ts`: 152 passed.
 - 6: `npm run look-audit`: "354 pictures, 0 failed", every screen at 390px and 1280px in the five themes; looked at by eye in contact sheets.
