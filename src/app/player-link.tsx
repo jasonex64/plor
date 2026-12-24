@@ -9,13 +9,14 @@ import styles from "./player-link.module.css";
 // hover rule, as anything pressable.
 const hrefOf = (username: string, me: boolean) => (me ? "/me" : `/u/${username}`);
 
-// A row that is only the player (Your friends): the avatar and the name as one link filling the row, the name on one
-// line, cut with an ellipsis.
-export function PlayerLink({ name, username }: { name: string; username: string }) {
+// A row that is only the player (Your friends, Friends today): the avatar and the name as one link filling the row, the name on one
+// line, cut with an ellipsis; children: what else the row says, at its end (Friends today's icons).
+export function PlayerLink({ name, username, children }: { name: string; username: string; children?: ReactNode }) {
   return (
     <Link href={hrefOf(username, false)} className={`${styles.player} ${kit.hover}`}>
       <Avatar name={name} />
       <span className={styles.name}>{name}</span>
+      {children}
     </Link>
   );
 }

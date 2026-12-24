@@ -356,7 +356,7 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   await expect(card.getByText("Find a word that balances", { exact: true })).toBeVisible();
   await expect(card.getByRole("button", { name: "How to play" })).toBeVisible();
   const feed = page.getByRole("region", { name: "Feed", exact: true }).filter({ visible: true }).getByRole("article");
-  await expect(feed.filter({ hasText: `${friend}${RUN}` })).toContainText("Play to see");
+  await expect(page.getByText("No comments yet.", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByText(/triangle|zqa/i)).toHaveCount(0);
   await card.getByRole("link", { name: "Play", exact: true }).click();
   await start(page).click();
@@ -381,50 +381,48 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   // Windows' clipboard hands the line breaks back as CRLF (e2e/play2.e2e.ts).
   const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n");
   expect(copied).toBe(`${LETTER_VALUES.name} · ${day}\n⬇️⬆️🟩 900\n${localStack().appUrl}/`);
-  const thread = page.getByRole("region", { name: `${LETTER_VALUES.name} comments`, exact: true });
+  const thread = page.getByRole("region", { name: "Comments", exact: true });
   const body = `level at last ${RUN}`;
   await (await commentBox(thread)).fill(body);
   await postButton(thread).click();
   await expect(thread.getByText(body)).toBeVisible();
   expect(await sideways(page)).toBe(0);
 
-  // Today again: the score and the guesses on the card, the friend ahead on the leaderboard, both runs and the comment in the feed.
+  // Today again: the score and the guesses on the card, the comment in the feed, the friend ahead on the leaderboard.
   await page.goto("/");
   await expect(card.getByText("900 points", { exact: true })).toBeVisible();
   await expect(card.getByText("3 guesses", { exact: true })).toBeVisible();
   await expect(card.getByRole("link", { name: "Result", exact: true })).toHaveAttribute("href", LETTER_VALUES.path);
-  await expect(feed.filter({ hasText: `${friend}${RUN}` }).filter({ hasText: LETTER_VALUES.name })).toContainText("950 points");
-  await expect(feed.filter({ hasText: body })).toContainText(LETTER_VALUES.name);
+  // The comment alone, with the icon of the game its author finished (docs/milestones/M29-declutter.md).
+  await expect(feed).toHaveCount(1);
+  await expect(feed.filter({ hasText: body }).getByRole("img", { name: `Finished ${LETTER_VALUES.name}`, exact: true })).toBeVisible();
   await page.goto("/friends");
   const board = page.getByRole("region", { name: "Friends leaderboard", exact: true }).filter({ visible: true });
-  await board.getByRole("radiogroup", { name: "Game", exact: true }).getByText(LETTER_VALUES.name, { exact: true }).click();
+  await board.getByRole("radiogroup", { name: "Game", exact: true }).getByRole("radio", { name: LETTER_VALUES.name, exact: true }).check();
   await expect(board.getByRole("region", { name: "Today", exact: true }).getByRole("listitem")).toHaveText([`${friend}${RUN}: 950 points`, `${name}${RUN} (you): 900 points`]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-  // On the narrowest phone, 320px (WCAG 2.2 1.4.10), the four choices each stay on one line inside the card.
+  // On the narrowest phone, 320px (WCAG 2.2 1.4.10), the four icons are on one line, in a strip at least 44px tall.
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: 320, height: 640 });
   const choices = board.getByRole("radiogroup", { name: "Game", exact: true });
-  expect(await choices.evaluate((el) => [...el.querySelectorAll("label")].map((label) => {
-    const text = document.createRange();
-    text.selectNodeContents(label.lastChild!);
-    return text.getClientRects().length;
-  }))).toEqual([1, 1, 1, 1]);
+  const tops = await choices.locator("label").evaluateAll((labels) => labels.map((label) => label.getBoundingClientRect()).map((box) => box.top));
+  expect(tops).toHaveLength(4);
+  expect(new Set(tops).size).toBe(1);
+  expect((await choices.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.setViewportSize(size);
 
-  // The live board, open now the player has won: which guess a friend still playing is on, moving as they guess.
+  // Friends today, live now the player has finished too: a friend still playing has no icon lit until their word balances.
   const other = `tiltg${info.project.name[0]}`;
   const playing = await friendPlayed(name, other, [["zbzb", 14]]);
   await page.reload();
   const live = page.getByRole("region", { name: "Friends today", exact: true });
   const row = live.locator(":scope > ul > li").filter({ hasText: `${other}${RUN}` });
-  await expect(row).toHaveText(`${other}${RUN}: Playing`);
-  await row.locator("summary").click();
-  await expect(row).toContainText("On guess 2");
-  await ADMIN.query(GUESSED, [playing, today, 2, "zqzqb", 30]);
-  await expect(row).toContainText("On guess 3");
-  await expect(live).not.toContainText(/zbzb|zqzqb/);
+  await expect(row.getByRole("img", { name: "No game finished yet", exact: true })).toBeVisible();
+  await ADMIN.query(GUESSED, [playing, today, 2, "zqa", 16]);
+  await expect(row.getByRole("img", { name: `Finished ${LETTER_VALUES.name}`, exact: true })).toBeVisible();
+  await expect(live).not.toContainText(/zbzb|zqa|points/);
 
   // Me: Tilt's card with its own colour block. The day's points come once it closes.
   await page.goto("/me");

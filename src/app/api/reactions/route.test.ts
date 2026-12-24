@@ -18,7 +18,7 @@ beforeEach(() => {
 describe("/api/reactions (M08 8b)", () => {
   it("refuses a signed-out player with 401 not_signed_in", async () => {
     const response = await react(
-      apiRequest("/api/reactions", { method: "POST", body: { date: "2026-10-22", target: { type: "comment", id: "1" }, emoji: "👍" } }),
+      apiRequest("/api/reactions", { method: "POST", body: { date: "2026-10-22", comment: "1", emoji: "👍" } }),
     );
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ ok: false, error: "not_signed_in" });

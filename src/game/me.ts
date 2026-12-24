@@ -9,13 +9,14 @@ import { readStats, type Stats } from "./offbeat";
 import { settleSubstringRuns } from "./substring-places";
 import { playedDays } from "./streak";
 
-// since: the day the profile was made, by the Pacific day boundary. month: every day of today's month, oldest first,
+// friends: how many friends the player has (docs/milestones/M29-declutter.md). since: the day the profile was made, by the Pacific day boundary. month: every day of today's month, oldest first,
 // whether the player started a run in any game that day (human, 2026-11-13: "Played or not") and the points of
 // their Offbeat day from the ledger, or null while it has none, for the calendar's text alternative (days after today included, so the
 // calendar can draw them). fragments: Fragments' card, its best and average score from its ledger rows
 // (a day's score is in once the day is closed, as Offbeat's best) and the days it was started; tilt: Tilt's, the same.
 export type Me = {
   username: string;
+  friends: number;
   since: string;
   totals: { points: number; daysPlayed: number; streak: number; longestStreak: number };
   month: { today: string; days: { date: string; played: boolean; points: number | null }[] };
@@ -43,6 +44,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
   const stats = await readStats(db, userId, day);
   const { rows } = await db.query<{
     username: string;
+    friends: number;
     since: string;
     days_played: number;
     longest: number;
@@ -54,6 +56,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
      ${playedDays("$1", "$3")},
      groups as (select played, count(*) filter (where not played) over (order by d) as g from days)
      select p.username::text,
+            (select count(*) from private.friendship f where $1 in (f.user_a, f.user_b))::int as friends,
             private.day_of(p.created_at)::text as since,
             (select count(*) from days where played)::int as days_played,
             (select coalesce(max(n), 0) from (select count(*)::int as n from groups where played group by g) as runs)::int as longest,
@@ -72,6 +75,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
   const tilt = await ledgerCard(db, userId, LETTER_VALUES.id);
   const me = {
     username: row.username,
+    friends: row.friends,
     since: row.since,
     totals: { points: points + fragments.points + tilt.points, daysPlayed: row.days_played, streak: stats.streak, longestStreak: row.longest },
     month: { today: row.today, days: row.month },

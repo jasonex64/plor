@@ -37,10 +37,8 @@ type RunResponse = { run: LetterValuesRun | null };
 // by 0.6, then a held breath (toy.module.css, "A guess's drop").
 const BEAT_MS = 1200; // docs/milestones/M28-letter-values.md, 28e, Numbers
 
-const TILT_ONLY = [LETTER_VALUES.id] as const;
-
-// The signed-in player's page: Back to Today, the game, then its own comments, as Fragments' page is laid out and for its
-// reasons (src/app/fragments.tsx): the thread opens once the run is won, follows the board's channel, and stays mounted but
+// The signed-in player's page: Back to Today, the game, then the day's comments, as Fragments' page is laid out and for its
+// reasons (src/app/fragments.tsx): the thread follows the board's channel, and stays mounted but
 // hidden while the run is in play. onStarted: today's run counts in the streak from its start.
 export function TiltScreen({ username, name, onStarted }: { username: string; name: string; onStarted: () => void }) {
   const [playing, setPlaying] = useState(false);
@@ -64,9 +62,9 @@ export function TiltScreen({ username, name, onStarted }: { username: string; na
       <div className={offbeat.game}>
         <TiltGame family="account" onPlaying={setPlaying} onOver={setRunOver} onStarted={onStarted} />
       </div>
-      <SideColumn label={`${LETTER_VALUES.name} comments`} inPlace className={offbeat.feed} hidden={playing}>
+      <SideColumn label="Feed" inPlace className={offbeat.feed} hidden={playing}>
         <LiveStatus channel={channel} />
-        <Comments username={username} name={name} runOver={runOver} nudge={commentsNudge} games={TILT_ONLY} title={`${LETTER_VALUES.name} comments`} />
+        <Comments username={username} name={name} runOver={runOver} nudge={commentsNudge} />
       </SideColumn>
     </div>
   );

@@ -1,4 +1,4 @@
-import { GAME, LETTER_VALUES, type GameRecord } from "@/platform/game";
+import { GAME, LETTER_VALUES, OVERALL, type GameRecord } from "@/platform/game";
 import styles from "./emblem.module.css";
 
 // Each game's emblem, on its card on Today and on the signed-out front page (docs/milestones/
@@ -7,12 +7,13 @@ import styles from "./emblem.module.css";
 // board tipped by its heavier block (docs/milestones/M28-letter-values.md, 28d; Claude's drawing). Drawn as the human picked them from
 // docs/research/mocks/20n-7/emblems.png, in white lines with one yellow highlight (answer 103), on the band's game
 // colour. Drawn art keeps its own colours in every theme (DECISIONS.md: Styling), as the streak's flowers do
-// (src/app/ranks.tsx). A drawing beside the game's name, so a screen reader hears the name alone.
+// (src/app/ranks.tsx). The overall board, which is no one game's, has a trophy (docs/milestones/M29-declutter.md; Claude's
+// drawing). A drawing beside the game's name, so a screen reader hears the name alone.
 const LINE = "#ffffff";
 const LIT = "#ffd84d";
 const INK = "#1a1a1a";
 
-export function Emblem({ game }: { game: GameRecord["id"] }) {
+export function Emblem({ game }: { game: GameRecord["id"] | typeof OVERALL.id }) {
   return (
     <svg data-emblem={game} aria-hidden="true" viewBox="0 0 24 24" className={styles.emblem} fill="none" stroke={LINE} strokeWidth="1.6" strokeLinejoin="round">
       {game === GAME.id ? (
@@ -31,6 +32,12 @@ export function Emblem({ game }: { game: GameRecord["id"] }) {
             <rect x="3.5" y="5.5" width="8" height="8" rx="1.8" fill={LIT} />
             <rect x="16" y="9" width="4.5" height="4.5" rx="1.2" />
           </g>
+        </>
+      ) : game === OVERALL.id ? (
+        <>
+          <path d="M7 6H3.5V7.5A4 4 0 0 0 7.5 11.5M17 6H20.5V7.5A4 4 0 0 1 16.5 11.5" strokeLinecap="round" />
+          <path d="M7 3.5H17V9.5A5 5 0 0 1 7 9.5Z" fill={LIT} />
+          <path d="M12 14.5V17.5M8 20.5H16L15 17.5H9Z" />
         </>
       ) : (
         <>

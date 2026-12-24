@@ -42,7 +42,7 @@ const list = () => call(listRoute(apiRequest("/api/admin/reports", { method: "GE
 const remove = (id: unknown) => call(deleteRoute(apiRequest("/api/admin/reports/delete", { method: "POST", body: { id } })));
 const keep = (id: unknown) => call(keepRoute(apiRequest("/api/admin/reports/keep", { method: "POST", body: { id } })));
 const bodies = async (date?: string) =>
-  (await call(threadRoute(apiRequest(date ? `/api/comments?game=${GAME_ID}&date=${date}` : `/api/comments?game=${GAME_ID}`, { method: "GET" })))).body.thread.comments.map(
+  (await call(threadRoute(apiRequest(date ? `/api/comments?date=${date}` : "/api/comments", { method: "GET" })))).body.thread.comments.map(
     (c: { body: string }) => c.body,
   );
 const ok = { status: 200, body: { ok: true } };
@@ -58,7 +58,7 @@ async function finishRun() {
 async function finishAndPost(key: (typeof keys)[number]) {
   await start();
   await finishRun();
-  const r = await call(postRoute(apiRequest("/api/comments", { method: "POST", body: { game: GAME_ID, date: today, body: `hello from ${key}` } })));
+  const r = await call(postRoute(apiRequest("/api/comments", { method: "POST", body: { date: today, body: `hello from ${key}` } })));
   expect(r.status).toBe(201);
   commentOf[key] = r.body.comment.id;
 }
@@ -120,12 +120,14 @@ describe("reporting comments, and the admins' list", () => {
     await finishAndPost("d");
   });
 
-  it("refuses A's report while A can't see today's thread: before A starts, and mid-run", async () => {
+  // M29: comments are read before playing, so they can be reported then too.
+  it("takes A's report before A has finished a game", async () => {
     useSession(players.a.session);
-    expect(await report(commentOf.b)).toEqual(notFound);
+    expect(await report(commentOf.b)).toEqual(ok);
+    expect(await reportCount(commentOf.b)).toBe(1);
+    // Taken back, so the tests below start from no report.
+    await getPool().query("delete from private.comment_report where comment_id = $1", [commentOf.b]);
     await start();
-    expect(await report(commentOf.b)).toEqual(notFound);
-    expect(await reportCount(commentOf.b)).toBe(0);
   });
 
   it("refuses reporting your own comment, one you can't see, or a missing one", async () => {
@@ -179,7 +181,7 @@ describe("reporting comments, and the admins' list", () => {
 
   it("lets an admin delete a reported comment for everyone, with its reports and reactions, but not an unreported one", async () => {
     useSession(players.d.session);
-    expect((await call(reactRoute(apiRequest("/api/reactions", { method: "POST", body: { game: GAME_ID, date: today, target: { type: "comment", id: commentOf.b }, emoji: "👍" } })))).status).toBe(200);
+    expect((await call(reactRoute(apiRequest("/api/reactions", { method: "POST", body: { date: today, comment: commentOf.b, emoji: "👍" } })))).status).toBe(200);
     useSession(players.x.session);
     expect(await remove(commentOf.c)).toEqual(notFound);
     expect(await remove("999999999999")).toEqual(notFound);
@@ -240,13 +242,7 @@ describe("reporting comments, and the admins' list", () => {
       "insert into private.comment (user_id, game_id, puzzle_date, body) values ($1, $2, $3::date, 'yesterday from b') returning id::text",
       [players.b.userId, GAME_ID, yesterday],
     );
-    // While A's run that day is still going (its clock started just now: a run can be finished after midnight), that day's
-    // thread is closed to A, and so is reporting on it.
-    await getPool().query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [players.a.userId, GAME_ID, yesterday]);
     useSession(players.a.session);
-    expect(await report(rows[0].id)).toEqual(notFound);
-    expect(await reportCount(rows[0].id)).toBe(0);
-    await getPool().query("delete from private.run where user_id = $1 and puzzle_date = $2::date", [players.a.userId, yesterday]);
     // Never played that day: the thread is open, and reporting works.
     expect(await bodies(yesterday)).toEqual(["yesterday from b"]);
     expect(await report(rows[0].id)).toEqual(ok);
