@@ -1,4 +1,4 @@
-// Writes src/app/schemes.css, every colour slot of each scheme in content/colour-schemes.json: `npm run schemes`
+// Writes src/app/schemes.css, every colour slot of each scheme in data/colour-schemes.json: `npm run schemes`
 // (docs/milestones/M31-more-colour-schemes.md, "What works well means here"). A scheme gives five colours; this fits them
 // to Plor's slots, changing lightness alone and only as far as WCAG 2.2 AA asks, and throws where that can't be done.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -9,7 +9,7 @@ export type Source = { page: string; card: string; text: string; quiet: string; 
 type Triple = [number, number, number];
 
 const CSS = new URL("../src/app/schemes.css", import.meta.url);
-const COLOURS = new URL("../content/colour-schemes.json", import.meta.url);
+const COLOURS = new URL("../data/colour-schemes.json", import.meta.url);
 
 const TEXT = 4.5; // WCAG 2.2, 1.4.3
 const GRAPHIC = 3; // WCAG 2.2, 1.4.11
@@ -182,7 +182,7 @@ export function schemesCss(): string {
     const declared = Object.entries(slots(id, dark, colours[id])).map(([name, value]) => `  --${name}: ${value};\n`);
     return `[data-theme="${id}"] {\n  color-scheme: ${dark ? "dark" : "light"};\n${declared.join("")}}\n`;
   });
-  return `/* Written by \`npm run schemes\` from content/colour-schemes.json: change that, not this (scripts/schemes.ts). */\n${blocks.join("\n")}`;
+  return `/* Written by \`npm run schemes\` from data/colour-schemes.json: change that, not this (scripts/schemes.ts). */\n${blocks.join("\n")}`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

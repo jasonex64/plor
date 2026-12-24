@@ -24,7 +24,7 @@ Checked 2026-12-24, after the 2026-11-17 research on #261 (HANDOFF.md):
 - **Open palettes.** Rosé Pine, Catppuccin, Dracula, Nord, Sonokai, One Dark, Everblush, Iceberg, Vesper and Solarized have MIT licence files, read; their notices are in `data/licences/colour-schemes.txt` and on About. Gruvbox's README says MIT, with no licence file found; no licence was found for Alduin. Both are named.
 
 ## Source
-- Monkeytype, `frontend/src/ts/constants/themes.ts`, `master`, read 2026-12-24: 187 schemes (sha256 of the file in Evidence). Only its colour values are kept, in `content/colour-schemes.json`.
+- Monkeytype, `frontend/src/ts/constants/themes.ts`, `master`, read 2026-12-24: 187 schemes (sha256 of the file in Evidence). Only its colour values are kept, in `data/colour-schemes.json`.
 - WCAG 2.2 (SOURCES.md): 1.4.3 and 1.4.11, as `src/app/colors.test.ts` checks them.
 
 ## What "works well" means here

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { SCHEMES } from "../src/lib/schemes.ts";
 import { ratio, schemesCss, slots } from "./schemes.ts";
 
-const colours = JSON.parse(readFileSync(new URL("../content/colour-schemes.json", import.meta.url), "utf8")) as Record<string, { page: string; text: string }>;
+const colours = JSON.parse(readFileSync(new URL("../data/colour-schemes.json", import.meta.url), "utf8")) as Record<string, { page: string; text: string }>;
 
 describe("npm run schemes", () => {
   it("has written src/app/schemes.css", () => {

@@ -1,4 +1,4 @@
-/* Written by `npm run schemes` from content/colour-schemes.json: change that, not this (scripts/schemes.ts). */
+/* Written by `npm run schemes` from data/colour-schemes.json: change that, not this (scripts/schemes.ts). */
 [data-theme="anti-hero"] {
   color-scheme: dark;
   --bg: #00002e;

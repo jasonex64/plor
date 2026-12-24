@@ -1,6 +1,6 @@
 // The colour schemes borrowed from Monkeytype (docs/milestones/M31-more-colour-schemes.md): Plor's id and name for each,
 // its name there, and whether it is dark. In the picker's order, by the accent's hue. Their colours are in
-// content/colour-schemes.json, from which `npm run schemes` writes src/app/schemes.css. A new id also needs a migration
+// data/colour-schemes.json, from which `npm run schemes` writes src/app/schemes.css. A new id also needs a migration
 // (the database's profile_theme check), and is added to both files by hand.
 export const SCHEMES = [
   { id: "anti-hero", name: "Anti Hero", from: "anti_hero", dark: true },

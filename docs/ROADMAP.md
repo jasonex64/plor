@@ -164,7 +164,7 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] `scripts/schemes.ts` doesn't enforce two of the ticket's rules, the accent's most change (0.05) and no lookalikes; today's 80 keep both, a later scheme might not.
 - [ ] No test shows the database's own `profile_theme` check refusing an unlisted id; only the route's validator is tested (`src/app/api/profile/settings/route.db.test.ts`).
 - [ ] `docs/DESIGN.md` says `--soft-strong` is twice `--soft`; in some borrowed schemes it is from one and a half times.
-- [ ] Slambook's quiet colour on Monkeytype has an alpha (`#1c82adc4`), dropped in `content/colour-schemes.json`; its shown colour is refitted anyway.
+- [ ] Slambook's quiet colour on Monkeytype has an alpha (`#1c82adc4`), dropped in `data/colour-schemes.json`; its shown colour is refitted anyway.
 
 **For quick fixes** (reviews of #293, #294 and #295, 2026-11-23)
 - [ ] The feed's reserved 24px status row (`src/app/feed.tsx:374`, `feed.module.css:28`) is dropped when the last page lands, with the card's 10px gap, so the Feed card shrinks about 34px at the end of the list, on Today and in the right column. Either reserve the row only while a page loads or keep it. Found in #293's review.
