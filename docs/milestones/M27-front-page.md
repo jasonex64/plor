@@ -1,6 +1,6 @@
 # M27 — The front page, redesigned
 
-**Status:** in progress: 27a ended with mock D, which the human approved for building (2026-12-24: "Yes, you can build it. It looks fine for now."). 27b, D built into the signed-out front page, is on draft PR #351 and waits on the reviewer and the human's look. Today (signed in) is unchanged.
+**Status:** 27a and 27b done: mock D is the signed-out front page, reviewed, merged in #351 on the human's word (2026-12-24: "yes", to "it's ready whenever you say merge it"). Today (signed in) is unchanged; the same tiles there would be a new sub-ticket, not started.
 
 ## Goal
 The signed-out front page and signed-in Today get one new look whose first job is a stranger playing in one tap, chosen by the human from three mock directions before any of it is built into the app.
