@@ -20,7 +20,8 @@ const STATES = ['front', 'night', 'today', 'today-night', '2', 'none'];
         if (y < 0 || y > h) { bad++; console.log(`FAIL ${f} ${n}: main button bottom at ${y}, below the first screen ${h}`); } else console.log(`ok ${f} ${n}: main button within first screen (${Math.round(y)} of ${h})`);
         const moving = await p.evaluate(() => [...document.querySelectorAll('*')].filter(e => { const c = getComputedStyle(e); return c.animationName !== 'none' || (parseFloat(c.transitionDuration) > 0 && !e.matches('button, .btn, .row, [data-hover]')); }).length);
         if (moving) { bad++; console.log(`FAIL ${f} ${n}: ${moving} elements animate or transition that are not buttons or rows`); }
-        for (const [id, good, wrong] of [['offbeat', 'penne', 'pizza'], ['fragments', 'rocks', 'rooks'], ['tilt', 'jukebox', 'cat']]) {
+        // A mock with no sample rounds (D, since the human's "no need to try it in the card") has none to answer.
+        if (await p.locator('.view-front .sample').count()) for (const [id, good, wrong] of [['offbeat', 'penne', 'pizza'], ['fragments', 'rocks', 'rooks'], ['tilt', 'jukebox', 'cat']]) {
           const pick = p.locator(`[data-box=${id}]`); if (await pick.count()) await pick.click();
           const box = p.locator(`.sample[data-sample=${id}]:visible`).first();
           await box.locator('input').fill(wrong); await box.locator('input').press('Enter');
