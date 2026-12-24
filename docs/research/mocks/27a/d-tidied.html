@@ -51,6 +51,8 @@ const CHIPS = { offbeat: ["Three questions", "One clock"], fragments: ["Seven ro
 Mock.start({
   // The human, of the logo: "the l is too tall no?". Here its top is level with the P's, 14.
   lTop: 14,
+  // The face 3 units higher in its ring (37 to 34), so he sits nearer its middle: the coordinator's ask, for the human to judge.
+  lift: 3,
   front: (games) => `
 <main class="page">
   <header class="top"><h1 data-word></h1><p>Three daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p></header>

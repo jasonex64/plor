@@ -19,11 +19,12 @@ globalThis.Mock = (() => {
     d.eyes.x.map((x) => `<ellipse cx="${x}" cy="${d.eyes.y}" rx="${d.eyes.rx}" ry="${d.eyes.ry}" fill="#1a1a18"/>`).join("");
   const oSvg = () => `<svg viewBox="0 0 64 64" aria-hidden="true">${o(FULL)}</svg>`;
   const s = 17 / SMALL.ring;
-  // The l's top is 4 in the app (src/app/logo.tsx); a mock may draw it lower.
-  const wordSvg = (lTop = 4) =>
+  // The l's top is 4 in the app (src/app/logo.tsx); a mock may draw it lower, and may lift the face in its ring.
+  const lifted = (d, up) => ({ ...d, face: { ...d.face, cy: d.face.cy - up }, eyes: { ...d.eyes, y: d.eyes.y - up } });
+  const wordSvg = (lTop = 4, lift = 0) =>
     `<svg viewBox="6 0 104 54" role="img" aria-label="Plor" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">` +
     `<path d="M10 14V50M10 14h9a9.5 9.5 0 0 1 0 19H10"/><path d="M44 ${lTop}V50"/>` +
-    `<g stroke="none" transform="translate(${69 - 32 * s} ${38 - 32 * s}) scale(${s})">${o(SMALL)}</g><path d="M94 26V50M94 37a11 11 0 0 1 11-11h1"/></svg>`;
+    `<g stroke="none" transform="translate(${69 - 32 * s} ${38 - 32 * s}) scale(${s})">${o(lifted(SMALL, lift))}</g><path d="M94 26V50M94 37a11 11 0 0 1 11-11h1"/></svg>`;
 
   // The games' emblems, from src/app/emblem.tsx.
   const EMBLEM = {
@@ -133,7 +134,7 @@ globalThis.Mock = (() => {
     const root = document.documentElement, next = { ...root.dataset, [k]: v };
     location.hash = Object.entries(SETS).map(([key]) => next[key]).filter((val, i) => val !== Object.values(SETS)[i][0]).join("-") || "front";
   }
-  function start({ front, lTop }) {
+  function start({ front, lTop, lift }) {
     const bar = document.createElement("details");
     bar.className = "mockbar";
     bar.innerHTML = `<summary>Mock ${document.body.dataset.mock}: tap to switch page, theme, games, puzzle</summary><div class="sets">${Object.entries(SETS).map(([k, vals]) => `<span class="set">${LABEL[k]}${vals.map((v) => `<button data-k="${k}" data-v="${v}">${LABEL[v === "day" ? "day_" : v] ?? v}</button>`).join("")}</span>`).join("")}</div>`;
@@ -141,7 +142,7 @@ globalThis.Mock = (() => {
     document.body.prepend(bar);
     document.querySelector(".view-front").innerHTML = front(GAMES);
     document.querySelector(".view-today").innerHTML = todayHTML();
-    for (const el of document.querySelectorAll("[data-word]")) el.innerHTML = wordSvg(lTop);
+    for (const el of document.querySelectorAll("[data-word]")) el.innerHTML = wordSvg(lTop, lift);
     for (const el of document.querySelectorAll("[data-o]")) el.innerHTML = oSvg();
     bindSamples(document);
     for (const a of document.querySelectorAll('a[href="#"]')) a.addEventListener("click", (e) => e.preventDefault());
