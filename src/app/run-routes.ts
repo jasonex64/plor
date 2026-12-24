@@ -22,3 +22,11 @@ export function substringRoutes(family: RunFamily) {
   const prefix = SUBSTRINGS_PREFIX[family];
   return { state: prefix, start: `${prefix}/start`, try: `${prefix}/try`, next: `${prefix}/next` };
 }
+
+// Tilt's screen, the same way (docs/milestones/M28-letter-values.md, 28c).
+const LETTER_VALUES_PREFIX: Record<RunFamily, string> = { account: "/api/letter-values", guest: "/api/guest/letter-values" };
+
+export function letterValuesRoutes(family: RunFamily) {
+  const prefix = LETTER_VALUES_PREFIX[family];
+  return { state: prefix, start: `${prefix}/start`, guess: `${prefix}/guess` };
+}

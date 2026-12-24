@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runRoutes, startBody, substringRoutes } from "./run-routes";
+import { letterValuesRoutes, runRoutes, startBody, substringRoutes } from "./run-routes";
 
 // The game screen's one prefix picks the route family (docs/milestones/M18-guest-play.md, Design, "Guest routes").
 describe("runRoutes", () => {
@@ -52,5 +52,13 @@ describe("substringRoutes", () => {
       try: "/api/guest/substrings/try",
       next: "/api/guest/substrings/next",
     });
+  });
+});
+
+// Tilt's, the same way (docs/milestones/M28-letter-values.md, 28c).
+describe("letterValuesRoutes", () => {
+  it("gives each family its own, a guest's all under /api/guest", () => {
+    expect(letterValuesRoutes("account")).toEqual({ state: "/api/letter-values", start: "/api/letter-values/start", guess: "/api/letter-values/guess" });
+    expect(letterValuesRoutes("guest")).toEqual({ state: "/api/guest/letter-values", start: "/api/guest/letter-values/start", guess: "/api/guest/letter-values/guess" });
   });
 });
