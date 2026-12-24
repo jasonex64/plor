@@ -63,7 +63,7 @@ Claude's calls, for the human to change:
 - **Known limit:** three accounts run by one person still make a board that pays. Dabloons can't be traded or bought, so it gains that person only their own frames.
 
 ## Design (34d, the shop; for the human's approval)
-Mock: `docs/research/mocks/34d/`, playable.
+Mock: `docs/research/mocks/34d/`, playable at https://claude.ai/artifact/RKtWaYQYFekyhgyvHdwrwB (private).
 - **Opening it.** The coin counter becomes a link to `/shop`, in the top bar and the sidebar. No fifth tab.
 - **The page.** Three cards, Common, Rare and Legendary. Each frame is shown round the player's own row, with its name and one button: the price; the price greyed with "400 to go" when they can't afford it; "Wear" once bought; "Wearing", which takes it off.
 - **Buying** takes two presses, the second on "Buy for 750?", because it can't be undone. A frame just bought is worn at once. One frame is worn at a time.
