@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plor front page mock D: the site as it is, tidied</title>
-<meta name="claude:search" content="A design mock of a daily word-game site's front page in the site's existing plain style: white cards with dark outlines and a coloured band per game. Each game card holds its pitch, a play button and a small sample round you can type into, with a friends card and a countdown below. A bar at the top switches between the front page and the signed-in page, light and dark, two or three games.">
+<meta name="claude:search" content="A design mock of a daily word-game site's front page in the site's rounded, filled style: white cards with no outlines on a pale page and a coloured band per game. Each game card holds its pitch, a play button and a small sample round you can type into, with a friends card and a countdown below. A bar at the top switches between the front page and the signed-in page, light and dark, two or three games.">
 <link rel="stylesheet" href="kit.css">
 <style>
-/* D, the site as it is, tidied: no new look. The app's own kit, with each game's card doing more and the page filled. */
+/* D, the site tidied. The app's own kit (in the Filled look, below), with each game's card doing more and the page filled. */
 .page { max-width: 960px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
 .top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 20px; margin-bottom: 4px; }
 .top [data-word] { height: 44px; } .top p { max-width: 44ch; color: var(--muted); }
@@ -23,7 +23,7 @@
 .gc .band .day, .view-today .band .day { margin-left: auto; }
 .gc .body { display: contents; } .gc .body > * { margin-inline: 14px; } .gc .band { margin-bottom: 2px; }
 .gc .pitch { font-size: 1.0625rem; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 6px; }
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; }
 .gc .sample { margin-bottom: 14px; padding: 12px; border-radius: var(--r-small); background: var(--soft); }
 .gc .got li { background: var(--soft-strong); }
@@ -40,6 +40,26 @@
 .view-today .gbody { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px; }
 .view-today .gbody .chips { flex-basis: 100%; justify-content: flex-start; }
 .side-o, .today-art { display: none; }
+
+/* The kit the human picked on 2026-12-24, "2. Filled" (M30's mock): no outlines except on a box you type in, buttons a
+   soft fill, cards a lighter surface on a slightly darker page, rounder corners. Values copied from that mock, so D can
+   be judged in the look it would be built in. The hover fill and the main button's lift and drop are kept. */
+html { --r-card: 20px; --r-button: 12px; --r-small: 12px; --fill: color-mix(in srgb, var(--text) 8%, var(--surface)); --under: color-mix(in srgb, var(--accent) 68%, #000); --shadow-button: 0 4px 0 var(--under); }
+html:not([data-theme="night"]) { --bg: #f0f0ec; }
+.card, .gc, .gcard { border: 0; } .card { padding: 18px; gap: 12px; }
+.gc .body > * { margin-inline: 18px; } .gc .sample { margin-bottom: 18px; } .gc .band, .view-today .band { padding: 12px 18px; }
+:is(.view-front, .view-today) :is(button, .btn):not(.primary, .tab) { border: 0; background: var(--fill); border-radius: var(--r-button); padding-inline: 16px; }
+:is(.view-front, .view-today) .primary { border: 0; min-height: 44px; padding-inline: 22px; }
+:is(.view-front, .view-today) input { border: 1.5px solid var(--edge); border-radius: var(--r-button); }
+.chip { border-radius: 999px; padding-inline: 10px; }
+.rows { gap: 4px; } .row { border: 0; padding: 10px 12px; } .row .av { border: 0; }
+.topbar, .tabbar, .side { border-color: var(--line); border-width: 1px; }
+@media (hover: hover) {
+  :is(.view-front, .view-today) :is(button, .btn):not(.primary, .tab):hover, .row:hover { background: var(--soft-strong); }
+  :is(.view-front, .view-today) .primary:hover { box-shadow: 0 6px 0 var(--under); }
+}
+:is(.view-front, .view-today) .primary:active { box-shadow: 0 0 0 var(--under); }
+@media (prefers-reduced-motion: reduce) { :is(.view-front, .view-today) .primary:is(:hover, :active) { box-shadow: var(--shadow-button); } }
 </style>
 </head>
 <body data-mock="D, the site tidied">
