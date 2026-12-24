@@ -1,9 +1,9 @@
-"""M27's bot guesser: how many guesses a day of the letter-values game takes (docs/milestones/M27-letter-values.md).
+"""M28's bot guesser: how many guesses a day of the letter-values game takes (docs/milestones/M28-letter-values.md).
 
 A bot, not a player: it keeps the exact arithmetic every guess gives it, which a person does by eye. Same seed, same table.
 Needs numpy and the npm package wordlist-english 1.2.1 unpacked somewhere outside the repo:
     npm pack wordlist-english@1.2.1 && tar xzf wordlist-english-1.2.1.tgz
-    python3 docs/research/m27/guess-sim.py <path to package/>
+    python3 docs/research/m28/guess-sim.py <path to package/>
 """
 import json
 import sys

@@ -1,4 +1,4 @@
-# M27 — Game 3: the letter-values game (safe cracking)
+# M28 — Game 3: the letter-values game (safe cracking)
 
 **Status:** planned. Drafted 2026-12-24 from the human's first answers; waits on answers to "Still open" and on approval, the security change included. No code.
 
@@ -36,7 +36,7 @@ Told to the human, who has not commented (so these are Claude's, to confirm with
 3. **The look's direction** within safe cracking.
 
 ## Hypothesis and measurement
-Expected before measuring: about 2 to 4% of everyday words match a day's total by chance, and a guesser shown exact totals opens it in 4 to 6 guesses. `docs/research/m27/guess-sim.py` (700 random days a row, a bot that never slips in arithmetic, SCOWL words from an npm package and not the repo's dictionary, so rough):
+Expected before measuring: about 2 to 4% of everyday words match a day's total by chance, and a guesser shown exact totals opens it in 4 to 6 guesses. `docs/research/m28/guess-sim.py` (700 random days a row, a bot that never slips in arithmetic, SCOWL words from an npm package and not the repo's dictionary, so rough):
 
 | Given | Totals | Words the bot knows | Opened on the first try | Middle | 90% within |
 |---|---|---|---|---|---|
@@ -95,12 +95,12 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 
 ## Plan
 One PR each:
-1. **27a, a day:** format, draw, admin page, migration → verify: unit, SQL and db tests above.
-2. **27b, a run:** the judge, routes and points → verify: db tests above.
-3. **27c, the screen:** play, notes, result, the safe look in light and dark → verify: e2e at phone and desktop size.
-4. **27d, everywhere else:** guests, Today, boards, feed, share, comments, Me → verify: e2e and db tests.
+1. **28a, a day:** format, draw, admin page, migration → verify: unit, SQL and db tests above.
+2. **28b, a run:** the judge, routes and points → verify: db tests above.
+3. **28c, the screen:** play, notes, result, the safe look in light and dark → verify: e2e at phone and desktop size.
+4. **28d, everywhere else:** guests, Today, boards, feed, share, comments, Me → verify: e2e and db tests.
 
-The game stays hidden from players until 27d is merged and a day is approved.
+The game stays hidden from players until 28d is merged and a day is approved.
 
 ## Removes
 Nothing in this draft: it adds a document and one measuring script.
