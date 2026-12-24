@@ -1,6 +1,6 @@
 # M31 — More colour schemes, from Monkeytype
 
-**Status:** in review (2026-12-24): approved by the human, built on `claude/project-thread-oq0q8l`. **The human runs `npx supabase db push` before the merge.**
+**Status:** done with #358 (2026-12-24), merged on the human's "sure good to merge just credit when its easy to do so in about section", once `npx supabase db push` had put its migration on the hosted database.
 
 ## Goal
 A player can pick from Monkeytype's colour schemes that stay readable on Plor, beside the five Plor has.
@@ -43,7 +43,7 @@ A rule, so the list can be rebuilt and checked (`scripts/schemes.ts`; the choosi
 - [x] The blocks come from one script and one list; running it again changes nothing: a test compares its output with the file.
 - [x] Settings keeps Plor's six tiles and has a "More themes" part that opens on a tap, named after the scheme in use, with Dark and Light parts, each tile in its own colours; a tap restyles the page and saves, as now. Radio buttons, reachable by keyboard: `e2e/themes.e2e.ts`, `@visual`.
 - [x] A migration widens `profile_theme`'s check to the approved ids, and a scheme not on the list is refused: `settings/route.db.test.ts`. No grant changes.
-- [ ] The three game looks and the logo are readable in a light and a dark new scheme: `npm run look-audit` pictures, seen by the human.
+- [x] The three game looks and the logo are readable in a light and a dark new scheme: `npm run look-audit` pictures, seen by the human.
 - [x] `/about` credits Monkeytype and names the makers confirmed and shows the open palettes' notices.
 
 ## Out of scope
@@ -172,7 +172,7 @@ A rule, so the list can be rebuilt and checked (`scripts/schemes.ts`; the choosi
 - Local stack: settings and profile db tests, `Tests 23 passed (23)`, every theme saved and read back; `npx supabase test db`: `Files=46, Tests=887`, `Result: PASS`.
 - `npx playwright test e2e/themes.e2e.ts e2e/settings-sheet.e2e.ts`: `8 passed`, More themes at phone and desktop size.
 - Every page loads all the schemes: `schemes.css` is 33.5 KB, 6.6 KB gzipped.
-- `npm run look-audit` in Dark Magic Girl and Milkshake: `130 pictures, 0 failed`; Offbeat, Fragments and the logo looked at, readable. Tilt, which the audit doesn't visit, by a scratch test in the same two: no text under 4.5:1 on its start and its board (`lowContrast`, `e2e/looks.ts`). Pictures sent to the human in the thread; the box above is ticked when they've seen them.
+- `npm run look-audit` in Dark Magic Girl and Milkshake: `130 pictures, 0 failed`; Offbeat, Fragments and the logo looked at, readable. Tilt, which the audit doesn't visit, by a scratch test in the same two: no text under 4.5:1 on its start and its board (`lowContrast`, `e2e/looks.ts`). Pictures sent to the human, who answered "sure good to merge" (2026-12-24).
 
 ## Review
 The `reviewer` agent, 2026-12-24. Blocking findings and how each was fixed:
