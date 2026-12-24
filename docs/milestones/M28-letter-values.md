@@ -1,6 +1,6 @@
-# M28 — Game 3: the letter-values game
+# M28 — Game 3: Tilt, the letter-values game
 
-**Status:** planned. Two playable mocks made (2026-12-24): the safe, then the balance the human asked for after seeing it. The balance is a "good idea" (answer 7); its tiles are redrawn to be readable. Waits on the name and approval, the security change included. No game code.
+**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is built, PR #352, not merged. Next: 28b. Players see nothing until 28d.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -41,9 +41,14 @@ Round 4 (2026-12-24), after seeing the balance:
 
 **What round 4 settles (Claude's reading):** the balance is the look, once its tiles read well. The mock's tiles are redrawn: letters 17 to 23 units and numbers 13 to 17 in the 360-unit scene, a plainer font, each number on its own pale plate, a gentler tilt (8 degrees at most, was 13), and the letter grid 7 wide with bigger writing.
 
+Round 5 (2026-12-24), to "are the tiles good now? if so, say "approve M28 with Tilt" and i'll start the real build, including the security change (two new tables for guesses, plus the database functions that keep the letter values secret).":
+8. "ye".
+
+**What round 5 settles (Claude's reading, told to the human):** the milestone is approved as designed below, the name is Tilt, the balance is the look, and the security change is approved.
+
 **What round 1 settles (Claude's reading):** unlimited guesses, and only a word of the right worth ends a run; each guess shows its exact total and whether that is too high or too low; values run 1 to 9 and may repeat; 3 letters are given, at least one a vowel.
 
-Told to the human, who has not commented (so these are Claude's, to confirm with the approval): an anagram of the day's word doesn't count; guesses use Fragments' dictionary; this game takes the "game 3" place ROADMAP gave a word-guessing game, which moves back.
+Told to the human before the approval, without comment: an anagram of the day's word doesn't count; guesses use Fragments' dictionary; this game takes the "game 3" place ROADMAP gave a word-guessing game, which moves back.
 
 ## The mocks
 Private playable pages with one made-up day (applesauce is 35), each with start, mid game and won, at phone and desktop size, light and dark.
@@ -60,9 +65,7 @@ Claude's calls in the balance, for the human to keep or drop:
 The fonts load from Google; the build would commit them, as the other games' (a SOURCES.md row for the picked display font, Lilita One in the balance, needs the human's OK).
 
 ## Still open
-1. **The balance's tiles:** do they read well now?
-2. **The name.** Claude's proposal for the balance: Tilt.
-3. **Approval to build,** the security change below included.
+- **The display font.** Lilita One needs its own SOURCES.md row and the human's OK before 28c commits it.
 
 ## Hypothesis and measurement
 Expected before measuring: about 2 to 4% of everyday words match a day's total by chance, and a guesser shown exact totals opens it in 4 to 6 guesses. `docs/research/m28/guess-sim.py` (700 random days a row, a bot that never slips in arithmetic, SCOWL words from an npm package and not the repo's dictionary, so rough):
@@ -80,9 +83,9 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - 10% of possible day's words have an anagram, which would be a free win.
 - What it can't show: how real players do. The first week of real runs does.
 
-## Proposed design (Claude, for approval)
+## Design (Claude's, approved 2026-12-24, answer 8)
 ### A day
-- Format 1 of `game_id` `letter-values`: `format`, `game_id`, `date`, `clue` (the day's word), `values` (a to z, each 1 to 9), `given` (3 letters). The target is worked out from `clue` and `values`, never stored.
+- Format 1 of `game_id` `letter-values`, as drawn: `format`, `game_id`, `date`, `clue` (the day's word), `values` (a to z, each 1 to 9), `given` (3 letters). Approval stores it in two places (28a, Source diff): `private.puzzle` holds `clue`, `target` and the given letters with their values; `private.letter_values_key` holds all 26 values.
 - The word: everyday (the dictionary's own mark), 8 to 10 letters, at least 6 different ones. A draw with fewer than 50 everyday words that open it is thrown away and drawn again.
 - **Days never touch the repo.** The repo is public, and a day's values are its whole answer. An admin presses Draw on `/admin/puzzles`, sees the word, its total, the given letters and how many everyday words open it, then approves; the values sit behind a tap, so the human can play too. The draw is a pure function of a random seed, so tests replay it exactly. This differs from "Puzzle drafting" (files in a PR) and needs its own DECISIONS entry for this game.
 
@@ -95,11 +98,11 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - No clock and no giving up. A run open at midnight can still be finished, but scores 0 for its day, as points count only what was scored before midnight (DECISIONS.md, Points ledger).
 - The overall board leaves the game out until the human sets its par from real runs, as Offbeat is now.
 
-### Security change (needs the human's OK)
-One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values.
+### Security change (approved, answer 8)
+One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values. For that to be true, the values can't sit in `private.puzzle`, which `plor_app` reads whole: 28a puts them in `private.letter_values_key`, granted to no role. Drawing reads the dictionary's everyday words through `private.everyday_words`, admins only.
 
 ## Acceptance criteria
-- [ ] The same seed draws the same day, and 1,000 seeds all pass the day's rules (unit test).
+- [x] The same seed draws the same day, and 1,000 seeds all pass the day's rules (unit test).
 - [ ] A guess's total, high or low, opening, and each refusal are right, for a player and a guest (db test).
 - [ ] Two guesses sent at once are judged one after the other, and a retry is not counted twice (db test).
 - [ ] No response before a win holds a value that wasn't given (db test on the routes' payloads).
@@ -117,9 +120,10 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 | 1 to 9 | A letter's value | human, 2026-12-24, answer 3 |
 | 3 given, at least 1 vowel | The start | human, 2026-12-24, answer 3 and the idea |
 | No limit | Guesses | human, 2026-12-24, answer 2 |
-| 8 to 10 letters, 6 different | The day's word | Claude, as simulated; for approval |
-| 50 everyday words | A day's floor | Claude, a third of the lowest simulated day (145); for approval |
-| 0.5 s | Wait between guesses | Fragments' (human, 2026-11-06: "0.5 seconds"); for approval here |
+| 8 to 10 letters, 6 different | The day's word | Claude, as simulated; approved, answer 8 |
+| 50 everyday words | A day's floor | Claude, a third of the lowest simulated day (145); approved, answer 8 |
+| 0.5 s | Wait between guesses | Fragments' (human, 2026-11-06: "0.5 seconds"); approved here, answer 8 |
+| 100 | Tries at one draw before it gives up | Claude, 28a: every simulated day passed the floor on its first try, so only a missing word list gets there |
 | 1,000, −50, floor 250 | Points | Claude's proposal, taken by the human "for now", 2026-12-24, answer 5 |
 
 ## Plan
@@ -132,7 +136,7 @@ One PR each:
 The game stays hidden from players until 28d is merged and a day is approved.
 
 ## Removes
-Nothing in this draft: it adds a document and one measuring script.
+28a: the Puzzles page's "No Offbeat days yet" text, which can't show any more, as the row always has the next day to draw.
 
 ---
 *Fill in the sections below at the end.*
@@ -140,8 +144,18 @@ Nothing in this draft: it adds a document and one measuring script.
 ## Source diff
 | Source says | We built | Why different |
 |---|---|---|
+| The target is never stored (the ticket as first drafted) | Approval works it out and stores it in the day | The values it comes from are no longer readable beside it |
+| "two new tables for guesses, plus the database functions" (what the human approved) | Also `private.letter_values_key`, which no role may read | `plor_app` reads `private.puzzle` whole, so values stored there would be readable by any route; this makes "the only thing allowed to read the secret values" true |
+| DECISIONS, Puzzle drafting: days are files in a PR | Drawn and approved on the admin page | The repo is public and a day's values are its whole answer |
+| DECISIONS, one shared streak: a day with an approved puzzle in any game counts | Only Offbeat's and Fragments' days count until 28d | A Tilt day approved while players can't open it would have broken their streaks |
 
 ## Evidence
+### 28a
+Run 2026-12-24 in the cloud container, on a local stack with every migration.
+- `npm test`: 909 passed, `src/content/letter-values.test.ts`'s 1,000 seeds included. `npm run lint` and `npx tsc --noEmit`: clean.
+- `npm run test:sql`: 830 passed, 44 files; `letter_values_days.test.sql` failed first (3 of 3 run) without the migration.
+- `npm run test:db`: 481 passed, 25 failed, all guest starts: Cloudflare's bot check is blocked in the container; CI runs them. `streak.db.test.ts`'s new case failed first (1, expected 2).
+- `letter-values-days.e2e.ts` at desktop and phone size, with `clock-approval`, `substring-days`, `admin-area` and `buttons`: passed. The page was looked at in both sizes.
 
 ## Review
 - Blocking findings and how each was fixed:
