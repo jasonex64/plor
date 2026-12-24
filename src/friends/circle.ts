@@ -41,11 +41,12 @@ export function seesCommentReactionSql(viewer: string, comment: string, reactor:
           and not ${blockedSql(viewer, reactor)})`;
 }
 
-// The viewer and each of their friends, one user_id per row (M07; M09 D4).
-export function circleSql(viewer: string): string {
+// The viewer and each of their friends, one user_id per row (M07; M09 D4). before: only friends made before that puzzle day,
+// for weekly pay (docs/milestones/M34-dabloons.md, 34c).
+export function circleSql(viewer: string, before?: string): string {
   return `select ${viewer}::uuid as user_id
      union all
-     select case when f.user_a = ${viewer}::uuid then f.user_b else f.user_a end from private.friendship f where ${viewer}::uuid in (f.user_a, f.user_b)`;
+     select case when f.user_a = ${viewer}::uuid then f.user_b else f.user_a end from private.friendship f where ${viewer}::uuid in (f.user_a, f.user_b)${before ? ` and private.day_of(f.created_at) < ${before}::date` : ""}`;
 }
 
 // A group's members, one user_id per row, or none when the viewer isn't one of them (M10 G3): members see each

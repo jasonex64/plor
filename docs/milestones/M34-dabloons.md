@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is built in PR #363. It needs `npx supabase db push` (`20261224230000`) before the merge. Next: 34c, the weekly pay; then 34d, whose questions come first.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is built in PR #364; it needs no migration. Next: 34d, whose questions come first.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -36,6 +36,9 @@ The human was shown the draft amounts and said nothing about them, so they were 
 Claude's calls, for the human to change:
 - A game counts as played when it is finished; the streak itself still counts a started one. A run finished after midnight counts for the day it belongs to.
 - A streak a player already has at launch counts, so a long one starts at 40.
+- The launch week pays on its boards' whole week, so its first Monday, 2026-12-28, pays. A week that ended before the launch day pays nothing.
+- The overall board pays nothing: a board that pays is one game's week.
+- A place past 3rd is shown as "Played", not as a number.
 - A week's pay waits until the next week closes; a player who doesn't open Plor in that time misses it.
 
 ## Sub-tickets
@@ -71,10 +74,11 @@ Claude's calls, for the human to change:
 - [x] The pop-up shows by itself after a finished game, and the counter ends on the balance, on a phone and a computer and under reduced motion (e2e, `@visual`).
 
 34c:
-- [ ] A player in ten groups is paid for one group place, the best (db test).
-- [ ] A board with two scorers pays nothing; with three it pays 100, 60, 40; a fourth gets 10; a tie for 1st pays both 100 (db test).
-- [ ] A friend added after the week ended changes no place and doesn't make a board of two pay (db test).
-- [ ] A week pays once, whenever it is asked for (db test).
+- [x] A player in ten groups is paid for one group place, the best (db test).
+- [x] A board with two scorers pays nothing; with three it pays 100, 60, 40; a fourth gets 10; a tie for 1st pays both 100 (db test).
+- [x] A friend added after the week ended changes no place and doesn't make a board of two pay (db test).
+- [x] A week pays once, whenever it is asked for (db test).
+- [x] A week's payments show together in one pop-up with the place on each board, and the counter ends on their sum, on a phone and a computer (e2e, `@visual`).
 
 ## Out of scope
 - Pay for live games: it comes with Favorites (M33), with a daily cap, from its own question.
@@ -113,8 +117,14 @@ Nothing: no code is replaced.
 | Points ledger: a row is written once its day is closed | A daily payment is written as soon as a game is finished | The pop-up has to show it then; a finished run doesn't unfinish, and the streak on a day can't change later, so the amount is the same whenever it is asked for |
 | The mock: "+10" at 44px, game icons at 34px, a counter that counts up in 0.3 s and bumps, 0.35 s before the next pop-up | 30px, the app's 24px `GameIcon`, the app's `CountUp` (0.6 s), no bump, the next pop-up at once | The kit's largest size (`src/app/font-sizes.test.ts`), and one way to do each thing |
 | The mock's pop-up shows whenever it is due | It waits while a game covers the counter or the tab is out of view, and one cut short shows again | "It shouldn't just be like passively deposited into your account" |
+| The mock's Monday names the group, "3rd in Book club" | "3rd in a group" | A payment holds its player, reason, day and amount; a name would need a column, so a migration, and the group can be renamed or gone by the time it shows |
 
 ## Evidence
+34c, 2026-12-24, in a cloud container against the local stack:
+- `npx vitest run src/dabloons src/friends src/app/api/dabloons`: 5 files, 35 passed. Each rule was taken out in turn (three players, a score above 0, points from the day a member joined, the week's end, shared places, the launch week, settling first, friends made later) and a weekly test failed each time.
+- `npx playwright test dabloons`: 9 passed, phone and computer size.
+- The whole e2e suite and its videos: PR #364's CI (`e2e-videos`).
+
 34b, 2026-12-24, in a cloud container against the local stack:
 - `npx vitest run src/dabloons src/app/api/dabloons --no-file-parallelism`: 10 passed (days 1 to 8 and a miss, one started game, the launch day, all three and two games, acknowledging, two connections at once, the routes).
 - `npx supabase test db`: 47 files, 900 tests, PASS (`dabloons.test.sql`; `private_schema.test.sql` holds every private table shut to the Data API roles).
@@ -125,5 +135,7 @@ Nothing: no code is replaced.
 34a, https://claude.ai/artifact/9aLsPNDhMeS5m4kSGbc7Ah (private): `node docs/research/mocks/34a/check.mjs <folder>`, 2026-12-24: every line "ok", exit 0.
 
 ## Review
+
+34c, the `reviewer` agent, 2026-12-24, on `84ce13a1`: nothing blocking; no way to be paid twice or against the rules. Six smaller findings are in ROADMAP's "Next revision".
 
 34b, the `reviewer` agent, 2026-12-24, on `125152f`: no wrong payout, double payment or security hole; two blocking findings, both fixed. (1) Nothing tested that the pop-up waits under a game or in a tab out of view: now `e2e/dabloons.e2e.ts`, "a payment waits while…", which fails with either guard removed. (2) PR #363's description was still 34a's. Of the rest, a payment was marked seen as its pop-up appeared, so one cut short was lost: fixed, as the same test shows. Left, in ROADMAP's "Next revision": a run that times out with no clock bar, and the last total kept per browser.

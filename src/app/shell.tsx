@@ -307,7 +307,7 @@ export function Shell({ lost, admin, profile, streak, requests, timeUps, onChang
         </button>
       </nav>
       <SettingsSheet dialog={dialog} opens={opens} profile={profile} onChanged={onChanged} onSettings={onSettings} onSignedOut={onSignedOut} />
-      <DabloonPopup payment={dabloons.payment} onLanded={dabloons.landed} onError={dabloons.failed} />
+      <DabloonPopup payments={dabloons.payments} onLanded={dabloons.landed} onError={dabloons.failed} />
     </>,
     document.body,
   );

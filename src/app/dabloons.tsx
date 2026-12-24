@@ -1,6 +1,6 @@
 "use client";
 
-// Dabloons in the app (docs/milestones/M34-dabloons.md, 34b): what the player has, and the pop-up that shows each payment by
+// Dabloons in the app (docs/milestones/M34-dabloons.md, 34b and 34c): what the player has, and the pop-up that shows each payment by
 // itself before its coins fly into the counter (the human, 2026-12-24: "It shouldn't just be like passively deposited into your
 // account"). The shell holds both, as it is there exactly while a player is signed in (src/app/shell.tsx).
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -12,6 +12,7 @@ import { useFlagged } from "./body-flag";
 import styles from "./dabloons.module.css";
 import { GameIcon } from "./game-icons";
 import { errorText } from "./messages";
+import { ordinal } from "./ordinal";
 import { lessMotion } from "./shown";
 
 // The paw coin, the human's pick of four (2026-12-24: "paw*"; docs/research/mocks/34a/). Drawn art keeps its own colours in
@@ -38,11 +39,12 @@ const watchTab = (onChange: () => void) => {
   document.addEventListener("visibilitychange", onChange);
   return () => document.removeEventListener("visibilitychange", onChange);
 };
+const isWeekly = (payment: Payment) => payment.reason === "weekly_friends" || payment.reason === "weekly_group";
 const useTabInView = () => useSyncExternalStore(watchTab, () => document.visibilityState === "visible", () => false);
 
 // Asks for what is due on opening, each time a game leaves the screen, and when a run ends away from its page (timeUps).
-// total: what has landed, so a payment still to be shown isn't in it; null until the first reply. payment: the one to show now,
-// none while a game covers the shell or the tab is out of view, where the player would miss it.
+// total: what has landed, so a payment still to be shown isn't in it; null until the first reply. payments: what to show now, one
+// payment or a week's two together, none while a game covers the shell or the tab is out of view, where the player would miss it.
 export function useDabloons(timeUps: number) {
   const inPlay = useFlagged("game");
   const inView = useTabInView();
@@ -62,9 +64,11 @@ export function useDabloons(timeUps: number) {
     }, failed);
   }, [inPlay, timeUps, failed]);
   const waiting = read?.unseen.filter((payment) => payment.id > lastLanded) ?? [];
+  const [next, after] = waiting;
+  const shown = next && after && isWeekly(next) && isWeekly(after) && next.day === after.day ? [next, after] : waiting.slice(0, 1);
   return {
     total: read && read.balance - waiting.reduce((sum, payment) => sum + payment.amount, 0),
-    payment: inPlay || !inView ? null : (waiting[0] ?? null),
+    payments: inPlay || !inView ? [] : shown,
     landed: setLastLanded,
     error,
     failed,
@@ -72,22 +76,30 @@ export function useDabloons(timeUps: number) {
 }
 
 // The status region is always on the page, empty, so a screen reader hears what appears in it (WCAG 2.2, 4.1.3).
-export function DabloonPopup({ payment, onLanded, onError }: { payment: Payment | null; onLanded: (id: number) => void; onError: (err: unknown) => void }) {
+export function DabloonPopup({ payments, onLanded, onError }: { payments: Payment[]; onLanded: (id: number) => void; onError: (err: unknown) => void }) {
   return (
     <div role="status" className={styles.place}>
-      {payment && <Shown key={payment.id} payment={payment} onLanded={onLanded} onError={onError} />}
+      {payments.length > 0 && <Shown key={payments[0].id} payments={payments} onLanded={onLanded} onError={onError} />}
     </div>
   );
 }
 
 // How long each pop-up stays, how many coins fly from it, and their flight (docs/milestones/M34-dabloons.md, Numbers).
-const STAY_MS = { daily: 2400, all_games: 2000 };
-const COINS = { daily: 6, all_games: 4 }; // docs/milestones/M34-dabloons.md, Numbers
+const STAY_MS = { daily: 2400, all_games: 2000, weekly_friends: 4000, weekly_group: 4000 };
+const COINS = { daily: 6, all_games: 4, weekly_friends: 10, weekly_group: 10 }; // docs/milestones/M34-dabloons.md, Numbers
 const FLIGHT_MS = 620; // docs/milestones/M34-dabloons.md, Numbers
 const APART_MS = 45; // docs/milestones/M34-dabloons.md, Numbers
 
-function Shown({ payment, onLanded, onError }: { payment: Payment; onLanded: (id: number) => void; onError: (err: unknown) => void }) {
-  const { id, reason, amount } = payment;
+// A weekly payment in words: its place, or for a place past the ones that pay more, only that they played.
+function weeklyText({ reason, amount }: Payment): string {
+  const i = DABLOONS.weekly.findIndex((weekly) => weekly === amount);
+  return `${i === DABLOONS.weekly.length - 1 ? "Played" : ordinal(i + 1)} ${reason === "weekly_friends" ? "with friends" : "in a group"}`;
+}
+
+function Shown({ payments, onLanded, onError }: { payments: Payment[]; onLanded: (id: number) => void; onError: (err: unknown) => void }) {
+  const { reason } = payments[0];
+  const { id } = payments[payments.length - 1];
+  const amount = payments.reduce((sum, payment) => sum + payment.amount, 0);
   const [leaving, setLeaving] = useState(false);
   const coin = useRef<HTMLSpanElement>(null);
   const air = useRef<HTMLDivElement>(null);
@@ -114,12 +126,18 @@ function Shown({ payment, onLanded, onError }: { payment: Payment; onLanded: (id
     };
   }, [leaving, id, onLanded]);
   const step = DABLOONS.daily.findIndex((daily) => daily === amount);
+  const why =
+    reason === "daily"
+      ? `day ${step + 1}${step + 1 === DABLOONS.daily.length ? " or more" : ""} in a row`
+      : reason === "all_games"
+        ? "every game done"
+        : `${payments.map(weeklyText).join(" and ").toLowerCase()} last week`;
   return (
     <>
       {/* A tap only sends it on sooner, so it is no control. */}
       <div className={leaving ? `${styles.popup} ${styles.leaving}` : styles.popup} onClick={() => setLeaving(true)}>
         <span className="sr-only">
-          You got {amount} dabloons: {reason === "daily" ? `day ${step + 1}${step + 1 === DABLOONS.daily.length ? " or more" : ""} in a row` : "every game done"}.
+          You got {amount} dabloons: {why}.
         </span>
         <span ref={coin} className={styles.coin}>
           <Coin />
@@ -127,7 +145,7 @@ function Shown({ payment, onLanded, onError }: { payment: Payment; onLanded: (id
         <span aria-hidden="true" className={styles.sum}>
           +{amount}
         </span>
-        {reason === "daily" ? (
+        {reason === "daily" && (
           <span aria-hidden="true" className={styles.steps}>
             {DABLOONS.daily.map((daily, i) => (
               <span key={daily} className={i === step ? styles.now : i < step ? styles.got : undefined}>
@@ -135,10 +153,20 @@ function Shown({ payment, onLanded, onError }: { payment: Payment; onLanded: (id
               </span>
             ))}
           </span>
-        ) : (
+        )}
+        {reason === "all_games" && (
           <span className={styles.games}>
             {GAMES.map((game) => (
               <GameIcon key={game.id} game={game.id} />
+            ))}
+          </span>
+        )}
+        {isWeekly(payments[0]) && (
+          <span aria-hidden="true" className={styles.places}>
+            {payments.map((payment) => (
+              <span key={payment.id}>
+                {weeklyText(payment)} <b>+{payment.amount}</b>
+              </span>
             ))}
           </span>
         )}
