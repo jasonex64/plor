@@ -4,7 +4,7 @@ const NUDGE=.05, DUP=.045;
 const c=Object.entries(themes).map(([n,t])=>({n,t,d:derive(t)}));
 const why={};
 // Plor's own five, so a borrowed one that looks like one of them is left out
-const own={night:{bg:"#121212",surface:"#1c1c1c",text:"#ededea",accent:"#7ea6ff",dark:true},paper:{bg:"#fafaf8",surface:"#ffffff",text:"#1a1a18",accent:"#2457d6"},sky:{bg:"#eef3fa",surface:"#ffffff",text:"#14213d",accent:"#1f5fbf"},moonlit:{bg:"#2a273f",surface:"#211f32",text:"#e0def4",accent:"#9ccfd8",dark:true},ink:{bg:"#000000",surface:"#111111",text:"#ffffff",accent:"#ffd84d",dark:true}};
+const own={night:{bg:"#121212",surface:"#1c1c1c",text:"#ededea",accent:"#7ea6ff",dark:true},paper:{bg:"#f0f0ec",surface:"#ffffff",text:"#1a1a18",accent:"#2457d6"},sky:{bg:"#eef3fa",surface:"#ffffff",text:"#14213d",accent:"#1f5fbf"},moonlit:{bg:"#2a273f",surface:"#211f32",text:"#e0def4",accent:"#9ccfd8",dark:true},ink:{bg:"#000000",surface:"#111111",text:"#ffffff",accent:"#ffd84d",dark:true}};
 const keep=Object.entries(own).map(([n,d])=>({n:"plor's "+n,own:true,d:{dark:false,...d}}));
 const usable=c.filter(({n,d})=>{
   if(!d) return why[n]="no readable version on its own background",false;

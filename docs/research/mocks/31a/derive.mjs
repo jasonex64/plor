@@ -26,7 +26,13 @@ const R=(a,b)=>ratio(rgb(a),rgb(b));
 export function derive(t0){
   const loud=R(t0.sub,t0.bg)>R(t0.text,t0.bg)&&R(t0.sub,t0.subAlt)>R(t0.text,t0.subAlt)&&dist(t0.sub,t0.main)>.05;
   const t=loud?{...t0,text:t0.sub,sub:t0.text}:t0;
-  const dark=lum(rgb(t.bg))<.18, bg=t.bg, surface=t.subAlt;
+  const dark=lum(rgb(t.bg))<.18, bg=t.bg;
+  // Cards have no outline (M30, "Filled"), so a card stands off its page at least as far as Night's does, 1.10:1: a closer
+  // one moves on the way it already leans, or the other way when it runs out of room.
+  const L=lab(rgb(t.subAlt))[0],lean=lum(rgb(t.subAlt))<lum(rgb(bg))?-1:1;
+  let surface=R(t.subAlt,bg)>=1.1?t.subAlt:null;
+  for(const way of[lean,-lean])for(let d=.002;d<.2&&!surface;d+=.002){const l=L+way*d;if(l<0||l>1)break;const c=at(t.subAlt,l);if(c&&R(c,bg)>=1.1&&(lum(rgb(c))-lum(rgb(bg)))*way>0)surface=c}
+  if(!surface)return null;
   const on=h=>R(h,bg)>=4.5&&R(h,surface)>=4.5;
   const full=dark?38:26, tintsOk=(h,sa)=>[surface,bg].every(u=>ratio(rgb(h),over(rgb(h),rgb(u),sa/255))>=4.5);
   // the tints give way before a colour does, down to half their strength
@@ -40,10 +46,12 @@ export function derive(t0){
   if(on(t.text))for(let a=softA;a>=full/2&&!text;a--)for(let b=2*a;b>=1.5*a;b--)if(tint(t.text,a,b)){softA=a;strongA=b;text=t.text;break}
   if(!text){softA=Math.ceil(full/2);strongA=full;text=nudge(t.text,h=>on(h)&&tint(h,softA,strongA))}
   if(!text)return null;
-  const muted=nudge(t.sub,on); if(!muted)return null;
-  const dangerOk=h=>on(h)&&R(onAccent,h)>=4.5;
+  // "Filled" buttons are 8% of the text colour over the card, a danger button 4% (M30).
+  const fill=p=>over(rgb(text),rgb(surface),p);
+  const muted=nudge(t.sub,h=>on(h)&&ratio(rgb(h),fill(.08))>=4.5); if(!muted)return null;
+  const dangerOk=h=>on(h)&&ratio(rgb(h),fill(.04))>=4.5&&R(onAccent,h)>=4.5;
   const base=dark?"#ff5c5c":"#b4232f";
   const danger=nudge(base,dangerOk);
-  return{swapped:loud,dark,bg,surface,text,muted,accent,onAccent,softA,strongA,danger,moved:{text:dist(text,t.text),muted:dist(muted,t.sub),accent:dist(accent,t.main),danger:danger&&dist(danger,base)},hier:R(text,surface)/R(muted,surface),cardStep:dist(bg,surface)};
+  return{swapped:loud,dark,bg,surface,text,muted,accent,onAccent,softA,strongA,danger,moved:{card:dist(surface,t.subAlt),textOnFill:ratio(rgb(text),fill(.08))>=4.5,text:dist(text,t.text),muted:dist(muted,t.sub),accent:dist(accent,t.main),danger:danger&&dist(danger,base)},hier:R(text,surface)/R(muted,surface),cardStep:dist(bg,surface)};
 }
 export {themes};
