@@ -153,11 +153,12 @@
 }
 
 .letters .given {
-  background: var(--toy-teal);
+  background: var(--toy-purple);
   color: #fff;
 }
 
-.given > b {
+/* A real value, given or shown by a win, is in the key's own ink; only a note is pencilled. */
+.key > .told {
   color: inherit;
 }
 
@@ -189,11 +190,22 @@
   color: var(--toy-bg);
 }
 
+.sort {
+  margin-top: 16px;
+}
+
+/* The end choices keep inside the switch's round corners, which show against this look's ground: its 10px less its 2px border. */
+.sort > :first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.sort > :last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+/* One guess a line, so the numbers, words, totals and arrows each stand in a column (28e). */
 .guesses {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 24px;
-  margin: 16px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -210,6 +222,13 @@
 .guesses span {
   flex: 1;
   min-width: 0;
+}
+
+.guesses small {
+  min-width: 1.4em;
+  color: var(--toy-dim);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .guesses b {

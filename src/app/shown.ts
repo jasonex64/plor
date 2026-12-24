@@ -47,7 +47,7 @@ export function ease(t: number): number {
 export const countAt = (from: number, to: number, t: number) => Math.round(from + (to - from) * ease(t));
 
 // The Reduce motion setting, the one place it's read from script (MDN Window.matchMedia(); SOURCES.md).
-const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The number to show now: the value, or, when this browser last showed another, a count up to it over COUNT_MS. The
 // value is kept once the count ends, so a count cut short (the page left, React's development double-run) runs again.
