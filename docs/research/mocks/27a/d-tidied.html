@@ -44,6 +44,14 @@
 .view-today .gbody .chips { flex-basis: 100%; justify-content: flex-start; }
 .side-o, .today-art { display: none; }
 
+/* The logo the human picked (M32): values from that session's mock. */
+@font-face { font-family: "Outfit"; src: url(Outfit-700-latin.woff2) format("woff2"); font-weight: 700; font-display: block; }
+[data-word] { display: flex; align-items: center; }
+.lock { display: inline-flex; align-items: center; gap: 0.26em; font-family: "Outfit", system-ui, sans-serif; font-weight: 700; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; font-size: 1.5rem; }
+[data-word] .lock svg { width: 1.12em; height: 1.12em; flex: none; }
+.tile { fill: #2457d6; } .petal { fill: #fff; } html[data-theme="night"] .tile { fill: #7ea6ff; } html[data-theme="night"] .petal { fill: #121212; }
+.top .lock, .side .lock { font-size: 2.25rem; }
+@media (min-width: 700px) { .top .lock { font-size: 2.75rem; } }
 /* The kit the human picked on 2026-12-24, "2. Filled" (M30's mock): no outlines except on a box you type in, buttons a
    soft fill, cards a lighter surface on a slightly darker page, rounder corners. Values copied from that mock, so D can
    be judged in the look it would be built in. The hover fill and the main button's lift and drop are kept. */
@@ -72,10 +80,9 @@ html:not([data-theme="night"]) { --bg: #f0f0ec; }
 <script>
 const CHIPS = { offbeat: ["Three questions", "One clock"], fragments: ["Seven rounds", "Longer words score more"], third: ["No guess limit", "Three letters given"] };
 Mock.start({
-  // The human, of the logo: "the l is too tall no?". Here its top is level with the P's, 14.
-  lTop: 14,
-  // The face 3 units higher in its ring (37 to 34), so he sits nearer its middle: the coordinator's ask, for the human to judge.
-  lift: 3,
+  // The logo the human picked in M32 (docs/research/mocks/M32/4-petals-in-a-square.html, B): three petals, one for each
+  // daily game, in a rounded square beside the word in Outfit 700. The peeking o is "Gone everywhere".
+  word: `<span class="lock" role="img" aria-label="Plor"><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="tile" width="64" height="64" rx="18"/><g class="petal" transform="translate(33.5 32.5) scale(0.62) translate(-32 -33)">${[0, 120, 240].map((deg) => `<path d="M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z" transform="rotate(${deg} 32 34)"/>`).join("")}</g></svg><span aria-hidden="true">Plor</span></span>`,
   front: (games) => `
 <main class="page">
   <header class="top"><h1 data-word></h1><p>Three daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p></header>
