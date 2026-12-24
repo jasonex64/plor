@@ -224,7 +224,7 @@ export function Comments({
               <li
                 key={c.id}
                 data-comment={c.id}
-                className={arrived.has(c.id) ? `${kit.row} ${kit.bare} ${styles.comment} ${kit.fade}` : `${kit.row} ${kit.bare} ${styles.comment}`}
+                className={arrived.has(c.id) ? `${kit.row} ${styles.comment} ${kit.fade}` : `${kit.row} ${styles.comment}`}
               >
                 <CommentContent
                   comment={c}

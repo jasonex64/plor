@@ -27,6 +27,12 @@ function over(hex: string, under: string): Rgb {
   return top.map((c, i) => Math.round(c * a + bottom[i] * (1 - a))) as Rgb;
 }
 
+// The filled kit's tint `name` of a theme's text colour, as #rrggbbaa.
+function tint(text: string, name: "fill" | "fill-danger"): string {
+  const percent = Number(css.match(new RegExp(`--${name}: color-mix\\(in srgb, var\\(--text\\) (\\d+)%, (?:transparent|var\\(--surface\\))\\);`))![1]);
+  return `${text}${Math.round(percent * 2.55).toString(16).padStart(2, "0")}`;
+}
+
 // WCAG 2.2's relative luminance and contrast ratio (Understanding 1.4.3).
 function luminance(c: Rgb): number {
   const [r, g, b] = c.map((v) => {
@@ -118,6 +124,28 @@ describe.each(Object.entries(themes))("%s", (_, t) => {
     ["danger", "surface"],
   ])("%s on %s is at least 4.5:1", (fg, bg) => {
     expect(ratio(rgb(t[fg]), rgb(t[bg]))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // The filled kit's button, a clear tint of the text, on a card and on the page (docs/milestones/M30-filled-kit.md): its
+  // words, the muted words of a part not chosen, and a warning's on its lighter fill. The percentages are read from
+  // globals.css, so a changed one is checked.
+  it.each(["surface", "bg"])("a button's text on its fill over the %s is at least 4.5:1", (base) => {
+    expect(ratio(rgb(t.text), over(tint(t.text, "fill"), t[base]))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("a switch's muted text on the fill over the surface is at least 4.5:1", () => {
+    expect(ratio(rgb(t.muted), over(tint(t.text, "fill"), t.surface))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // The soft card (--soft-card: the accent at 14% over the surface); a chip on it has the surface's own fill.
+  it("text on the soft card is at least 4.5:1", () => {
+    const percent = Number(css.match(/--soft-card: color-mix\(in srgb, var\(--accent\) (\d+)%, var\(--surface\)\);/)![1]);
+    const card = over(`${t.accent}${Math.round(percent * 2.55).toString(16).padStart(2, "0")}`, t.surface);
+    expect(ratio(rgb(t.text), card)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("danger on its fill over the surface is at least 4.5:1", () => {
+    expect(ratio(rgb(t.danger), over(tint(t.text, "fill-danger"), t.surface))).toBeGreaterThanOrEqual(4.5);
   });
 
   // The current tab: text and the accent icon on the soft pill, over the tab bar and sidebar's surface.

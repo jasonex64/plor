@@ -40,7 +40,7 @@
   align-items: center;
   gap: 18px;
   padding-bottom: 8px;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
 }
 
 .group {
@@ -49,12 +49,12 @@
 }
 
 .divider {
-  width: 2px;
+  width: 1px;
   align-self: stretch;
-  background: var(--ink);
+  background: var(--line);
 }
 
-/* The current tab as the sidebar's current item: the soft fill, a 2px ink border and a small hard shadow. */
+/* The current tab as the sidebar's current item: the soft fill. */
 .tab {
   box-sizing: border-box;
   display: inline-flex;
@@ -71,7 +71,6 @@
 }
 
 .on {
-  border-color: var(--ink);
   background: var(--soft);
   color: var(--text);
 }
@@ -113,7 +112,7 @@
 }
 
 .menuLookUp {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 
 .menuItem {
@@ -250,7 +249,7 @@ span.decide {
   min-height: 44px;
   box-sizing: border-box;
   padding: 0 12px;
-  border: 2px solid var(--ink);
+  border: var(--line-field);
   border-radius: var(--r-small);
   background: var(--surface);
 }

@@ -83,6 +83,12 @@ test("a request shows on the Friends tab and its page, is accepted, and a block 
   // Settings lists B as blocked; Unblock empties the list and brings back no friendship.
   const blocked = await blockedList(page);
   await expect(blocked.getByRole("listitem")).toContainText([B]);
+  // Unblock is in the sheet's button column, at the other buttons' size (docs/milestones/M30-filled-kit.md).
+  const sizeOf = async (name: string) => {
+    const { x, width, height } = (await page.getByRole("dialog", { name: "Settings" }).getByRole("button", { name, exact: true }).boundingBox())!;
+    return { x, width, height };
+  };
+  expect(await sizeOf("Unblock")).toEqual(await sizeOf("Sign out"));
   await blocked.getByRole("button", { name: "Unblock" }).click();
   await expect(blocked.getByText("You haven't blocked anyone.")).toBeVisible();
   await page.reload();

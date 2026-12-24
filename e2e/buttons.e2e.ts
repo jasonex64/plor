@@ -39,7 +39,7 @@ const sameRow = async (field: Locator, button: Locator) => {
       [fieldNode, buttonNode!].map((node) => {
         const box = node.getBoundingClientRect();
         const shadow = getComputedStyle(node).boxShadow;
-        const drop = shadow === "none" ? 0 : parseFloat(shadow.replace(/^rgba?\([^)]*\)\s*/, "").split(/\s+/)[1]);
+        const drop = shadow === "none" ? 0 : parseFloat(shadow.replace(/^\w+\([^)]*\)\s*/, "").split(/\s+/)[1]);
         return { top: box.top, bottom: box.bottom + drop };
       }),
     await button.elementHandle(),

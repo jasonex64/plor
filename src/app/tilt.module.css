@@ -190,17 +190,10 @@
   color: var(--toy-bg);
 }
 
+/* The switch's strip shows as the site's does (M30): a game's look has no fill, only outlines, and a strip has none. */
 .sort {
+  --fill: var(--soft);
   margin-top: 16px;
-}
-
-/* The end choices keep inside the switch's round corners, which show against this look's ground: its 10px less its 2px border. */
-.sort > :first-child {
-  border-radius: 8px 0 0 8px;
-}
-
-.sort > :last-child {
-  border-radius: 0 8px 8px 0;
 }
 
 /* One guess a line, so the numbers, words, totals and arrows each stand in a column (28e). */

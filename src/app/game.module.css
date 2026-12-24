@@ -1,7 +1,7 @@
 /* A game's card (docs/milestones/M14-14a-2a-today.md; since M20 20k-3 the Balanced look, answers 34 and 54; src/app/admin/
    kit/looks.module.css .balanced): the kit's white card, centred, with a band in the game's colour across its top
    holding its name and date (the game's colour from kit .offbeat or .fragments). The band reaches the card's edges
-   through its 14px padding and sits inside its 2px border. */
+   through its padding (globals.css, --pad-card). */
 .banner {
   align-items: center;
   /* The band at the top and Play, Continue or Result at the bottom (L25), so two cards side by side, one height since
@@ -17,9 +17,9 @@
   align-items: center;
   justify-content: center;
   gap: 0 6px;
-  margin: -14px -14px 0;
-  padding: 10px 14px;
-  border-radius: calc(var(--r-card) - 2px) calc(var(--r-card) - 2px) 0 0;
+  margin: calc(-1 * var(--pad-card)) calc(-1 * var(--pad-card)) 0;
+  padding: 10px var(--pad-card);
+  border-radius: var(--r-band) var(--r-band) 0 0;
   background: var(--game);
   color: var(--on-game);
   font-weight: 700;

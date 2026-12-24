@@ -1,8 +1,7 @@
-// The new look (docs/milestones/M14-14b-8-the-new-look.md; mockup 3, "Nearly square (5px)"), read from computed styles
-// on real elements. 14b-8a: buttons, links drawn as buttons and fields take the ink border, corners and hard shadow in
-// each theme's ink (its text colour), buttons press down unless the player asks for less motion, and the shell's tab
-// bar and sidebar take the ink rules (criterion 1). 14b-8b: a card and a chip, on Today's leaderboard. 14b-8c: Me's
-// cards and /streak's ranks. 14b-8d: the admin area. Since 14b-10a (docs/milestones/M14-14b-10-calm-and-alive.md, answer
+// The Filled kit (docs/milestones/M30-filled-kit.md; the human, 2026-12-24: "yeah ets do filled"), read from computed
+// styles on real elements: round corners, a grey fill on a button in place of an outline, an outline only on a box you
+// type in, the main button on a darker edge of its own colour, and hairlines on the tab bar and the sidebar. Buttons
+// press down unless the player asks for less motion. Since 14b-10a (docs/milestones/M14-14b-10-calm-and-alive.md, answer
 // 3) only what can be pressed has a shadow: cards, stats and the current tab or sub-tab are flat (calm.e2e.ts).
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
@@ -25,16 +24,19 @@ test.afterAll(async () => {
   await DB.end();
 });
 
-// The theme's text colour as the browser computes it, which is the ink.
-const ink = (page: Page) =>
-  page.evaluate(() => {
+const CLEAR = "rgba(0, 0, 0, 0)";
+
+// A colour slot of the theme, as the browser computes it.
+const slot = (page: Page, name: string) =>
+  page.evaluate((name) => {
     const probe = document.createElement("span");
-    probe.style.color = "var(--text)";
+    probe.style.color = `var(${name})`;
     document.body.append(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
     return color;
-  });
+  }, name);
+const ink = (page: Page) => slot(page, "--text");
 
 const look = (el: Locator) =>
   el.evaluate((node) => {
@@ -43,21 +45,22 @@ const look = (el: Locator) =>
   });
 
 // Since M20 20b (docs/milestones/M20-design-rules-and-clean-up.md, answers 6 and 45) only the main action is raised; a
-// link drawn as a button is flat, a 1.5px ink outline (which Chromium draws 1px wide on this 1x screen) and no shadow.
-test("buttons, button links and fields take the ink border, corners and shadow, in each theme", async ({ browser }) => {
+// link drawn as a button is flat: a grey fill, its 1.5px edge clear (Chromium draws it 1px wide on this 1x screen).
+test("buttons, button links and fields take the kit's fill, corners and edge, in each theme", async ({ browser }) => {
   for (const colorScheme of ["light", "dark"] as const) {
     const page = await (await browser.newContext({ colorScheme })).newPage();
     await page.goto("/");
     // The form is behind the front page's Sign in button (M18, answer 32; M20 20n-7, answer 99).
     await page.getByRole("link", { name: "Sign in to see how your friends did", exact: true }).click();
-    const color = await ink(page);
     expect(await look(page.getByRole("button", { name: "Email me a sign-in code" }))).toEqual({
-      border: `2px ${color}`,
-      corners: "5px",
-      shadow: `${color} 0px 4px 0px 0px`,
+      border: `2px ${CLEAR}`,
+      corners: "12px",
+      shadow: `${await slot(page, "--under")} 0px 4px 0px 0px`,
     });
-    expect(await look(page.getByRole("link", { name: "About Plor" }))).toEqual({ border: `1px ${color}`, corners: "4px", shadow: "none" });
-    expect(await look(page.getByLabel("Email"))).toEqual({ border: `2px ${color}`, corners: "4px", shadow: "none" });
+    const link = page.getByRole("link", { name: "About Plor" });
+    expect(await look(link)).toEqual({ border: `1px ${CLEAR}`, corners: "12px", shadow: "none" });
+    expect(await link.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await slot(page, "--fill"));
+    expect(await look(page.getByLabel("Email"))).toEqual({ border: `1px ${await slot(page, "--edge")}`, corners: "12px", shadow: "none" });
   }
 });
 
@@ -80,13 +83,13 @@ test("a button presses down onto its shadow, and doesn't move under reduced moti
   }
 });
 
-test("the tab bar and the sidebar's current item take the ink rules", async ({ browser }) => {
+test("the tab bar and the sidebar are ruled with a hairline, and the current item is a fill", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await page.goto("/");
   await signInAndPick(page, "lk");
-  const color = await ink(page);
+  const line = await slot(page, "--line");
   const nav = page.getByRole("navigation", { name: "Main" });
-  expect(await nav.evaluate((el) => `${getComputedStyle(el).borderTopWidth} ${getComputedStyle(el).borderTopColor}`)).toBe(`2px ${color}`);
+  expect(await nav.evaluate((el) => `${getComputedStyle(el).borderTopWidth} ${getComputedStyle(el).borderTopColor}`)).toBe(`1px ${line}`);
 
   // The gear is an icon, not one of the kit's buttons: held down, it neither moves nor gains a shadow (14b-8a review).
   const gear = page.getByRole("button", { name: "Settings" });
@@ -98,24 +101,25 @@ test("the tab bar and the sidebar's current item take the ink rules", async ({ b
   await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  expect(await nav.evaluate((el) => `${getComputedStyle(el).borderRightWidth} ${getComputedStyle(el).borderRightColor}`)).toBe(`2px ${color}`);
-  expect(await look(nav.getByRole("link", { name: "Today" }))).toEqual({ border: `2px ${color}`, corners: "4px", shadow: "none" });
+  expect(await nav.evaluate((el) => `${getComputedStyle(el).borderRightWidth} ${getComputedStyle(el).borderRightColor}`)).toBe(`1px ${line}`);
+  const current = nav.getByRole("link", { name: "Today" });
+  expect(await look(current)).toEqual({ border: `2px ${CLEAR}`, corners: "12px", shadow: "none" });
+  expect(await current.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(CLEAR);
 });
 
-test("a card takes the kit's border and corners, flat, and a chip its soft fill", async ({ browser }) => {
+test("a card takes the kit's corners, flat with no outline, and a chip its soft fill", async ({ browser }) => {
   // From 768px: phones have no leaderboard card on Today (M16 16f-5, answer 19).
   const page = await (await browser.newContext({ viewport: { width: 768, height: 1024 } })).newPage();
   await page.goto("/");
   await signInAndPick(page, "lc");
-  const color = await ink(page);
   const card = page.getByRole("region", { name: "Leaderboard" });
-  expect(await look(card)).toEqual({ border: `2px ${color}`, corners: "5px", shadow: "none" });
+  expect(await look(card)).toEqual({ border: `0px ${CLEAR}`, corners: "20px", shadow: "none" });
   // The card's date chip, once its scores have loaded.
   const chip = card.getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ \w+$|^From /).first();
   await expect(chip).toBeVisible();
   // Soft-filled since M20 20n-9: the 1.5px edge is still there, clear (Chromium floors it to 1px), and the fill is the
   // theme's tint, not the card's.
-  expect(await look(chip)).toEqual({ border: "1px rgba(0, 0, 0, 0)", corners: "4px", shadow: "none" });
+  expect(await look(chip)).toEqual({ border: "1px rgba(0, 0, 0, 0)", corners: "999px", shadow: "none" });
   expect(await chip.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(await card.evaluate((el) => getComputedStyle(el).backgroundColor));
 });
 
@@ -145,19 +149,18 @@ test("signed-in Today: no introduction, the banner's own chips, and no words abo
   await expect(page.getByRole("main").getByRole("link", { name: "Find a player" })).toHaveCount(0);
 });
 
-// 14b-8c: Me's header card lays its avatar beside the name, the avatar is ringed in ink, the totals are stats on their card (14b-15) and
-// the days take the cells' corners; /streak's own rank keeps its thicker edge. The header and the rank are scoped above the kit's card, which
+// 14b-8c: Me's header card lays its avatar beside the name, the avatar has no ring, the totals are stats on their card (14b-15) and
+// the days take the cells' corners; /streak's own rank is the tinted one. The header and the rank are scoped above the kit's card, which
 // a production CSS order could otherwise let win (14b-8b review).
 test("Me's header, totals and days, and /streak's own rank, in the kit", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await page.goto("/me");
   await signInAndPick(page, "lm");
-  const color = await ink(page);
   const header = page.getByText(/^Playing since /).locator("xpath=../..");
   await expect(header).toBeVisible();
   expect(await header.evaluate((el) => getComputedStyle(el).flexDirection)).toBe("row");
-  expect(await look(header)).toEqual({ border: `2px ${color}`, corners: "5px", shadow: "none" });
-  expect(await header.locator("[data-initial]").evaluate((el) => `${getComputedStyle(el).borderTopWidth} ${getComputedStyle(el).borderTopColor}`)).toBe(`2px ${color}`);
+  expect(await look(header)).toEqual({ border: `0px ${CLEAR}`, corners: "20px", shadow: "none" });
+  expect(await header.locator("[data-initial]").evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
   // 14b-15: the totals are cells on their card, centred, with a thin cross of --line between them; the card is
   // the screen's one tinted card (docs/milestones/M14-14b-15-stats-on-the-card.md, answers 1, 3, 5, 6 and 7).
   const totals = page.getByRole("region", { name: "All games" });
@@ -183,7 +186,7 @@ test("Me's header, totals and days, and /streak's own rank, in the kit", async (
   expect(await sides(3)).toMatchObject({ left: `1px ${line}`, top: `1px ${line}` });
   const tinted = await page.evaluate(() => {
     const probe = document.createElement("span");
-    probe.style.backgroundColor = "var(--soft)";
+    probe.style.backgroundColor = "var(--soft-card)";
     document.body.append(probe);
     const c = getComputedStyle(probe).backgroundColor;
     probe.remove();
@@ -191,31 +194,28 @@ test("Me's header, totals and days, and /streak's own rank, in the kit", async (
   });
   const cards = await page.locator("main section").evaluateAll((all, soft) => all.filter((s) => getComputedStyle(s).backgroundColor === soft).map((s) => s.getAttribute("aria-label")), tinted);
   expect(cards).toEqual(["All games"]);
-  expect(await page.getByRole("region", { name: "Calendar" }).locator("[data-date]").first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("2px");
+  expect(await page.getByRole("region", { name: "Calendar" }).locator("[data-date]").first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("6px");
 
   await page.goto("/streak");
   const own = page.locator("li[aria-current]");
   await expect(own).toContainText("Your rank");
-  expect(await own.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("3px");
+  expect(await own.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(tinted);
 });
 
 // 14b-8d: the admin area's current sub-tab is drawn as the sidebar's current item, a page's section is the kit's card,
-// and the rail's warning row is edged in its own danger colour, not the ink (tomorrow isn't approved in this file).
+// and the rail's warning row is written in the danger colour, not the ink (tomorrow isn't approved in this file).
 test("the admin area's current sub-tab, a card and the rail's warning, in the kit", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await page.goto("/");
   await signInAndPick(page, "la");
   await DB.query("insert into private.admin (user_id) select id from auth.users where email = $1", [`${RUN}-la@example.test`]);
   await page.goto("/admin/lists");
-  const color = await ink(page);
   const tab = page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Lists" });
-  expect(await look(tab)).toEqual({ border: `2px ${color}`, corners: "4px", shadow: "none" });
+  expect(await look(tab)).toEqual({ border: `2px ${CLEAR}`, corners: "12px", shadow: "none" });
   const card = page.getByRole("region", { name: "Researched questions" });
   await expect(card).toBeVisible();
-  expect(await look(card)).toEqual({ border: `2px ${color}`, corners: "5px", shadow: "none" });
+  expect(await look(card)).toEqual({ border: `0px ${CLEAR}`, corners: "20px", shadow: "none" });
   const { what } = await tomorrowWarning(DB);
   const warning = page.getByRole("complementary", { name: "What needs you" }).getByRole("link", { name: new RegExp(what) });
-  const [edge, text] = await warning.evaluate((el) => [getComputedStyle(el).borderTopColor, getComputedStyle(el).color]);
-  expect(edge).toBe(text);
-  expect(edge).not.toBe(color);
+  expect(await warning.evaluate((el) => getComputedStyle(el).color)).toBe(await slot(page, "--danger"));
 });

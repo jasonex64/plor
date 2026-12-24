@@ -1,12 +1,12 @@
 /* The writing box (post-box.tsx; M26, answer 3: "Card in the middle"): How to play's box (how-to-play.module.css), the
    settings panel's 440px and no wider than the window less the page's 16px gutter each side, with the card's padding,
-   border, corners and fill (kit.module.css, .card) and the settings panel's dimmed backdrop. */
+   corners and fill (kit.module.css, .card) and the settings panel's dimmed backdrop. */
 .dialog {
   box-sizing: border-box;
   width: min(440px, calc(100% - 32px));
   margin: auto;
-  padding: 14px;
-  border: 2px solid var(--ink);
+  padding: var(--pad-card);
+  border: var(--line-card);
   border-radius: var(--r-card);
   background: var(--surface);
   color: var(--text);
