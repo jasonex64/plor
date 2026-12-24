@@ -2,7 +2,7 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
-**2026-12-24, the dabloons session (cloud, `claude/project-thread-r0s9hh`). M34, a currency (`docs/milestones/M34-dabloons.md`), is drafted and its mock made (`docs/research/mocks/34a/`); no app code, no migration. Waits on the human: a coin, the look, and approval of the ticket with its security change. Next: 34b. Nothing left running.**
+**2026-12-24, the dabloons session (cloud, `claude/project-thread-r0s9hh`, PR #363). M34, a currency (`docs/milestones/M34-dabloons.md`), is approved with the paw coin. 34b is built: `src/dabloons/dabloons.ts` pays, `/api/dabloons` gives the balance, `src/app/dabloons.tsx` shows it. Waits on the human: `npx supabase db push` from this branch before the merge (`20261224230000`, two new tables; without them every signed-in page shows an error), then the word to merge. Next: 34c, the weekly pay; its two reasons are in the ledger's check already, so it needs no migration. Then 34d's questions. Nothing left running.**
 
 **2026-12-23, a cloud session, on `claude/project-thread-o08ts0`: M21 21c, e2e on four CI machines, is merged (#350; 8.0 minutes against 24.8), and M21 is done. Before a PR, run the e2e files your change touches; CI runs the whole suite (M21, answer 17). 21b, the sign-in shortcut, is skipped (answer 18). Nothing left running.**
 

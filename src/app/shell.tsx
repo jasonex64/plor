@@ -6,7 +6,8 @@
 // (MeAdminLink), which replaces M15 15c (human, 2026-10-24: "14a-1 does it, close 15c"). The gear opens the settings
 // sheet (docs/milestones/M14-14a-3b-settings.md; L44): in a top bar on phones, at the foot of the sidebar from 768px.
 // The streak's pill shows its rank and opens /streak (docs/milestones/M14-14b-2a-streak-ranks.md): beside the gear on
-// phones, under the sidebar's wordmark with the avatar slot from 768px.
+// phones, under the sidebar's wordmark with the avatar slot from 768px. The dabloons' pill stands beside it, and their
+// pop-up over the page (docs/milestones/M34-dabloons.md; src/app/dabloons.tsx).
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -23,6 +24,7 @@ import { useMinWidth } from "./min-width";
 import { RankFlower, rankFor } from "./ranks";
 import { SettingsSheet } from "./settings";
 import { CountUp } from "./count-up";
+import { Coin, DabloonPopup, useDabloons } from "./dabloons";
 import { useNew } from "./shown";
 import kit from "./kit.module.css";
 import styles from "./shell.module.css";
@@ -220,7 +222,7 @@ const GEAR = icon(GEAR_ART.outline);
 // review). The frame (Frame, src/app/home.tsx), which renders it, runs only on the client (it reads the address bar
 // behind Suspense). On phones the top bar's wordmark stands for the page's own "Plor" heading, which is then read but
 // not shown twice.
-export function Shell({ lost, admin, profile, streak, requests, onChanged, onSettings, onSignedOut }: {
+export function Shell({ lost, admin, profile, streak, requests, timeUps, onChanged, onSettings, onSignedOut }: {
   // On the 404 page no tab is current (docs/milestones/M14-14b-16-not-found.md).
   lost: boolean;
   admin: boolean;
@@ -228,6 +230,8 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
   streak: number;
   // Friend requests waiting for the player's answer, shown on the Friends tab (M17 17a; answer 14).
   requests: number;
+  // Counts the runs that ended away from their own page, each of which may have paid (src/app/home.tsx).
+  timeUps: number;
   onChanged: () => void;
   onSettings: (settings: Settings) => void;
   onSignedOut: () => void;
@@ -237,6 +241,7 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
   useBodyFlag("shell", true);
   const nav = useRef<HTMLElement>(null);
   useSlideTaps(nav);
+  const dabloons = useDabloons(timeUps);
   const dialog = useRef<HTMLDialogElement>(null);
   // Counts the times the sheet opened: its blocked list is read then, not on every page (M17 17a).
   const [opens, setOpens] = useState(0);
@@ -244,7 +249,7 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
     setOpens((n) => n + 1);
     dialog.current?.showModal();
   };
-  return createPortal(
+  const bars = createPortal(
     <>
       {/* Anchored while a detail page slides (globals.css; M14 14b-6e), as are the tab bar and the clock bar: named
           inline, as the guide does, since a CSS Module would rename them and the global rules wouldn't match. */}
@@ -254,6 +259,7 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
         </span>
         <div className={styles.me}>
           <StreakPill days={streak} />
+          <DabloonPill total={dabloons.total} />
           <button type="button" className={styles.gear} aria-label="Settings" aria-haspopup="dialog" onClick={open}>
             {GEAR}
           </button>
@@ -266,6 +272,7 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
         <div className={styles.who}>
           <PlayerAvatar name={profile.username} username={profile.username} me />
           <StreakPill days={streak} />
+          <DabloonPill total={dabloons.total} />
         </div>
         <ul className={styles.tabs}>
           {TABS.map((tab) => {
@@ -300,8 +307,15 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
         </button>
       </nav>
       <SettingsSheet dialog={dialog} opens={opens} profile={profile} onChanged={onChanged} onSettings={onSettings} onSignedOut={onSignedOut} />
+      <DabloonPopup payment={dabloons.payment} onLanded={dabloons.landed} onError={dabloons.failed} />
     </>,
     document.body,
+  );
+  return (
+    <>
+      {dabloons.error && <p role="alert">{dabloons.error}</p>}
+      {bars}
+    </>
   );
 }
 
@@ -347,6 +361,20 @@ function StreakPill({ days }: { days: number }) {
       <CountUp name="streak.days" value={days} />
       <span className="sr-only"> day streak, {rank.name}</span>
     </Link>
+  );
+}
+
+// The player's dabloons beside the streak, and nowhere else (docs/milestones/M34-dabloons.md): the coin and the total, on the
+// streak's pill. No link: there is nothing to open yet. Its room is kept until the total is read.
+function DabloonPill({ total }: { total: number | null }) {
+  return (
+    <span data-purse className={total === null ? `${styles.streak} ${styles.unread}` : styles.streak}>
+      <span className={styles.flower}>
+        <Coin size={22} />
+      </span>
+      {total === null ? 0 : <CountUp name="dabloons.total" value={total} />}
+      <span className="sr-only"> dabloons</span>
+    </span>
   );
 }
 

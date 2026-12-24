@@ -193,6 +193,7 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
                 player && (
                   <Shell
                     requests={requests}
+                    timeUps={timeUps}
                     lost={lost}
                     admin={player.admin}
                     profile={player}

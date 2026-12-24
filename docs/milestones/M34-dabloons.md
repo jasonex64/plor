@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** planned. Four answers are in (2026-12-24) and 34a's mock is made. Waits on the human: a coin, the look, and approval of this ticket, its security change included, before any app code.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is built in PR #363. It needs `npx supabase db push` (`20261224230000`) before the merge. Next: 34c, the weekly pay; then 34d, whose questions come first.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -20,7 +20,9 @@ Earlier, in ROADMAP's Later (2026-10-19 and 10-20): earn-only, never bought with
 3. **How they arrive:** a, "Pop-up shows by itself and the coins fly into your counter", the weekly ones too.
 4. **Who the weekly boards pay:** b, "Everyone who played, with more for placing higher".
 
-The human was shown the draft amounts and said nothing about them, so they are still a draft until this ticket is approved.
+The human was shown the draft amounts and said nothing about them, so they were asked for again with the approval.
+
+5. **Approval** (2026-12-24, to "say approve M34 with the paw", which "also OKs" the amounts and the two tables): "Yeah, that's totally fine. We can do the pause for now.", then "paw*".
 
 ## The rules
 - **Daily.** The first game you finish in a day pays that day's amount. The amount follows the streak already shown beside it: day 1 pays 10, each day after 5 more, 40 from day 7 on. When the streak starts over, so does the amount.
@@ -58,15 +60,15 @@ Claude's calls, for the human to change:
 ## Acceptance criteria
 34a:
 - [x] The mock pays each day, the bonus and a Monday as Numbers says, with and without reduced motion, and doesn't scroll sideways at 390, 720 and 1280px: `node docs/research/mocks/34a/check.mjs <folder>` exits 0.
-- [ ] The human has picked a coin and said yes to the look, quoted here.
+- [x] The human has picked a coin and said yes to the look: answer 5.
 
 34b:
-- [ ] Days 1 to 8 of a streak pay 10, 15, 20, 25, 30, 35, 40, 40, and the day after a missed one 10 (db test).
-- [ ] A second game the same day pays nothing; the last of the three pays 10; a day with only two games pays no bonus (db test).
-- [ ] Two requests at once pay once (db test with two open connections).
-- [ ] A payment not yet acknowledged comes back on the next call; an acknowledged one doesn't (db test).
-- [ ] `plor_app` can't update or delete a ledger row, and the Data API roles can't read either table (database test).
-- [ ] The pop-up shows by itself after a finished game, and the counter ends on the balance, on a phone and a computer and under reduced motion (e2e, `@visual`).
+- [x] Days 1 to 8 of a streak pay 10, 15, 20, 25, 30, 35, 40, 40, and the day after a missed one 10 (db test).
+- [x] A second game the same day pays nothing; the last of the three pays 10; a day with only two games pays no bonus (db test).
+- [x] Two requests at once pay once (db test with two open connections).
+- [x] A payment not yet acknowledged comes back on the next call; an acknowledged one doesn't (db test).
+- [x] `plor_app` can't update or delete a ledger row, and the Data API roles can't read either table (database test).
+- [x] The pop-up shows by itself after a finished game, and the counter ends on the balance, on a phone and a computer and under reduced motion (e2e, `@visual`).
 
 34c:
 - [ ] A player in ten groups is paid for one group place, the best (db test).
@@ -82,11 +84,12 @@ Claude's calls, for the human to change:
 ## Numbers
 | Value | Used for | Origin |
 |---|---|---|
-| 10, +5 a day, 40 from day 7 | the daily amount | Claude's draft, shown to the human 2026-12-24; approved with this ticket |
+| 10, +5 a day, 40 from day 7 | the daily amount | Claude's draft, shown to the human 2026-12-24; approved with this ticket (answer 5) |
 | 10 | all three games in a day ("a small number") | the same |
 | 100, 60, 40, 10 | weekly places 1, 2, 3 and the rest | the same |
 | 2 a week | the most weekly payments | the same |
 | 3 | scorers a board needs to pay | the same |
+| 2026-12-24 | the launch day; earlier days pay nothing | the day the ticket was approved |
 | 2.4 s, 2 s, 4 s | how long the daily, all-three and weekly pop-ups stay | the mock, by eye |
 | 620 ms, 45 ms apart; 6, 4, 10 coins | the coins' flight | the mock, by eye |
 
@@ -107,8 +110,18 @@ Nothing: no code is replaced.
 ## Source diff
 | Source says | We built | Why different |
 |---|---|---|
+| Points ledger: a row is written once its day is closed | A daily payment is written as soon as a game is finished | The pop-up has to show it then; a finished run doesn't unfinish, and the streak on a day can't change later, so the amount is the same whenever it is asked for |
+| The mock: "+10" at 44px, game icons at 34px, a counter that counts up in 0.3 s and bumps | 30px, the app's 24px `GameIcon`, the app's `CountUp` (0.6 s), no bump | The kit's largest size (`src/app/font-sizes.test.ts`), and one way to do each thing |
+| The mock's pop-up shows whenever it is due | It waits while a game covers the counter or the tab is out of view | "It shouldn't just be like passively deposited into your account" |
 
 ## Evidence
+34b, 2026-12-24, in a cloud container against the local stack:
+- `npx vitest run src/dabloons src/app/api/dabloons --no-file-parallelism`: 10 passed (days 1 to 8 and a miss, one started game, the launch day, all three and two games, acknowledging, two connections at once, the routes).
+- `npx supabase test db`: 47 files, 900 tests, PASS (`dabloons.test.sql`; `private_schema.test.sql` holds every private table shut to the Data API roles).
+- `npx playwright test dabloons streak`: 9 passed, `dabloons.e2e.ts` at phone and computer size, with and without reduced motion.
+- `npm test`: 80 files, 3456 passed; `npx tsc --noEmit` and `npx eslint src e2e`: clean.
+- The whole e2e suite and its videos: PR #363's CI (`e2e-videos`).
+
 34a, https://claude.ai/artifact/9aLsPNDhMeS5m4kSGbc7Ah (private): `node docs/research/mocks/34a/check.mjs <folder>`, 2026-12-24: every line "ok", exit 0.
 
 ## Review
