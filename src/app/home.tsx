@@ -56,7 +56,7 @@ import { UndoProvider } from "./undo";
 import { BACK } from "./slide";
 import { PAGE_BACK } from "./page-back";
 import kit from "./kit.module.css";
-import { GAME, SUBSTRINGS } from "@/platform/game";
+import { GAME, LETTER_VALUES, SUBSTRINGS } from "@/platform/game";
 
 // GET /api/profile: signed out; signed in without a username yet; or signed in with the profile, which the settings
 // sheet shows and Today and Me follow (docs/milestones/M14-14a-3b-settings.md), with the streak, which the shell shows as
@@ -74,12 +74,12 @@ function nameOf(player: Player): string {
   return player.displayName ?? player.username;
 }
 
-// The pages without the friends feed's column: Today, the game screen and the admin area have their own, and a
+// The pages without the friends feed's column: Today, the game screens and the admin area have their own, and a
 // group's invite link is one decision, with nothing beside it (human, 2026-10-26: "Hide it there (Recommended)";
 // docs/milestones/M14-14b-2c-review-items.md, answer 12); and the 404, which stands alone (docs/milestones/
 // M14-14b-18-headings-today-invites-words.md, answer 11).
 function feedBeside(path: string, lost: boolean): boolean {
-  return !lost && path !== "/" && path !== GAME.path && path !== SUBSTRINGS.path && !path.startsWith("/admin") && !INVITE_PATH.test(path);
+  return !lost && path !== "/" && path !== GAME.path && path !== SUBSTRINGS.path && path !== LETTER_VALUES.path && !path.startsWith("/admin") && !INVITE_PATH.test(path);
 }
 
 // Google sign-in leaves the page and comes back to "/" (src/app/auth/callback/route.ts), so a group's invite link opened

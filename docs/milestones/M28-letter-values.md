@@ -1,6 +1,6 @@
 # M28 — Game 3: Tilt, the letter-values game
 
-**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is built, in review; it waits on the human's word to merge. Next: 28c. Players see nothing until 28d.
+**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`, linked from nowhere yet) is built, in review; it waits on the human's word to merge. Next: 28d. Players see nothing until 28d.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -68,7 +68,7 @@ Claude's calls in the balance, for the human to keep or drop:
 The fonts load from Google; the build would commit them, as the other games' (a SOURCES.md row for the picked display font, Lilita One in the balance, needs the human's OK).
 
 ## Still open
-- **The display font.** Lilita One needs its own SOURCES.md row and the human's OK before 28c commits it.
+- Nothing. The display font is Lilita One, as in the mock the human approved; the project coordinator settled it for the human, who can swap it (SOURCES.md).
 
 ## Hypothesis and measurement
 Expected before measuring: about 2 to 4% of everyday words match a day's total by chance, and a guesser shown exact totals opens it in 4 to 6 guesses. `docs/research/m28/guess-sim.py` (700 random days a row, a bot that never slips in arithmetic, SCOWL words from an npm package and not the repo's dictionary, so rough):
@@ -116,7 +116,7 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 - [x] Two guesses sent at once are judged one after the other, and a retry is not counted twice (db test).
 - [x] No response before a win holds a value that wasn't given (db test on the routes' payloads).
 - [ ] Points follow the approved table, and an unopened run scores 0 at midnight (unit and db tests). The table and the 0 after midnight are 28b's; the ledger row comes in 28d with the boards that read it.
-- [ ] A player wins, uses notes, reloads mid-run and finds guesses and notes there (e2e, `@visual`).
+- [x] A player wins, uses notes, reloads mid-run and finds guesses and notes there (e2e, `@visual`).
 - [ ] The third card shows on Today and the signed-out page, and the game has its own leaderboard, feed line, share text and comments (e2e).
 
 ## Out of scope
@@ -150,6 +150,8 @@ The game stays hidden from players until 28d is merged and a day is approved.
 
 28b: nothing. It only adds.
 
+28c: nothing. `e2e/looks.ts`'s check that nothing is raised but what can be pressed is its own function, `expectFlat`, so a look with no free-standing drawings can use it.
+
 ---
 *Fill in the sections below at the end.*
 
@@ -163,6 +165,11 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | Security change: `plor_app` "reads and adds" guesses | It reads them only (28b) | The judge writes them, so no route can store a guess with a total of its own; narrower than approved |
 | "A run open at midnight can still be finished" | Only in the page it is open in: reloading or opening another device after midnight shows the new day (28b). A guest's run is also deleted when the first guest of a new day starts any game | A run has no clock or limit, so bringing back an unfinished one would keep its player from every later day; guests' closed days are deleted in every game (M18) |
 | Points in 28b | Shown by the run; no ledger row yet (28d) | Nothing reads a Tilt row in the ledger before its board; a closed day's rows can be written any time later from the stored guesses |
+| The mock's Try and note buttons are in Lilita One | They are in Baloo 2 (28c) | DECISIONS, 2026-11-28: a look's font is for the score, the question and drawn labels; controls stay Baloo 2 |
+| The mock's start shows the day's word | It shows "TI" and "LT" on a level board (28c) | The day is sent only once a run starts (28b) |
+| The mock's dark red and teal | A step darker, and the light pencil too (28c) | White on them, and the pencil on a pressed button, were under 4.5 to 1 |
+| The mock has no way out after a win | Done, then the result in the page (28c) | The other games' play screen ends the same way, and the focus needs somewhere to go |
+| Plan: guests in 28d | A guest can play at `/play3` too (28c) | The page needs something for a signed-out visitor, and the guest routes were there; the front page's card and what follows a guest's result are 28d's |
 
 ## Evidence
 ### 28a
@@ -178,6 +185,13 @@ Run 2026-12-24 in the cloud container, on a local stack with every migration.
 - `npm run test:sql`: 872 passed, 45 files; `letter_values_runs.test.sql` (each refusal, the totals, grants, the values only after a win) failed first without the migration.
 - `src/game/letter-values.plor-app.db.test.ts`, as `plor_app`, for a player and a guest: what each state shows, a win made in time and one made late, four same guesses at once (one counts, three are repeats), two different at once (one counts, one waits). `src/app/api/letter-values/routes.db.test.ts`: whole response bodies before a win, the values after it, another player's run out of reach. Both failed first, without the code, except the routes' tests, written after the routes.
 - `npm run test:db` on `06f487fd`: 496 passed, 25 failed, all guest starts of the other games: Cloudflare's bot check is blocked in the container; CI runs them. Tilt's guest start is tested with the check's answer stood in for.
+
+### 28c
+Run 2026-12-24 in the cloud container, on a built app and a local stack.
+- `npm test`: 929 passed; `src/app/tilt-notes.test.ts` (notes and their saved copy, the running total, the rows, the tilt) failed first without the code. `npm run lint` and `npx tsc --noEmit`: clean.
+- `e2e/tilt.e2e.ts`: a whole run at 1280 × 720 and 390 × 844 (refusal, both arrows, notes, a reload, the win), every text at 4.5 to 1 in both versions, nothing raised but buttons, one font host, no motion with Reduce motion on: passed. Its guest test fails in the container, where Cloudflare's bot check is blocked; CI runs it.
+- Found by looking at the pictures and fixed: from 1200px the friends feed's column lay over the letters; the test now holds it away.
+- `fragments-look`, `offbeat-look`, `shell`, `feed` and `how-to-play` e2e: 38 passed, 4 guest starts failed for the same block.
 
 ## Review
 28a, by the `reviewer` agent, 2026-12-24, on `fa68205d`: no defect found in the code.

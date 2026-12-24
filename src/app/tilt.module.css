@@ -1,0 +1,229 @@
+/* Tilt's screen (src/app/tilt.tsx; docs/milestones/M28-letter-values.md, 28c): the layout and the type, from the mock
+   (docs/research/mocks/m28/balance.html); the look's colours and the drawing are in toy.module.css. The look's font is on the
+   title, the points and the totals only; everything else is the app's Baloo 2, inherited (DECISIONS.md, 2026-11-28). */
+.game {
+  container-type: inline-size;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--toy-display);
+  font-size: 2.125rem;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.start > p {
+  max-width: 17em;
+  margin: 0;
+  font-size: 1.1875rem;
+  text-wrap: balance;
+}
+
+.start > button {
+  min-width: 170px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.points {
+  margin: 0;
+  font-family: var(--toy-display);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.form {
+  display: flex;
+  gap: 8px;
+  max-width: 520px;
+  margin: 10px auto 0;
+}
+
+.form input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  margin: 0;
+  padding: 0 14px;
+  border: 3px solid var(--toy-ink);
+  border-radius: 14px;
+  background: var(--toy-card);
+  color: var(--toy-ink);
+  font-size: 1.375rem;
+}
+
+.form input::placeholder {
+  color: var(--toy-dim);
+  opacity: 1;
+}
+
+/* The word box's height with the button's raised edge. */
+.form button {
+  min-width: 70px;
+  height: 50px;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+/* The line is kept when empty, so the page doesn't move when a reason shows. */
+.why {
+  min-height: 24px;
+  max-width: none;
+  margin: 0;
+  padding-top: 4px;
+  color: var(--toy-pencil);
+  font-weight: 700;
+  text-align: center;
+}
+
+.done {
+  max-width: none;
+  margin: 0 0 14px;
+  text-align: center;
+}
+
+.done button {
+  min-width: 170px;
+}
+
+/* Seven across, so a key is a finger wide on a phone and holds three notes. */
+.letters {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.letters .key {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 56px;
+  margin: 0;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--toy-card);
+  color: var(--toy-ink);
+  line-height: 1;
+  text-align: center;
+}
+
+.key > span {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 28px;
+}
+
+.key > b {
+  display: block;
+  height: 22px;
+  overflow: hidden;
+  color: var(--toy-pencil);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.key > .several {
+  font-size: 1.0625rem;
+  letter-spacing: 1px;
+}
+
+.letters .given {
+  background: var(--toy-teal);
+  color: #fff;
+}
+
+.given > b {
+  color: inherit;
+}
+
+.key[aria-expanded="true"] {
+  outline: 3px solid var(--toy-ink);
+}
+
+.marks {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.marks button {
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 2.5px dashed var(--toy-pencil);
+  border-radius: 50%;
+  color: var(--toy-pencil);
+  font-size: 1.1875rem;
+}
+
+.marks button[aria-pressed="true"] {
+  border-style: solid;
+  background: var(--toy-pencil);
+  color: var(--toy-bg);
+}
+
+.guesses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 24px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guesses li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 2px solid var(--toy-line);
+  font-size: 1.25rem;
+}
+
+.guesses span {
+  flex: 1;
+  min-width: 0;
+}
+
+.guesses b {
+  font-family: var(--toy-display);
+  font-weight: 400;
+}
+
+/* Side by side where the game has the room (the mock's 800px window, less its padding and the sheet's). */
+@container (min-width: 700px) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+  }
+
+  .title {
+    font-size: 2.75rem;
+  }
+
+  .points {
+    font-size: 1.875rem;
+  }
+}

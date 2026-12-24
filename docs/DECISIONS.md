@@ -102,7 +102,9 @@ Decide these and get them reviewed **before** the first code that depends on the
 - **A run** (`src/game/letter-values-runs.ts`, one module for a player and a guest). The database judges every guess under the run's row lock and stores it with its total; `plor_app` can't write one. A guess that doesn't count (not a word, a repeat, the day's word or its anagram, within 0.5 s of the last) costs nothing. Nothing but the given letters' values leaves the server until the run is won.
 - **Each guess names its day**, so a run open at midnight goes on in its open page, for 0 points. Loading the game again shows the new day: with no clock or limit, an unfinished run would otherwise keep its player from every later day. A guest's goes when closed guest days are deleted.
 - **Points:** 1,000 on the first guess, 50 less for each after it, never under 250 (`LETTER_VALUES_POINTS`); 0 once the day is over.
-- **Hidden until M28 28d:** its days don't count towards streaks until players can open it (`src/game/streak.ts`).
+- **Its look is the wooden toy** (human, 2026-12-24, M28 answers 6 to 8; the 2026-11-28 entry's rules): `src/app/toy.tsx`, light and dark by the theme's `color-scheme`, display font Lilita One. The board tips only by a counted guess's total, never by what is being typed.
+- **Notes stay in the browser** (`localStorage`, `plor.letter-values.notes`, one day's at a time; `src/app/tilt-notes.ts`), never sent and never scored.
+- **Hidden until M28 28d:** nothing links to `/play3`, and its days don't count towards streaks until players can open it (`src/game/streak.ts`).
 
 ## Log
 | Date | Change | Replaces | Ticket |

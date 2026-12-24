@@ -18,8 +18,8 @@ export const SUBSTRINGS = { id: "substrings", name: "Fragments", path: "/play2" 
 export const SUBSTRINGS_ID = SUBSTRINGS.id;
 
 // Game 3's record: its permanent ID, and its name (human, 2026-12-24: "approve M28 with Tilt"; docs/milestones/M28-letter-values.md).
-// Its address comes with its screen (28c).
-export const LETTER_VALUES = { id: "letter-values", name: "Tilt" } as const;
+// Its address is its place among the games, as Fragments' is.
+export const LETTER_VALUES = { id: "letter-values", name: "Tilt", path: "/play3" } as const;
 
 // The overall board, both games' places (M16 16e-3b, docs/milestones/M16-16e-points-and-boards.md, answer 29): a
 // board's third choice beside the two games, not a game.
