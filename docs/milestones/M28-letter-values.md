@@ -1,6 +1,6 @@
 # M28 — Game 3: Tilt, the letter-values game
 
-**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is built, PR #352, to be merged on green checks (answer 9). Next: 28b. Players see nothing until 28d.
+**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is built, in review; it waits on the human's word to merge. Next: 28c. Players see nothing until 28d.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -102,18 +102,20 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - The overall board leaves the game out until the human sets its par from real runs, as Offbeat is now.
 
 ### Security change (approved, answer 8)
-One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values. 
+One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values.
 
 **Added in 28a, after answer 8, and approved on its own (answer 9):**
 - `private.letter_values_key`, a table granted to no role, holding each day's 26 values. They can't sit in `private.puzzle`, which `plor_app` reads whole, if the functions are to be the only way to them.
 - `private.everyday_words`, an admin-only function `plor_app` may run, giving Draw the dictionary's everyday words. Until now `plor_app` could not read any list of them.
 
+**As built in 28b:** `plor_app` reads both tables and adds nothing: only the judge writes a guess. Two judges (a player's, a guest's), and two functions that give a run its 26 values once it is won, and nothing before.
+
 ## Acceptance criteria
 - [x] The same seed draws the same day, and 1,000 seeds all pass the day's rules (unit test).
-- [ ] A guess's total, high or low, opening, and each refusal are right, for a player and a guest (db test).
-- [ ] Two guesses sent at once are judged one after the other, and a retry is not counted twice (db test).
-- [ ] No response before a win holds a value that wasn't given (db test on the routes' payloads).
-- [ ] Points follow the approved table, and an unopened run scores 0 at midnight (unit and db tests).
+- [x] A guess's total, high or low, opening, and each refusal are right, for a player and a guest (db test).
+- [x] Two guesses sent at once are judged one after the other, and a retry is not counted twice (db test).
+- [x] No response before a win holds a value that wasn't given (db test on the routes' payloads).
+- [ ] Points follow the approved table, and an unopened run scores 0 at midnight (unit and db tests). The table and the 0 after midnight are 28b's; the ledger row comes in 28d with the boards that read it.
 - [ ] A player wins, uses notes, reloads mid-run and finds guesses and notes there (e2e, `@visual`).
 - [ ] The third card shows on Today and the signed-out page, and the game has its own leaderboard, feed line, share text and comments (e2e).
 
@@ -139,12 +141,14 @@ One PR each:
 1. **28a, a day:** format, draw, admin page, migration → verify: unit, SQL and db tests above.
 2. **28b, a run:** the judge, routes and points → verify: db tests above.
 3. **28c, the screen:** play, notes, result, the picked look in light and dark → verify: e2e at phone and desktop size.
-4. **28d, everywhere else:** guests, Today, boards, feed, share, comments, Me → verify: e2e and db tests.
+4. **28d, everywhere else:** guests, Today, the points ledger, boards, feed, share, comments, Me → verify: e2e and db tests.
 
 The game stays hidden from players until 28d is merged and a day is approved.
 
 ## Removes
 28a: the Puzzles page's "No Offbeat days yet" text, which can't show any more, as the row always has the next day to draw.
+
+28b: nothing. It only adds.
 
 ---
 *Fill in the sections below at the end.*
@@ -156,6 +160,9 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | "two new tables for guesses, plus the database functions" (what the human approved) | Also `private.letter_values_key`, granted to no role, and `private.everyday_words` for Draw, both approved with the merge (answer 9) | `plor_app` reads `private.puzzle` whole, so values stored there would be readable by any route; this makes "the only thing allowed to read the secret values" true |
 | DECISIONS, Puzzle drafting: days are files in a PR | Drawn and approved on the admin page | The repo is public and a day's values are its whole answer |
 | DECISIONS, one shared streak: a day with an approved puzzle in any game counts | Only Offbeat's and Fragments' days count until 28d | A Tilt day approved while players can't open it would have broken their streaks |
+| Security change: `plor_app` "reads and adds" guesses | It reads them only (28b) | The judge writes them, so no route can store a guess with a total of its own; narrower than approved |
+| "A run open at midnight can still be finished" | Only in the page it is open in: reloading or opening another device after midnight shows the new day (28b). A guest's run is also deleted when the first guest of a new day starts any game | A run has no clock or limit, so bringing back an unfinished one would keep its player from every later day; guests' closed days are deleted in every game (M18) |
+| Points in 28b | Shown by the run; no ledger row yet (28d) | Nothing reads a Tilt row in the ledger before its board; a closed day's rows can be written any time later from the stored guesses |
 
 ## Evidence
 ### 28a
@@ -165,7 +172,18 @@ Run 2026-12-24 in the cloud container, on a local stack with every migration.
 - `npm run test:db`: 481 passed, 25 failed, all guest starts: Cloudflare's bot check is blocked in the container; CI runs them. `streak.db.test.ts`'s new case failed first (1, expected 2).
 - `letter-values-days.e2e.ts` at desktop and phone size, with `clock-approval`, `substring-days`, `admin-area` and `buttons`: passed. The page was looked at in both sizes.
 
+### 28b
+Run 2026-12-24 in the cloud container, on a local stack with every migration.
+- `npm test`: 919 passed. `npm run lint` and `npx tsc --noEmit`: clean.
+- `npm run test:sql`: 872 passed, 45 files; `letter_values_runs.test.sql` (each refusal, the totals, grants, the values only after a win) failed first without the migration.
+- `src/game/letter-values.plor-app.db.test.ts`, as `plor_app`, for a player and a guest: what each state shows, a win made in time and one made late, four same guesses at once (one counts, three are repeats), two different at once (one counts, one waits). `src/app/api/letter-values/routes.db.test.ts`: whole response bodies before a win, the values after it, another player's run out of reach. Both failed first, without the code, except the routes' tests, written after the routes.
+- `npm run test:db` on `06f487fd`: 496 passed, 25 failed, all guest starts of the other games: Cloudflare's bot check is blocked in the container; CI runs them. Tilt's guest start is tested with the check's answer stood in for.
+
 ## Review
 28a, by the `reviewer` agent, 2026-12-24, on `fa68205d`: no defect found in the code.
 - Blocking findings and how each was fixed: the key table and `private.everyday_words` were written up as covered by answer 8, which names neither; now marked as added after it and put to the human with the merge. The PR's title and text still described a docs-only ticket; rewritten.
 - Deferred to ROADMAP "Next revision": five items, For M28.
+
+28b, by the `reviewer` agent, 2026-12-24, on `06f487fd`: no way found to a value before a win, no hole in the grants, no double count.
+- Blocking findings and how each was fixed: three paths had no test (a guest's start clearing yesterday's run, an in-time win read the next day, two guest guesses at once); each now has one, seen failing with its line of code taken out. A guest with no run got 404 `no_run`, now 409 `run_over` as in the other games. A guess was shown by its letters alone, now as the dictionary spells it. What midnight does to an open run was only half written down; now in the Source diff.
+- Deferred to ROADMAP "Next revision": five items, For M28, 28b.
