@@ -1,6 +1,6 @@
 # M27 — The front page, redesigned
 
-**Status:** in progress: 27a's three mocks are built as private pages (2026-12-23, on the human's "just try a few different styles"); waits on the human's pick. Nothing is in the app.
+**Status:** in progress: 27a's three mocks are built as private pages (2026-12-23, on the human's "just try a few different styles"); the human turned all three down (answer 10) and mock D, the site as it is with better cards and a fuller page, is built; waits on the human's word on D. Nothing is in the app.
 
 ## Goal
 The signed-out front page and signed-in Today get one new look whose first job is a stranger playing in one tap, chosen by the human from three mock directions before any of it is built into the app.
@@ -24,6 +24,7 @@ Round two, "part 2: 1a 2a 3a 4a":
 
 After the ticket was drafted (2026-12-23), in place of "Approve 27a":
 9. "just try a few different styles, but like keep some of the things i liked about the original site like the hover states, and etc. dont make it too convoluted the key is simplistic complexity". So the mocks use the app's own buttons, chips, cards and colours by value, and keep its hover and press rules (the soft fill under the pointer, the main button's lift and drop); answer 8's "nothing animates" is read as: nothing moves by itself.
+10. On seeing A, B and C (2026-12-23): "they all look a bit tacky to me, i just meant like the cards could be a bit more well done/the layout always felt a bit empty". So A, B and C are turned down, and answers 3's "art", 4's "anything goes" and 7's large o no longer stand: the page keeps the site's own look. Mock D follows: the app's kit as it is, each game's card holding its pitch, its chips, Play and How to play in one row and its sample; under the games a friends card that shows a board with the sign-in button, and a card with the countdown to the next puzzles; Today's layout kept, with the same card.
 
 Where two answers meet, as Claude reads them (for the human to correct):
 - Answers 7 and 8: the o is drawn glancing; his eyes do not move.
@@ -117,6 +118,7 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
   ok c-shelf.html desktop fragments: "rooks" refused, "rocks" accepted
   ```
   The script also fails a state whose page scrolls sideways, and any page error. The main button's bottom edge on the first screen: A 398 and 355, B 587 and 646, C 553 and 653 (phone of 844, desktop of 720).
+- Mock D, the site tidied (answer 10): https://claude.ai/artifact/Sygs7JWHCxL4vQoPPdMPuD, source `d-tidied.html`. The same check on it exited 0 (main button's bottom edge at 371 of 844 and 315 of 720; both samples refuse and accept as above); the agent looked at its front page at both sizes, not its other states.
 - Not done: the `reviewer` agent has not seen the mocks; the agent looked at about a third of the 42 pictures, not all; no real phone.
 
 ## Review

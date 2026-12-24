@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plor front page mock D: the site as it is, tidied</title>
+<meta name="claude:search" content="A design mock of a daily word-game site's front page in the site's existing plain style: white cards with dark outlines and a coloured band per game. Each game card holds its pitch, a play button and a small sample round you can type into, with a friends card and a countdown below. A bar at the top switches between the front page and the signed-in page, light and dark, two or three games.">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* D, the site as it is, tidied: no new look. The app's own kit, with each game's card doing more and the page filled. */
+.page { max-width: 960px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 20px; margin-bottom: 4px; }
+.top [data-word] { height: 44px; } .top p { max-width: 44ch; color: var(--muted); }
+.games, .more { display: grid; gap: 16px; }
+/* A game's card: the band reads from the left with the day at its end; the body holds the pitch, what the day is, the
+   buttons in one row, and the sample in the card's one tinted part. Cards in a row are the same height. */
+.gc { display: flex; flex-direction: column; min-width: 0; border: 2px solid var(--ink); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+.gc .band, .view-today .band { justify-content: flex-start; gap: 10px; padding: 10px 14px; }
+.gc .band .em, .view-today .band .em { width: 1.75rem; height: 1.75rem; } .gc .band h2, .view-today .band h2 { font-size: 1.125rem; }
+.gc .band .day, .view-today .band .day { margin-left: auto; }
+.gc .body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.gc .pitch { font-size: 1.0625rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; } .acts .primary { margin-bottom: 4px; }
+.gc .sample { margin-top: auto; padding: 12px; border-radius: var(--r-small); background: var(--soft); }
+.gc .got li { background: var(--soft-strong); }
+.chunk { padding: 0 6px; border-radius: var(--r-small); background: var(--fragments); color: #fff; letter-spacing: 0.08em; }
+/* Under the games: what an account adds, shown rather than said, and when the next puzzles start. */
+.more .card { min-width: 0; } .row.you { background: var(--soft); } .row .place { flex: none; width: 1.5em; font-weight: 800; }
+.clock { font-size: 1.875rem; font-weight: 800; line-height: 1.1; }
+.links { display: flex; gap: 8px; }
+@media (min-width: 560px) { .games { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); } }
+@media (min-width: 700px) { .page { padding-top: 32px; } .top [data-word] { height: 56px; } .more { grid-template-columns: 1.4fr 1fr; align-items: start; } }
+
+/* Today: its layout as built, with the same card. */
+.view-today .gbody { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px; }
+.view-today .gbody .chips { flex-basis: 100%; justify-content: flex-start; }
+.side-o, .today-art { display: none; }
+</style>
+</head>
+<body data-mock="D, the site tidied">
+<div class="view-front"></div>
+<div class="view-today"></div>
+<script src="kit.js"></script>
+<script>
+const CHIPS = { offbeat: ["Three questions", "One clock"], fragments: ["Seven rounds", "Longer words score more"], third: ["Being planned"] };
+Mock.start({
+  front: (games) => `
+<main class="page">
+  <header class="top"><h1 data-word></h1><p>Two daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p></header>
+  <div class="games">${games.map((g, i) => `
+    <article class="gc g-${g.id}${g.id === "third" ? " g3" : ""}">
+      <div class="band">${Mock.emblem(g.id)}<h2>${g.name}</h2><span class="day">${g.id === "third" ? "" : "Wed, Dec 23"}</span></div>
+      <div class="body"><p class="pitch">${g.pitch}</p><div class="chips">${CHIPS[g.id].map((c) => `<span class="chip">${c}</span>`).join("")}</div>
+        ${g.id === "third" ? "" : `<div class="acts">${Mock.playHTML(g, i === 0)}<button>How to play</button></div>`}${Mock.sampleHTML(g.id)}</div>
+    </article>`).join("")}
+  </div>
+  <div class="more">
+    <section class="card"><div class="head"><h2>Better with friends</h2><span class="chip">Today</span></div>
+      <ul class="rows"><li class="row"><span class="place">1</span><span class="av"></span><span class="who">mossy</span><span class="pts">188</span></li><li class="row"><span class="place">2</span><span class="av"></span><span class="who">quietfox</span><span class="pts">171</span></li><li class="row you"><span class="place">?</span><span class="av"></span><span class="who">you</span><span class="said">play to get on the board</span></li></ul>
+      <div><button>Sign in to see how your friends did</button></div></section>
+    <section class="card"><h2>Next puzzles in</h2><p class="clock">5:44:12</p><p class="note muted">Midnight Pacific, every day.</p><div class="links"><button>Privacy policy</button><button>About Plor</button></div></section>
+  </div>
+</main>`,
+});
+</script>
+</body>
+</html>
