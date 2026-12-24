@@ -1,7 +1,7 @@
 "use client";
 
-// Reactions on a comment or a friend's run (docs/milestones/M08-comments-and-reactions.md, 8b): one per player from the
-// set (D3). Since 14b-13 (docs/milestones/M14-14b-13-reactions-menu.md) a comment or run shows only the reactions people
+// Reactions on a comment (docs/milestones/M08-comments-and-reactions.md, 8b): one per player from the
+// set (D3). Since 14b-13 (docs/milestones/M14-14b-13-reactions-menu.md) a comment shows only the reactions people
 // used, as small text with the player's own tinted, and its ⋯ opens a popover of the set, the player's own pressed.
 // Picking another replaces it; picking it again removes it. A pick shows at once and is held for Undo
 // (docs/milestones/M14-14b-6-feel-and-polish.md, 14b-6b), so no button waits.
@@ -13,15 +13,15 @@ import kit from "./kit.module.css";
 import styles from "./reactions.module.css";
 
 // The reactions used, in the set's order, each with its count: nothing if there are none (answer 2). The player's own is
-// tinted, edged and said to be theirs, so it isn't colour alone (answer 6; WCAG 2.2 1.4.1). below: on a row's second
-// line (kit .below), as under a comment or a friend's run. name: the group's, for a line whose visible label names it.
+// tinted, edged and said to be theirs, so it isn't colour alone (answer 6; WCAG 2.2 1.4.1). On the
+// row's second line (kit .below), under the comment's words.
 // Kept mounted while there are none, so the first reaction pops.
-export function Reactions({ reactions, below = false, name = "Reactions" }: { reactions: ReactionsData; below?: boolean; name?: string }) {
+export function Reactions({ reactions }: { reactions: ReactionsData }) {
   const grown = useGrown(reactions);
   if (reactions.counts.length === 0) return null;
   const summary = (
     // Named for screen readers, "Reactions: 😂 1, ❤️ 2" (docs/milestones/M14-14b-21-screen-readers.md, answer 6).
-    <span role="group" aria-label={name} className={below ? styles.summary : `${styles.summary} ${styles.line}`}>
+    <span role="group" aria-label="Reactions" className={styles.summary}>
       {REACTIONS.filter((emoji) => reactions.counts.some((c) => c.emoji === emoji && c.count > 0)).map((emoji, i) => {
         const { count, names } = reactions.counts.find((c) => c.emoji === emoji)!;
         const mine = reactions.mine === emoji;
@@ -44,7 +44,7 @@ export function Reactions({ reactions, below = false, name = "Reactions" }: { re
     </span>
   );
   // On a row's second line the names box spans that line (kit .tip), so the line holds it.
-  return below ? <div className={`${kit.below} ${styles.line}`}>{summary}</div> : summary;
+  return <div className={`${kit.below} ${styles.line}`}>{summary}</div>;
 }
 
 // One reaction used, and who used it (docs/milestones/M20-design-rules-and-clean-up.md, 20j; answers 28 and 51 to 53):
@@ -125,7 +125,7 @@ function useGrown(reactions: ReactionsData): Partial<Record<Emoji, number>> {
 // An action under the emoji in the popover: a comment's Delete or Report.
 export type MenuAction = { name: string; run: () => void };
 
-// The ⋯ at a comment's or run's top right (answers 1, 3 and 5), a disclosure button (WAI-ARIA APG Disclosure): it shows
+// The ⋯ at a comment's top right (answers 1, 3 and 5), a disclosure button (WAI-ARIA APG Disclosure): it shows
 // a popover right under it, of the set without counts (answer 8) when the player can react, then the actions. A pick
 // closes it back on the ⋯ (answer 7); so do Escape, a press outside, focus leaving and another ⋯ opening (dismiss.ts).
 export function ReactMenu({

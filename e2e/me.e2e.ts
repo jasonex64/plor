@@ -125,6 +125,6 @@ test("names carry an avatar slot, and the Friends tab says Plor is better with f
   await playToEnd(page);
   await (await commentBox(page)).fill(`slots ${RUN}`);
   await postButton(page).click();
-  const comment = page.getByRole("region", { name: `${GAME.name} comments` }).getByRole("listitem").filter({ hasText: `slots ${RUN}` });
+  const comment = page.getByRole("region", { name: "Comments" }).getByRole("listitem").filter({ hasText: `slots ${RUN}` });
   await expect(comment.locator("[data-initial='M']")).toHaveCount(1);
 });

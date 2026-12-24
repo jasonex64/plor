@@ -80,7 +80,7 @@ async function bothViews(page: Page, board: string, x: string, y: string) {
   await expect(region.getByRole("radiogroup")).toHaveCount(2);
   await region.getByRole("radiogroup", { name: "Period" }).getByRole("radio", { name: "Today", exact: true }).check();
 
-  await region.getByRole("radiogroup", { name: "Game" }).getByText("Overall").click();
+  await region.getByRole("radiogroup", { name: "Game" }).getByRole("radio", { name: "Overall" }).check();
   await expect(region.getByRole("radiogroup", { name: "Game" }).getByRole("radio", { name: "Overall" })).toBeChecked();
   // Overall's Sum or Average is behind More too, on Today as well.
   await expect(region.getByRole("radiogroup")).toHaveCount(2);

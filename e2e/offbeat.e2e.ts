@@ -175,18 +175,17 @@ test("the feed sits beside the game from 1200px and below it on phones, with no 
   const wide = await player(browser, "oc", { width: 1440, height: 900 });
   await wide.goto("/play");
   const box = async (page: typeof wide, name: string) => (await page.getByRole("region", { name, exact: true }).boundingBox())!;
-  // The game screen heads the feed as round 5 does (14a-2c, criterion 4).
-  await expect(wide.getByRole("region", { name: `${GAME.name} comments` }).getByRole("heading", { name: `${GAME.name} comments` })).toBeVisible();
-  // Before the run is over it is Offbeat's friends thread, closed, as Fragments' is on its screen (M16 16f-5, answer 53).
-  await expect(wide.getByRole("region", { name: `${GAME.name} comments` }).getByText("Finish today's puzzle to see your friends' comments.")).toBeVisible();
-  const [game, feed] = [await box(wide, GAME.name), await box(wide, `${GAME.name} comments`)];
+  await expect(wide.getByRole("region", { name: "Comments" }).getByRole("heading", { name: "Comments" })).toBeVisible();
+  // Before the run is over its comments can be read, and joining in waits (docs/milestones/M29-declutter.md).
+  await expect(wide.getByRole("region", { name: "Comments" }).getByText("Finish one of today's games to join in.")).toBeVisible();
+  const [game, feed] = [await box(wide, GAME.name), await box(wide, "Comments")];
   expect(feed.x).toBeGreaterThanOrEqual(game.x + game.width);
   expect(feed.y).toBeLessThan(game.y + game.height);
 
   const narrow = await player(browser, "od", { width: 320, height: 640 });
   await narrow.goto("/play");
   await expect(narrow.getByRole("region", { name: "Yesterday's answers" })).toBeVisible();
-  const [game2, cards, feed2] = [await box(narrow, GAME.name), await box(narrow, "Yesterday's answers"), await box(narrow, `${GAME.name} comments`)];
+  const [game2, cards, feed2] = [await box(narrow, GAME.name), await box(narrow, "Yesterday's answers"), await box(narrow, "Comments")];
   expect(feed2.y).toBeGreaterThanOrEqual(cards.y + cards.height);
   expect(cards.y).toBeGreaterThanOrEqual(game2.y + game2.height);
   expect(await narrow.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

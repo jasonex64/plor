@@ -87,13 +87,17 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
       </>
     ),
     received: (
-      <>
-        <span className={kit.grow}>{player.name} sent you a friend request.</span>
-        {action("Accept", "/api/friends/requests/accept")}
-        {action("Decline", "/api/friends/requests/decline")}
-        {/* The block alone, as on the Friends page: a decline would tell the sender (answer 28). */}
-        {action("Decline and block", "/api/friends/block", blockQuestion(player.name))}
-      </>
+      // The buttons go under the words, as in a request's row on the Friends tab: beside three of them a phone has no
+      // room for a sentence.
+      <div className={kit.grow}>
+        <span>{player.name} sent you a friend request.</span>
+        <div className={kit.below}>
+          {action("Accept", "/api/friends/requests/accept")}
+          {action("Decline", "/api/friends/requests/decline")}
+          {/* The block alone: a decline would tell the sender, whose request must look unanswered (answer 28). */}
+          {action("Block", "/api/friends/block", blockQuestion(player.name))}
+        </div>
+      </div>
     ),
     friend: (
       <>
@@ -113,6 +117,7 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
     <StatsCards
       name={player.name}
       username={player.username}
+      friends={player.friends}
       since={player.since}
       totals={player.totals}
       offbeat={player.offbeat}

@@ -1,5 +1,5 @@
 // Tilt in the rest of the app, over HTTP against the local stack (`npm run test:db`; docs/milestones/M28-letter-values.md, 28d): its
-// live board, its leaderboards, its feed lines, its thread, a reaction on a run and its numbers on Me. V is the viewer; F
+// icon on Friends today and on comments, its leaderboards, a comment and a reaction from it, and its numbers on Me. V is the viewer; F
 // and W are V's friends. Runs are written directly, as yesterday can't be played now and each day's guesses need times of
 // their own. Points by the approved table: 1,000 for the first guess, 50 less for each one after.
 //   Yesterday  V won on the 3rd guess: 900. F's winning guess came after midnight: 0. W never won: 0.
@@ -42,12 +42,10 @@ async function call(route: (r: Request) => Promise<Response>, path: string, body
   const response = await route(apiRequest(path, body === undefined ? { method: "GET" } : { method: "POST", body }));
   return { status: response.status, body: await response.json() };
 }
-const board = async () => (await call(boardRoute, `/api/board?game=${GAME}`)).body.board;
+const board = async () => (await call(boardRoute, "/api/board")).body.board;
 const friend = async (who: { username: string }) => (await board()).friends.find((f: { username: string }) => f.username === who.username);
-const thread = async () => (await call(threadRoute, `/api/comments?game=${GAME}`)).body.thread;
+const thread = async () => (await call(threadRoute, "/api/comments")).body.thread;
 const todayBoard = async () => (await call(todayRoute, `/api/leaderboard/today?game=${GAME}`)).body.board;
-const result = async (who: { userId: string }, date: string) =>
-  (await call(feedRoute, "/api/feed/items")).body.feed.items.find((i: { kind: string; userId?: string; date: string }) => i.kind === "result" && i.userId === who.userId && i.date === date);
 
 // A run's guesses, the last `count` of GUESSES, so one with a win ends on it; the first at `at`, a minute apart.
 async function run(who: { userId: string }, date: string, guesses: [string, number][], at: string) {
@@ -99,49 +97,33 @@ describe("Tilt in the rest of the app", () => {
     useOwnSession(V);
   });
 
-  it("tells a viewer who hasn't won only that friends have started, and keeps the thread and today's board closed", async () => {
-    expect(await board()).toMatchObject({ game: GAME, finished: false, rounds: null, questions: null, reactionsOnMine: null });
+  it("shows a viewer who hasn't won which friends have, and keeps today's board closed", async () => {
     expect((await board()).games).toContain(GAME);
-    for (const p of [F, W]) expect(await friend(p)).toMatchObject({ state: "started", question: null, score: null, reactions: null, place: null });
+    expect(await friend(F)).toEqual({ username: F.username, name: F.username, played: [GAME] });
+    expect((await friend(W)).played).toEqual([]);
     expect(await todayBoard()).toEqual({ date: today, games: [GAME], open: false, entries: [], rest: [] });
-    expect(await thread()).toEqual({ date: today, canPost: false, comments: null });
-    expect(await result(F, today)).toMatchObject({ game: GAME, blurred: true });
-    expect(await result(F, today)).not.toHaveProperty("score");
+    expect(await thread()).toEqual({ date: today, played: [], canPost: false, comments: [] });
   });
 
-  it("opens them all once the viewer has won, with points and never a word", async () => {
+  it("opens today's board once the viewer has won, with points and never a word", async () => {
     await run(V, today, GUESSES.slice(2), "00:02");
-    expect((await board()).finished).toBe(true);
-    expect(await friend(F)).toMatchObject({ state: "finished", score: 950, place: { place: 2, of: 2 } });
-    expect(await friend(W)).toMatchObject({ state: "playing", question: 2, score: null, place: null });
     const { open, entries, rest } = await todayBoard();
     expect(open).toBe(true);
     expect(entries.map((e: { username: string; points: number }) => [e.username, e.points])).toEqual([[V.username, 1000], [F.username, 950]]);
     expect(rest).toMatchObject([{ username: W.username, state: "playing" }]);
-    expect(await result(F, today)).toMatchObject({ game: GAME, blurred: false, score: 950 });
-    expect(await result(V, today)).toMatchObject({ score: 1000, mine: true });
-    // W never won yesterday, so has no line; F's came after midnight, so it scored nothing.
-    expect(await result(W, yesterday)).toBeUndefined();
-    expect(await result(F, yesterday)).toMatchObject({ score: 0 });
-    expect(await result(V, yesterday)).toMatchObject({ score: 900 });
-    const shown = JSON.stringify([await board(), await todayBoard(), (await call(feedRoute, "/api/feed/items")).body]);
+    const shown = JSON.stringify([await board(), await todayBoard()]);
     for (const word of ["triangle", ...GUESSES.map(([w]) => w)]) expect(shown).not.toContain(`"${word}"`);
   });
 
-  it("dates a result by its winning guess", async () => {
-    const { rows } = await admin.query<{ at: string }>(
-      `select to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as at from private.letter_guess where user_id = $1 and puzzle_date = $2::date and total = 16`,
-      [V.userId, yesterday],
-    );
-    expect((await result(V, yesterday)).at).toBe(rows[0].at);
-  });
-
-  it("takes a comment and a reaction on its own day, apart from the other games'", async () => {
-    expect((await call(postRoute, "/api/comments", { game: GAME, date: today, body: "wobbly" })).status).toBe(201);
-    expect((await thread()).comments).toMatchObject([{ body: "wobbly", username: V.username }]);
-    expect((await call(threadRoute, "/api/comments?game=substrings")).body.thread.comments).toBeNull();
-    expect((await call(reactRoute, "/api/reactions", { game: GAME, date: today, target: { type: "run", userId: F.userId }, emoji: "👍" })).status).toBe(200);
-    expect((await friend(F)).reactions).toEqual({ counts: [{ emoji: "👍", count: 1, names: [] }], mine: "👍" });
+  it("opens posting and reacting, and marks the comment with Tilt", async () => {
+    expect((await call(postRoute, "/api/comments", { date: today, body: "wobbly" })).status).toBe(201);
+    expect(await thread()).toMatchObject({ played: [GAME], canPost: true, comments: [{ body: "wobbly", username: V.username, played: [GAME] }] });
+    const [item] = (await call(feedRoute, "/api/feed/items")).body.feed.items;
+    expect(item).toMatchObject({ body: "wobbly", played: [GAME] });
+    useOwnSession(F);
+    expect((await call(reactRoute, "/api/reactions", { date: today, comment: item.id, emoji: "👍" })).status).toBe(200);
+    useOwnSession(V);
+    expect((await thread()).comments[0].reactions.counts).toEqual([{ emoji: "👍", count: 1, names: [F.username] }]);
   });
 
   // Unlike the other games' runs, one nobody won stays open for good, and can't be won for points or found again.
@@ -150,9 +132,9 @@ describe("Tilt in the rest of the app", () => {
     const { rows } = await admin.query<{ id: string }>("insert into private.comment (user_id, game_id, puzzle_date, body) values ($1, $2, $3::date, 'took me all day') returning id::text", [V.userId, GAME, yesterday]);
     await admin.query("set session_replication_role = origin");
     useOwnSession(W);
-    const past = (await call(threadRoute, `/api/comments?game=${GAME}&date=${yesterday}`)).body.thread;
+    const past = (await call(threadRoute, `/api/comments?date=${yesterday}`)).body.thread;
     expect(past).toMatchObject({ canPost: false, comments: [{ body: "took me all day" }] });
-    expect(await thread()).toMatchObject({ comments: null });
+    expect(await thread()).toMatchObject({ canPost: false, comments: [{ body: "wobbly" }] });
     expect((await call(reportRoute, "/api/comments/report", { id: rows[0].id })).status).toBe(200);
     useOwnSession(V);
   });

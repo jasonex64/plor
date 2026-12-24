@@ -36,6 +36,34 @@ const RANKS = [
   ["Sakura", "90 days and up"],
 ];
 
+// The human, 2026-12-24 (docs/milestones/M29-declutter.md): "the streak thing still doesn't look quite right. Even like lined
+// up with the other profile icon". The sidebar shows the two side by side from 768px, so this sets its own screen.
+test("the sidebar's streak pill lines up with the picture beside it, its flower and number on one middle", async ({ browser }) => {
+  const page = await player(browser, "sl", { width: 1280, height: 720 });
+  const pill = page.getByRole("link", { name: "0 day streak, Seed" });
+  await expect(pill).toBeVisible();
+  // Two boxes share a middle when half a pixel or less is between them.
+  const measured = await pill.evaluate((el) => {
+    const frame = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return { middle: r.top + r.height / 2, height: r.height, border: getComputedStyle(e).borderTopWidth };
+    };
+    // The number's own ink box: the text, not the element around it.
+    const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let number = texts.nextNode();
+    while (number && !/^\d/.test(number.textContent!)) number = texts.nextNode();
+    const range = document.createRange();
+    range.selectNodeContents(number!);
+    const n = range.getBoundingClientRect();
+    return { pill: frame(el), picture: frame(el.parentElement!.querySelector("[data-initial]")!), flower: frame(el.querySelector("svg")!), number: n.top + n.height / 2 };
+  });
+  expect(measured.pill.height).toBe(measured.picture.height);
+  expect(measured.pill.border).toBe(measured.picture.border);
+  expect(Math.abs(measured.pill.middle - measured.picture.middle)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(measured.flower.middle - measured.pill.middle)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(measured.number - measured.pill.middle)).toBeLessThanOrEqual(0.5);
+});
+
 // Criteria 1 to 4, on a phone.
 test("a phone's top bar shows the streak's rank beside the gear, and it grows when a run starts", async ({ browser }) => {
   const page = await player(browser, "st", { width: 360, height: 800 });

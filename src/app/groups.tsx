@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
-import { ALL_GAMES } from "./feed-logic";
 import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
 import { LiveStatus } from "./live-status";
 import { PlayerAvatar, PlayerName } from "./player-link";
@@ -295,8 +294,8 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
           todayPath={`/api/leaderboard/today?group=${encodeURIComponent(id)}`}
         />
       )}
-      {/* Loaded again when the clock bar's time runs out: the thread opens once the run is over (the frame's timeUps). */}
-      {group && <Comments key={`${day}-${timeUps}`} username={username} name={name} runOver={false} nudge={threadNudge} games={ALL_GAMES} group={id} />}
+      {/* Loaded again when the clock bar's time runs out: the box opens once the run is over (the frame's timeUps). */}
+      {group && <Comments key={`${day}-${timeUps}`} username={username} name={name} runOver={false} nudge={threadNudge} group={id} />}
       {group && link && (
         <Fold
           label="Members"

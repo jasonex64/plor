@@ -1,6 +1,6 @@
 /* Reactions behind a ⋯ (docs/milestones/M14-14b-13-reactions-menu.md). */
 
-/* The reactions used, as small text under a comment's or run's words (answer 2), at the 13px the chips had (14b-8b,
+/* The reactions used, as small text under a comment's words (answer 2), at the 13px the chips had (14b-8b,
    mockup 3's .reacts). Each keeps the chips' room, so the player's own can take the tint and an accent edge (answer 6)
    without the others moving. */
 .summary {
@@ -9,7 +9,7 @@
   font-size: var(--text-caption);
 }
 
-/* What the names box (kit .tip) spans: a row's second line, or the reactions where they sit beside a name (M20 20j). */
+/* What the names box (kit .tip) spans: the row's second line (M20 20j). */
 .line {
   position: relative;
 }
@@ -34,7 +34,7 @@
   display: inline-block;
 }
 
-/* The ⋯ and its popover, at the top right of a comment's or run's row (answer 5). */
+/* The ⋯ and its popover, at the top right of a comment's row (answer 5). */
 .menu {
   position: relative;
   flex: none;
@@ -88,6 +88,9 @@
   z-index: 1;
   gap: 0;
   padding: 0;
+  /* As wide as its widest line: the ⋯ it is placed in is 44px, and a word broke a letter or two to a line in that
+     (docs/milestones/M29-declutter.md). */
+  width: max-content;
   overflow: hidden;
   transform-origin: top right;
 }

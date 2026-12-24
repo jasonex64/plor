@@ -34,14 +34,14 @@ export type StatusMessage = {
 
 // A comment or reaction changed on that day: in the group with groupId, or in the friends thread when there is none
 // (supabase/migrations/20261028140000_baseline.sql).
-export type ChangedMessage = { v: number; type: "comments_changed" | "run_reactions_changed"; puzzleDate: string; groupId?: string };
+export type ChangedMessage = { v: number; type: "comments_changed"; puzzleDate: string; groupId?: string };
 
 // Whether a nudge means this list should be fetched again: a group's thread (its ID) for that group's nudges, or the
 // friends feed (Today's, or a page's right column) for the friends thread's and every group's
 // (docs/milestones/M11-home-screen.md, 11b). An unknown payload version reloads both (M00 data design §2).
 export function changesThread(message: ChangedMessage, thread: "feed" | { group: string }): boolean {
   if (message.v !== PAYLOAD_VERSION) return true;
-  return message.type === "comments_changed" && (thread === "feed" || message.groupId === thread.group);
+  return thread === "feed" || message.groupId === thread.group;
 }
 
 // joined: the channel joined, the first time or after an interruption, when messages may have been missed, so the
@@ -49,7 +49,7 @@ export function changesThread(message: ChangedMessage, thread: "feed" | { group:
 export type BoardChannelHandlers = {
   joined: (reason: "first" | "reconnect") => void;
   status?: (message: StatusMessage) => void;
-  changed: (message: ChangedMessage) => void;
+  changed?: (message: ChangedMessage) => void;
 };
 
 // What a listening page shows of the channel (LiveStatus, src/app/live-status.tsx). error: the channel couldn't be
@@ -122,8 +122,7 @@ function openShared(): Shared {
     client
       .channel(`board:${first.userId}`, { config: { private: true } })
       .on("broadcast", { event: "friend_status" }, ({ payload }) => each((l) => l.handlers.current.status?.(payload as StatusMessage)))
-      .on("broadcast", { event: "comments_changed" }, ({ payload }) => each((l) => l.handlers.current.changed(payload as ChangedMessage)))
-      .on("broadcast", { event: "run_reactions_changed" }, ({ payload }) => each((l) => l.handlers.current.changed(payload as ChangedMessage)))
+      .on("broadcast", { event: "comments_changed" }, ({ payload }) => each((l) => l.handlers.current.changed?.(payload as ChangedMessage)))
       .subscribe((status, err) => {
         if (status === "SUBSCRIBED") {
           if (!state.joined) each((l) => l.handlers.current.joined("first"));
