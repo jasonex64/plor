@@ -56,14 +56,15 @@ jobs:
       # What every filmed test's page did, passed or failed: Playwright keeps a video of each on CI (playwright.config.ts),
       # the proof a visible change links to (docs/milestones/PROCESS-lint-rules.md, answers 3, 8 and 33). Only the .webm
       # files are uploaded, no trace or network data (the human, docs/milestones/M16-16g-3-village-e2e-on-ci.md, answer 2;
-      # DECISIONS.md). The e2e job below joins the shards' videos into one artifact, so these last a day.
+      # DECISIONS.md). The e2e job below joins the shards' videos into one artifact. These
+      # stay as long as it does: re-running one failed shard uploads only its own, and the join needs the other three again.
       - name: Keep every test's video
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-videos-${{ matrix.shard }}
           path: test-results/**/*.webm
-          retention-days: 1
+          retention-days: 14
 
   # The check the ruleset on main requires, by this name. It runs whatever the shards did, as a skipped job can pass a required
   # check, and passes only if every shard did.
@@ -85,5 +86,4 @@ jobs:
         with:
           name: e2e-videos
           pattern: e2e-videos-*
-          delete-merged: true
           retention-days: 14
