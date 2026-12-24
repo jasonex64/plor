@@ -82,6 +82,11 @@ export default function Privacy() {
           your comments and reactions in that group. Anyone signed in who opens a group&apos;s invite link sees its
           name.
         </li>
+        {/* docs/milestones/M34-dabloons.md, 34b: private.dabloon_ledger and private.dabloon_seen. */}
+        <li>
+          <strong>Your dabloons:</strong> each time you earned some, how many, what for and for which day, and which of
+          them we have already shown you. Only you can see your total.
+        </li>
         <li>
           <strong>Deleted comments:</strong> if an admin deletes one of your comments after it was reported, we keep
           its text, and which admin deleted it, until you delete your account.
@@ -132,7 +137,7 @@ export default function Privacy() {
       <h2>Keeping and deleting</h2>
       <p>
         We keep your account and games until you delete them. You can delete your account yourself in Settings (the
-        gear): it removes your account together with all your games, unlisted answers, points, comments, reactions,
+        gear): it removes your account together with all your games, unlisted answers, points, dabloons, comments, reactions,
         reports, friends, friend requests, blocks and any old username held for you, straight away. A group you made stays with its other members, and an answer we added
         to a list after players typed it stays in the game, without your name. For anything else, email{" "}
         <a href="mailto:privacy@plor.app">privacy@plor.app</a> from the address you sign in with. Our providers&apos;

@@ -33,6 +33,7 @@ import { ButtonLink } from "./button-link";
 import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
 import { Feed } from "./feed";
 import { FriendsList } from "./friends-list";
+import { FrontPage } from "./front-page";
 import { GroupPage, Groups } from "./groups";
 import { PlaceStrip } from "./place-strip";
 import { PlayerPage } from "./player";
@@ -46,7 +47,7 @@ import { TiltScreen } from "./tilt";
 import { OffbeatScreen } from "./offbeat";
 import { SideColumn } from "./side-column";
 import { TodayCards } from "./today-cards";
-import { SIGN_IN_HREF, signInOpen } from "./sign-in-open";
+import { signInOpen } from "./sign-in-open";
 import { LoadingStatus, PageSkeleton } from "./skeleton";
 import { StreakRanks } from "./streak";
 import { markSignedIn } from "./signed-in";
@@ -192,6 +193,7 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
                 player && (
                   <Shell
                     requests={requests}
+                    timeUps={timeUps}
                     lost={lost}
                     admin={player.admin}
                     profile={player}
@@ -296,14 +298,13 @@ export function Signed({ children, signedOut }: { children: ReactNode; signedOut
   return children;
 }
 
-const NOTHING = () => {};
-
 // The front page for a signed-out visitor: play first, sign in second (human, 2026-11-11: "Play first, sign in second
-// (Recommended)"; docs/milestones/M18-guest-play.md, Answers, 26). The games' cards as Today's are, from the guest's
-// own runs, each with "Play without an account" (docs/milestones/M20-design-rules-and-clean-up.md, 20n-7, answers 97
-// and 98). The sign-in form shows at the address every "Sign in" goes to (M18, answers 32 and 33), first on the page,
-// above the cards, so a visitor sent here to sign in meets it at once; it then holds the page's one raised button
-// (M20, answer 47).
+// (Recommended)"; docs/milestones/M18-guest-play.md, Answers, 26). The games' tiles from the guest's own runs, then what an
+// account adds, with the link to sign in (docs/milestones/M27-front-page.md, 27b; src/app/front-page.tsx). The sign-in form
+// shows at the address every "Sign in" goes to (M18, answers 32 and 33), first on the page, above the tiles, so a visitor
+// sent here to sign in meets it at once; it then holds the page's one raised button (M20, answer 47).
+const intoView = (form: HTMLDivElement | null) => form?.scrollIntoView({ block: "nearest" });
+
 export function PlayFirst() {
   const { loadMe } = useFrame();
   const open = signInOpen(useSearchParams());
@@ -312,25 +313,14 @@ export function PlayFirst() {
   return (
     <>
       {open && (
-        <div className={styles.signIn}>
+        // The link to here is far down a phone's page, and Next keeps the scroll while any of the page is in view
+        // (node_modules/next/dist/docs/01-app/03-api-reference/02-components/link.md, `scroll`), so the form brings itself into view.
+        <div ref={intoView} className={styles.signIn}>
           <SignIn onSignedIn={loadMe} />
         </div>
       )}
-      <TodayCards family="guest" raise={!open} day={day} timeUps={0} onOver={NOTHING} onDayOver={nextDay} />
+      <FrontPage signInOpen={open} day={day} onDayOver={nextDay} />
     </>
-  );
-}
-
-// The front page's sign-in for a signed-out visitor, under the cards and the words: one outlined button (20n-7, answer
-// 99). Gone once the form is open above.
-export function SignInBelow() {
-  const { me } = useFrame();
-  const open = signInOpen(useSearchParams());
-  if (!me || me.signedIn || open) return null;
-  return (
-    <p>
-      <ButtonLink href={SIGN_IN_HREF}>Sign in to see how your friends did</ButtonLink>
-    </p>
   );
 }
 

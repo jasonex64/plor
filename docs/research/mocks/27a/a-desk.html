@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plor front page mock A: the desk</title>
+<meta name="claude:search" content="A design mock of a daily word-game site's front page, drawn as a desk seen from above. A sticker album and a squared notebook lie on it, each with a small sample round you can type into, and a round blue character peeks over the bottom edge. A bar at the top switches between the front page and the signed-in page, light and dark, two or three games.">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* A, the desk: the page is a desk seen from above, and each game is a thing lying on it in its own look. */
+html { --desk: light-dark(#e8dcc6, #1a181d); --desk-fleck: light-dark(#00000012, #ffffff0d); --bg: var(--desk); }
+body { background: var(--desk) radial-gradient(var(--desk-fleck) 1px, transparent 1.5px) 0 0 / 22px 22px; }
+.desk { max-width: 1080px; margin: 0 auto; padding: 20px 16px 0; overflow: hidden; }
+.top { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.top [data-word] { height: 64px; }
+.top p { font-size: 1.0625rem; max-width: 34ch; }
+.things { display: grid; gap: 22px; align-items: start; }
+.thing { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.thing h2 { font-size: 2rem; line-height: 1.1; }
+
+/* Offbeat: the sticker album, open at a page. Answers become stickers. */
+.t-offbeat { padding: 12px; border-radius: 10px 14px 10px 14px; background-color: var(--album-cover); background-image: var(--album-hatch); rotate: -0.6deg; }
+.t-offbeat .page { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 5px 9px 6px 10px / 9px 5px 10px 6px; background: var(--album-page); color: var(--album-ink); --text: var(--album-ink); --ink: var(--album-ink); --muted: var(--album-faint); --surface: var(--album-card); }
+.t-offbeat h2 { align-self: flex-start; padding: 2px 16px 0; border-radius: var(--album-corners); background: #fff; color: #212b43; font-family: "Gochi Hand", cursive; font-weight: 400; font-size: 2.25rem; outline: 1px solid #2f3d5c55; rotate: -2deg; }
+.t-offbeat .star { position: absolute; top: 14px; right: 18px; width: 54px; height: 54px; background: var(--album-foil); clip-path: var(--album-star); rotate: 12deg; }
+.t-offbeat .holo { position: absolute; top: 20px; right: 78px; width: 30px; height: 30px; border-radius: 50%; background: var(--album-holo); outline: 3px solid #fff; }
+.t-offbeat .sample { padding: 12px; border: 1.5px solid var(--album-ink); border-radius: 9px 6px 10px 5px / 5px 10px 6px 9px; background: var(--album-card); }
+.t-offbeat .got li { background: #fff; color: #212b43; outline: 1px solid #2f3d5c55; border-radius: var(--album-corners); padding: 3px 10px; }
+.t-offbeat .got li:nth-child(odd) { rotate: -1.5deg; } .t-offbeat .got li:nth-child(even) { rotate: 1.2deg; }
+.t-offbeat .got li[data-tier="uncommon"] { border-left: 8px solid var(--album-stripe); }
+.t-offbeat .got li[data-tier="rare"] { background: var(--album-foil); }
+
+/* Fragments: a squared notebook page and a marker. */
+.t-fragments { padding: 18px 16px 18px 34px; border: 2px solid var(--doodle-ink); border-radius: var(--doodle-wobble); color: var(--doodle-ink); rotate: 0.5deg;
+  --text: var(--doodle-ink); --ink: var(--doodle-ink); --muted: var(--doodle-faint); --surface: var(--doodle-card);
+  background: linear-gradient(90deg, transparent 23px, var(--doodle-margin) 23px 25px, transparent 25px), linear-gradient(var(--doodle-grid) 1px, transparent 1px) 0 0 / 100% 20px, linear-gradient(90deg, var(--doodle-grid) 1px, transparent 1px) 0 0 / 20px 100%, var(--doodle-paper); }
+.t-fragments h2 { align-self: flex-start; padding: 0 10px; font-family: "Caveat Brush", cursive; font-weight: 400; font-size: 2.75rem; background: linear-gradient(transparent 18%, var(--doodle-swipe) 18% 88%, transparent 88%); rotate: -1.5deg; }
+.t-fragments .chunk { display: inline-block; padding: 0 8px; font-family: "Caveat Brush", cursive; font-weight: 400; font-size: 1.75rem; line-height: 1.2; letter-spacing: 0.08em; border: 2px solid var(--doodle-ink); border-radius: var(--doodle-key); background: var(--doodle-swipe); vertical-align: -4px; }
+.t-fragments input, .t-fragments .sf button { border-radius: var(--doodle-key); }
+.t-fragments .got li { background: none; padding: 0 4px; font-family: "Caveat Brush", cursive; font-weight: 400; font-size: 1.5rem; line-height: 1.2; border-bottom: 5px solid var(--doodle-pink); border-radius: 0; }
+.t-fragments .got small { font-family: "Baloo 2"; font-size: 0.75rem; }
+.t-fragments .pitch, .t-fragments .sq, .t-fragments .say { background: var(--doodle-paper); align-self: flex-start; }
+
+/* The third game's place: a blank index card. */
+.t-third { padding: 18px; border: 2px dashed var(--ink); border-radius: 6px; background: var(--surface); rotate: -0.4deg; }
+
+/* The desk's loose things, and the o peeking over its near edge. */
+.pencil { position: absolute; width: 150px; height: 14px; right: -30px; top: -14px; rotate: -24deg; border-radius: 2px; background: linear-gradient(90deg, #f39bb0 0 12%, #b9b9b9 12% 17%, #f2c230 17% 86%, #e9cfa4 86% 96%, #3f3f3f 96%); clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%); outline: 1.5px solid #1a1a18; }
+.near { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 28px; }
+.near .foot { padding-bottom: 24px; }
+.peek { flex: none; width: 190px; height: 128px; overflow: hidden; margin-right: -8px; }
+.peek [data-o] { display: block; width: 190px; height: 190px; }
+@media (min-width: 760px) {
+  .desk { padding-top: 36px; } .top { flex-direction: row; align-items: flex-end; gap: 24px; margin-bottom: 30px; } .top [data-word] { height: 96px; }
+  .things { grid-template-columns: 1fr 1fr; gap: 32px; } .t-offbeat { rotate: -1.4deg; } .t-fragments { rotate: 1.1deg; margin-top: 26px; }
+  .t-third { grid-column: 1 / -1; max-width: 420px; }
+  .peek { width: 280px; height: 190px; } .peek [data-o] { width: 280px; height: 280px; }
+}
+@media (min-width: 1000px) { html[data-games="3"] .things { grid-template-columns: 1fr 1fr 0.7fr; } .t-third { grid-column: auto; margin-top: 60px; rotate: 2deg; } }
+
+/* Today: its layout as built, lying on the same desk, the o peeking up from the sidebar's foot. */
+.view-today .topbar, .view-today .tabbar, .view-today .side { background: var(--surface); }
+.side-o { margin: auto -16px -70px auto; width: 190px; height: 190px; }
+.today-art { display: none; }
+</style>
+</head>
+<body data-mock="A, the desk">
+<div class="view-front"></div>
+<div class="view-today"></div>
+<script src="kit.js"></script>
+<script>
+Mock.start({
+  front: ([offbeat, fragments, third]) => `
+<main class="desk">
+  <header class="top"><h1 data-word></h1><p>Two daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p></header>
+  <div class="things">
+    <section class="thing t-offbeat"><span class="star" aria-hidden="true"></span><span class="holo" aria-hidden="true"></span>
+      <div class="page"><h2>${offbeat.name}</h2><p class="pitch">${offbeat.pitch}</p>${Mock.playHTML(offbeat, true)}${Mock.sampleHTML("offbeat")}</div></section>
+    <section class="thing t-fragments"><span class="pencil" aria-hidden="true"></span>
+      <h2>${fragments.name}</h2><p class="pitch">${fragments.pitch}</p>${Mock.playHTML(fragments, false)}${Mock.sampleHTML("fragments")}</section>
+    <section class="thing t-third g3"><h2>${third.name}</h2><p class="pitch">${third.pitch}</p>${Mock.playHTML(third, false)}</section>
+  </div>
+  <div class="near">${Mock.footHTML()}<div class="peek" aria-hidden="true"><span data-o></span></div></div>
+</main>`,
+});
+</script>
+</body>
+</html>

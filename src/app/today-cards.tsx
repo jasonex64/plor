@@ -7,8 +7,8 @@
 // that card alone (src/app/today-games.ts). The row follows the WAI-ARIA APG Carousel pattern as How to play's steps do
 // (src/app/how-to-play.tsx): a carousel group, each card a slide named "N of 2", the arrows' state in aria-disabled.
 // The cards scroll (CSS scroll-snap), so a swipe moves them too; the place and the arrows read the scroll position.
-// family: the signed-out front page shows the same cards from the guest's runs (M20 20n-7, answer 98). raise: whether the
-// card in front holds the screen's raised button; not while the front page's sign-in form is open (answer 47).
+// The signed-out front page reads the same three states, a guest's, and draws them as its own tiles (src/app/front-page.tsx,
+// M27 27b).
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { LetterValuesRun } from "@/game/letter-values-state";
 import type { SubstringRun } from "@/game/substring-state";
@@ -23,28 +23,14 @@ import { FragmentsBanner } from "./today-fragments";
 import { TiltBanner } from "./today-tilt";
 import styles from "./today-cards.module.css";
 
-type OffbeatState = { run: Pick<ClockState, "status" | "msToReset"> } | { run: null; msToReset: number };
-type Days = { offbeat: OffbeatState; fragments: SubstringRun | null; tilt: LetterValuesRun | null };
+type OffbeatState = { run: Pick<ClockState, "status" | "msToReset" | "points" | "date"> } | { run: null; msToReset: number };
+export type Days = { offbeat: OffbeatState; fragments: SubstringRun | null; tilt: LetterValuesRun | null };
 
-export function TodayCards({
-  family = "account",
-  raise = true,
-  day,
-  timeUps,
-  onOver,
-  onDayOver,
-}: {
-  family?: RunFamily;
-  raise?: boolean;
-  day: number;
-  timeUps: number;
-  onOver: (over: boolean) => void;
-  onDayOver: () => void;
-}) {
+// The three games' states for the day, a player's or a guest's, read again on the new day, when the clock bar's time runs
+// out and when the page shows again.
+export function useDays(family: RunFamily, day: number, timeUps: number): { days: Days | null; error: string | null } {
   const [days, setDays] = useState<Days | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Read again on the new day, when the clock bar's time runs out and when Today shows again, so the card in front
-  // follows what the player has played.
   useEffect(() => {
     Promise.all([
       api<OffbeatState>(runRoutes(family).state, { method: "GET" }),
@@ -58,6 +44,12 @@ export function TodayCards({
       (err) => setError(errorText(err)),
     );
   }, [family, day, timeUps]);
+  return { days, error };
+}
+
+export function TodayCards({ day, timeUps, onOver, onDayOver }: { day: number; timeUps: number; onOver: (over: boolean) => void; onDayOver: () => void }) {
+  // So the card in front follows what the player has played.
+  const { days, error } = useDays("account", day, timeUps);
 
   const { cards, front } = useMemo(
     () =>
@@ -82,15 +74,15 @@ export function TodayCards({
   const shown = cards.map((card, i) =>
     card === GAME.id ? (
       <section key={card} id="offbeat" aria-label={GAME.name}>
-        <TodayBanner key={`game-${day}-${timeUps}`} family={family} main={raise && i === front} onOver={onOver} onDayOver={onDayOver} />
+        <TodayBanner key={`game-${day}-${timeUps}`} main={i === front} onOver={onOver} onDayOver={onDayOver} />
       </section>
     ) : card === LETTER_VALUES.id ? (
       <section key={card} aria-label={LETTER_VALUES.name}>
-        <TiltBanner run={days!.tilt!} msToReset={untilReset!} main={raise && i === front} family={family} />
+        <TiltBanner run={days!.tilt!} msToReset={untilReset!} main={i === front} />
       </section>
     ) : (
       <section key={card} aria-label={SUBSTRINGS.name}>
-        <FragmentsBanner run={days!.fragments!} msToReset={untilReset!} main={raise && i === front} family={family} />
+        <FragmentsBanner run={days!.fragments!} msToReset={untilReset!} main={i === front} />
       </section>
     ),
   );

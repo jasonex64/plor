@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plor front page mock C: the shelf</title>
+<meta name="claude:search" content="A design mock of a daily word-game site's front page, drawn as a shelf of board-game boxes. Each game is a box with its own cover; tapping one opens it below the shelf with a play button and a small sample round you can type into, and a round blue character sits on the shelf. A bar at the top switches between the front page and the signed-in page, light and dark, two or three games.">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* C, the shelf: each game is a box with its own cover, as board games are. The box you pick is open under the shelf. */
+html { --wall: light-dark(#f3eee3, #15161b); --wood: light-dark(#c99a6b, #4a3a2e); --wood-dark: light-dark(#a87a4e, #33271f); --bg: var(--wall); }
+.wall { max-width: 920px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 18px; }
+.top { display: flex; flex-direction: column; gap: 6px; } .top [data-word] { height: 56px; } .top p { max-width: 36ch; }
+.shelf { display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding: 14px 10px 0 22px; }
+.plank { position: relative; z-index: 1; height: 16px; border: 2px solid var(--ink); border-radius: 3px; background: linear-gradient(var(--wood) 55%, var(--wood-dark) 55%); }
+/* A box: a cover in the game's colour and look, a darker spine, the facts a box lid carries. It can be pressed, so it
+   lifts under the pointer as the main button does; the open one stays up. */
+.box { position: relative; flex: 1 1 0; max-width: 210px; aspect-ratio: 3 / 4; min-height: 0; padding: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; overflow: hidden;
+  border: 2px solid var(--ink); border-left-width: 12px; border-radius: 3px 5px 0 0; background-color: var(--game); color: #fff; text-align: left; font-size: 1rem; }
+.b-offbeat { --game: var(--offbeat); background-image: var(--album-hatch); } .b-fragments { --game: var(--fragments); background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px); background-size: 14px 14px; }
+.b-third { --game: transparent; color: var(--text); border-style: dashed; border-left-style: solid; }
+.box .em { width: 62%; height: auto; margin: 12% auto 0; rotate: -6deg; } .b-third .em { stroke: var(--text); }
+.box .name { margin: auto 8px 0; align-self: flex-start; font-size: 1.25rem; line-height: 1.15; white-space: nowrap; }
+.b-offbeat .name { padding: 2px 10px 0; border-radius: var(--album-corners); background: #fff; color: #212b43; font-family: "Gochi Hand", cursive; font-weight: 400; rotate: -2deg; }
+.b-fragments .name { padding: 0 8px; font-family: "Caveat Brush", cursive; font-weight: 400; font-size: 1.375rem; background: linear-gradient(transparent 18%, var(--lit) 18% 88%, transparent 88%); color: #3f1d44; rotate: -1.5deg; }
+.box .facts { margin: 6px 8px 8px; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.9; }
+.box { transform-origin: 0 100%; }
+@media (hover: hover) { .box:hover { background-color: var(--game) !important; transform: rotate(-2deg); } }
+.box[aria-pressed="true"] { transform: rotate(-5deg); }
+@media (prefers-reduced-motion: reduce) { .box:hover { transform: none; } .box[aria-pressed="true"] { transform: rotate(-5deg); } }
+.sitter { flex: none; width: 64px; height: 64px; margin-bottom: -1px; }
+/* The open box: one tray under the shelf. */
+.tray { display: none; position: relative; } .wall[data-open="offbeat"] .tr-offbeat, .wall[data-open="fragments"] .tr-fragments, .wall[data-open="third"] .tr-third { display: flex; }
+.tray { border-top: 10px solid var(--game); } .tr-offbeat { --game: var(--offbeat); } .tr-fragments { --game: var(--fragments); } .tr-third { --game: var(--edge); }
+.tray h2 { font-size: 1.875rem; line-height: 1.1; } .tray .pitch { font-size: 1.0625rem; }
+.tray .sample { margin-top: 4px; padding: 12px; border: 1.5px solid var(--ink); border-radius: var(--r-small); background: var(--bg); }
+.chunk { padding: 0 6px; border-radius: var(--r-small); background: var(--fragments); color: #fff; letter-spacing: 0.08em; }
+@media (max-width: 699px) { html[data-games="3"] .sitter { display: none; } html[data-games="3"] .box .name { font-size: 1rem; margin-inline: 4px; padding-inline: 5px; } html[data-games="3"] .box .facts { font-size: 0.5625rem; margin-inline: 5px; } }
+@media (min-width: 700px) {
+  .wall { padding-top: 36px; gap: 22px; } .top { flex-direction: row; align-items: flex-end; gap: 24px; } .top [data-word] { height: 84px; }
+  .shelf { justify-content: flex-start; gap: 20px; padding-left: 28px; } .sitter { width: 120px; height: 120px; margin-left: auto; margin-right: 28px; }
+  .box .name { font-size: 1.75rem; margin-left: 12px; } .b-fragments .name { font-size: 2rem; } .box .facts { margin-left: 12px; font-size: 0.75rem; }
+  .tray { padding: 20px; }
+}
+
+/* Today: its layout as built; the game cards stand on a shelf, each band a box lid with its spine. */
+.side-o { margin: auto auto 0 8px; width: 96px; height: 96px; }
+.view-today .gcard { border-left-width: 12px; border-radius: 3px 5px 0 0; }
+.today-art { order: 2; height: 16px; margin-top: -16px; border: 2px solid var(--ink); border-radius: 3px; background: linear-gradient(var(--wood) 55%, var(--wood-dark) 55%); }
+.today > .pagename { order: 0; } .today > .tgames { order: 1; padding-bottom: 0; } .today > .strip { order: 3; } .today > .card { order: 4; }
+</style>
+</head>
+<body data-mock="C, the shelf">
+<div class="view-front"></div>
+<div class="view-today"></div>
+<script src="kit.js"></script>
+<script>
+Mock.start({
+  front: (games) => `
+<main class="wall" data-open="offbeat">
+  <header class="top"><h1 data-word></h1><p>Two daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p></header>
+  <div><div class="shelf">${games.map((g) => `
+    <button class="box b-${g.id}${g.id === "third" ? " g3" : ""}" data-box="${g.id}" aria-pressed="${g.id === "offbeat"}">${Mock.emblem(g.id)}<span class="name">${g.name}</span><span class="facts">${g.facts}</span></button>`).join("")}
+    <span class="sitter" data-o aria-hidden="true"></span></div><div class="plank"></div></div>
+  ${games.map((g, i) => `
+  <section class="tray card tr-${g.id}"><h2>${g.name}</h2><p class="pitch">${g.pitch}</p>${Mock.playHTML(g, true)}${Mock.sampleHTML(g.id)}</section>`).join("")}
+  ${Mock.footHTML()}
+</main>`,
+});
+// Picking a box opens it: a change of state, nothing animates.
+const wall = document.querySelector(".wall");
+wall.addEventListener("click", (e) => {
+  const box = e.target.closest("[data-box]");
+  if (!box) return;
+  wall.dataset.open = box.dataset.box;
+  for (const b of wall.querySelectorAll("[data-box]")) b.setAttribute("aria-pressed", String(b === box));
+});
+</script>
+</body>
+</html>

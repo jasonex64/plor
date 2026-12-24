@@ -92,6 +92,9 @@ select is(pg_temp.grants('plor_app'), array[
   -- Reports (M08 8c, D8): a player reports; the routes read a player's own, to hide what they reported, and an admin
   -- reads them all. Deleting the comment removes its reports (cascade), so none is deleted directly.
   'private.comment_report insert', 'private.comment_report select',
+  -- Dabloons (M34 34b): payments are read and added, never changed or removed; what a player's pop-up has shown moves on.
+  'private.dabloon_ledger insert', 'private.dabloon_ledger select',
+  'private.dabloon_seen insert', 'private.dabloon_seen select', 'private.dabloon_seen update',
   'private.day_of(timestamp with time zone) execute',
   -- Deleting your own account (M12 12c, A7): one guarded function, never Auth's table.
   'private.delete_account(uuid,text) execute',
