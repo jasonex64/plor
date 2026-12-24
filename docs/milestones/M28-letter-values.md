@@ -1,6 +1,6 @@
 # M28 — Game 3: Tilt, the letter-values game
 
-**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is built, PR #352, not merged. Next: 28b. Players see nothing until 28d.
+**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is built, PR #352, to be merged on green checks (answer 9). Next: 28b. Players see nothing until 28d.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -46,6 +46,9 @@ Round 5 (2026-12-24), to "are the tiles good now? if so, say "approve M28 with T
 
 **What round 5 settles (Claude's reading, told to the human):** the milestone is approved as designed below, the name is Tilt, the balance is the look, and the security change is approved.
 
+Round 6 (2026-12-24), a choice on a card, "Merge Tilt part 1, with two security additions you haven't OK'd?":
+9. "Yes, merge when green", which read: "Adds a locked table for the letter values and an admin-only word list function for Draw. I merge once checks pass, then you run db push."
+
 **What round 1 settles (Claude's reading):** unlimited guesses, and only a word of the right worth ends a run; each guess shows its exact total and whether that is too high or too low; values run 1 to 9 and may repeat; 3 letters are given, at least one a vowel.
 
 Told to the human before the approval, without comment: an anagram of the day's word doesn't count; guesses use Fragments' dictionary; this game takes the "game 3" place ROADMAP gave a word-guessing game, which moves back.
@@ -65,7 +68,6 @@ Claude's calls in the balance, for the human to keep or drop:
 The fonts load from Google; the build would commit them, as the other games' (a SOURCES.md row for the picked display font, Lilita One in the balance, needs the human's OK).
 
 ## Still open
-- **The two additions to the security change** (28a, below): the human's OK, asked with the merge.
 - **The display font.** Lilita One needs its own SOURCES.md row and the human's OK before 28c commits it.
 
 ## Hypothesis and measurement
@@ -102,7 +104,7 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 ### Security change (approved, answer 8)
 One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values. 
 
-**Added in 28a, after answer 8, so waiting on the human's own OK before the merge:**
+**Added in 28a, after answer 8, and approved on its own (answer 9):**
 - `private.letter_values_key`, a table granted to no role, holding each day's 26 values. They can't sit in `private.puzzle`, which `plor_app` reads whole, if the functions are to be the only way to them.
 - `private.everyday_words`, an admin-only function `plor_app` may run, giving Draw the dictionary's everyday words. Until now `plor_app` could not read any list of them.
 
@@ -151,7 +153,7 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | Source says | We built | Why different |
 |---|---|---|
 | The target is never stored (the ticket as first drafted) | Approval works it out and stores it in the day | The values it comes from are no longer readable beside it |
-| "two new tables for guesses, plus the database functions" (what the human approved) | Also `private.letter_values_key`, granted to no role, and `private.everyday_words` for Draw, both to be OKed with the merge | `plor_app` reads `private.puzzle` whole, so values stored there would be readable by any route; this makes "the only thing allowed to read the secret values" true |
+| "two new tables for guesses, plus the database functions" (what the human approved) | Also `private.letter_values_key`, granted to no role, and `private.everyday_words` for Draw, both approved with the merge (answer 9) | `plor_app` reads `private.puzzle` whole, so values stored there would be readable by any route; this makes "the only thing allowed to read the secret values" true |
 | DECISIONS, Puzzle drafting: days are files in a PR | Drawn and approved on the admin page | The repo is public and a day's values are its whole answer |
 | DECISIONS, one shared streak: a day with an approved puzzle in any game counts | Only Offbeat's and Fragments' days count until 28d | A Tilt day approved while players can't open it would have broken their streaks |
 
