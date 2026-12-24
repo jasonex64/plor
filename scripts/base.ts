@@ -1413,7 +1413,7 @@ export type EditRow = ListEdit & { id: string; at: string };
 
 export async function readEdits(client: pg.Client): Promise<EditRow[]> {
   const { rows } = await client.query<{ id: string; category: string; name: string; kind: "strike" | "add" | "tier"; tier: ListTier | null; at: Date }>(
-    "select id::text, category, name, kind, tier, edited_at as at from private.list_edit where folded_at is null order by id");
+    "select id::text, category, name, kind, tier, edited_at as at from private.list_edit where folded_at is null order by list_edit.id");
   return rows.map(({ kind, tier, at, ...r }): EditRow => ({ ...r, at: at.toISOString(), ...(kind === "tier" ? { kind, tier: tier! } : { kind }) }));
 }
 
