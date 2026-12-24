@@ -61,86 +61,86 @@ A rule, so the list can be rebuilt and checked (`scripts/schemes.ts`; the choosi
 ### The schemes
 | Name | Monkeytype's id | Kind | Page | Card | Text | Quiet | Accent |
 |---|---|---|---|---|---|---|---|
-| Anti Hero | anti_hero | dark | #00002e | #07084b | #f1deef | #ff3d8b | #ffadad |
+| Anti Hero | anti_hero | dark | #00002e | #07084b | #f1deef | #fe5090 | #ffadad |
 | Comic | spiderman | dark | #0d1219 | #0c1d2f | #f0f0f0 | #4894fd | #f44945 |
 | Red Dragon | red_dragon | dark | #1a0b0c | #231719 | #e2a528 | #8a8e8f | #ff3a32 |
 | Ryujin Scales | ryujinscales | dark | #081426 | #000513 | #ffe4bc | #ffbc90 | #f17754 |
-| Sunset | sunset | dark | #211e24 | #161319 | #f4e0c9 | #8986c1 | #f79777 |
-| Bliss | bliss | dark | #262727 | #343231 | #ffffff | #bbacaa | #f0d3c9 |
-| Olivia | olivia | dark | #1c1b1d | #272324 | #f2efed | #ab9898 | #deaf9d |
+| Sunset | sunset | dark | #211e24 | #161319 | #f4e0c9 | #9997d3 | #f79777 |
+| Bliss | bliss | dark | #262727 | #343231 | #ffffff | #c7b9b6 | #f0d3c9 |
+| Olivia | olivia | dark | #1c1b1d | #272324 | #f2efed | #b3a09f | #deaf9d |
 | Carbon | carbon | dark | #313131 | #2a2a2a | #f5e6c8 | #a2a2a2 | #fe7d33 |
-| Hanok | hanok | light | #d8d2c3 | #cdc0af | #393b3b | #5c4231 | #513a2a |
+| Hanok | hanok | light | #d8d2c3 | #cdc0af | #393b3b | #5b412f | #513a2a |
 | Vesper | vesper | dark | #101010 | #1c1c1c | #ffffff | #a0a0a0 | #ffc799 |
 | Horizon | horizon | dark | #1c1e26 | #13141b | #bbbbbb | #db886f | #c4a88a |
-| Grape | grape | dark | #2c003e | #190026 | #ffffff | #bb69a6 | #ff8f00 |
-| VOC | voc | dark | #190618 | #2c0c28 | #eeeae4 | #b47fae | #e0caac |
-| IV Spade | iv_spade | dark | #0c0c0c | #181818 | #d3c2c3 | #8e8e8e | #b7976a |
-| Moonlight | moonlight | dark | #191f28 | #10151d | #ccccb5 | #7b8aa9 | #c69f68 |
-| Dark Note | dark_note | dark | #1f1f1f | #141414 | #d2dff4 | #768f95 | #f2c17b |
-| Incognito | incognito | dark | #0e0e0e | #1a1a1a | #c6c6c6 | #8f8f8f | #ff9900 |
-| Rudy | rudy | dark | #1a2b3e | #152231 | #c9c8bf | #7f97b7 | #b49460 |
-| Gruvbox Dark | gruvbox_dark | dark | #282828 | #202020 | #ebdbb2 | #9e948b | #d79921 |
-| Sewing Tin | sewing_tin | dark | #241963 | #2a277a | #ffffff | #8badfd | #f2ce83 |
-| Nautilus | nautilus | dark | #132237 | #0d1928 | #1cbaac | #5791b4 | #ebb723 |
-| Floret | floret | dark | #00272c | #173033 | #e5e5e5 | #8fa9b0 | #ffdd6d |
-| Serika Dark | serika_dark | dark | #323437 | #2b2d30 | #d1d0c5 | #a1a3a6 | #e2b714 |
-| Alduin | alduin | dark | #1c1c1c | #252525 | #f5f3ed | #9d9d9d | #dfd7af |
+| Grape | grape | dark | #2c003e | #190026 | #ffffff | #c875b2 | #ff8f00 |
+| VOC | voc | dark | #190618 | #2c0c28 | #eeeae4 | #be88b7 | #e0caac |
+| IV Spade | iv_spade | dark | #0c0c0c | #181818 | #d3c2c3 | #929292 | #b7976a |
+| Moonlight | moonlight | dark | #191f28 | #10151d | #ccccb5 | #8a9ab9 | #c69f68 |
+| Dark Note | dark_note | dark | #1f1f1f | #141414 | #d2dff4 | #8ca6ac | #f2c17b |
+| Incognito | incognito | dark | #0e0e0e | #1a1a1a | #c6c6c6 | #989898 | #ff9900 |
+| Rudy | rudy | dark | #1a2b3e | #152231 | #c9c8bf | #829bba | #b49460 |
+| Gruvbox Dark | gruvbox_dark | dark | #282828 | #202020 | #ebdbb2 | #aea39a | #d79921 |
+| Sewing Tin | sewing_tin | dark | #241963 | #2a277a | #ffffff | #97b5fd | #f2ce83 |
+| Nautilus | nautilus | dark | #132237 | #0d1928 | #1cbaac | #609abe | #ebb723 |
+| Floret | floret | dark | #00272c | #173033 | #e5e5e5 | #9db7be | #ffdd6d |
+| Serika Dark | serika_dark | dark | #323437 | #2b2d30 | #d1d0c5 | #afb1b4 | #e2b714 |
+| Alduin | alduin | dark | #1c1c1c | #252525 | #f5f3ed | #ababab | #dfd7af |
 | Repose Dark | repose_dark | dark | #2f3338 | #3a3c3d | #d6d2bc | #b7b6ac | #d6d2bc |
-| Night Runner | night_runner | dark | #212121 | #181818 | #e8e8e8 | #9484dc | #feff04 |
+| Night Runner | night_runner | dark | #212121 | #181818 | #e8e8e8 | #afa0fa | #feff04 |
 | Solarized Osaka | solarized_osaka | dark | #00141a | #00222b | #eee8d5 | #31a69d | #859900 |
-| Terminal | terminal | dark | #191a1b | #0e0f10 | #e7eae0 | #86888a | #79a617 |
-| Slime | joker | dark | #1a0e25 | #0a0114 | #e9e2f5 | #9170c2 | #99de1e |
+| Terminal | terminal | dark | #191a1b | #0e0f10 | #e7eae0 | #939496 | #79a617 |
+| Slime | joker | dark | #1a0e25 | #0a0114 | #e9e2f5 | #a584d7 | #99de1e |
 | Sonokai | sonokai | dark | #2c2e34 | #232429 | #e2e2e3 | #e7c664 | #9ed072 |
-| Terra | terra | dark | #0c100e | #0f1d18 | #f0edd1 | #7c9c62 | #89c559 |
-| Matcha Moccha | matcha_moccha | dark | #523525 | #422b1e | #ecddcc | #d79c7c | #7ec160 |
-| Wavez | wavez | dark | #1c292f | #1b3238 | #e9efe6 | #74b1bf | #6bde3b |
-| Everblush | everblush | dark | #141b1e | #232a2d | #dadada | #9da2a1 | #8ccf7e |
-| Hacker | matrix | dark | #000000 | #032000 | #d1ffcd | #50a44b | #15ff00 |
-| Peach Blossom | peach_blossom | dark | #292929 | #2a363b | #fecea8 | #adadad | #99b898 |
-| Commit | github | dark | #212830 | #141b23 | #ccdae6 | #879295 | #41ce5c |
-| Mint | mint | dark | #05385b | #06314d | #edf5e1 | #6bb0d5 | #5cdb95 |
-| Viridescent | viridescent | dark | #2c3333 | #232828 | #e9f5db | #84a98c | #95d5b2 |
-| Aurora | aurora | dark | #011926 | #000c13 | #ffffff | #578e9c | #00e980 |
-| Superuser | superuser | dark | #262a33 | #1e222b | #e5f7ef | #889eaf | #43ffaf |
-| Cyberspace | cyberspace | dark | #181c18 | #0e110e | #c2fbe1 | #977ad5 | #00ce7c |
-| Terror Below | terror_below | dark | #0b1e1a | #021311 | #dceae5 | #4b948a | #66ac92 |
-| Hammerhead | hammerhead | dark | #030613 | #0a1928 | #e2f1f5 | #7593ae | #4fcdb9 |
-| Metropolis | metropolis | dark | #0f1f2c | #08151f | #e4edf1 | #5c93af | #56c3b7 |
-| Modern Dolch | modern_dolch | dark | #2d2e30 | #242527 | #e3e6eb | #989da1 | #7eddd3 |
-| Arch | arch | dark | #0c0d11 | #171a25 | #f6f5f5 | #8d91b1 | #7ebab5 |
-| Pulse | pulse | dark | #181818 | #0c0c0c | #e5f4f4 | #84878b | #17b8bd |
-| Laser | laser | dark | #221b44 | #1a1236 | #dbe7e8 | #ef5a83 | #009eaf |
+| Terra | terra | dark | #0c100e | #0f1d18 | #f0edd1 | #82a268 | #89c559 |
+| Matcha Moccha | matcha_moccha | dark | #523525 | #422b1e | #ecddcc | #dfa484 | #7ec160 |
+| Wavez | wavez | dark | #1c292f | #1b3238 | #e9efe6 | #7fbcca | #6bde3b |
+| Everblush | everblush | dark | #141b1e | #232a2d | #dadada | #a6abaa | #8ccf7e |
+| Hacker | matrix | dark | #000000 | #032000 | #d1ffcd | #5eb259 | #15ff00 |
+| Peach Blossom | peach_blossom | dark | #292929 | #2a363b | #fecea8 | #b0b0b0 | #99b898 |
+| Commit | github | dark | #212830 | #141b23 | #ccdae6 | #9ca8ab | #41ce5c |
+| Mint | mint | dark | #05385b | #06314d | #edf5e1 | #7cc1e7 | #5cdb95 |
+| Viridescent | viridescent | dark | #2c3333 | #232828 | #e9f5db | #99bfa1 | #95d5b2 |
+| Aurora | aurora | dark | #011926 | #000c13 | #ffffff | #6ba2b0 | #00e980 |
+| Superuser | superuser | dark | #262a33 | #1e222b | #e5f7ef | #9db4c6 | #43ffaf |
+| Cyberspace | cyberspace | dark | #181c18 | #0e110e | #c2fbe1 | #a689e5 | #00ce7c |
+| Terror Below | terror_below | dark | #0b1e1a | #021311 | #dceae5 | #59a297 | #66ac92 |
+| Hammerhead | hammerhead | dark | #030613 | #0a1928 | #e2f1f5 | #7d9bb6 | #4fcdb9 |
+| Metropolis | metropolis | dark | #0f1f2c | #08151f | #e4edf1 | #6ba2bf | #56c3b7 |
+| Modern Dolch | modern_dolch | dark | #2d2e30 | #242527 | #e3e6eb | #aeb3b7 | #7eddd3 |
+| Arch | arch | dark | #0c0d11 | #171a25 | #f6f5f5 | #9296b6 | #7ebab5 |
+| Pulse | pulse | dark | #181818 | #0c0c0c | #e5f4f4 | #909397 | #17b8bd |
+| Laser | laser | dark | #221b44 | #1a1236 | #dbe7e8 | #f15c84 | #009eaf |
 | Rosé Pine | rose_pine | dark | #1f1d27 | #282533 | #e0def4 | #c4a7e7 | #9ccfd8 |
-| Nord | nord | dark | #242933 | #2e3440 | #d8dee9 | #a6aebf | #88c0d0 |
-| Dev | dev | dark | #1b2028 | #12171e | #ccccb5 | #7d8caa | #23a9d5 |
+| Nord | nord | dark | #242933 | #2e3440 | #d8dee9 | #aeb6c7 | #88c0d0 |
+| Dev | dev | dark | #1b2028 | #12171e | #ccccb5 | #8a9ab9 | #23a9d5 |
 | One Dark | onedark | dark | #2f343f | #262b34 | #eceff4 | #98c379 | #61afef |
-| Iceberg Dark | iceberg_dark | dark | #161821 | #232531 | #c6c8d1 | #9399b3 | #84a0c6 |
+| Iceberg Dark | iceberg_dark | dark | #161821 | #232531 | #c6c8d1 | #989db8 | #84a0c6 |
 | Iceberg Light | iceberg_light | light | #e8e9ec | #ccceda | #33374c | #4c5060 | #2c529c |
-| Phantom | phantom | dark | #000011 | #24283b | #c0caf5 | #959ec2 | #7aa2f7 |
-| Milkshake | milkshake | light | #ffffff | #ddeff3 | #212b43 | #066b7b | #212b43 |
-| Slambook | slambook | light | #fffdde | #c6dce4 | #13005a | #00597a | #03001c |
-| Sewing Tin Light | sewing_tin_light | light | #ffffff | #c8cedf | #2d2076 | #2445af | #2d2076 |
-| Dracula | dracula | dark | #282a36 | #20222c | #f8f8f2 | #899bcf | #bd93f9 |
-| Catppuccin | catppuccin | dark | #1e1e2e | #151522 | #cdd6f4 | #868ba4 | #cba6f7 |
-| Husqy | husqy | dark | #000000 | #230222 | #ebd7ff | #a563fd | #c58aff |
-| Fruit Chew | fruit_chew | light | #d6d3d6 | #cabfca | #282528 | #564157 | #5c1e5f |
-| Chaos Theory | chaos_theory | dark | #141221 | #1e1d2f | #dde5ed | #8d95b2 | #fd77d7 |
+| Phantom | phantom | dark | #000011 | #24283b | #c0caf5 | #9aa2c7 | #7aa2f7 |
+| Milkshake | milkshake | light | #ffffff | #ddeff3 | #212b43 | #076778 | #212b43 |
+| Slambook | slambook | light | #fffdde | #c6dce4 | #13005a | #015676 | #03001c |
+| Sewing Tin Light | sewing_tin_light | light | #ffffff | #c8cedf | #2d2076 | #2142ac | #2d2076 |
+| Dracula | dracula | dark | #282a36 | #20222c | #f8f8f2 | #94a6db | #bd93f9 |
+| Catppuccin | catppuccin | dark | #1e1e2e | #151522 | #cdd6f4 | #999eb7 | #cba6f7 |
+| Husqy | husqy | dark | #000000 | #230222 | #ebd7ff | #a86cfd | #c58aff |
+| Fruit Chew | fruit_chew | light | #d6d3d6 | #cabfca | #282528 | #533f54 | #5c1e5f |
+| Chaos Theory | chaos_theory | dark | #141221 | #1e1d2f | #dde5ed | #9299b7 | #fd77d7 |
 | 80s After Dark | 80s_after_dark | dark | #1b1d36 | #131428 | #e1e7ec | #99d6ea | #fca6d1 |
 | Miami Nights | miami_nights | dark | #18181a | #0c0c0d | #ffffff | #47bac0 | #e4609b |
-| Dark Magic Girl | dark_magic_girl | dark | #091f2c | #04141f | #93e8d3 | #a288d9 | #f5b1cc |
-| Cheesecake | cheesecake | light | #fdf0d5 | #f3e2bf | #3a3335 | #b30268 | #8e2949 |
+| Dark Magic Girl | dark_magic_girl | dark | #091f2c | #04141f | #93e8d3 | #aa90e1 | #f5b1cc |
+| Cheesecake | cheesecake | light | #fdf0d5 | #f3e2bf | #3a3335 | #b00766 | #8e2949 |
 | Luna | luna | dark | #221c35 | #2f2346 | #ffe3eb | #b594e0 | #f67599 |
 | Bento | bento | dark | #2d394d | #263041 | #fffaf8 | #84b2ca | #ff8799 |
-| 9009 | 9009 | light | #eeebe2 | #d3cfc1 | #080909 | #524d3a | #080909 |
-| Aether | aether | dark | #101820 | #292136 | #eedaea | #d975e7 | #eedaea |
-| Dots | dots | dark | #121520 | #1b1e2d | #ffffff | #9098b5 | #ffffff |
-| Future Funk | future_funk | dark | #2e1a47 | #231338 | #f7f2ea | #c18fff | #f7f2ea |
-| Mountain | mountain | dark | #0f0f0f | #1a1a1a | #e7e7e7 | #919191 | #e7e7e7 |
-| Newsprint | paper | light | #eeeeee | #dddddd | #444444 | #5a5a5a | #444444 |
+| 9009 | 9009 | light | #eeebe2 | #d3cfc1 | #080909 | #4f4b38 | #080909 |
+| Aether | aether | dark | #101820 | #292136 | #eedaea | #ea84f8 | #eedaea |
+| Dots | dots | dark | #121520 | #1b1e2d | #ffffff | #a4acca | #ffffff |
+| Future Funk | future_funk | dark | #2e1a47 | #231338 | #f7f2ea | #c599fe | #f7f2ea |
+| Mountain | mountain | dark | #0f0f0f | #1a1a1a | #e7e7e7 | #a2a2a2 | #e7e7e7 |
+| Newsprint | paper | light | #eeeeee | #dddddd | #444444 | #575757 | #444444 |
 | Rainbow Trail | rainbow_trail | light | #f5f5f5 | #e0e0e0 | #1f1f1f | #4f4f4f | #363636 |
 | Repose Light | repose_light | light | #efead0 | #dbd6c4 | #333538 | #55544b | #585957 |
-| Retro | retro | light | #dad3c1 | #c8c3b3 | #1d1b17 | #4c473a | #1d1b17 |
-| Shadow | shadow | dark | #000000 | #171717 | #eeeeee | #8e8e8e | #eeeeee |
+| Retro | retro | light | #dad3c1 | #c8c3b3 | #1d1b17 | #494437 | #1d1b17 |
+| Shadow | shadow | dark | #000000 | #171717 | #eeeeee | #a0a0a0 | #eeeeee |
 
 ## Plan
 1. The script and list, and the generated blocks → verify: `npx vitest run src/app/colors.test.ts`, seen failing first.

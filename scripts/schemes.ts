@@ -142,7 +142,9 @@ export function slots(id: string, dark: boolean, source: Source): Record<string,
   if (!readable(text)) throw new Error(`${id}: its text can't be read`);
 
   const onAccent = found([page, card, text, dark ? "#000000" : "#ffffff"].find((c) => ratio(c, accent) >= TEXT), "text on the accent");
-  const muted = found(nearest(source.quiet, (c) => readable(c) && ratio(c, over(text, card, FILL)) >= TEXT), "quiet text");
+  // On a button's fill, and on the soft tint of a row under the pointer.
+  const under = [over(text, card, FILL), ...grounds.map((g) => over(accent, g, soft / 255))];
+  const muted = found(nearest(source.quiet, (c) => readable(c) && under.every((g) => ratio(c, g) >= TEXT)), "quiet text");
   const danger = found(
     nearest(kind.danger, (c) => readable(c) && ratio(c, over(text, card, DANGER_FILL)) >= TEXT && ratio(onAccent, c) >= TEXT),
     "danger colour",

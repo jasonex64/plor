@@ -125,6 +125,12 @@ describe.each(Object.entries(themes))("%s", (_, t) => {
     expect(ratio(rgb(t[fg]), over(t.soft, t.surface))).toBeGreaterThanOrEqual(4.5);
   });
 
+  // The quiet text of a row under the pointer, which the soft tint fills (src/app/kit.module.css, .row:hover), on a card
+  // and on the background (docs/milestones/M31-more-colour-schemes.md, Review).
+  it.each(["surface", "bg"])("muted on the soft tint over the %s is at least 4.5:1", (base) => {
+    expect(ratio(rgb(t.muted), over(t.soft, t[base]))).toBeGreaterThanOrEqual(4.5);
+  });
+
   // A chip on a tinted thing: the stronger tint over the soft one, over the card for your own row and a row under the
   // pointer, and over the background for the soft card, whose tint replaces the card's own fill
   // (docs/milestones/M20-design-rules-and-clean-up.md, 20n-9, answer 108 and the review).

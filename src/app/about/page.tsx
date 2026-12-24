@@ -37,8 +37,9 @@ export default function About() {
         by biip. Plor isn&apos;t connected with any of them.
       </p>
       <p>
-        <a href="https://rosepinetheme.com/">Rosé Pine</a>, Catppuccin, Dracula, Nord, Gruvbox, Solarized, Sonokai, One Dark,
-        Everblush, Iceberg, Vesper and Alduin are open palettes. The notices their licences ask for follow.
+        <a href="https://rosepinetheme.com/">Rosé Pine</a>, Catppuccin, Dracula, Nord, Solarized, Sonokai, One Dark, Everblush,
+        Iceberg and Vesper are open palettes, and the notices their licences ask for follow. Gruvbox and Alduin are code
+        editor themes too.
       </p>
       <pre>{paletteNotices()}</pre>
       <p>

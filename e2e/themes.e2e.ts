@@ -100,6 +100,18 @@ test("a player opens More themes and picks one, which is saved and named there",
   const cut = await group.locator("label > span").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent));
   expect(cut).toEqual([]);
 
+  // By keyboard: Tab goes from the opened part into its schemes without picking one, and Space picks.
+  await sheet.locator("summary", { hasText: "More themes" }).focus();
+  await page.keyboard.press("Tab");
+  const first = group.getByRole("radio", { name: SCHEMES[0].name, exact: true });
+  await expect(first).toBeFocused();
+  await expect(group.getByRole("radio", { name: "Follow device" })).toBeChecked();
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/profile/settings") && r.ok());
+  await page.keyboard.press("Space");
+  await saved;
+  expect(await attribute(page)).toBe(SCHEMES[0].id);
+  await expect(group.getByRole("radio", { checked: true })).toHaveCount(1);
+
   await pick(page, "Dark Magic Girl");
   expect([await attribute(page), await copy(page), await background(page)]).toEqual(["dark-magic-girl", "dark-magic-girl", "rgb(9, 31, 44)"]);
   await page.reload();

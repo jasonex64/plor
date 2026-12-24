@@ -270,13 +270,15 @@ const TILES: { theme: Theme; label: string; drawn: Exclude<Theme, "device"> }[] 
 ];
 
 // The schemes borrowed from Monkeytype, dark and light apart, in a part that opens on a tap
-// (docs/milestones/M31-more-colour-schemes.md).
+// (docs/milestones/M31-more-colour-schemes.md). Their radios are a group of their own, so Tab reaches them while one of
+// Plor's six is chosen: in one group, Tab stops only at the chosen radio.
 const BORROWED = [
   { title: "Dark", schemes: SCHEMES.filter((s) => s.dark) },
   { title: "Light", schemes: SCHEMES.filter((s) => !s.dark) },
 ];
 
-function Tile({ label, drawn, checked, onPick, children }: {
+function Tile({ group, label, drawn, checked, onPick, children }: {
+  group: string;
   label: string;
   drawn: Exclude<Theme, "device">;
   checked: boolean;
@@ -285,7 +287,7 @@ function Tile({ label, drawn, checked, onPick, children }: {
 }) {
   return (
     <label className={styles.tile}>
-      <input type="radio" name="theme" className="sr-only" checked={checked} onChange={onPick} />
+      <input type="radio" name={group} className="sr-only" checked={checked} onChange={onPick} />
       <span data-theme={drawn} className={styles.swatch}>
         {children}
         {label}
@@ -355,7 +357,7 @@ function Preferences({ settings, onSettings }: { settings: Settings; onSettings:
         <legend>Theme</legend>
         <div className={styles.tiles}>
           {TILES.map((t) => (
-            <Tile key={t.theme} label={t.label} drawn={t.drawn} checked={shown.theme === t.theme} onPick={() => save({ theme: t.theme })}>
+            <Tile key={t.theme} group="theme" label={t.label} drawn={t.drawn} checked={shown.theme === t.theme} onPick={() => save({ theme: t.theme })}>
               {t.theme === "device" && <span aria-hidden="true">◐ </span>}
             </Tile>
           ))}
@@ -366,7 +368,7 @@ function Preferences({ settings, onSettings }: { settings: Settings; onSettings:
               <h4 className={styles.kind}>{part.title}</h4>
               <div className={styles.tiles}>
                 {part.schemes.map((s) => (
-                  <Tile key={s.id} label={s.name} drawn={s.id} checked={shown.theme === s.id} onPick={() => save({ theme: s.id })} />
+                  <Tile key={s.id} group="scheme" label={s.name} drawn={s.id} checked={shown.theme === s.id} onPick={() => save({ theme: s.id })} />
                 ))}
               </div>
             </div>
