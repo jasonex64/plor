@@ -119,6 +119,7 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
   ```
   The script also fails a state whose page scrolls sideways, and any page error. The main button's bottom edge on the first screen: A 398 and 355, B 587 and 646, C 553 and 653 (phone of 844, desktop of 720).
 - Mock D, the site tidied (answer 10): https://claude.ai/artifact/Sygs7JWHCxL4vQoPPdMPuD, source `d-tidied.html`. The same check on it exited 0 (main button's bottom edge at 371 of 844 and 315 of 720; both samples refuse and accept as above); the agent looked at its front page at both sizes, not its other states.
+- On D the human said "the boxes aren't aligned at all and it bothers me" (2026-12-23). The two cards under the games sat on other column lines than the game cards and ended at different heights. Every card on D's front page is now on one grid, and a game card's parts take the grid's rows. `check.mjs` now fails a front page whose marked cards (`data-card`) are off the row's column lines, end at different heights in a row, or whose pitch, chips, buttons or sample start at different heights: it failed the earlier D four times ("a card's edges 176, 708 are off the column lines 176,632,648,1104") and passes this one in the front, night, three-game and no-puzzle states at both sizes.
 - Not done: the `reviewer` agent has not seen the mocks; the agent looked at about a third of the 42 pictures, not all; no real phone.
 
 ## Review

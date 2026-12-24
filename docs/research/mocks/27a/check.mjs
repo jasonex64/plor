@@ -31,6 +31,24 @@ const STATES = ['front', 'night', 'today', 'today-night', '3', 'none'];
         }
         await p.screenshot({ path: path.join(out, `${f[0]}-played-${n}.png`), fullPage: true });
       }
+      // Cards marked data-card sit on shared lines: in a row, the same top and bottom; down the page, every left and right
+      // edge is one of the row's column lines; and the parts of the game cards in a row start at the same height.
+      if (await p.locator('.view-front [data-card]').count() && s !== 'today' && s !== 'today-night') {
+        const off = await p.evaluate(() => {
+          const r = (e) => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom) }; };
+          const cards = [...document.querySelectorAll('.view-front [data-card]')].filter((e) => e.offsetParent).map((e) => ({ e, ...r(e) }));
+          const rows = Object.values(Object.groupBy(cards, (c) => c.t)), bad = [];
+          const widest = rows.reduce((a, b) => (b.length > a.length ? b : a)), lines = new Set(widest.flatMap((c) => [c.l, c.r]));
+          for (const row of rows) if (new Set(row.map((c) => c.b)).size > 1) bad.push(`a row's cards end at ${row.map((c) => c.b)}`);
+          for (const c of cards) if (!lines.has(c.l) || !lines.has(c.r)) bad.push(`a card's edges ${c.l}, ${c.r} are off the column lines ${[...lines]}`);
+          for (const row of rows) for (const part of ['.pitch', '.chips', '.acts', '.sample']) {
+            const tops = row.map((c) => c.e.querySelector(part)).filter(Boolean).map((e) => r(e).t);
+            if (new Set(tops).size > 1) bad.push(`${part} starts at ${tops}`);
+          }
+          return bad;
+        });
+        if (off.length) { bad++; console.log(`FAIL ${f} ${s} ${n}: ${off.join('; ')}`); } else console.log(`ok ${f} ${s} ${n}: cards aligned`);
+      }
     }
     if (errs.length) { bad++; console.log(`FAIL ${f} ${n}: ${errs.join(' | ')}`); }
     await ctx.close();

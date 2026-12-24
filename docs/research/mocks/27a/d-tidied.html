@@ -11,26 +11,30 @@
 .page { max-width: 960px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
 .top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 20px; margin-bottom: 4px; }
 .top [data-word] { height: 44px; } .top p { max-width: 44ch; color: var(--muted); }
-.games, .more { display: grid; gap: 16px; }
+/* One grid for every card on the page, so every edge sits on the same column lines and cards in a row are the same
+   height. A game's card takes the grid's rows for its own parts (subgrid), so the pitch, the chips, the buttons and the
+   sample each start at the same height in every card, however a pitch wraps. */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 /* A game's card: the band reads from the left with the day at its end; the body holds the pitch, what the day is, the
    buttons in one row, and the sample in the card's one tinted part. Cards in a row are the same height. */
-.gc { display: flex; flex-direction: column; min-width: 0; border: 2px solid var(--ink); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+.gc { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 12px; align-content: start; min-width: 0; border: 2px solid var(--ink); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
 .gc .band, .view-today .band { justify-content: flex-start; gap: 10px; padding: 10px 14px; }
 .gc .band .em, .view-today .band .em { width: 1.75rem; height: 1.75rem; } .gc .band h2, .view-today .band h2 { font-size: 1.125rem; }
 .gc .band .day, .view-today .band .day { margin-left: auto; }
-.gc .body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.gc .body { display: contents; } .gc .body > * { margin-inline: 14px; } .gc .band { margin-bottom: 2px; }
 .gc .pitch { font-size: 1.0625rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; } .acts .primary { margin-bottom: 4px; }
-.gc .sample { margin-top: auto; padding: 12px; border-radius: var(--r-small); background: var(--soft); }
+.acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; }
+.gc .sample { margin-bottom: 14px; padding: 12px; border-radius: var(--r-small); background: var(--soft); }
 .gc .got li { background: var(--soft-strong); }
 .chunk { padding: 0 6px; border-radius: var(--r-small); background: var(--fragments); color: #fff; letter-spacing: 0.08em; }
 /* Under the games: what an account adds, shown rather than said, and when the next puzzles start. */
-.more .card { min-width: 0; } .row.you { background: var(--soft); } .row .place { flex: none; width: 1.5em; font-weight: 800; }
+.grid > .card { min-width: 0; } .grid > .card > :last-child { margin-top: auto; } .row.you { background: var(--soft); } .row .place { flex: none; width: 1.5em; font-weight: 800; }
 .clock { font-size: 1.875rem; font-weight: 800; line-height: 1.1; }
 .links { display: flex; gap: 8px; }
-@media (min-width: 560px) { .games { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); } }
-@media (min-width: 700px) { .page { padding-top: 32px; } .top [data-word] { height: 56px; } .more { grid-template-columns: 1.4fr 1fr; align-items: start; } }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } html[data-games="3"] .friends { grid-column: span 2; order: 1; } }
+@media (min-width: 700px) { .page { padding-top: 32px; } .top [data-word] { height: 56px; } }
+@media (min-width: 900px) { html[data-games="3"] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } html[data-games="3"] .friends { order: 0; } }
 
 /* Today: its layout as built, with the same card. */
 .view-today .gbody { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px; }
@@ -48,18 +52,17 @@ Mock.start({
   front: (games) => `
 <main class="page">
   <header class="top"><h1 data-word></h1><p>Two daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p></header>
-  <div class="games">${games.map((g, i) => `
-    <article class="gc g-${g.id}${g.id === "third" ? " g3" : ""}">
+  <div class="grid">${games.map((g, i) => `
+    <article class="gc g-${g.id}${g.id === "third" ? " g3" : ""}" data-card>
       <div class="band">${Mock.emblem(g.id)}<h2>${g.name}</h2><span class="day">${g.id === "third" ? "" : "Wed, Dec 23"}</span></div>
       <div class="body"><p class="pitch">${g.pitch}</p><div class="chips">${CHIPS[g.id].map((c) => `<span class="chip">${c}</span>`).join("")}</div>
-        ${g.id === "third" ? "" : `<div class="acts">${Mock.playHTML(g, i === 0)}<button>How to play</button></div>`}${Mock.sampleHTML(g.id)}</div>
+        ${g.id === "third" ? "<span></span><span></span>" : `<div class="acts">${Mock.playHTML(g, i === 0)}<button>How to play</button></div>`}${Mock.sampleHTML(g.id)}</div>
     </article>`).join("")}
-  </div>
-  <div class="more">
-    <section class="card"><div class="head"><h2>Better with friends</h2><span class="chip">Today</span></div>
+
+    <section class="card friends" data-card><div class="head"><h2>Better with friends</h2><span class="chip">Today</span></div>
       <ul class="rows"><li class="row"><span class="place">1</span><span class="av"></span><span class="who">mossy</span><span class="pts">188</span></li><li class="row"><span class="place">2</span><span class="av"></span><span class="who">quietfox</span><span class="pts">171</span></li><li class="row you"><span class="place">?</span><span class="av"></span><span class="who">you</span><span class="said">play to get on the board</span></li></ul>
       <div><button>Sign in to see how your friends did</button></div></section>
-    <section class="card"><h2>Next puzzles in</h2><p class="clock">5:44:12</p><p class="note muted">Midnight Pacific, every day.</p><div class="links"><button>Privacy policy</button><button>About Plor</button></div></section>
+    <section class="card" data-card><h2>Next puzzles in</h2><p class="clock">5:44:12</p><p class="note muted">Midnight Pacific, every day.</p><div class="links"><button>Privacy policy</button><button>About Plor</button></div></section>
   </div>
 </main>`,
 });
