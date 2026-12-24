@@ -47,7 +47,6 @@ Chat is open on every screen.
 - A trick is worth the round's number: 1 point in round 1, 2 in round 2.
 - The winner starts the next trick; on a tie, the tied player who played first does.
 - **Double:** once per round, a player may call Double as they play a card. If it wins they score twice the trick; if not, they lose the trick's points.
-
 - **Special tricks:** three of a match's ten tricks, one in round 1 and two in round 2, at random places. Each kind comes up once a match, in a random order, and is announced before anyone plays. The hated card has no power over a #1 in them.
   - **Middle:** closest to 3 wins, so a #3 is best, then a 2 or 4, then a 1 or 5; the hated card is last. (The human's "closest to 7" and "in the middle" are one trick here, since ranks run 1 to 5.)
   - **Worst:** the lowest-ranked card wins, and the hated card beats them all.
