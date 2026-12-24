@@ -1,6 +1,6 @@
 # M33 — Favorites, the first live room game (working name)
 
-**Status:** planned; waits on the human's approval, and on questions 1 to 3 below. Nothing is built.
+**Status:** planned. The three questions are answered (2026-12-24); 33a's mocks are next. Waits on the human's approval of the ticket, its security changes above all, before any app code.
 
 ## Goal
 Up to 8 friends join a room by code and play one match: they rank their favorites, the answers are shuffled and dealt, and they win tricks by knowing each other.
@@ -22,12 +22,13 @@ Up to 8 friends join a room by code and play one match: they rank their favorite
 - **Cards:** "all the cards are all shuffled. And then they get dealt out"; "the card should be the color of the player that they're from"; "You get dealt new cards. And then tally up the final score with the big reveal".
 - **End:** "a little leaderboard. And kind of like a play again button. Or like return to lobby button".
 - **Chat:** "you should have chat built in. Emotes aren't needed, but chat definitely needs to be integrated in."
-- **Open, in the human's words:** "just a simple game of play the highest card is good enough as a game [...] Is that enough of a twist? [...] maybe there should be some sort of twist on it."
+- **The twist, asked:** "just a simple game of play the highest card is good enough as a game [...] maybe there should be some sort of twist on it."
+- **Answers to this ticket's three questions:** "Let's do the first twist, but also let's do like maybe instead of just strictly playing the highest card, we can do something where like every once in a while it'll be like a special round, like get the closest to 7 or try to be in the middle or play a different number than everyone else. So maybe something like that. And then everything else can be your recommendations is fine."
 
-## Questions for the human
-1. **The twist.** Recommended: **Double** (Rules, below). Alternatives: the human's special card (each writer secretly marks one answer that beats every #1), or no twist beyond the hated card.
-2. **X.** Recommended: **2** (Numbers, below).
-3. **Profanity.** No profanity check on display names was found in the code: `profile_display_name_format` checks length and characters only, and the bad-word list (`src/game/ldnoobw-en.ts`) is read only by `src/game/misses.ts`. Use that list in rooms for names and categories? In chat too? Recommended: names and categories yes; chat no, since a room holds only people who were given the code. A drawing can't be checked, so the host can remove a player.
+## Answers
+1. **Twist:** Double (the first option), plus special tricks (Rules, below).
+2. **X:** 2, the recommendation.
+3. **Profanity:** the bad-word list (`src/game/ldnoobw-en.ts`) checks room names and categories, not chat; the host can remove a player, since a drawing can't be checked. No profanity check on Plor's display names was found in the code: `profile_display_name_format` checks length and characters only, and that list is read only by `src/game/misses.ts`. Adding one to profiles is not part of this ticket.
 
 ## The match
 1. **Room.** One player makes a room and is its host. Others join by code or link, up to 8; each gets one of 8 crayon colours nobody else in the room has. While waiting they draw their picture in that colour and set their name. The host starts at 3 players or more.
@@ -45,7 +46,12 @@ Chat is open on every screen.
 - Players tied for the best card **all** score.
 - A trick is worth the round's number: 1 point in round 1, 2 in round 2.
 - The winner starts the next trick; on a tie, the tied player who played first does.
-- **Double (proposed):** once per round, a player may call Double as they play a card. If it wins they score twice the trick; if not, they lose the trick's points.
+- **Double:** once per round, a player may call Double as they play a card. If it wins they score twice the trick; if not, they lose the trick's points.
+
+- **Special tricks:** three of a match's ten tricks, one in round 1 and two in round 2, at random places. Each kind comes up once a match, in a random order, and is announced before anyone plays. The hated card has no power over a #1 in them.
+  - **Middle:** closest to 3 wins, so a #3 is best, then a 2 or 4, then a 1 or 5; the hated card is last. (The human's "closest to 7" and "in the middle" are one trick here, since ranks run 1 to 5.)
+  - **Worst:** the lowest-ranked card wins, and the hated card beats them all.
+  - **Odd one out:** the best rank nobody else played wins. If every rank was matched, nobody scores.
 
 ### Why these: a simulation
 Made-up players, not real people: one reads the others well, the rest guess roughly. 8,000 matches per setting. The scripts are in the project's shared files (`live-games/`), not in this repo. A hint, not proof; a playtest decides.
@@ -60,12 +66,12 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 - 59% of tricks tie for the best card with 8 players, so "earliest wins" would decide most of them by seating. Hence all tied players score.
 - Tried and dropped: nobody wins a tie and the pot rolls over (less skill); everyone reveals at once (luck); last place always plays last (did not help last place); a wrong Double costing nothing (about half the gain).
 - **Comebacks are only partly solved.** Double did not lift last place. What helped was fewer rounds and the later one worth more: with 4 players the leader going into the last round won 43% over two rounds and 52% over three.
-- The human's special card was not simulated.
+- **Special tricks** (same method, two rounds, Double on): the best reader's match wins stay level or rise by up to about 3 points at every size from 3 to 8, so they add variety without adding luck. Middle rewards reading most: with 8 players the best reader takes 20 to 22% of Middle tricks against 14% of normal ones. Odd one out ends with no winner 1 to 6% of the time.
 
 ## Source
 - `docs/DECISIONS.md`: Real-time transport, Guest play, Row-level security in `private`, App database role.
 - `docs/SOURCES.md`: Supabase Realtime (`/authorization`, `/broadcast`, `/limits`), Next.js.
-- The rules come from the human's words above and this ticket's approval. The starting point was the card game My Favourite Things; ours differs in the mixed hands, player-written categories, shared ties, round values and Double. Its name, art and text are not used.
+- The rules come from the human's words above and this ticket's approval. The starting point was the card game My Favourite Things; ours differs in the mixed hands, player-written categories, shared ties, round values, Double and special tricks. Its name, art and text are not used.
 
 ## Security changes proposed (each needs the human's yes)
 - **Guests in live rooms.** Today only a signed-in player can join a Realtime topic, and only their own. A room needs signed-out players to receive its updates. How is designed in 33b and approved there before it is built.
@@ -83,7 +89,7 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 - [ ] No response or broadcast to a player holds an unflipped rank or another player's hand (a test reads every message of a full match).
 - [ ] The same seed and moves give the same deal, tricks and scores, so a logged match can be replayed.
 - [ ] Nobody is shown their own category, or dealt their own card, at any size from 3 to 8.
-- [ ] Unit tests cover every card rule above, ties and a wrong Double included.
+- [ ] Unit tests cover every card rule above, ties, a wrong Double and each special trick included.
 - [ ] A player who drops and returns has the same seat, hand and score; one who doesn't can't stall the match.
 - [ ] If the host leaves, the match goes on with a new host.
 - [ ] A player-written category appears on the admin page and, once added, is offered as a database category.
@@ -97,8 +103,9 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 |---|---|---|
 | 8 | most players in a room | the human, 2026-12-24 ("8 for now") |
 | 3 | fewest players | Claude's proposal: two make a card's writer obvious |
-| 2 | X: categories written, picked, answered, and rounds | Claude's proposal: "1 or 2 categories" written, each used once, 12 answers to type, and closer finishes than 3 |
+| 2 | X: categories written, picked, answered, and rounds | Claude's recommendation, accepted by the human 2026-12-24: "1 or 2 categories" written, each used once, 12 answers to type, and closer finishes than 3 |
 | 5 + 1 | ranked answers, plus one hated | Claude's proposal, told to the human 2026-12-24, no objection |
+| 1, then 2 | special tricks in round 1, then round 2 | Claude's proposal, from the human's "every once in a while": each of the three kinds once a match |
 | 1, 2 | points per trick by round | Claude's proposal, simulated |
 | 12 characters, letters and digits only | room display name | characters: the human; 12: Claude's proposal |
 | 60 s, 15 s, 150 s, 15 s | writing, each pick, answering, each turn | Claude's guesses; a playtest sets them |

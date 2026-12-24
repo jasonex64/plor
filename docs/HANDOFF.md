@@ -2,7 +2,7 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
-**2026-12-24, the live-games session (cloud, `claude/project-thread-lafvx0`). M33, Favorites, the first live room game (`docs/milestones/M33-favorites-live-game.md`): the ticket is written, nothing is built. Waits on the human: its three questions, then approval. Next after that: 33a, the mocks in the scribble look, a design session. The human wants this game finished before the other two live ones (memory passing, match the group). Nothing left running.**
+**2026-12-24, the live-games session (cloud, `claude/project-thread-lafvx0`). M33, Favorites, the first live room game (`docs/milestones/M33-favorites-live-game.md`): the ticket is written and its three questions are answered; no app code is built. 33a, the mocks in the scribble look, comes next. Waits on the human: approval of the ticket, its security changes included, before 33b. The human wants this game finished before the other two live ones (memory passing, match the group). Nothing left running.**
 
 **2026-12-23, a cloud session, on `claude/project-thread-o08ts0`: M21 21c, e2e on four CI machines, is merged (#350; 8.0 minutes against 24.8), and M21 is done. Before a PR, run the e2e files your change touches; CI runs the whole suite (M21, answer 17). 21b, the sign-in shortcut, is skipped (answer 18). Nothing left running.**
 
