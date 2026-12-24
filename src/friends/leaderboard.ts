@@ -17,6 +17,7 @@
 // a par, each day's points against the game's par, out of 100 (docs/milestones/M15-15i-par-scores.md), and averages
 // them over the game-days played; Offbeat has none for now (M23 23f-2, answer 60).
 import { PAR_POINTS } from "@/config/tunables";
+import type { FrameId } from "@/dabloons/frames";
 import { GAMES, GAME_ID, OVERALL, SUBSTRINGS_ID, type GameRecord } from "@/platform/game";
 import { settleRuns } from "@/game/ledger";
 import { letterValuesTotals, settleLetterValuesRuns } from "@/game/letter-values-places";
@@ -46,8 +47,9 @@ export function readBoardGame(input: unknown): BoardChoice {
   return input === OVERALL.id ? input : readGame(input);
 }
 
-// name is the display name if set, else the username (M07 7a); you marks the viewer.
-export type LeaderboardEntry = { username: string; name: string; points: number; you: boolean };
+// name is the display name if set, else the username (M07 7a); you marks the viewer; frame is the shop's frame the player wears
+// round their row, or none (M34 34d).
+export type LeaderboardEntry = { username: string; name: string; points: number; you: boolean; frame: FrameId | null };
 // daily: the player's points on each of the week's days that are over, Monday first.
 export type WeekEntry = LeaderboardEntry & { daily: number[] };
 // from is the week's Monday, as a calendar date; days, how many of its days are over (7 for last week); hidden, those
@@ -64,7 +66,7 @@ export type Day = { date: string; entries: LeaderboardEntry[] };
 // Today's standings (M22): games, today's approved games among those asked, none meaning no board today; open, whether
 // the viewer may see it, and until then no entries and no rest. entries: the finished players, ranked, each with their
 // Average too on Overall; rest: everyone else, by name, still playing or not played yet (answer 5).
-export type TodayWaiting = { username: string; name: string; you: boolean; state: "playing" | "not_played" };
+export type TodayWaiting = { username: string; name: string; you: boolean; frame: FrameId | null; state: "playing" | "not_played" };
 export type TodayBoard = { date: string; games: BoardGame[]; open: boolean; entries: (LeaderboardEntry | OverallEntry)[]; rest: TodayWaiting[] };
 
 // The Monday that starts the week holding this day. Days are calendar dates ("2026-10-22"), read in UTC so the
@@ -88,7 +90,7 @@ function daysFrom(from: string, day: string): number {
 
 // A player's ledger points by puzzle day ("2026-10-22" → points).
 // joined is the puzzle day the account was made.
-type Row = { user_id: string; username: string; name: string; joined: string; days: Record<string, number> };
+type Row = { user_id: string; username: string; name: string; frame: FrameId | null; joined: string; days: Record<string, number> };
 
 // A player's points from (included) to (excluded).
 function total(row: Row, from: string, to: string): number {
@@ -96,7 +98,7 @@ function total(row: Row, from: string, to: string): number {
 }
 
 function entry(row: Row, viewerId: string, points: number): LeaderboardEntry {
-  return { username: row.username, name: row.name, points, you: row.user_id === viewerId };
+  return { username: row.username, name: row.name, points, you: row.user_id === viewerId, frame: row.frame };
 }
 
 const byTotal = (e: LeaderboardEntry) => e.points;
@@ -155,13 +157,13 @@ export async function getTodayBoard(db: Db, viewerId: string, groupId: string | 
   const games = asked.filter((g) => days.some((d) => d.game_id === g));
   const closed: TodayBoard = { date: circle.today, games, open: false, entries: [], rest: [] };
   if (games.length === 0) return closed;
-  const { rows: people } = await db.query<{ user_id: string; username: string; name: string; statuses: Partial<Record<BoardGame, RunStatus>> }>(
-    `select p.user_id::text, p.username::text as username, coalesce(p.display_name, p.username::text) as name,
+  const { rows: people } = await db.query<{ user_id: string; username: string; name: string; frame: FrameId | null; statuses: Partial<Record<BoardGame, RunStatus>> }>(
+    `select p.user_id::text, p.username::text as username, coalesce(p.display_name, p.username::text) as name, p.frame,
             coalesce(jsonb_object_agg(s.game_id, s.status) filter (where s.game_id is not null), '{}'::jsonb) as statuses
      from private.profile p
      left join private.run_status s on s.user_id = p.user_id and s.puzzle_date = $2::date and s.game_id = any($3::text[])
      where p.user_id = any($1::uuid[])
-     group by p.user_id, p.username, p.display_name`,
+     group by p.user_id, p.username, p.display_name, p.frame`,
     [circle.ids, circle.today, games],
   );
   const done = (statuses: Partial<Record<BoardGame, RunStatus>>, g: BoardGame) => FINISHED.includes(statuses[g] ?? "not_started");
@@ -188,6 +190,7 @@ export async function getTodayBoard(db: Db, viewerId: string, groupId: string | 
       points: scoreTotal(scores.get(p.user_id)!),
       average: scoreAverage(scores.get(p.user_id)!),
       you: p.user_id === viewerId,
+      frame: p.frame,
     })),
     byTotal,
   ).map(({ average, ...e }) => (game === OVERALL.id ? { ...e, average } : e));
@@ -198,6 +201,7 @@ export async function getTodayBoard(db: Db, viewerId: string, groupId: string | 
       username: p.username,
       name: p.name,
       you: p.user_id === viewerId,
+      frame: p.frame,
       state: games.some((g) => p.statuses[g] === "in_progress") ? ("playing" as const) : ("not_played" as const),
     }));
   return { ...closed, open: true, entries, rest };
@@ -321,7 +325,7 @@ async function playing(db: Db, viewerId: string, from: string, to: string): Prom
 // group's board (groupId), only the days from the one each member joined on.
 async function ledger(db: Db, game: BoardGame, ids: string[], groupId: string | null, from: string, to: string, skip: string[]): Promise<Row[]> {
   const { rows } = await db.query<Row>(
-    `select p.user_id::text, p.username::text as username, coalesce(p.display_name, p.username::text) as name,
+    `select p.user_id::text, p.username::text as username, coalesce(p.display_name, p.username::text) as name, p.frame,
             private.day_of(p.created_at)::text as joined,
             coalesce(jsonb_object_agg(l.puzzle_date::text, l.points) filter (where l.puzzle_date is not null), '{}'::jsonb) as days
      from private.profile p
@@ -331,7 +335,7 @@ async function ledger(db: Db, game: BoardGame, ids: string[], groupId: string | 
           and ($6::uuid is null or l.puzzle_date >= (select private.day_of(m.joined_at) from private.group_member m
                                                      where m.group_id = $6::uuid and m.user_id = p.user_id))
      where p.user_id = any($1::uuid[])
-     group by p.user_id, p.username, p.display_name, p.created_at`,
+     group by p.user_id, p.username, p.display_name, p.frame, p.created_at`,
     [ids, game, from, to, skip, groupId],
   );
   return rows;

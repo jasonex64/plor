@@ -1,6 +1,7 @@
 // The player's own stats for the Me tab (docs/milestones/M14-14a-3a-me.md; L45): totals across games, this month's
 // calendar and a card per game. Dates are read as text and "today" comes from private.today()
 // alone (M00 §8). "Across games" adds every game's (docs/milestones/M16-16f-the-shared-pieces.md, 16f-1).
+import type { FrameId } from "@/dabloons/frames";
 import { GAME_ID, LETTER_VALUES, SUBSTRINGS_ID } from "@/platform/game";
 import type { Db } from "@/lib/db";
 import { allTimePoints } from "./ledger";
@@ -9,13 +10,14 @@ import { readStats, type Stats } from "./offbeat";
 import { settleSubstringRuns } from "./substring-places";
 import { playedDays } from "./streak";
 
-// friends: how many friends the player has (docs/milestones/M29-declutter.md). since: the day the profile was made, by the Pacific day boundary. month: every day of today's month, oldest first,
+// frame: the shop's frame the player wears, or none (docs/milestones/M34-dabloons.md, 34d). friends: how many friends the player has (docs/milestones/M29-declutter.md). since: the day the profile was made, by the Pacific day boundary. month: every day of today's month, oldest first,
 // whether the player started a run in any game that day (human, 2026-11-13: "Played or not") and the points of
 // their Offbeat day from the ledger, or null while it has none, for the calendar's text alternative (days after today included, so the
 // calendar can draw them). fragments: Fragments' card, its best and average score from its ledger rows
 // (a day's score is in once the day is closed, as Offbeat's best) and the days it was started; tilt: Tilt's, the same.
 export type Me = {
   username: string;
+  frame: FrameId | null;
   friends: number;
   since: string;
   totals: { points: number; daysPlayed: number; streak: number; longestStreak: number };
@@ -44,6 +46,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
   const stats = await readStats(db, userId, day);
   const { rows } = await db.query<{
     username: string;
+    frame: FrameId | null;
     friends: number;
     since: string;
     days_played: number;
@@ -55,7 +58,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
      -- The streak's days (src/game/streak.ts); each unplayed day starts a new group.
      ${playedDays("$1", "$3")},
      groups as (select played, count(*) filter (where not played) over (order by d) as g from days)
-     select p.username::text,
+     select p.username::text, p.frame,
             (select count(*) from private.friendship f where $1 in (f.user_a, f.user_b))::int as friends,
             private.day_of(p.created_at)::text as since,
             (select count(*) from days where played)::int as days_played,
@@ -75,6 +78,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
   const tilt = await ledgerCard(db, userId, LETTER_VALUES.id);
   const me = {
     username: row.username,
+    frame: row.frame,
     friends: row.friends,
     since: row.since,
     totals: { points: points + fragments.points + tilt.points, daysPlayed: row.days_played, streak: stats.streak, longestStreak: row.longest },

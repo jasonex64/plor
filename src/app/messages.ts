@@ -43,6 +43,9 @@ const MESSAGES: Record<string, string> = {
   invite_invalid: "That invite link doesn't work. Ask your friend for their current link.",
   already_friends: "You're already friends.",
   not_friends: "You aren't friends with that player.",
+  // The shop (docs/milestones/M34-dabloons.md, 34d).
+  not_enough_dabloons: "You don't have enough dabloons for that frame.",
+  frame_owned: "You already have that frame.",
   // Friend requests and blocks (docs/milestones/M17-profiles-and-friend-requests.md, 17a): the ones its screens can meet.
   request_not_found: "That friend request is already gone.",
   player_not_found: "There's no player with that username.",

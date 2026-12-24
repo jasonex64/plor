@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, has its answers, its design and a mock, and waits for the human's approval, its security change included.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is approved, its security change included, and built (PR #365); it needs the human's `npx supabase db push` before its merge.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -62,7 +62,9 @@ Claude's calls, for the human to change:
 - **Security change, for the human's approval:** the two tables, row-level security on; `plor_app` may read and add rows in the ledger, never change or delete them, and read, add and change rows in `dabloon_seen`. No other role gets anything. The server alone decides amounts; the browser sends none.
 - **Known limit:** three accounts run by one person still make a board that pays. Dabloons can't be traded or bought, so it gains that person only their own frames.
 
-## Design (34d, the shop; for the human's approval)
+## Design (34d, the shop; approved by the human, 2026-12-24)
+Asked "Approve building the frame shop, database change included?", the human picked "Yes, build it": these 8 frames, "plus a table of purchases and a worn-frame field".
+
 Mock: `docs/research/mocks/34d/`, playable at https://claude.ai/artifact/RKtWaYQYFekyhgyvHdwrwB (private).
 - **Opening it.** The coin counter becomes a link to `/shop`, in the top bar and the sidebar. No fifth tab.
 - **The page.** Three cards, Common, Rare and Legendary. Each frame is shown round the player's own row, with its name and one button: the price; the price greyed with "400 to go" when they can't afford it; "Wear" once bought; "Wearing", which takes it off.
@@ -99,12 +101,12 @@ Claude's calls, for the human to change: no refunds; a price change later doesn'
 
 34d:
 - [x] The mock buys, wears and takes off a frame as the design says and doesn't scroll sideways: `node docs/research/mocks/34d/check.mjs <folder>` exits 0.
-- [ ] The human has said yes to the design and its security change.
-- [ ] Buying takes the price off the balance; too few dabloons, a frame already owned or an unknown one is refused and changes nothing (db test).
-- [ ] Two purchases at once with dabloons for one: one succeeds (db test with two open connections).
-- [ ] A player can't wear a frame they haven't bought, and `plor_app` can't change or delete a purchase (database test).
-- [ ] A friend and a group member see the frame round the player's row on each board, and on their profile (db test and e2e, `@visual`).
-- [ ] Every frame keeps the name and points at 4.5:1 or more in every theme (test).
+- [x] The human has said yes to the design and its security change: "Yes, build it".
+- [x] Buying takes the price off the balance; too few dabloons, a frame already owned or an unknown one is refused and changes nothing (db test).
+- [x] Two purchases at once with dabloons for one: one succeeds (db test with two open connections).
+- [x] A player can't wear a frame they haven't bought, and `plor_app` can't change or delete a purchase (database test).
+- [x] A friend and a group member see the frame round the player's row on each board, and on their profile (db test and e2e, `@visual`).
+- [x] Every frame keeps the name and points at 4.5:1 or more in every theme (test: its fill in every theme; what is drawn over it, in Paper and Night).
 
 ## Out of scope
 - Pay for live games: it comes with Favorites (M33), with a daily cap, from its own question.
@@ -144,9 +146,18 @@ Nothing: no code is replaced.
 | Points ledger: a row is written once its day is closed | A daily payment is written as soon as a game is finished | The pop-up has to show it then; a finished run doesn't unfinish, and the streak on a day can't change later, so the amount is the same whenever it is asked for |
 | The mock: "+10" at 44px, game icons at 34px, a counter that counts up in 0.3 s and bumps, 0.35 s before the next pop-up | 30px, the app's 24px `GameIcon`, the app's `CountUp` (0.6 s), no bump, the next pop-up at once | The kit's largest size (`src/app/font-sizes.test.ts`), and one way to do each thing |
 | The mock's pop-up shows whenever it is due | It waits while a game covers the counter or the tab is out of view, and one cut short shows again | "It shouldn't just be like passively deposited into your account" |
+| The frames mock: Frost's fill is 22% ice over the card | 16% | At 22% the name falls under 4.5:1 in two of the borrowed schemes (`src/app/colors.test.ts`) |
+| The shop mock: "Buy for 750?" and the rest of its words, a place badge on the sample row | The same words; no badge, and the sample's "150 points" is kept as part of the picture, hidden from screen readers | The player has no place in a shop |
 | The mock's Monday names the group, "3rd in Book club" | "3rd in a group" | A payment holds its player, reason, day and amount; a name would need a column, so a migration, and the group can be renamed or gone by the time it shows |
 
 ## Evidence
+34d, 2026-12-24, in a cloud container against the local stack:
+- `npx vitest run src/dabloons src/app/api/shop`: `shop.plor-app.db.test.ts` buys and wears as `plor_app` itself: the price off the balance, three refusals that change nothing, two purchases at once with dabloons for one, wearing what isn't bought, and the frame on every board and profile for a friend and a group member.
+- `npx supabase test db`: 48 files, 910 tests, PASS (`frame_shop.test.sql`: `plor_app` can't change or delete a purchase; `plor_app_role.test.sql`: its two new grants and `profile.frame`).
+- `npx vitest run src/app/colors.test.ts`: 3322 passed, each frame's words, chips and avatar on its fill in every theme.
+- `npx playwright test shop`: 5 passed, phone and computer size: buying in two presses, wearing, taking off, the counter, all 8 frames on the friends and group boards and a profile, no sideways scroll, and the words' contrast over the drawn textures, read from the picture.
+- The whole e2e suite and its videos: PR #365's CI (`e2e-videos`).
+
 34c, 2026-12-24, in a cloud container against the local stack:
 - `npx vitest run src/dabloons src/friends src/app/api/dabloons`: 5 files, 35 passed. Each rule was taken out in turn (three players, a score above 0, points from the day a member joined, the week's end, shared places, the launch week, settling first, friends made later) and a weekly test failed each time.
 - `npx playwright test dabloons`: 9 passed, phone and computer size.

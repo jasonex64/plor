@@ -1,6 +1,6 @@
 "use client";
 
-// Dabloons in the app (docs/milestones/M34-dabloons.md, 34b and 34c): what the player has, and the pop-up that shows each payment by
+// Dabloons in the app (docs/milestones/M34-dabloons.md): what the player has, and the pop-up that shows each payment by
 // itself before its coins fly into the counter (the human, 2026-12-24: "It shouldn't just be like passively deposited into your
 // account"). The shell holds both, as it is there exactly while a player is signed in (src/app/shell.tsx).
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -42,10 +42,12 @@ const watchTab = (onChange: () => void) => {
 const isWeekly = (payment: Payment) => payment.reason === "weekly_friends" || payment.reason === "weekly_group";
 const useTabInView = () => useSyncExternalStore(watchTab, () => document.visibilityState === "visible", () => false);
 
-// Asks for what is due on opening, each time a game leaves the screen, and when a run ends away from its page (timeUps).
-// total: what has landed, so a payment still to be shown isn't in it; null until the first reply. payments: what to show now, one
+// Asks for what is due on opening, each time a game leaves the screen, and each time changes counts one more: a run that ended
+// away from its page, a frame bought.
+// total: what has landed, so a payment still to be shown isn't in it (never under 0, when one
+// not shown yet is already spent); null until the first reply. payments: what to show now, one
 // payment or a week's two together, none while a game covers the shell or the tab is out of view, where the player would miss it.
-export function useDabloons(timeUps: number) {
+export function useDabloons(changes: number) {
   const inPlay = useFlagged("game");
   const inView = useTabInView();
   const [read, setRead] = useState<Dabloons | null>(null);
@@ -62,12 +64,12 @@ export function useDabloons(timeUps: number) {
       setRead(dabloons);
       setError(null);
     }, failed);
-  }, [inPlay, timeUps, failed]);
+  }, [inPlay, changes, failed]);
   const waiting = read?.unseen.filter((payment) => payment.id > lastLanded) ?? [];
   const [next, after] = waiting;
   const shown = next && after && isWeekly(next) && isWeekly(after) && next.day === after.day ? [next, after] : waiting.slice(0, 1);
   return {
-    total: read && read.balance - waiting.reduce((sum, payment) => sum + payment.amount, 0),
+    total: read && Math.max(0, read.balance - waiting.reduce((sum, payment) => sum + payment.amount, 0)),
     payments: inPlay || !inView ? [] : shown,
     landed: setLastLanded,
     error,

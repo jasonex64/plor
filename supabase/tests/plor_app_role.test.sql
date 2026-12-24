@@ -94,6 +94,8 @@ select is(pg_temp.grants('plor_app'), array[
   'private.comment_report insert', 'private.comment_report select',
   -- Dabloons (M34 34b): payments are read and added, never changed or removed; what a player's pop-up has shown moves on.
   'private.dabloon_ledger insert', 'private.dabloon_ledger select',
+  -- A frame bought in the shop is added once and stays (M34 34d).
+  'private.dabloon_purchase insert', 'private.dabloon_purchase select',
   'private.dabloon_seen insert', 'private.dabloon_seen select', 'private.dabloon_seen update',
   'private.day_of(timestamp with time zone) execute',
   -- Deleting your own account (M12 12c, A7): one guarded function, never Auth's table.
@@ -157,9 +159,9 @@ select is(pg_temp.grants('plor_app'), array[
   'private.points_ledger insert', 'private.points_ledger select',
   'private.profile select',
   -- The display name (M07 7a), the username (M12 12b, A2: once every 30 days, a trigger's rule), the setting
-  -- (M14 14a-3b) and the theme (14b-1) are the columns a player changes; a profile is created naming only its user ID
+  -- (M14 14a-3b), the theme (14b-1) and the frame worn (M34 34d) are the columns a player changes; a profile is created naming only its user ID
   -- and username (M12 12c, A10).
-  'private.profile.display_name update',
+  'private.profile.display_name update', 'private.profile.frame update',
   'private.profile.skip_game_screen update', 'private.profile.theme update', 'private.profile.user_id insert',
   'private.profile.username insert',
   'private.profile.username update',

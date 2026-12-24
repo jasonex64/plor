@@ -2,7 +2,7 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
-**2026-12-24, the dabloons session (cloud, `claude/project-thread-r0s9hh`). M34, a currency (`docs/milestones/M34-dabloons.md`): 34b, earning, and 34c, the weekly pay, are merged and live (PRs #363, #364); the first weekly payout is Monday 2026-12-28. 34d, the shop of frames, is designed in the ticket and mocked (`docs/research/mocks/34d/`), and waits for the human's approval of the design and its security change (a purchases table and `profile.frame`). Next, once approved: build it, tests first; it needs the human's `npx supabase db push` before its merge. Nothing left running.**
+**2026-12-24, the dabloons session (cloud, `claude/project-thread-r0s9hh`). M34, a currency (`docs/milestones/M34-dabloons.md`): 34b, earning, and 34c, the weekly pay, are merged and live (PRs #363, #364); the first weekly payout is Monday 2026-12-28. 34d, the shop of frames, is approved ("Yes, build it") and built in PR #365. It waits on the human: `npx supabase db push` from this branch (`20261224235000_frame_shop.sql`), then their word to merge. The frames' art may still be swapped for painted art in its own session; the shop stays the same (`src/app/frame-art.tsx`). Nothing left running.**
 
 **2026-12-23, a cloud session, on `claude/project-thread-o08ts0`: M21 21c, e2e on four CI machines, is merged (#350; 8.0 minutes against 24.8), and M21 is done. Before a PR, run the e2e files your change touches; CI runs the whole suite (M21, answer 17). 21b, the sign-in shortcut, is skipped (answer 18). Nothing left running.**
 

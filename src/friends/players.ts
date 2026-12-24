@@ -18,7 +18,7 @@ import { STATUS } from "@/lib/status";
 export type Relation = "self" | "friend" | "sent" | "received" | "blocked" | "none";
 
 // userId goes only with the full profile: a stranger sees names only (DECISIONS, 2026-11-12, E7).
-export type PlayerProfile = Friend & { relation: Relation } & Pick<Me, "friends" | "totals" | "offbeat"> & Partial<Pick<Me, "since" | "month"> & { userId: string; recent: Stats["days"] }>;
+export type PlayerProfile = Friend & { relation: Relation } & Pick<Me, "frame" | "friends" | "totals" | "offbeat"> & Partial<Pick<Me, "since" | "month"> & { userId: string; recent: Stats["days"] }>;
 
 // The username rules (profile_username_format, supabase/migrations/20261028140000_baseline.sql): a name outside them
 // is nobody's, so the database isn't asked about it.
@@ -47,7 +47,7 @@ export async function getPlayer(db: Db, viewerId: string, name: string): Promise
   if (!them || them.hidden) throw new AppError("player_not_found", STATUS.notFound);
   const relation: Relation = them.self ? "self" : them.friend ? "friend" : them.blocking ? "blocked" : them.sent ? "sent" : them.received ? "received" : "none";
   const { me, recent } = await getPlayerStats(db, them.user_id);
-  const short = { username: them.username, name: them.name, relation, friends: me.friends, totals: me.totals, offbeat: me.offbeat };
+  const short = { username: them.username, name: them.name, relation, frame: me.frame, friends: me.friends, totals: me.totals, offbeat: me.offbeat };
   if (relation !== "self" && relation !== "friend") return short;
   return { ...short, userId: them.user_id, since: me.since, month: me.month, recent };
 }
