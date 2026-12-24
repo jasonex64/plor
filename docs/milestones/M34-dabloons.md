@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is built in PR #364; it needs no migration. Next: 34d, whose questions come first.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, has its answers, its design and a mock, and waits for the human's approval, its security change included.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -24,6 +24,8 @@ The human was shown the draft amounts and said nothing about them, so they were 
 
 5. **Approval** (2026-12-24, to "say approve M34 with the paw", which "also OKs" the amounts and the two tables): "Yeah, that's totally fine. We can do the pause for now.", then "paw*".
 
+6. **The shop** (2026-12-24: "All recommendations.", to four questions): a common frame costs 250, a rare 750, a legendary 2,000; a frame shows "Around your row on every leaderboard, and on your profile", not on comments; the shop holds "Every frame, all the time"; none is earned rather than bought, "Not yet".
+
 ## The rules
 - **Daily.** The first game you finish in a day pays that day's amount. The amount follows the streak already shown beside it: day 1 pays 10, each day after 5 more, 40 from day 7 on. When the streak starts over, so does the amount.
 - **All three.** Finishing every one of Plor's daily games on the same day pays 10 more. A day on which one of them has no puzzle pays no such bonus.
@@ -45,7 +47,7 @@ Claude's calls, for the human to change:
 - **34a, the mock:** the coin, the counter and the pop-up (made; `docs/research/mocks/34a/`).
 - **34b, earning:** the two tables, the daily amount, the bonus for all three, the counter and the pop-up.
 - **34c, the weekly pay.**
-- **34d, the shop of frames:** the human, 2026-12-24: "think of frames as like whenever on leaderboard or whatever. Like right now, there's no outline that separates between like your little place in the leaderboard ranking", "You can think of some of them as like common, some of them as like legendary." So a frame goes round a player's place on a board. Ten are being drawn first; prices are still to ask.
+- **34d, the shop of frames:** the human, 2026-12-24: "think of frames as like whenever on leaderboard or whatever. Like right now, there's no outline that separates between like your little place in the leaderboard ranking", "You can think of some of them as like common, some of them as like legendary." So a frame goes round a player's place on a board. Its design is below.
 
 ## Source
 - The human's words and answers above.
@@ -59,6 +61,21 @@ Claude's calls, for the human to change:
 - One route works out what is due from the runs and the points ledger, writes it with `on conflict do nothing`, and returns the balance and the payments not yet seen. The app calls it on opening and after a finished game. No scheduler, as the points ledger has none.
 - **Security change, for the human's approval:** the two tables, row-level security on; `plor_app` may read and add rows in the ledger, never change or delete them, and read, add and change rows in `dabloon_seen`. No other role gets anything. The server alone decides amounts; the browser sends none.
 - **Known limit:** three accounts run by one person still make a board that pays. Dabloons can't be traded or bought, so it gains that person only their own frames.
+
+## Design (34d, the shop; for the human's approval)
+Mock: `docs/research/mocks/34d/`, playable.
+- **Opening it.** The coin counter becomes a link to `/shop`, in the top bar and the sidebar. No fifth tab.
+- **The page.** Three cards, Common, Rare and Legendary. Each frame is shown round the player's own row, with its name and one button: the price; the price greyed with "400 to go" when they can't afford it; "Wear" once bought; "Wearing", which takes it off.
+- **Buying** takes two presses, the second on "Buy for 750?", because it can't be undone. A frame just bought is worn at once. One frame is worn at a time.
+- **Where it shows.** Round the player's row on every board, today's, yesterday's, the weeks' and the overall, for everyone who can see that board, and round the name at the top of Me and of their profile. A framed row gets room above and below so nothing covers the next row.
+- **Frames, eight to start,** from the frames mock (https://claude.ai/artifact/QQAgLPK7JGLcRkCE8cLqrX): Ticket and Taped note common; Circuit, Neon and Vines rare; Frost, Molten and Gilded legendary. Drawn in code; painted art could replace one later and the shop stays the same. Under reduced motion they stand still.
+- **What a frame costs and is** lives in code (`src/config/tunables.ts` and one file of frames), so a new frame needs no migration.
+- `private.dabloon_purchase`: one row per frame bought (player, frame, price paid, when), unique on player and frame. A balance becomes the ledger's sum less the purchases'.
+- `private.profile.frame`: the frame worn, or none. It references the player's own purchase, so no one can wear a frame they haven't bought, whatever the browser sends.
+- Buying locks the player's profile row, then checks the balance and writes, so two presses at once can't spend the same dabloons twice.
+- **Security change, for the human's approval:** the new table, row-level security on; `plor_app` may read and add rows, never change or delete them. `plor_app` may also update `profile.frame`. No other role gets anything. The browser sends only a frame's name; the server decides the price. It needs `npx supabase db push` before the merge.
+
+Claude's calls, for the human to change: no refunds; a price change later doesn't touch what was bought; the frames mock's five rarities become the three that have a price.
 
 ## Acceptance criteria
 34a:
@@ -80,6 +97,15 @@ Claude's calls, for the human to change:
 - [x] A week pays once, whenever it is asked for (db test).
 - [x] A week's payments show together in one pop-up with the place on each board, and the counter ends on their sum, on a phone and a computer (e2e, `@visual`).
 
+34d:
+- [x] The mock buys, wears and takes off a frame as the design says and doesn't scroll sideways: `node docs/research/mocks/34d/check.mjs <folder>` exits 0.
+- [ ] The human has said yes to the design and its security change.
+- [ ] Buying takes the price off the balance; too few dabloons, a frame already owned or an unknown one is refused and changes nothing (db test).
+- [ ] Two purchases at once with dabloons for one: one succeeds (db test with two open connections).
+- [ ] A player can't wear a frame they haven't bought, and `plor_app` can't change or delete a purchase (database test).
+- [ ] A friend and a group member see the frame round the player's row on each board, and on their profile (db test and e2e, `@visual`).
+- [ ] Every frame keeps the name and points at 4.5:1 or more in every theme (test).
+
 ## Out of scope
 - Pay for live games: it comes with Favorites (M33), with a daily cap, from its own question.
 - Spins, comment frames, emotes, buying with money, trading, gifts.
@@ -94,6 +120,7 @@ Claude's calls, for the human to change:
 | 2 a week | the most weekly payments | the same |
 | 3 | scorers a board needs to pay | the same |
 | 2026-12-24 | the launch day; earlier days pay nothing | the day the ticket was approved |
+| 250, 750, 2,000 | a common, rare and legendary frame | answer 6 |
 | 2.4 s, 2 s, 4 s | how long the daily, all-three and weekly pop-ups stay | the mock, by eye |
 | 620 ms, 45 ms apart; 6, 4, 10 coins | the coins' flight | the mock, by eye |
 
