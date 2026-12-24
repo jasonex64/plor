@@ -1,4 +1,4 @@
-// A visitor plays game 1 or game 2 with no account (docs/milestones/M18-guest-play.md, 18c to 18e): "Play without an account" on a game's card on the front page,
+// A visitor plays game 1 or game 2 with no account (docs/milestones/M18-guest-play.md, 18c to 18e): Play on a game's tile on the front page,
 // Start with Cloudflare's always-pass test keys (CI's .env.local, .github/workflows/e2e.yml), the run through the guest routes to
 // its end (game 1) or through the seven rounds (game 2), its result with the peek at what an account adds (and Share, game 1),
 // and none of the account screens. A signed-in player still plays through /api/run and sees no peek; a guest who makes an
@@ -8,6 +8,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { asked, finishClockRun } from "./game";
+import { lowContrast } from "./looks";
 import { play, RUN, signInAndPick } from "./players";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
@@ -39,8 +40,8 @@ test.afterAll(async () => {
 // The peek under a guest's result (src/app/guest-peek.tsx): the words name the region, the link goes where every Sign in
 // goes (answer 33), and the drawn stand-in, blurred, is hidden from screen readers (answer 15).
 const PEEK = "Make an account to keep your streak, see your friends and play today's game for points";
-// A game's card on the signed-out front page, and its way in (M20 20n-7, answer 98).
-const playAsGuest = (page: Page, game: typeof GAME | typeof SUBSTRINGS) => page.getByRole("region", { name: game.name, exact: true }).getByRole("link", { name: "Play without an account", exact: true });
+// A game's tile on the signed-out front page, and its way in (docs/milestones/M27-front-page.md, 27b).
+const playAsGuest = (page: Page, game: typeof GAME | typeof SUBSTRINGS) => page.getByRole("region", { name: game.name, exact: true }).getByRole("link", { name: "Play", exact: true });
 const peek = (page: Page) => page.getByRole("region", { name: PEEK, exact: true });
 async function expectPeek(region: Locator): Promise<void> {
   await expect(region).toBeVisible();
@@ -94,6 +95,9 @@ test("a visitor plays game 1 as a guest from the front page, through the guest r
   await page.goto("/");
   const card = page.getByRole("region", { name: GAME.name, exact: true });
   await expect(card.getByRole("link", { name: "Result", exact: true })).toBeVisible();
+  // With the guest's own points in place of the tile's line (M27 27b).
+  await expect(card.getByText("35 points", { exact: true })).toBeVisible();
+  await expect(card.getByText("Three questions, one clock.", { exact: true })).toHaveCount(0);
   await expect(playAsGuest(page, GAME)).toHaveCount(0);
 });
 
@@ -149,6 +153,7 @@ test("a visitor plays game 2 as a guest from the front page, through the guest r
   await page.goto("/");
   const card = page.getByRole("region", { name: SUBSTRINGS.name, exact: true });
   await expect(card.getByRole("link", { name: "Result", exact: true })).toBeVisible();
+  await expect(card.getByText(/^\d+ points$/)).toBeVisible();
   await expect(playAsGuest(page, SUBSTRINGS)).toHaveCount(0);
 });
 
@@ -223,62 +228,78 @@ test("the front page shows the sign-in form only at /?sign-in", async ({ page })
   await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toHaveCount(0);
 });
 
-// M20 20n-7 (the second look audit's finding 5; docs/milestones/M20-design-rules-and-clean-up.md, answers 97 to 103):
-// the signed-out front page is one line saying what Plor is, then the two game cards as Today's are, each with its
-// emblem and "Play without an account", then how each game works, then one outlined "Sign in to see how your friends
-// did". At /?sign-in the form is first, above the cards, and holds the page's one raised button.
-test("the signed-out front page is one line, the two game cards with their emblems, how the games work, then Sign in", { tag: "@visual" }, async ({ page }) => {
+// M27 27b (docs/milestones/M27-front-page.md): the signed-out front page is one line saying what Plor is, the day once,
+// then a tile for each game in the game's colour all over, with its emblem and name, a picture, one line, Play and How
+// to play; then "Better with friends" with the link to sign in, and when the next puzzles start. At /?sign-in the form
+// is first, above the tiles, and holds the page's one raised button (M20, answer 47).
+test("the signed-out front page is one line, the day once, a tile for each game, then friends with Sign in and the countdown", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
   const line = page.getByText("Plor is a small site with three daily word games.");
-  const cards = [
-    [page.getByRole("region", { name: GAME.name, exact: true }), GAME],
-    [page.getByRole("region", { name: SUBSTRINGS.name, exact: true }), SUBSTRINGS],
-  ] as const;
-  const words = page.getByRole("heading", { level: 2, name: `How ${GAME.name} works`, exact: true });
-  const signIn = page.getByRole("link", { name: "Sign in to see how your friends did", exact: true });
+  const tiles = [GAME, SUBSTRINGS].map((game) => [page.getByRole("region", { name: game.name, exact: true }), game] as const);
+  const friends = page.getByRole("region", { name: "Better with friends", exact: true });
+  const next = page.getByRole("region", { name: "Next puzzles in", exact: true });
+  const signIn = friends.getByRole("link", { name: "Sign in to see how your friends did", exact: true });
   const raised = page.locator("a[class*='primary'], button[class*='primary']").filter({ visible: true });
   const top = async (el: Locator) => (await el.boundingBox())!.y;
 
-  for (const [card, game] of cards) {
-    await expect(card.getByRole("heading", { level: 2, name: game.name, exact: true })).toBeVisible();
-    await expect(card.locator("svg[data-emblem]")).toHaveCount(1);
-    await expect(card.getByText(/^\d+ (questions|rounds)$/)).toBeVisible();
+  for (const [tile, game] of tiles) {
+    await expect(tile.getByRole("heading", { level: 2, name: game.name, exact: true })).toBeVisible();
+    await expect(tile.locator("svg[data-emblem]")).toHaveCount(1);
     await expect(playAsGuest(page, game)).toHaveAttribute("href", game.path);
-    // Offbeat's How to play is on its game screen, under Start; Fragments' is on its card.
-    await expect(card.getByRole("button", { name: "How to play", exact: true })).toHaveCount(game === GAME ? 0 : 1);
-    // The band is one line with its dot, or, in a card too narrow for that, the day under the name with no dot.
-    const band = await card.getByRole("heading", { level: 2, name: game.name, exact: true }).evaluate((h2) => {
-      const [dot, day] = [h2.parentElement!.querySelector("span")!, h2.parentElement!.querySelector("p")!];
-      return { dot: dot.checkVisibility(), oneLine: day.getBoundingClientRect().top < h2.getBoundingClientRect().bottom };
+    await expect(tile.getByRole("button", { name: "How to play", exact: true })).toHaveCount(1);
+    // One line of words, and no chips, day or countdown of the tile's own.
+    await expect(tile.locator("p").filter({ visible: true })).toHaveCount(1);
+    // The game's colour is the whole tile, and its words are at 4.5 to 1 on it (WCAG 1.4.3).
+    const card = tile.locator(":scope > div");
+    const drawn = await card.evaluate((el) => {
+      const probe = document.createElement("span");
+      el.append(probe);
+      probe.style.color = "var(--game)";
+      const game = getComputedStyle(probe).color;
+      probe.remove();
+      return { fill: getComputedStyle(el).backgroundColor, game };
     });
-    expect(band.dot, game.name).toBe(band.oneLine);
+    expect(drawn.fill, game.name).toBe(drawn.game);
+    expect(await lowContrast(card), game.name).toEqual([]);
   }
-  await expect(page.getByRole("heading", { level: 2, name: `How ${SUBSTRINGS.name} works`, exact: true })).toBeVisible();
+  // The day is on the page once.
+  await expect(page.getByText(/^\w+day \d{1,2} \w+$/)).toHaveCount(1);
   await expect(signIn).toHaveAttribute("href", "/?sign-in");
-  // Down the page: the line, the cards, the words, Sign in.
-  const order = [await top(line), await top(cards[0][0]), await top(words), await top(signIn)];
+  await expect(next.getByRole("timer")).toHaveText(/^\d{1,2}:\d\d:\d\d$/);
+  // The friends' rows are a drawing: no names, no points, nothing read out.
+  await expect(friends.getByRole("list")).toHaveCount(0);
+  // Down the page: the line, the tiles, friends with Sign in, the countdown.
+  const order = [await top(line), await top(tiles[0][0]), await top(friends), await top(next)];
   expect(order).toEqual([...order].sort((a, b) => a - b));
-  // The one raised button is the first game's Play; Sign in is outlined.
+  // The one raised button is the first game's Play; the other tiles' are flat and as wide.
   await expect(raised).toHaveCount(1);
   await expect(raised).toHaveAttribute("href", GAME.path);
-  // Side by side on a computer, the carousel on a phone, as Today's cards.
-  const carousel = page.getByRole("group", { name: "Today's games", exact: true });
+  const widths = await Promise.all(tiles.map(async ([, game]) => (await playAsGuest(page, game).boundingBox())!.width));
+  expect(Math.abs(widths[0] - widths[1])).toBeLessThanOrEqual(1);
+  // Side by side on a computer, one under another on a phone, each as wide and, in a row, as tall as the other; no
+  // carousel.
+  await expect(page.getByRole("group", { name: "Today's games", exact: true })).toHaveCount(0);
+  const [first, second] = await Promise.all(tiles.map(([tile]) => tile.boundingBox()));
+  expect(second!.width).toBeCloseTo(first!.width, 0);
   if (page.viewportSize()!.width >= 768) {
-    await expect(carousel).toHaveCount(0);
-    expect(await top(cards[0][0])).toBe(await top(cards[1][0]));
+    expect(second!.y).toBe(first!.y);
+    expect(second!.height).toBeCloseTo(first!.height, 0);
   } else {
-    await expect(carousel).toBeVisible();
+    expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height);
+    // The main button is in the first screen.
+    await expect(raised).toBeInViewport();
   }
 
-  // Sign in opens the form first on the page, in view, above the cards; it holds the raised button now.
+  // Sign in opens the form first on the page, in view, above the tiles; it holds the raised button now.
   await signIn.click();
   await expect(page).toHaveURL(/\/\?sign-in$/);
   const email = page.getByLabel("Email");
   await expect(email).toBeInViewport();
-  expect(await top(email)).toBeLessThan(await top(cards[0][0]));
-  await expect(cards[0][0].locator("[class*='primary']").filter({ visible: true })).toHaveCount(0);
+  expect(await top(email)).toBeLessThan(await top(tiles[0][0]));
+  await expect(tiles[0][0].locator("[class*='primary']").filter({ visible: true })).toHaveCount(0);
   await expect(raised).toHaveCount(1);
   await expect(signIn).toHaveCount(0);
+  await expect(friends).toBeVisible();
 });
 
 // Start pressed before Cloudflare's script has loaded waits for it, up to BOT_CHECK_LOAD_MS, and then plays; it isn't
