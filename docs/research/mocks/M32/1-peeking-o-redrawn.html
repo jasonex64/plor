@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plor mascot, round one</title>
+<meta name="claude:search" content="A design sheet for the character in the o of the Plor logo. It shows the current drawing beside four redrawn directions, each as a large mark, inside the word, at small icon sizes, with a few facial expressions, on a light and a dark background. A mascot sheet, logo exploration, character study.">
+<style>
+  :root { --bg:#fafaf8; --text:#1a1a18; --mute:#6b6b66; --line:#e3e3de; --card:#ffffff; --night:#121212; --nightText:#ededea; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.4; }
+  main { max-width:1120px; margin:0 auto; padding:28px 16px 56px; }
+  h1 { font-size:1.75rem; margin:0 0 4px; }
+  .sub { color:var(--mute); margin:0 0 24px; max-width:60ch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1.5px solid var(--text); border-radius:14px; overflow:hidden; display:grid; grid-template-rows:auto auto auto auto 1fr; }
+  .head { padding:14px 16px 12px; min-height:136px; }
+  .head h2 { font-size:1.125rem; margin:0 0 2px; display:flex; gap:8px; align-items:baseline; }
+  .head h2 span { font-size:.8125rem; font-weight:600; color:var(--mute); }
+  .head p { margin:0; color:var(--mute); font-size:.875rem; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; }
+  .pane { display:flex; align-items:center; justify-content:center; }
+  .pane.paper { background:var(--bg); color:var(--text); }
+  .pane.night { background:var(--night); color:var(--nightText); }
+  .big { height:176px; }
+  .big svg { width:104px; height:104px; }
+  .wordrow { height:84px; border-top:1.5px solid var(--line); }
+  .night.wordrow { border-top-color:#2a2a2a; }
+  .wordrow svg { height:34px; width:auto; overflow:visible; }
+  .small { height:60px; gap:14px; border-top:1.5px solid var(--line); }
+  .night.small { border-top-color:#2a2a2a; }
+  .faces { display:grid; grid-template-columns:repeat(4,1fr); padding:14px 8px 12px; border-top:1.5px solid var(--text); align-self:end; }
+  .faces figure { margin:0; display:grid; justify-items:center; gap:4px; }
+  .faces svg { width:52px; height:52px; }
+  .faces figcaption { font-size:.75rem; color:var(--mute); }
+  .now { margin-bottom:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); grid-template-rows:none; }
+  .now .head { grid-column:span 2; min-height:0; align-self:center; }
+  .now .pane { height:132px; border:0; }
+  .now .big svg { width:84px; height:84px; }
+  @media (max-width:560px) { .head { min-height:0; } }
+  .ring { fill:#2457d6; }
+  .night .ring { fill:#7ea6ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Plor mascot, round one</h1>
+  <p class="sub">Same idea every time: a round blue o, a white guy inside with a soft point on top, eyes on the next letter. What changes is how much character he has. The l is drawn level with the P in all four.</p>
+  <div id="now"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+const FACE = "#ffffff", INK = "#1a1a18";
+const two = n => Math.round(n * 100) / 100;
+
+// The white shape: a circle whose top rises into a soft point. `tip` adds a narrow peak on a wide shoulder, so it
+// reads as a droplet and not as a pinched bulb.
+function facePath({ cx, cy, r, h = 6, at = 0.12, wide = 0.5, narrow = 0.16, lean = 0.25, curl = 0 }) {
+  const pts = [];
+  for (let i = 0; i < 360; i++) {
+    const a = ((i - 180) * Math.PI) / 180;
+    const u = a - at;
+    const shoulder = Math.exp(-(u * u) / (2 * wide * wide));
+    const peak = Math.exp(-(u * u) / (2 * narrow * narrow));
+    const b = 0.35 * shoulder + 0.65 * peak;
+    const rr = r + h * b;
+    pts.push([cx + rr * Math.sin(a) + h * (lean + curl * peak) * peak, cy - rr * Math.cos(a)]);
+  }
+  return "M" + pts.map(([x, y]) => two(x) + " " + two(y)).join("L") + "Z";
+}
+
+// The current drawing's face, as src/app/logo-shape.ts makes it.
+function oldFacePath({ cx, cy, r, h, w, lean }) {
+  const pts = [];
+  for (let i = 0; i < 720; i++) {
+    const a = ((i - 360) * Math.PI) / 360;
+    const u = (a - 0.1) / w;
+    const bump = Math.pow(1 / (1 + u * u), 1.2);
+    const rr = r + h * bump;
+    pts.push([cx + rr * Math.sin(a) + h * lean * bump, cy - rr * Math.cos(a)]);
+  }
+  return "M" + pts.map(([x, y]) => two(x) + " " + two(y)).join("L") + "Z";
+}
+
+let uid = 0;
+function eyes(e, mood) {
+  const [x1, x2] = e.x, { y, rx, ry } = e;
+  const sw = e.stroke || 2.6;
+  const arc = (x, up) => `<path d="M${x - rx} ${y + (up ? 1.5 : -0.5)}Q${x} ${y + (up ? -ry * 0.9 : ry * 0.55)} ${x + rx} ${y + (up ? 1.5 : -0.5)}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  if (mood === "blink") return arc(x1, false) + arc(x2, false);
+  if (mood === "happy") return arc(x1, true) + arc(x2, true);
+  if (mood === "shock") {
+    const r = rx * 0.72;
+    return [x1, x2].map(x => `<circle cx="${x - 1}" cy="${y - 1}" r="${r}" fill="${INK}"/>` + (e.hl ? `<circle cx="${x - 1 + r * 0.3}" cy="${y - 1 - r * 0.35}" r="${r * 0.3}" fill="${FACE}"/>` : "")).join("");
+  }
+  let out = "";
+  const id = "lid" + uid++;
+  const lid = mood === "smug" ? 0.42 : e.lid || 0;
+  if (lid) {
+    // A slanted lid: everything above the line is hidden.
+    const top = y - ry + 2 * ry * lid;
+    out += `<clipPath id="${id}"><path d="M0 ${top + 1.2}L64 ${top - 1.2}V64H0Z"/></clipPath>`;
+  }
+  out += `<g${lid ? ` clip-path="url(#${id})"` : ""}>`;
+  for (const x of [x1, x2]) {
+    out += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${INK}"/>`;
+    if (e.hl) out += `<circle cx="${x + rx * 0.3}" cy="${y - ry * 0.38 + (lid ? ry * lid * 0.9 : 0)}" r="${rx * (lid ? 0.26 : 0.34)}" fill="${FACE}"/>`;
+    if (e.hl2 && !lid) out += `<circle cx="${x - rx * 0.35}" cy="${y + ry * 0.4}" r="${rx * 0.16}" fill="${FACE}"/>`;
+  }
+  out += "</g>";
+  if (lid) {
+    const top = y - ry + 2 * ry * lid;
+    for (const x of [x1, x2]) out += `<path d="M${x - rx - 0.6} ${top + 0.4 + (32 - x) * 0.0375}L${x + rx + 0.6} ${top + 0.4 + (32 - x) * 0.0375 - (2 * rx + 1.2) * 0.0375}" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+  }
+  return out;
+}
+
+function mouth(m, mood) {
+  if (!m) return "";
+  const { x, y, w } = m, s = m.stroke || 2.2;
+  const line = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${s}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (mood === "shock") return `<ellipse cx="${x}" cy="${y + 1.2}" rx="${w * 0.3}" ry="${w * 0.42}" fill="${INK}"/>`;
+  if (mood === "happy") return `<path d="M${x - w * 0.55} ${y - 0.6}Q${x} ${y + w * 1.15} ${x + w * 0.55} ${y - 0.6}Z" fill="${INK}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  if (mood === "smug" || m.kind === "smirk") return line(`M${x - w * 0.45} ${y + 0.6}Q${x + w * 0.15} ${y + w * 0.5} ${x + w * 0.6} ${y - w * 0.3}`);
+  if (m.kind === "none") return "";
+  return line(`M${x - w * 0.5} ${y}Q${x} ${y + w * 0.55} ${x + w * 0.5} ${y}`);
+}
+
+// One character in a 64 box. d: { ring, face, eyes, mouth, cheeks, ledge, old }.
+function guy(d, mood = "open") {
+  let s = `<circle class="ring" cx="32" cy="32" r="${d.ring}"/>`;
+  if (d.ledge) {
+    const id = "hole" + uid++;
+    s += `<clipPath id="${id}"><circle cx="32" cy="32" r="${d.ring}"/></clipPath><g clip-path="url(#${id})">`;
+  }
+  const fp = d.old ? oldFacePath(d.face) : facePath(d.face);
+  s += `<path d="${fp}" fill="${FACE}" stroke="${FACE}" stroke-width="${d.old ? 2 : 1}" stroke-linejoin="round"/>`;
+  if (d.cheeks && mood !== "shock") for (const x of d.cheeks.x) s += `<ellipse cx="${x}" cy="${d.cheeks.y}" rx="${d.cheeks.rx}" ry="${d.cheeks.ry}" fill="#ff9fb0" opacity=".75"/>`;
+  s += eyes(d.eyes, mood) + mouth(d.mouth, mood);
+  if (d.ledge) {
+    // He looks over the ring's own rim: the blue comes up over his chin, and two hands hold on.
+    const { y, dip } = d.ledge;
+    s += `<path class="ring" d="M0 ${y}Q32 ${y + dip} 64 ${y}V64H0Z"/>`;
+    for (const x of d.ledge.hands) s += `<ellipse cx="${x}" cy="${y + dip * (1 - Math.pow((x - 32) / 32, 2)) + 0.6}" rx="3.9" ry="4.4" fill="${FACE}" stroke="#2457d6" stroke-opacity=".0"/>`;
+    s += "</g>";
+  }
+  return s;
+}
+const svg = (d, mood) => `<svg viewBox="0 0 64 64" aria-hidden="true">${guy(d, mood)}</svg>`;
+
+// The word: P, l and r in round strokes 8 wide; he is the o, 34 tall. lTop 4 is today's l; 14 is level with the P.
+function word(d, lTop) {
+  const k = 17 / d.ring;
+  return `<svg viewBox="6 ${Math.min(lTop, 10) - 4} 104 ${58 - Math.min(lTop, 10)}" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M10 14V50M10 14h9a9.5 9.5 0 0 1 0 19H10"/><path d="M44 ${lTop}V50"/>
+    <g stroke="none" transform="translate(${69 - 32 * k} ${38 - 32 * k}) scale(${k})">${guy(d)}</g>
+    <path d="M94 26V50M94 37a11 11 0 0 1 11-11h1"/></svg>`;
+}
+
+const NOW_FULL = { old: true, ring: 28, face: { cx: 32, cy: 36, r: 14.5, h: 6.2, w: 0.14, lean: 0.2 }, eyes: { x: [34, 42], y: 37, rx: 2.9, ry: 4.1 } };
+const NOW_SMALL = { old: true, ring: 31, face: { cx: 32, cy: 37, r: 18, h: 8, w: 0.14, lean: 0.2 }, eyes: { x: [31.5, 42], y: 39.5, rx: 3.8, ry: 5 } };
+
+const SHEET = [
+  { key: "Now", name: "As he is", line: "Small dot eyes set close and low, a pinched point, no expression. That is where derpy comes from.", lTop: 4, full: NOW_FULL, small: NOW_SMALL, moods: [] },
+  { key: "A", name: "Bright eyes", line: "The smallest change. Bigger eyes with a glint, set wider and higher, and the point smoothed into a droplet.",
+    full: { ring: 29, face: { cx: 32, cy: 35.5, r: 18, h: 7.5 }, eyes: { x: [30.5, 43], y: 35.5, rx: 3.7, ry: 5.4, hl: true }, mouth: { kind: "none", x: 37, y: 45, w: 7 } },
+    small: { ring: 31, face: { cx: 32, cy: 36.5, r: 20.5, h: 7.5 }, eyes: { x: [29.5, 44], y: 37, rx: 4.5, ry: 6.3, hl: true }, mouth: { kind: "none", x: 37, y: 47.5, w: 8 } } },
+  { key: "B", name: "Over the rim", line: "He really peeks. The blue comes up over his chin and two hands hold on, so the o is his hiding spot.",
+    full: { ring: 29, face: { cx: 32, cy: 36, r: 17.5, h: 7 }, eyes: { x: [30.5, 42.5], y: 34, rx: 3.7, ry: 5.2, hl: true }, ledge: { y: 42, dip: 4, hands: [17.5, 48.5] } },
+    small: { ring: 31, face: { cx: 32, cy: 37, r: 19.5, h: 7 }, eyes: { x: [29.5, 43.5], y: 34.5, rx: 4.5, ry: 6, hl: true }, ledge: { y: 43, dip: 4, hands: [16, 50] } } },
+  { key: "C", name: "Smirk", line: "Half-closed eyes and a crooked little grin. He knows the answer and he is not telling you.",
+    full: { ring: 29, face: { cx: 32, cy: 35.5, r: 18, h: 8, curl: 0.5 }, eyes: { x: [30.5, 43], y: 35, rx: 3.9, ry: 5.2, hl: true, lid: 0.34 }, mouth: { kind: "smirk", x: 38, y: 45, w: 8 } },
+    small: { ring: 31, face: { cx: 32, cy: 36.5, r: 20.5, h: 8, curl: 0.5 }, eyes: { x: [29.5, 44], y: 36.5, rx: 4.6, ry: 6, hl: true, lid: 0.34 }, mouth: { kind: "smirk", x: 38.5, y: 48, w: 9, stroke: 2.8 } } },
+  { key: "D", name: "Soft and round", line: "The cute one. He fills the o, with big shiny eyes, pink cheeks and a small smile.",
+    full: { ring: 29, face: { cx: 32, cy: 34.5, r: 21, h: 6, wide: 0.6 }, eyes: { x: [28.5, 43.5], y: 35, rx: 4.6, ry: 6.4, hl: true, hl2: true }, mouth: { kind: "smile", x: 36, y: 43.5, w: 5.5 }, cheeks: { x: [20.5, 50], y: 43, rx: 3.6, ry: 2.3 } },
+    small: { ring: 31, face: { cx: 32, cy: 35, r: 24, h: 5.5, wide: 0.6 }, eyes: { x: [27.5, 44.5], y: 36, rx: 5.2, ry: 7.2, hl: true, hl2: true }, mouth: { kind: "smile", x: 36, y: 46, w: 6.5, stroke: 2.6 }, cheeks: { x: [18.5, 51.5], y: 45.5, rx: 4, ry: 2.6 } } },
+];
+
+const MOODS = [["open", "Looking"], ["blink", "Blink"], ["happy", "Happy"], ["shock", "Caught"]];
+const now = SHEET[0];
+const both = (cls, inner) => `<div class="pane paper ${cls}">${inner}</div><div class="pane night ${cls}">${inner}</div>`;
+document.getElementById("now").innerHTML = `<section class="card now" data-key="Now"><div class="head"><h2>${now.name} <span>today</span></h2><p>${now.line}</p></div>${both("big", svg(now.full))}${both("wordrow", word(now.small, 4))}</section>`;
+document.getElementById("grid").innerHTML = SHEET.slice(1).map(v => {
+  const lTop = v.lTop ?? 14;
+  const pane = (cls, inner) => `<div class="pane paper ${cls}">${inner}</div><div class="pane night ${cls}">${inner}</div>`;
+  const tiny = [32, 16].map(px => `<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${guy(v.small)}</svg>`).join("");
+  const moods = v.moods ?? MOODS;
+  return `<section class="card" data-key="${v.key}">
+    <div class="head"><h2>${v.key === "Now" ? "" : v.key + ". "}${v.name}${v.key === "Now" ? " <span>today</span>" : ""}</h2><p>${v.line}</p></div>
+    <div class="pair">${pane("big", svg(v.full))}</div>
+    <div class="pair">${pane("wordrow", word(v.small, lTop))}</div>
+    <div class="pair">${pane("small", tiny)}</div>
+    <div class="faces">${moods.length ? moods.map(([m, label]) => `<figure>${svg(v.full, m)}<figcaption>${label}</figcaption></figure>`).join("") : ""}</div>
+  </section>`;
+}).join("");
+</script>
+</body>
+</html>
