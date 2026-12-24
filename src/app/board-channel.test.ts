@@ -25,13 +25,8 @@ describe("changesThread", () => {
     expect(changesThread(nudge({ groupId: OTHER }), { group: GROUP })).toBe(false);
   });
 
-  it("leaves both alone for reactions on runs", () => {
-    expect(changesThread(nudge({ type: "run_reactions_changed" }), "feed")).toBe(false);
-    expect(changesThread(nudge({ type: "run_reactions_changed" }), { group: GROUP })).toBe(false);
-  });
-
   it("reloads both for a payload version it doesn't know", () => {
-    expect(changesThread(nudge({ v: 2, type: "run_reactions_changed" }), "feed")).toBe(true);
+    expect(changesThread(nudge({ v: 2 }), "feed")).toBe(true);
     expect(changesThread(nudge({ v: 2 }), { group: GROUP })).toBe(true);
   });
 });

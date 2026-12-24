@@ -130,7 +130,7 @@ test("the streak pill is a 44px target in the top bar and the sidebar, and looks
     expect(box.height, `${size.width}px`).toBeLessThan(44);
     // 44px tall about the pill's middle: at the area's corners and the middle of its top and bottom edges, 21px above
     // and below the middle, a tap reaches the link, and no other control lies anywhere under that point. The area is as
-    // wide as the pill inside its 1.5px border (the ::after is placed in the padding box), so the corners are 2px in.
+    // wide as the pill, so its corners are measured 2px in.
     const points = [box.x + 2, box.x + box.width / 2, box.x + box.width - 2].flatMap((x) => [-21, 21].map((dy) => ({ x, y: box.y + box.height / 2 + dy })));
     const reach = await page.evaluate((points) =>
       points.map(({ x, y }) => {

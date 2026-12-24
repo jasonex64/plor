@@ -14,7 +14,7 @@ import { createPortal } from "react-dom";
 import type { ClockState } from "@/game/clock-state";
 import type { Profile, Settings } from "@/lib/profile";
 import { api } from "@/lib/api-client";
-import { Avatar } from "./avatar";
+import { PlayerAvatar } from "./player-link";
 import { useBodyFlag } from "./body-flag";
 import { ButtonLink } from "./button-link";
 import { useCountdown } from "./countdown";
@@ -264,7 +264,7 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
           <Wordmark />
         </span>
         <div className={styles.who}>
-          <Avatar name={profile.username} />
+          <PlayerAvatar name={profile.username} username={profile.username} me />
           <StreakPill days={streak} />
         </div>
         <ul className={styles.tabs}>
@@ -341,7 +341,7 @@ function StreakPill({ days }: { days: number }) {
   const newRank = useNew("streak.rank", rank.name);
   return (
     <Link href="/streak" transitionTypes={FORWARD} className={styles.streak}>
-      <span className={newRank ? kit.pop : undefined}>
+      <span className={newRank ? `${styles.flower} ${kit.pop}` : styles.flower}>
         <RankFlower rank={rank} size={22} />
       </span>
       <CountUp name="streak.days" value={days} />

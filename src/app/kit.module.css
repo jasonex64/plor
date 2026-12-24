@@ -85,24 +85,6 @@
   background: var(--surface);
 }
 
-/* A row that opens (a friend's row on Friends today, src/app/board.tsx; M25 25a): its summary is the whole row, 44px
-   tall for one line, the controls' height (docs/DESIGN.md; docs/milestones/M14-14b-23-small-jumps-and-finds.md, answer 4). */
-.row:has(> details) {
-  padding-block: 0;
-}
-
-.row > details {
-  flex: 1;
-}
-
-.row > details > summary {
-  padding-block: calc((44px - 1lh) / 2);
-}
-
-.row > details[open] {
-  padding-bottom: 8px;
-}
-
 /* A card that is a heading until it is tapped (fold.tsx; M25 25c): the heading, its count at the card's right, then the
    arrow that says the card opens, turned down while it is open; one control, 44px tall. The arrow is not read out: the
    summary says whether it is open itself. Open, its parts are 10px apart, as a card's are. */
@@ -200,8 +182,7 @@
 }
 
 /* A row's second line, under its words: the reactions used, wrapping (mockup 3's .reacts, 6px under a comment's
-   words; Delete and Report moved behind the ⋯ in 14b-13). A comment's and a friend's row on the live board (M14 14b-8e: beside the words, the reactions
-   covered a friend's name on phones). */
+   words; Delete and Report moved behind the ⋯ in 14b-13). */
 .below {
   display: flex;
   flex-wrap: wrap;
@@ -445,14 +426,9 @@ button.link {
   --on-game: var(--on-tilt);
 }
 
-/* The Balanced look (answers 34 and 56; src/app/admin/kit/looks.module.css, .balanced). A friend's result in the feed
-   keeps its box and carries its game's 4px edge inside its left (20h). A board's row is a hairline in --line with its
-   game's edge, none on the overall board, which is no one game's; your own row the accent edge, in bold. A comment has
+/* The Balanced look (answers 34 and 56; src/app/admin/kit/looks.module.css, .balanced). A board's row is a hairline in --line with its
+   game's edge inside its left, none on Friends today or the overall board, which are no one game's; your own row the accent edge, in bold. A comment has
    no box, so the card's ink edge is the one strong line. */
-.edge {
-  box-shadow: inset 4px 0 0 var(--game);
-}
-
 .board {
   border-color: var(--line);
   box-shadow: inset 4px 0 0 var(--game, transparent);

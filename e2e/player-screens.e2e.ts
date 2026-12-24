@@ -8,7 +8,7 @@ import { answerBox } from "./game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, play, signInAndPick, befriend, playToEnd, commentBox } from "./players";
+import { RUN, play, signInAndPick, befriend, playToEnd, commentBox, postButton, sent } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -101,7 +101,7 @@ test("a question's time running out on another page opens the friends feed there
   await page.goBack();
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Me" }).click();
   const feed = page.getByRole("complementary", { name: "Friends feed" });
-  await expect(feed.getByText("Finish today's game to join in.")).toBeVisible();
+  await expect(feed.getByText("Finish one of today's games to join in.")).toBeVisible();
   await expect(feed.getByRole("button", { name: "Post", exact: true })).toHaveCount(0);
   // The browser's clock is faked, the database's isn't: question 1's deadline is the run's started_at plus 20 seconds
   // (private.question_started_at), so the run is moved back past it, as if the time had passed there too.
@@ -147,9 +147,9 @@ test("the banner's Result opens the game screen at the result", async ({ browser
   expect(await top()).toBeGreaterThanOrEqual(56);
 });
 
-// Item 10: friends who have both played see each other's reactions (behind a ⋯ since 14b-13), and a 320px phone still
+// Item 10: friends who have both played react to each other's comments (behind a ⋯ since 14b-13), and a 320px phone still
 // doesn't scroll sideways with its popover open. (Answer 8, your own invite link, went with the links: M17 17c.)
-test("a board with reactions fits 320px", async ({ browser }) => {
+test("a comment's reactions fit 320px", async ({ browser }) => {
   test.slow();
   const host = await player(browser, "xf", PHONE);
   const guest = await (await browser.newContext({ viewport: PHONE })).newPage();
@@ -158,15 +158,17 @@ test("a board with reactions fits 320px", async ({ browser }) => {
   await befriend(guest, "xg", host, "xf");
   await guest.goto("/");
   await caught(guest);
+  await guest.goto("/");
+  await (await commentBox(guest)).fill("fits a small phone");
+  await postButton(guest).click();
+  await sent(guest, "/api/comments");
   await host.goto("/");
   await caught(host);
 
   await host.setViewportSize({ width: 320, height: 640 });
-  await host.goto("/friends");
-  const row = host.getByRole("region", { name: "Friends today" }).locator(":scope > ul > li").filter({ hasText: `xg${RUN}` });
-  // The ⋯ is in the opened row (M25 25a).
-  await row.locator("summary").click();
-  await row.getByRole("button", { name: /^React to / }).click();
+  await host.goto("/");
+  const row = host.getByRole("region", { name: "Feed" }).getByRole("article").filter({ hasText: "fits a small phone" });
+  await row.getByRole("button", { name: /^Actions for / }).click();
   await expect(row.getByRole("group", { name: "Reactions" }).getByRole("button").first()).toBeVisible();
   expect(await host.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

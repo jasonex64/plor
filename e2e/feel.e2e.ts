@@ -137,7 +137,7 @@ test("comments and reactions show at once, with Undo before they're sent", async
   await page.goto("/");
   await signInAndPick(page, "fu");
   await playToEnd(page);
-  const thread = page.getByRole("region", { name: `${GAME.name} comments` });
+  const thread = page.getByRole("region", { name: "Comments" });
   const toast = page.getByRole("status").filter({ has: page.getByRole("button", { name: "Undo" }) });
   const posts: number[] = [];
   page.on("request", (r) => {
@@ -189,10 +189,10 @@ test("comments and reactions show at once, with Undo before they're sent", async
   await (await commentBox(thread)).fill(`earlier ${RUN}`);
   await postButton(thread).click();
   await thread.getByRole("button", { name: "Earlier day" }).click();
-  await expect(thread.getByRole("heading", { level: 2 })).toContainText("Friends' comments on");
+  await expect(thread.getByRole("heading", { level: 2 })).toContainText("Comments on");
   await expect(thread.getByRole("listitem").filter({ hasText: `earlier ${RUN}` })).toHaveCount(0);
   await sent(page, "/api/comments");
-  await expect(thread.getByRole("heading", { level: 2 })).toContainText("Friends' comments on");
+  await expect(thread.getByRole("heading", { level: 2 })).toContainText("Comments on");
   await thread.getByRole("button", { name: "Later day" }).click();
   await expect(thread.getByRole("listitem").filter({ hasText: `earlier ${RUN}` })).toBeVisible();
 
@@ -218,7 +218,7 @@ test("a question shows its seconds with the prompt, and nothing else until the r
     page.getByRole("heading", { level: 2, name: GAME.name, exact: true }),
     page.getByRole("region", { name: `Your ${GAME.name}` }),
     page.getByRole("region", { name: "Yesterday's answers" }),
-    page.getByRole("region", { name: `${GAME.name} comments` }),
+    page.getByRole("region", { name: "Comments" }),
   ];
   for (const part of hidden) await expect(part).toHaveCount(0);
 
