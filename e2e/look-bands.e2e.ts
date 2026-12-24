@@ -1,9 +1,9 @@
 // The bands of the game cards wear their games' looks (docs/milestones/M20-20o-game-looks.md, 20o-3; answers 138 to
-// 140): on Today and on the signed-out front page, Offbeat's band is a strip of its sticker album and Fragments' a strip
+// 140): on Today, Offbeat's band is a strip of its sticker album and Fragments' a strip
 // of its marker doodle, and Tilt's its toy's (docs/milestones/M28-letter-values.md, 28d), marked data-look-band, in a light and a dark version by the theme's color-scheme. Only the band:
 // the emblem and the band's words are as they were, the card under it is Plor's own card in the theme's own colours, no
-// decoration crosses what the band says, nothing in it casts a shadow or moves, every text is at 4.5 to 1, and neither
-// page asks for a look's font. Offbeat's day is the fixture's and Fragments' this file's own, as today-games.e2e.ts's.
+// decoration crosses what the band says, nothing in it casts a shadow or moves, every text is at 4.5 to 1, and the
+// page asks for no look's font. Offbeat's day is the fixture's and Fragments' this file's own, as today-games.e2e.ts's.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { GAME, LETTER_VALUES, SUBSTRINGS } from "../src/platform/game";
@@ -67,7 +67,8 @@ async function scheme(page: Page, colorScheme: "light" | "dark") {
   await page.locator("main").evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((moving) => (moving instanceof CSSTransition ? moving.finished : null))));
 }
 
-// The page's three cards, as a signed-in player's Today and a visitor's front page both draw them.
+// Today's three cards. The signed-out front page's tiles are the game's colour all over and wear no look
+// (docs/milestones/M27-front-page.md, 27b).
 async function expectLookBands(page: Page) {
   await scheme(page, "light");
   for (const { game, look, mark } of BANDS) {
@@ -86,7 +87,7 @@ async function expectLookBands(page: Page) {
     const [mark24, nameBox] = [(await emblem.boundingBox())!, (await name.boundingBox())!];
     expect([mark24.width, mark24.height]).toEqual([24, 24]);
     expect(mark24.x + mark24.width).toBeLessThanOrEqual(nameBox.x);
-    // In the app's own font: neither page asks for a look's.
+    // In the app's own font: the page asks for no look's.
     for (const text of [name, day]) expect(await text.evaluate((el) => getComputedStyle(el).fontFamily)).toBe(await page.evaluate(() => getComputedStyle(document.body).fontFamily));
 
     // The look's decorations are for the eye only, cross neither the emblem nor the words, and nothing in the band casts
@@ -136,12 +137,6 @@ async function expectLookBands(page: Page) {
   expect(await page.evaluate(() => [...document.fonts].filter((face) => face.status !== "unloaded").map((face) => face.family))).not.toContainEqual(expect.stringMatching(LOOK_FONT));
   expect(await page.evaluate(() => [...document.fonts].filter((face) => face.status === "loaded").length)).toBeGreaterThan(0);
 }
-
-test("on the signed-out front page each game's band wears its look, light and dark, and only the band", { tag: "@visual" }, async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByText("Plor is a small site with three daily word games.")).toBeVisible();
-  await expectLookBands(page);
-});
 
 test("on Today each game's band wears its look, light and dark, and only the band", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");

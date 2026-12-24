@@ -73,11 +73,9 @@ function useRun({ onOver, onDayOver }: DayHooks, family: RunFamily = "account") 
 // next puzzle.
 // main: this card is the one in front on Today (src/app/today-games.ts), so its Play or Continue is the screen's one
 // raised button (docs/milestones/M20-design-rules-and-clean-up.md, answers 45 and 47).
-// family: a guest's card on the signed-out front page reads the guest's run, and its Play says "without an account"
-// (20n-7, answer 98).
-export function TodayBanner({ main, family = "account", ...hooks }: DayHooks & { main: boolean; family?: RunFamily }) {
-  const { clock, noPuzzle, error } = useRun(hooks, family);
-  if (clock) return <ClockTodayBanner run={clock} main={main} family={family} />;
+export function TodayBanner({ main, ...hooks }: DayHooks & { main: boolean }) {
+  const { clock, noPuzzle, error } = useRun(hooks);
+  if (clock) return <ClockTodayBanner run={clock} main={main} />;
   if (noPuzzle) return <NoPuzzleBanner msToReset={noPuzzle.msToReset} />;
   return error ? <p role="alert">{error}</p> : <BannerSkeleton />;
 }
@@ -124,7 +122,7 @@ function Waiting({ noPuzzle, error, onPlaying }: { noPuzzle: NoPuzzle | null; er
   );
 }
 
-function NoPuzzleBanner({ msToReset }: { msToReset: number }) {
+export function NoPuzzleBanner({ msToReset }: { msToReset: number }) {
   return (
     <Banner>
       <Facts facts={["There's no puzzle today."]} />
@@ -135,7 +133,7 @@ function NoPuzzleBanner({ msToReset }: { msToReset: number }) {
 
 // "Saturday 24 October", as round 5's game screen dates the day. A calendar date, read in UTC so it can't shift by a
 // day.
-function longDate(date: string): string {
+export function longDate(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 }
 
@@ -175,9 +173,6 @@ export function BannerSkeleton() {
     </Skeleton>
   );
 }
-
-// Play on a game's card: a guest's says what it is, as the front page's buttons did (M18, answer 26; M20 20n-7, answer 98).
-export const playText = (family: RunFamily) => (family === "guest" ? "Play without an account" : "Play");
 
 // game: Fragments' and Tilt's cards are this banner in their own colours (src/app/today-fragments.tsx, today-tilt.tsx; M16 16f-2).
 // page: the game screen's own card, read from the left at the card's width, as Fragments' is (M20 20n-4).

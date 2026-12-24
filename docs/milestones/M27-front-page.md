@@ -1,6 +1,6 @@
 # M27 — The front page, redesigned
 
-**Status:** in progress: 27a's three mocks are built as private pages (2026-12-23, on the human's "just try a few different styles"); the human turned all three down (answer 10) and mock D, the site as it is with better cards and a fuller page, is built; waits on the human's word on D. Nothing is in the app.
+**Status:** in progress: 27a ended with mock D, which the human approved for building (2026-12-24: "Yes, you can build it. It looks fine for now."). 27b, D built into the signed-out front page, is on draft PR #351 and waits on the reviewer and the human's look. Today (signed in) is unchanged.
 
 ## Goal
 The signed-out front page and signed-in Today get one new look whose first job is a stranger playing in one tap, chosen by the human from three mock directions before any of it is built into the app.
@@ -41,7 +41,8 @@ Where two answers meet, as Claude reads them (for the human to correct):
 
 ## Sub-tickets
 - **27a, three mock directions** (this approval).
-- **27b onward, the pick built into the app:** written from its own questions once the human has picked. Each is one PR.
+- **27b, mock D built into the signed-out front page** (below; the human, 2026-12-24: "Yes, you can build it. It looks fine for now.").
+- **Later, if the human asks:** the same tiles on Today. Not started.
 
 ## 27a, the design proposed by Claude from the answers
 
@@ -69,6 +70,30 @@ Where two answers meet, as Claude reads them (for the human to correct):
 - [x] No mock moves by itself: no element has an `animation`, and only buttons and rows have a `transition` (the app's hover rule, answer 9). Check: the same script.
 - [ ] Nothing is in the app: `git diff --stat main` lists only files under `docs/`.
 - [ ] The human has judged them on a phone and picked one, or parts of several, in their own words, quoted here.
+
+## 27b, mock D built into the signed-out front page
+**Who uses this:** a stranger who opens plor.app signed out. **What breaks without it:** nothing breaks; the page stays the one the human called "too empty and devoid of creativity", with cards carrying "too much text".
+
+**The human's words it follows (2026-12-24, quoted):** "Yes, you can build it. It looks fine for now."; "the boxes aren't aligned at all and it bothers me"; "yes shorten it that should be fine" (Play, not "Play without an account"); "no need to try it in the card. i think the cards should look more visually appealing there's too much text on it"; "the title should cover the entire top of the tile [...] the color should kind of be the entire tile [...] If you're gonna have the date, it should be somewhere on the screen that shows one time."; "the points should be in the friends leaderboard and the group leaderboard"; "if it's in the same like area of the screen, I want it to be the same size, roughly".
+
+**Source:** `docs/research/mocks/27a/d-tidied.html` as the human last saw it; DESIGN.md, "Without an account" and "Each screen's main action"; M20 answers 45 to 47 (one raised button), 97 (the static line) and 33 (where Sign in goes).
+
+**Assumptions (Claude's, unverified with the human):** only the signed-out page changes; "it looks fine for now" covers the mock's layout, pictures and lines as drawn; the page is built on the kit as merged, so M30's Filled kit and M32's logo restyle it when their PRs merge; a finished tile shows the visitor's own points (their own run, not a friend's).
+
+**What it is:** the static line; the day once, as a chip; a tile per game with a day (the game's colour all over, emblem and name across the top, a picture, one line, Play / Continue / Result and How to play until played); "Better with friends" (a nameless drawing of two friends' rows with game icons, no points, and "Sign in to see how your friends did"); "Next puzzles in" with one countdown. One column on a phone, two from a 480px-wide page, three from 720px with three tiles.
+
+**Plan**
+1. The day's read becomes a hook both pages use (`useDays`) → verify: `npx tsc --noEmit -p .` exits 0.
+2. Which tiles show, their state and the one in front (`frontTiles`) → verify: `npx vitest run src/app/front-tiles.test.ts` passes.
+3. The tiles, drawings, friends card and countdown (`front-page.tsx`, `front-art.tsx`, `front-page.module.css`) → verify: `npm run lint` and `npm test` exit 0.
+4. The page as a visitor sees it → verify: `e2e/guest-play.e2e.ts`, "the signed-out front page is one line, the day once, a tile for each game…", passes at phone and desktop size.
+5. Docs: DESIGN.md, ROADMAP row, this ticket, HANDOFF → verify: `git diff --stat` lists them.
+
+**Acceptance criteria (27b)**
+- Each tile is the game's colour all over with every text at 4.5 to 1; the day is on the page once; exactly one raised button, the first unplayed game's Play, or the form's at `/?sign-in`; every tile's Play is one width; tiles in a row are one height; on a phone the raised button is in the first screen. (The e2e test above.)
+- A played game's tile says Result with the visitor's own points; an in-progress one Continue. (`front-tiles.test.ts`; `guest-play.e2e.ts`'s guest runs, on CI.)
+
+**Removes:** the three "How X works" sections and `SignInBelow`; `playText` and "Play without an account"; the `family` and `raise` props of `TodayCards`, `TodayBanner`, `ClockTodayBanner`, `FragmentsBanner`, `TiltBanner`; the signed-out half of `e2e/look-bands.e2e.ts` and of `text-size.e2e.ts`'s heading test, and `feel.e2e.ts`'s served-heading line, whose subjects are gone.
 
 ## Out of scope
 - Any change to the app (27b onward).
@@ -106,6 +131,12 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
 | DESIGN.md, Today's games: a carousel below 560px with "1 of 2" and arrows | A strip that scrolls sideways, without the arrows row | A mock of the look, not of the carousel |
 | C, the shelf: the o sits on the shelf beside the boxes | On a phone with three games he is not drawn | Three boxes fill a 390px shelf |
 
+| M20 20o-3, answers 138 to 140: the front page's bands wear the games' looks | 27b: a tile has no look band; the name sits on the game's colour | The human, 2026-12-24: "the color should kind of be the entire tile" |
+| M20 20n-7, answers 98 and 99: "Play without an account", then how each game works in words | 27b: "Play", a picture and one line; How to play on every unplayed tile | The human: "yes shorten it"; "there's too much text on it" |
+| M20 20n-7: the cards as Today's, a carousel on a phone | 27b: tiles in one column on a phone, no carousel | Mock D as approved; the raised button stays in the first screen |
+| Mock D: Filled kit, petals logo, friends' rows with names | 27b: the kit and logo as merged today; the rows are blank shapes | M30 (#359) and M32 (#360) are not merged and restyle it when they are; a made-up name would read as a real player |
+| Mock D: tiles with no points | 27b: a finished tile shows the visitor's own points | The card showed it before; it is their own run, not a friend's. The human's to change |
+
 ## Evidence
 - The pages (private to the human): A, the desk, https://claude.ai/artifact/GFkzWwT2vhiGJFXpcgTLY2; B, the poster, https://claude.ai/artifact/RYFeNqFzvu13LbzNsTujwC; C, the shelf, https://claude.ai/artifact/9zwWZGzfFLt9dvXED3YkgS. Sources: `docs/research/mocks/27a/` (`a-desk.html`, `b-poster.html`, `c-shelf.html`, with `kit.css` and `kit.js`, which they share; the fonts are `src/app/fonts/`'s). Each page's top bar switches the page, the theme, two or three games, and a day with no puzzle; a state has a link (`#today-night-3-none`).
 - Criteria 2 to 4, 2026-12-23, in the cloud container: `node docs/research/mocks/27a/check.mjs docs/research/mocks/27a src/app/fonts <out> a-desk.html b-poster.html c-shelf.html` exited 0 and wrote 42 pictures (per mock and size: front, night, today, today-night, 3, none, and the front page after the samples were played). Its output, one mock's lines of three alike:
@@ -129,6 +160,7 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
 - 2026-12-24: D carries the logo the human picked in M32's session (three petals in a rounded blue square beside "Plor" in Outfit 700; the peeking o "Gone everywhere"), drawn from `docs/research/mocks/M32/4-petals-in-a-square.html` on PR #360; M32 builds the logo itself. This ends D's trials on the l's height and the face (the two notes above): `kit.js`'s `start` takes a mock's own wordmark (`word`) in their place. `Outfit-700-latin.woff2` (Google Fonts, SIL Open Font License) sits in this folder for the mock only. Check after: exit 0, 16 `ok` lines; lint exit 0. A, B and C still draw the old logo.
 - 2026-12-24, the human on D: "no need to try it in the card. i think the cards should look more visually appealing there's too much text on it". This replaces answer 2a's playable sample for the front page's cards. D's game cards are now a picture of the game in its colour (Offbeat: three question cards and a clock; Fragments: two blanks and C K S; Tilt: a word and 35 on a beam), one short line and the two buttons; the sample rounds and the chips are gone from D. `check.mjs` answers the samples only on a mock that has them (A, B and C still do): its own change, said here, because D's samples were removed on the human's word, not to pass. Check after: exit 0, 10 `ok` lines (main button's bottom edge 484 of 844 phone, 433 of 720 desktop; cards aligned in front, night, 2 and none at both sizes); lint exit 0.
 - 2026-12-24, the human on D's cards: "everyone knows it's the same date. Like the title should cover the entire top of the tile. And then I'm thinking [...] the color should kind of be the entire tile [...] If you're gonna have the date, it should be somewhere on the screen that shows one time." D's game tiles are now the game's colour all over, the name large across the top, white Play and a see-through "How to play" on the colour; the day is one chip in the page's header and off every card (Today's cards too). Check after: exit 0, 10 `ok` lines (main button's bottom edge 523 of 844 phone, 441 of 720 desktop); lint exit 0. Unchecked: contrast of the white-on-colour text was judged by eye, not measured.
+- 2026-12-24, 27b: `npx tsc --noEmit -p .` exit 0; `npm run lint` exit 0; `npm test`, 80 files, 3028 passed. In the cloud container on the local stack: `e2e/guest-play.e2e.ts` "the signed-out front page…" and "the sign-in form only at /?sign-in", 3 passed (chromium and phone); of 57 tests in guest-play, feel, text-size, look-bands, buttons, how-to-play, today-games, screen-readers and kit, the only failures were the six guest runs that need Cloudflare's bot check, which the container can't reach; CI runs them. Light, dark, phone, `/?sign-in` and How to play opened from a tile were looked at by the agent.
 - Not done: the `reviewer` agent has not seen the mocks; the agent looked at about a third of the 42 pictures, not all; no real phone.
 
 ## Review

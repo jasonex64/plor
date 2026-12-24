@@ -44,7 +44,6 @@ test("the pages' static text is served without JavaScript", async ({ browser }) 
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("/");
   await expect(page.getByText("Plor is a small site with three daily word games.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "How Offbeat works", exact: true })).toBeVisible();
   await page.goto("/g/AAAAAAAAAA");
   await expect(page.getByText("You were invited to a group on Plor")).toBeVisible();
 });
