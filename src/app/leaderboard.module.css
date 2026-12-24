@@ -8,7 +8,7 @@
 .switch {
   display: grid;
   /* One row of equal choices: two, or as many as a board switches between (--choices, from GameSwitch). A name keeps its own
-     width where an equal share is less, so "Fragments" isn't broken in two on the narrowest phone. */
+     width where an equal share is less, so "Last week" isn't broken in two on the narrowest phone. */
   grid-template-columns: repeat(var(--choices, 2), minmax(max-content, 1fr));
   border: 2px solid var(--ink);
   border-radius: var(--r-small);

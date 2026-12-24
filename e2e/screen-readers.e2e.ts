@@ -144,8 +144,7 @@ test("after Delete focus moves to the next comment's ⋯, then the one before, t
   };
   await remove("One.");
   expect(await focused(page)).toMatch(/^button Actions for .*'s comment$/);
-  // The feed lists newest first, and the player's own result is an item below the comments: "next" is the next comment down
-  // the list, or the one above if it was the last.
+  // The feed lists newest first: "next" is the next comment down the list, or the one above if it was the last.
   expect(await page.evaluate(() => document.activeElement!.closest("article")!.textContent)).toContain("Two.");
   await remove("Three.");
   expect(await page.evaluate(() => document.activeElement!.closest("article")!.textContent)).toContain("Two.");
@@ -216,7 +215,7 @@ test("crossing 1200px keeps focus in the comment box", async ({ page }) => {
   await caught(page);
   await page.goto(GAME.path);
   // The thread's writing box (M26), open across the widths.
-  const box = await commentBox(page.getByRole("region", { name: `${GAME.name} comments` }));
+  const box = await commentBox(page.getByRole("region", { name: "Comments" }));
   await box.fill("Half a thought");
   await box.focus();
   await page.setViewportSize({ width: 1100, height: 900 });

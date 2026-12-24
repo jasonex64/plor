@@ -22,10 +22,10 @@ TheyAccept == rel = "sent" /\ rel' = "friends" /\ UNCHANGED group
 TheyDecline == rel = "sent" /\ rel' = "none" /\ UNCHANGED group
 \* "Cancel request" (requests.ts:115-120).
 YouCancel == rel = "sent" /\ rel' = "none" /\ UNCHANGED group
-\* "Accept", "Decline", "Decline and block" (friends-list.tsx:92-135).
+\* "Accept", "Decline" (friends-list.tsx:92-135), or "Block" on their profile (player.tsx, `received`).
 YouAccept == rel = "received" /\ rel' = "friends" /\ UNCHANGED group
 YouDecline == rel = "received" /\ rel' = "none" /\ UNCHANGED group
-YouDeclineAndBlock == rel = "received" /\ rel' = "blocked" /\ UNCHANGED group
+YouBlockSender == rel = "received" /\ rel' = "blocked" /\ UNCHANGED group
 \* "Remove", by either of you (friends-list.tsx:158-163).
 Unfriend == rel = "friends" /\ rel' = "none" /\ UNCHANGED group
 \* "Block" ends the friendship (requests.ts:122-130).
@@ -48,7 +48,7 @@ CreatorRemovesYou == group = "member" /\ group' = "none" /\ UNCHANGED rel
 Handover == group = "member" /\ group' = "creator" /\ UNCHANGED rel
 
 Next ==
-  \/ YouAdd \/ TheySend \/ TheyAccept \/ TheyDecline \/ YouCancel \/ YouAccept \/ YouDecline \/ YouDeclineAndBlock
+  \/ YouAdd \/ TheySend \/ TheyAccept \/ TheyDecline \/ YouCancel \/ YouAccept \/ YouDecline \/ YouBlockSender
   \/ Unfriend \/ YouBlock \/ YouUnblock
   \/ Create \/ Join \/ YouLeave \/ YouDelete \/ CreatorRemovesYou \/ Handover
 

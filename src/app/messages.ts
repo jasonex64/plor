@@ -57,12 +57,10 @@ const MESSAGES: Record<string, string> = {
   member_not_found: "That player isn't in this group.",
   // Comments (docs/milestones/M08-comments-and-reactions.md, 8a). The length is the database's check (D1).
   comment_invalid: `Comments are 1 to ${COMMENT_MAX_LENGTH} characters.`,
-  not_finished: "Finish today's puzzle first.",
+  not_finished: "Finish one of today's games first.",
   comment_not_found: "That comment is already gone.",
   // Reports (docs/milestones/M08-comments-and-reactions.md, 8c).
   report_own: "That's your own comment. You can delete it instead.",
-  // Reactions (docs/milestones/M08-comments-and-reactions.md, 8b).
-  run_not_found: "That friend hasn't played today yet.",
   no_puzzle_today: "There's no puzzle today yet. Check back later.",
   no_run: "Start today's puzzle first.",
   run_over: "This run is already over.",

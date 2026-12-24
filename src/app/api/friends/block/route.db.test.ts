@@ -13,7 +13,6 @@ import { POST as createProfile } from "@/app/api/profile/route";
 import { POST as reactRoute } from "@/app/api/reactions/route";
 import { createGroup, getGroup, joinGroup } from "@/groups/groups";
 import { getPool } from "@/lib/db";
-import { GAME_ID } from "@/platform/game";
 import { signIn, useLocalStack, useSession } from "@/test/local-stack";
 import { finishTodaysRun } from "@/test/clock-routes";
 import { ensurePuzzle, removeFixtures } from "@/test/puzzles";
@@ -55,13 +54,13 @@ const lists = async () => {
 const waiting = async () => (await call(count, "/api/friends/requests/count", "GET")).body.count;
 const blockedList = async () => names((await call(blockedRoute, "/api/friends/blocked", "GET")).body.blocked);
 type Comment = { id: string; username: string; body: string; reactions: { counts: { emoji: string; count: number }[] } };
-const thread = async (query = ""): Promise<Comment[]> => (await call(threadRoute, `/api/comments?game=${GAME_ID}${query.replace("?", "&")}`, "GET")).body.thread.comments;
+const thread = async (query = ""): Promise<Comment[]> => (await call(threadRoute, `/api/comments${query}`, "GET")).body.thread.comments;
 const seen = async (query = "") => (await thread(query)).map((c) => [c.body, c.reactions.counts]);
-// The feed's comments, newest first, as the first page of /api/feed/items holds them (its results are not read here).
-const feed = async (): Promise<Comment[]> => (await call(feedRoute, "/api/feed/items", "GET")).body.feed.items.filter((i: { kind: string }) => i.kind === "comment");
-const post = (body: string, group?: string) => call(postRoute, "/api/comments", "POST", { game: GAME_ID, date: today, body, group });
-const react = (id: string, emoji: string) => call(reactRoute, "/api/reactions", "POST", { game: GAME_ID, date: today, target: { type: "comment", id }, emoji });
-const boardFriends = async () => names((await call(boardRoute, "/api/board?game=offbeat", "GET")).body.board.friends);
+// The feed's comments, newest first, as the first page of /api/feed/items holds them.
+const feed = async (): Promise<Comment[]> => (await call(feedRoute, "/api/feed/items", "GET")).body.feed.items;
+const post = (body: string, group?: string) => call(postRoute, "/api/comments", "POST", { date: today, body, group });
+const react = (id: string, emoji: string) => call(reactRoute, "/api/reactions", "POST", { date: today, comment: id, emoji });
+const boardFriends = async () => names((await call(boardRoute, "/api/board", "GET")).body.board.friends);
 const weekOf = async (route: (r: Request) => Promise<Response>, path: string) => names((await call(route, path, "GET")).body.thisWeek.entries).toSorted();
 const ok = { status: 200, body: { ok: true } };
 const sent = { status: 200, body: { ok: true, state: "sent" } };

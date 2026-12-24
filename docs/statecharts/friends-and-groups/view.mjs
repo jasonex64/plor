@@ -21,7 +21,7 @@ const steps = {
   YouCancel: "you press Cancel request",
   YouAccept: "you press Accept",
   YouDecline: "you press Decline",
-  YouDeclineAndBlock: "you press Decline and block",
+  YouBlockSender: "you press Block",
   Unfriend: "one of you presses Remove",
   YouBlock: "you press Block",
   YouUnblock: "you press Unblock",
