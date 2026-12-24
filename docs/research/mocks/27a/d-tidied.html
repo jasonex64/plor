@@ -49,6 +49,8 @@
 <script>
 const CHIPS = { offbeat: ["Three questions", "One clock"], fragments: ["Seven rounds", "Longer words score more"], third: ["No guess limit", "Three letters given"] };
 Mock.start({
+  // The human, of the logo: "the l is too tall no?". Here its top is level with the P's, 14.
+  lTop: 14,
   front: (games) => `
 <main class="page">
   <header class="top"><h1 data-word></h1><p>Three daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p></header>
@@ -56,7 +58,7 @@ Mock.start({
     <article class="gc g-${g.id}${g.id === "third" ? " g3" : ""}" data-card>
       <div class="band">${Mock.emblem(g.id)}<h2>${g.name}</h2><span class="day">Wed, Dec 23</span></div>
       <div class="body"><p class="pitch">${g.pitch}</p><div class="chips">${CHIPS[g.id].map((c) => `<span class="chip">${c}</span>`).join("")}</div>
-        <div class="acts">${Mock.playHTML(g, i === 0)}<button>How to play</button></div>${Mock.sampleHTML(g.id)}</div>
+        <div class="acts">${Mock.playHTML(g, i === 0, "Play")}<button>How to play</button></div>${Mock.sampleHTML(g.id)}</div>
     </article>`).join("")}
 
     <section class="card friends" data-card><div class="head"><h2>Better with friends</h2><span class="chip">Today</span></div>
