@@ -1,6 +1,6 @@
 # M28 — Game 3: the letter-values game (safe cracking)
 
-**Status:** planned. Drafted 2026-12-24 from the human's first answers; waits on answers to "Still open" and on approval, the security change included. No code.
+**Status:** planned. The human picked the points, name and look "for now" and asked to see the page (2026-12-24); a playable mock is made. Waits on approval, the security change included. No game code.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player opens the safe by finding a word worth the same as the day's word.
@@ -26,14 +26,28 @@ Round 1 (2026-12-24):
 3. How hard: "1-9 with 3 given".
 4. Theme: "safe cracking".
 
-**What they settle (Claude's reading):** unlimited guesses, and only opening the safe ends a run; each guess shows its exact total and whether that is too high or too low; values run 1 to 9 and may repeat; 3 letters are given, at least one a vowel.
+Round 2 (2026-12-24), asked for points, name and look with a recommendation for each, and whether to build:
+5. "u can go reccomended for the word cracking game for now and show what a page might look like".
+
+**What round 2 settles (Claude's reading):** 1,000 points on the first guess, 50 less for each one after, never under 250; the name Safecracker; the night heist look with blueprint notes. "For now", so all three can still change. It does not name the build or the security change, which stay unapproved.
+
+**What round 1 settles (Claude's reading):** unlimited guesses, and only opening the safe ends a run; each guess shows its exact total and whether that is too high or too low; values run 1 to 9 and may repeat; 3 letters are given, at least one a vowel.
 
 Told to the human, who has not commented (so these are Claude's, to confirm with the approval): an anagram of the day's word doesn't count; guesses use Fragments' dictionary; this game takes the "game 3" place ROADMAP gave a word-guessing game, which moves back.
 
+## The mock
+A private playable page, https://claude.ai/artifact/3L73ZmSmB8teYFAg24tsaN, its source in `docs/research/mocks/m28/safecracker.html`: start, mid game and safe open, at phone and desktop size, night and day. The day is made up (applesauce is 35). Claude's additions, for the human to keep or drop:
+- the dial turns to each guess's total, with the target marked in red on it;
+- typing a word adds up the letters whose value is given or noted down to one number;
+- the points the next guess would earn show at the top;
+- a daytime version for light themes, as both other games have (M20 20o, answer 135);
+- the notebook sits beside the safe on a computer, where the other games keep one 430px column.
+
+It loads its fonts from Google; the build would commit them, as the other games' (a SOURCES.md row for Architects Daughter needs the human's OK).
+
 ## Still open
-1. **Points.** They must exist: the leaderboards add them up. Claude's proposal: 1,000 on the first guess, 50 less for each guess after it, never under 250 once the safe is open.
-2. **The shown name.** Claude's proposal: Safecracker. The permanent ID stays neutral whatever the name is.
-3. **The look's direction** within safe cracking.
+1. **The look as mocked:** what to change.
+2. **Approval to build,** the security change below included.
 
 ## Hypothesis and measurement
 Expected before measuring: about 2 to 4% of everyday words match a day's total by chance, and a guesser shown exact totals opens it in 4 to 6 guesses. `docs/research/m28/guess-sim.py` (700 random days a row, a bot that never slips in arithmetic, SCOWL words from an npm package and not the repo's dictionary, so rough):
@@ -91,7 +105,7 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 | 8 to 10 letters, 6 different | The day's word | Claude, as simulated; for approval |
 | 50 everyday words | A day's floor | Claude, a third of the lowest simulated day (145); for approval |
 | 0.5 s | Wait between guesses | Fragments' (human, 2026-11-06: "0.5 seconds"); for approval here |
-| 1,000, −50, floor 250 | Points | Claude; open question 1 |
+| 1,000, −50, floor 250 | Points | Claude's proposal, taken by the human "for now", 2026-12-24, answer 5 |
 
 ## Plan
 One PR each:
