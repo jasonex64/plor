@@ -21,8 +21,12 @@ export const SUBSTRINGS_ID = SUBSTRINGS.id;
 // Its address is its place among the games, as Fragments' is.
 export const LETTER_VALUES = { id: "letter-values", name: "Tilt", path: "/play3" } as const;
 
-// The overall board, both games' places (M16 16e-3b, docs/milestones/M16-16e-points-and-boards.md, answer 29): a
-// board's third choice beside the two games, not a game.
+// Every game, in the order the app shows them: Offbeat first (M16 16f-2, answer 25), each later one after it.
+export const GAMES = [GAME, SUBSTRINGS, LETTER_VALUES] as const;
+export type GameRecord = (typeof GAMES)[number];
+
+// The overall board, the games' places (M16 16e-3b, docs/milestones/M16-16e-points-and-boards.md, answer 29): a
+// board's choice beside the games, not a game.
 export const OVERALL = { id: "overall", name: "Overall" } as const;
 
 // The site's name, as a share text gives it (docs/milestones/M23-23d-the-screens.md, "The share text"). No

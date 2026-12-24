@@ -6,16 +6,23 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { GuessOutcome, LetterValuesRun } from "@/game/letter-values-state";
+import { letterValuesShareText } from "@/game/share";
 import { tryKey } from "@/game/substring-try";
 import { ApiError, api } from "@/lib/api-client";
 import { LETTER_VALUES } from "@/platform/game";
+import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
 import { ButtonLink } from "./button-link";
+import { Comments } from "./comments";
+import { GuestPeek } from "./guest-peek";
 import { HowToPlay, TILT_STEPS } from "./how-to-play";
 import kit from "./kit.module.css";
+import { LiveStatus } from "./live-status";
 import { errorText } from "./messages";
 import offbeat from "./offbeat.module.css";
 import { PlayFrame } from "./play-frame";
 import { letterValuesRoutes, startBody, type RunFamily } from "./run-routes";
+import { ShareResult } from "./share";
+import { SideColumn } from "./side-column";
 import { LoadingStatus } from "./skeleton";
 import { BACK } from "./slide";
 import { ALPHABET, VALUES, keepNotes, knownValue, loadNotes, noted, runningTotal, toggleNote, type Notes } from "./tilt-notes";
@@ -24,9 +31,23 @@ import { Balance, StartBalance, Toy, Way } from "./toy";
 
 type RunResponse = { run: LetterValuesRun | null };
 
-// The signed-in player's page: Back to Today, then the game.
-export function TiltScreen() {
+const TILT_ONLY = [LETTER_VALUES.id] as const;
+
+// The signed-in player's page: Back to Today, the game, then its own comments, as Fragments' page is laid out and for its
+// reasons (src/app/fragments.tsx): the thread opens once the run is won, follows the board's channel, and stays mounted but
+// hidden while the run is in play. onStarted: today's run counts in the streak from its start.
+export function TiltScreen({ username, name, onStarted }: { username: string; name: string; onStarted: () => void }) {
   const [playing, setPlaying] = useState(false);
+  const [runOver, setRunOver] = useState(false);
+  const [commentsNudge, setCommentsNudge] = useState(0);
+  const nudgeComments = useCallback(() => setCommentsNudge((n) => n + 1), []);
+  const channel = useBoardChannel({
+    joined: nudgeComments,
+    changed: (message) => {
+      if (message.v !== PAYLOAD_VERSION) console.error("board message with unknown version", message.v);
+      if (changesThread(message, "feed")) nudgeComments();
+    },
+  });
   return (
     <div className={offbeat.screen}>
       <p className={offbeat.back} hidden={playing}>
@@ -34,7 +55,13 @@ export function TiltScreen() {
           <span aria-hidden="true">‹ </span>Today
         </ButtonLink>
       </p>
-      <TiltGame family="account" onPlaying={setPlaying} />
+      <div className={offbeat.game}>
+        <TiltGame family="account" onPlaying={setPlaying} onOver={setRunOver} onStarted={onStarted} />
+      </div>
+      <SideColumn label={`${LETTER_VALUES.name} comments`} inPlace className={offbeat.feed} hidden={playing}>
+        <LiveStatus channel={channel} />
+        <Comments username={username} name={name} runOver={runOver} nudge={commentsNudge} games={TILT_ONLY} title={`${LETTER_VALUES.name} comments`} />
+      </SideColumn>
     </div>
   );
 }
@@ -42,8 +69,20 @@ export function TiltScreen() {
 // A refusal that means this page is behind the server, such as a guest's left open past midnight, whose run is deleted.
 const BEHIND = ["no_run", "run_over", "no_puzzle_today"];
 
-// family, botCheck and onPlaying as Fragments' screen takes them (src/app/substrings.tsx).
-export function TiltGame({ family, botCheck, onPlaying }: { family: RunFamily; botCheck?: () => Promise<string>; onPlaying: (playing: boolean) => void }) {
+// family, botCheck, onPlaying and onOver as Fragments' screen takes them (src/app/substrings.tsx).
+export function TiltGame({
+  family,
+  botCheck,
+  onPlaying,
+  onOver,
+  onStarted,
+}: {
+  family: RunFamily;
+  botCheck?: () => Promise<string>;
+  onPlaying: (playing: boolean) => void;
+  onOver?: (over: boolean) => void;
+  onStarted?: () => void;
+}) {
   const routes = letterValuesRoutes(family);
   const router = useRouter();
   const [run, setRun] = useState<LetterValuesRun | null | undefined>(undefined);
@@ -71,6 +110,7 @@ export function TiltGame({ family, botCheck, onPlaying }: { family: RunFamily; b
       const token = family === "guest" ? await botCheck!() : null;
       setRun((await api<RunResponse>(routes.start, { method: "POST", body: startBody(family, token) })).run);
       setError(null);
+      onStarted?.();
     } catch (err) {
       failed(err);
     } finally {
@@ -100,6 +140,8 @@ export function TiltGame({ family, botCheck, onPlaying }: { family: RunFamily; b
   const done = run?.status === "won" && doneOn === run.date;
   const inFrame = playing || (run?.status === "won" && seenOn === run.date && !done);
   useEffect(() => onPlaying(inFrame), [onPlaying, inFrame]);
+  const over = run?.status === "won";
+  useEffect(() => onOver?.(over), [onOver, over]);
 
   const game = (
     <section aria-label={LETTER_VALUES.name} className={styles.game}>
@@ -123,7 +165,7 @@ export function TiltGame({ family, botCheck, onPlaying }: { family: RunFamily; b
         </div>
       ) : (
         // Its own component per day, so a new day's run starts with that day's notes and an empty box.
-        <Run key={run.date} run={run} onGuess={guess} onDone={inFrame ? () => setDoneOn(run.date) : null} focus={done} />
+        <Run key={run.date} run={run} onGuess={guess} onDone={inFrame ? () => setDoneOn(run.date) : null} focus={done} share={family === "account"} />
       )}
     </section>
   );
@@ -134,7 +176,10 @@ export function TiltGame({ family, botCheck, onPlaying }: { family: RunFamily; b
       </PlayFrame>
     </Toy>
   ) : (
-    <Toy sheet>{game}</Toy>
+    <>
+      <Toy sheet>{game}</Toy>
+      {over && family === "guest" && <GuestPeek />}
+    </>
   );
 }
 
@@ -148,8 +193,8 @@ const WHY: Partial<Record<GuessOutcome, string>> = {
 };
 
 // onDone: leaves the frame for the result, null once there. focus: coming from Done, which had the focus and is gone with
-// the frame (WCAG 2.2 2.4.3), so the title takes it.
-function Run({ run, onGuess, onDone, focus }: { run: LetterValuesRun; onGuess: (text: string) => Promise<GuessOutcome | null>; onDone: (() => void) | null; focus: boolean }) {
+// the frame (WCAG 2.2 2.4.3), so the title takes it. share: a player's result has Share; a guest's has the peek instead.
+function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onGuess: (text: string) => Promise<GuessOutcome | null>; onDone: (() => void) | null; focus: boolean; share: boolean }) {
   const [text, setText] = useState("");
   const [why, setWhy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Notes>(() => loadNotes(run.date));
@@ -237,6 +282,7 @@ function Run({ run, onGuess, onDone, focus }: { run: LetterValuesRun; onGuess: (
               </button>
             </p>
           )}
+          {won && !onDone && share && <ShareResult text={letterValuesShareText(run)} />}
         </div>
         <div>
           <Letters run={run} notes={notes} onMark={mark} />

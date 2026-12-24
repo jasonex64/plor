@@ -107,7 +107,7 @@ function Bird({ look, happy }: { look: number; happy: boolean }) {
     <>
       <path className={styles.wing} d="M150 226q-16 4-15 21 12-1 18-9M210 226q16 4 15 21-12-1-18-9" />
       <path className={styles.body} d="M146 264v-30a34 34 0 0 1 68 0v30z" />
-      <path className={styles.band} d="M146 252h68v12h-68z" />
+      <path className={styles.collar} d="M146 252h68v12h-68z" />
       <g className={styles.eyes} style={{ transform: `translateX(${look * SCENE.look}px)` }}>
         <circle cx="168" cy="226" r="4" />
         <circle cx="192" cy="226" r="4" />
@@ -124,5 +124,24 @@ export function Way({ total, target }: { total: number; target: number }) {
     <svg className={level ? styles.level : styles.way} viewBox="0 0 20 20" role="img" aria-label={level ? "balanced" : total < target ? "too low" : "too high"}>
       {level ? <path d="M3 7h14M3 13h14" /> : <path d="M10 17V4M4 9.5l6-6 6 6" transform={total < target ? undefined : "rotate(180 10 10)"} />}
     </svg>
+  );
+}
+
+// The game's band on its card on Today and the front page (src/app/game.tsx, Band), as Fragments' has one (src/app/doodle.tsx,
+// BAND): the class that gives the band the look's colours and none of the theme's slots, and its two drawings, a painted
+// block at one end and the bird at the other.
+export const BAND = styles.band;
+
+export function BandArt() {
+  return (
+    <>
+      <svg aria-hidden="true" data-toy="band-block" className={`${styles.bandArt} ${styles.bandBlock} ${styles.guess}`} viewBox="0 0 24 26">
+        <rect className={styles.base} width="24" height="26" rx="5" />
+        <rect className={styles.face} width="24" height="23" rx="5" />
+      </svg>
+      <svg aria-hidden="true" data-toy="band-bird" className={`${styles.bandArt} ${styles.bandBird}`} viewBox="146 200 68 64">
+        <Bird look={-1} happy={false} />
+      </svg>
+    </>
   );
 }

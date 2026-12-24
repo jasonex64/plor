@@ -1,7 +1,7 @@
 "use client";
 
 // The feed (docs/milestones/M16-16f-the-shared-pieces.md, 16f-5; the human's answers 9, 12, 14, 23, 26, 27, 29, 46 to 54):
-// comments and finished runs of both games in one list, newest first, 20 at a time from /api/feed/items. On Today under
+// comments and finished runs of every game in one list, newest first, 20 at a time from /api/feed/items. On Today under
 // the game cards, and in other pages' right column. The next 20 load by themselves when the last loaded item comes on
 // screen (answer 47), and the list follows the WAI-ARIA APG Feed pattern (docs/SOURCES.md; answer 46): the list is a feed
 // holding articles, each focusable and named, Page Down and Page Up move between them, Control+End and Control+Home leave
@@ -17,7 +17,7 @@ import { choose } from "@/reactions/choose";
 import { gameColour } from "./game-colour";
 import type { Emoji } from "@/reactions/reactions";
 import type { Held } from "@/lib/hold";
-import { GAME, GAME_ID, SUBSTRINGS } from "@/platform/game";
+import { GAMES, GAME_ID } from "@/platform/game";
 import { COMMENT_MAX_LENGTH } from "@/config/tunables";
 import { PlayerAvatar, PlayerName } from "./player-link";
 import { ButtonLink } from "./button-link";
@@ -401,7 +401,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
 // A finished run's row: the name, the game and time as a chip, how it went, the reactions used and the ⋯; or, blurred, the
 // name, the game and time and "Play to see" in place of the result (answers 14, 26, 48 and 51).
 function ResultContent({ item, ids, reactable, react }: { item: FeedResultItem; ids: string; reactable: boolean; react: (emoji: Emoji | null) => void }): ReactNode {
-  const game = item.game === GAME_ID ? GAME : SUBSTRINGS;
+  const game = GAMES.find((g) => g.id === item.game)!;
   return (
     <>
       <PlayerAvatar name={item.name} username={item.username} me={item.mine} />

@@ -72,6 +72,12 @@
   flex: none;
 }
 
+/* A third card (Tilt, docs/milestones/M28-letter-values.md, 28d) has the row under the two to itself: a third of 560px holds no
+   card's words. */
+.wide .slide:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 /* The cards are one height whatever they hold (inbox #246; human, 2026-11-17: "the same content"): the slide, its section
    and the banner each fill the row the taller card sets. */
 .slide > section {

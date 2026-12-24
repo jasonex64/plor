@@ -42,6 +42,7 @@ import { useMinWidth } from "./min-width";
 import { errorText, messageForRedirect } from "./messages";
 import { LiveStatus } from "./live-status";
 import { FragmentsScreen } from "./fragments";
+import { TiltScreen } from "./tilt";
 import { OffbeatScreen } from "./offbeat";
 import { SideColumn } from "./side-column";
 import { TodayCards, type CardsView } from "./today-cards";
@@ -298,7 +299,7 @@ export function Signed({ children, signedOut }: { children: ReactNode; signedOut
 const NOTHING = () => {};
 
 // The front page for a signed-out visitor: play first, sign in second (human, 2026-11-11: "Play first, sign in second
-// (Recommended)"; docs/milestones/M18-guest-play.md, Answers, 26). The two games' cards as Today's are, from the guest's
+// (Recommended)"; docs/milestones/M18-guest-play.md, Answers, 26). The games' cards as Today's are, from the guest's
 // own runs, each with "Play without an account" (docs/milestones/M20-design-rules-and-clean-up.md, 20n-7, answers 97
 // and 98). The sign-in form shows at the address every "Sign in" goes to (M18, answers 32 and 33), first on the page,
 // above the cards, so a visitor sent here to sign in meets it at once; it then holds the page's one raised button
@@ -374,6 +375,12 @@ export function MeTab() {
       {player.admin && <MeAdminLink />}
     </>
   );
+}
+
+// Tilt's screen, likewise.
+export function TiltTab() {
+  const { player, reloadStreak } = usePlayer();
+  return <TiltScreen username={player.username} name={nameOf(player)} onStarted={reloadStreak} />;
 }
 
 // Fragments' screen, as the game tab is Offbeat's.

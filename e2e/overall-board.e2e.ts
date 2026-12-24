@@ -4,7 +4,7 @@
 // the viewer, Y X's friend and fellow member of a group. Par scores (docs/milestones/M15-15i-par-scores.md): only game 2
 // has a par, 1,500, until the human sets Offbeat's (M23 23f-2, answer 60), so Thursday's game 1, X 1000 and Y 500, counts
 // for nothing, and Thursday's and Friday's game 2, Y's 600 and 300, give Y 40 and 20. So by Sum Y leads, 60 to 0, and by
-// Average too, 30 over two game-days to 0; the board says under it that Offbeat joins once its typical score is known.
+// Average too, 30 over two game-days to 0; the board says under it that Offbeat and Tilt join once their typical scores are known.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { fixtureClockDay } from "../src/test/answer-fixture";
@@ -90,7 +90,7 @@ async function bothViews(page: Page, board: string, x: string, y: string) {
   const count = region.getByRole("radiogroup", { name: "Count" });
   await expect(count.getByRole("radio", { name: "Sum" })).toBeChecked();
   await expect(region.getByText("Each day adds your score out of 100 in each game.")).toBeVisible();
-  await expect(region.getByText("Offbeat joins once its typical score is known.")).toBeVisible();
+  await expect(region.getByText("Offbeat and Tilt join once their typical scores are known.")).toBeVisible();
   // One period shows at a time, Today on load (docs/milestones/M20-design-rules-and-clean-up.md, 20i).
   await lastWeekChoice.check();
   await expect(lastWeek(page, board)).toHaveText([new RegExp(`${y}: 60$`), new RegExp(`${x} \\(you\\): 0$`)]);
@@ -99,7 +99,7 @@ async function bothViews(page: Page, board: string, x: string, y: string) {
   await expect(lastWeek(page, board)).toHaveText([new RegExp(`${y}: 30$`), new RegExp(`${x} \\(you\\): 0$`)]);
 }
 
-test("the overall board shows Sum and Average of the games with a par on the Friends page and a group's, and says Offbeat joins later", { tag: "@visual" }, async ({ browser, page }) => {
+test("the overall board shows Sum and Average of the games with a par on the Friends page and a group's, and says which games join later", { tag: "@visual" }, async ({ browser, page }) => {
   const friend = await (await browser.newContext()).newPage();
   await friend.goto("/");
   await signInAndPick(friend, "wy");

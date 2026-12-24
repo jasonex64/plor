@@ -130,7 +130,7 @@ test("signed-in Today: no introduction, the banner's own chips, and no words abo
   const banner = page.getByRole("region", { name: GAME.name, exact: true });
   const chip = banner.getByText("3 questions", { exact: true });
   await expect(chip).toBeVisible();
-  await expect(page.getByText("Plor is a small site with two daily word games.")).toBeHidden();
+  await expect(page.getByText("Plor is a small site with three daily word games.")).toBeHidden();
   const color = await ink(page);
   expect(await chip.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).borderTopColor])).toEqual([color, "rgba(0, 0, 0, 0)"]);
 

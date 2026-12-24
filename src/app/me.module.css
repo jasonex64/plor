@@ -111,6 +111,11 @@
   background: var(--fragments);
 }
 
+/* Tilt's, likewise (M28 28d). */
+.teal {
+  background: var(--tilt);
+}
+
 /* The calendar: seven columns, 4px apart, square days with the cells' 2px corners. */
 .calendar {
   display: grid;

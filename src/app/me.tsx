@@ -15,7 +15,7 @@ import kit from "./kit.module.css";
 import { CountUp } from "./count-up";
 import styles from "./me.module.css";
 import { Line, Skeleton } from "./skeleton";
-import { GAME, SUBSTRINGS } from "@/platform/game";
+import { GAME, LETTER_VALUES, SUBSTRINGS, type GameRecord } from "@/platform/game";
 import { FORWARD } from "./slide";
 import { PointsChart } from "./points-chart";
 
@@ -46,14 +46,14 @@ export function MeStats({ timeUps }: { timeUps: number }) {
         </div>
       </Skeleton>
     );
-  return <StatsCards own name={me.username} since={me.since} totals={me.totals} offbeat={me.offbeat} fragments={me.fragments} month={me.month} />;
+  return <StatsCards own name={me.username} since={me.since} totals={me.totals} offbeat={me.offbeat} fragments={me.fragments} tilt={me.tilt} month={me.month} />;
 }
 
 // A player's stats as cards: the Me tab's (own), and another player's profile, which shows what Me shows
 // (docs/milestones/M17-profiles-and-friend-requests.md, 17b, E4). A stranger's profile has no since or month
 // (answer 4, E7); a friend's also has recent, the last days' chart (E3). username: shown when the name is a display
 // name. children: the profile's actions, under the header. Only your own numbers count up and link to the game.
-// fragments: Fragments' card, which only Me has: game 2 isn't on another player's profile yet (DECISIONS.md, Log
+// fragments, tilt: those games' cards, which only Me has: they aren't on another player's profile yet (DECISIONS.md, Log
 // 2026-11-12, E4).
 export function StatsCards({
   own = false,
@@ -63,11 +63,12 @@ export function StatsCards({
   totals,
   offbeat,
   fragments,
+  tilt,
   month,
   recent,
   children,
 }: Pick<Me, "totals" | "offbeat"> &
-  Partial<Pick<Me, "since" | "month" | "fragments">> & { own?: boolean; name: string; username?: string; recent?: Stats["days"]; children?: ReactNode }) {
+  Partial<Pick<Me, "since" | "month" | "fragments" | "tilt">> & { own?: boolean; name: string; username?: string; recent?: Stats["days"]; children?: ReactNode }) {
   const count = (key: string, value: number) => (own ? <CountUp name={key} value={value} /> : value.toLocaleString("en-US"));
   const me = { totals, offbeat };
   return (
@@ -113,25 +114,31 @@ export function StatsCards({
           </ButtonLink>
         )}
       </section>
-      {fragments && (
-        <section aria-label={SUBSTRINGS.name} className={kit.card}>
-          <div className={styles.game}>
-            <span className={`${styles.block} ${styles.plum}`} aria-hidden="true">
-              <Emblem game={SUBSTRINGS.id} />
-            </span>
-            <h2>{SUBSTRINGS.name}</h2>
-          </div>
-          <dl className={styles.stats}>
-            <Chip value={fragments.best === null ? "–" : fragments.best.toLocaleString("en-US")} label="best score" />
-            <Chip value={fragments.average === null ? "–" : fragments.average.toFixed(1)} label="avg. score" />
-            <Chip value={String(fragments.daysPlayed)} label="days played" />
-          </dl>
-          <ButtonLink href={SUBSTRINGS.path} transitionTypes={FORWARD}>
-            {SUBSTRINGS.name}&apos;s game screen
-          </ButtonLink>
-        </section>
-      )}
+      {fragments && <LedgerCard game={SUBSTRINGS} colour={styles.plum} numbers={fragments} />}
+      {tilt && <LedgerCard game={LETTER_VALUES} colour={styles.teal} numbers={tilt} />}
     </div>
+  );
+}
+
+// A game's card whose numbers come from its ledger rows: Fragments' and Tilt's.
+function LedgerCard({ game, colour, numbers }: { game: GameRecord; colour: string; numbers: Me["fragments"] }) {
+  return (
+    <section aria-label={game.name} className={kit.card}>
+      <div className={styles.game}>
+        <span className={`${styles.block} ${colour}`} aria-hidden="true">
+          <Emblem game={game.id} />
+        </span>
+        <h2>{game.name}</h2>
+      </div>
+      <dl className={styles.stats}>
+        <Chip value={numbers.best === null ? "–" : numbers.best.toLocaleString("en-US")} label="best score" />
+        <Chip value={numbers.average === null ? "–" : numbers.average.toFixed(1)} label="avg. score" />
+        <Chip value={String(numbers.daysPlayed)} label="days played" />
+      </dl>
+      <ButtonLink href={game.path} transitionTypes={FORWARD}>
+        {game.name}&apos;s game screen
+      </ButtonLink>
+    </section>
   );
 }
 
@@ -156,7 +163,7 @@ function Chip({ value, label }: { value: string; label: string }) {
   );
 }
 
-// This month, Sunday first: a played day (a run started in either game) shaded, an earlier day without one outlined,
+// This month, Sunday first: a played day (a run started in any game) shaded, an earlier day without one outlined,
 // today outlined thick, and the days after it dashed (human, 2026-11-13: "Played or not"; it was four shades of
 // questions survived, M14 L46; the number setting was removed, human, 2026-11-13: "Remove the setting"). The shade reaches 3:1 on
 // the card (WCAG 2.2 1.4.11; globals.css), and one text
