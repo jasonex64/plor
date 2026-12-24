@@ -65,7 +65,7 @@ test.afterAll(async () => {
 
 test("a day with no puzzle says so", { tag: "@visual" }, async ({ page }, info) => {
   await page.goto("/");
-  await signInAndPick(page, `tn${info.project.name[0]}`);
+  await signInAndPick(page, `tiltn${info.project.name[0]}`);
   await page.goto(LETTER_VALUES.path);
   await expect(game(page).getByText("There's no puzzle today.")).toBeVisible();
 });
@@ -79,7 +79,7 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
     if (request.resourceType() === "font") fonts.add(new URL(request.url()).host);
   });
   await page.goto("/");
-  await signInAndPick(page, `tl${info.project.name[0]}`);
+  await signInAndPick(page, `tiltl${info.project.name[0]}`);
   await expect(page.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
 
   // The start: two short sentences, and the day's word not shown yet.
@@ -168,7 +168,7 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
 test("the board turns with a guess, and not at all with Reduce motion on", { tag: "@visual" }, async ({ page }, info) => {
   await addDay();
   await page.goto("/");
-  await signInAndPick(page, `tm${info.project.name[0]}`);
+  await signInAndPick(page, `tiltm${info.project.name[0]}`);
   await page.goto(LETTER_VALUES.path);
   await start(page).click();
   const turning = () => look(page).evaluate((el) => el.getAnimations({ subtree: true }).length);
@@ -186,7 +186,7 @@ test("the board turns with a guess, and not at all with Reduce motion on", { tag
 test("a guess that is slow, sent twice, too quick, or fails, or whose run is gone, is handled", async ({ page }) => {
   await addDay();
   await page.goto("/");
-  await signInAndPick(page, "ts");
+  await signInAndPick(page, "tilts");
   await page.goto(LETTER_VALUES.path);
   await start(page).click();
   const box = page.getByLabel("Your word");
@@ -219,7 +219,7 @@ test("a guess that is slow, sent twice, too quick, or fails, or whose run is gon
   await expect(guesses(page)).toHaveCount(1);
 
   // The run is gone, as a guest's is after midnight: the page goes back to the start.
-  await ADMIN.query("delete from private.run where game_id = $1 and user_id = (select id from auth.users where email = $2)", [LETTER_VALUES.id, `${RUN}-ts@example.test`]);
+  await ADMIN.query("delete from private.run where game_id = $1 and user_id = (select id from auth.users where email = $2)", [LETTER_VALUES.id, `${RUN}-tilts@example.test`]);
   await box.press("Enter");
   await expect(start(page)).toBeVisible();
 
