@@ -27,7 +27,7 @@
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; }
 .gc .sample { margin-bottom: 14px; padding: 12px; border-radius: var(--r-small); background: var(--soft); }
 .gc .got li { background: var(--soft-strong); }
-.chunk { padding: 0 6px; border-radius: var(--r-small); background: var(--fragments); color: #fff; letter-spacing: 0.08em; }
+.chunk { padding: 0 6px; border-radius: var(--r-small); background: var(--game); color: #fff; letter-spacing: 0.08em; }
 /* Under the games: what an account adds, shown rather than said, and when the next puzzles start. */
 .grid > .card { min-width: 0; } .grid > .card > :last-child { margin-top: auto; } .row.you { background: var(--soft); } .row .place { flex: none; width: 1.5em; font-weight: 800; }
 .clock { font-size: 1.875rem; font-weight: 800; line-height: 1.1; }
@@ -47,16 +47,16 @@
 <div class="view-today"></div>
 <script src="kit.js"></script>
 <script>
-const CHIPS = { offbeat: ["Three questions", "One clock"], fragments: ["Seven rounds", "Longer words score more"], third: ["Being planned"] };
+const CHIPS = { offbeat: ["Three questions", "One clock"], fragments: ["Seven rounds", "Longer words score more"], third: ["No guess limit", "Three letters given"] };
 Mock.start({
   front: (games) => `
 <main class="page">
-  <header class="top"><h1 data-word></h1><p>Two daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p></header>
+  <header class="top"><h1 data-word></h1><p>Three daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p></header>
   <div class="grid">${games.map((g, i) => `
     <article class="gc g-${g.id}${g.id === "third" ? " g3" : ""}" data-card>
-      <div class="band">${Mock.emblem(g.id)}<h2>${g.name}</h2><span class="day">${g.id === "third" ? "" : "Wed, Dec 23"}</span></div>
+      <div class="band">${Mock.emblem(g.id)}<h2>${g.name}</h2><span class="day">Wed, Dec 23</span></div>
       <div class="body"><p class="pitch">${g.pitch}</p><div class="chips">${CHIPS[g.id].map((c) => `<span class="chip">${c}</span>`).join("")}</div>
-        ${g.id === "third" ? "<span></span><span></span>" : `<div class="acts">${Mock.playHTML(g, i === 0)}<button>How to play</button></div>`}${Mock.sampleHTML(g.id)}</div>
+        <div class="acts">${Mock.playHTML(g, i === 0)}<button>How to play</button></div>${Mock.sampleHTML(g.id)}</div>
     </article>`).join("")}
 
     <section class="card friends" data-card><div class="head"><h2>Better with friends</h2><span class="chip">Today</span></div>

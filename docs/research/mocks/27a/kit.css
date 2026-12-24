@@ -97,7 +97,7 @@ html[data-day="day"] .when-none, html[data-day="none"] .when-day { display: none
 .gcard { scroll-snap-align: start; border: 2px solid var(--ink); border-radius: var(--r-card); background: var(--surface); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
 .band { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; color: #fff; background-color: var(--game); }
 .band h2 { font-size: 1rem; } .band .em { width: 1.5rem; height: 1.5rem; flex: none; } .band .day { font-size: 0.8125rem; opacity: 0.9; }
-.g-offbeat { --game: var(--offbeat); } .g-fragments { --game: var(--fragments); } .g-third { --game: #2d5a50; }
+.g-offbeat { --game: var(--offbeat); } .g-fragments { --game: var(--fragments); } .g-third { --game: #1d6f73; }
 .g-offbeat .band { background-image: var(--album-hatch); }
 .g-offbeat .band h2 { padding: 0 10px; border-radius: var(--album-corners); background: var(--album-page); color: var(--album-ink); text-decoration: underline 1.5px var(--album-pen); text-underline-offset: 3px; }
 .g-fragments .band { background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px); background-size: 14px 14px; }
