@@ -17,7 +17,7 @@ import { Album, Doodle, PAGE, PageArt, Samples, StickerRow } from "./album";
 import { albumStep } from "./album-step";
 import { GuestPeek } from "./guest-peek";
 import { ButtonLink } from "./button-link";
-import { Banner, BigScore, Facts, playText, pointsText, ResetCountdown } from "./game";
+import { Banner, BigScore, Facts, pointsText, ResetCountdown } from "./game";
 import { Countdown } from "./countdown-bar";
 import { answersText, addedText, TIER_WORD } from "./clock-text";
 import { CLOCK_STEPS, HowToPlay } from "./how-to-play";
@@ -381,8 +381,7 @@ function Missed({ question }: { question: MissedQuestion }) {
 }
 
 // Today's card for a day on a clock: Play before the run, Continue in it, the points after.
-// family: a guest's card says "Play without an account", as the other cards do (M20 20n-7, answer 98).
-export function ClockTodayBanner({ run, main, family }: { run: ClockState; main: boolean; family: RunFamily }) {
+export function ClockTodayBanner({ run, main }: { run: ClockState; main: boolean }) {
   const play = main ? `${kit.primary} ${game.play}` : game.play;
   return (
     <Banner date={run.date}>
@@ -390,7 +389,7 @@ export function ClockTodayBanner({ run, main, family }: { run: ClockState; main:
         <>
           <Facts facts={[`${run.total} questions`, "One clock"]} />
           <ButtonLink href="/play" transitionTypes={FORWARD} className={play}>
-            {playText(family)}
+            Play
           </ButtonLink>
         </>
       )}

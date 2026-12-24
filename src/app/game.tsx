@@ -73,11 +73,9 @@ function useRun({ onOver, onDayOver }: DayHooks, family: RunFamily = "account") 
 // next puzzle.
 // main: this card is the one in front on Today (src/app/today-games.ts), so its Play or Continue is the screen's one
 // raised button (docs/milestones/M20-design-rules-and-clean-up.md, answers 45 and 47).
-// family: a guest's card on the signed-out front page reads the guest's run, and its Play says "without an account"
-// (20n-7, answer 98).
-export function TodayBanner({ main, family = "account", ...hooks }: DayHooks & { main: boolean; family?: RunFamily }) {
-  const { clock, noPuzzle, error } = useRun(hooks, family);
-  if (clock) return <ClockTodayBanner run={clock} main={main} family={family} />;
+export function TodayBanner({ main, ...hooks }: DayHooks & { main: boolean }) {
+  const { clock, noPuzzle, error } = useRun(hooks);
+  if (clock) return <ClockTodayBanner run={clock} main={main} />;
   if (noPuzzle) return <NoPuzzleBanner msToReset={noPuzzle.msToReset} />;
   return error ? <p role="alert">{error}</p> : <BannerSkeleton />;
 }
@@ -124,7 +122,7 @@ function Waiting({ noPuzzle, error, onPlaying }: { noPuzzle: NoPuzzle | null; er
   );
 }
 
-function NoPuzzleBanner({ msToReset }: { msToReset: number }) {
+export function NoPuzzleBanner({ msToReset }: { msToReset: number }) {
   return (
     <Banner>
       <Facts facts={["There's no puzzle today."]} />
@@ -135,7 +133,7 @@ function NoPuzzleBanner({ msToReset }: { msToReset: number }) {
 
 // "Saturday 24 October", as round 5's game screen dates the day. A calendar date, read in UTC so it can't shift by a
 // day.
-function longDate(date: string): string {
+export function longDate(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 }
 
@@ -176,15 +174,12 @@ export function BannerSkeleton() {
   );
 }
 
-// Play on a game's card: a guest's says what it is, as the front page's buttons did (M18, answer 26; M20 20n-7, answer 98).
-export const playText = (family: RunFamily) => (family === "guest" ? "Play without an account" : "Play");
-
 // game: Fragments' and Tilt's cards are this banner in their own colours (src/app/today-fragments.tsx, today-tilt.tsx; M16 16f-2).
 // page: the game screen's own card, read from the left at the card's width, as Fragments' is (M20 20n-4).
 export function Banner({ date, game = GAME, page = false, children }: { date?: string; game?: GameRecord; page?: boolean; children?: ReactNode }) {
   return (
     <div className={`${kit.card} ${styles.banner} ${gameColour(game.id)}${page ? ` ${styles.page}` : ""}`}>
-      {/* The emblem and the look are on Today's cards and the front page; the game's own screen wears its look whole
+      {/* The emblem and the look are on Today's cards; the game's own screen wears its look whole
           (20n-7, answer 100; 20o-3, answer 138). */}
       <Band game={game} date={date} card={!page} />
       {children}
@@ -201,7 +196,7 @@ const BAND_LOOKS = {
 
 // A game's band, the first thing in its card: its name, the card's heading, and the day (M20 20k-3, answers 54 and 55).
 // The card's own game class colours it (kit .offbeat, .fragments).
-// card: the band of a game's card on Today or the front page, which has the game's emblem and wears the game's look, the
+// card: the band of a game's card on Today, which has the game's emblem and wears the game's look, the
 // one part of the card that does (docs/milestones/M20-20o-game-looks.md, 20o-3, answer 138): marked data-look-band, with
 // the look's colours and its drawings, which are for the eye only.
 export function Band({ game, date, card = false }: { game: GameRecord; date?: string; card?: boolean }) {
