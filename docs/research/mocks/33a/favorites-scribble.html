@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Favorites: crayon scribble mock</title>
+<meta name="claude:search" content="A throwaway look mock for Favorites, a live party game planned for the Plor site, drawn as wax crayon on paper with eight crayon colours. It has five screens: the room with a working drawing pad, picking categories, ranking answers, a playable round of tricks against scripted players, and the end screen. All players and answers are made up, and nothing here is app code.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap">
+<style>
+/* ---------- base ---------- */
+:root {
+  --paper: #f6efe0;
+  --sheet: #fffaf0;
+  --ink: #2a211c;
+  --soft: #5c5047;
+  --cardh: 132px;
+  --disp: 'Gochi Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
+  --body: 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  background: #221e1b; color: var(--ink);
+  font: 18px/1.2 var(--body); -webkit-text-size-adjust: 100%;
+}
+button, input { font: inherit; color: inherit; margin: 0; }
+button { cursor: pointer; background: none; border: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
+h1, h2, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 6px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- the mock's own strip, outside the game ---------- */
+.mockbar {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap;
+  padding: 2px 12px; background: #221e1b; color: #d9d1c5;
+  font: 13px/1.2 system-ui, sans-serif;
+}
+.mockbar nav { display: flex; }
+.mockbar button { min-width: 62px; min-height: 44px; padding: 0 8px; color: #d9d1c5; font: inherit; }
+.mockbar button[aria-current="true"] { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+
+/* ---------- frame: game + chat ---------- */
+.frame {
+  flex: 1; min-height: 0; width: 100%; max-width: 1280px; margin: 0 auto;
+  display: flex; position: relative; overflow: hidden; overflow: clip;
+  background: var(--fibre, none), var(--paper);
+}
+.game { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.ghead { flex: none; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 16px 0; }
+.wordmark { font: 30px/1 var(--disp); padding: 0 2px 6px; }
+.gcode { margin-left: auto; font: 20px/1 var(--disp); letter-spacing: 2px; color: var(--soft); }
+.iconbtn { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
+.iconbtn svg, .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#chatbtn .unread {
+  position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+  background: #b8322a; color: #fff; font: 700 12px/18px system-ui, sans-serif; text-align: center;
+}
+
+/* ---------- crayon lines ---------- */
+.rough { position: relative; isolation: isolate; }
+.rb { position: absolute; left: -8px; top: -8px; z-index: -1; pointer-events: none; overflow: visible; }
+.wax { -webkit-mask-image: var(--grain); mask-image: var(--grain); -webkit-mask-size: 128px 128px; mask-size: 128px 128px; }
+/* the boil: three drawings of every line, one shown at a time */
+.v1, .v2 { display: none; }
+html.f1 .v0, html.f2 .v0 { display: none; }
+html.f1 .v1, html.f2 .v2 { display: inline; }
+
+/* ---------- shared parts ---------- */
+.screen { flex: 1; min-height: 0; display: none; flex-direction: column; gap: 10px; padding: 8px 16px 14px; overflow-x: hidden; overflow-y: auto; }
+.screen.on { display: flex; }
+.col { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.btn { min-height: 48px; padding: 0 18px; font: 22px/1 var(--disp); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn:disabled { opacity: .45; }
+.btn:not(:disabled):active { transform: translateY(1px); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.title { font: 30px/1.1 var(--disp); }
+.hint { color: var(--soft); }
+.topline { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.topline .title { margin-right: auto; }
+.timer { display: flex; align-items: center; gap: 8px; width: 168px; flex: none; }
+.timer .bar { flex: 1; height: 16px; }
+.timer .bar i { display: block; height: 100%; width: 100%; background: #f59a45; border-radius: 8px; transform-origin: left; }
+.timer b { font: 20px/1 var(--disp); min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+.av { display: inline-block; width: 28px; height: 28px; flex: none; vertical-align: middle; }
+.av .pic { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- 1. room ---------- */
+.codeblock { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.code { display: flex; gap: 10px; }
+.code span { width: 62px; height: 76px; display: grid; place-items: center; font: 54px/1 var(--disp); }
+.seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
+.seat { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; position: relative; }
+.seat .av { width: 72px; height: 72px; }
+.seat .nm { font: 20px/1 var(--disp); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 20px; }
+.seat .un { font-size: 14px; line-height: 16px; min-height: 16px; color: var(--soft); }
+.seat.in .av { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+.seat .burst { position: absolute; left: 50%; top: 36px; width: 120px; height: 120px; margin: -60px; fill: none; stroke-width: 5; stroke-linecap: round; pointer-events: none; opacity: 0; }
+.seat.in .burst { animation: burst .6s ease-out; }
+.seat .tag { position: absolute; top: -6px; left: 50%; margin-left: 14px; width: 30px; height: 30px; display: grid; place-items: center; z-index: 2; }
+.seat .tag .ic { width: 22px; height: 22px; }
+.seat .drawbtn { position: relative; width: 72px; height: 72px; }
+.seat .drawbtn .pen { position: absolute; right: -8px; bottom: -6px; width: 32px; height: 32px; display: grid; place-items: center; z-index: 2; }
+.seat .drawbtn .pen .ic { width: 18px; height: 18px; }
+@keyframes pop { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
+@keyframes burst { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(1.1); } }
+.namerow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.namerow label { display: flex; flex-direction: column; gap: 4px; color: var(--soft); font-size: 16px; }
+.field { display: flex; align-items: center; min-height: 48px; padding: 0 12px; }
+.field input { width: 100%; min-width: 0; height: 44px; border: 0; background: none; outline: none; font: 20px/1 var(--body); color: var(--ink); }
+.field:focus-within { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 10px; }
+
+/* drawing pad */
+.modal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(246, 239, 224, .94); }
+.padsheet { display: flex; flex-direction: column; gap: 14px; align-items: stretch; width: min(320px, 100%); }
+.pad { width: 100%; aspect-ratio: 1; touch-action: none; cursor: crosshair; }
+.pad svg.ink { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- 2. pick ---------- */
+.steps { font: 20px/1 var(--disp); color: var(--soft); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pickcard { min-height: 230px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.pickcard .from { display: flex; align-items: center; gap: 6px; font-size: 17px; color: var(--soft); }
+.pickcard .cat { margin: auto 0; font: 30px/1.1 var(--disp); overflow-wrap: anywhere; }
+.pickcard .tick { width: 36px; height: 36px; visibility: hidden; }
+.pickcard .tick .ic { width: 36px; height: 36px; stroke-width: 3; }
+.pickcard.chosen .tick { visibility: visible; }
+.pickcard.chosen .from { color: var(--ink); }
+.pickcard.passed { opacity: .4; }
+
+/* ---------- 3. answer ---------- */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tab { min-height: 44px; padding: 0 10px; font: 19px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alist { display: flex; flex-direction: column; gap: 8px; }
+.arow { display: grid; grid-template-columns: 40px minmax(0, 1fr) 44px 44px; gap: 6px; align-items: center; }
+.arow.hate { margin-top: 10px; padding-top: 12px; }
+.badge { width: 40px; height: 40px; display: grid; place-items: center; font: 22px/1 var(--disp); }
+.amove { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
+.amove.drag { position: relative; z-index: 3; }
+.grip { width: 44px; height: 48px; display: grid; place-items: center; touch-action: none; cursor: grab; color: var(--soft); }
+.arow .mv { width: 44px; height: 48px; display: grid; place-items: center; }
+.arow .mv:disabled { opacity: .3; }
+
+/* ---------- 4. play ---------- */
+#s-play { overflow: hidden; gap: 8px; }
+.trickbar { flex: none; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
+.where { font: 22px/1 var(--disp); margin-right: auto; }
+.rule { min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 18px; }
+.rule b { font: 19px/1 var(--disp); font-weight: 400; }
+.tablewrap { flex: 0 1 auto; min-height: 0; position: relative; overflow-x: hidden; overflow-y: auto; padding: 6px 8px; margin: 0 -8px; }
+.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.slot, .pot { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.shead { display: flex; align-items: center; gap: 6px; height: 30px; min-width: 0; }
+.shead .sname { font: 19px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shead .chip { margin-left: auto; flex: none; min-width: 30px; height: 30px; padding: 0 4px; display: grid; place-items: center; }
+.shead .score { font: 21px/1 var(--disp); font-weight: 400; font-variant-numeric: tabular-nums; }
+.shead .score.bump { animation: bump .5s; }
+@keyframes bump { 40% { transform: scale(1.7); } }
+.sbody { height: var(--cardh); position: relative; }
+.ph { width: 100%; height: 100%; display: grid; place-items: center; text-align: center; color: var(--soft); font: 19px/1.1 var(--disp); }
+.slot.turn .ph { color: var(--ink); }
+.dots i { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: currentColor; animation: dot 1s infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; }
+.dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 30% { transform: translateY(-6px); } 60% { transform: none; } }
+.pot .shead { justify-content: center; color: var(--soft); }
+.coin { width: 68px; height: 68px; margin: auto; display: grid; place-items: center; font: 40px/1 var(--disp); }
+.pot .sbody { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.pot .sbody small { font-size: 16px; color: var(--soft); }
+
+.card {
+  width: 100%; height: var(--cardh); padding: 8px 8px 7px; display: flex; flex-direction: column; text-align: left;
+  color: var(--ink); min-width: 0;
+}
+.card .c-cat { font-size: 14px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .c-ans { margin: auto 0; font: 21px/1.05 var(--disp); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card .c-by { font-size: 16px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.card { transition: transform .12s; }
+button.card.sel { transform: translateY(-7px); }
+#hand.wait button.card { cursor: default; }
+.card.deal { animation: deal .4s backwards cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes deal { from { transform: translateY(-70px) rotate(-14deg); opacity: 0; } }
+.card.laid { animation: laid .28s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes laid { from { transform: translateY(26px) scale(.9); opacity: 0; } }
+.rank { position: absolute; right: -5px; top: -6px; width: 38px; height: 38px; display: grid; place-items: center; font: 21px/1 var(--disp); z-index: 2; }
+.rank .ic { width: 22px; height: 22px; }
+.rank.flip { animation: flip .4s; }
+@keyframes flip { from { transform: rotateY(90deg) scale(1.3); } }
+.mark { position: absolute; right: -5px; bottom: -9px; min-width: 40px; height: 32px; padding: 0 8px; display: grid; place-items: center; font: 20px/1 var(--disp); z-index: 2; }
+.mark.pts { animation: markin .4s; }
+@keyframes markin { from { transform: scale(.4); } 60% { transform: scale(1.25); } }
+.winstar { position: absolute; left: -9px; top: -13px; width: 34px; height: 34px; z-index: 2; animation: pop .4s; }
+.winstar svg { width: 100%; height: 100%; fill: #f7d04a; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.slot.win .sbody { transform: translateY(-4px); }
+.sbody .card .c-cat { padding-right: 26px; }
+.lay { position: relative; }
+.duo { display: grid; grid-template-rows: 1fr 1fr; gap: 6px; }
+.duo .card { height: calc((var(--cardh) - 6px) / 2); padding: 5px 32px 5px 9px; justify-content: center; }
+.duo .c-cat { display: none; }
+.duo .card .c-ans { margin: 0; font-size: 17px; -webkit-line-clamp: 1; }
+.duo .card .c-by { font-size: 14px; line-height: 16px; }
+.duo .mark { height: 24px; min-width: 34px; font-size: 17px; top: calc(50% - 12px); bottom: auto; z-index: 3; }
+.duo .rank { width: 32px; height: 32px; font-size: 18px; top: calc(50% - 16px); }
+
+.announce { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 8px; background: rgba(246, 239, 224, .88); cursor: pointer; }
+.announce .sheet { width: min(360px, 100%); padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; animation: pop .35s; }
+.announce .kicker { font-size: 17px; }
+.announce .big { font: 44px/1 var(--disp); }
+.announce .line { font-size: 21px; }
+.deck { display: flex; height: 44px; margin-top: 4px; }
+.deck i { width: 30px; height: 42px; margin: 0 -6px; border-radius: 6px; border: 2.5px solid var(--ink); animation: shuf .5s infinite alternate ease-in-out; }
+.deck i:nth-child(2n) { animation-delay: -.25s; animation-direction: alternate-reverse; }
+@keyframes shuf { from { transform: translate(-16px, 3px) rotate(-12deg); } to { transform: translate(16px, -3px) rotate(12deg); } }
+
+.statusrow { flex: none; display: flex; align-items: center; gap: 10px; min-height: 30px; }
+#status { font: 22px/1.1 var(--disp); margin-right: auto; }
+.turnclock { display: inline-flex; align-items: center; gap: 4px; font: 20px/1 var(--disp); font-variant-numeric: tabular-nums; }
+#hand { flex: none; min-height: var(--cardh); padding-top: 7px; }
+.actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 4px; }
+
+/* ---------- 5. end ---------- */
+.endcols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: 100%; max-width: 920px; margin: 0 auto; }
+.endcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.board { display: flex; flex-direction: column; gap: 8px; }
+.brow { display: grid; grid-template-columns: 26px 36px minmax(0, 1fr) auto 44px; gap: 8px; align-items: center; min-height: 48px; padding: 0 10px; animation: laid .4s backwards; }
+.brow .place { font: 22px/1 var(--disp); }
+.brow .av { width: 36px; height: 36px; }
+.brow .bn { font: 21px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brow .reads { display: inline-flex; align-items: center; gap: 5px; font-size: 16px; color: var(--soft); white-space: nowrap; }
+.brow .reads .av { width: 26px; height: 26px; }
+.brow .sc { font: 26px/1 var(--disp); text-align: right; font-variant-numeric: tabular-nums; }
+.brow .crown { position: absolute; left: 30px; top: -12px; width: 26px; height: 26px; z-index: 2; }
+.brow .crown svg { width: 100%; height: 100%; fill: #f7d04a; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.revtabs { display: flex; gap: 8px; }
+.revtab { width: 48px; height: 48px; display: grid; place-items: center; }
+.revtab .av { width: 40px; height: 40px; }
+.revtab[aria-selected="true"] { outline: 3px solid var(--ink); outline-offset: 0; border-radius: 50%; }
+.revname { font: 22px/1 var(--disp); align-self: center; margin-left: 6px; }
+.revlists { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rev { padding: 10px 12px 12px; min-width: 0; }
+.rev h3 { margin: 0 0 6px; font: 400 20px/1.1 var(--disp); }
+.rev li { display: flex; gap: 8px; align-items: center; min-height: 25px; font-size: 18px; line-height: 1.1; animation: laid .35s backwards; }
+.rev li b { width: 20px; flex: none; font: 20px/1 var(--disp); font-weight: 400; text-align: center; }
+.rev li .ic { width: 20px; height: 20px; flex: none; }
+.rev li span { overflow-wrap: anywhere; min-width: 0; }
+.endactions { width: 100%; max-width: 920px; margin: auto auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 6px; }
+
+/* ---------- chat ---------- */
+.chat { flex: none; width: 300px; display: flex; flex-direction: column; padding: 8px 14px 14px; gap: 8px; background: var(--fibre, none), #efe6d2; z-index: 30; }
+.chathead { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font: 24px/1 var(--disp); }
+#chatclose { display: none; }
+.msgs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+.msg { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: start; }
+.msg .av { width: 26px; height: 26px; }
+.msg b { font: 18px/1 var(--disp); font-weight: 400; margin-right: 6px; }
+.msg span { overflow-wrap: anywhere; }
+.msg.sys { display: block; color: var(--soft); font-size: 16px; }
+.chatform { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; }
+.chatform .send { width: 48px; height: 48px; display: grid; place-items: center; }
+
+/* ---------- phone ---------- */
+@media (max-width: 899px) {
+  :root { --cardh: 96px; }
+  .mockbar { justify-content: center; padding: 3px 8px 0; }
+  .mockbar nav { width: 100%; justify-content: space-between; }
+  .screen { padding: 6px 14px 12px; }
+  .ghead { padding: 2px 14px 0; min-height: 48px; }
+  .chat { position: absolute; left: 0; right: 0; bottom: 0; top: 18%; width: auto; transform: translateY(105%); transition: transform .22s; visibility: hidden; box-shadow: 0 -6px 24px rgba(42, 33, 28, .25); }
+  .chat.open { transform: none; visibility: visible; }
+  #chatclose { display: grid; }
+  .seat .av, .seat .drawbtn { width: 64px; height: 64px; }
+  .seat .burst { top: 32px; }
+  .code span { width: 56px; height: 68px; font-size: 48px; }
+  .grid6 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #hand { min-height: calc(var(--cardh) * 2 + 15px); }
+  .card { padding: 6px 7px 5px; }
+  .card .c-cat { font-size: 13px; line-height: 15px; }
+  .card .c-ans { font-size: 18px; -webkit-line-clamp: 2; }
+  .card .c-by { font-size: 15px; line-height: 16px; }
+  .where { font-size: 20px; }
+  .rule { font-size: 16px; padding: 0 9px; }
+  .pickcard { min-height: 250px; }
+  .pickcard .cat { font-size: 26px; }
+  .endcols { grid-template-columns: 1fr; gap: 16px; }
+  .title { font-size: 26px; }
+  .timer { width: 132px; }
+}
+@media (min-width: 900px) {
+  #chatbtn { display: none; }
+  :root { --cardh: 156px; }
+  .seat .av, .seat .drawbtn { width: 88px; height: 88px; }
+  .seat .burst { top: 44px; }
+  .seat .tag { margin-left: 22px; }
+  .card { padding: 10px 11px 9px; }
+  .card .c-cat { font-size: 16px; line-height: 18px; }
+  .card .c-ans { font-size: 25px; }
+  .card .c-by { font-size: 18px; line-height: 20px; }
+  .grid6 { gap: 14px; }
+  .endactions { margin-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="mockbar">
+  <span>Mock: every player, name and answer here is made up.</span>
+  <nav aria-label="Mock screens">
+    <button type="button" data-go="room">Room</button>
+    <button type="button" data-go="pick">Pick</button>
+    <button type="button" data-go="answer">Answer</button>
+    <button type="button" data-go="play">Play</button>
+    <button type="button" data-go="end">End</button>
+  </nav>
+</div>
+
+<div class="frame">
+  <main class="game">
+    <header class="ghead">
+      <span class="wordmark rough" data-shape="line" data-stroke="#b8322a" data-sw="4">Favorites</span>
+      <span class="gcode" aria-label="Room code">KXQT</span>
+      <button type="button" class="iconbtn" id="chatbtn" aria-label="Open chat"><span class="unread" id="unread" hidden>1</span></button>
+    </header>
+
+    <!-- 1. Room -->
+    <section class="screen" id="s-room" aria-label="Room">
+      <div class="col">
+        <div class="codeblock">
+          <span class="hint">Friends join with this code</span>
+          <div class="code" id="code" aria-label="K X Q T"></div>
+        </div>
+        <ul class="seats" id="seats"></ul>
+        <div class="namerow">
+          <label>Your name
+            <span class="field rough" data-fill="#fffaf0"><input id="nameinput" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text"></span>
+          </label>
+          <button type="button" class="btn rough" id="startbtn" data-fill="#7cc36a" disabled>Start</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Pick -->
+    <section class="screen" id="s-pick" aria-label="Pick a category">
+      <div class="col">
+        <div class="topline">
+          <h1 class="title">Pick one</h1>
+          <span class="steps" id="pickstep">1 of 2</span>
+          <div class="timer" id="picktimer"></div>
+        </div>
+        <div class="pair" id="pair"></div>
+      </div>
+    </section>
+
+    <!-- 3. Answer -->
+    <section class="screen" id="s-answer" aria-label="Answer">
+      <div class="col">
+        <div class="topline">
+          <h1 class="title" id="anscat"></h1>
+          <div class="timer" id="anstimer"></div>
+        </div>
+        <div class="tabs" id="anstabs" role="tablist"></div>
+        <p class="hint">Your top 5 in order, then one you hate.</p>
+        <ol class="alist" id="alist"></ol>
+        <button type="button" class="btn rough" id="ansdone" data-fill="#7cc36a">Done</button>
+      </div>
+    </section>
+
+    <!-- 4. Play -->
+    <section class="screen" id="s-play" aria-label="Play">
+      <div class="trickbar">
+        <span class="where" id="where"></span>
+        <span class="rule rough" id="rule"></span>
+      </div>
+      <div class="tablewrap">
+        <div class="grid6" id="table"></div>
+        <div class="announce" id="announce" hidden></div>
+      </div>
+      <div class="statusrow">
+        <p id="status" aria-live="polite"></p>
+        <span class="turnclock" id="turnclock" hidden></span>
+      </div>
+      <div class="grid6 wait" id="hand" aria-label="Your hand"></div>
+      <div class="actions">
+        <button type="button" class="btn rough" id="dbl" data-fill="#fffaf0" aria-pressed="false" disabled>Double &times;2</button>
+        <button type="button" class="btn rough" id="go" data-fill="#7cc36a" disabled>Play card</button>
+      </div>
+    </section>
+
+    <!-- 5. End -->
+    <section class="screen" id="s-end" aria-label="End">
+      <div class="endcols">
+        <div class="endcol">
+          <h1 class="title">Final scores</h1>
+          <ol class="board" id="board"></ol>
+          <p class="hint" id="readline"></p>
+        </div>
+        <div class="endcol">
+          <h2 class="title">Real lists</h2>
+          <div class="revtabs" id="revtabs" role="tablist"></div>
+          <div class="revlists" id="revlists"></div>
+        </div>
+      </div>
+      <div class="endactions">
+        <button type="button" class="btn rough" id="again" data-fill="#7cc36a">Play again</button>
+        <button type="button" class="btn rough" id="lobby" data-fill="#fffaf0">Return to lobby</button>
+      </div>
+    </section>
+
+    <!-- drawing pad -->
+    <div class="modal" id="padmodal" hidden role="dialog" aria-label="Draw your picture">
+      <div class="padsheet">
+        <h2 class="title">Draw yourself</h2>
+        <div class="pad rough" id="pad" data-fill="#fffaf0" data-sw="4"><svg class="ink" id="padink" viewBox="0 0 100 100"></svg></div>
+        <div class="row3">
+          <button type="button" class="btn rough" id="padundo" data-fill="#fffaf0">Undo</button>
+          <button type="button" class="btn rough" id="padclear" data-fill="#fffaf0">Clear</button>
+          <button type="button" class="btn rough" id="paddone" data-fill="#7cc36a">Done</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="chat" id="chat" aria-label="Chat">
+    <div class="chathead"><span class="rough" data-shape="line" data-sw="3">Chat</span>
+      <button type="button" class="iconbtn" id="chatclose" aria-label="Close chat"></button></div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <form class="chatform" id="chatform" autocomplete="off">
+      <span class="field rough" data-fill="#fffaf0"><input id="chatinput" maxlength="120" placeholder="Say something" aria-label="Message"></span>
+      <button class="send rough" data-fill="#7cc36a" aria-label="Send"></button>
+    </form>
+  </aside>
+</div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   The card rules, in one pure function.
+   ranks: one number per played card, in the order they were played.
+          1 to 5 is the writer's rank; 6 is the card they hate.
+          In a Pairs trick each player plays two, so each entry is [rank, rank].
+   kind:  "normal", "middle", "worst", "odd" or "pairs".
+   Returns the positions (indexes into ranks) that win. Empty means nobody.
+   ===================================================================== */
+function trickWinners(ranks, kind) {
+  const all = ranks.map((_, i) => i);
+  const withBest = (score) => {            // lowest score wins; ties all win
+    const best = Math.min(...ranks.map(score));
+    return all.filter((i) => score(ranks[i]) === best);
+  };
+  if (kind === "pairs") {                  // everyone whose two cards share a rank; two hated cards count
+    return all.filter((i) => ranks[i][0] === ranks[i][1]);
+  }
+  if (kind === "middle") {                 // closest to 3; the hated card is last
+    return withBest((r) => (r === 6 ? 99 : Math.abs(r - 3)));
+  }
+  if (kind === "worst") {                  // lowest-ranked wins; hated beats them all
+    return withBest((r) => -r);
+  }
+  if (kind === "odd") {                    // best rank that nobody else played
+    const alone = all.filter((i) => ranks.filter((r) => r === ranks[i]).length === 1);
+    if (!alone.length) return [];
+    const best = Math.min(...alone.map((i) => ranks[i]));
+    return alone.filter((i) => ranks[i] === best);
+  }
+  // normal: best rank wins, but a hated card beats every #1
+  if (ranks.includes(6) && ranks.includes(1)) return all.filter((i) => ranks[i] === 6);
+  return withBest((r) => r);
+}
+
+/* Points for one trick. plays: [{pid, cards, double}] in play order; cards holds one card, or two in Pairs. */
+const playRank = (p, kind) => (kind === "pairs" ? p.cards.map((c) => c.rank) : p.cards[0].rank);
+function scoreTrick(plays, kind, value) {
+  const win = trickWinners(plays.map((p) => playRank(p, kind)), kind);
+  const deltas = plays.map((p, i) => {
+    if (win.includes(i)) return p.double ? value * 2 : value;
+    return p.double ? -value : 0;          // a wrong Double loses the trick's points
+  });
+  return { win, deltas };
+}
+
+/* ---------- small helpers ---------- */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function svgEl(tag, attrs) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function rng(seed) {                        // mulberry32
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const params = new URLSearchParams(location.search);
+const FAST = params.has("fast") ? 0.08 : 1;  // ?fast=1 speeds the scripted players up, for checks
+let seedCounter = params.has("seed") ? +params.get("seed") : (Date.now() % 100000);
+
+/* ---------- icons, drawn ---------- */
+const ICONS = {
+  chat: "M4 5.5h16v10.5h-9l-4.5 3.5v-3.5H4z",
+  up: "M6 14.5l6-6 6 6",
+  down: "M6 9.5l6 6 6-6",
+  grip: "M5 8.5h14M5 12.5h14M5 16.5h14",
+  x: "M6 6l12 12M18 6L6 18",
+  pencil: "M4.5 19.5l1-4.5L16.5 4l3.5 3.5L9 18.5zM14 6.5l3.5 3.5",
+  crown: "M4 18.5L5.5 8l4.5 5 2-7.5 2 7.5 4.5-5L20 18.5z",
+  hate: "M12 20C3 13.5 3.5 5.5 8 5.5c2.2 0 3.6 1.6 4 3 .4-1.4 1.8-3 4-3 4.5 0 5 8-4 14.5zM12 8.5l-1.8 3.2 3 1.8-1.7 3.2",
+  clock: "M12 4.5a7.5 7.5 0 1 0 .01 0zM12 8v4.5l3 2",
+  star: "M12 3.5l2.5 5.6 6 .6-4.5 4 1.3 6-5.3-3.2-5.3 3.2 1.3-6-4.5-4 6-.6z",
+  check: "M5 12.5l4.5 4.5L19 7",
+  send: "M4 12l16-7-6 15-2.5-6z",
+  plor: "M6 5.5h12a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 17V7A1.5 1.5 0 0 1 6 5.5zM9.5 15.5V9h3a2 2 0 0 1 0 4h-3",
+  scribble: "M3.5 15c2-7 4-7 5-1s3 4 4-2 3-6 4 0 2 3 4 0"
+};
+function icon(name) {
+  const s = svgEl("svg", { viewBox: "0 0 24 24", class: "ic", "aria-hidden": "true" });
+  s.append(svgEl("path", { d: ICONS[name] }));
+  return s;
+}
+
+/* ---------- crayons and players (all made up) ---------- */
+const INK = "#2a211c";
+const SHEET = "#fffaf0";
+const CRAYONS = [
+  { name: "green",  wax: "#7cc36a", edge: "#3d8a34" },
+  { name: "red",    wax: "#f0685c", edge: "#b8322a" },
+  { name: "orange", wax: "#f59a45", edge: "#c2621a" },
+  { name: "yellow", wax: "#f7d04a", edge: "#b88d0c" },
+  { name: "blue",   wax: "#6eb4ee", edge: "#2c6fb5" },
+  { name: "purple", wax: "#b091e8", edge: "#6f4bb8" },
+  { name: "pink",   wax: "#f49ac1", edge: "#c44d86" },
+  { name: "brown",  wax: "#c9976b", edge: "#8a5a33" }
+];
+const arc = (cx, cy, rx, ry, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => {
+  const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+  return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+});
+const rays = (cx, cy, r0, r1, n) => Array.from({ length: n }, (_, i) => {
+  const a = i / n * 2 * Math.PI;
+  return [[cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)], [cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)]];
+});
+const PICS = {
+  squiggle: [[[30, 34], [70, 38], [32, 48], [68, 54], [34, 64], [66, 70]]],
+  smiley: [arc(50, 50, 30, 30, 0, 360, 12), [[38, 40], [39, 47]], [[62, 40], [61, 47]], arc(50, 52, 17, 15, 20, 160, 6)],
+  cat: [arc(50, 57, 26, 21, 0, 360, 12), [[29, 46], [27, 22], [43, 37]], [[71, 46], [73, 22], [57, 37]],
+        [[40, 52], [41, 55]], [[60, 52], [59, 55]], [[46, 61], [50, 65], [54, 61]], [[34, 62], [16, 58]], [[66, 62], [84, 58]]],
+  sun: [arc(50, 50, 15, 15, 0, 360, 10)].concat(rays(50, 50, 23, 36, 8)),
+  fish: [arc(44, 50, 26, 16, 0, 360, 12), [[68, 50], [86, 35], [84, 65], [68, 50]], [[31, 46], [32, 47]], [[40, 60], [46, 64], [52, 60]]],
+  ghost: [[[28, 80], [28, 46]].concat(arc(50, 46, 22, 24, 180, 360, 8), [[72, 80], [64, 71], [57, 80], [50, 71], [43, 80], [36, 71], [28, 80]]),
+          [[42, 44], [42, 50]], [[58, 44], [58, 50]]],
+  flower: [arc(50, 42, 7, 7, 0, 360, 8), arc(50, 24, 8, 10, 0, 360, 8), arc(67, 36, 10, 8, 0, 360, 8), arc(61, 56, 8, 10, 0, 360, 8),
+           arc(39, 56, 8, 10, 0, 360, 8), arc(33, 36, 10, 8, 0, 360, 8), [[50, 66], [48, 88]]],
+  star: [[[50, 16], [59, 40], [84, 41], [64, 57], [72, 82], [50, 67], [28, 82], [36, 57], [16, 41], [41, 40], [50, 16]]]
+};
+const PLAYERS = [
+  { name: "Robin", user: "@robin",   pic: PICS.squiggle },   // the viewer, and the host
+  { name: "Mina",  user: "@minamoo", pic: PICS.smiley },
+  { name: "Theo",  user: "",         pic: PICS.cat },
+  { name: "Juno",  user: "@juno",    pic: PICS.sun },
+  { name: "Bex",   user: "",         pic: PICS.fish },
+  { name: "Otis",  user: "@otis88",  pic: PICS.ghost },
+  { name: "Lark",  user: "",         pic: PICS.flower },
+  { name: "Kit",   user: "",         pic: PICS.star }
+];
+const ME = 0;
+const MATCH_IDS = [1, 2, 3, 4, 0];           // the 5 player match: seats left to right, the viewer last
+const nameOf = (pid) => PLAYERS[pid].name;
+const seatName = (pid) => (pid === ME ? "You" : nameOf(pid));
+
+/* The viewer's categories: [from Plor, written by a player] for each of the two picks. */
+const PAIRS = [
+  [{ cat: "Pizza toppings",  items: ["Pepperoni", "Mushrooms", "Extra cheese", "Olives", "Jalapenos", "Pineapple"] },
+   { cat: "Rainy day plans", items: ["Movie marathon", "Baking", "Long nap", "Video games", "Puzzles", "Cleaning"] }],
+  [{ cat: "Movie snacks",    items: ["Popcorn", "Nachos", "Sour candy", "Pretzels", "Slushie", "Licorice"] },
+   { cat: "2am fast food",   items: ["Fries", "Nuggets", "Tacos", "Milkshake", "Burger", "Fish sandwich"] }]
+];
+const picks = [0, 0];
+const myLists = () => [PAIRS[0][picks[0]], PAIRS[1][picks[1]]];
+const BOT_LISTS = {
+  1: [{ cat: "Breakfasts",        items: ["Pancakes", "Bagel", "Waffles", "Omelette", "Cereal", "Oatmeal"] },
+      { cat: "Pets to own",       items: ["Dog", "Cat", "Rabbit", "Parrot", "Turtle", "Snake"] }],
+  2: [{ cat: "Ice cream flavors", items: ["Mint chip", "Vanilla", "Cookie dough", "Strawberry", "Pistachio", "Rum raisin"] },
+      { cat: "Karaoke picks",     items: ["Power ballad", "80s pop", "Boy band", "Country", "Rap", "Opera"] }],
+  3: [{ cat: "Road trip snacks",  items: ["Chips", "Gummy bears", "Beef jerky", "Trail mix", "Donuts", "Raisins"] },
+      { cat: "Superpowers",       items: ["Flying", "Time travel", "Invisibility", "Teleporting", "Mind reading", "Super smell"] }],
+  4: [{ cat: "Sandwiches",        items: ["Grilled cheese", "BLT", "Club", "Tuna melt", "Meatball sub", "Egg salad"] },
+      { cat: "Weekend plans",     items: ["Sleeping in", "Brunch", "Hiking", "Thrifting", "Beach day", "Errands"] }]
+};
+const listsOf = (pid) => (pid === ME ? myLists() : BOT_LISTS[pid]);
+
+/* =====================================================================
+   Crayon lines. Every .rough element gets an SVG behind it holding three
+   slightly different drawings of its outline; the boil shows one at a time.
+   ===================================================================== */
+const PAD = 8;
+function smoothClosed(pts) {
+  const n = pts.length;
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const f = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
+  let d = "M" + f(mid(pts[n - 1], pts[0]));
+  for (let i = 0; i < n; i++) d += "Q" + f(pts[i]) + " " + f(mid(pts[i], pts[(i + 1) % n]));
+  return d + "Z";
+}
+function smoothOpen(pts) {
+  const f = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
+  if (pts.length === 1) return "M" + f(pts[0]) + "l0.1 0.1";
+  let d = "M" + f(pts[0]);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const m = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2];
+    d += "Q" + f(pts[i]) + " " + f(i === pts.length - 2 ? pts[i + 1] : m);
+  }
+  if (pts.length === 2) d += "L" + f(pts[1]);
+  return d;
+}
+function rectPoints(w, h, r, j, rand) {
+  const pts = [];
+  const jit = () => (rand() * 2 - 1) * j;
+  const edge = (x1, y1, x2, y2) => {
+    const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / 44));
+    for (let i = 0; i <= n; i++) pts.push([x1 + (x2 - x1) * i / n + jit(), y1 + (y2 - y1) * i / n + jit()]);
+  };
+  edge(r, 0, w - r, 0); edge(w, r, w, h - r); edge(w - r, h, r, h); edge(0, h - r, 0, r);
+  return pts;
+}
+function circlePoints(w, h, j, rand) {
+  const n = 12, off = rand() * 6;
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i + off) / n * 2 * Math.PI;
+    return [w / 2 + (w / 2 + (rand() * 2 - 1) * j) * Math.cos(a), h / 2 + (h / 2 + (rand() * 2 - 1) * j) * Math.sin(a)];
+  });
+}
+function linePoints(w, h, j, rand) {
+  const n = Math.max(2, Math.round(w / 30));
+  return Array.from({ length: n + 1 }, (_, i) => [w * i / n, h + (rand() * 2 - 1) * j]);
+}
+let roughSeed = 1;
+function drawRough(e) {
+  const w = e.offsetWidth, h = e.offsetHeight;
+  if (!w || !h) return;
+  let svg = e._rb;
+  if (!svg) {
+    svg = svgEl("svg", { class: "rb wax", "aria-hidden": "true" });
+    e.prepend(svg);
+    e._rb = svg;
+    e._seed = roughSeed++;
+  }
+  const d = e.dataset;
+  const shape = d.shape || "rect";
+  const sw = +(d.sw || 3.2);
+  const j = shape === "circle" ? Math.min(2.2, w / 22) : 1.9;
+  svg.setAttribute("width", w + 2 * PAD);
+  svg.setAttribute("height", h + 2 * PAD);
+  svg.setAttribute("viewBox", -PAD + " " + -PAD + " " + (w + 2 * PAD) + " " + (h + 2 * PAD));
+  svg.textContent = "";
+  for (let k = 0; k < 3; k++) {
+    const rand = rng(e._seed * 31 + k * 7);
+    const g = svgEl("g", { class: "v" + k });
+    const make = () => {
+      if (shape === "circle") return smoothClosed(circlePoints(w, h, j, rand));
+      if (shape === "line") return smoothOpen(linePoints(w, d.at === "top" ? 0 : h - 2, 1.6, rand));
+      return smoothClosed(rectPoints(w, h, Math.min(+(d.r || 13), w / 2, h / 2), j, rand));
+    };
+    const a = make();
+    if (d.fill && shape !== "line") {
+      const fill = svgEl("path", { d: a });
+      fill.style.fill = d.fill;
+      g.append(fill);
+    }
+    // two passes of the crayon, the second lighter
+    const first = svgEl("path", { d: a, fill: "none", "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round" });
+    first.style.stroke = d.stroke || INK;
+    if (d.dash) first.setAttribute("stroke-dasharray", d.dash);
+    g.append(first);
+    if (!d.dash) {
+      const second = svgEl("path", { d: make(), fill: "none", "stroke-width": sw * 0.6, "stroke-linecap": "round", opacity: ".5" });
+      second.style.stroke = d.stroke || INK;
+      g.append(second);
+    }
+    svg.append(g);
+  }
+}
+const roughObserver = new ResizeObserver((entries) => entries.forEach((en) => drawRough(en.target)));
+function rough(e) { roughObserver.observe(e); return e; }
+function roughBox(tag, cls, opts) {
+  const e = el(tag, cls + " rough");
+  Object.assign(e.dataset, opts || {});
+  return rough(e);
+}
+
+/* paper tooth for the wax, and fibres for the paper: two small tiles made once */
+(function makeTextures() {
+  const size = 128, r = rng(11);
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(size, size);
+  const coarse = Array.from({ length: 32 * 32 }, r);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const v = r() * 0.72 + coarse[(y >> 2) * 32 + (x >> 2)] * 0.28;
+    img.data[(y * size + x) * 4 + 3] = v < 0.17 ? 95 : v < 0.3 ? 200 : 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  document.documentElement.style.setProperty("--grain", "url(" + c.toDataURL() + ")");
+  const f = document.createElement("canvas");
+  f.width = f.height = 160;
+  const fx = f.getContext("2d");
+  for (let i = 0; i < 260; i++) {
+    fx.fillStyle = "rgba(110,80,40," + (0.04 + r() * 0.07) + ")";
+    fx.fillRect(r() * 160, r() * 160, 1 + r() * 3, 1);
+  }
+  document.documentElement.style.setProperty("--fibre", "url(" + f.toDataURL() + ")");
+})();
+
+/* the boil: step through the three drawings, four times a second */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let boilTimer = 0, boilFrame = 0;
+function setBoil() {
+  clearInterval(boilTimer);
+  boilTimer = 0;
+  document.documentElement.classList.remove("f1", "f2");
+  if (reduceMotion.matches) return;
+  boilTimer = setInterval(() => {
+    if (document.hidden) return;
+    boilFrame = (boilFrame + 1) % 3;
+    const c = document.documentElement.classList;
+    c.toggle("f1", boilFrame === 1);
+    c.toggle("f2", boilFrame === 2);
+  }, 250);
+}
+reduceMotion.addEventListener("change", setBoil);
+
+/* ---------- pictures ---------- */
+function picSvg(pid) {
+  const p = PLAYERS[pid];
+  const svg = svgEl("svg", { class: "pic wax", viewBox: "0 0 100 100", "aria-hidden": "true" });
+  svg.style.stroke = CRAYONS[pid].edge;
+  for (let k = 0; k < 3; k++) {
+    const rand = rng(pid * 97 + k * 13 + 5);
+    const g = svgEl("g", { class: "v" + k });
+    p.pic.forEach((stroke) => {
+      const ox = (rand() * 2 - 1) * 0.9, oy = (rand() * 2 - 1) * 0.9;
+      const pts = stroke.map((q) => [q[0] + ox + (rand() * 2 - 1) * 0.8, q[1] + oy + (rand() * 2 - 1) * 0.8]);
+      g.append(svgEl("path", { d: smoothOpen(pts) }));
+    });
+    svg.append(g);
+  }
+  return svg;
+}
+function avatar(pid) {
+  const a = roughBox("span", "av", { shape: "circle", fill: SHEET, stroke: CRAYONS[pid].edge, sw: "3", pid: String(pid) });
+  a.append(picSvg(pid));
+  return a;
+}
+function refreshMyPics() {
+  document.querySelectorAll('.av[data-pid="0"] .pic').forEach((old) => old.replaceWith(picSvg(ME)));
+}
+
+/* ---------- screens and cancellable waits ---------- */
+let epoch = 0;
+const intervals = [];
+class Cancel {}
+function wait(ms) {
+  const mine = epoch;
+  return new Promise((res, rej) => setTimeout(() => (mine === epoch ? res() : rej(new Cancel())), ms * FAST));
+}
+function run(fn) {
+  fn().catch((err) => { if (!(err instanceof Cancel)) throw err; });
+}
+function every(ms, fn) { intervals.push(setInterval(fn, ms)); }
+const SCREENS = { room: enterRoom, pick: enterPick, answer: enterAnswer, play: enterPlay, end: enterEnd };
+function show(name) {
+  epoch++;
+  intervals.splice(0).forEach(clearInterval);
+  $("#padmodal").hidden = true;
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === "s-" + name));
+  document.querySelectorAll(".mockbar button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.go === name)));
+  SCREENS[name]();
+}
+
+/* a countdown: a clock, a bar that empties, and the seconds */
+function startTimer(box, secs, onEnd) {
+  box.textContent = "";
+  const bar = roughBox("div", "bar", { r: "8", sw: "2.6" });
+  const fill = el("i", "wax");
+  bar.append(fill);
+  const num = el("b");
+  box.append(icon("clock"), bar, num);
+  const t0 = Date.now();
+  const paint = () => {
+    const left = Math.max(0, secs - (Date.now() - t0) / 1000);
+    fill.style.transform = "scaleX(" + left / secs + ")";
+    const s = Math.ceil(left);
+    num.textContent = secs >= 60 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : String(s);
+    return left;
+  };
+  paint();
+  let done = false;
+  every(250, () => { if (paint() === 0 && !done) { done = true; if (onEnd) onEnd(); } });
+}
+
+/* =====================================================================
+   Chat
+   ===================================================================== */
+const wide = matchMedia("(min-width: 900px)");
+let unread = 0;
+function chatSeen() { return wide.matches || $("#chat").classList.contains("open"); }
+function say(pid, text) {
+  let m;
+  if (pid == null) {
+    m = el("p", "msg sys", text);
+  } else {
+    m = el("div", "msg");
+    const body = el("p");
+    body.append(el("b", "", nameOf(pid)), el("span", "", text));   // player text only ever goes in as text
+    m.append(avatar(pid), body);
+  }
+  const box = $("#msgs");
+  box.append(m);
+  box.scrollTop = box.scrollHeight;
+  if (pid != null && pid !== ME && !chatSeen()) {
+    unread++;
+    $("#unread").textContent = String(unread);
+    $("#unread").hidden = false;
+    $("#chatbtn").setAttribute("aria-label", "Open chat, " + unread + " unread");
+  }
+}
+function openChat(open) {
+  $("#chat").classList.toggle("open", open);
+  if (open) {
+    unread = 0;
+    $("#unread").hidden = true;
+    $("#chatbtn").setAttribute("aria-label", "Open chat");
+    $("#msgs").scrollTop = $("#msgs").scrollHeight;
+  }
+}
+$("#chatbtn").prepend(icon("chat"));
+$("#chatclose").append(icon("x"));
+$(".chatform .send").append(icon("send"));
+$("#chatbtn").addEventListener("click", () => openChat(true));
+$("#chatclose").addEventListener("click", () => openChat(false));
+$("#chatform").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const text = $("#chatinput").value.trim();
+  if (!text) return;
+  say(ME, text);
+  $("#chatinput").value = "";
+});
+const BANTER = ["called it", "noooo", "how did you know that", "ok that one was a guess", "I KNEW it", "rude", "wait what", "easy"];
+
+/* =====================================================================
+   1. Room
+   ===================================================================== */
+let joined = 0;
+function seatFor(pid) {
+  const li = el("li", "seat");
+  const p = PLAYERS[pid];
+  if (pid === ME) {
+    const b = el("button", "drawbtn");
+    b.type = "button";
+    b.setAttribute("aria-label", "Draw your picture");
+    const a = avatar(pid);
+    a.style.width = a.style.height = "100%";
+    const pen = roughBox("span", "pen", { shape: "circle", fill: CRAYONS[ME].wax, sw: "2.4" });
+    pen.append(icon("pencil"));
+    b.append(a, pen);
+    b.addEventListener("click", openPad);
+    li.append(b);
+    const crown = el("span", "tag");
+    crown.append(icon("crown"), el("span", "vh", "Host"));
+    li.append(crown);
+  } else {
+    li.append(avatar(pid));
+  }
+  const nm = el("span", "nm", p.name);
+  if (pid === ME) nm.id = "myname";
+  li.append(nm, el("span", "un", p.user));
+  const burst = svgEl("svg", { class: "burst", viewBox: "0 0 120 120", "aria-hidden": "true" });
+  burst.style.stroke = CRAYONS[pid].edge;
+  rays(60, 60, 44, 56, 9).forEach((ln) => burst.append(svgEl("path", { d: smoothOpen(ln) })));
+  li.append(burst);
+  return li;
+}
+function emptySeat() {
+  const li = el("li", "seat");
+  li.append(roughBox("span", "av", { shape: "circle", stroke: "#8d8172", sw: "2.6", dash: "3 9" }), el("span", "nm"), el("span", "un"));
+  return li;
+}
+function enterRoom() {
+  const seats = $("#seats");
+  seats.textContent = "";
+  for (let i = 0; i < 8; i++) seats.append(emptySeat());
+  joined = 0;
+  $("#startbtn").disabled = true;
+  $("#nameinput").value = PLAYERS[ME].name;
+  const join = (pid) => {
+    const li = seatFor(pid);
+    li.classList.add("in");
+    seats.children[pid].replaceWith(li);
+    joined++;
+    $("#startbtn").disabled = joined < 3;
+    if (pid !== ME) say(null, nameOf(pid) + " joined");
+  };
+  join(ME);
+  run(async () => {
+    for (let pid = 1; pid < 8; pid++) {
+      await wait(650);
+      join(pid);
+      if (pid === 2) say(2, "hiii");
+      if (pid === 5) say(5, "draw yourself, cowards");
+    }
+  });
+}
+(function buildCode() {
+  "KXQT".split("").forEach((ch, i) => {
+    $("#code").append(roughBox("span", "", { fill: CRAYONS[[1, 3, 4, 6][i]].wax, stroke: CRAYONS[[1, 3, 4, 6][i]].edge, sw: "3.6" }));
+    $("#code").lastChild.append(ch);
+  });
+})();
+$("#nameinput").addEventListener("input", (ev) => {
+  const clean = ev.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 12);   // letters and digits only, 12 at most
+  if (clean !== ev.target.value) ev.target.value = clean;
+  if (clean) {
+    PLAYERS[ME].name = clean;
+    const mine = $("#myname");
+    if (mine) mine.textContent = clean;
+  }
+});
+$("#nameinput").addEventListener("blur", (ev) => { ev.target.value = PLAYERS[ME].name; });
+$("#startbtn").addEventListener("click", () => show("pick"));
+
+/* the drawing pad: strokes are lists of points in a 100 by 100 square */
+let padStrokes = [];
+let padLive = null;
+function paintPad() {
+  const svg = $("#padink");
+  svg.textContent = "";
+  svg.style.stroke = CRAYONS[ME].edge;
+  padStrokes.forEach((s) => svg.append(svgEl("path", { d: smoothOpen(s) })));
+}
+function openPad() {
+  padStrokes = PLAYERS[ME].pic === PICS.squiggle ? [] : PLAYERS[ME].pic.map((s) => s.slice());
+  paintPad();
+  $("#padmodal").hidden = false;
+  $("#paddone").focus();
+}
+function padPoint(ev) {
+  const box = $("#pad").getBoundingClientRect();
+  const clamp = (v) => Math.max(3, Math.min(97, v));
+  return [clamp((ev.clientX - box.left) / box.width * 100), clamp((ev.clientY - box.top) / box.height * 100)];
+}
+$("#pad").addEventListener("pointerdown", (ev) => {
+  ev.preventDefault();
+  $("#pad").setPointerCapture(ev.pointerId);
+  padLive = [padPoint(ev)];
+  padStrokes.push(padLive);
+  paintPad();
+});
+$("#pad").addEventListener("pointermove", (ev) => {
+  if (!padLive) return;
+  const p = padPoint(ev), last = padLive[padLive.length - 1];
+  if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 1.5) return;
+  padLive.push(p);
+  paintPad();
+});
+["pointerup", "pointercancel"].forEach((t) => $("#pad").addEventListener(t, () => { padLive = null; }));
+$("#padundo").addEventListener("click", () => { padStrokes.pop(); paintPad(); });
+$("#padclear").addEventListener("click", () => { padStrokes = []; paintPad(); });
+$("#paddone").addEventListener("click", () => {
+  PLAYERS[ME].pic = padStrokes.length ? padStrokes : PICS.squiggle;
+  refreshMyPics();
+  $("#padmodal").hidden = true;
+});
+
+/* =====================================================================
+   2. Pick
+   ===================================================================== */
+function enterPick() {
+  let step = 0;
+  const showPair = () => {
+    $("#pickstep").textContent = (step + 1) + " of 2";
+    const pair = $("#pair");
+    pair.textContent = "";
+    let locked = false;
+    const choose = (which) => {
+      if (locked) return;
+      locked = true;
+      picks[step] = which;
+      [...pair.children].forEach((c, i) => {
+        c.classList.add(i === which ? "chosen" : "passed");
+        c.disabled = true;
+        if (i === which) { c.dataset.fill = CRAYONS[ME].wax; c.dataset.sw = "4.6"; drawRough(c); }
+      });
+      run(async () => {
+        await wait(900);
+        step++;
+        if (step < 2) showPair(); else show("answer");
+      });
+    };
+    PAIRS[step].forEach((opt, i) => {
+      const c = roughBox("button", "pickcard", { fill: SHEET, r: "18" });
+      c.type = "button";
+      const from = el("span", "from");
+      from.append(icon(i === 0 ? "plor" : "scribble"), el("span", "", i === 0 ? "from Plor" : "by a player"));
+      const tick = el("span", "tick");
+      tick.append(icon("check"));
+      c.append(from, el("span", "cat", opt.cat), tick);
+      c.addEventListener("click", () => choose(i));
+      pair.append(c);
+    });
+    intervals.splice(0).forEach(clearInterval);
+    startTimer($("#picktimer"), 15, () => choose(Math.random() < 0.5 ? 0 : 1));   // out of time: one is picked for you
+  };
+  showPair();
+}
+
+/* =====================================================================
+   3. Answer
+   ===================================================================== */
+let ansTab = 0;
+function enterAnswer() {
+  ansTab = 0;
+  const tabs = $("#anstabs");
+  tabs.textContent = "";
+  myLists().forEach((l, i) => {
+    const t = roughBox("button", "tab", {});
+    t.type = "button";
+    t.setAttribute("role", "tab");
+    t.textContent = (i + 1) + ". " + l.cat;
+    t.addEventListener("click", () => { ansTab = i; paintAnswer(); });
+    tabs.append(t);
+  });
+  paintAnswer();
+  startTimer($("#anstimer"), 150, () => show("play"));
+}
+function paintAnswer() {
+  const list = myLists()[ansTab];
+  $("#anscat").textContent = list.cat;
+  [...$("#anstabs").children].forEach((t, i) => {
+    t.setAttribute("aria-selected", String(i === ansTab));
+    t.dataset.fill = i === ansTab ? CRAYONS[ME].wax : SHEET;
+    t.dataset.sw = i === ansTab ? "4" : "2.6";
+    drawRough(t);
+  });
+  const ol = $("#alist");
+  ol.textContent = "";
+  const rows = [];
+  const setValues = () => rows.forEach((r, i) => { r.input.value = list.items[i]; });
+  const swap = (a, b) => {
+    const t = list.items[a];
+    list.items[a] = list.items[b];
+    list.items[b] = t;
+    setValues();
+  };
+  for (let i = 0; i < 6; i++) {
+    const hate = i === 5;
+    const li = el("li", "arow" + (hate ? " hate rough" : ""));
+    if (hate) { li.dataset.shape = "line"; li.dataset.at = "top"; li.dataset.sw = "2.4"; li.dataset.dash = "2 9"; }
+    const badge = roughBox("span", "badge", { shape: "circle", fill: hate ? "#f0685c" : "#f7d04a", sw: "2.8" });
+    if (hate) badge.append(icon("hate"), el("span", "vh", "Hate")); else badge.textContent = String(i + 1);
+    const move = el("div", "amove");
+    const field = roughBox("span", "field", { fill: SHEET });
+    const input = el("input");
+    input.maxLength = 24;
+    input.setAttribute("aria-label", hate ? "The one you hate" : "Favorite number " + (i + 1));
+    input.addEventListener("input", () => { list.items[i] = input.value; });
+    field.append(input);
+    const grip = el("button", "grip");
+    grip.type = "button";
+    grip.setAttribute("aria-label", "Drag to reorder");
+    grip.append(icon("grip"));
+    move.append(field, grip);
+    const up = el("button", "mv");
+    up.type = "button";
+    up.setAttribute("aria-label", "Move up");
+    up.append(icon("up"));
+    up.disabled = i === 0;
+    up.addEventListener("click", () => swap(i, i - 1));
+    const down = el("button", "mv");
+    down.type = "button";
+    down.setAttribute("aria-label", "Move down");
+    down.append(icon("down"));
+    down.disabled = i === 5;
+    down.addEventListener("click", () => swap(i, i + 1));
+    li.append(badge, move, up, down);
+    if (hate) rough(li);
+    ol.append(li);
+    rows.push({ li, move, input });
+
+    // dragging: the line follows the finger and trades places as it crosses a neighbour
+    let at = -1, startY = 0;
+    grip.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      grip.setPointerCapture(ev.pointerId);
+      at = i;
+      startY = ev.clientY;
+      rows[at].move.classList.add("drag");
+    });
+    grip.addEventListener("pointermove", (ev) => {
+      if (at < 0) return;
+      let dy = ev.clientY - startY;
+      const step = (to) => {
+        const gap = rows[to].li.getBoundingClientRect().top - rows[at].li.getBoundingClientRect().top;
+        rows[at].move.style.transform = "";
+        rows[at].move.classList.remove("drag");
+        swap(at, to);
+        at = to;
+        startY += gap;
+        dy -= gap;
+        rows[at].move.classList.add("drag");
+      };
+      while (at < 5 && dy > (rows[at + 1].li.getBoundingClientRect().top - rows[at].li.getBoundingClientRect().top) / 2) step(at + 1);
+      while (at > 0 && dy < (rows[at - 1].li.getBoundingClientRect().top - rows[at].li.getBoundingClientRect().top) / 2) step(at - 1);
+      rows[at].move.style.transform = "translateY(" + dy + "px)";
+    });
+    const drop = () => {
+      if (at < 0) return;
+      rows[at].move.style.transform = "";
+      rows[at].move.classList.remove("drag");
+      at = -1;
+    };
+    grip.addEventListener("pointerup", drop);
+    grip.addEventListener("pointercancel", drop);
+  }
+  setValues();
+}
+$("#ansdone").addEventListener("click", () => show("play"));
+
+/* =====================================================================
+   The match engine (no drawing in here, so it can also be played out
+   silently to fill the End screen)
+   ===================================================================== */
+const KINDS = {
+  normal: { tag: "Best rank wins", sub: "hated beats #1" },
+  middle: { tag: "Middle", sub: "closest to #3 wins" },
+  worst:  { tag: "Worst", sub: "lowest rank wins, hated is best" },
+  odd:    { tag: "Odd one out", sub: "best rank nobody else played" },
+  pairs:  { tag: "Pairs", sub: "play 2, score if they match" }
+};
+function shuffle(list, rand) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const k = Math.floor(rand() * (i + 1));
+    const t = list[i]; list[i] = list[k]; list[k] = t;
+  }
+  return list;
+}
+function newMatch(seed) {
+  const rand = rng(seed);
+  const m = { rand, ids: MATCH_IDS.slice(), scores: {}, reads: {}, special: [{}, {}], hands: {}, doubleUsed: {}, round: 0, leader: 0 };
+  m.ids.forEach((pid) => { m.scores[pid] = 0; m.reads[pid] = {}; });
+  // three special tricks, one in round 1 and two in round 2, their kinds drawn from the four without repeats.
+  // Mock only: Pairs is always the first of them, so it is seen early. It is never a round's last trick, where the
+  // two cards left would leave nothing to choose.
+  const kinds = ["pairs"].concat(shuffle(["middle", "worst", "odd"], rand).slice(0, 2));
+  m.special[0][Math.floor(rand() * 4)] = kinds[0];
+  const spots = shuffle([0, 1, 2, 3, 4], rand);
+  m.special[1][spots[0]] = kinds[1];
+  m.special[1][spots[1]] = kinds[2];
+  m.leader = m.ids[Math.floor(rand() * m.ids.length)];
+  return m;
+}
+function dealRound(m, round) {
+  m.round = round;
+  const cards = [];
+  m.ids.forEach((pid) => {
+    const list = listsOf(pid)[round];
+    list.items.forEach((text, i) => cards.push({ writer: pid, rank: i + 1, cat: list.cat, text: text.trim() || "ran out of time" }));
+  });
+  // six cards each, never your own: deal greedily and start over if it gets stuck
+  for (;;) {
+    const hands = {};
+    m.ids.forEach((pid) => { hands[pid] = []; });
+    let stuck = false;
+    for (const card of shuffle(cards.slice(), m.rand)) {
+      const open = m.ids.filter((pid) => pid !== card.writer && hands[pid].length < 6);
+      if (!open.length) { stuck = true; break; }
+      hands[open[Math.floor(m.rand() * open.length)]].push(card);
+    }
+    if (stuck) continue;
+    m.ids.forEach((pid) => {
+      hands[pid].sort((a, b) => m.ids.indexOf(a.writer) - m.ids.indexOf(b.writer));
+      // a scripted player's guess at each card's rank: the truth, blurred
+      hands[pid].forEach((c) => { c.guess = Math.max(1, Math.min(6, c.rank + (m.rand() + m.rand() + m.rand() - 1.5) * 2.6)); });
+      m.doubleUsed[pid] = false;
+    });
+    m.hands = hands;
+    return;
+  }
+}
+function turnOrder(m) {
+  const at = m.ids.indexOf(m.leader);
+  return m.ids.map((_, i) => m.ids[(at + i) % m.ids.length]);
+}
+function botChoose(m, pid, kind, leading, lastTrick) {
+  const hand = m.hands[pid];
+  const by = (score) => hand.slice().sort((a, b) => score(a) - score(b))[0];
+  if (kind === "pairs") {                  // the two cards whose guessed ranks sit closest
+    let best = null;
+    hand.forEach((a, i) => hand.slice(i + 1).forEach((b) => {
+      const gap = Math.abs(a.guess - b.guess);
+      if (!best || gap < best.gap) best = { gap, cards: [a, b] };
+    }));
+    return { cards: best.cards, double: !m.doubleUsed[pid] && best.gap < 0.15 };
+  }
+  let card;
+  if (kind === "middle") card = by((c) => Math.abs(c.guess - 3));
+  else if (kind === "worst") card = by((c) => -c.guess);
+  else if (kind === "odd") card = hand[Math.floor(m.rand() * hand.length)];
+  else card = (!leading && m.rand() < 0.3) ? by((c) => -c.guess) : by((c) => c.guess);
+  let double = false;
+  if (!m.doubleUsed[pid]) {
+    if (kind === "normal" && card.guess < 1.6 && m.rand() < 0.7) double = true;
+    else if (lastTrick && m.rand() < 0.5) double = true;
+  }
+  return { cards: [card], double };
+}
+function applyTrick(m, plays, kind) {
+  const value = m.round + 1;
+  const res = scoreTrick(plays, kind, value);
+  plays.forEach((p, i) => {
+    m.scores[p.pid] += res.deltas[i];
+    if (p.double) m.doubleUsed[p.pid] = true;
+    m.hands[p.pid] = m.hands[p.pid].filter((c) => !p.cards.includes(c));
+    if (res.win.includes(i)) new Set(p.cards.map((c) => c.writer)).forEach((w) => { m.reads[p.pid][w] = (m.reads[p.pid][w] || 0) + 1; });
+  });
+  if (res.win.length) m.leader = plays[res.win[0]].pid;   // on a tie, the tied player who played first
+  return res;
+}
+function playSilently(seed) {
+  const m = newMatch(seed);
+  for (let r = 0; r < 2; r++) {
+    dealRound(m, r);
+    for (let t = 0; t < 5; t++) {
+      const kind = m.special[r][t] || "normal";
+      const plays = turnOrder(m).map((pid, i) => Object.assign({ pid }, botChoose(m, pid, kind, i === 0, t === 4)));
+      applyTrick(m, plays, kind);
+    }
+  }
+  return m;
+}
+function bestRead(m, pid) {
+  let best = null;
+  m.ids.forEach((w) => {
+    const n = m.reads[pid][w] || 0;
+    if (n > 0 && (!best || n > best.n)) best = { writer: w, n };
+  });
+  return best;
+}
+
+/* =====================================================================
+   4. Play
+   ===================================================================== */
+let M = null;               // the match on screen
+let finished = null;        // the last match played to its end
+const ui = { myTurn: false, sel: [], need: 1, double: false, resolve: null, next: null };
+
+function cardEl(card, tag) {
+  const c = roughBox(tag, "card", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "3.4", r: "12" });
+  c.append(el("span", "c-cat", card.cat), el("span", "c-ans", card.text),
+           el("span", "c-by", "by " + (card.writer === ME ? "you" : nameOf(card.writer))));
+  return c;
+}
+function buildTable() {
+  const table = $("#table");
+  table.textContent = "";
+  M.ids.forEach((pid) => {
+    const slot = el("div", "slot");
+    slot.dataset.pid = pid;
+    const head = el("div", "shead");
+    const score = el("b", "score", "0");
+    score.setAttribute("aria-label", "score");
+    const chip = roughBox("span", "chip", { shape: "circle", fill: SHEET, sw: "2.4" });
+    chip.append(score);
+    head.append(avatar(pid), el("span", "sname", seatName(pid)), chip);
+    slot.append(head, el("div", "sbody"));
+    table.append(slot);
+  });
+  const pot = el("div", "pot");
+  const body = el("div", "sbody");
+  const coin = roughBox("span", "coin", { shape: "circle", fill: "#f7d04a", stroke: "#b88d0c", sw: "4" });
+  coin.id = "coin";
+  body.append(coin, el("small", "", ""));
+  pot.append(el("div", "shead", "Each trick"), body);
+  table.append(pot);
+}
+const slotOf = (pid) => $('.slot[data-pid="' + pid + '"]');
+function paintScores(bumpPids) {
+  M.ids.forEach((pid) => {
+    const s = $(".score", slotOf(pid));
+    s.textContent = String(M.scores[pid]);
+    if (bumpPids && bumpPids.includes(pid)) { s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump"); }
+  });
+}
+function clearTable() {
+  M.ids.forEach((pid) => {
+    const slot = slotOf(pid);
+    slot.classList.remove("turn", "win");
+    const body = $(".sbody", slot);
+    body.textContent = "";
+    body.classList.remove("duo");
+    body.append(roughBox("div", "ph", { stroke: "#8d8172", sw: "2.4", dash: "3 9", r: "12" }));
+  });
+}
+function markTurn(pid) {
+  M.ids.forEach((p) => slotOf(p).classList.toggle("turn", p === pid));
+  if (pid == null) return;
+  const ph = $(".ph", slotOf(pid));
+  ph.dataset.stroke = CRAYONS[pid].edge;
+  ph.dataset.sw = "4";
+  ph.dataset.dash = "10 9";
+  drawRough(ph);
+  if (pid === ME) {
+    ph.textContent = "Your turn";
+    ph.prepend(ph._rb);
+  } else {
+    const dots = el("span", "dots");
+    dots.append(el("i"), el("i"), el("i"));
+    ph.append(dots, el("span", "vh", "choosing"));
+  }
+}
+function layCard(play) {
+  const body = $(".sbody", slotOf(play.pid));
+  body.textContent = "";
+  body.classList.toggle("duo", play.cards.length === 2);
+  play.cards.forEach((card) => {
+    const lay = el("div", "lay");
+    const c = cardEl(card, "div");
+    c.classList.add("laid");
+    const rank = roughBox("span", "rank", { shape: "circle", fill: SHEET, sw: "2.8" });
+    rank.append("?");
+    lay.append(c, rank);
+    body.append(lay);
+  });
+  if (play.double) {
+    const mk = roughBox("span", "mark", { fill: "#f7d04a", sw: "2.8", r: "10" });
+    mk.append("\u00d72");
+    mk.setAttribute("aria-label", "Double");
+    body.append(mk);
+  }
+}
+function flipRank(play) {
+  [...slotOf(play.pid).querySelectorAll(".rank")].forEach((rank, i) => flipOne(rank, play.cards[i].rank));
+}
+function flipOne(rank, value) {
+  const keep = rank._rb;
+  rank.textContent = "";
+  rank.append(keep);
+  if (value === 6) {
+    rank.append(icon("hate"), el("span", "vh", "hated"));
+    rank.dataset.fill = "#f0685c";
+  } else {
+    rank.append("#" + value);
+    rank.dataset.fill = "#f7d04a";
+  }
+  drawRough(rank);
+  rank.classList.add("flip");
+}
+function showOutcome(plays, res) {
+  plays.forEach((p, i) => {
+    const slot = slotOf(p.pid), body = $(".sbody", slot);
+    const d = res.deltas[i];
+    if (res.win.includes(i)) {
+      slot.classList.add("win");
+      body.querySelectorAll(".card").forEach((c) => {
+        c.dataset.stroke = INK;
+        c.dataset.sw = "5.5";
+        drawRough(c);
+      });
+      const star = el("span", "winstar");
+      const s = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+      s.append(svgEl("path", { d: ICONS.star }));
+      star.append(s);
+      body.append(star);
+    }
+    if (d !== 0) {
+      let mk = $(".mark", body);
+      if (!mk) { mk = roughBox("span", "mark", { sw: "2.8", r: "10" }); body.append(mk); }
+      const keep = mk._rb;
+      mk.textContent = "";
+      if (keep) mk.append(keep);
+      mk.append((d > 0 ? "+" : "\u2212") + Math.abs(d));
+      mk.dataset.fill = d > 0 ? "#7cc36a" : "#f0685c";
+      mk.setAttribute("aria-label", (d > 0 ? "plus " : "minus ") + Math.abs(d));
+      mk.classList.add("pts");
+      drawRough(mk);
+    }
+  });
+  paintScores(plays.filter((p, i) => res.deltas[i] !== 0).map((p) => p.pid));
+}
+function resultText(plays, res, kind) {
+  if (!res.win.length) return kind === "pairs" ? "No matches. Nobody scores." : "Every rank matched. Nobody wins.";
+  const names = res.win.map((i, k) => (plays[i].pid === ME && k > 0 ? "you" : seatName(plays[i].pid)));
+  let t;
+  if (kind === "pairs") return (names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]) + " got a match!";
+  if (names.length === 1) t = names[0] + (names[0] === "You" ? " win" : " wins");
+  else t = names.slice(0, -1).join(", ") + " and " + names[names.length - 1] + " tie. " + (names.length === 2 ? "Both" : "All") + " score.";
+  const ranks = plays.map((p) => p.cards[0].rank);
+  if (kind === "normal" && ranks.includes(1) && ranks.includes(6)) t = "Hated beats #1! " + t;
+  return t;
+}
+function paintRule(kind) {
+  const rule = $("#rule");
+  const keep = rule._rb;
+  rule.textContent = "";
+  if (keep) rule.append(keep);
+  rule.append(el("b", "", KINDS[kind].tag + ":"), el("span", "", KINDS[kind].sub));
+  rule.dataset.fill = kind === "normal" ? SHEET : "#f59a45";
+  rule.dataset.sw = kind === "normal" ? "2.6" : "4";
+  drawRough(rule);
+}
+/* a sheet over the table: stays a moment, or until tapped */
+function announce(build, ms) {
+  const box = $("#announce");
+  box.textContent = "";
+  const sheet = roughBox("div", "sheet", { fill: SHEET, sw: "4.5", r: "18" });
+  build(sheet);
+  box.append(sheet);
+  box.hidden = false;
+  const mine = epoch;
+  return new Promise((res, rej) => {
+    const end = () => {
+      box.removeEventListener("click", end);
+      if (mine !== epoch) return rej(new Cancel());
+      box.hidden = true;
+      res();
+    };
+    box.addEventListener("click", end);
+    setTimeout(end, ms * FAST);
+  });
+}
+function paintHand(deal) {
+  const hand = $("#hand");
+  hand.textContent = "";
+  M.hands[ME].forEach((card, i) => {
+    const c = cardEl(card, "button");
+    c.type = "button";
+    c.setAttribute("aria-pressed", "false");
+    if (deal) { c.classList.add("deal"); c.style.animationDelay = (i * 90) + "ms"; }
+    c.addEventListener("click", () => {
+      if (!ui.myTurn) return;
+      // tap to pick; tapping a picked card in Pairs lets it go, and a new pick replaces the oldest
+      if (ui.sel.includes(card)) { if (ui.need === 2) ui.sel = ui.sel.filter((o) => o !== card); }
+      else ui.sel = ui.sel.concat(card).slice(-ui.need);
+      [...hand.children].forEach((o, k) => {
+        const own = M.hands[ME][k], on = ui.sel.includes(own);
+        if (o.classList.contains("sel") !== on) {
+          o.classList.toggle("sel", on);
+          o.setAttribute("aria-pressed", String(on));
+          o.dataset.stroke = on ? INK : CRAYONS[own.writer].edge;
+          o.dataset.sw = on ? "5.5" : "3.4";
+          drawRough(o);
+        }
+      });
+      $("#go").disabled = ui.sel.length !== ui.need;
+    });
+    hand.append(c);
+  });
+}
+function paintDouble() {
+  const b = $("#dbl");
+  const used = M.doubleUsed[ME];
+  b.disabled = used || !ui.myTurn;
+  b.setAttribute("aria-pressed", String(ui.double));
+  const keep = b._rb;
+  b.textContent = "";
+  if (keep) b.append(keep);
+  b.append(used ? "Double used" : ui.double ? "Double \u00d72 on" : "Double \u00d72");
+  b.dataset.fill = ui.double ? "#f7d04a" : SHEET;
+  b.dataset.sw = ui.double ? "5" : "3.2";
+  drawRough(b);
+}
+function setGo(label, enabled) {
+  const b = $("#go");
+  const keep = b._rb;
+  b.textContent = "";
+  if (keep) b.append(keep);
+  b.append(label);
+  b.disabled = !enabled;
+}
+$("#dbl").addEventListener("click", () => {
+  if (!ui.myTurn || M.doubleUsed[ME]) return;
+  ui.double = !ui.double;
+  paintDouble();
+});
+$("#go").addEventListener("click", () => {
+  if (ui.next) { const n = ui.next; ui.next = null; setGo("Play card", false); n(); return; }
+  if (ui.myTurn && ui.sel.length === ui.need && ui.resolve) {
+    const r = ui.resolve;
+    ui.resolve = null;
+    ui.myTurn = false;
+    r({ cards: ui.sel, double: ui.double });
+  }
+});
+function myTurn(need) {
+  ui.myTurn = true;
+  ui.sel = [];
+  ui.need = need;
+  ui.double = false;
+  $("#hand").classList.remove("wait");
+  paintDouble();
+  setGo(need === 2 ? "Play 2 cards" : "Play card", false);
+  // the turn clock: shown where it will live. In this mock it stops at 0 and plays nothing for you.
+  const clock = $("#turnclock");
+  clock.textContent = "";
+  const num = el("span", "", "15");
+  clock.append(icon("clock"), num);
+  clock.hidden = false;
+  const t0 = Date.now();
+  every(250, () => { num.textContent = String(Math.max(0, 15 - Math.floor((Date.now() - t0) / 1000))); });
+  return new Promise((res) => { ui.resolve = res; });
+}
+function endMyTurn() {
+  intervals.splice(0).forEach(clearInterval);
+  $("#turnclock").hidden = true;
+  $("#hand").classList.add("wait");
+  ui.double = false;
+  paintDouble();
+  setGo("Play card", false);
+}
+function nextPress(label) {
+  setGo(label, true);
+  return new Promise((res) => { ui.next = res; });
+}
+function setStatus(text) { $("#status").textContent = text; }
+
+function enterPlay() {
+  ui.myTurn = false; ui.sel = []; ui.double = false; ui.resolve = null; ui.next = null;
+  M = newMatch(seedCounter++);
+  buildTable();
+  $("#announce").hidden = true;
+  $("#turnclock").hidden = true;
+  $("#hand").textContent = "";
+  $("#hand").classList.add("wait");
+  run(async () => {
+    for (let r = 0; r < 2; r++) {
+      dealRound(M, r);
+      const value = r + 1;
+      const coin = $("#coin"), keep = coin._rb;
+      coin.textContent = "";
+      if (keep) coin.append(keep);
+      coin.append(String(value));
+      $(".pot small").textContent = value === 1 ? "point" : "points";
+      $("#where").textContent = "Round " + (r + 1) + " of 2";
+      paintRule("normal");
+      clearTable();
+      paintScores();
+      paintDouble();
+      setGo("Play card", false);
+      setStatus("Shuffling everyone's answers");
+      await announce((sheet) => {
+        const deck = el("div", "deck");
+        M.ids.forEach((pid) => { const i = el("i"); i.style.background = CRAYONS[pid].wax; deck.append(i); });
+        sheet.append(el("span", "big", "Round " + (r + 1)),
+                     el("span", "line", value === 1 ? "Each trick is worth 1 point" : "Each trick is worth 2 points"), deck);
+      }, 2000);
+      paintHand(true);
+
+      for (let t = 0; t < 5; t++) {
+        const kind = M.special[r][t] || "normal";
+        $("#where").textContent = "Round " + (r + 1) + " \u00b7 Trick " + (t + 1) + " of 5";
+        clearTable();
+        paintRule(kind);
+        if (kind !== "normal") {
+          setStatus("Special trick");
+          await announce((sheet) => {
+            sheet.dataset.fill = "#f59a45";
+            sheet.append(el("span", "kicker", "Special trick"), el("span", "big", KINDS[kind].tag),
+                         el("span", "line", KINDS[kind].sub.charAt(0).toUpperCase() + KINDS[kind].sub.slice(1)));
+          }, 2600);
+        }
+        const plays = [];
+        const order = turnOrder(M);
+        for (let i = 0; i < order.length; i++) {
+          const pid = order[i];
+          markTurn(pid);
+          let choice;
+          if (pid === ME) {
+            const need = kind === "pairs" ? 2 : 1;
+            setStatus(need === 2 ? "Your turn. Pick 2 cards." : "Your turn. Pick a card.");
+            choice = await myTurn(need);
+            endMyTurn();
+          } else {
+            setStatus(nameOf(pid) + " is choosing");
+            await wait(750 + M.rand() * 500);
+            choice = botChoose(M, pid, kind, i === 0, t === 4);
+          }
+          const play = { pid, cards: choice.cards, double: choice.double };
+          plays.push(play);
+          if (pid === ME) {
+            play.cards.forEach((c) => { $("#hand").children[M.hands[ME].indexOf(c)].style.visibility = "hidden"; });
+          }
+          layCard(play);
+        }
+        markTurn(null);
+        setStatus("Flipping");
+        await wait(650);
+        for (const play of plays) { flipRank(play); await wait(480); }
+        const res = applyTrick(M, plays, kind);
+        showOutcome(plays, res);
+        setStatus(resultText(plays, res, kind));
+        if (M.rand() < 0.45) {
+          const talkers = plays.filter((p) => p.pid !== ME);
+          say(talkers[Math.floor(M.rand() * talkers.length)].pid, BANTER[Math.floor(M.rand() * BANTER.length)]);
+        }
+        paintHand(false);
+        await nextPress(t < 4 ? "Next trick" : r === 0 ? "Next round" : "See results");
+      }
+    }
+    finished = M;
+    show("end");
+  });
+}
+
+/* =====================================================================
+   5. End
+   ===================================================================== */
+function enterEnd() {
+  const m = finished || playSilently(seedCounter++);
+  const order = m.ids.slice().sort((a, b) => m.scores[b] - m.scores[a]);
+  const board = $("#board");
+  board.textContent = "";
+  order.forEach((pid, i) => {
+    const place = 1 + order.filter((o) => m.scores[o] > m.scores[pid]).length;
+    const row = roughBox("li", "brow", { fill: place === 1 ? CRAYONS[pid].wax : SHEET, stroke: CRAYONS[pid].edge, sw: "3.2" });
+    row.style.animationDelay = (i * 130) + "ms";
+    const reads = el("span", "reads");
+    const best = bestRead(m, pid);
+    if (best) reads.append("read", avatar(best.writer), el("span", "", seatName(best.writer)));
+    if (place === 1) {
+      reads.style.color = INK;
+      const crown = el("span", "crown");
+      const s = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+      s.append(svgEl("path", { d: ICONS.crown }));
+      crown.append(s, el("span", "vh", "Winner"));
+      row.append(crown);
+    }
+    row.append(el("span", "place", String(place)), avatar(pid), el("span", "bn", seatName(pid)), reads, el("span", "sc", String(m.scores[pid])));
+    board.append(row);
+  });
+  // who read whom best, in one line
+  let top = null;
+  m.ids.forEach((pid) => {
+    const b = bestRead(m, pid);
+    if (b && (!top || b.n > top.n)) top = { pid, writer: b.writer, n: b.n };
+  });
+  $("#readline").textContent = top
+    ? "Best read: " + seatName(top.pid) + " on " + (top.writer === ME ? "you" : nameOf(top.writer)) + ", " + top.n + " tricks won with their cards."
+    : "";
+
+  const tabs = $("#revtabs");
+  tabs.textContent = "";
+  const nameTag = el("span", "revname");
+  const pickTab = (pid) => {
+    [...tabs.querySelectorAll(".revtab")].forEach((t) => t.setAttribute("aria-selected", String(+t.dataset.pid === pid)));
+    nameTag.textContent = pid === ME ? "Yours" : nameOf(pid) + "'s";
+    const box = $("#revlists");
+    box.textContent = "";
+    listsOf(pid).forEach((list, k) => {
+      const card = roughBox("div", "rev", { fill: CRAYONS[pid].wax, stroke: CRAYONS[pid].edge, sw: "3.4" });
+      card.append(el("h3", "", list.cat));
+      const ol = el("ol");
+      list.items.forEach((text, i) => {
+        const li = el("li");
+        li.style.animationDelay = (k * 120 + i * 140) + "ms";
+        if (i === 5) li.append(icon("hate"), el("span", "vh", "Hated:")); else li.append(el("b", "", String(i + 1)));
+        li.append(el("span", "", text.trim() || "ran out of time"));
+        ol.append(li);
+      });
+      card.append(ol);
+      box.append(card);
+    });
+  };
+  order.forEach((pid) => {
+    const t = el("button", "revtab");
+    t.type = "button";
+    t.setAttribute("role", "tab");
+    t.setAttribute("aria-label", seatName(pid) + ": real lists");
+    t.dataset.pid = pid;
+    t.append(avatar(pid));
+    t.addEventListener("click", () => pickTab(pid));
+    tabs.append(t);
+  });
+  tabs.append(nameTag);
+  pickTab(order[0]);
+}
+$("#again").addEventListener("click", () => { finished = null; show("pick"); });
+$("#lobby").addEventListener("click", () => { finished = null; show("room"); });
+
+/* ---------- go ---------- */
+document.querySelectorAll(".mockbar button").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.go !== "end") finished = null;
+  show(b.dataset.go);
+}));
+document.querySelectorAll(".rough").forEach(rough);
+setBoil();
+window.FAV = { trickWinners, scoreTrick, get match() { return M; } };
+show(params.get("screen") in SCREENS ? params.get("screen") : "room");
+</script>
+</body>
+</html>
