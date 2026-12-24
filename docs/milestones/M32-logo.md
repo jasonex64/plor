@@ -1,0 +1,87 @@
+# M32 — The logo: three petals in a square, the word in Outfit
+
+**Status:** planned (drafted 2026-12-24; waits on the human's approval and on the two open questions below; nothing in the app has changed)
+
+## Goal
+Plor's logo becomes a rounded square holding three white petals, beside the word "Plor" set in Outfit, in place of the peeking o and the hand-drawn word.
+
+## Who uses it / what breaks without it
+- **Used by:** every player, on every page (the phone's top bar, the computer's sidebar, the browser tab, a phone's home screen).
+- **Breaks without it:** the human, 2026-12-24, of the character in today's logo: "I kind of like the idea of him, but he looks a little derpy. Not quite personalized enough."; of the word, on a screenshot of it: "this just donest look quite right", "and the l is too tall no?", and later "also the plor font looks ood".
+
+## The human's answers (2026-12-24, on four private sheets; sources in `docs/research/mocks/M32/`)
+| # | Shown | Answer |
+|---|---|---|
+| 1 | Sheet 1, the peeking o redrawn four ways (bright eyes, over the rim, smirk, soft and round): https://claude.ai/artifact/SwqY8sdyUBJNZRyDruZXR2 | "can we try a different mascot entirely?" |
+| 2 | Sheet 2, four new creatures as the o (cat, frog, bird, raccoon): https://claude.ai/artifact/VgZDLZgLFTGwALM6eVgpmW | "try a wordmark style logo (kinda like claude where its just a sihllouette)" |
+| 3 | Sheet 3, four flat one-colour marks beside the word (dollop, plop, frog, three petals): https://claude.ai/artifact/H2MrScwCarXDBxY7jfARYQ | "we can do the petals but i think the actual icon should be like a square with that shillouette in there. also the plor font looks ood" |
+| 4 | Sheet 4, the petals in a rounded square beside the word in Baloo 2, Outfit, Bricolage Grotesque and Fraunces: https://claude.ai/artifact/6NVKUyKcnU4EHebc9x4iZa | "b" (Outfit) |
+
+So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the word is sheet 4's B, Outfit at 700. Answer 2's "like claude" is taken for one idea only, a plain flat mark beside a word; nothing of that logo is copied.
+
+## Open questions (asked 2026-12-24; the build waits for them)
+1. Is the peeking o gone everywhere, or does he stay as a character away from the logo? M27 (the front page, PR #351) draws him on its mocks, and its answer 7 has him "big and present but quiet".
+2. On the dark themes, is the square the lighter blue with dark petals (as sheet 4 draws it), or the same blue square with white petals everywhere? M20 20g's answer 131 was "Always Plor blue", a lighter blue on the dark themes.
+
+## Source
+- Sheet 4 (`docs/research/mocks/M32/4-petals-in-a-square.html`): the petal's path, the three turns, the square's corner, the petals' size in it, the word's weight and spacing.
+- SOURCES.md, web.dev, maskable icons: the safe circle, a radius of 40% of the icon's width.
+- `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/01-metadata/app-icons.md` and `manifest.md`, to be re-read by the session that builds.
+- Google Fonts, Outfit: **not in SOURCES.md yet.** The build adds its row (the file or the outlines taken, the licence, the date) as the other fonts' rows do. *Unverified:* that Outfit is under the SIL Open Font License; sheet 4 loaded it from Google Fonts, and the licence file was not read.
+
+## Assumptions
+1. The logo stays where it is today: the phone's top bar, the computer's sidebar, the tab icon, the apple icon and the manifest's two icons (M20 20g, answer 132). The signed-out front page and About are M27's.
+2. The square is always Plor's blue, whatever colour scheme the player picked (M20 20g, answer 131; M31 adds schemes and may ask this again).
+3. The word is drawn from Outfit's outlines as an SVG path in the theme's text colour, so no fifth font file is loaded on every page for four letters. A font file is the other way; it is easy to swap.
+4. The word reads "Plor" with a capital P, as on every sheet.
+
+## Acceptance criteria
+- [ ] The top bar and the sidebar show the square with three petals and the word, once each → `npx playwright test e2e/logo.e2e.ts`, at 390 × 844 and 1280 × 720 (`@visual`).
+- [ ] The square's fill is `#2457d6` in Paper and the dark themes' value in Night, as question 2 settles it → the same file.
+- [ ] The tab icon, the apple icon and both manifest icons answer 200 as PNGs and draw the square → the same file.
+- [ ] The maskable icon's petals lie inside the safe circle (40% of the width from the centre) → `npm test -- logo`.
+- [ ] No peeking o is drawn anywhere in `src/`, unless question 1 keeps him → `grep -rn "PeekingO\|facePath" src` prints nothing.
+- [ ] `npm run lint`, `npx tsc --noEmit` and `npm test` exit 0.
+
+## Out of scope
+- The front page and About (M27).
+- A mascot, poses or motion. If question 1 keeps the character, he gets his own ticket.
+- Icons for the three daily games (M29's).
+- Making Plor open as its own app from a home screen (the manifest gains no `display`).
+
+## Numbers
+| Value | Used for | Origin (source section / person + date) |
+|---|---|---|
+| The petal, `M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z` in a 64 box, turned 0, 120 and 240 degrees about (32, 34) | the mark | sheet 3's D; the human, 2026-12-24: "we can do the petals" |
+| The square's corner, 18 of 64 (28%) | the icon | sheet 4, seen by the human before answer 4; not picked by name, easy to change |
+| The petals at 62% of the square, centred on (33.5, 32.5) | the icon | sheet 4, the same |
+| Outfit, weight 700, letter spacing -0.01em | the word | sheet 4's B; the human, 2026-12-24: "b" |
+| The icon 1.12 times the word's font size, a gap of 0.26em | the lockup | sheet 4, the same |
+| `#2457d6`, and `#7ea6ff` on the dark themes | the square | M20 20g, answer 131; question 2 |
+| The word's height in the sidebar and the top bar | the shell | as built today (`src/app/shell.module.css`), so the bars keep their heights |
+| 40% of the icon's width | the safe circle | SOURCES.md, web.dev, maskable icons |
+
+## Plan
+1. Tests first: `e2e/logo.e2e.ts` and `src/app/logo-shape.test.ts` ask for the square, the petals and the word's path → verify: both fail on today's logo.
+2. Outfit's four outlines (P, l, o, r at 700) into one path, with its SOURCES.md row and licence → verify: a unit test that the path's box is the size the lockup expects.
+3. `logo-shape.ts` and `logo.tsx` draw the new mark, word and icons → verify: step 1's tests pass.
+4. Five themes at 390 and 1280 → verify: screenshots looked at, the bars' heights unchanged (`npx playwright test e2e/frame.e2e.ts e2e/streak.e2e.ts`).
+5. `docs/DESIGN.md`'s logo part → verify: every value cited to its file and line.
+6. → verify: `npm run lint`, `npx tsc --noEmit`, `npm test`.
+
+## Removes
+The peeking o: `FULL`, `SMALL`, `facePoints`, `facePath` and `Drawing` in `src/app/logo-shape.ts`, `PeekingO` and the stroke-drawn letters in `src/app/logo.tsx`, and their tests, unless question 1 keeps him. This draft removes nothing: it is docs only.
+
+---
+*Fill in the sections below at the end.*
+
+## Source diff
+| Source says | We built | Why different |
+|---|---|---|
+
+## Evidence
+- The sheets, each checked by the agent at 390 and 1280 wide: no console error, no sideways scroll; sheet 4's four fonts reported loaded by the browser. *Unverified:* a real phone, Safari.
+
+## Review
+- Blocking findings and how each was fixed:
+- Deferred to ROADMAP "Next revision":
