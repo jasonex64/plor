@@ -34,13 +34,15 @@ describe("notes", () => {
 describe("letterValue", () => {
   const run = { given: { a: 4 }, values: null };
   it("is a given letter's value, or a letter's only note, which is a guess", () => {
-    expect(letterValue("a", run, { a: [9] })).toEqual({ value: 4, guessed: false });
-    expect(letterValue("e", run, { e: [2] })).toEqual({ value: 2, guessed: true });
+    expect(letterValue("a", run, { a: [9] })).toEqual({ value: 4, from: "given" });
+    expect(letterValue("e", run, { e: [2] })).toEqual({ value: 2, from: "note" });
     expect(letterValue("e", run, { e: [2, 3] })).toBeNull();
     expect(letterValue("e", run, {})).toBeNull();
   });
-  it("is the real value once the run is won, whatever was noted", () => {
-    expect(letterValue("e", { given: { a: 4 }, values: { a: 4, e: 7 } }, { e: [2] })).toEqual({ value: 7, guessed: false });
+  it("is the real value once the run is won, whatever was noted, and a given letter's is still a given one", () => {
+    const won = { given: { a: 4 }, values: { a: 4, e: 7 } };
+    expect(letterValue("e", won, { e: [2] })).toEqual({ value: 7, from: "win" });
+    expect(letterValue("a", won, {})).toEqual({ value: 4, from: "given" });
   });
 });
 

@@ -54,14 +54,16 @@ export function keepNotes(date: string, notes: Notes): void {
 const ROOM = 3;
 export const noted = (marks: number[]): string => (marks.length > ROOM ? `${marks.slice(0, 2).join("")}…` : marks.join(""));
 
-// What a letter is worth as far as the player can tell: given, or their only note, which is their own guess at it (guessed)
-// and drawn so (28e); once the run is won, what it is.
-export type LetterValue = { value: number; guessed: boolean };
+// What a letter is worth as far as the player can tell, and where that is from, as each is drawn its own way (28e): given, their
+// only note, or, once the run is won, what the win told.
+export type LetterValue = { value: number; from: "given" | "note" | "win" };
 export function letterValue(letter: string, run: { given: Record<string, number> | null; values: Record<string, number> | null }, notes: Notes): LetterValue | null {
-  const told = run.values?.[letter] ?? run.given?.[letter];
-  if (told !== undefined) return { value: told, guessed: false };
+  const given = run.given?.[letter];
+  if (given !== undefined) return { value: given, from: "given" };
+  const told = run.values?.[letter];
+  if (told !== undefined) return { value: told, from: "win" };
   const marks = notes[letter] ?? [];
-  return marks.length === 1 ? { value: marks[0], guessed: true } : null;
+  return marks.length === 1 ? { value: marks[0], from: "note" } : null;
 }
 
 // "18", "18+" while some of its letters aren't known, or nothing while none is.

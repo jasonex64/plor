@@ -34,7 +34,7 @@ const TILE = { step: 35, row: 49, width: 33, face: 45, base: 48, letterAt: 21, p
 // the same scale (docs/milestones/M28-letter-values.md, 28e, Numbers).
 const SIGN = { half: 54, top: -10, height: 38, nameAt: 28, nameBase: 15, totalAt: 20, totalBase: 20 } as const; // docs/milestones/M28-letter-values.md, 28e
 const LIFT = 16; // docs/milestones/M28-letter-values.md, 28e
-const BOX = { middle: 180, top: 264, half: 95, height: 36, step: 60, chip: 54, chipHeight: 26, chipAt: 4, letterIn: 16, letterBase: 21, plateIn: 29, plateAt: 3, numberIn: 39.5, numberBase: 19 } as const; // docs/milestones/M28-letter-values.md, 28e
+const BOX = { middle: 180, top: 264, half: 95, height: 36, step: 60, chip: 54, chipHeight: 26, chipAt: 4, letterIn: 17, numberIn: 38, base: 21 } as const; // docs/milestones/M28-letter-values.md, 28e
 
 type Known = (letter: string) => LetterValue | null;
 
@@ -42,8 +42,10 @@ type Known = (letter: string) => LetterValue | null;
 // whatever it weighs, and down once its total is told.
 export type Step = "held" | "landing" | "down";
 
-// A block's number is painted on its plate when it was given, pencilled on a dashed slip when it is the player's own note, and
-// the plate is a dark hollow when neither is known (28e). hop: the blocks jump one after another, for a win.
+// A block's plate says where its number is from (28e): purple when it was given, paper when a win told it, a dashed slip when
+// it is the player's own note, and a dark hollow when there is none. hop: the blocks jump one after another, for a win.
+const PLATE = { given: "givenPlate", win: "plate", note: "slip" } as const;
+const NUMBER = { given: "givenNumber", note: "pencilled" } as const;
 function Tiles({ word, centre, paint, known, hop = false }: { word: string; centre: number; paint: "clue" | "guess"; known: Known; hop?: boolean }) {
   const rows = tileRows(word);
   const scale = Math.min(1, SCENE.fullRows / rows.length);
@@ -59,11 +61,11 @@ function Tiles({ word, centre, paint, known, hop = false }: { word: string; cent
             <g key={`${r}-${i}`} className={hop ? styles.hop : styles.tile} style={hop ? ({ "--turn": i } as CSSProperties) : undefined}>
               <rect className={styles.base} x={x} y={y} width={TILE.width} height={TILE.base} rx="6" />
               <rect className={styles.face} x={x} y={y} width={TILE.width} height={TILE.face} rx="6" />
-              <rect className={value === null ? styles.hollow : value.guessed ? styles.slip : styles.plate} x={x + TILE.plateIn} y={y + TILE.plateAt} width="27" height="17" rx="4" />
+              <rect className={value === null ? styles.hollow : styles[PLATE[value.from]]} x={x + TILE.plateIn} y={y + TILE.plateAt} width="27" height="17" rx="4" />
               <text className={styles.letter} x={middle} y={y + TILE.letterAt}>
                 {letter.toUpperCase()}
               </text>
-              <text className={value?.guessed ? `${styles.number} ${styles.pencilled}` : styles.number} x={middle} y={y + TILE.numberAt}>
+              <text className={value === null || value.from === "win" ? styles.number : `${styles.number} ${styles[NUMBER[value.from]]}`} x={middle} y={y + TILE.numberAt}>
                 {value?.value}
               </text>
             </g>
@@ -123,13 +125,12 @@ function GivenBox({ given }: { given: Record<string, number> }) {
         const x = BOX.middle + (i - (letters.length - 1) / 2) * BOX.step - BOX.chip / 2;
         const y = BOX.top + BOX.chipAt;
         return (
-          <g key={letter} className={styles.clue}>
+          <g key={letter} className={styles.givenBlock}>
             <rect className={styles.face} x={x} y={y} width={BOX.chip} height={BOX.chipHeight} rx="6" />
-            <rect className={styles.plate} x={x + BOX.plateIn} y={y + BOX.plateAt} width="21" height="20" rx="4" />
-            <text className={styles.letter} x={x + BOX.letterIn} y={y + BOX.letterBase}>
+            <text className={styles.letter} x={x + BOX.letterIn} y={y + BOX.base}>
               {letter.toUpperCase()}
             </text>
-            <text className={styles.number} x={x + BOX.numberIn} y={y + BOX.numberBase}>
+            <text className={styles.number} x={x + BOX.numberIn} y={y + BOX.base}>
               {given[letter]}
             </text>
           </g>

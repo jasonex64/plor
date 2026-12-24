@@ -58,6 +58,9 @@ Round 7 (2026-12-24), after playing it on plor.app, among notes on other pages:
 
 **What round 7 settles (Claude's reading):** 28e, the screen's polish, as designed below. "Coyote time" is read as a held breath: the board comes level and trembles before it tells.
 
+Round 8 (2026-12-24), after seeing 28e: the human asked "should we have the givens be a diff color? or no". Told that teal stood for both today's word and the givens, and offered purple for the givens on the box, the keys and a block's number plate:
+11. "ok sure".
+
 ## The mocks
 Private playable pages with one made-up day (applesauce is 35), each with start, mid game and won, at phone and desktop size, light and dark.
 - **The balance** (now): https://claude.ai/artifact/P3AB6ZazmVmLHF8EtFhfsu, source `docs/research/mocks/m28/balance.html`. A wooden toy: letters are painted blocks on a red board, held up by a wooden bird that looks at the heavier side. The board tilts by how far off the guess was and levels out on a win.
@@ -107,10 +110,10 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - The overall board leaves the game out until the human sets its par from real runs, as Offbeat is now.
 
 ### The polish (28e; Claude's design for answer 10)
-- **The given letters in the drawing:** the bird stands on a red box that holds the three given letters as teal blocks, each with its number.
+- **The given letters in the drawing:** the bird stands on a red box that holds the three given letters as purple blocks, each with its number. Purple is the given letters' alone, here, on their keys and on a block's number plate (answer 11); teal is today's word.
 - **The top:** a teal "goal 35" sign over the day's word, a "you" sign over the player's, and "=" between them, as the two must be equal. The player's sign is an empty dashed outline until there is something to add up. After a guess the "=" gives way to an arrow and how far off it was. No question mark: a word whose letters aren't all known reads "18+".
 - **Guesses:** one a line, numbered, oldest first; from the second one, an "In order" / "By length" switch. By length is shortest first, and each guess keeps its number.
-- **The player's own values:** a dashed paper slip with a red-brown slanted number on the board, and the running total in the same pencil. A given value is painted solid, and an unknown one is an empty hollow.
+- **The player's own values:** a dashed paper slip with a red-brown slanted number on the board, and the running total in the same pencil. A given value is white on a purple plate, one told by a win is on plain paper, and an unknown one is an empty hollow.
 - **The drop:** the typed word floats over its raised side, the bird looking up at it. When the guess counts, it falls and thumps, and the board comes level and trembles the same way whatever the word weighs. Then the total, the arrow, the points and the list show together and the board tips. A win makes the blocks jump. Typing the next word skips the wait; Reduce motion has none of it.
 
 ### Security change (approved, answer 8)
@@ -193,6 +196,7 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | "Security change (approved, answer 8)" names tables and functions only | Also a trigger that sends a Tilt guess to the live board (28d) | The board moves live for the other two games; the message is the same as theirs, with no word, total or value. Put to the human with the merge |
 | A past day's comments stay shut while the reader's run of that day is open (M08 D6) | A Tilt run that wasn't won doesn't keep them shut (28d) | It is never over, so a player who tried would be locked out for good, while one who never played could read them |
 | "The player's guesses newest first" (A run) | Oldest first, numbered (28e) | Answer 10; the newest is on the board and its sign |
+| The mock's given letters are teal, as today's word is | Purple (28e) | Answer 11 |
 | The mock's two bare totals over the board | Two signs with "=" or the way to go between them (28e) | Answer 10 |
 | Typed letters land on the board as blocks (the mock) | They float over it, and land when the guess counts (28e) | Answer 10 |
 | Me shows each game's chart and rarest answers | Best, average, days played and a link, as Fragments' (28d) | A Tilt run has nothing else kept that adds up over days |
@@ -231,6 +235,7 @@ Run 2026-12-24 in the cloud container, on a built app and a local stack with eve
 Run 2026-12-24 in the cloud container, on a built app and a local stack.
 - `npm test`: 933 passed; `tilt-notes.test.ts`'s cases for `letterValue`, `runningTotal` and `listed` failed first without the code. `npm run lint` and `npx tsc --noEmit`: clean.
 - `e2e/tilt.e2e.ts` at 1280 × 720 and 390 × 844: 11 passed. New in it: the goal and the given letters in the drawing, a noted number drawn unlike a given one, the list's order and sort, and, with the page's clock held, that nothing tells the total before the 1.2 seconds are up, that typing cuts them short, and that Reduce motion has no wait. Its 2 guest tests fail in the container, where Cloudflare's bot check is blocked; CI runs them.
+- The purple (answer 11): `letterValue`'s cases failed first; `e2e/tilt.e2e.ts` holds the box, the keys and the plates to one colour and today's word to another, and the contrast check covers it in light and dark; 933 unit tests and the same 11 passed again. Looked at in both versions and after a win.
 - A film of a whole run at both sizes was looked at frame by frame and sent to the human. Found that way and fixed: a three-row word touched its sign, and a win's true values were in the notes' pencil on the letter keys.
 
 ## Review

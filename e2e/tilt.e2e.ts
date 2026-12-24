@@ -125,6 +125,11 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   expect([own[0], given[0]]).toEqual(["5", "2"]);
   expect(own[1]).not.toBe(given[1]);
   expect([ownPlate[2] === "none", givenPlate[2] === "none"]).toEqual([false, true]);
+  // The given letters have one colour, on a block's plate, in the box and on their keys, and today's word another.
+  const fillOf = (l: string, at: "first" | "last") => board.getByText(l, { exact: true })[at]().evaluate((el) => getComputedStyle(el.parentElement!.querySelector("[class*=face]")!).fill);
+  const key = await game(page).getByRole("group", { name: "Letters" }).getByText("N 2", { exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect([givenPlate[1], await fillOf("N", "first")]).toEqual([key, key]);
+  expect(await fillOf("N", "last")).not.toBe(key);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
   // A text that isn't a word says so and costs nothing; then a guess too high and one too low.

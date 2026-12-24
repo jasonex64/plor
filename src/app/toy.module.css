@@ -15,6 +15,8 @@
   --toy-red-deep: light-dark(#a32a1e, #a9301f);
   --toy-teal: light-dark(#1d6f73, #237a7c);
   --toy-teal-deep: light-dark(#124d50, #185a5e);
+  /* The given letters', and nothing else's (human, 2026-12-24, answer 11); white on it is over 4.5 to 1. */
+  --toy-purple: light-dark(#6b3fa0, #8456c4);
   --toy-yellow: #ffc23c;
   --toy-yellow-deep: #d08f12;
   /* The pencil, darker than drawn in light so it reads on a pressed button, and the paper and ink of a block's number and the bird, the same in both versions. */
@@ -299,6 +301,21 @@
 .scene .number {
   font-size: 17px;
   font-weight: 800;
+}
+
+/* A given letter's number, and its block in the box, white on purple as its key is. */
+.givenPlate,
+.givenBlock .face {
+  fill: var(--toy-purple);
+}
+
+.scene .givenNumber,
+.scene .givenBlock text {
+  fill: #fff;
+}
+
+.scene .givenBlock .number {
+  font-size: 20px;
 }
 
 /* The player's own note on a block: the same slip, but dashed, and its number in the light theme's pencil, as the slip is
