@@ -185,6 +185,7 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] 28d's review: the signed-out page says three games and shows "How Tilt works" also on a day with no Tilt puzzle.
 - [ ] 28d's review: the comments on `/play3` refreshing live, the streak's number changing on Start, and Tilt's line in the place strip have no test.
 - [ ] 28d's review: a day only Tilt has, approved before 28d is on plor.app, breaks the streak of whoever didn't find it. Matters only if one is approved then.
+- [ ] 28e's review: no test would notice the fall, the thump, the tremble or a win's jump going missing; only that something moves.
 - [ ] CI's e2e shard 1 once failed before any test at "Start the local Supabase stack": port 54322 was already in use (#352, 2026-12-24; the re-run passed). A guess, not checked: the step that keeps outgoing connections off the stack's ports runs after checkout and `npm ci`; moving it first in `e2e.yml` and `ci.yml` may end it.
 
 **For M26** (26a's and 26b's reviews, 2026-12-01)

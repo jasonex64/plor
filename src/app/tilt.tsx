@@ -303,9 +303,10 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
               </button>
             </form>
           )}
-          {/* Why a guess didn't count is shown; how a counted one went is on the board and in the list, so it is only read out. */}
+          {/* Why a guess didn't count is shown; how a counted one went is on the board and in the list, so it is only read out, and
+              only once it is told: while a word lands the line is empty. */}
           <p role="status" className={styles.why}>
-            {why ?? <span className="sr-only">{lastSaid}</span>}
+            {why ?? (landing === null && <span className="sr-only">{lastSaid}</span>)}
           </p>
           {won && onDone && (
             <p className={styles.done}>

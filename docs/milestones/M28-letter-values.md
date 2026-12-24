@@ -251,3 +251,8 @@ Run 2026-12-24 in the cloud container, on a built app and a local stack.
 - Blocking findings and how each was fixed: the handoff said the new migration could follow the merge, which would have left no run of Tilt ever finished, and put the database push before the human's OK for the broadcast in it; both corrected here and in the PR. The live board's "On guess N" and what follows a guest's result had no browser test: added.
 - Fixed though not blocking: a player who hadn't won could never open that day's comments; four stale lines in DESIGN.md; the three cards' layout had no test.
 - Deferred to ROADMAP "Next revision": three items, For M28, 28d.
+
+28e, by the `reviewer` agent, 2026-12-24, on `b719222d`: no way found for a total, an arrow or the points to show before the beat ends.
+- Blocking findings and how each was fixed: after a refusal, a screen reader heard the guess before's result while the new word landed; the line is now empty until the total is told, with a test seen failing first. The test that a noted number is drawn unlike a given one read the box, not a block; it now reads the word's own blocks.
+- Fixed though not blocking: two class names with no style, the board coming level had no test, and contrast wasn't checked with a word held.
+- Deferred to ROADMAP "Next revision": one item, For M28, 28e.

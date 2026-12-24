@@ -78,7 +78,7 @@ function Tiles({ word, centre, paint, known, hop = false }: { word: string; cent
 // with none to show the sign is an empty outline.
 function Sign({ centre, name, total, look }: { centre: number; name: string; total: string; look: "clue" | "guess" | "pencil" }) {
   return (
-    <g className={`${styles.sign} ${styles[look]}`}>
+    <g className={styles[look]}>
       <rect className={styles.face} x={centre - SIGN.half} y={SIGN.top} width={SIGN.half * 2} height={SIGN.height} rx="10" />
       <text className={styles.name} x={total ? centre - SIGN.nameAt : centre} y={SIGN.nameBase}>
         {name}
@@ -165,7 +165,7 @@ export function Balance({
   const angle = step === "landing" ? 0 : boardAngle(guess.total ?? 0, target);
   const level = guess.total === target;
   return (
-    <svg className={`${styles.scene} ${styles[step]}`} viewBox="0 -18 360 330" role="img" aria-label={label}>
+    <svg className={step === "down" ? styles.scene : `${styles.scene} ${styles[step]}`} viewBox="0 -18 360 330" role="img" aria-label={label}>
       <GivenBox given={given} />
       <Sign centre={SCENE.left} name="goal" total={String(target)} look="clue" />
       <Between total={guess.total} target={target} />
