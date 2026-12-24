@@ -304,8 +304,8 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
                 className={arrived.has(item.id) ? `${styles.item} ${kit.fade}` : styles.item}
               >
                 {line && <p className={styles.date}>{line}</p>}
-                {/* A comment has no box (docs/milestones/M20-design-rules-and-clean-up.md, answers 34 and 56). */}
-                <div className={`${kit.row} ${kit.bare} ${commentStyles.comment}`}>
+                {/* A comment is the plain row (docs/milestones/M30-filled-kit.md). */}
+                <div className={`${kit.row} ${commentStyles.comment}`}>
                   <CommentContent
                     comment={{ ...item, createdAt: instant(item.at) }}
                     group={item.group?.name}

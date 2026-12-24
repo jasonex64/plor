@@ -1,13 +1,13 @@
 /* How to play's panel (docs/milestones/M14-14c-8-plain-game-1.md): a centred modal in the app's own look, as wide as the
    settings panel (440px, settings.module.css, .dialog) and no wider than the window less the page's 16px gutter each side
-   (globals.css, main); the card's padding, border, corners and fill (kit.module.css, .card) and the settings panel's
+   (globals.css, main); the card's padding, corners and fill (kit.module.css, .card) and the settings panel's
    dimmed backdrop (settings.module.css, .dialog::backdrop). */
 .dialog {
   box-sizing: border-box;
   width: min(440px, calc(100% - 32px));
   margin: auto;
-  padding: 14px;
-  border: 2px solid var(--ink);
+  padding: var(--pad-card);
+  border: var(--line-card);
   border-radius: var(--r-card);
   background: var(--surface);
   color: var(--text);

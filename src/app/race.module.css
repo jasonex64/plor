@@ -137,6 +137,7 @@
   margin: 0;
   padding: 0;
   border: 0;
+  --fill: transparent;
   color: var(--muted);
 }
 
@@ -151,7 +152,7 @@
   margin: 4px 0 0;
   padding: 0;
   list-style: none;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--surface);
   overflow: hidden;
@@ -233,7 +234,7 @@
 }
 
 .table thead th {
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--edge);
   font-weight: 800;
 }
 

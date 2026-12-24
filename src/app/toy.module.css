@@ -40,7 +40,7 @@
   --soft: light-dark(#43182c1a, #ffeadb1a);
   --soft-strong: light-dark(#43182c33, #ffeadb33);
   --danger: var(--toy-pencil);
-  --shadow-button: 0 4px 0 var(--toy-red-deep);
+  --under: var(--toy-red-deep);
   --r-button: 14px;
   --r-small: 10px;
   background-color: var(--toy-bg);
