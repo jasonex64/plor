@@ -274,10 +274,9 @@ test("the Friends tab's and a group's leaderboard are one board with a Period sw
   }
 });
 
-// M20 20k-1 (docs/milestones/M20-design-rules-and-clean-up.md, answers 34 and 56): the Balanced look's one border level
-// on every board. A row is a hairline in the theme's --line with its game's 4px edge inside its left; your own row the
-// accent edge, in bold.
-test("a board's rows are a hairline with their game's edge, and your own row the accent edge", async ({ browser }) => {
+// M30 (docs/milestones/M30-filled-kit.md): no outline and no stripe on any board's row. Your own row is the tinted one,
+// in bold.
+test("a board's rows have no outline, and your own row is tinted and bold", async ({ browser }) => {
   test.slow();
   const page = await viewer(browser, "bvk");
   const friend = await friendOf("bvk", "bfk");
@@ -292,19 +291,19 @@ test("a board's rows are a hairline with their game's edge, and your own row the
       return color;
     }, name);
   const looks = (row: ReturnType<typeof page.locator>) =>
-    row.evaluate((el) => ({ border: getComputedStyle(el).borderTopColor, edge: getComputedStyle(el).boxShadow, weight: getComputedStyle(el).fontWeight }));
+    row.evaluate((el) => ({ border: getComputedStyle(el).borderTopColor, edge: getComputedStyle(el).boxShadow, fill: getComputedStyle(el).backgroundColor, weight: getComputedStyle(el).fontWeight }));
+  const CLEAR = "rgba(0, 0, 0, 0)";
   await page.goto("/friends");
   const friendRow = row(page, friend.username);
   await expect(friendRow).toBeVisible();
-  // Friends today is no one game's, so its rows have no edge.
-  expect(await looks(friendRow)).toEqual({ border: await slot("--line"), edge: "rgba(0, 0, 0, 0) 4px 0px 0px 0px inset", weight: "400" });
+  expect(await looks(friendRow)).toEqual({ border: CLEAR, edge: "none", fill: await slot("--surface"), weight: "400" });
   const leaderboard = page.getByRole("region", { name: "Friends leaderboard" });
   await leaderboard.getByRole("radio", { name: "This week", exact: true }).check();
   const mine = leaderboard.getByRole("region", { name: "This week" }).getByRole("listitem").filter({ hasText: "(you)" });
   await expect(mine).toBeVisible();
   const theirs = leaderboard.getByRole("region", { name: "This week" }).getByRole("listitem").filter({ hasText: friend.username });
-  expect(await looks(theirs)).toEqual({ border: await slot("--line"), edge: `${await slot("--offbeat")} 4px 0px 0px 0px inset`, weight: "400" });
-  expect(await looks(mine)).toEqual({ border: await slot("--line"), edge: `${await slot("--accent")} 4px 0px 0px 0px inset`, weight: "700" });
+  expect(await looks(theirs)).toEqual({ border: CLEAR, edge: "none", fill: await slot("--surface"), weight: "400" });
+  expect(await looks(mine)).toEqual({ border: CLEAR, edge: "none", fill: await slot("--soft"), weight: "700" });
 });
 
 // M20 20n-6a (inbox #268; answers 90 and 94 to 96): on a board, 1st's badge wears a small crown, 2nd's and 3rd's have

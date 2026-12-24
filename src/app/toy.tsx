@@ -3,8 +3,8 @@
 // wrapper marks a screen with data-look="toy" and carries the look's colours and font (toy.module.css), light or dark by
 // the theme's color-scheme; inside it the kit's pieces draw in the look's colours, as in the other two looks.
 import localFont from "next/font/local";
-import type { ReactNode } from "react";
-import { boardAngle, tileRows } from "./tilt-notes";
+import type { CSSProperties, ReactNode } from "react";
+import { boardAngle, tileRows, type LetterValue } from "./tilt-notes";
 import styles from "./toy.module.css";
 
 // The look's display font, Lilita One (SOURCES.md, Google Fonts), a file in the repo with its OFL licence beside it, and
@@ -30,8 +30,23 @@ export function Toy({ sheet = false, children }: { sheet?: boolean; children: Re
 // the eyes move. Above the board there is room for fullRows of blocks; a longer word's shrink to fit.
 const SCENE = { boardTop: 190, left: 89, right: 271, look: 3, fullRows: 2.4 } as const; // docs/research/mocks/m28/balance.html
 const TILE = { step: 35, row: 49, width: 33, face: 45, base: 48, letterAt: 21, plateIn: 3, plateAt: 25, numberAt: 39.5 } as const; // docs/research/mocks/m28/balance.html
+// The sign over each word, how high a word waits over the board, and the box of given letters the bird stands on, drawn to
+// the same scale (docs/milestones/M28-letter-values.md, 28e, Numbers).
+const SIGN = { half: 54, top: -10, height: 38, nameAt: 28, nameBase: 15, totalAt: 20, totalBase: 20 } as const; // docs/milestones/M28-letter-values.md, 28e
+const LIFT = 16; // docs/milestones/M28-letter-values.md, 28e
+const BOX = { middle: 180, top: 264, half: 95, height: 36, step: 60, chip: 54, chipHeight: 26, chipAt: 4, letterIn: 17, numberIn: 38, base: 21 } as const; // docs/milestones/M28-letter-values.md, 28e
 
-function Tiles({ word, centre, paint, known }: { word: string; centre: number; paint: "clue" | "guess"; known: (letter: string) => number | null }) {
+type Known = (letter: string) => LetterValue | null;
+
+// Where the player's word is: held over the board while it is typed, landing on it once it counts, which looks the same
+// whatever it weighs, and down once its total is told.
+export type Step = "held" | "landing" | "down";
+
+// A block's plate says where its number is from (28e): purple when it was given, paper when a win told it, a dashed slip when
+// it is the player's own note, and a dark hollow when there is none. hop: the blocks jump one after another, for a win.
+const PLATE = { given: "givenPlate", win: "plate", note: "slip" } as const;
+const NUMBER = { given: "givenNumber", note: "pencilled" } as const;
+function Tiles({ word, centre, paint, known, hop = false }: { word: string; centre: number; paint: "clue" | "guess"; known: Known; hop?: boolean }) {
   const rows = tileRows(word);
   const scale = Math.min(1, SCENE.fullRows / rows.length);
   return (
@@ -41,16 +56,17 @@ function Tiles({ word, centre, paint, known }: { word: string; centre: number; p
           const x = i * TILE.step - (row.length * TILE.step) / 2 + 1;
           const y = (r - rows.length) * TILE.row;
           const middle = x + TILE.width / 2;
+          const value = known(letter);
           return (
-            <g key={`${r}-${i}`}>
+            <g key={`${r}-${i}`} className={hop ? styles.hop : styles.tile} style={hop ? ({ "--turn": i } as CSSProperties) : undefined}>
               <rect className={styles.base} x={x} y={y} width={TILE.width} height={TILE.base} rx="6" />
               <rect className={styles.face} x={x} y={y} width={TILE.width} height={TILE.face} rx="6" />
-              <rect className={styles.plate} x={x + TILE.plateIn} y={y + TILE.plateAt} width="27" height="17" rx="4" />
+              <rect className={value === null ? styles.hollow : styles[PLATE[value.from]]} x={x + TILE.plateIn} y={y + TILE.plateAt} width="27" height="17" rx="4" />
               <text className={styles.letter} x={middle} y={y + TILE.letterAt}>
                 {letter.toUpperCase()}
               </text>
-              <text className={styles.number} x={middle} y={y + TILE.numberAt}>
-                {known(letter)}
+              <text className={value === null || value.from === "win" ? styles.number : `${styles.number} ${styles[NUMBER[value.from]]}`} x={middle} y={y + TILE.numberAt}>
+                {value?.value}
               </text>
             </g>
           );
@@ -60,27 +76,114 @@ function Tiles({ word, centre, paint, known }: { word: string; centre: number; p
   );
 }
 
-// The board: left, the day's word and its total; right, the guess (or the word being typed) and its own. It tips by total,
-// the last guess's, so typing gives nothing away; with no guess yet the day's word holds its side down. label is what a
-// screen reader hears: the two words weighed, not the one being typed.
-export function Balance({ clue, target, right, total, known, label }: { clue: string; target: number; right: { word: string; total: string }; total: number; known: (letter: string) => number | null; label: string }) {
-  const angle = boardAngle(total, target);
-  const level = total === target;
+// A sign over a word: whose it is and its total. A total the player only works out so far is pencilled, as a note is, and
+// with none to show the sign is an empty outline.
+function Sign({ centre, name, total, look }: { centre: number; name: string; total: string; look: "clue" | "guess" | "pencil" }) {
   return (
-    <svg className={styles.scene} viewBox="0 6 360 272" role="img" aria-label={label}>
-      <ellipse className={styles.floor} cx="180" cy="264" rx="120" ry="11" />
-      <text className={styles.total} x={SCENE.left} y="38">
-        {target}
+    <g className={styles[look]}>
+      <rect className={styles.face} x={centre - SIGN.half} y={SIGN.top} width={SIGN.half * 2} height={SIGN.height} rx="10" />
+      <text className={styles.name} x={total ? centre - SIGN.nameAt : centre} y={SIGN.nameBase}>
+        {name}
       </text>
-      <text className={styles.total} x={SCENE.right} y="38">
-        {right.total}
+      {total && (
+        <text className={styles.total} x={centre + SIGN.totalAt} y={SIGN.totalBase}>
+          {total}
+        </text>
+      )}
+    </g>
+  );
+}
+
+// Between the signs: "=", what the two totals must be; after a guess that isn't, the way to go and how far.
+function Between({ total, target }: { total: number | null; target: number }) {
+  if (total === null || total === target) {
+    return (
+      <text className={total === null ? `${styles.equals} ${styles.open}` : styles.equals} x="180" y={SIGN.totalBase}>
+        =
       </text>
-      <Bird look={Math.sign(angle)} happy={level} />
+    );
+  }
+  return (
+    <g>
+      <path className={styles.go} d="M168 18V1M162 7l6-6 6 6" transform={total < target ? undefined : "rotate(180 168 9.5)"} />
+      <text className={styles.off} x="189" y={SIGN.nameBase + 1}>
+        {Math.abs(target - total)}
+      </text>
+    </g>
+  );
+}
+
+// The box the bird stands on, holding the day's given letters, each with what it's worth.
+function GivenBox({ given }: { given: Record<string, number> }) {
+  const letters = Object.keys(given).sort();
+  return (
+    <>
+      <ellipse className={styles.floor} cx="180" cy="300" rx="130" ry="9" />
+      <rect className={styles.plankBase} x={BOX.middle - BOX.half} y={BOX.top} width={BOX.half * 2} height={BOX.height + 2} rx="8" />
+      <rect className={styles.plank} x={BOX.middle - BOX.half} y={BOX.top} width={BOX.half * 2} height={BOX.height - 1} rx="8" />
+      {letters.map((letter, i) => {
+        const x = BOX.middle + (i - (letters.length - 1) / 2) * BOX.step - BOX.chip / 2;
+        const y = BOX.top + BOX.chipAt;
+        return (
+          <g key={letter} className={styles.givenBlock}>
+            <rect className={styles.face} x={x} y={y} width={BOX.chip} height={BOX.chipHeight} rx="6" />
+            <text className={styles.letter} x={x + BOX.letterIn} y={y + BOX.base}>
+              {letter.toUpperCase()}
+            </text>
+            <text className={styles.number} x={x + BOX.numberIn} y={y + BOX.base}>
+              {given[letter]}
+            </text>
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+// The board: left, the day's word under its goal; right, the player's word under its own total. While a word is held the
+// day's word holds its side down; landing, the board comes level and trembles, and gives nothing away; down, it tips by the
+// total. guess.total is null until it is told, and running is what the player can add up so far. label is what a screen
+// reader hears: the two words weighed, not the one being typed.
+export function Balance({
+  clue,
+  target,
+  guess,
+  step,
+  given,
+  known,
+  cheer,
+  label,
+}: {
+  clue: string;
+  target: number;
+  guess: { word: string; total: number | null; running: string };
+  step: Step;
+  given: Record<string, number>;
+  known: Known;
+  cheer: boolean;
+  label: string;
+}) {
+  const angle = step === "landing" ? 0 : boardAngle(guess.total ?? 0, target);
+  const level = guess.total === target;
+  return (
+    <svg className={step === "down" ? styles.scene : `${styles.scene} ${styles[step]}`} viewBox="0 -18 360 330" role="img" aria-label={label}>
+      <GivenBox given={given} />
+      <Sign centre={SCENE.left} name="goal" total={String(target)} look="clue" />
+      <Between total={guess.total} target={target} />
+      <Sign centre={SCENE.right} name="you" total={guess.total === null ? guess.running : String(guess.total)} look={guess.total === null ? "pencil" : "guess"} />
+      <Bird look={step === "held" ? 1 : Math.sign(angle)} up={step === "held"} happy={level} />
       <g className={styles.board} style={{ transform: `rotate(${angle}deg)` }}>
-        <rect className={styles.plankBase} x="0" y={SCENE.boardTop} width="360" height="16" rx="8" />
-        <rect className={styles.plank} x="0" y={SCENE.boardTop} width="360" height="11" rx="5.5" />
-        <Tiles word={clue} centre={SCENE.left} paint="clue" known={known} />
-        <Tiles word={right.word} centre={SCENE.right} paint="guess" known={known} />
+        <g className={styles.trembling}>
+          <rect className={styles.plankBase} x="0" y={SCENE.boardTop} width="360" height="16" rx="8" />
+          <rect className={styles.plank} x="0" y={SCENE.boardTop} width="360" height="11" rx="5.5" />
+          <Tiles word={clue} centre={SCENE.left} paint="clue" known={known} hop={cheer} />
+          {/* Held, the word is upright over the tipped board. */}
+          <g className={styles.lift} style={step === "held" ? { transform: `translateY(${-LIFT}px) rotate(${-angle}deg)` } : undefined}>
+            <g className={styles.weight}>
+              <Tiles word={guess.word} centre={SCENE.right} paint="guess" known={known} hop={cheer} />
+            </g>
+          </g>
+        </g>
       </g>
     </svg>
   );
@@ -101,14 +204,14 @@ export function StartBalance() {
   );
 }
 
-// The bird under the board, looking to the heavier side, smiling when it's level.
-function Bird({ look, happy }: { look: number; happy: boolean }) {
+// The bird under the board, looking to the heavier side, or up at a word held over it, and smiling when it's level.
+function Bird({ look, up = false, happy }: { look: number; up?: boolean; happy: boolean }) {
   return (
     <>
       <path className={styles.wing} d="M150 226q-16 4-15 21 12-1 18-9M210 226q16 4 15 21-12-1-18-9" />
       <path className={styles.body} d="M146 264v-30a34 34 0 0 1 68 0v30z" />
       <path className={styles.collar} d="M146 252h68v12h-68z" />
-      <g className={styles.eyes} style={{ transform: `translateX(${look * SCENE.look}px)` }}>
+      <g className={styles.eyes} style={{ transform: `translate(${look * SCENE.look}px, ${up ? -SCENE.look : 0}px)` }}>
         <circle cx="168" cy="226" r="4" />
         <circle cx="192" cy="226" r="4" />
         {happy ? <path className={styles.smile} d="M171 235q9 9 18 0" /> : <path className={styles.beak} d="M173 233h14l-7 9z" />}

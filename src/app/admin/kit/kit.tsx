@@ -53,7 +53,7 @@ export function Kit() {
           <button type="button" className={kit.primary} disabled>Play</button>
         </div>
       </Piece>
-      <Piece name="Flat button" when="Every action that isn't the main one, a button or a link drawn as one: the hover rule, no shadow, no press.">
+      <Piece name="Flat button" when="Every action that isn't the main one, a button or a link drawn as one: a grey fill, the hover rule, no shadow, no press.">
         <div className={kit.chips}>
           <button type="button">How to play</button>
           <button type="button" disabled>How to play</button>
@@ -61,13 +61,13 @@ export function Kit() {
           <button type="button" className={kit.link}>Cancel</button>
         </div>
       </Piece>
-      <Piece name="Danger" when="A warning or a step that can't be undone: the danger colour on a button's edge and text, or a chip's.">
+      <Piece name="Danger" when="A warning or a step that can't be undone: the danger colour on a button's text, or a chip's, and on a button's edge under the pointer.">
         <div className={kit.chips}>
           <button type="button" className={`${kit.link} ${kit.danger}`}>Delete</button>
           <span className={`${kit.chip} ${kit.danger}`}>Not drafted</span>
         </div>
       </Piece>
-      <Piece name="Close button" when="The one × for a frame, a dialog or a sheet: no border, the hover rule's square fill.">
+      <Piece name="Close button" when="The one × for a frame, a dialog or a sheet: no border, the hover rule's fill in a circle.">
         <div className={kit.chips}>
           <button type="button" className={kit.close} aria-label="Close">
             ×
@@ -79,7 +79,7 @@ export function Kit() {
           Read the <a href="/privacy">Privacy</a> page.
         </p>
       </Piece>
-      <Piece name="Field" when="Typed input, at the controls' one 44px height.">
+      <Piece name="Field" when="Typed input, at the controls' one 44px height: the one piece with an outline.">
         <label htmlFor="kit-field">Your answer</label>
         <input id="kit-field" placeholder="Type here" />
         <input aria-label="Disabled field" placeholder="Disabled" disabled />
@@ -118,8 +118,8 @@ export function Kit() {
           </li>
         </ul>
       </Piece>
-      <Piece name="Board row" when="A row on a board: a hairline with the board's game edge; your own row the accent edge, in bold.">
-        <ul className={`${kit.rows} ${kit.offbeat}`}>
+      <Piece name="Board row" when="A row on a board: your own is tinted and in bold.">
+        <ul className={kit.rows}>
           <li className={`${kit.row} ${kit.board}`}>
             <span className={`${kit.badge} ${kit.hot}`} data-place="1" />
             <span className={kit.grow}>A friend</span>
@@ -129,13 +129,6 @@ export function Kit() {
             <span className={kit.badge} data-place="2" />
             <span className={kit.grow}>You</span>
             <span>1,140</span>
-          </li>
-        </ul>
-      </Piece>
-      <Piece name="Comment row" when="A comment: no box, so the card's edge is the one strong line.">
-        <ul className={kit.rows}>
-          <li className={`${kit.row} ${kit.bare}`}>
-            <span className={kit.grow}>that last question was brutal</span>
           </li>
         </ul>
       </Piece>

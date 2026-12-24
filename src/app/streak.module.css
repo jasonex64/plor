@@ -38,9 +38,9 @@
   text-align: center;
 }
 
-/* Scoped above the kit's .card, whose 2px edge it thickens, so the CSS load order can't decide (14b-8b review). */
+/* Your own rank is the tinted one (M30). Scoped above the kit's .card, so the CSS load order can't decide (14b-8b review). */
 .ranks .current {
-  border-width: 3px;
+  background: var(--soft-card);
 }
 
 .name {
