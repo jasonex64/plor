@@ -1,8 +1,10 @@
 /* Tilt's own look, the wooden toy (src/app/toy.tsx; docs/milestones/M28-letter-values.md, answers 6 to 8). Drawn art keeps its own
    colours (DECISIONS.md, Styling, and the 2026-11-28 entry): declared once here, each in a light and a dark version picked by
    the theme's own color-scheme. The values are the mock's (docs/research/mocks/m28/balance.html, :root and .dark), but the dark
-   red and teal are a step darker than drawn, so white on them is at 4.5 to 1. */
-.look {
+   red and teal are a step darker than drawn, so white on them is at 4.5 to 1. The game's band on its card on Today and the
+   front page (.band, below; 28d) takes the same colours and none of the theme's slots, so the card under it stays Plor's own. */
+.look,
+.band {
   --toy-bg: light-dark(#ffd2bd, #35172b);
   --toy-floor: light-dark(#f4a88b, #241020);
   --toy-ink: light-dark(#43182c, #ffeadb);
@@ -20,6 +22,9 @@
   --toy-plate: #fff3e6;
   --toy-on-plate: #43182c;
   --toy-display: var(--font-toy), sans-serif;
+}
+
+.look {
   /* The kit's pieces read the theme's slots, so inside the look they draw in the look's colours. */
   --bg: var(--toy-bg);
   --surface: var(--toy-card);
@@ -110,7 +115,7 @@
   fill: var(--toy-plate);
 }
 
-.band {
+.collar {
   fill: var(--toy-yellow);
 }
 
@@ -174,4 +179,41 @@
 
 .level {
   stroke: currentColor;
+}
+
+/* The game's band on its card on Today and the signed-out front page (src/app/game.tsx, Band; docs/milestones/
+   M28-letter-values.md, 28d, after Fragments' band, doodle.module.css): the game's own teal as its ground, with the board's red
+   plank along its foot and the game's name on a slip of the toy's card. The name stays in the app's own font, as Today
+   asks for no font of a look's. */
+.band[data-look-band] {
+  background-image: linear-gradient(var(--toy-red) 60%, var(--toy-red-deep) 60%);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 5px;
+}
+
+.band[data-look-band] h2 {
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--toy-card);
+  color: var(--toy-ink);
+}
+
+/* The band's two drawings, standing on the plank 10px in from an end. */
+.bandArt {
+  position: absolute;
+  bottom: 5px;
+  pointer-events: none;
+}
+
+.bandBlock {
+  left: 10px;
+  width: 22px;
+  height: 24px;
+}
+
+.bandBird {
+  right: 10px;
+  width: 26px;
+  height: 25px;
 }

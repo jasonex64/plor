@@ -37,6 +37,10 @@
      2026-11-14: "A. Plum"). */
   --fragments: #5a2f5e;
   --on-fragments: #ffffff;
+  /* Tilt's, the teal of its toy's day's word in light (toy.module.css, --toy-teal), with white text (docs/milestones/
+     M28-letter-values.md, 28d). */
+  --tilt: #1d6f73;
+  --on-tilt: #ffffff;
 }
 
 /* Following the device: Night when it's dark and no theme is chosen. The same values as [data-theme="night"], which

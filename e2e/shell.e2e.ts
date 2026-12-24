@@ -7,7 +7,7 @@ import { RUN, openCard, play, signInAndPick } from "./players";
 import { answerBox } from "./game";
 import { fixedWidth } from "./fixed-width";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
-import { GAME, SUBSTRINGS } from "../src/platform/game";
+import { GAME, LETTER_VALUES, SUBSTRINGS } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -29,7 +29,7 @@ const TABS = [
   { name: "Today", path: "/", sections: [GAME.name, "Leaderboard", "Feed"] },
   { name: "Friends", path: "/friends", sections: ["Friends today", "Friends leaderboard", "Find a player", "Your friends"] },
   { name: "Groups", path: "/groups", sections: ["Groups"] },
-  { name: "Me", path: "/me", sections: ["All games", "Calendar", GAME.name, SUBSTRINGS.name] },
+  { name: "Me", path: "/me", sections: ["All games", "Calendar", GAME.name, SUBSTRINGS.name, LETTER_VALUES.name] },
 ];
 
 // A signed-in player in a fresh browser of the given size, with every request recorded.

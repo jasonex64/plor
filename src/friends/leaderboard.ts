@@ -17,8 +17,9 @@
 // a par, each day's points against the game's par, out of 100 (docs/milestones/M15-15i-par-scores.md), and averages
 // them over the game-days played; Offbeat has none for now (M23 23f-2, answer 60).
 import { PAR_POINTS } from "@/config/tunables";
-import { GAME_ID, OVERALL, SUBSTRINGS_ID } from "@/platform/game";
+import { GAMES, GAME_ID, OVERALL, SUBSTRINGS_ID, type GameRecord } from "@/platform/game";
 import { settleRuns } from "@/game/ledger";
+import { letterValuesTotals, settleLetterValuesRuns } from "@/game/letter-values-places";
 import { parScore, scoreAverage, scoreTotal } from "@/game/par";
 import { FINISHED, type RunStatus } from "@/game/status";
 import { runTotals, settleSubstringRuns } from "@/game/substring-places";
@@ -28,14 +29,15 @@ import { circleSql, groupCircleSql } from "./circle";
 import { ranked } from "./rank";
 import { STATUS } from "@/lib/status";
 
-// The games a board can be for.
-export type BoardGame = typeof GAME_ID | typeof SUBSTRINGS_ID;
+// The games a board can be for: every game, in the order the app shows them.
+export type BoardGame = GameRecord["id"];
+export const BOARD_GAMES: readonly BoardGame[] = GAMES.map((g) => g.id);
 // What a board can show: one game's, or the par scores of the games that have a par, the overall board.
 export type BoardChoice = BoardGame | typeof OVERALL.id;
 
 // A request names its game, as each game has its own board, thread and reactions (comments and reactions: M16 16f-3).
 export function readGame(input: unknown): BoardGame {
-  if (input === GAME_ID || input === SUBSTRINGS_ID) return input;
+  if (BOARD_GAMES.includes(input as BoardGame)) return input as BoardGame;
   throw new AppError("unknown_game", STATUS.badRequest);
 }
 
@@ -100,7 +102,7 @@ function entry(row: Row, viewerId: string, points: number): LeaderboardEntry {
 const byTotal = (e: LeaderboardEntry) => e.points;
 
 // The games the overall board counts: those with a par, in the switch's order (M23 23f-2, answer 60).
-const PAR_GAMES = [GAME_ID, SUBSTRINGS_ID].filter((g) => PAR_POINTS[g] !== undefined);
+const PAR_GAMES = BOARD_GAMES.filter((g) => PAR_POINTS[g] !== undefined);
 
 export async function getLeaderboard(db: Db, viewerId: string, game: BoardChoice): Promise<Leaderboard | OverallBoard> {
   // Never null: the friends circle always holds the viewer.
@@ -170,7 +172,7 @@ export async function getTodayBoard(db: Db, viewerId: string, groupId: string | 
   const scores = new Map<string, number[]>();
   for (const g of games) {
     const finished = people.filter((p) => done(p.statuses, g)).map((p) => p.user_id);
-    const points = g === GAME_ID ? await offbeatToday(db, circle.today, finished) : await runTotals(db, finished, finished.map(() => circle.today));
+    const points = g === GAME_ID ? await offbeatToday(db, circle.today, finished) : await (g === SUBSTRINGS_ID ? runTotals : letterValuesTotals)(db, finished, finished.map(() => circle.today));
     for (const id of finished) {
       const score = g === GAME_ID ? points.get(id)! : points.get(`${id}:${circle.today}`)!;
       // Shown as the boards show each game: a game's own board in points (issue #265), Overall as par scores (M15 15i),
@@ -265,8 +267,8 @@ async function gameRows(db: Db, game: BoardGame, viewerId: string, ids: string[]
     const skip = await playing(db, viewerId, from, to);
     return { rows: await ledger(db, game, ids, groupId, from, to, skip), skip };
   }
-  // A game 2 run stops at midnight, so no closed day waits on the viewer's own run.
-  await settleSubstringRuns(db);
+  // A run of Fragments stops at midnight, and one of Tilt scores nothing after it, so no closed day waits on the viewer's own.
+  await (game === SUBSTRINGS_ID ? settleSubstringRuns : settleLetterValuesRuns)(db);
   return { rows: await ledger(db, game, ids, groupId, from, to, []), skip: [] };
 }
 

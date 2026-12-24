@@ -26,12 +26,13 @@ export default function Privacy() {
         </li>
         {/* "Your games" and the guest item's "kept with your run": docs/milestones/M23-23f-the-switch.md, answer 76 (the
             human, 2026-12-01: the wording is the agent's to write). What is stored: private.clock_answer, missed_answer,
-            round_word and round_reject. */}
+            round_word, round_reject and letter_guess; docs/milestones/M28-letter-values.md, 28d, for Tilt's words here and its notes
+            below. */}
         <li>
           <strong>Your games:</strong> each day you play, the answers you gave and when. In Offbeat, also how rare each
           answer was and the time and points it earned; if you type an answer that isn&apos;t on our list, we keep what
           you typed (up to 40 characters) so a person can review it. In Fragments, a word that isn&apos;t accepted
-          isn&apos;t kept, only when you tried it.
+          isn&apos;t kept, only when you tried it. In Tilt, a word that isn&apos;t accepted isn&apos;t kept at all.
         </li>
         {/* The next two, the guest cookie under "Sign-in cookies" and Cloudflare below: docs/milestones/M18-guest-play.md,
             "Privacy page draft" (approved 2026-11-13); the guest item's run-keeping words: docs/milestones/M19-pre-beta-fixes.md,
@@ -92,6 +93,10 @@ export default function Privacy() {
         <li>
           <strong>Your theme, in this browser:</strong> a copy of the theme you picked, kept in this browser&apos;s
           storage so pages open in it straight away. Signing out removes it.
+        </li>
+        <li>
+          <strong>Your Tilt notes, in this browser:</strong> the numbers you mark on letters, kept in this browser&apos;s
+          storage until you mark another day&apos;s. They are never sent to us.
         </li>
         <li>
           <strong>Sign-in attempts:</strong> to stop anyone guessing sign-in codes or flooding sign-in, we count recent

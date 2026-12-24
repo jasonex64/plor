@@ -1,13 +1,14 @@
 // The live board (docs/milestones/M07-friends-and-live-board.md, 7c): each friend's run today. On Offbeat a friend's question and
 // points are shown from the start, which the human accepted knowing a friend still to play sees scores before their own run
-// (2026-11-25, answer 47: docs/milestones/M23-23d-the-screens.md, "The live board"); on Fragments, until the viewer has
+// (2026-11-25, answer 47: docs/milestones/M23-23d-the-screens.md, "The live board"); on Fragments and Tilt, until the viewer has
 // finished, only whether each friend has started (M12 12d, docs/milestones/M12-12d-decided-fixes.md). Live updates arrive over Realtime (supabase/migrations/20261028140000_baseline.sql); this is
 // the full picture the page loads first and refetches after a reconnect.
 import type { ClockPuzzle } from "@/content/puzzle";
 import type { SubstringDay } from "@/content/substrings";
-import { GAME_ID, SUBSTRINGS_ID } from "@/platform/game";
+import { GAME_ID, LETTER_VALUES, SUBSTRINGS_ID } from "@/platform/game";
+import { letterValuesTotals } from "@/game/letter-values-places";
 import { runTotals } from "@/game/substring-places";
-import { getTodayBoard, type BoardGame } from "./leaderboard";
+import { BOARD_GAMES, getTodayBoard, type BoardGame } from "./leaderboard";
 import { FINISHED, type RunStatus } from "@/game/status";
 import type { Db } from "@/lib/db";
 import { NO_REACTIONS, runReactions, type Reactions } from "@/reactions/reactions";
@@ -25,12 +26,13 @@ export type BoardFriend = {
   name: string;
   // started: before the viewer has finished, for any friend with a run today (12d). playing and finished come after.
   state: "not_started" | "started" | "playing" | "finished";
-  // While playing: the question they're on, 1-based; on Fragments' board, once the viewer has finished, the round.
+  // While playing: the question they're on, 1-based; on Fragments' board, once the viewer has finished, the round, and on Tilt's
+  // likewise the guess.
   question: number | null;
-  // Fragments' board: the friend's score, once they and the viewer have both finished (answer 33). Never their words.
+  // Fragments' and Tilt's boards: the friend's score, once they and the viewer have both finished (answer 33). Never their words.
   score: number | null;
   // Offbeat's board: the points of their run so far, or all of it once it has ended, from their first answer, whether or not the
-  // viewer has finished. Absent on Fragments', and null for a friend with no run.
+  // viewer has finished. Absent on the others', and null for a friend with no run.
   points?: number | null;
   // Reactions on their run today (M08 8b), once the viewer's own run is over and the friend has a run.
   reactions: Reactions | null;
@@ -40,7 +42,7 @@ export type BoardFriend = {
 };
 
 // Each game has its own board (M16 16f-6, answer 4). rounds: Fragments' rounds today, read from the day, for "round k of
-// n"; null on Offbeat's board and on a day with no Fragments. games: the games with an approved day today, Offbeat first,
+// n"; null on the other games' boards and on a day with no Fragments. games: the games with an approved day today, Offbeat first,
 // for the board's switch (answers 56 and 57). reactionsOnMine: friends' reactions on the viewer's run, once it has ended
 // (M08 8b).
 export type Board = {
@@ -48,7 +50,7 @@ export type Board = {
   date: string;
   finished: boolean;
   rounds: number | null;
-  // Offbeat's day's number of questions, for "Question 2 of 3"; null on Fragments' board.
+  // Offbeat's day's number of questions, for "Question 2 of 3"; null on the others' boards.
   questions: number | null;
   games: BoardGame[];
   reactionsOnMine: Reactions | null;
@@ -63,7 +65,7 @@ export async function getBoard(db: Db, viewerId: string, game: BoardGame): Promi
             (select content from private.puzzle where game_id = $1 and puzzle_date = private.today()) as content,
             array(select p.game_id from private.puzzle p where p.puzzle_date = private.today() and p.game_id = any($2::text[])
                   order by array_position($2::text[], p.game_id)) as games`,
-    [game, [GAME_ID, SUBSTRINGS_ID]],
+    [game, BOARD_GAMES],
   );
   const { date, content, games } = today[0];
   // Offbeat's board with a day to play: every day of Offbeat is on a clock.
@@ -96,10 +98,11 @@ export async function getBoard(db: Db, viewerId: string, game: BoardGame): Promi
   // Reactions wait for the viewer's run to end too: a reaction on how a friend's run ended says something about it.
   const reactions = finished ? await runReactions(db, viewerId, game, date, rows.map((r) => r.user_id)) : new Map<string, Reactions>();
 
-  // A friend's score on Fragments, from their words as the ledger and the feed work it out: read only for friends who
+  // A friend's score on Fragments or Tilt, from their run as the ledger and the feed work it out: read only for friends who
   // have finished, and only once the viewer has.
-  const scored = finished && game === SUBSTRINGS_ID ? friends.filter((f) => f.status !== null && FINISHED.includes(f.status)) : [];
-  const scores = scored.length > 0 ? await runTotals(db, scored.map((f) => f.user_id), scored.map(() => date)) : new Map<string, number>();
+  const totals = game === SUBSTRINGS_ID ? runTotals : game === LETTER_VALUES.id ? letterValuesTotals : null;
+  const scored = finished && totals ? friends.filter((f) => f.status !== null && FINISHED.includes(f.status)) : [];
+  const scores = scored.length > 0 ? await totals!(db, scored.map((f) => f.user_id), scored.map(() => date)) : new Map<string, number>();
 
   // Today's leaderboard for this game, whose order is the places: it is open only once the viewer has finished.
   const standings = finished && content ? (await getTodayBoard(db, viewerId, null, game)).entries : [];
@@ -125,7 +128,7 @@ export async function getBoard(db: Db, viewerId: string, game: BoardGame): Promi
           name: f.name,
           state,
           question: state === "playing" ? f.answered! + 1 : null,
-          score: state === "finished" && game === SUBSTRINGS_ID ? scores.get(`${f.user_id}:${date}`)! : null,
+          score: state === "finished" && totals ? scores.get(`${f.user_id}:${date}`)! : null,
           ...(offbeat ? { points: state === "not_started" ? null : (points.get(f.user_id) ?? 0) } : {}),
           reactions: finished && state !== "not_started" ? (reactions.get(f.user_id) ?? NO_REACTIONS) : null,
           place: placeOf(standings, f.username),
