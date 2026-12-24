@@ -97,6 +97,7 @@ Status: `planned` → `in progress` → `in review` → `done`. The table is in 
 | M30 | The Filled kit | The whole kit (buttons, ×, fields, dropdowns, cards, rows, chips) restyled as soft fills with round corners and no outlines but on what you type in, and every button in Settings one size in one column (human, 2026-12-24: "yeah ets do filled", from a mock of three looks) | done (2026-12-24, #359): one PR, no migration, no security change | `docs/milestones/M30-filled-kit.md` |
 | M31 | More colour schemes | Monkeytype's colour schemes that stay readable on Plor, under their own names, in a bigger theme picker (human, 2026-12-24: "all of like monkey types color schemes, at least the ones that work well"; inbox #261) | done (2026-12-24, #358): 80 schemes (`milestones/M31-more-colour-schemes.md`) |
 | M32 | The logo: three petals in a square | The logo becomes a rounded square with three white petals beside the word in Outfit, in place of the peeking o and the hand-drawn word (human, 2026-12-24: "he looks a little derpy", "we can do the petals but i think the actual icon should be like a square with that shillouette in there", "b") | done: approved 2026-12-24 ("yeah build m32"); no migration, no security change; built in one PR (#360), merged on green checks and the human's "merge it" (2026-12-24): the logo in the top bar and sidebar, the tab, home-screen and manifest icons, the peeking o removed | `docs/milestones/M32-logo.md` |
+| M34 | Dabloons | A currency earned by playing: a daily amount that grows with the streak, a little for all three games, and weekly pay from the friends and group boards that more groups can't farm; a coin counter beside the streak, a pop-up each time some are earned, then a small shop of profile frames (human, 2026-12-24: "it's time to introduce the currency") | approved 2026-12-24 (security change: two new tables); 34a done, 34b (earning, the counter and the pop-up) built in PR #363, waiting on the human's `npx supabase db push` and merge; next 34c, the weekly pay, then 34d, the shop, its questions first | `docs/milestones/M34-dabloons.md` |
 
 Tickets get written when their milestone comes up, so they don't go stale.
 
@@ -112,7 +113,7 @@ Each item needs its own ticket. Earlier, longer text is in git at commit `4dc43a
 - **"Semantic search" and an AI judge** (human, 2026-10-20). The judge plan was stopped by the human (2026-10-21), and where answers come from is M13.
 - **Profile pictures** (human, 2026-10-24, M14 L37): players pick one of Plor's own drawn avatars (no uploads), shown on Account and the sidebar, boards, comments and group member lists. Its own ticket after M14; M14 leaves the slot. It needs a stored field, so a migration.
 - **Average score** per game (human, 2026-10-20), shown only after a minimum number of played days (the minimum is a human number).
-- **Currency and cosmetics** (human, 2026-10-19 and 10-20):
+- **Currency and cosmetics** (human, 2026-10-19 and 10-20; the currency and a first shop of frames are now M34):
   - earn-only coins (from logging in, playing, doing well and commenting) that can never be bought with real money or traded;
   - spins with the odds shown and no exact duplicates;
   - profile and comment frames, and emotes.
@@ -193,6 +194,10 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] The admin's "What needs you" danger row takes the `--soft` tint under the pointer, where its danger text is 3.8 to 4.4:1 in the dark themes, as before M30. Found in its review.
 - [ ] The guest peek's words are a borderless card on a blurred card (`src/app/guest-peek.module.css`): look at it in CI's video. Found in its review.
 - [ ] DESIGN.md still cites old line numbers for the kit and `globals.css` on rows M30 didn't rewrite. Found in its review.
+
+**For M34** (34b's review, 2026-12-24)
+- [ ] A run that times out while the player is elsewhere with no clock bar, such as Fragments left on its last round, is paid and shown at the next game's end or the next opening, not at once (`src/app/dabloons.tsx`, `useDabloons`).
+- [ ] The last total shown is kept per browser, not per account, so a second account on the same browser counts up from the first one's number (`src/app/shell.tsx`, `DabloonPill`; `src/app/shown.ts`).
 
 **For M29** (the build, 2026-12-24)
 - [ ] A friend who finishes Fragments or Tilt isn't announced to a player who hasn't finished that game (M12 12d), so that icon on Friends today waits for the next load. "Finished" gives nothing of the day away, so the broadcast could send it: a security change, for the human.
