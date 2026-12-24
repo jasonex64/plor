@@ -63,9 +63,9 @@ test.afterAll(async () => {
   await ADMIN.end();
 });
 
-test("a day with no puzzle says so", async ({ page }) => {
+test("a day with no puzzle says so", { tag: "@visual" }, async ({ page }, info) => {
   await page.goto("/");
-  await signInAndPick(page, "tn");
+  await signInAndPick(page, `tn${info.project.name[0]}`);
   await page.goto(LETTER_VALUES.path);
   await expect(game(page).getByText("There's no puzzle today.")).toBeVisible();
 });
@@ -165,10 +165,10 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   expect([...fonts]).toEqual([new URL(localStack().appUrl).host]);
 });
 
-test("the board turns with a guess, and not at all with Reduce motion on", async ({ page }) => {
+test("the board turns with a guess, and not at all with Reduce motion on", { tag: "@visual" }, async ({ page }, info) => {
   await addDay();
   await page.goto("/");
-  await signInAndPick(page, "tm");
+  await signInAndPick(page, `tm${info.project.name[0]}`);
   await page.goto(LETTER_VALUES.path);
   await start(page).click();
   const turning = () => look(page).evaluate((el) => el.getAnimations({ subtree: true }).length);
@@ -180,6 +180,75 @@ test("the board turns with a guess, and not at all with Reduce motion on", async
   await guess(page, "zqzqb");
   await expect(guesses(page)).toHaveCount(2);
   expect(await turning()).toBe(0);
+});
+
+// What a slow line, a failure or another page can do to a guess.
+test("a guess that is slow, sent twice, too quick, or fails, or whose run is gone, is handled", async ({ page }) => {
+  await addDay();
+  await page.goto("/");
+  await signInAndPick(page, "ts");
+  await page.goto(LETTER_VALUES.path);
+  await start(page).click();
+  const box = page.getByLabel("Your word");
+
+  // It fails: the error shows, and the word stays to send again.
+  await page.route("**/api/letter-values/guess", (route) => route.fulfill({ status: 500, json: { ok: false, error: "internal" } }));
+  await guess(page, "zbzb");
+  await expect(game(page).getByRole("alert")).toBeVisible();
+  await expect(box).toHaveValue("zbzb");
+  await page.unroute("**/api/letter-values/guess");
+
+  // Two Enters while the first is on its way send one guess.
+  let sent = 0;
+  await page.route("**/api/letter-values/guess", async (route) => {
+    sent += 1;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  await box.press("Enter");
+  await box.press("Enter");
+  await expect(guesses(page)).toHaveCount(1);
+  await expect(game(page).getByRole("alert")).toHaveCount(0);
+  expect(sent).toBe(1);
+
+  // Inside the server's wait, held open here, the word stays too.
+  await ADMIN.query("update private.letter_guess set created_at = now() + interval '1 minute'");
+  await guess(page, "zqzqb");
+  await expect(game(page).getByRole("status")).toHaveText("too quick, try again");
+  await expect(box).toHaveValue("zqzqb");
+  await expect(guesses(page)).toHaveCount(1);
+
+  // The run is gone, as a guest's is after midnight: the page goes back to the start.
+  await ADMIN.query("delete from private.run where game_id = $1 and user_id = (select id from auth.users where email = $2)", [LETTER_VALUES.id, `${RUN}-ts@example.test`]);
+  await box.press("Enter");
+  await expect(start(page)).toBeVisible();
+
+  // Typing on while the winning word is on its way doesn't put the new letters on the level board.
+  await start(page).click();
+  await guess(page, "zqa");
+  await box.fill("bb");
+  const done = game(page).getByRole("button", { name: "Done", exact: true });
+  await expect(done).toBeVisible();
+  const board = game(page).getByRole("img", { name: "triangle weighs 16. zqa weighs 16, balanced." });
+  await expect(board.getByText("Q", { exact: true })).toBeVisible();
+  await expect(board.getByText("B", { exact: true })).toHaveCount(0);
+  await done.click();
+
+  // The next day in the same page, which the app keeps when the player leaves it: a new win has its own Done. The day is
+  // changed in the server's answers, as the database's can't be.
+  const tomorrow = "2099-01-01";
+  const next = { date: tomorrow, status: "in_progress", clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
+  await page.route("**/api/letter-values", (route) => route.fulfill({ json: { ok: true, run: next } }));
+  await page.unroute("**/api/letter-values/guess");
+  await page.route("**/api/letter-values/guess", (route) => route.fulfill({ json: { ok: true, outcome: "counted", run: { ...next, status: "won", guesses: [{ word: "zqa", total: 16 }], values: VALUES } } }));
+  await page.getByRole("link", { name: "Today" }).filter({ visible: true }).first().click();
+  // Both pages carry the heading "Today", so the address says which it is.
+  await expect(page).toHaveURL(new URL("/", localStack().appUrl).href);
+  await expect(game(page)).toBeHidden();
+  await page.goBack();
+  await expect(box).toBeVisible();
+  await guess(page, "zqa");
+  await expect(done).toBeFocused();
 });
 
 test("a guest plays the same game", { tag: "@visual" }, async ({ page }) => {

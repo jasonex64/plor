@@ -179,6 +179,11 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] 28b's review, for 28d: starting a Tilt run tells the owner's board channel `finished`, as `run_status` has no Tilt row; the board ignores it today, as it is another game's.
 - [ ] 28b's review, for 28d: a Tilt run started by calling the route by hand counts as a played day in the streak while the game is hidden.
 - [ ] 28b's review: `letter_values_runs.test.sql` doesn't check that a win on one day leaves another day's values closed, or that another guest's win does.
+- [ ] 28c's review: a screen reader isn't told the running total of the word being typed ("18+?").
+- [ ] 28c's review: the 1 to 9 notes come after all 26 letters, so a keyboard passes every later letter to reach them, and Escape doesn't close them.
+- [ ] 28c's review: the same refusal twice running ("not a word") is read out only the first time.
+- [ ] 28c's review: when a page behind the server goes back to Start, nothing says why, and the focus is lost.
+- [ ] 28c's review: Tilt's word box takes any length; a long paste draws many tiny blocks until the server refuses it.
 - [ ] CI's e2e shard 1 once failed before any test at "Start the local Supabase stack": port 54322 was already in use (#352, 2026-12-24; the re-run passed). A guess, not checked: the step that keeps outgoing connections off the stack's ports runs after checkout and `npm ci`; moving it first in `e2e.yml` and `ci.yml` may end it.
 
 **For M26** (26a's and 26b's reviews, 2026-12-01)

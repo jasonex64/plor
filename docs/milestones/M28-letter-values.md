@@ -189,7 +189,7 @@ Run 2026-12-24 in the cloud container, on a local stack with every migration.
 ### 28c
 Run 2026-12-24 in the cloud container, on a built app and a local stack.
 - `npm test`: 929 passed; `src/app/tilt-notes.test.ts` (notes and their saved copy, the running total, the rows, the tilt) failed first without the code. `npm run lint` and `npx tsc --noEmit`: clean.
-- `e2e/tilt.e2e.ts`: a whole run at 1280 × 720 and 390 × 844 (refusal, both arrows, notes, a reload, the win), every text at 4.5 to 1 in both versions, nothing raised but buttons, one font host, no motion with Reduce motion on: passed. Its guest test fails in the container, where Cloudflare's bot check is blocked; CI runs it.
+- `e2e/tilt.e2e.ts`: a whole run at 1280 × 720 and 390 × 844 (refusal, both arrows, notes, a reload, the win), every text at 4.5 to 1 in both versions, the drawing's own included (a block's letter against its block), nothing raised but buttons, one font host, no motion with Reduce motion on; and a guess that fails, is sent twice, comes too quickly, or whose run is gone: passed. Its guest test fails in the container, where Cloudflare's bot check is blocked; CI runs it.
 - Found by looking at the pictures and fixed: from 1200px the friends feed's column lay over the letters; the test now holds it away.
 - `fragments-look`, `offbeat-look`, `shell`, `feed` and `how-to-play` e2e: 38 passed, 4 guest starts failed for the same block.
 
@@ -201,3 +201,8 @@ Run 2026-12-24 in the cloud container, on a built app and a local stack.
 28b, by the `reviewer` agent, 2026-12-24, on `06f487fd`: no way found to a value before a win, no hole in the grants, no double count.
 - Blocking findings and how each was fixed: three paths had no test (a guest's start clearing yesterday's run, an in-time win read the next day, two guest guesses at once); each now has one, seen failing with its line of code taken out. A guest with no run got 404 `no_run`, now 409 `run_over` as in the other games. A guess was shown by its letters alone, now as the dictionary spells it. What midnight does to an open run was only half written down; now in the Source diff.
 - Deferred to ROADMAP "Next revision": five items, For M28, 28b.
+
+28c, by the `reviewer` agent, 2026-12-24, on `f1324a50`: no way found for a value to reach the page before a win.
+- Blocking findings and how each was fixed: letters typed while the winning word was being judged stayed on the level board, and Done on one day hid the next day's win in a page left open; both fixed, each with a test seen failing first. Four paths of a guess had no test, two tests had no `@visual`, and the contrast check didn't read the drawing: all added. The light red was a shade off the mock for no reason: back to the mock's. The font rests on the project coordinator's word: put to the human with the merge.
+- Fixed though not blocking: the letter keys had no hover, which the human likes.
+- Deferred to ROADMAP "Next revision": five items, For M28, 28c.

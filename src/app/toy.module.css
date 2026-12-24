@@ -9,13 +9,13 @@
   --toy-dim: light-dark(#743a4c, #dcb0ab);
   --toy-card: light-dark(#fff3e6, #4a243c);
   --toy-line: light-dark(#c98274, #94607a);
-  --toy-red: light-dark(#d03a2a, #cf4030);
+  --toy-red: light-dark(#d53e2d, #cf4030);
   --toy-red-deep: light-dark(#a32a1e, #a9301f);
   --toy-teal: light-dark(#1d6f73, #237a7c);
   --toy-teal-deep: light-dark(#124d50, #185a5e);
   --toy-yellow: #ffc23c;
   --toy-yellow-deep: #d08f12;
-  /* The pencil, and the paper and ink of a block's number and the bird, the same in both versions. */
+  /* The pencil, darker than drawn in light so it reads on a pressed button, and the paper and ink of a block's number and the bird, the same in both versions. */
   --toy-pencil: light-dark(#942612, #ffb39c);
   --toy-plate: #fff3e6;
   --toy-on-plate: #43182c;

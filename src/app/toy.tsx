@@ -61,8 +61,8 @@ function Tiles({ word, centre, paint, known }: { word: string; centre: number; p
 }
 
 // The board: left, the day's word and its total; right, the guess (or the word being typed) and its own. It tips by total,
-// the last guess's, so typing gives nothing away; with no guess yet the day's word holds its side down. label says it all to
-// a screen reader.
+// the last guess's, so typing gives nothing away; with no guess yet the day's word holds its side down. label is what a
+// screen reader hears: the two words weighed, not the one being typed.
 export function Balance({ clue, target, right, total, known, label }: { clue: string; target: number; right: { word: string; total: string }; total: number; known: (letter: string) => number | null; label: string }) {
   const angle = boardAngle(total, target);
   const level = total === target;

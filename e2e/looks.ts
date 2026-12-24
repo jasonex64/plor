@@ -60,9 +60,22 @@ export const lowContrast = (look: Locator) =>
     }
     for (const field of root.querySelectorAll("input, textarea")) if (shows(field)) texts.push([field, `field: ${(field as HTMLInputElement).value}`]);
     const hex = (c: Rgba) => `#${c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+    // A drawing's text is painted in its fill, over the shapes drawn before it beside it: the last of those rects under its
+    // middle, or the page.
+    const drawnOn = (el: Element): Rgba | null => {
+      const { left, width, top, height } = el.getBoundingClientRect();
+      const [x, y] = [left + width / 2, top + height / 2];
+      const under = [...el.parentElement!.children].slice(0, [...el.parentElement!.children].indexOf(el)).filter((s) => {
+        const box = s.getBoundingClientRect();
+        return s.tagName === "rect" && box.left < x && box.right > x && box.top < y && box.bottom > y;
+      });
+      return under.length > 0 ? colours(getComputedStyle(under.at(-1)!).fill)[0] : null;
+    };
     return texts.flatMap(([el, text]) => {
-      const backs = behind(el);
-      const ink = colours(getComputedStyle(el).color)[0];
+      const drawn = el instanceof SVGTextElement;
+      const shape = drawn ? drawnOn(el) : null;
+      const backs = shape ? [shape] : behind(el);
+      const ink = colours(drawn ? getComputedStyle(el).fill : getComputedStyle(el).color)[0];
       return backs
         .map((back) => ({ text, colour: hex(over(ink, back)), on: hex(back), ratio: Math.round(ratio(over(ink, back), back) * 100) / 100 }))
         .filter((pair) => pair.ratio < 4.5);

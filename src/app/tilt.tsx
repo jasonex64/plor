@@ -93,10 +93,12 @@ export function TiltGame({ family, botCheck, onPlaying }: { family: RunFamily; b
   // The frame stays up after a win made here until Done or the ×, so the board is seen to level out; a page opened on a won
   // run goes straight to its result.
   const playing = run?.status === "in_progress";
-  const [seen, setSeen] = useState(false);
-  const [done, setDone] = useState(false);
-  if (playing && !seen) setSeen(true);
-  const inFrame = playing || (seen && run?.status === "won" && !done);
+  // Each is kept as the day it is true of, as the app keeps this page when the player leaves it and it can open on a new day.
+  const [seenOn, setSeenOn] = useState<string | null>(null);
+  const [doneOn, setDoneOn] = useState<string | null>(null);
+  if (playing && seenOn !== run.date) setSeenOn(run.date);
+  const done = run?.status === "won" && doneOn === run.date;
+  const inFrame = playing || (run?.status === "won" && seenOn === run.date && !done);
   useEffect(() => onPlaying(inFrame), [onPlaying, inFrame]);
 
   const game = (
@@ -121,7 +123,7 @@ export function TiltGame({ family, botCheck, onPlaying }: { family: RunFamily; b
         </div>
       ) : (
         // Its own component per day, so a new day's run starts with that day's notes and an empty box.
-        <Run key={run.date} run={run} onGuess={guess} onDone={inFrame ? () => setDone(true) : null} focus={seen && done} />
+        <Run key={run.date} run={run} onGuess={guess} onDone={inFrame ? () => setDoneOn(run.date) : null} focus={done} />
       )}
     </section>
   );
@@ -184,7 +186,8 @@ function Run({ run, onGuess, onDone, focus }: { run: LetterValuesRun; onGuess: (
   const known = (letter: string) => knownValue(letter, run, notes);
   const target = run.target!;
   const last = run.guesses.at(-1);
-  const typed = tryKey(text);
+  // Letters typed on while the winning word was being judged don't count for anything.
+  const typed = won ? "" : tryKey(text);
   const right = typed ? { word: typed, total: runningTotal(typed, known) } : last ? { word: tryKey(last.word), total: String(last.total) } : { word: "", total: "?" };
   const compared = last && (last.total === target ? "balanced" : last.total < target ? "too low" : "too high");
   const lastSaid = last && `${last.word} weighs ${last.total}, ${compared}.`;

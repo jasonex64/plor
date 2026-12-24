@@ -123,6 +123,13 @@
   text-align: center;
 }
 
+/* The kit's hover rule, a soft fill over the key's own colour (globals.css, button). */
+@media (hover: hover) {
+  .letters button.key:hover {
+    background: linear-gradient(var(--soft), var(--soft)) var(--toy-card);
+  }
+}
+
 .key > span {
   display: block;
   font-size: 1.5rem;
