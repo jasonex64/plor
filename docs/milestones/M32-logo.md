@@ -1,6 +1,6 @@
 # M32 — The logo: three petals in a square, the word in Outfit
 
-**Status:** planned (drafted 2026-12-24; waits on the human's approval and on the two open questions below; nothing in the app has changed)
+**Status:** planned (drafted 2026-12-24; waits on the human's approval and on the open question below; nothing in the app has changed)
 
 ## Goal
 Plor's logo becomes a rounded square holding three white petals, beside the word "Plor" set in Outfit, in place of the peeking o and the hand-drawn word.
@@ -19,9 +19,10 @@ Plor's logo becomes a rounded square holding three white petals, beside the word
 
 So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the word is sheet 4's B, Outfit at 700. Answer 2's "like claude" is taken for one idea only, a plain flat mark beside a word; nothing of that logo is copied.
 
-## Open questions (asked 2026-12-24; the build waits for them)
+## Open question (asked 2026-12-24; the build waits for it)
 1. Is the peeking o gone everywhere, or does he stay as a character away from the logo? M27 (the front page, PR #351) draws him on its mocks, and its answer 7 has him "big and present but quiet".
-2. On the dark themes, is the square the lighter blue with dark petals (as sheet 4 draws it), or the same blue square with white petals everywhere? M20 20g's answer 131 was "Always Plor blue", a lighter blue on the dark themes.
+
+**Settled without the human, easy to change:** on the dark themes the square is the same blue with white petals, one icon everywhere. This was the agent's recommendation and the project coordinator's choice (2026-12-24: "go with your recommendation, the same blue square with white petals everywhere"), not the human's word. Sheet 4 draws the other way, a lighter square with dark petals; M20 20g's answer 131 gave the old ring a lighter blue on the dark themes.
 
 ## Source
 - Sheet 4 (`docs/research/mocks/M32/4-petals-in-a-square.html`): the petal's path, the three turns, the square's corner, the petals' size in it, the word's weight and spacing.
@@ -37,7 +38,7 @@ So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the
 
 ## Acceptance criteria
 - [ ] The top bar and the sidebar show the square with three petals and the word, once each → `npx playwright test e2e/logo.e2e.ts`, at 390 × 844 and 1280 × 720 (`@visual`).
-- [ ] The square's fill is `#2457d6` in Paper and the dark themes' value in Night, as question 2 settles it → the same file.
+- [ ] The square's fill is `#2457d6` and the petals' `#ffffff` in Paper and in Night → the same file.
 - [ ] The tab icon, the apple icon and both manifest icons answer 200 as PNGs and draw the square → the same file.
 - [ ] The maskable icon's petals lie inside the safe circle (40% of the width from the centre) → `npm test -- logo`.
 - [ ] No peeking o is drawn anywhere in `src/`, unless question 1 keeps him → `grep -rn "PeekingO\|facePath" src` prints nothing.
@@ -57,7 +58,7 @@ So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the
 | The petals at 62% of the square, centred on (33.5, 32.5) | the icon | sheet 4, the same |
 | Outfit, weight 700, letter spacing -0.01em | the word | sheet 4's B; the human, 2026-12-24: "b" |
 | The icon 1.12 times the word's font size, a gap of 0.26em | the lockup | sheet 4, the same |
-| `#2457d6`, and `#7ea6ff` on the dark themes | the square | M20 20g, answer 131; question 2 |
+| `#2457d6` in every theme, the petals `#ffffff` | the square | the blue: M20 20g, answer 130; one icon everywhere: the coordinator, 2026-12-24, not the human |
 | The word's height in the sidebar and the top bar | the shell | as built today (`src/app/shell.module.css`), so the bars keep their heights |
 | 40% of the icon's width | the safe circle | SOURCES.md, web.dev, maskable icons |
 
