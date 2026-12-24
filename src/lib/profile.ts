@@ -4,12 +4,13 @@ import { DatabaseError } from "pg";
 import type { Db } from "@/lib/db";
 import { USERNAME_CHANGE_DAYS } from "@/config/tunables";
 import { AppError } from "@/lib/http";
+import { SCHEMES } from "@/lib/schemes";
 import { STATUS } from "@/lib/status";
 
 // The player's settings (docs/milestones/M14-14a-3b-settings.md): Skip the game screen (L39), off until turned on;
 // and the theme (docs/milestones/M14-14b-1-themes.md; L21), following the
-// device until one is picked. The database's check (profile_theme) holds the same list.
-export const THEMES = ["device", "paper", "night", "sky", "moonlit", "ink"] as const;
+// device until one is picked: Plor's own, then the borrowed schemes (docs/milestones/M31-more-colour-schemes.md). The database's check (profile_theme) holds the same list.
+export const THEMES = ["device", "paper", "night", "sky", "moonlit", "ink", ...SCHEMES.map((s) => s.id)] as const;
 export type Theme = (typeof THEMES)[number];
 export type Settings = { skipGameScreen: boolean; theme: Theme };
 

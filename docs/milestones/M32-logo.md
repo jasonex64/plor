@@ -1,6 +1,6 @@
 # M32 — The logo: three petals in a square, the word in Outfit
 
-**Status:** in review (approved 2026-12-24, "yeah build m32"; built in PR #360; waits on the human's look at the pictures and their word to merge)
+**Status:** done (approved 2026-12-24, "yeah build m32"; built in PR #360, merged on green checks and the human's "merge it", 2026-12-24, after main was merged into the branch for M31)
 
 ## Goal
 Plor's logo becomes a rounded square holding three white petals, beside the word "Plor" set in Outfit, in place of the peeking o and the hand-drawn word.

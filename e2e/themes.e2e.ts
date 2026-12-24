@@ -3,6 +3,7 @@
 // and /about, linked from every footer and the sheet.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
+import { SCHEMES } from "../src/lib/schemes";
 import { RUN, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
@@ -73,13 +74,50 @@ test("a player picks a theme, which paints before the profile loads, and Follow 
   await page.emulateMedia({ colorScheme: "light" });
 
   // Signing out clears the copy, so the next visitor on this browser gets the device's theme.
-  await pick(page, "Moonlit");
+  await pick(page, "Rosé Pine Moon");
   expect(await copy(page)).toBe("moonlit");
   await expect(sheet.getByRole("link", { name: "About Plor" })).toHaveAttribute("href", "/about");
   await sheet.getByRole("button", { name: "Sign out" }).click();
   // Signed out on Today's address: the front page's Sign in button (M18, answer 32; M20 20n-7, answer 99).
   await expect(page.getByRole("link", { name: "Sign in to see how your friends did", exact: true })).toBeVisible();
   expect([await attribute(page), await copy(page), await background(page)]).toEqual([null, null, "rgb(250, 250, 248)"]);
+});
+
+// The schemes borrowed from Monkeytype (docs/milestones/M31-more-colour-schemes.md): behind "More themes", dark and light,
+// each tile in its own colours; one is saved, painted again on a reload and named on the closed part.
+test("a player opens More themes and picks one, which is saved and named there", { tag: "@visual" }, async ({ page }) => {
+  await page.goto("/");
+  await signInAndPick(page, "thb");
+  await page.getByRole("button", { name: "Settings" }).click();
+  const sheet = page.getByRole("dialog", { name: "Settings" });
+  const group = sheet.getByRole("group", { name: "Theme" });
+  await sheet.locator("summary", { hasText: "More themes" }).click();
+  await expect(group.getByRole("radio")).toHaveCount(6 + SCHEMES.length);
+  for (const kind of ["Dark", "Light"]) await expect(group.getByRole("heading", { name: kind, exact: true })).toBeVisible();
+  const tile = group.locator("[data-theme='dark-magic-girl']");
+  expect(await tile.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(9, 31, 44)");
+  // No name is cut off or pushes its tile wider than its third of the row.
+  const cut = await group.locator("label > span").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent));
+  expect(cut).toEqual([]);
+
+  // By keyboard: Tab goes from the opened part into its schemes without picking one, and Space picks.
+  await sheet.locator("summary", { hasText: "More themes" }).focus();
+  await page.keyboard.press("Tab");
+  const first = group.getByRole("radio", { name: SCHEMES[0].name, exact: true });
+  await expect(first).toBeFocused();
+  await expect(group.getByRole("radio", { name: "Follow device" })).toBeChecked();
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/profile/settings") && r.ok());
+  await page.keyboard.press("Space");
+  await saved;
+  expect(await attribute(page)).toBe(SCHEMES[0].id);
+  await expect(group.getByRole("radio", { checked: true })).toHaveCount(1);
+
+  await pick(page, "Dark Magic Girl");
+  expect([await attribute(page), await copy(page), await background(page)]).toEqual(["dark-magic-girl", "dark-magic-girl", "rgb(9, 31, 44)"]);
+  await page.reload();
+  expect(await background(page)).toBe("rgb(9, 31, 44)");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(sheet.locator("summary", { hasText: "More themes" })).toContainText("Dark Magic Girl");
 });
 
 // Criterion 5: from a signed-out page's footer.
@@ -92,7 +130,8 @@ test("every footer links to About, which says what Plor is, who makes it, its cr
   await expect(page.getByText("Plor is made by Jason.")).toBeVisible();
   await expect(page.getByRole("link", { name: "privacy@plor.app" })).toHaveAttribute("href", "mailto:privacy@plor.app");
   await expect(page.getByRole("link", { name: "Rosé Pine" })).toHaveAttribute("href", "https://rosepinetheme.com/");
-  await expect(page.getByRole("link", { name: "monkeytype" })).toHaveAttribute("href", "https://monkeytype.com/");
+  await expect(page.getByRole("link", { name: "Monkeytype" })).toHaveAttribute("href", "https://monkeytype.com/");
+  await expect(page.locator("pre").filter({ hasText: "Copyright (c) 2023 Dracula Theme" })).toContainText("The above copyright notice");
   await expect(page.getByRole("heading", { name: "Dictionary credits", exact: true })).toBeVisible();
   await expect(page.locator("pre").filter({ hasText: "J Ross Beresford 1993-1999" })).toContainText("the text of this document must be included");
   await expect(page.getByText("Plor is built with help from AI.")).toBeVisible();
