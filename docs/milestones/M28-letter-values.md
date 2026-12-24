@@ -1,9 +1,9 @@
-# M28 — Game 3: the letter-values game (safe cracking)
+# M28 — Game 3: the letter-values game
 
-**Status:** planned. The human picked the points, name and look "for now" and asked to see the page (2026-12-24); a playable mock is made. Waits on approval, the security change included. No game code.
+**Status:** planned. Two playable mocks made (2026-12-24): the safe, then the balance the human asked for after seeing it. Waits on their pick, the name and approval, the security change included. No game code.
 
 ## Goal
-A third daily game: every letter has a secret value, and the player opens the safe by finding a word worth the same as the day's word.
+A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
 
 ## Who uses it / what breaks without it
 - Used by: every player, signed in or guest, as the third card on Today.
@@ -31,23 +31,33 @@ Round 2 (2026-12-24), asked for points, name and look with a recommendation for 
 
 **What round 2 settles (Claude's reading):** 1,000 points on the first guess, 50 less for each one after, never under 250; the name Safecracker; the night heist look with blueprint notes. "For now", so all three can still change. It does not name the build or the security change, which stay unapproved.
 
-**What round 1 settles (Claude's reading):** unlimited guesses, and only opening the safe ends a run; each guess shows its exact total and whether that is too high or too low; values run 1 to 9 and may repeat; 3 letters are given, at least one a vowel.
+Round 3 (2026-12-24), after seeing the safe:
+6. "too much text on screen like "too low too high" can be arrows, and i think id like to try another theme, like focusing on balancing something".
+
+**What round 3 settles (Claude's reading):** arrows in place of too low and too high, and far fewer words on every screen, whichever look wins; the balance look is tried beside the safe, which is not dropped until the human says so. The name Safecracker went with the safe, so it is open again.
+
+**What round 1 settles (Claude's reading):** unlimited guesses, and only a word of the right worth ends a run; each guess shows its exact total and whether that is too high or too low; values run 1 to 9 and may repeat; 3 letters are given, at least one a vowel.
 
 Told to the human, who has not commented (so these are Claude's, to confirm with the approval): an anagram of the day's word doesn't count; guesses use Fragments' dictionary; this game takes the "game 3" place ROADMAP gave a word-guessing game, which moves back.
 
-## The mock
-A private playable page, https://claude.ai/artifact/3L73ZmSmB8teYFAg24tsaN, its source in `docs/research/mocks/m28/safecracker.html`: start, mid game and safe open, at phone and desktop size, night and day. The day is made up (applesauce is 35). Claude's additions, for the human to keep or drop:
-- the dial turns to each guess's total, with the target marked in red on it;
-- typing a word adds up the letters whose value is given or noted down to one number;
-- the points the next guess would earn show at the top;
-- a daytime version for light themes, as both other games have (M20 20o, answer 135);
-- the notebook sits beside the safe on a computer, where the other games keep one 430px column.
+## The mocks
+Private playable pages with one made-up day (applesauce is 35), each with start, mid game and won, at phone and desktop size, light and dark.
+- **The balance** (now): https://claude.ai/artifact/P3AB6ZazmVmLHF8EtFhfsu, source `docs/research/mocks/m28/balance.html`. A wooden toy: letters are painted blocks on a red board that rocks on a half-moon, a wooden bird in the middle looking at the heavier side. The board tilts by how far off the guess was and levels out on a win.
+- **The safe** (first): https://claude.ai/artifact/3L73ZmSmB8teYFAg24tsaN, source `docs/research/mocks/m28/safecracker.html`. More words than the human wants.
 
-It loads its fonts from Google; the build would commit them, as the other games' (a SOURCES.md row for Architects Daughter needs the human's OK).
+Claude's calls in the balance, for the human to keep or drop:
+- an up arrow means go higher (the guess was too low), a down arrow go lower;
+- typed letters land on the board as blocks, and the number over them adds up the ones given or noted down to one number ("20+?"); the board itself moves only on Try, so typing gives nothing away;
+- the 1 to 9 notes show only after tapping a letter;
+- the star shows the points the next guess would earn;
+- a guess that doesn't count says why in a few words ("not a word").
+
+The fonts load from Google; the build would commit them, as the other games' (a SOURCES.md row for the picked display font, Lilita One in the balance, needs the human's OK).
 
 ## Still open
-1. **The look as mocked:** what to change.
-2. **Approval to build,** the security change below included.
+1. **The look:** the balance or the safe, and what to change in it.
+2. **The name.** Claude's proposal for the balance: Tilt.
+3. **Approval to build,** the security change below included.
 
 ## Hypothesis and measurement
 Expected before measuring: about 2 to 4% of everyday words match a day's total by chance, and a guesser shown exact totals opens it in 4 to 6 guesses. `docs/research/m28/guess-sim.py` (700 random days a row, a bot that never slips in arithmetic, SCOWL words from an npm package and not the repo's dictionary, so rough):
@@ -75,7 +85,7 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - Shown: the day's word and total, the 3 given values, the player's guesses newest first with total and high or low, and the 26 letters with their notes.
 - A guess is matched like a Fragments try (letters alone). Not counted, and no total shown: a text not in the dictionary, a word already guessed, the day's word, an anagram of it. Each says why.
 - Notes: tap a letter, mark any of 1 to 9 as possible. They stay on the device, never reach the server and never affect points.
-- The database judges each guess under the run's row lock and stores it with its total. The client never receives a value that isn't given until the safe is open; then the result shows all 26.
+- The database judges each guess under the run's row lock and stores it with its total. The client never receives a value that isn't given until the run is won; then the result shows all 26.
 - Fragments' 0.5-second wait applies between guesses, enforced by the server.
 - No clock and no giving up. A run open at midnight can still be finished, but scores 0 for its day, as points count only what was scored before midnight (DECISIONS.md, Points ledger).
 - The overall board leaves the game out until the human sets its par from real runs, as Offbeat is now.
@@ -87,14 +97,14 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 - [ ] The same seed draws the same day, and 1,000 seeds all pass the day's rules (unit test).
 - [ ] A guess's total, high or low, opening, and each refusal are right, for a player and a guest (db test).
 - [ ] Two guesses sent at once are judged one after the other, and a retry is not counted twice (db test).
-- [ ] No response before the safe opens holds a value that wasn't given (db test on the routes' payloads).
+- [ ] No response before a win holds a value that wasn't given (db test on the routes' payloads).
 - [ ] Points follow the approved table, and an unopened run scores 0 at midnight (unit and db tests).
-- [ ] A player opens the safe, uses notes, reloads mid-run and finds guesses and notes there (e2e, `@visual`).
+- [ ] A player wins, uses notes, reloads mid-run and finds guesses and notes there (e2e, `@visual`).
 - [ ] The third card shows on Today and the signed-out page, and the game has its own leaderboard, feed line, share text and comments (e2e).
 
 ## Out of scope
 - The live multiplayer games, and the front page's playable samples (their own threads).
-- More than one safe a day; hints; saving notes across devices.
+- More than one word a day; hints; saving notes across devices.
 
 ## Numbers
 | Value | Used for | Origin |
@@ -111,7 +121,7 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 One PR each:
 1. **28a, a day:** format, draw, admin page, migration → verify: unit, SQL and db tests above.
 2. **28b, a run:** the judge, routes and points → verify: db tests above.
-3. **28c, the screen:** play, notes, result, the safe look in light and dark → verify: e2e at phone and desktop size.
+3. **28c, the screen:** play, notes, result, the picked look in light and dark → verify: e2e at phone and desktop size.
 4. **28d, everywhere else:** guests, Today, boards, feed, share, comments, Me → verify: e2e and db tests.
 
 The game stays hidden from players until 28d is merged and a day is approved.

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tilt mock</title>
+<meta name="claude:search" content="A playable mock of Tilt, a daily word puzzle where every letter has a secret weight from 1 to 9. The player types a word and its letter blocks land on one side of a wooden toy balance, which levels out when the word weighs the same as the day's word. Has pencil notes on letters and arrows for heavier or lighter. A number-deduction word game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Baloo+2:wght@600;700&display=swap">
+<style>
+/* M28's second mock, the balancing look (docs/milestones/M28-letter-values.md, answer 6). words.json, beside the page,
+   is not in the repo: SCOWL size 35 and under (npm wordlist-english 1.2.1), 3 to 12 letters. */
+:root{color-scheme:light;--bg:#ffd2bd;--floor:#f4a88b;--ink:#43182c;--dim:#743a4c;--card:#fff3e6;--line:#c98274;--red:#d53e2d;--red2:#a32a1e;--a:#1d6f73;--a2:#124d50;--on-a:#fff;--b:#ffc23c;--b2:#d08f12;--on-b:#43182c;--note:#a02c17}
+:root.dark{color-scheme:dark;--bg:#35172b;--floor:#241020;--ink:#ffeadb;--dim:#dcb0ab;--card:#4a243c;--line:#94607a;--red:#e2513c;--red2:#a9301f;--a:#2b8a8b;--a2:#185a5e;--on-a:#fff;--note:#ffb39c}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.35 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+p{margin:0}h1,.toy{font-family:"Lilita One","Baloo 2",sans-serif;font-weight:400}
+#mock{display:flex;justify-content:center;background:var(--floor);font-size:14px}
+#mock button{min-height:44px;padding:0 10px;background:none;border:0;border-bottom:3px solid transparent}
+#mock button[aria-pressed=true]{border-color:var(--ink)}
+main{max-width:1000px;margin:auto;padding:14px 16px 32px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:34px;line-height:1.05;margin:0}
+.worth{font-size:24px;line-height:1}
+.scene{display:block;overflow:visible;width:100%;max-width:520px;margin:0 auto}
+.scene text{font-family:"Lilita One","Baloo 2",sans-serif;text-anchor:middle}
+.board{transform-origin:180px 196px;transition:transform .8s cubic-bezier(.3,1.5,.5,1)}
+.eye{transition:transform .5s}
+form{display:flex;gap:8px;max-width:520px;margin:10px auto 0}
+input{flex:1;height:54px;padding:0 14px;font-size:22px;border:3px solid var(--ink);border-radius:14px;background:var(--card)}
+input::placeholder{color:var(--dim);opacity:1}
+.go{height:54px;min-width:62px;padding:0 18px;border:0;border-radius:14px;background:var(--red);color:#fff;font-size:22px;box-shadow:0 5px 0 var(--red2)}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--red2)}
+.say{min-height:24px;text-align:center;color:var(--note);padding-top:4px}
+.pad,.marks{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.pad button{height:50px;padding:0;border:0;border-radius:10px;background:var(--card);line-height:1}
+.pad .l{display:block;font-size:20px;line-height:24px}
+.pad .v{display:block;height:18px;font-size:16px;line-height:18px;color:var(--note);overflow:hidden}
+.pad .many{font-size:13px}
+.pad .given{background:var(--a);color:var(--on-a);cursor:default}.pad .given .v{color:inherit}
+.pad .on{outline:3px solid var(--ink)}
+.marks{margin-top:8px}
+.marks button{height:44px;padding:0;border:2.5px dashed var(--note);border-radius:50%;background:none;color:var(--note);font-size:19px}
+.marks button[aria-pressed=true]{background:var(--note);border-style:solid;color:var(--bg)}
+ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px}
+li{display:flex;align-items:center;gap:8px;font-size:19px;border-bottom:2px solid var(--line);padding:4px 0}
+li span{flex:1;overflow-wrap:anywhere}li b{font-size:20px}li svg{flex:none}
+.start{text-align:center;font-size:19px;padding-top:6px}.start .go{margin-top:16px;min-width:170px}
+@media(min-width:800px){main{padding:26px 24px}h1{font-size:44px}.worth{font-size:30px}.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<nav id="mock" aria-label="Mock views"></nav>
+<main id="game"></main>
+<script>
+{
+const V={a:4,b:8,c:4,d:5,e:2,f:9,g:3,h:6,i:7,j:1,k:5,l:6,m:8,n:3,o:9,p:3,q:2,r:1,s:2,t:7,u:5,v:6,w:4,x:9,y:8,z:1};
+const GIVEN=['a','s','t'],CLUE='applesauce',WIN='sandwich';
+const worth=w=>[...w].reduce((n,c)=>n+V[c],0),TARGET=worth(CLUE),sorted=w=>[...w].sort().join('');
+const points=n=>Math.max(250,1000-50*(n-1)),clean=t=>t.toLowerCase().replace(/[^a-z]/g,'');
+const MID={guesses:['planet','mountain','stamps'],notes:{p:[3],m:[8],e:[1,2,3],l:[5,6,7],n:[2,3,4]}};
+const FRESH={say:'',text:'',sel:''};
+let words=null,S={view:'play',dark:false,...structuredClone(MID),...FRESH};
+const $=i=>document.getElementById(i),game=$('game');
+const won=()=>S.guesses.at(-1)&&worth(S.guesses.at(-1))===TARGET;
+const known=c=>won()||GIVEN.includes(c)?V[c]:S.notes[c]?.length===1?S.notes[c][0]:null;
+const total=()=>S.view!=='start'&&S.guesses.length?worth(S.guesses.at(-1)):0;
+const angle=()=>Math.max(-13,Math.min(13,(total()-TARGET)*1.1));
+const arrow=(t,s=20)=>t===TARGET?`<svg width="${s}" height="${s}" viewBox="0 0 20 20" role="img" aria-label="balanced"><path d="M3 7h14M3 13h14" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>`:`<svg width="${s}" height="${s}" viewBox="0 0 20 20" role="img" aria-label="${t<TARGET?'too low, go higher':'too high, go lower'}"><path d="M10 17V4M4 9.500l6-6 6 6" ${t<TARGET?'':'transform="rotate(180 10 10)"'} fill="none" stroke="var(--red)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+// A word as painted blocks, five to a row at most, read from the top row down, the fuller rows at the foot.
+function blocks(w,cx,k){
+  const n=Math.ceil(w.length/5),rows=Array.from({length:n},(_,i)=>w.slice(Math.floor(i*w.length/n),Math.floor((i+1)*w.length/n)));
+  return rows.map((r,y)=>{const top=190-(rows.length-y)*37,x0=cx-r.length*15;
+    return [...r].map((c,i)=>{const x=x0+i*30,v=known(c);
+      return `<g><rect x="${x+.75}" y="${top}" width="28.500" height="36" rx="5" fill="var(--${k}2)"/><rect x="${x+.75}" y="${top}" width="28.500" height="32" rx="5" fill="var(--${k})"/><g fill="var(--on-${k})"><text x="${x+15}" y="${top+16}" font-size="17">${c.toUpperCase()}</text><text x="${x+15}" y="${top+29}" font-size="13" ${v===null?'opacity=".75"':''}>${v??'?'}</text></g></g>`}).join('')}).join('')}
+function side(){
+  const typed=clean(S.text).slice(0,15);
+  if(typed){const no=[...typed].some(c=>known(c)===null),s=[...typed].reduce((n,c)=>n+(known(c)??0),0);return{w:typed,n:no?`${s}+?`:s}}
+  return S.view!=='start'&&S.guesses.length?{w:S.guesses.at(-1),n:total()}:{w:'',n:'?'}}
+function right(){const r=side();return `${blocks(r.w,276,'b')}`}
+function scene(){
+  const look=Math.sign(angle())*3,ok=won();
+  return `<svg class="scene" viewBox="0 6 360 256" role="img" aria-label="${CLUE} weighs ${TARGET}. ${total()?`Your last word weighed ${total()}.`:''}">
+  <ellipse cx="180" cy="246" rx="172" ry="13" fill="var(--floor)"/>
+  <text x="84" y="38" font-size="34" fill="var(--ink)">${TARGET}</text><text id="rn" x="276" y="38" font-size="34" fill="var(--ink)">${side().n}</text>
+  <path d="M130 204h100a50 42 0 0 1-100 0z" fill="var(--b2)"/><path d="M130 204h100a50 36 0 0 1-100 0z" fill="var(--b)"/>
+  <g class="board" id="board"><rect x="8" y="190" width="344" height="16" rx="8" fill="var(--red2)"/><rect x="8" y="190" width="344" height="11" rx="5.500" fill="var(--red)"/>
+   ${blocks(CLUE,84,'a')}<g id="right">${right()}</g>
+   <g><path d="M164 190v-26a16 18 0 0 1 32 0v26z" fill="#fff3e6"/><path d="M164 176q-9 3-9 12 6 0 9-3M196 176q9 3 9 12-6 0-9-3" fill="var(--red)"/><g class="eye" style="transform:translateX(${look}px)"><circle cx="174" cy="163" r="2.600" fill="#43182c"/><circle cx="186" cy="163" r="2.600" fill="#43182c"/><path d="${ok?'M175 169q5 6 10 0':'M176 169h8l-4 6z'}" ${ok?'fill="none" stroke="var(--red)" stroke-width="2.600" stroke-linecap="round"':'fill="var(--b2)"'}/></g></g>
+  </g></svg>`}
+function pad(){const w=won();return `<div class="pad">${Object.keys(V).map(c=>{
+  const g=GIVEN.includes(c),fix=g||w,n=S.notes[c]||[];
+  return `<button type="button" data-l="${c}" class="${g?'given':''} ${S.sel===c&&!w?'on':''}" ${fix?'disabled':''} aria-label="${c}, ${fix?`weighs ${V[c]}`:n.length?`noted ${n.join(', ')}`:'no notes'}"><span class="l toy">${c.toUpperCase()}</span><span class="v ${!fix&&n.length>1?'many':''}">${fix?V[c]:n.length>4?n.slice(0,3).join('')+'…':n.join('')}</span></button>`}).join('')}</div>
+  ${S.sel&&!w?`<div class="marks toy" role="group" aria-label="Notes for ${S.sel}">${[1,2,3,4,5,6,7,8,9].map(i=>`<button type="button" data-m="${i}" aria-pressed="${(S.notes[S.sel]||[]).includes(i)}">${i}</button>`).join('')}</div>`:''}`}
+const log=()=>`<ul aria-label="Guesses">${S.guesses.toReversed().map(g=>`<li><span>${g}</span><b class="toy">${worth(g)}</b>${arrow(worth(g))}</li>`).join('')}</ul>`;
+
+function draw(){
+  document.documentElement.classList.toggle('dark',S.dark);
+  const w=won(),at=w?'won':S.view;
+  $('mock').innerHTML=[['start','Start'],['play','Mid game'],['won','Balanced']].map(([v,t])=>`<button type="button" id="v-${v}" data-v="${v}" aria-pressed="${at===v}">${t}</button>`).join('')+`<button type="button" id="v-dark" data-v="dark" aria-pressed="${S.dark}">Dark</button>`;
+  const pts=S.view==='start'?'':`<p class="worth toy" aria-label="${points(S.guesses.length+(w?0:1))} points">★ ${points(S.guesses.length+(w?0:1))}</p>`;
+  game.innerHTML=`<div class="top"><h1>Tilt</h1>${pts}</div>`+(S.view==='start'
+   ?`${scene()}<div class="start"><p>Every letter has a secret weight.<br>Find a word that balances.</p><button class="go toy" id="begin" type="button">Start</button></div>`
+   :`<div class="cols"><div>${scene()}${w?'':`<form id="f"><input id="word" aria-label="Your word" placeholder="your word" value="${S.text.replace(/[^a-zA-Z' -]/g,'')}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="15"><button class="go toy">Try</button></form>`}<p class="say" role="status">${S.say}</p></div><div>${pad()}${log()}</div></div>`);
+  $('board').style.transform=`rotate(${angle()}deg)`;
+}
+function swing(from){const b=$('board');if(!b)return;b.style.transition='none';b.style.transform=`rotate(${from}deg)`;b.getBoundingClientRect();b.style.transition='';b.style.transform=`rotate(${angle()}deg)`}
+function attempt(){
+  const w=clean(S.text);if(!w)return;const from=angle();
+  S.say=w===CLUE||sorted(w)===sorted(CLUE)?'same letters':S.guesses.includes(w)?'already tried':!words?'still loading, try again':!words.has(w)?'not a word':'';
+  if(!S.say)S.guesses.push(w);
+  S.text='';draw();swing(from);$('word')?.focus({preventScroll:true});
+}
+document.addEventListener('submit',e=>{e.preventDefault();attempt()});
+document.addEventListener('input',e=>{if(e.target.id!=='word')return;S.text=e.target.value;$('right').innerHTML=right();$('rn').textContent=side().n});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const {l,m,v}=b.dataset;
+  if(l){S.sel=S.sel===l?'':l;draw();document.querySelector(`[data-l=${l}]`).focus({preventScroll:true})}
+  else if(m){const n=new Set(S.notes[S.sel]);n.has(+m)?n.delete(+m):n.add(+m);S.notes[S.sel]=[...n].sort();draw();document.querySelector(`[data-m="${m}"]`).focus({preventScroll:true})}
+  else if(b.id==='begin'){Object.assign(S,FRESH,{view:'play',guesses:[],notes:{}});draw()}
+  else if(v==='dark'){S.dark=!S.dark;draw();$('v-dark').focus()}
+  else if(v){Object.assign(S,structuredClone(MID),FRESH,{view:v==='won'?'play':v});if(v==='won')S.guesses.push('painter',WIN);draw();$('v-'+v).focus()}
+});
+fetch('words.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(a=>{words=new Set(a)}).catch(()=>{S.say='word list didn’t load, reload to play';draw()});
+const hot=window.claude?.hot;
+hot?.snapshot(()=>S);
+const boot=d=>{if(d?.guesses)S=d;draw()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
