@@ -209,6 +209,11 @@
   font-weight: 700;
 }
 
+.kind {
+  margin: 0 0 6px;
+  font-size: var(--text-note);
+}
+
 .tiles {
   clear: both;
   display: grid;

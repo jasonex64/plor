@@ -1,6 +1,6 @@
 // The look audit's pictures (docs/milestones/M20-design-rules-and-clean-up.md, "The look audit", 20l): a fixture scene on the
 // local stack, then a full-page PNG of every screen a player can reach, at a phone's and a desktop's size, in each of the
-// five themes, named <screen>--<width>--<theme>.png in the folder LOOK_AUDIT_OUT names. Run with
+// five themes and in a dark and a light borrowed one, named <screen>--<width>--<theme>.png in the folder LOOK_AUDIT_OUT names. Run with
 // `npm run look-audit` (playwright.look-audit.config.ts), which builds and starts the app on this slot's port as the e2e
 // suite does. Not part of CI: its file name isn't `*.e2e.ts`.
 //
@@ -29,12 +29,13 @@ const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 // Rows for players who never signed in are written with the rules off, which needs the local superuser.
 const ADMIN = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 1 });
 
-// The ticket's two sizes (CLAUDE.md, Testing: phone 390 × 844, desktop 1280 × 720) and the app's five themes (src/app/settings.tsx).
+// The ticket's two sizes (CLAUDE.md, Testing: phone 390 × 844, desktop 1280 × 720) and the app's five themes (src/app/settings.tsx),
+// with two of the borrowed schemes standing for the rest (docs/milestones/M31-more-colour-schemes.md).
 const SIZES = [
   { width: 390, height: 844 },
   { width: 1280, height: 720 },
 ] as const;
-const THEMES = ["paper", "night", "sky", "moonlit", "ink"] as const;
+const THEMES = ["paper", "night", "sky", "moonlit", "ink", "dark-magic-girl", "milkshake"] as const;
 
 // The day's rounds and words are this file's own, as play2.e2e.ts's are: the real list isn't in git.
 const ROUNDS = ["qk", "qm", "qnp", "qrs", "qtv", "qwx", "qyz"];

@@ -412,6 +412,7 @@ label {
   --fill: color-mix(in srgb, var(--text) 8%, transparent);
   --fill-danger: color-mix(in srgb, var(--text) 4%, var(--surface));
   --soft-card: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  --soft-card-chip: var(--surface);
   --under: color-mix(in srgb, var(--accent) 68%, #000000);
   --line-card: 0px solid transparent;
   /* Clear, not none: the size stays and an edge shows where the system draws its own colours, as a chip's does. */
@@ -444,6 +445,7 @@ label {
   --fill: transparent;
   --fill-danger: transparent;
   --soft-card: var(--soft);
+  --soft-card-chip: var(--soft-strong);
   --under: var(--ink);
   --line-card: 2px solid var(--ink);
   --line-button: 1.5px solid var(--ink);

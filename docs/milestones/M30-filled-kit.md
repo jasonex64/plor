@@ -1,6 +1,6 @@
 # M30 — The Filled kit
 
-**Status:** in review
+**Status:** done
 
 ## Goal
 Plor's buttons, close buttons, fields, dropdowns and cards stop looking blocky, and controls in one part of the screen are one size.
@@ -39,7 +39,7 @@ This replaces their October pick for corners, "Nearly square (5px)" (`M14-14b-8-
 |---|---|---|
 | 20px, 12px, fully round, 6px | cards; buttons, fields and rows; chips and ×; calendar cells | the mock's Filled look, picked by the human, 2026-12-24 |
 | 8% of the text, 4% under danger text | button fills | the mock; 4% because danger text on 8% is 4.35:1 in Moonlit |
-| accent 14% on the surface | the soft card | Claude's, by eye: at the old 10% it read the same as the darker page |
+| accent 14% on the surface, a chip on it the surface's own fill | the soft card | Claude's, by eye: at the old 10% it read the same as the darker page |
 | accent at 68% with black | the main button's edge | the mock |
 | Paper `--bg` `#f0f0ec` (was `#fafaf8`) | the page behind white cards, which have no outline now | the mock |
 | 1.5px `--edge` | a field's outline | the mock; `--edge` is 3:1 on `--surface` in every theme (WCAG 1.4.11, `colors.test.ts`) |
@@ -83,4 +83,5 @@ The `reviewer` agent, 2026-12-24.
   4. The games' screens had rows 4px apart and a rounder band: both are tokens now, with the old values in `[data-look]`.
   5. Numbers without an origin: added above.
   6. Unblock stood outside the Settings column: it is in it, and tested.
+- After merging M31: a chip in the stronger tint on the new soft card was 4.03 to 4.40:1 in 5 of the 80 borrowed schemes (Hanok, Nautilus, Newsprint, Peach Blossom, Repose Dark), so it takes the plain card's fill there; `colors.test.ts` checks every pairing in all 85 themes.
 - Deferred to ROADMAP "Next revision": under "For M30".
