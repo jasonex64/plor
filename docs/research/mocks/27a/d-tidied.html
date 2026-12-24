@@ -29,7 +29,10 @@
 .gc .got li { background: var(--soft-strong); }
 .chunk { padding: 0 6px; border-radius: var(--r-small); background: var(--game); color: #fff; letter-spacing: 0.08em; }
 /* Under the games: what an account adds, shown rather than said, and when the next puzzles start. */
-.grid > .card { min-width: 0; } .grid > .card > :last-child { margin-top: auto; } .row.you { background: var(--soft); } .row .place { flex: none; width: 1.5em; font-weight: 800; }
+.grid > .card { min-width: 0; } .grid > .card > :last-child { margin-top: auto; } .row.you { background: var(--soft); }
+/* A friend's row says which games they played today, as the games' icons; points stay on the leaderboards (the human,
+   2026-12-24: "There's too many ways to see the points over and over again"). */
+.played { margin-left: auto; display: flex; gap: 6px; } .ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--game); } .ico .em { width: 18px; height: 18px; }
 .clock { font-size: 1.875rem; font-weight: 800; line-height: 1.1; }
 .links { display: flex; gap: 8px; }
 @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } html[data-games="3"] .friends { grid-column: span 2; order: 1; } }
@@ -84,8 +87,8 @@ Mock.start({
     </article>`).join("")}
 
     <section class="card friends" data-card><div class="head"><h2>Better with friends</h2><span class="chip">Today</span></div>
-      <ul class="rows"><li class="row"><span class="place">1</span><span class="av"></span><span class="who">mossy</span><span class="pts">188</span></li><li class="row"><span class="place">2</span><span class="av"></span><span class="who">quietfox</span><span class="pts">171</span></li><li class="row you"><span class="place">?</span><span class="av"></span><span class="who">you</span><span class="said">play to get on the board</span></li></ul>
-      <div><button>Sign in to see how your friends did</button></div></section>
+      <ul class="rows">${[["mossy", ["offbeat", "fragments", "third"]], ["quietfox", ["offbeat", "fragments"]]].map(([who, played]) => `<li class="row"><span class="av"></span><span class="who">${who}</span><span class="played">${played.filter((id) => games.some((g) => g.id === id)).map((id) => `<span class="ico g-${id}">${Mock.emblem(id)}</span>`).join("")}</span></li>`).join("")}<li class="row you"><span class="av"></span><span class="who">you</span><span class="said">play to join them</span></li></ul>
+      <div><button>Sign in to see your friends</button></div></section>
     <section class="card" data-card><h2>Next puzzles in</h2><p class="clock">5:44:12</p><p class="note muted">Midnight Pacific, every day.</p><div class="links"><button>Privacy policy</button><button>About Plor</button></div></section>
   </div>
 </main>`,
