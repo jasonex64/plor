@@ -49,7 +49,7 @@ export async function signInAndPick(page: Page, name: string): Promise<void> {
   const email = `${RUN}-${name}@example.test`;
   await forwardPlayerIp(page, email);
   const field = page.getByLabel("Email");
-  // The front page's button under its cards (M20 20n-7, answer 99), or a guest game's "Sign in".
+  // The front page's button in its friends card (M27 27b), or a guest game's "Sign in".
   const link = page.getByRole("link", { name: /^Sign in( to see how your friends did)?$/ });
   await expect(field.or(link)).toBeVisible();
   const throughLink = !(await field.isVisible());

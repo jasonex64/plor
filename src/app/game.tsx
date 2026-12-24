@@ -179,7 +179,7 @@ export function BannerSkeleton() {
 export function Banner({ date, game = GAME, page = false, children }: { date?: string; game?: GameRecord; page?: boolean; children?: ReactNode }) {
   return (
     <div className={`${kit.card} ${styles.banner} ${gameColour(game.id)}${page ? ` ${styles.page}` : ""}`}>
-      {/* The emblem and the look are on Today's cards and the front page; the game's own screen wears its look whole
+      {/* The emblem and the look are on Today's cards; the game's own screen wears its look whole
           (20n-7, answer 100; 20o-3, answer 138). */}
       <Band game={game} date={date} card={!page} />
       {children}
@@ -196,7 +196,7 @@ const BAND_LOOKS = {
 
 // A game's band, the first thing in its card: its name, the card's heading, and the day (M20 20k-3, answers 54 and 55).
 // The card's own game class colours it (kit .offbeat, .fragments).
-// card: the band of a game's card on Today or the front page, which has the game's emblem and wears the game's look, the
+// card: the band of a game's card on Today, which has the game's emblem and wears the game's look, the
 // one part of the card that does (docs/milestones/M20-20o-game-looks.md, 20o-3, answer 138): marked data-look-band, with
 // the look's colours and its drawings, which are for the eye only.
 export function Band({ game, date, card = false }: { game: GameRecord; date?: string; card?: boolean }) {

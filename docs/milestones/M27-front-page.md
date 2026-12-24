@@ -80,7 +80,7 @@ Where two answers meet, as Claude reads them (for the human to correct):
 
 **Assumptions (Claude's, unverified with the human):** only the signed-out page changes; "it looks fine for now" covers the mock's layout, pictures and lines as drawn; the page is built on the kit as merged, so M30's Filled kit and M32's logo restyle it when their PRs merge; a finished tile shows the visitor's own points (their own run, not a friend's).
 
-**What it is:** the static line; the day once, as a chip; a tile per game with a day (the game's colour all over, emblem and name across the top, a picture, one line, Play / Continue / Result and How to play until played); "Better with friends" (a nameless drawing of two friends' rows with game icons, no points, and "Sign in to see how your friends did"); "Next puzzles in" with one countdown. One column on a phone, two from a 480px-wide page, three from 720px with three tiles.
+**What it is:** the static line; the day once, as a chip; a tile per game with a day (the game's colour all over, emblem and name across the top, a picture, one line, Play / Continue / Result and How to play until played); "Better with friends" (a nameless drawing of two friends' rows with game icons, no points, and "Sign in to see how your friends did"); "Next puzzles in" with one countdown. One column on a phone, two from a 640px-wide page, three from 900px with three tiles.
 
 **Plan**
 1. The day's read becomes a hook both pages use (`useDays`) → verify: `npx tsc --noEmit -p .` exits 0.
@@ -108,6 +108,9 @@ Where two answers meet, as Claude reads them (for the human to correct):
 | 390 × 844, 1280 × 720 | The mock sizes | CLAUDE.md, Testing (`@visual`) |
 | "cks" | Fragments' sample | The front page's own words as built (`src/app/home.tsx`) |
 | Offbeat's sample question and its answers | Offbeat's sample | A placeholder in the mocks. The real one is a number 27b must ask the human for |
+| 640px, 900px | 27b: the page widths where tiles go two and three across | `docs/research/mocks/27a/d-tidied.html`, its two media queries |
+| 35%, 15%, 25% | 27b: the raised button's edge, a tile's other button, and it under the pointer | The same mock: `#00000059`, `#ffffff26`, `#ffffff40` |
+| 2.25rem; 30px | 27b: the tile's emblem; its name | The mock; `--text-display`, the scale's step above the mock's 1.75rem |
 | 3 | The count of directions | Answer 4 ("3 or 4"), Claude's choice of three |
 
 ## Plan
@@ -135,6 +138,11 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
 | M20 20n-7, answers 98 and 99: "Play without an account", then how each game works in words | 27b: "Play", a picture and one line; How to play on every unplayed tile | The human: "yes shorten it"; "there's too much text on it" |
 | M20 20n-7: the cards as Today's, a carousel on a phone | 27b: tiles in one column on a phone, no carousel | Mock D as approved; the raised button stays in the first screen |
 | Mock D: Filled kit, petals logo, friends' rows with names | 27b: the kit and logo as merged today; the rows are blank shapes | M30 (#359) and M32 (#360) are not merged and restyle it when they are; a made-up name would read as a real player |
+| Mock D: a cross-hatch on Offbeat's tile and a grid on Fragments' | 27b: flat colour | Those are M20 20o's looks' marks; drawn again here they would be a second copy of the looks. The human's to ask for |
+| Mock D: a tile's other button is see-through white (15%, 25% under the pointer) | 27b: the same 15% and 25%, in black | White on Tilt's teal with 15% white is under 4.5 to 1 |
+| Mock D: emblem 2.25rem, name 1.75rem | 27b: emblem 2.25rem, name 30px (`--text-display`) | 1.75rem is not on the type scale (`font-sizes.test.ts`); the next size up |
+| Mock D: the friends card has a "Today" chip and a "you — play to join them" row | 27b: neither | The day is on the page once (the human); the row was more words on a page with "too much text" |
+| Mock D: Privacy policy and About Plor in the countdown card | 27b: they stay in the page's footer | The shell's footer already has both; a second pair would be two ways to one place |
 | Mock D: tiles with no points | 27b: a finished tile shows the visitor's own points | The card showed it before; it is their own run, not a friend's. The human's to change |
 
 ## Evidence
@@ -161,8 +169,15 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
 - 2026-12-24, the human on D: "no need to try it in the card. i think the cards should look more visually appealing there's too much text on it". This replaces answer 2a's playable sample for the front page's cards. D's game cards are now a picture of the game in its colour (Offbeat: three question cards and a clock; Fragments: two blanks and C K S; Tilt: a word and 35 on a beam), one short line and the two buttons; the sample rounds and the chips are gone from D. `check.mjs` answers the samples only on a mock that has them (A, B and C still do): its own change, said here, because D's samples were removed on the human's word, not to pass. Check after: exit 0, 10 `ok` lines (main button's bottom edge 484 of 844 phone, 433 of 720 desktop; cards aligned in front, night, 2 and none at both sizes); lint exit 0.
 - 2026-12-24, the human on D's cards: "everyone knows it's the same date. Like the title should cover the entire top of the tile. And then I'm thinking [...] the color should kind of be the entire tile [...] If you're gonna have the date, it should be somewhere on the screen that shows one time." D's game tiles are now the game's colour all over, the name large across the top, white Play and a see-through "How to play" on the colour; the day is one chip in the page's header and off every card (Today's cards too). Check after: exit 0, 10 `ok` lines (main button's bottom edge 523 of 844 phone, 441 of 720 desktop); lint exit 0. Unchecked: contrast of the white-on-colour text was judged by eye, not measured.
 - 2026-12-24, 27b: `npx tsc --noEmit -p .` exit 0; `npm run lint` exit 0; `npm test`, 80 files, 3028 passed. In the cloud container on the local stack: `e2e/guest-play.e2e.ts` "the signed-out front page…" and "the sign-in form only at /?sign-in", 3 passed (chromium and phone); of 57 tests in guest-play, feel, text-size, look-bands, buttons, how-to-play, today-games, screen-readers and kit, the only failures were the six guest runs that need Cloudflare's bot check, which the container can't reach; CI runs them. Light, dark, phone, `/?sign-in` and How to play opened from a tile were looked at by the agent.
+- 2026-12-24, 27b after the review: `npx tsc --noEmit -p .`, `npm run lint` exit 0; `npm test` 3028 passed; locally, the front page's test and "the sign-in form only at /?sign-in" 6 passed (each twice, both sizes), and `paused-note`, `buttons` and `text-size`'s front-page tests passed. CI on #351 is the check for the guest runs.
 - Not done: the `reviewer` agent has not seen the mocks; the agent looked at about a third of the 42 pictures, not all; no real phone.
 
 ## Review
 - Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+  - 27b (reviewer, 2026-12-24): `e2e/paused-note.e2e.ts` still expected the old page on a day with no puzzle. Fixed: the no-puzzle card keeps Offbeat's named region, and the test reads the new page.
+  - 27b: differences from mock D with no Source diff row (the tiles' textures, the other button's fill, the emblem's and name's sizes, the friends card's chip and "you" row, Privacy and About). Fixed: the sizes now follow the mock; the rest have rows.
+  - 27b: 480, 720, 600px and 55, 78, 64% had no origin. Fixed: the mock's own 640 and 900px and 35, 15, 25%, in Numbers.
+  - 27b: DESIGN.md still put looks' bands and Tilt's card on the front page. Fixed.
+  - 27b (found by the phone run of the front page's test after the review, not by the reviewer): on a phone, "Sign in to see how your friends did" is far down the page and the form opened out of view above. Fixed: the form scrolls itself into view when it opens (`PlayFirst`, `src/app/home.tsx`); the test's `toBeInViewport` failed three times of three before and passes after.
+  - 27b: nothing could fail for "Result with the visitor's own points". Fixed: both guest runs in `e2e/guest-play.e2e.ts` now read the points on the tile.
+- Deferred to ROADMAP "Next revision": 27b's five non-blocking findings, under "From M27 27b's review".

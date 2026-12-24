@@ -161,6 +161,13 @@ Each item needs its own ticket. Earlier, longer text is in git at commit `4dc43a
 ## Next revision (deferred)
 These are non-blocking items found during work or review. Record each one here **before** acting on it. Items get pulled into a milestone on purpose; nobody fixes them on the side. **Keep only what someone will act on:** a cosmetic detail, a test nit, a race milliseconds wide or a comment that can't mislead is closed, not parked. The 2026-10-22 triage (Design review, 4) closed or merged most of the earlier items; the full earlier list is in git at commit `c9d2733`. Items are grouped by where they belong.
 
+**From M27 27b's review** (2026-12-24)
+- [ ] On signed-out `/`, a failed read of a guest's game states replaces the whole front page with the error, the link to sign in included (`src/app/front-page.tsx`); before 27b the link was drawn apart.
+- [ ] No browser test reads "Continue" on a front-page tile, or that Offbeat's opens onto the run in play; only `front-tiles.test.ts` covers the state.
+- [ ] The front page's contrast check (`e2e/guest-play.e2e.ts`) reads the device's own colour scheme only, and not Tilt's tile.
+- [ ] Comments in `album.module.css`, `doodle.module.css` and `toy.module.css` (`.band`) still say the front page's cards wear the looks.
+- [ ] M27's ROADMAP goal still promises the peeking o and a playable sample, both since dropped by the human.
+
 **From M31's review** (2026-12-24)
 - [ ] The look audit never opens Tilt (`e2e/look-audit.shots.ts`).
 - [ ] `scripts/schemes.ts` doesn't enforce two of the ticket's rules, the accent's most change (0.05) and no lookalikes; today's 80 keep both, a later scheme might not.

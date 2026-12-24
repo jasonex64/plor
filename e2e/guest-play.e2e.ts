@@ -95,6 +95,9 @@ test("a visitor plays game 1 as a guest from the front page, through the guest r
   await page.goto("/");
   const card = page.getByRole("region", { name: GAME.name, exact: true });
   await expect(card.getByRole("link", { name: "Result", exact: true })).toBeVisible();
+  // With the guest's own points in place of the tile's line (M27 27b).
+  await expect(card.getByText("35 points", { exact: true })).toBeVisible();
+  await expect(card.getByText("Three questions, one clock.", { exact: true })).toHaveCount(0);
   await expect(playAsGuest(page, GAME)).toHaveCount(0);
 });
 
@@ -150,6 +153,7 @@ test("a visitor plays game 2 as a guest from the front page, through the guest r
   await page.goto("/");
   const card = page.getByRole("region", { name: SUBSTRINGS.name, exact: true });
   await expect(card.getByRole("link", { name: "Result", exact: true })).toBeVisible();
+  await expect(card.getByText(/^\d+ points$/)).toBeVisible();
   await expect(playAsGuest(page, SUBSTRINGS)).toHaveCount(0);
 });
 

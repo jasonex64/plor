@@ -52,7 +52,10 @@ export function FrontPage({ signInOpen, day, onDayOver }: { signInOpen: boolean;
       {/* The day, once for the page (the human, 2026-12-24: "it should be somewhere on the screen that shows one time"). */}
       {date && <p className={`${kit.chip} ${styles.date}`}>{longDate(date)}</p>}
       {tiles.length === 0 ? (
-        <NoPuzzleBanner msToReset={days.offbeat.run ? days.offbeat.run.msToReset : days.offbeat.msToReset} />
+        // Offbeat's place says so, as Today's does (src/app/today-cards.tsx).
+        <section id="offbeat" aria-label={GAME.name}>
+          <NoPuzzleBanner msToReset={msToReset!} />
+        </section>
       ) : (
         <div className={styles.tiles} data-count={tiles.length}>
           {tiles.map((tile, i) => (

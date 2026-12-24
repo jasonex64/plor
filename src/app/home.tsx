@@ -302,6 +302,8 @@ export function Signed({ children, signedOut }: { children: ReactNode; signedOut
 // account adds, with the link to sign in (docs/milestones/M27-front-page.md, 27b; src/app/front-page.tsx). The sign-in form
 // shows at the address every "Sign in" goes to (M18, answers 32 and 33), first on the page, above the tiles, so a visitor
 // sent here to sign in meets it at once; it then holds the page's one raised button (M20, answer 47).
+const intoView = (form: HTMLDivElement | null) => form?.scrollIntoView({ block: "nearest" });
+
 export function PlayFirst() {
   const { loadMe } = useFrame();
   const open = signInOpen(useSearchParams());
@@ -310,7 +312,9 @@ export function PlayFirst() {
   return (
     <>
       {open && (
-        <div className={styles.signIn}>
+        // The link to here is far down a phone's page, and Next keeps the scroll while any of the page is in view
+        // (node_modules/next/dist/docs/01-app/03-api-reference/02-components/link.md, `scroll`), so the form brings itself into view.
+        <div ref={intoView} className={styles.signIn}>
           <SignIn onSignedIn={loadMe} />
         </div>
       )}

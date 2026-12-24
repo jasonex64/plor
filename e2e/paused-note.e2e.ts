@@ -1,7 +1,6 @@
 // A day with no puzzle (docs/milestones/M23-23f-the-switch.md, 23f-1 and 23f-3b; answers 69 to 71): Offbeat says "There's no
 // puzzle today." with "A new day starts in" and its countdown, signed in or not; Fragments, which has no days for now, says
-// "Plor is being rebuilt. Back soon." and no countdown (answer 70); the signed-out front page's line for Offbeat is the clock
-// game's own. Like play2.e2e.ts's test of a day with no puzzle, it needs today free of a day for each game, and says so if one is
+// "Plor is being rebuilt. Back soon." and no countdown (answer 70). Like play2.e2e.ts's test of a day with no puzzle, it needs today free of a day for each game, and says so if one is
 // there (as e2e/puzzle.ts does): the other files add their days to the shared database and remove them in afterAll.
 import { expect, test } from "@playwright/test";
 import { Pool } from "pg";
@@ -24,14 +23,16 @@ test.afterAll(async () => {
   await DB.end();
 });
 
-test("a guest's front page says there is no puzzle today, and Offbeat's line is the clock game's", { tag: "@visual" }, async ({ page }) => {
+test("a guest's front page says there is no puzzle today", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
-  // With neither game's day approved only Offbeat's card shows, and it carries the line and its countdown (src/app/today-games.ts).
+  // With no game's day approved there are no tiles: Offbeat's place carries the line and its countdown, and the page has no
+  // second countdown (src/app/front-page.tsx).
   const card = page.getByRole("region", { name: GAME.name, exact: true });
   await expect(card.getByText(NO_PUZZLE)).toBeVisible();
   await expect(card.getByText(COUNTDOWN)).toBeVisible();
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect(page.getByText("Three questions, one clock. Name as many as you can.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Next puzzles in", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Sign in to see how your friends did", exact: true })).toBeVisible();
 });
 
 test("a player's Today says there is no puzzle today", { tag: "@visual" }, async ({ page }) => {

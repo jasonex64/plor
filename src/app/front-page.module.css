@@ -14,14 +14,15 @@
   margin: 0;
 }
 
-/* The tiles: one to a row on a phone; two from 480px, an odd last one taking its row; three side by side from 720px. */
+/* The tiles: one to a row on a phone; two from 640px, an odd last one taking its row; three side by side from 900px
+   (the mock's own widths, docs/research/mocks/27a/d-tidied.html). */
 .tiles {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
-@container (min-width: 480px) {
+@container (min-width: 640px) {
   .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -31,7 +32,7 @@
   }
 }
 
-@container (min-width: 720px) {
+@container (min-width: 900px) {
   .tiles[data-count="3"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -48,11 +49,13 @@
 }
 
 /* A tile is the kit's card in the game's colour all over (the human, 2026-12-24: "the color should kind of be the entire
-   tile"), its words in the game's white. --under: the raised button's edge, the game's colour darkened. */
+   tile"), its words in the game's white. --under: the raised button's edge, the colour under the mock's 35% black
+   (#00000059). --quiet: a button on the tile, the mock's 15% and, under the pointer, 25% (#ffffff26, #ffffff40), in
+   black where the mock has white, so the game's white words stay at 4.5 to 1 on Tilt's teal. */
 .cell .tile {
-  --under: color-mix(in srgb, var(--game) 55%, #000000);
-  --quiet: color-mix(in srgb, var(--game) 78%, #000000);
-  --quiet-hover: color-mix(in srgb, var(--game) 64%, #000000);
+  --under: color-mix(in srgb, var(--game) 65%, #000000);
+  --quiet: color-mix(in srgb, var(--game) 85%, #000000);
+  --quiet-hover: color-mix(in srgb, var(--game) 75%, #000000);
   flex: 1;
   background: var(--game);
   color: var(--on-game);
@@ -67,7 +70,13 @@
 
 .head > h2 {
   margin: 0;
-  font-size: var(--text-heading);
+  font-size: var(--text-display);
+}
+
+/* The emblem at the mock's 2.25rem beside the larger name. */
+.head > svg {
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
 .art {
@@ -153,14 +162,14 @@
   }
 }
 
-/* Under the tiles: the friends card twice the countdown's width, side by side from 600px. */
+/* Under the tiles: the friends card twice the countdown's width, side by side from 640px, as the tiles. */
 .under {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
-@container (min-width: 600px) {
+@container (min-width: 640px) {
   .under {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
