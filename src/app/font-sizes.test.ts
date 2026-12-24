@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 const APP = new URL(".", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 // The kit, and the game screens' own modules (answer 63's exception), and /admin/kit's looks, which draw the four
 // looks as they were proposed.
-const OWN_SIZES = ["kit.module.css", "game.module.css", "offbeat.module.css", "substrings.module.css", "countdown-bar.module.css", "admin/kit/looks.module.css"];
+const OWN_SIZES = ["kit.module.css", "game.module.css", "offbeat.module.css", "substrings.module.css", "tilt.module.css", "toy.module.css", "countdown-bar.module.css", "admin/kit/looks.module.css"];
 const SCALE = ["--text-display", "--text-heading", "--text-subheading", "--text-body", "--text-note", "--text-caption", "--text-label"];
 
 function modules(dir: string): string[] {

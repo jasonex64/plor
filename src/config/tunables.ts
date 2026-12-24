@@ -154,6 +154,18 @@ export const SUBSTRING_WORD_POINTS = { at: 3, points: 20, growth: 1.25, stepFrom
 export const SUBSTRING_LETTERS_POINTS = { at: 18, points: 350, growth: 1.15 } as const; // docs/milestones/M16-16e-points-and-boards.md, answers 10, 12 and 13
 export const SUBSTRING_BONUS_LETTER_POINTS = 120; // docs/milestones/M16-16e-points-and-boards.md, answers 12 and 13
 
+// A day of game 3, Tilt (docs/milestones/M28-letter-values.md, Numbers). maxValue and given: human, 2026-12-24, "1-9 with 3
+// given". The word's length, its different letters, and the everyday words that must work: Claude's, as simulated,
+// approved with the ticket (human, 2026-12-24, answer 8).
+export const LETTER_VALUES_DAY = { maxValue: 9, given: 3, minLetters: 8, maxLetters: 10, differentLetters: 6, everydayFloor: 50 } as const;
+// Tries at one draw before it gives up: every simulated day (700 a setting) passed the floor on its first try, with 145
+// words or more, so only a missing or tiny word list gets this far (docs/milestones/M28-letter-values.md, Hypothesis).
+export const LETTER_VALUES_DRAW_TRIES = 100;
+
+// Tilt's points for a win: first on the first guess, step less for each one after, never under floor (human, 2026-12-24,
+// docs/milestones/M28-letter-values.md, answer 5 and Numbers).
+export const LETTER_VALUES_POINTS = { first: 1000, step: 50, floor: 250 } as const;
+
 // A game's par, by its permanent ID: the day's points that count as a full 100 on the overall board
 // (docs/milestones/M15-15i-par-scores.md; each game's own board is in points since issue #265; human, 2026-11-15: Offbeat "1,250: perfect plus half the bonus", Fragments
 // "1,500"). A new game joins the overall board by naming its par. The human reviews them after the beta's first week

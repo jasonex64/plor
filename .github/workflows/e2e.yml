@@ -11,9 +11,16 @@ permissions:
   contents: read
 
 jobs:
-  # Two real browsers against the local stack and the built app (M07 D7: Playwright; M21 21a): the live board end to end.
-  e2e:
+  # Two real browsers against the local stack and the built app (M07 D7: Playwright; M21 21a), the suite split over four
+  # machines, each with its own stack (M21 21c). Playwright gives whole files to a shard, as some files' tests rely on the one before.
+  shard:
+    name: e2e shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
+    strategy:
+      # One shard's failure leaves the others running, so a run lists every failed test.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -40,7 +47,7 @@ jobs:
           echo "::add-mask::$key"
           printf 'DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres\nSUPABASE_URL=http://127.0.0.1:54321\nSUPABASE_PUBLISHABLE_KEY=%s\nTURNSTILE_SITE_KEY=1x00000000000000000000AA\nTURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA\nTURNSTILE_ALLOWED_HOSTNAMES=example.com\n' "$key" > .env.local
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       # What a failed test's page showed, as text. A trace holds the stack's publishable key, so none leaves the runner on
       # this public repo; this snapshot holds the page, not requests.
       - name: Show the page each failed test ended on
@@ -49,11 +56,34 @@ jobs:
       # What every filmed test's page did, passed or failed: Playwright keeps a video of each on CI (playwright.config.ts),
       # the proof a visible change links to (docs/milestones/PROCESS-lint-rules.md, answers 3, 8 and 33). Only the .webm
       # files are uploaded, no trace or network data (the human, docs/milestones/M16-16g-3-village-e2e-on-ci.md, answer 2;
-      # DECISIONS.md). Kept 14 days (answer 32).
+      # DECISIONS.md). The e2e job below joins the shards' videos into one artifact. These
+      # stay as long as it does: re-running one failed shard uploads only its own, and the join needs the other three again.
       - name: Keep every test's video
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-videos
+          name: e2e-videos-${{ matrix.shard }}
           path: test-results/**/*.webm
+          retention-days: 14
+
+  # The check the ruleset on main requires, by this name. It runs whatever the shards did, as a skipped job can pass a required
+  # check, and passes only if every shard did.
+  e2e:
+    needs: shard
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every shard passed
+        env:
+          SHARDS: ${{ needs.shard.result }}
+        run: |
+          echo "shards: $SHARDS"
+          test "$SHARDS" = success
+      # One artifact, as before the split. Kept 14 days (docs/milestones/PROCESS-lint-rules.md, answer 32).
+      - name: Join the shards' videos
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-videos
+          pattern: e2e-videos-*
           retention-days: 14

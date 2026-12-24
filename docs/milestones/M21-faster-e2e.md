@@ -1,9 +1,9 @@
 # M21 — Faster e2e
 
-**Status:** approved 2026-11-16 ("Approve, start with the upgrade (Recommended)"). The Next.js 16.4.5 upgrade is merged (Dependabot's #235, 2026-11-16 22:55 UTC, merged before this session got to it) and local e2e starts again (Evidence). **21a is built and reviewed, in pull request #238; merge on green checks and the human's word.** Next: 21b. Nothing of 21b or 21c is built.
+**Status:** done, 2026-12-24 UTC. Approved 2026-11-16 ("Approve, start with the upgrade (Recommended)"). The Next.js 16.4.5 upgrade (#235), 21a, the built app (#238), and 21c, four CI machines (#350, merge commit `c4b6b64`, on green checks and the human's "yes"), are merged: the e2e check takes about 8 minutes on CI, down from a median 24.8. 21b, the sign-in shortcut, is not built (answer 18).
 
 ## Goal
-Make the e2e check, which every pull request waits on, take far less time, in three measured steps: run the tests on a built app, give the tests that don't test sign-in a quicker signed-in player, then split the suite across two CI machines.
+Make the e2e check, which every pull request waits on, take far less time, in three measured steps: run the tests on a built app, give the tests that don't test sign-in a quicker signed-in player, then split the suite across several CI machines (four, answer 15).
 
 ## Who uses it / what breaks without it
 - Used by: every session and the human, on every pull request and every merge to `main`.
@@ -41,6 +41,12 @@ During 21a (2026-11-16): the full suite on a built app, locally, failed `guest-p
 13. Where the fix goes: "In 21a, before it merges (Recommended)", a test that reproduces it first.
 14. How long Start waits: "10 seconds" (the same as the server's Siteverify wait, `SITEVERIFY_TIMEOUT_MS`).
 
+21c (2026-12-23, Pacific; the human asked why "testing and deploying shit for this project takes so long", "make sure we're doing it like in an efficient way", then "as long as the process speeds up idc")
+15. *Claude's call, told to the human.* Four machines, not answer 6's two: the suite grew from 196 tests to 285, and standard GitHub runners cost a public repository nothing. Two would be one line to go back to.
+16. *Claude's call, told to the human.* 21c before 21b: it saves the most and changes no test and no secret handling.
+17. *Claude's call, told to the human.* No full local e2e run before a PR: run the tests of what changed, and CI runs the whole suite.
+18. *Claude's call, told to the human.* 21b is skipped for now: split over four machines it would save about a minute a run (an estimate from PR #237's sign-in times, not measured), for a change to most of the 52 e2e files and tests holding the local stack's admin key.
+
 ## What was measured (PR #237, 2026-11-16, closed unmerged)
 The whole suite twice at once on CI, once on `next dev` and once on `next build` + `next start`, with every sign-in timed as steps (`signInAndPick`, `e2e/players.ts`).
 
@@ -66,28 +72,28 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
    → verify: a local targeted run and CI's run both log `next build` and `next start`; CI's e2e passes.
 3. Removes the ROADMAP Next revision item "Run e2e on a production build" and the `npm run dev` web server.
 
-**21b, the sign-in shortcut** (answer 5).
+**21b, the sign-in shortcut** (answer 5; not built, answer 18).
 1. A DECISIONS.md entry, the human's first: tests may hold the local stack's secret key, read at run time from `npx supabase status -o env`, never written to a file, never printed (masked on CI), refused unless the database is the local stack's.
 2. A helper that makes a confirmed player with `auth.admin.createUser`, gets a session for them, saves the username, and returns a signed-in browser context (Playwright's `storageState`). How the session is made (`generateLink` then `verifyOtp`, or another documented way) is confirmed from the installed library's types first (Source, gap).
    → verify: a test using it reaches a signed-in page with the username shown, and the session is the same kind of cookie the real sign-in sets.
 3. The five files that test sign-in itself keep the real flow: `account.e2e.ts`, `guest-play.e2e.ts`, `headings-invites.e2e.ts`, `look.e2e.ts`, `not-found.e2e.ts`. The other files move to the helper one at a time, each checked for anything it relied on the real sign-in doing (for example the sign-in limit count set by `forwardPlayerIp`).
    → verify: `grep -l "signInAndPick" e2e/*.e2e.ts` lists only those five; the full suite passes on CI.
 
-**21c, two machines** (answer 6).
-1. e2e runs as two jobs, `--shard=1/2` and `--shard=2/2`, `fail-fast: false`, split by file (Playwright's default without `fullyParallel`: several files rely on the test before them, so tests aren't spread one by one).
-2. A last job named `e2e` needs both shards and fails if either fails, because the repository's ruleset requires a check named `e2e` (`.github/workflows/e2e.yml`'s header comment).
-   → verify: a pull request shows `e2e` green only when both shards pass; a shard made to fail on a throwaway branch turns `e2e` red.
-3. If the two shards' times differ widely (uneven files), report it to the human before moving files around.
+**21c, four machines** (answer 6 said two; answer 15).
+1. e2e runs as four jobs, `--shard=1/4` to `--shard=4/4`, `fail-fast: false`, split by file (Playwright's default without `fullyParallel`: several files rely on the test before them, so tests aren't spread one by one).
+2. A last job named `e2e` needs every shard and fails if any fails, because the repository's ruleset requires a check named `e2e` (`.github/workflows/e2e.yml`'s header comment).
+   → verify: a pull request shows `e2e` green only when every shard passes; a shard made to fail by a commit that is then reverted turns `e2e` red.
+3. If the shards' times differ widely (uneven files), report it to the human before moving files around.
 
 ## Acceptance criteria
 - [x] The Next.js upgrade is merged and local e2e starts its server (answer 7).
 - [x] `boards.e2e.ts:223` and `play.e2e.ts:232` pass on a built app, each with its cause recorded (answer 2).
 - [x] Local and CI e2e both run on `npm run build` + `npm run start`; nothing runs e2e on `next dev` (answer 3).
 - [x] A guest's Start pressed before the bot check has loaded waits for it, up to 10 seconds (answers 12 to 14).
-- [ ] Only the five sign-in files use the real sign-in; the admin key never appears in a file, a commit or CI's log (answer 5).
-- [ ] e2e runs on two machines and the required `e2e` check passes only when both do (answer 6).
-- [ ] `main` still runs the full suite after each merge (answer 4).
-- [ ] Evidence records the e2e job's time before (the #237 table) and after each sub-ticket.
+- [ ] *Dropped with 21b (answer 18):* only the five sign-in files use the real sign-in; the admin key never appears in a file, a commit or CI's log (answer 5).
+- [x] e2e runs on four machines and the required `e2e` check passes only when all do (answers 6 and 15).
+- [x] `main` still runs the full suite after each merge (answer 4): run 51497057007 started all four shards on #350's merge commit.
+- [x] Evidence records the e2e job's time before (the #237 table) and after each sub-ticket.
 
 ## Out of scope
 - Running tests in parallel on one machine (`workers` stays 1: the tests share one database).
@@ -98,7 +104,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 ## Numbers
 | Value | Used for | Origin |
 |---|---|---|
-| 2 machines | 21c's shards | The human, 2026-11-16 (answer 6) |
+| 4 machines | 21c's shards | Claude, 2026-12-23, told to the human (answer 15); the human's first pick was 2 (answer 6) |
 | The five sign-in files | 21b's real-sign-in files | `grep -l "Email me a sign-in code\|emailedCode" e2e/*.e2e.ts`, 2026-11-16 |
 | The #237 times | Evidence's before | PR #237's two runs, 2026-11-16 |
 | 3 minutes | The web server's `timeout` for the build and start, 21a step 2 | The human, 2026-11-16 (answer 11); #237's built run took about 1.4 min on CI |
@@ -106,8 +112,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 
 ## Removes
 - The `npm run dev` web server in `playwright.config.ts` (21a), and ROADMAP's Next revision item "Run e2e on a production build", which 21a does.
-- The real sign-in in every e2e file but the five (21b); `signInAndPick` stays for those five.
-- The single `e2e` job's test step, replaced by two shards and the joining `e2e` job (21c).
+- The single `e2e` job's test step, replaced by four shards and the joining `e2e` job (21c).
 
 ---
 *Fill in the sections below at the end.*
@@ -117,6 +122,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 |---|---|---|
 | Next.js deploying, "Node.js server": `npm run build` then `npm run start` | `npm run build && npm run start -- -p <slot port>` | The slot's own port (PROCESS-parallel-sessions); `next start` takes `-p` |
 | Playwright webServer: `reuseExistingServer` commonly `!process.env.CI` | `false` everywhere | Answer 3: one way, the built app; a reused server could be a running `next dev` |
+| Playwright sharding: merge the shards' blob reports into one HTML report | Each shard's log and one joined `e2e-videos` artifact | Nothing here reads an HTML report; the log and the videos are what sessions use |
 
 ## Evidence
 **21a's two built-app failures (answer 2), causes found 2026-11-16, both in the tests:**
@@ -127,6 +133,9 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 
 **The built app in the full suite.** Locally (slot 3, before the guest fix): `194 passed (16.6m)`, 2 failed (`feel.e2e.ts:52`, flaky before M21; `guest-play.e2e.ts:58`, fixed above). On CI, #238 at `d355247`: the e2e job passed, its test step 23:48:12 to 00:02:19 UTC, 14.1 min with the build (`194 passed (14.1m)`, 2 flaky: `feel.e2e.ts:52`, `player-screens.e2e.ts:158`), against 19 to 30 min a run on `next dev` before (the last 30 runs, 2026-11-16).
 
+**21c, four machines (2026-12-24 UTC).** Before: the last 46 green e2e runs took a median 24.8 minutes, 32.4 at most; the newest, run 49912657670, spent 22.6 of its 25 in 285 tests on one worker. After, run 51493019178 at `c4389d5`: 71, 71, 73 and 70 tests, 285 in all, every one passed on its first try; the shards took 7.1, 7.7, 6.9 and 6.2 minutes, and `e2e` was green 8.0 minutes after the first shard started. Hypothesis (8 to 10 minutes; wrong if a shard took over 11 or a test needed another file to have run first) held. The joined `e2e-videos` artifact is 47,052,586 bytes, kept until 2027-01-07.
+A failed shard: with a test that fails on purpose (`1214fcb`, reverted in the next commit), run 51494444056 had shards 1 to 3 green and shard 4 red, the `e2e` job logged `shards: failure` and failed, and the joined videos were still made.
+
 ## Evidence, earlier
 **The Next.js upgrade (answer 7).** `main` has `"next": "16.4.5"` (#235, merge commit `0f577d9`). In slot 3 on this branch, 2026-11-16, after `npm ci`: `npx next --version` → `Next.js v16.4.5`; `npx playwright test --project=chromium e2e/admin-area.e2e.ts` → `4 passed (45.3s)`. On 16.4.2 the same command ended `Error: Process from config.webServer was not able to start. Exit code: 1` at the upgrade notice (2026-11-16, slot 2). Hypothesis held: the notice was the cause.
 
@@ -134,3 +143,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 21a, by the `reviewer` agent (2026-11-16, fresh context):
 - Blocking findings and how each was fixed: (1) the ticket, ROADMAP row and handoff still said 21a hadn't started, and the "production build" ROADMAP item wasn't closed: filled in with this commit. (2) `leaderboard-graph.e2e.ts:127` may have the same race as the boards test (no reload after its setup), "blocking only if CI shows it failing": it passed in the local full run and on CI, so deferred.
 - Deferred to ROADMAP "Next revision": `leaderboard-graph.e2e.ts:127`'s possible race; HANDOFF's `.next/dev` note now applies to `npm run dev` only (fixed in the handoff); `e2e/test-run.e2e.ts:55`'s comment about `next dev`; `player-screens.e2e.ts:158` flaky on the built app (passed 3 of 3 locally); `reuseExistingServer: false` is Playwright's default (kept explicit).
+
+21c, by the `reviewer` agent (2026-12-24, fresh context):
+- Blocking findings and how each was fixed: (1) re-running one failed shard would have joined only that shard's videos, as the first join deleted the others: the shards' artifacts now stay 14 days, and the join takes the newest of each name (`merge-artifacts.ts`, `latest: true`; read, not run). (2) The handoff's M21 paragraph and this ticket's Goal still said two machines: corrected.
+- Deferred: none.

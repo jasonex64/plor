@@ -7,7 +7,7 @@
 // of 4", announced politely as it changes, with Previous and Next, which don't move focus; Next becomes Close on the last
 // step. The words are neutral (docs/milestones/M14-14c-2-neutral-words.md).
 import { useId, useRef, useState } from "react";
-import { SUBSTRING_BONUS_LETTER_POINTS, SUBSTRING_ROUNDS } from "@/config/tunables";
+import { LETTER_VALUES_DAY, LETTER_VALUES_POINTS, SUBSTRING_BONUS_LETTER_POINTS, SUBSTRING_ROUNDS } from "@/config/tunables";
 import kit from "./kit.module.css";
 import styles from "./how-to-play.module.css";
 
@@ -29,7 +29,15 @@ export const CLOCK_STEPS = [
   "When the clock reaches zero, your run is over. Your points are the total of your answers. The result lists each one with how rare it was, shows some you missed, and lets you share your run as a row of coloured squares.",
 ];
 
-// steps: the game's four (CLOCK_STEPS, GAME_2_STEPS).
+// Tilt's four steps (docs/milestones/M28-letter-values.md, 28c).
+export const TILT_STEPS = [
+  `Every letter is worth 1 to ${LETTER_VALUES_DAY.maxValue}, the same all day. You see what the day's word adds up to, and what ${LETTER_VALUES_DAY.given} letters are worth.`,
+  "Find another word that adds up to the same. An arrow up means go higher, down means go lower. Guess as often as you like. The day's word with its letters mixed up doesn't count.",
+  "Tap a letter to note what it might be worth. Notes stay on this device and cost nothing.",
+  `Win on your first guess for ${LETTER_VALUES_POINTS.first.toLocaleString("en-US")} points. Each guess after that takes off ${LETTER_VALUES_POINTS.step}, down to ${LETTER_VALUES_POINTS.floor}. After midnight a win earns nothing.`,
+];
+
+// steps: the game's four (CLOCK_STEPS, GAME_2_STEPS, TILT_STEPS).
 export function HowToPlay({ steps }: { steps: readonly string[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();

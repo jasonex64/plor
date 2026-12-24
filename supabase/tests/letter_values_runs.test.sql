@@ -1,0 +1,91 @@
+-- Tilt's judge (docs/milestones/M28-letter-values.md, 28b), for a player and a guest: a counted guess's total, each refusal, the
+-- wait between guesses, the win, and that a day's values are given back only once its run is won.
+begin;
+-- Same preamble as plor_app_role.test.sql: remote runs log in as cli_login_postgres.
+set local role postgres;
+set local search_path to extensions, public;
+create extension if not exists pgtap with schema extensions;
+select plan(42);
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000e283', 'm28-runs-admin@example.test'),
+  ('00000000-0000-0000-0000-00000000e284', 'm28-runs-player@example.test'),
+  ('00000000-0000-0000-0000-00000000e285', 'm28-runs-other@example.test');
+insert into private.admin (user_id) values ('00000000-0000-0000-0000-00000000e283');
+create temp table d as select private.today() + 411 as day;
+create temp table who as select '00000000-0000-0000-0000-00000000e284'::uuid as u, repeat('a', 64) as t;
+
+-- Every letter is worth 2, but z 5 and q 9: "triangle" is 16.
+select private.approve_puzzle('00000000-0000-0000-0000-00000000e283', jsonb_build_object('format', 1, 'game_id', 'letter-values', 'date', (select day from d),
+  'clue', 'triangle', 'values', (select jsonb_object_agg(chr(l), 2) from generate_series(97, 122) l) || '{"z": 5, "q": 9}', 'given', '["a", "n", "t"]'::jsonb));
+insert into private.dictionary_word (word_key, spelling, plain) values
+  ('triangle', 'triangle', 'triangle'), ('integral', 'integral', 'integral'), ('zqa', 'zqa', 'zqa'), ('bcd', 'bcd', 'bcd'), ('zqb', 'zqb', 'zqb'),
+  ('zzzz', 'zzzz', 'zzzz'), ('bcdfghjk', 'bcdfghjk', 'bcdfghjk'),
+  ('zqzqe', 'zqzqé', 'zqzqe') on conflict do nothing;
+
+-- The two judges are one set of rules, so one script runs against both.
+create function pg_temp.guess(side text, word text) returns jsonb language plpgsql as $$
+begin
+  if side = 'player' then return private.judge_letter_guess((select u from who), (select day from d), word, word, word); end if;
+  return private.guest_judge_letter_guess((select t from who), (select day from d), word, word, word);
+end $$;
+create function pg_temp.answer(side text) returns jsonb language plpgsql as $$
+begin
+  if side = 'player' then return private.letter_values_answer((select u from who), (select day from d)); end if;
+  return private.guest_letter_values_answer((select t from who), (select day from d));
+end $$;
+create function pg_temp.kept(side text) returns text language sql as $$
+  select coalesce(string_agg(format('%s:%s:%s', guess_no, word_key, total), ' ' order by guess_no), '') from (
+    select guess_no, word_key, total from private.letter_guess where side = 'player' and user_id = (select u from who)
+    union all select guess_no, word_key, total from private.guest_letter_guess where side = 'guest' and token_hash = (select t from who)) g
+$$;
+create function pg_temp.wait_over() returns void language sql as $$
+  update private.letter_guess set created_at = created_at - interval '0.6 seconds';
+  update private.guest_letter_guess set created_at = created_at - interval '0.6 seconds';
+$$;
+
+create function pg_temp.script(side text) returns setof text language plpgsql as $$
+begin
+  return next is(pg_temp.guess(side, 'bcd'), '{"outcome": "no_run"}', side || ': no guess without a run');
+  if side = 'player' then insert into private.run (user_id, game_id, puzzle_date) select u, 'letter-values', day from who, d;
+  else insert into private.guest_run (token_hash, game_id, puzzle_date) select t, 'letter-values', day from who, d; end if;
+  return next is(pg_temp.guess(side, ''), '{"outcome": "empty"}', side || ': no letters');
+  return next is(pg_temp.guess(side, 'xxyyxx'), '{"outcome": "not_a_word"}', side || ': a text not in the dictionary');
+  return next is(pg_temp.guess(side, 'triangle'), '{"outcome": "clue"}', side || ': the day''s word');
+  return next is(pg_temp.guess(side, 'integral'), '{"outcome": "anagram"}', side || ': its anagram');
+  return next is(pg_temp.kept(side), '', side || ': none of them is kept, so none costs points');
+  return next is(pg_temp.guess(side, 'zqa'), '{"outcome": "counted"}', side || ': a word counts');
+  return next is(pg_temp.kept(side), '1:zqa:16', side || ': with its total');
+  return next is(pg_temp.answer(side) ->> 'z', '5', side || ': 5 + 9 + 2 ties the day''s 16, so the run is won and its values open');
+  return next is(pg_temp.guess(side, 'bcd'), '{"outcome": "over"}', side || ': no guess after the win');
+  -- The same run, its winning guess taken back, for the guesses before a win.
+  if side = 'player' then delete from private.letter_guess where user_id = (select u from who);
+  else delete from private.guest_letter_guess where token_hash = (select t from who); end if;
+  return next is(pg_temp.guess(side, 'bcd'), '{"outcome": "counted"}', side || ': a word worth less counts');
+  return next is(pg_temp.guess(side, 'bcd'), '{"outcome": "repeat"}', side || ': the same word again, as a retry sends it, is a repeat, even at once');
+  return next is(pg_temp.guess(side, 'zzzz'), '{"outcome": "locked"}', side || ': another word within half a second waits');
+  perform pg_temp.wait_over();
+  return next is(pg_temp.guess(side, 'zzzz'), '{"outcome": "counted"}', side || ': and counts after it');
+  return next is(pg_temp.kept(side), '1:bcd:6 2:zzzz:20', side || ': both kept, in order, too low and too high');
+  return next ok(pg_temp.answer(side) is null, side || ': no values before the win');
+  perform pg_temp.wait_over();
+  perform pg_temp.guess(side, 'zqzqe');
+  return next is((select word from private.letter_guess where side = 'player' and word_key = 'zqzqe' union all
+    select word from private.guest_letter_guess where side = 'guest' and word_key = 'zqzqe'), 'zqzqé', side || ': kept as the dictionary spells it');
+  perform pg_temp.wait_over();
+  perform pg_temp.guess(side, 'bcdfghjk');
+  return next is(pg_temp.kept(side), '1:bcd:6 2:zzzz:20 3:zqzqe:30 4:bcdfghjk:16', side || ': another word of the day''s worth');
+  return next is(pg_temp.answer(side) - 'z' - 'q', (select jsonb_object_agg(chr(l), 2) from generate_series(97, 121) l where l <> 113), side || ': wins, and all the values open');
+end $$;
+select pg_temp.script('player');
+select pg_temp.script('guest');
+
+select ok(private.letter_values_answer('00000000-0000-0000-0000-00000000e285', (select day from d)) is null, 'another player''s win opens nothing for you');
+delete from private.guest_run where token_hash = (select t from who);
+select is(pg_temp.kept('guest'), '', 'a deleted guest run takes its guesses with it');
+select ok(not has_table_privilege('plor_app', 'private.letter_guess', 'insert, update, delete')
+  and not has_table_privilege('plor_app', 'private.guest_letter_guess', 'insert, update, delete'), 'plor_app writes no guess itself');
+select ok(not has_function_privilege('plor_app', 'private.letter_guess_outcome(text,date,boolean,boolean,timestamptz)', 'execute'), 'nor runs the shared rules, which would tell any word''s total');
+
+select * from finish();
+rollback;
