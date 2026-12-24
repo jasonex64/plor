@@ -174,6 +174,11 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] `letter-values/route.db.test.ts`'s "too few words" case asserts 503 only where no real dictionary is loaded.
 - [ ] DESIGN.md's `/admin/puzzles` paragraph cites lines of `puzzles.tsx` that had already moved before M28.
 - [ ] DECISIONS says the key table is granted to no role; Postgres's own read-all roles hold SELECT on it, as on every private table. Whether RLS stops each wasn't tested.
+- [ ] 28b's review: a signed-in player can win as a guest first, see the word and values, then score 1,000 on their account. Guest play allows the same in the other games. Tell the human before Tilt gets a board (28d).
+- [ ] 28b's review: a guest's run deleted between judging a guess and reading the run back answers "counted" with a run not started. Needs a midnight race of milliseconds; not run.
+- [ ] 28b's review, for 28d: starting a Tilt run tells the owner's board channel `finished`, as `run_status` has no Tilt row; the board ignores it today, as it is another game's.
+- [ ] 28b's review, for 28d: a Tilt run started by calling the route by hand counts as a played day in the streak while the game is hidden.
+- [ ] 28b's review: `letter_values_runs.test.sql` doesn't check that a win on one day leaves another day's values closed, or that another guest's win does.
 - [ ] CI's e2e shard 1 once failed before any test at "Start the local Supabase stack": port 54322 was already in use (#352, 2026-12-24; the re-run passed). A guess, not checked: the step that keeps outgoing connections off the stack's ports runs after checkout and `npm ci`; moving it first in `e2e.yml` and `ci.yml` may end it.
 
 **For M26** (26a's and 26b's reviews, 2026-12-01)

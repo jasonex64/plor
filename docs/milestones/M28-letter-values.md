@@ -161,7 +161,7 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | DECISIONS, Puzzle drafting: days are files in a PR | Drawn and approved on the admin page | The repo is public and a day's values are its whole answer |
 | DECISIONS, one shared streak: a day with an approved puzzle in any game counts | Only Offbeat's and Fragments' days count until 28d | A Tilt day approved while players can't open it would have broken their streaks |
 | Security change: `plor_app` "reads and adds" guesses | It reads them only (28b) | The judge writes them, so no route can store a guess with a total of its own; narrower than approved |
-| "A run open at midnight can still be finished" | For a player always; for a guest until their run is deleted, when the first guest of a new day starts any game (28b) | Guests' closed days are deleted, as in the other games (M18) |
+| "A run open at midnight can still be finished" | Only in the page it is open in: reloading or opening another device after midnight shows the new day (28b). A guest's run is also deleted when the first guest of a new day starts any game | A run has no clock or limit, so bringing back an unfinished one would keep its player from every later day; guests' closed days are deleted in every game (M18) |
 | Points in 28b | Shown by the run; no ledger row yet (28d) | Nothing reads a Tilt row in the ledger before its board; a closed day's rows can be written any time later from the stored guesses |
 
 ## Evidence
@@ -175,11 +175,15 @@ Run 2026-12-24 in the cloud container, on a local stack with every migration.
 ### 28b
 Run 2026-12-24 in the cloud container, on a local stack with every migration.
 - `npm test`: 919 passed. `npm run lint` and `npx tsc --noEmit`: clean.
-- `npm run test:sql`: 870 passed, 45 files; `letter_values_runs.test.sql` (each refusal, the totals, grants, the values only after a win) failed first without the migration.
-- `src/game/letter-values.plor-app.db.test.ts`, as `plor_app`, for a player and a guest: what each state shows, midnight, four same guesses at once (one counts, three are repeats), two different at once (one counts, one waits). `src/app/api/letter-values/routes.db.test.ts`: whole response bodies before a win, the values after it, another player's run out of reach. Both failed first, without the code, except the routes' tests, written after the routes.
-- `npm run test:db`: 496 passed, 25 failed, all guest starts of the other games: Cloudflare's bot check is blocked in the container; CI runs them. Tilt's guest start is tested with the check's answer stood in for.
+- `npm run test:sql`: 872 passed, 45 files; `letter_values_runs.test.sql` (each refusal, the totals, grants, the values only after a win) failed first without the migration.
+- `src/game/letter-values.plor-app.db.test.ts`, as `plor_app`, for a player and a guest: what each state shows, a win made in time and one made late, four same guesses at once (one counts, three are repeats), two different at once (one counts, one waits). `src/app/api/letter-values/routes.db.test.ts`: whole response bodies before a win, the values after it, another player's run out of reach. Both failed first, without the code, except the routes' tests, written after the routes.
+- `npm run test:db` on `06f487fd`: 496 passed, 25 failed, all guest starts of the other games: Cloudflare's bot check is blocked in the container; CI runs them. Tilt's guest start is tested with the check's answer stood in for.
 
 ## Review
 28a, by the `reviewer` agent, 2026-12-24, on `fa68205d`: no defect found in the code.
 - Blocking findings and how each was fixed: the key table and `private.everyday_words` were written up as covered by answer 8, which names neither; now marked as added after it and put to the human with the merge. The PR's title and text still described a docs-only ticket; rewritten.
 - Deferred to ROADMAP "Next revision": five items, For M28.
+
+28b, by the `reviewer` agent, 2026-12-24, on `06f487fd`: no way found to a value before a win, no hole in the grants, no double count.
+- Blocking findings and how each was fixed: three paths had no test (a guest's start clearing yesterday's run, an in-time win read the next day, two guest guesses at once); each now has one, seen failing with its line of code taken out. A guest with no run got 404 `no_run`, now 409 `run_over` as in the other games. A guess was shown by its letters alone, now as the dictionary spells it. What midnight does to an open run was only half written down; now in the Source diff.
+- Deferred to ROADMAP "Next revision": five items, For M28, 28b.

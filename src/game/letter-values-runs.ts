@@ -8,7 +8,7 @@ import { LETTER_VALUES } from "@/platform/game";
 import { letterValuesPoints } from "./letter-values-scoring";
 import type { GuessOutcome, LetterValuesRun } from "./letter-values-state";
 import { assertTypedLength } from "./run-shared";
-import { tryKey } from "./substring-try";
+import { cleanedTry, plainText, tryKey } from "./substring-try";
 
 // Who is playing, and where their rows are. The identifiers are fixed here, never from a request.
 export type LetterSide = {
@@ -19,6 +19,7 @@ export type LetterSide = {
   guess: "letter_guess" | "guest_letter_guess";
   judge: "judge_letter_guess" | "guest_judge_letter_guess";
   answer: "letter_values_answer" | "guest_letter_values_answer";
+  noRun: () => AppError;
 };
 
 export const playerLetterSide = (userId: string): LetterSide => ({
@@ -28,6 +29,7 @@ export const playerLetterSide = (userId: string): LetterSide => ({
   guess: "letter_guess",
   judge: "judge_letter_guess",
   answer: "letter_values_answer",
+  noRun: () => new AppError("no_run", STATUS.notFound),
 });
 
 export const guestLetterSide = (tokenHash: string | null): LetterSide => ({
@@ -37,6 +39,8 @@ export const guestLetterSide = (tokenHash: string | null): LetterSide => ({
   guess: "guest_letter_guess",
   judge: "guest_judge_letter_guess",
   answer: "guest_letter_values_answer",
+  // Most likely their run's day ended and its rows were deleted (DECISIONS.md, Guest play).
+  noRun: () => new AppError("run_over", STATUS.conflict),
 });
 
 type Row = {
@@ -54,7 +58,7 @@ async function stateOf(db: Db, side: LetterSide, date: string | null): Promise<L
   const { rows } = await db.query<Row>(
     `select p.puzzle_date::text as date, p.puzzle_date < private.today() as day_over, p.content,
             exists (select from private.${side.run} r where r.${side.keyColumn} = $1 and r.game_id = p.game_id and r.puzzle_date = p.puzzle_date) as started,
-            coalesce((select json_agg(json_build_object('word', g.word_key, 'total', g.total, 'in_time', private.day_of(g.created_at) = p.puzzle_date) order by g.guess_no)
+            coalesce((select json_agg(json_build_object('word', g.word, 'total', g.total, 'in_time', private.day_of(g.created_at) = p.puzzle_date) order by g.guess_no)
                       from private.${side.guess} g where g.${side.keyColumn} = $1 and g.puzzle_date = p.puzzle_date), '[]'::json) as guesses,
             private.${side.answer}($1, p.puzzle_date) as values
      from private.puzzle p where p.game_id = $2 and p.puzzle_date = coalesce($3::date, private.today())`,
@@ -100,12 +104,15 @@ export async function startLetterValuesRun(db: Db, side: LetterSide): Promise<Le
 // One guess at the run of the day the player's page shows.
 export async function guessLetterValues(db: Db, side: LetterSide, date: string, typed: string): Promise<{ outcome: GuessOutcome; run: LetterValuesRun }> {
   assertTypedLength(typed);
-  const { rows } = await db.query<{ outcome: GuessOutcome | "no_run" }>(`select private.${side.judge}($1, $2::date, $3) ->> 'outcome' as outcome`, [
+  const clean = cleanedTry(typed);
+  const { rows } = await db.query<{ outcome: GuessOutcome | "no_run" }>(`select private.${side.judge}($1, $2::date, $3, $4, $5) ->> 'outcome' as outcome`, [
     side.key,
     date,
     tryKey(typed),
+    clean,
+    plainText(clean),
   ]);
   const { outcome } = rows[0];
-  if (outcome === "no_run") throw new AppError("no_run", STATUS.notFound);
+  if (outcome === "no_run") throw side.noRun();
   return { outcome, run: (await stateOf(db, side, date))! };
 }

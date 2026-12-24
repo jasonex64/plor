@@ -3,13 +3,15 @@
 -- letter values (private.letter_values_key). plor_app reads the guesses and runs the functions; it writes no guess itself,
 -- which is narrower than the "reads and adds" it was approved with, as private.round_word is.
 
--- Every counted guess, in order, with what it was worth. No word twice in a run. word_key is its letters alone.
+-- Every counted guess, in order, with what it was worth. No word twice in a run. word_key is its letters alone,
+-- word the dictionary's spelling the screen shows.
 create table private.letter_guess (
   user_id uuid not null,
   game_id text not null default 'letter-values' check (game_id = 'letter-values'),
   puzzle_date date not null,
   guess_no int not null check (guess_no >= 1),
   word_key text not null,
+  word text not null,
   total int not null,
   created_at timestamptz not null default statement_timestamp(),
   primary key (user_id, game_id, puzzle_date, guess_no),
@@ -22,6 +24,7 @@ create table private.guest_letter_guess (
   puzzle_date date not null,
   guess_no int not null check (guess_no >= 1),
   word_key text not null,
+  word text not null,
   total int not null,
   created_at timestamptz not null default statement_timestamp(),
   primary key (token_hash, game_id, puzzle_date, guess_no),
@@ -60,8 +63,9 @@ begin
 end;
 $$;
 
--- One guess. The run's row is locked first, so two sent at once are judged one after the other.
-create function private.judge_letter_guess(p_user uuid, p_date date, p_key text) returns jsonb
+-- One guess: its letters-only key, its cleaned text and that text with its accents off, as private.judge_word takes them. The
+-- run's row is locked first, so two sent at once are judged one after the other.
+create function private.judge_letter_guess(p_user uuid, p_date date, p_key text, p_clean text, p_plain text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   target int;
@@ -77,13 +81,13 @@ begin
     into so_far from private.letter_guess g where g.user_id = p_user and g.puzzle_date = p_date;
   select * into judged from private.letter_guess_outcome(p_key, p_date, so_far.won, so_far.repeated, so_far.last_at);
   if judged.outcome = 'counted' then
-    insert into private.letter_guess (user_id, puzzle_date, guess_no, word_key, total) values (p_user, p_date, so_far.n + 1, p_key, judged.total);
+    insert into private.letter_guess (user_id, puzzle_date, guess_no, word_key, word, total) values (p_user, p_date, so_far.n + 1, p_key, private.shown_spelling(p_key, p_clean, p_plain), judged.total);
   end if;
   return jsonb_build_object('outcome', judged.outcome);
 end;
 $$;
 
-create function private.guest_judge_letter_guess(p_token_hash text, p_date date, p_key text) returns jsonb
+create function private.guest_judge_letter_guess(p_token_hash text, p_date date, p_key text, p_clean text, p_plain text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   target int;
@@ -99,7 +103,7 @@ begin
     into so_far from private.guest_letter_guess g where g.token_hash = p_token_hash and g.puzzle_date = p_date;
   select * into judged from private.letter_guess_outcome(p_key, p_date, so_far.won, so_far.repeated, so_far.last_at);
   if judged.outcome = 'counted' then
-    insert into private.guest_letter_guess (token_hash, puzzle_date, guess_no, word_key, total) values (p_token_hash, p_date, so_far.n + 1, p_key, judged.total);
+    insert into private.guest_letter_guess (token_hash, puzzle_date, guess_no, word_key, word, total) values (p_token_hash, p_date, so_far.n + 1, p_key, private.shown_spelling(p_key, p_clean, p_plain), judged.total);
   end if;
   return jsonb_build_object('outcome', judged.outcome);
 end;
@@ -120,8 +124,8 @@ language sql stable security definer set search_path = '' as $$
     select from private.guest_letter_guess g where g.token_hash = p_token_hash and g.puzzle_date = p_date and g.total = (p.content -> 'target')::int);
 $$;
 
-revoke all on function private.letter_guess_outcome(text, date, boolean, boolean, timestamptz), private.judge_letter_guess(uuid, date, text),
-  private.guest_judge_letter_guess(text, date, text), private.letter_values_answer(uuid, date), private.guest_letter_values_answer(text, date)
+revoke all on function private.letter_guess_outcome(text, date, boolean, boolean, timestamptz), private.judge_letter_guess(uuid, date, text, text, text),
+  private.guest_judge_letter_guess(text, date, text, text, text), private.letter_values_answer(uuid, date), private.guest_letter_values_answer(text, date)
   from public, anon, authenticated, service_role;
-grant execute on function private.judge_letter_guess(uuid, date, text), private.guest_judge_letter_guess(text, date, text),
+grant execute on function private.judge_letter_guess(uuid, date, text, text, text), private.guest_judge_letter_guess(text, date, text, text, text),
   private.letter_values_answer(uuid, date), private.guest_letter_values_answer(text, date) to plor_app;

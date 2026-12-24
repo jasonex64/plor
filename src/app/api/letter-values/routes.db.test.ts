@@ -4,7 +4,9 @@
 // Siteverify's place, as it has its own tests (src/app/api/guest/run/routes.db.test.ts) against the real one.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LetterValuesRun } from "@/game/letter-values-state";
+import { hashKey } from "@/lib/auth-limits";
 import { getPool } from "@/lib/db";
+import { newGuestToken } from "@/lib/guest-token";
 import { LETTER_VALUES } from "@/platform/game";
 import { signIn, useLocalStack, useSession } from "@/test/local-stack";
 import { apiRequest, cookieJar } from "@/test/request-scope";
@@ -134,10 +136,30 @@ describe("a guest", () => {
     expect((await guest.state()).body.run).toMatchObject({ status: "not_started", values: null });
   });
 
-  it("starts nothing when the bot check fails, and can't guess without a run", async () => {
+  it("starts nothing when the bot check fails", async () => {
     bot = false;
     expect(await guest.start()).toMatchObject({ status: 400, body: { error: "captcha_failed" } });
     expect(cookieJar.size).toBe(0);
-    expect(await guest.guess({ date: today, text: "zqa" })).toMatchObject({ status: 404, body: { error: "no_run" } });
+  });
+
+  it("starts today's run on a cookie that played yesterday, whose run is deleted, so its open page is told it's over", async () => {
+    const db = getPool();
+    const token = newGuestToken();
+    cookieJar.set("plor_guest", token);
+    const yesterday = (await db.query<{ d: string }>("select (private.today() - 1)::text as d")).rows[0].d;
+    // A day of its own, as a run needs one; its words don't matter.
+    await db.query("insert into private.puzzle (game_id, puzzle_date, content) select game_id, $2::date, content || jsonb_build_object('date', $2::text) from private.puzzle where game_id = $1 and puzzle_date = $3::date", [
+      LETTER_VALUES.id,
+      yesterday,
+      today,
+    ]);
+    try {
+      await db.query("insert into private.guest_run (token_hash, game_id, puzzle_date) values ($1, $2, $3::date)", [hashKey(token), LETTER_VALUES.id, yesterday]);
+      expect((await guest.start()).body.run).toMatchObject({ date: today, status: "in_progress" });
+      expect(await guest.guess({ date: yesterday, text: "zqa" })).toMatchObject({ status: 409, body: { error: "run_over" } });
+    } finally {
+      await db.query("delete from private.guest_run where token_hash = $1", [hashKey(token)]);
+      await db.query("delete from private.puzzle where game_id = $1 and puzzle_date = $2::date", [LETTER_VALUES.id, yesterday]);
+    }
   });
 });

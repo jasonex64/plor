@@ -100,7 +100,7 @@ Decide these and get them reviewed **before** the first code that depends on the
 - **Days are drawn and approved on `/admin/puzzles`, never drafted as files** (human, 2026-12-24, M28 answer 8), unlike Puzzle drafting: the repo is public and a day's values are its whole answer. A drawn day is stored nowhere until it is approved.
 - **The table of letter values is granted to no role.** `private.approve_puzzle` puts them in `private.letter_values_key`; `private.puzzle` holds the word, its total and the given letters' values.
 - **A run** (`src/game/letter-values-runs.ts`, one module for a player and a guest). The database judges every guess under the run's row lock and stores it with its total; `plor_app` can't write one. A guess that doesn't count (not a word, a repeat, the day's word or its anagram, within 0.5 s of the last) costs nothing. Nothing but the given letters' values leaves the server until the run is won.
-- **Each guess names its day**, so a run open at midnight goes on for 0 points, while the game itself opens on the new day. A guest's goes when closed guest days are deleted.
+- **Each guess names its day**, so a run open at midnight goes on in its open page, for 0 points. Loading the game again shows the new day: with no clock or limit, an unfinished run would otherwise keep its player from every later day. A guest's goes when closed guest days are deleted.
 - **Points:** 1,000 on the first guess, 50 less for each after it, never under 250 (`LETTER_VALUES_POINTS`); 0 once the day is over.
 - **Hidden until M28 28d:** its days don't count towards streaks until players can open it (`src/game/streak.ts`).
 

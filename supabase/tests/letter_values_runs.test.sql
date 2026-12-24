@@ -5,7 +5,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(42);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000e283', 'm28-runs-admin@example.test'),
@@ -20,13 +20,14 @@ select private.approve_puzzle('00000000-0000-0000-0000-00000000e283', jsonb_buil
   'clue', 'triangle', 'values', (select jsonb_object_agg(chr(l), 2) from generate_series(97, 122) l) || '{"z": 5, "q": 9}', 'given', '["a", "n", "t"]'::jsonb));
 insert into private.dictionary_word (word_key, spelling, plain) values
   ('triangle', 'triangle', 'triangle'), ('integral', 'integral', 'integral'), ('zqa', 'zqa', 'zqa'), ('bcd', 'bcd', 'bcd'), ('zqb', 'zqb', 'zqb'),
-  ('zzzz', 'zzzz', 'zzzz'), ('bcdfghjk', 'bcdfghjk', 'bcdfghjk') on conflict do nothing;
+  ('zzzz', 'zzzz', 'zzzz'), ('bcdfghjk', 'bcdfghjk', 'bcdfghjk'),
+  ('zqzqe', 'zqzqé', 'zqzqe') on conflict do nothing;
 
 -- The two judges are one set of rules, so one script runs against both.
 create function pg_temp.guess(side text, word text) returns jsonb language plpgsql as $$
 begin
-  if side = 'player' then return private.judge_letter_guess((select u from who), (select day from d), word); end if;
-  return private.guest_judge_letter_guess((select t from who), (select day from d), word);
+  if side = 'player' then return private.judge_letter_guess((select u from who), (select day from d), word, word, word); end if;
+  return private.guest_judge_letter_guess((select t from who), (select day from d), word, word, word);
 end $$;
 create function pg_temp.answer(side text) returns jsonb language plpgsql as $$
 begin
@@ -68,8 +69,12 @@ begin
   return next is(pg_temp.kept(side), '1:bcd:6 2:zzzz:20', side || ': both kept, in order, too low and too high');
   return next ok(pg_temp.answer(side) is null, side || ': no values before the win');
   perform pg_temp.wait_over();
+  perform pg_temp.guess(side, 'zqzqe');
+  return next is((select word from private.letter_guess where side = 'player' and word_key = 'zqzqe' union all
+    select word from private.guest_letter_guess where side = 'guest' and word_key = 'zqzqe'), 'zqzqé', side || ': kept as the dictionary spells it');
+  perform pg_temp.wait_over();
   perform pg_temp.guess(side, 'bcdfghjk');
-  return next is(pg_temp.kept(side), '1:bcd:6 2:zzzz:20 3:bcdfghjk:16', side || ': another word of the day''s worth');
+  return next is(pg_temp.kept(side), '1:bcd:6 2:zzzz:20 3:zqzqe:30 4:bcdfghjk:16', side || ': another word of the day''s worth');
   return next is(pg_temp.answer(side) - 'z' - 'q', (select jsonb_object_agg(chr(l), 2) from generate_series(97, 121) l where l <> 113), side || ': wins, and all the values open');
 end $$;
 select pg_temp.script('player');

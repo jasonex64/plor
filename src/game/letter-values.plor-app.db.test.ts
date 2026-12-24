@@ -109,12 +109,32 @@ describe.each(SIDES)("%s's run of Tilt", (_name, sideOf) => {
     });
   });
 
+  it("keeps the points of a win made in time once its day is over", async () => {
+    await onDay(async (d) => {
+      const side = await sideOf(d);
+      const yesterday = (await d.client.query<{ d: string }>("select (private.today() - 1)::text as d")).rows[0].d;
+      await d.client.query("reset role");
+      await addDay(d.client, yesterday);
+      await d.client.query(`insert into private.${side.run} (${side.keyColumn}, game_id, puzzle_date) values ($1, $2, $3::date)`, [side.key, LETTER_VALUES.id, yesterday]);
+      await d.client.query(
+        `insert into private.${side.guess} (${side.keyColumn}, puzzle_date, guess_no, word_key, word, total, created_at)
+         select $1, $2::date, n, w, w, t, ($2::date::timestamp at time zone 'America/Los_Angeles') + interval '1 hour' from (values (1, 'zqzqb', 30), (2, 'zqa', 16)) v(n, w, t)`,
+        [side.key, yesterday],
+      );
+      await d.client.query("set local role plor_app");
+      // A guess after the win is refused, and answers with that day's run.
+      expect(await guessLetterValues(d.client, side, yesterday, "zqzqc")).toMatchObject({ outcome: "over", run: { status: "won", points: 950 } });
+    });
+  });
+
   it("refuses a guess without a run on that day, and text over the limit", async () => {
     await onDay(async (d) => {
       const side = await sideOf(d);
-      await expect(guessLetterValues(d.client, side, d.today, "zqa")).rejects.toMatchObject({ code: "no_run" });
+      // A guest's run is deleted once its day is over, so their code says the run is over (DECISIONS.md, Guest play).
+      const noRun = side.keyColumn === "user_id" ? { code: "no_run", status: 404 } : { code: "run_over", status: 409 };
+      await expect(guessLetterValues(d.client, side, d.today, "zqa")).rejects.toMatchObject(noRun);
       await startLetterValuesRun(d.client, side);
-      await expect(guessLetterValues(d.client, side, "2020-01-01", "zqa")).rejects.toMatchObject({ code: "no_run" });
+      await expect(guessLetterValues(d.client, side, "2020-01-01", "zqa")).rejects.toMatchObject(noRun);
       await expect(guessLetterValues(d.client, side, d.today, "z".repeat(41))).rejects.toMatchObject({ code: "text_invalid" });
     });
   });
@@ -129,25 +149,26 @@ describe.each(SIDES)("%s's run of Tilt", (_name, sideOf) => {
   });
 });
 
-describe("two guesses at once", () => {
+describe.each(["a player", "a guest"])("two guesses at once from %s", (who) => {
   it("are judged one after the other: one counts, the same word again is a repeat and another word waits", async () => {
     const day = (await admin.query<{ d: string }>("select (private.today() + 451)::text as d")).rows[0].d;
     const id = randomUUID();
-    await admin.query("insert into auth.users (id, email) values ($1, $2)", [id, `${id}@example.test`]);
+    const side = who === "a player" ? playerLetterSide(id) : guestLetterSide(hashKey(id));
+    if (who === "a player") await admin.query("insert into auth.users (id, email) values ($1, $2)", [id, `${id}@example.test`]);
     try {
       await addDay(admin, day);
       await addWords(admin);
-      await admin.query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [id, LETTER_VALUES.id, day]);
-      const side = playerLetterSide(id);
+      await admin.query(`insert into private.${side.run} (${side.keyColumn}, game_id, puzzle_date) values ($1, $2, $3::date)`, [side.key, LETTER_VALUES.id, day]);
       const same = await Promise.all(Array.from({ length: 4 }, () => guessLetterValues(admin, side, day, "zqzqb")));
       expect(same.map((g) => g.outcome).sort()).toEqual(["counted", "repeat", "repeat", "repeat"]);
-      await admin.query("update private.letter_guess set created_at = created_at - interval '1 second' where user_id = $1", [id]);
+      await admin.query(`update private.${side.guess} set created_at = created_at - interval '1 second' where ${side.keyColumn} = $1`, [side.key]);
       const both = await Promise.all(["zqzqc", "zqzqd"].map((w) => guessLetterValues(admin, side, day, w)));
       expect(both.map((g) => g.outcome).sort()).toEqual(["counted", "locked"]);
-      const kept = await admin.query("select guess_no from private.letter_guess where user_id = $1 order by guess_no", [id]);
+      const kept = await admin.query(`select guess_no from private.${side.guess} where ${side.keyColumn} = $1 order by guess_no`, [side.key]);
       expect(kept.rows).toEqual([{ guess_no: 1 }, { guess_no: 2 }]);
     } finally {
       await admin.query("delete from auth.users where id = $1", [id]);
+      await admin.query("delete from private.guest_run where token_hash = $1", [side.key]);
       await admin.query("delete from private.puzzle where game_id = $1 and puzzle_date = $2::date", [LETTER_VALUES.id, day]);
       await admin.query("delete from private.dictionary_word where word_key = any($1)", [WORDS]);
     }
