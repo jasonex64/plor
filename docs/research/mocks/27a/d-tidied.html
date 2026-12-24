@@ -27,6 +27,24 @@
 .gc .body { display: contents; } .gc .body > * { margin-inline: 14px; }
 .gc .pitch { font-size: 1.0625rem; font-weight: 700; }
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; margin-bottom: 18px; }
+/* The human, 2026-12-24: "the title should cover the entire top of the tile", "the color should kind of be the entire
+   tile", and the date "somewhere on the screen that shows one time". So the whole tile is the game's colour, its name
+   runs across the top, and the day sits once in the page's header. */
+.gc { background-color: var(--game); color: #fff; }
+.g-offbeat.gc { background-image: var(--album-hatch); } .g-fragments.gc { background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px); background-size: 14px 14px; }
+.gc .hero { background: none; } .gc .band { padding: 16px 18px 0; gap: 12px; }
+.gc .band .em { width: 2.25rem; height: 2.25rem; } .gc .band h2 { font-size: 1.75rem; line-height: 1.2; }
+:is(.view-front, .view-today) .gc .primary { background: #fff; color: var(--game); box-shadow: 0 4px 0 #00000059; }
+:is(.view-front, .view-today) .gc :is(button, .btn):not(.primary) { background: #ffffff26; color: #fff; }
+.gc .chip { background: #ffffff26; color: #fff; }
+.gc :focus-visible { outline-color: #fff; }
+@media (hover: hover) {
+  :is(.view-front, .view-today) .gc :is(button, .btn):not(.primary):hover { background: #ffffff40; }
+  :is(.view-front, .view-today) .gc .primary:hover { box-shadow: 0 6px 0 #00000059; }
+}
+:is(.view-front, .view-today) .gc .primary:active { box-shadow: 0 0 0 #00000059; }
+.top .date { margin-left: auto; align-self: center; font-size: 0.875rem; }
+.view-today .band .day { display: none; }
 /* Under the games: what an account adds, shown rather than said, and when the next puzzles start. */
 .grid > .card { min-width: 0; } .grid > .card > :last-child { margin-top: auto; } .row.you { background: var(--soft); }
 /* A friend's row says which games they played today, as the games' icons; points stay on the leaderboards (the human,
@@ -98,12 +116,12 @@ Mock.start({
   word: `<span class="lock" role="img" aria-label="Plor"><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="tile" width="64" height="64" rx="18"/><g class="petal" transform="translate(33.5 32.5) scale(0.62) translate(-32 -33)">${[0, 120, 240].map((deg) => `<path d="M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z" transform="rotate(${deg} 32 34)"/>`).join("")}</g></svg><span aria-hidden="true">Plor</span></span>`,
   front: (games) => `
 <main class="page">
-  <header class="top"><h1 data-word></h1><p>Three daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p></header>
-  <div class="grid">${games.map((g, i) => `
+  <header class="top"><h1 data-word></h1><p>Three daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p><span class="chip date">Wed, Dec 23</span></header>
+  <div class="grid">${games.map((g) => `
     <article class="gc g-${g.id}${g.id === "third" ? " g3" : ""}" data-card>
-      <div class="hero"><div class="band">${Mock.emblem(g.id)}<h2>${g.name}</h2><span class="day">Wed, Dec 23</span></div>${ART[g.id]}</div>
+      <div class="hero"><div class="band">${Mock.emblem(g.id)}<h2>${g.name}</h2></div>${ART[g.id]}</div>
       <div class="body"><p class="pitch">${LINE[g.id]}</p>
-        <div class="acts">${Mock.playHTML(g, i === 0, "Play")}<button>How to play</button></div></div>
+        <div class="acts">${Mock.playHTML(g, true, "Play")}<button>How to play</button></div></div>
     </article>`).join("")}
 
     <section class="card friends" data-card><div class="head"><h2>Better with friends</h2><span class="chip">Today</span></div>
