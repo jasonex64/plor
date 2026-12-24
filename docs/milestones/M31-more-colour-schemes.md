@@ -28,10 +28,10 @@ Checked 2026-12-24, after the 2026-11-17 research on #261 (HANDOFF.md):
 - WCAG 2.2 (SOURCES.md): 1.4.3 and 1.4.11, as `src/app/colors.test.ts` checks them.
 
 ## What "works well" means here
-A rule, so the list can be rebuilt and checked (`scripts/schemes.ts`; the choosing itself, in the git history of `docs/research/mocks/31a/`). Monkeytype's bg is the page, subAlt the card, text the text, sub the quiet text, main the accent.
+A rule, so the list can be rebuilt and checked (`scripts/schemes.ts`; the choosing itself, `docs/research/mocks/31a/` at commit `841d1740`, PR #358). Monkeytype's bg is the page, subAlt the card, text the text, sub the quiet text, main the accent.
 1. The page colour and the text never change. A card moves in lightness only, and only until it is 1.10:1 from its page, as Night's is, because M30's "Filled" cards have no outline: 33 of the 80 cards move, most by under 0.03. Where Monkeytype's quiet colour is the louder one (three schemes kept), the two swap.
 2. The accent may change in lightness only, by at most 0.05 (OKLab distance). 74 of the 80 keep it exactly.
-3. The quiet text may change in lightness as far as 4.5:1 needs: Monkeytype dims it on purpose.
+3. The quiet text may change in lightness as far as 4.5:1 needs, on a hovered row's tint too: Monkeytype dims it on purpose.
 4. The tints behind chips and your own row may go down to half their strength.
 5. Text, quiet text, accent, the accent button's label and the warning red all reach 4.5:1 on the page and the card, and text and accent on the tints. Text and quiet text also reach it on M30's button fill (8% of the text over the card), and the red on its danger fill (4%).
 6. Of schemes that look alike (all four main colours within 0.045), one stays.
@@ -168,12 +168,17 @@ A rule, so the list can be rebuilt and checked (`scripts/schemes.ts`; the choosi
 - The mock: the private page "Plor color schemes" (https://claude.ai/artifact/GtM9kBjWkquPAmu8kNgNAz). Every scheme can be tapped on a stand-in for Today.
 - The choosing script, now in git history: `80 12 none19 text40 accent43 twin4` (8008 is counted apart); run twice, the same page. themes.ts sha256: `9fc1493a06393fd4b6f0e9cb43800b1e965a17706b18fd094d256dba023ffc38`
 
-- `npm test`: `Test Files 80 passed (80)`, `Tests 2858 passed (2858)`, with `colors.test.ts` on all 85 themes and `scripts/schemes.test.ts`. The written slots equal the approved page's for all 80. tsc and lint clean.
+- `npm test`: `Test Files 80 passed (80)`, `Tests 3028 passed (3028)`, with `colors.test.ts` on all 85 themes and `scripts/schemes.test.ts`. The written slots equal the approved page's for all 80. tsc and lint clean.
 - Local stack: settings and profile db tests, `Tests 23 passed (23)`, every theme saved and read back; `npx supabase test db`: `Files=46, Tests=887`, `Result: PASS`.
 - `npx playwright test e2e/themes.e2e.ts e2e/settings-sheet.e2e.ts`: `8 passed`, More themes at phone and desktop size.
 - Every page loads all the schemes: `schemes.css` is 33.5 KB, 6.6 KB gzipped.
-- Not done: the look-audit pictures of the game looks in new schemes.
+- `npm run look-audit` in Dark Magic Girl and Milkshake: `130 pictures, 0 failed`; Offbeat, Fragments and the logo looked at, readable. Tilt, which the audit doesn't visit, by a scratch test in the same two: no text under 4.5:1 on its start and its board (`lowContrast`, `e2e/looks.ts`). Pictures sent to the human in the thread; the box above is ticked when they've seen them.
 
 ## Review
-- Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+The `reviewer` agent, 2026-12-24. Blocking findings and how each was fixed:
+- Quiet text on a hovered row (the soft tint) was under 4.5:1, on a card in 56 schemes and on the page in 33. `colors.test.ts` got the pairing first (89 failed), then the script fits it: the quiet colour of 62 schemes changed in lightness, nothing else, and the mock page has the new values.
+- With one of Plor's six chosen, Tab skipped every borrowed scheme. Their radios are now a group of their own, with a keyboard test in `e2e/themes.e2e.ts`.
+- About called Alduin and Gruvbox open palettes with a notice below; reworded, as neither has one.
+- HANDOFF.md left out the open look-audit criterion; it's there now.
+
+Deferred to ROADMAP "Next revision": the script doesn't enforce rules 2 and 6; the database's refusal of an unlisted theme is untested; DESIGN.md's line on `--soft-strong`; Slambook's dropped alpha.
