@@ -1,7 +1,7 @@
 // M17 17a, friend requests and blocks on the screens (docs/milestones/M17-profiles-and-friend-requests.md, 17a, D7):
 // two players in two browsers. Sending has no screen until 17b's search, so each send is the player's own request to
 // the route, from their signed-in page; everything after it is done on the screens: the Friends tab's count, Accept,
-// Cancel's list, Block on a friend, Decline and block, and Settings' blocked list with Unblock.
+// Cancel's list, Block on a friend, Block on a sender's profile, and Settings' blocked list with Unblock.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { PROTOCOL_VERSION } from "../src/lib/protocol";
@@ -91,7 +91,7 @@ test("a request shows on the Friends tab and its page, is accepted, and a block 
   await other.context().close();
 });
 
-test("Decline and block takes the request off the blocker's page, and the sender still sees it waiting", async ({ page, browser }) => {
+test("a sender is blocked from their profile, which takes the request off the blocker's page, and the sender still sees it waiting", async ({ page, browser }) => {
   test.slow();
   const other = await (await browser.newContext()).newPage();
   await page.goto("/friends");
@@ -101,8 +101,16 @@ test("Decline and block takes the request off the blocker's page, and the sender
   await send(other, `frc${RUN}`);
   await page.reload();
   await expect(tab(page)).toHaveAccessibleName("Friends 1 friend request");
+  // The request is answered with two buttons; blocking its sender is on their profile, a tap on the name away.
+  await expect(requests(page).getByRole("listitem").getByRole("button")).toHaveText(["Accept", "Decline"]);
+  await requests(page).getByRole("link", { name: `frd${RUN}`, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/u/frd${RUN}$`));
   page.once("dialog", (dialog) => void dialog.accept());
-  await requests(page).getByRole("button", { name: "Decline and block" }).click();
+  const you = page.getByRole("region", { name: "You and this player" });
+  await you.getByRole("button", { name: "Block", exact: true }).click();
+  await expect(you).toContainText("You've blocked this player.");
+  await page.goto("/friends");
+  await expect(friends(page)).toBeVisible();
   await expect(requests(page)).toHaveCount(0);
   await expect(tab(page)).toHaveAccessibleName("Friends");
   await expect((await blockedList(page)).getByRole("listitem")).toContainText([`frd${RUN}`]);

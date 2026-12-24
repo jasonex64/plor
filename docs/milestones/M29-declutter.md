@@ -21,6 +21,7 @@ Points show on the leaderboards and nowhere else among friends, the feed is only
 | 7 | Leaderboards | "Instead of saying offbeat fragments till overall, let's have iconography." |
 | 8 | The friends menu | "you click the ... and it says remove or block, like the text is like all vertical for some reason" |
 | 9 | Friend count | "People's profile should say how many friends they have." |
+| 10 | Friend requests | "the decline and block shouldnt even be a button it should just be in profile if u visit their profile" |
 
 ## Assumptions (Claude's; say so if one is wrong)
 - **An icon on a comment is a game its author has finished that day** (3). Finishing another game later adds its icon to comments already there.
@@ -47,6 +48,7 @@ Points show on the leaderboards and nowhere else among friends, the feed is only
 - [x] The words in the ⋯ menu each stay on one line → Playwright.
 - [x] The flower and the number in the streak pill share one middle, and the pill and the picture beside it have the same height, middle and border → Playwright.
 - [x] A friend's and a stranger's profile, and Me, say how many friends → db test, Playwright.
+- [x] A friend request has Accept and Decline alone; its sender is blocked from their profile, as Block → Playwright (`friend-requests.e2e.ts`).
 
 ## Out of scope
 - Buttons, cards and fields; colour schemes; the mascot; Tilt's game screen (each has its own thread). The front page's game cards (M27).
@@ -87,6 +89,7 @@ On this branch, in the cloud container, 2026-12-24. Guest-run tests fail there b
 | Game switches are icons with names | `boards.e2e.ts`, "Today's leaderboard card switches…"; `tilt.e2e.ts` (320px) |
 | The ⋯ menu's words on one line | `friend-requests.e2e.ts`, "the words in a friend's ⋯ menu…" (failed before the fix by sight: "Re / m / ov / e") |
 | The streak pill and the picture | `streak.e2e.ts`, "the sidebar's streak pill lines up…"; `headings-invites.e2e.ts` (44px target) |
+| A request's sender is blocked from their profile | `friend-requests.e2e.ts`, "a sender is blocked from their profile…"; `profile.e2e.ts` (the three buttons on a line under the sentence, 390px and 1280px) |
 | Friend counts | `api/players/[username]/route.db.test.ts`; `profile.e2e.ts` |
 
 - `npm run test:sql`: `Files=46, Tests=888`, `Result: PASS`.
