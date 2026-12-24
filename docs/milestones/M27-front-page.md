@@ -1,6 +1,6 @@
 # M27 — The front page, redesigned
 
-**Status:** planned: drafted 2026-12-23 from the human's eight answers; waits on the human's "Approve 27a". Nothing is in the app.
+**Status:** in progress: 27a's three mocks are built as private pages (2026-12-23, on the human's "just try a few different styles"); waits on the human's pick. Nothing is in the app.
 
 ## Goal
 The signed-out front page and signed-in Today get one new look whose first job is a stranger playing in one tap, chosen by the human from three mock directions before any of it is built into the app.
@@ -21,6 +21,9 @@ Round two, "part 2: 1a 2a 3a 4a":
 6. What is the sample round? **a**: one fixed sample per game, the same for everyone.
 7. How much of a character is the peeking o? **a**: big and present but quiet; he sits on the page.
 8. How much moves? **a**: still. Art only, nothing animates.
+
+After the ticket was drafted (2026-12-23), in place of "Approve 27a":
+9. "just try a few different styles, but like keep some of the things i liked about the original site like the hover states, and etc. dont make it too convoluted the key is simplistic complexity". So the mocks use the app's own buttons, chips, cards and colours by value, and keep its hover and press rules (the soft fill under the pointer, the main button's lift and drop); answer 8's "nothing animates" is read as: nothing moves by itself.
 
 Where two answers meet, as Claude reads them (for the human to correct):
 - Answers 7 and 8: the o is drawn glancing; his eyes do not move.
@@ -48,7 +51,7 @@ Where two answers meet, as Claude reads them (for the human to correct):
 - A day with no puzzle still shows both games and both samples.
 - Room for a third game's card: each direction is also drawn once with three games, as a third daily game is being planned.
 - Today: its layout as built (the games, the place strip, the feed, the board), wearing the direction's look.
-- Still: no animation, no transition (answer 8). One main button in view (DESIGN.md, "Each screen's main action").
+- Still: nothing moves by itself (answer 8); a button or a row under the pointer changes as the app's do (answer 9). One main button in view (DESIGN.md, "Each screen's main action").
 
 **The three directions:**
 
@@ -59,10 +62,10 @@ Where two answers meet, as Claude reads them (for the human to correct):
 | C | The shelf | Each game is a box on a shelf with its own cover art, as board games are. | Sits on the shelf beside the boxes | A box per game; the front box is open and shows its sample |
 
 ## Acceptance criteria (27a)
-- [ ] Three private mock pages exist, A, B and C, their links in Evidence, their sources in `docs/research/mocks/27a/`.
-- [ ] Each shows signed-out `/` and Today, at 390 and 1280px, light and dark, and the signed-out page once with three games. Check: a screenshot of each, listed in Evidence.
-- [ ] In each, a word typed into Fragments' sample is accepted when it holds "cks" and refused otherwise, and Offbeat's sample accepts a listed answer and refuses another. Check: a Playwright script types one of each into each mock and exits non-zero on a wrong result.
-- [ ] No mock animates: no `animation` or `transition` in its computed styles. Check: the same script.
+- [x] Three private mock pages exist, A, B and C, their links in Evidence, their sources in `docs/research/mocks/27a/`.
+- [x] Each shows signed-out `/` and Today, at 390 and 1280px, light and dark, and the signed-out page once with three games. Check: a screenshot of each, listed in Evidence.
+- [x] In each, a word typed into Fragments' sample is accepted when it holds "cks" and refused otherwise, and Offbeat's sample accepts a listed answer and refuses another. Check: a Playwright script types one of each into each mock and exits non-zero on a wrong result.
+- [x] No mock moves by itself: no element has an `animation`, and only buttons and rows have a `transition` (the app's hover rule, answer 9). Check: the same script.
 - [ ] Nothing is in the app: `git diff --stat main` lists only files under `docs/`.
 - [ ] The human has judged them on a phone and picked one, or parts of several, in their own words, quoted here.
 
@@ -96,8 +99,25 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
 ## Source diff
 | Source says | We built | Why different |
 |---|---|---|
+| The ticket as drafted: "no animation, no transition" | Buttons and rows keep the app's 200ms hover and press transitions | Answer 9: keep the hover states |
+| The ticket: Offbeat's sample is a placeholder | "Name a kind of pasta", checked against 85 answers and their aliases cut from `content/lists/pasta.json` with their researched tiers | A real list reads truer than made-up answers; still a placeholder for 27b to ask about |
+| The ticket: Fragments' sample accepts a word holding "cks" | It accepts one of 56 listed words that hold "cks", and says so of any other | A mock has no dictionary; "xcksx" should not pass |
+| DESIGN.md, Today's games: a carousel below 560px with "1 of 2" and arrows | A strip that scrolls sideways, without the arrows row | A mock of the look, not of the carousel |
+| C, the shelf: the o sits on the shelf beside the boxes | On a phone with three games he is not drawn | Three boxes fill a 390px shelf |
 
 ## Evidence
+- The pages (private to the human): A, the desk, https://claude.ai/artifact/GFkzWwT2vhiGJFXpcgTLY2; B, the poster, https://claude.ai/artifact/RYFeNqFzvu13LbzNsTujwC; C, the shelf, https://claude.ai/artifact/9zwWZGzfFLt9dvXED3YkgS. Sources: `docs/research/mocks/27a/` (`a-desk.html`, `b-poster.html`, `c-shelf.html`, with `kit.css` and `kit.js`, which they share; the fonts are `src/app/fonts/`'s). Each page's top bar switches the page, the theme, two or three games, and a day with no puzzle; a state has a link (`#today-night-3-none`).
+- Criteria 2 to 4, 2026-12-23, in the cloud container: `node docs/research/mocks/27a/check.cjs docs/research/mocks/27a src/app/fonts <out> a-desk.html b-poster.html c-shelf.html` exited 0 and wrote 42 pictures (per mock and size: front, night, today, today-night, 3, none, and the front page after the samples were played). Its output, one mock's lines of three alike:
+  ```
+  ok c-shelf.html phone: main button within first screen (553 of 844)
+  ok c-shelf.html phone offbeat: "pizza" refused, "penne" accepted
+  ok c-shelf.html phone fragments: "rooks" refused, "rocks" accepted
+  ok c-shelf.html desktop: main button within first screen (653 of 720)
+  ok c-shelf.html desktop offbeat: "pizza" refused, "penne" accepted
+  ok c-shelf.html desktop fragments: "rooks" refused, "rocks" accepted
+  ```
+  The script also fails a state whose page scrolls sideways, and any page error. The main button's bottom edge on the first screen: A 398 and 355, B 587 and 646, C 553 and 653 (phone of 844, desktop of 720).
+- Not done: the `reviewer` agent has not seen the mocks; the agent looked at about a third of the 42 pictures, not all; no real phone.
 
 ## Review
 - Blocking findings and how each was fixed:

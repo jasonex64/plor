@@ -1,0 +1,117 @@
+/* M27 27a: what the three front-page mocks share. The colours, buttons, chips, cards and hover rules are the app's own
+   (src/app/globals.css, kit.module.css), copied by value so a mock is a picture of the real kit. A mock, not app code. */
+@font-face { font-family: "Baloo 2"; src: url(fonts/Baloo2-latin.woff2) format("woff2"); font-weight: 400 800; font-display: block; }
+@font-face { font-family: "Caveat Brush"; src: url(fonts/CaveatBrush-latin.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Gochi Hand"; src: url(fonts/GochiHand-latin.woff2) format("woff2"); font-display: block; }
+
+html { color-scheme: light; --bg: #fafaf8; --surface: #ffffff; --text: #1a1a18; --muted: #5f5f5a; --line: #e2e2dc; --edge: #8a8a84;
+  --accent: #2457d6; --on-accent: #ffffff; --soft: #2457d61a; --soft-strong: #2457d633; }
+html[data-theme="night"] { color-scheme: dark; --bg: #121212; --surface: #1c1c1c; --text: #ededea; --muted: #a3a39d; --line: #3a3a37; --edge: #6e6e6a;
+  --accent: #7ea6ff; --on-accent: #121212; --soft: #7ea6ff26; --soft-strong: #7ea6ff4d; }
+html { --ink: var(--text); --r-card: 5px; --r-button: 5px; --r-small: 4px; --shadow-button: 0 4px 0 var(--ink);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1); --quick: 200ms;
+  --offbeat: #2f3d5c; --fragments: #5a2f5e; --lit: #ffd84d; --logo-ring: light-dark(#2457d6, #7ea6ff);
+  /* The two game looks' colours (album.module.css, doodle.module.css). */
+  --album-cover: light-dark(#2f3d5c, #1c2540); --album-page: light-dark(#f8f3e4, #15161b); --album-card: light-dark(#fffdf6, #20222a);
+  --album-ink: light-dark(#212b43, #eef0f6); --album-faint: light-dark(#4d5670, #b9bfd0); --album-pen: light-dark(#2a4192, #a9c1ff);
+  --album-rule: light-dark(#d9d2bd, #33363f); --album-stripe: #a9bde8;
+  --album-hatch: repeating-linear-gradient(58deg, #ffffff0b 0 1px, transparent 1px 7px), repeating-linear-gradient(-58deg, #0000001c 0 1px, transparent 1px 7px);
+  --album-foil: repeating-linear-gradient(152deg, #ffd84d 0, #fff3a6 8.6px, #fffbe0 12.5px, #ffd84d 17.8px, #f5b93a 31.6px, #ffe26a 39.5px, #f1ad2e 50px, #ffe680 59.2px, #ffd84d 65.8px);
+  --album-holo: conic-gradient(from 40deg at 28% 35%, #ffd84d, #ffb3dc, #9fdcff, #b9f7be, #ffe95c, #cdb8ff, #ffbe94, #ffd84d);
+  --album-star: polygon(50% 0%, 62.8% 32.4%, 97.6% 34.5%, 70.7% 56.7%, 79.4% 90.5%, 50% 71.8%, 20.6% 90.5%, 29.3% 56.7%, 2.4% 34.5%, 37.2% 32.4%);
+  --album-corners: 9px 12px 8px 13px / 12px 8px 13px 9px;
+  --doodle-paper: light-dark(#f8f6ee, #1f1724); --doodle-card: light-dark(#fffdf6, #2b2031); --doodle-grid: light-dark(#c3d5ef, #3b2e45);
+  --doodle-margin: light-dark(#f0a3ad, #6e3346); --doodle-ink: light-dark(#3f1d44, #f4e9f6); --doodle-faint: light-dark(#543f59, #cbbcd2);
+  --doodle-swipe: light-dark(#ffe14a, #7d5f00); --doodle-pink: light-dark(#ffa9cd, #7a2f55);
+  --doodle-wobble: 255px 15px 225px 15px / 15px 225px 15px 255px; --doodle-key: 12px 5px 11px 6px / 6px 11px 5px 12px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Baloo 2", system-ui, sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.5; }
+h1, h2 { font-weight: 800; } h1, h2, h3 { text-wrap: balance; margin: 0; } p { margin: 0; text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+svg { display: block; }
+
+/* Buttons, as the app's: flat with the soft fill under the pointer; the main one raised, lifting 2px and dropping onto
+   its edge when pressed. These hover rules are the ones the human asked to keep. */
+button, .btn { font: inherit; font-size: 0.875rem; font-weight: 700; min-height: 44px; padding: 0 10px; color: var(--text); background: none;
+  border: 1.5px solid var(--ink); border-radius: var(--r-small); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+input { font: inherit; font-size: 1rem; color: var(--text); background: var(--surface); border: 2px solid var(--ink); border-radius: var(--r-small); min-height: 44px; padding: 0 12px; width: 100%; min-width: 0; }
+.primary { min-height: 40px; margin-bottom: 4px; padding: 0 18px; border: 2px solid var(--ink); border-radius: var(--r-button); background: var(--accent); color: var(--on-accent);
+  box-shadow: var(--shadow-button); font-size: 1.0625rem; }
+@media (hover: hover) {
+  button, .btn { transition: background-color var(--quick) var(--ease), color var(--quick) var(--ease), transform var(--quick) var(--ease), box-shadow var(--quick) var(--ease); }
+  button:hover:not(.primary), .btn:hover:not(.primary) { background: var(--soft); }
+  .primary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+}
+.primary:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); transition-duration: 80ms; }
+@media (prefers-reduced-motion: reduce) { button, .btn { transition: none; } .primary:hover, .primary:active { transform: none; box-shadow: var(--shadow-button); } }
+
+.chip { display: inline-block; padding: 2px 8px; border-radius: var(--r-small); background: var(--soft); font-size: 0.8125rem; font-weight: 700; }
+.card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 2px solid var(--ink); border-radius: var(--r-card); background: var(--surface); }
+.card h2 { font-size: 1.5rem; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.rows { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: var(--r-small); background: var(--surface); }
+.row .who { font-weight: 700; } .row .pts { margin-left: auto; font-weight: 700; } .row .said { color: var(--muted); }
+.row .av { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--soft-strong); }
+@media (hover: hover) { .row { transition: background-color var(--quick) var(--ease); } .row:hover { background: var(--soft); } }
+.muted { color: var(--muted); } .note { font-size: 0.875rem; }
+
+/* Which state a mock shows: the page, the count of games, a day with or without a puzzle. Set on <html> by kit.js. */
+html[data-view="front"] .view-today, html[data-view="today"] .view-front { display: none; }
+html[data-games="2"] .g3 { display: none !important; }
+html[data-day="day"] .when-none, html[data-day="none"] .when-day { display: none; }
+.mockbar { font-size: 0.75rem; background: #1a1a18; color: #fff; padding: 0 8px; }
+.mockbar summary { cursor: pointer; padding: 6px 4px; font-weight: 700; }
+.mockbar .sets { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 2px 4px 10px; }
+.mockbar .set { display: flex; align-items: center; gap: 4px; }
+.mockbar button { min-height: 32px; font-size: 0.75rem; color: #fff; border-color: #fff; padding: 0 8px; }
+.mockbar button[aria-pressed="true"] { background: #fff; color: #1a1a18; }
+
+/* The logo. */
+[data-word] svg { height: 100%; width: auto; overflow: visible; }
+[data-o] svg { width: 100%; height: 100%; overflow: visible; }
+
+/* A sample round: one fixed question per game, answered in the page. */
+.sample { display: flex; flex-direction: column; gap: 8px; }
+.sq { font-weight: 700; } .try { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: var(--r-small); background: var(--lit); color: #1a1a18; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; vertical-align: 2px; }
+.sf { display: flex; gap: 8px; } .sf button { flex: none; }
+.got { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; } .got:empty { display: none; }
+.got li { padding: 2px 8px; border-radius: var(--r-small); background: var(--soft); font-size: 0.875rem; font-weight: 700; }
+.got li small { font-weight: 400; margin-left: 4px; }
+.say { font-size: 0.875rem; color: var(--muted); min-height: 1.5em; } .say[data-result="no"] { color: var(--text); font-weight: 700; }
+.play { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.foot { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; } .foot div { display: flex; gap: 8px; }
+
+/* Today, in the app's own layout: the shell, the game cards, the place strip, the feed, the board from 768px. */
+.topbar { position: sticky; top: 0; z-index: 3; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: var(--bg); border-bottom: 2px solid var(--ink); }
+.topbar [data-word] { height: 28px; }
+.tabbar { position: fixed; inset: auto 0 0 0; z-index: 3; height: 64px; display: flex; background: var(--bg); border-top: 2px solid var(--ink); }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.75rem; font-weight: 700; color: var(--muted); border: 0; border-radius: 0; min-height: 0; }
+.tab svg { width: 24px; height: 24px; } .tab.cur { color: var(--text); }
+.side { display: none; }
+.today { max-width: 960px; margin: 0 auto; padding: 16px 16px 96px; display: flex; flex-direction: column; gap: 16px; }
+.pagename { display: none; font-size: 1.875rem; }
+.tgames { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.gcard { scroll-snap-align: start; border: 2px solid var(--ink); border-radius: var(--r-card); background: var(--surface); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.band { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; color: #fff; background-color: var(--game); }
+.band h2 { font-size: 1rem; } .band .em { width: 1.5rem; height: 1.5rem; flex: none; } .band .day { font-size: 0.8125rem; opacity: 0.9; }
+.g-offbeat { --game: var(--offbeat); } .g-fragments { --game: var(--fragments); } .g-third { --game: #2d5a50; }
+.g-offbeat .band { background-image: var(--album-hatch); }
+.g-offbeat .band h2 { padding: 0 10px; border-radius: var(--album-corners); background: var(--album-page); color: var(--album-ink); text-decoration: underline 1.5px var(--album-pen); text-underline-offset: 3px; }
+.g-fragments .band { background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px); background-size: 14px 14px; }
+.g-fragments .band h2 { padding: 0 8px; background: linear-gradient(transparent 20%, var(--lit) 20% 85%, transparent 85%); color: #3f1d44; }
+.gbody { padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gbody .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--muted); }
+.desk-only { display: none; }
+@media (min-width: 560px) { .tgames { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); overflow: visible; } }
+@media (min-width: 768px) {
+  .topbar, .tabbar { display: none; }
+  .side { position: fixed; inset: 0 auto 0 0; width: 280px; display: flex; flex-direction: column; gap: 6px; padding: 24px 16px; border-right: 2px solid var(--ink); background: var(--bg); overflow: hidden; }
+  .side [data-word] { height: 44px; margin: 0 0 20px 8px; }
+  .side .tab { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 12px; height: 48px; font-size: 1rem; border-radius: var(--r-small); }
+  .side .tab.cur { background: var(--soft); }
+  .view-today { padding-left: 280px; } .today { padding-bottom: 32px; } .pagename { display: block; } .desk-only { display: flex; }
+}
