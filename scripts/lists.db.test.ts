@@ -48,6 +48,21 @@ beforeEach(async () => {
   await db.query("select private.list_add($1, $2, 'Gamma Ray', 'gamma ray')", [admin, KEY]);
 });
 
+describe("reading the edits", () => {
+  // #323: read as text, "1000000000" sorts before "999999999". The restart is undone by the rollback, as setval would not be.
+  it("gives them in the order they were made when their ids gain a digit", async () => {
+    await db.query("begin");
+    try {
+      await db.query("alter table private.list_edit alter column id restart with 999999999");
+      await db.query("select private.list_add($1, $2, 'First', 'first')", [admin, KEY]);
+      await db.query("select private.list_add($1, $2, 'Second', 'second')", [admin, KEY]);
+      expect((await mine()).slice(-2).map((e) => `${e.id} ${e.name}`)).toEqual(["999999999 First", "1000000000 Second"]);
+    } finally {
+      await db.query("rollback");
+    }
+  });
+});
+
 describe("a load after the edits", () => {
   it("marks the edits the files now hold as folded, and leaves the ones they don't", async () => {
     const edits = await mine();
