@@ -1,6 +1,6 @@
-// Plor's logo (docs/milestones/M20-design-rules-and-clean-up.md, 20g, answers 128 to 132): the word with the peeking o
-// as its o, in the phone's top bar and the desktop's sidebar; the tab icon, the home-screen icon and the manifest's icons,
-// made by the app from the same drawing.
+// Plor's logo (docs/milestones/M32-logo.md, answers 3 to 5): a rounded square holding three white petals, beside the
+// word in Outfit, in the phone's top bar and the desktop's sidebar; the tab icon, the home-screen icon and the manifest's
+// icons, made by the app from the same drawing.
 import { expect, test } from "@playwright/test";
 import { Pool } from "pg";
 import { RUN, signInAndPick } from "./players";
@@ -13,26 +13,39 @@ test.afterAll(async () => {
   await DB.end();
 });
 
-test("the shell's word is drawn with the peeking o, his ring Plor's blue in a light theme and the lighter blue in a dark one", { tag: "@visual" }, async ({ page }) => {
+test("the shell's logo is the square with three petals and the word, the square Plor's blue in a light theme and a dark one", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
   await signInAndPick(page, "lw");
   // One of the two is on show: the top bar's on a phone, the sidebar's from 768px.
-  const word = page.locator("header svg[data-logo], nav[aria-label='Main'] svg[data-logo]").filter({ visible: true });
-  await expect(word).toHaveCount(1);
-  await expect(word).toHaveAttribute("aria-hidden", "true");
-  // The P, the l, him, the r, left to right, and no plain text beside them.
-  const parts = await word.evaluate((svg) => [...svg.querySelectorAll("[data-part]")].map((p) => [p.getAttribute("data-part"), Math.round(p.getBoundingClientRect().left)] as const));
-  expect(parts.map(([name]) => name)).toEqual(["P", "l", "o", "r"]);
-  expect(parts.map(([, left]) => left)).toEqual([...parts.map(([, left]) => left)].sort((a, b) => a - b));
-  expect((await word.locator("..").innerText()).trim()).toBe("");
-  const ring = word.locator("[data-ring]");
-  const fill = () => ring.evaluate((el) => getComputedStyle(el).fill);
+  const logo = page.locator("header svg[data-logo], nav[aria-label='Main'] svg[data-logo]").filter({ visible: true });
+  await expect(logo).toHaveCount(1);
+  await expect(logo).toHaveAttribute("aria-hidden", "true");
+  // The icon, then the word, and no plain text beside them.
+  const parts = await logo.evaluate((svg) => [...svg.querySelectorAll("[data-part]")].map((p) => [p.getAttribute("data-part"), Math.round(p.getBoundingClientRect().left)] as const));
+  expect(parts.map(([name]) => name)).toEqual(["icon", "word"]);
+  expect(parts[0][1]).toBeLessThan(parts[1][1]);
+  expect((await logo.locator("..").innerText()).trim()).toBe("");
+  // The icon is a square as tall as the logo, with three petals inside it.
+  const [icon, whole] = [await logo.locator("[data-part='icon']").boundingBox(), await logo.boundingBox()];
+  expect(Math.abs(icon!.width - icon!.height)).toBeLessThan(1);
+  expect(Math.abs(icon!.height - whole!.height)).toBeLessThan(1);
+  await expect(logo.locator("[data-petal]")).toHaveCount(3);
+  const inside = await logo.evaluate((svg) => {
+    const square = svg.querySelector("[data-square]")!.getBoundingClientRect();
+    return [...svg.querySelectorAll("[data-petal]")].every((p) => {
+      const box = p.getBoundingClientRect();
+      return box.left > square.left && box.right < square.right && box.top > square.top && box.bottom < square.bottom;
+    });
+  });
+  expect(inside).toBe(true);
+  // One icon everywhere (the ticket, "Settled after the sheets"): the same blue and white in a light and a dark theme.
+  const fills = () => logo.evaluate((svg) => [getComputedStyle(svg.querySelector("[data-square]")!).fill, getComputedStyle(svg.querySelector("[data-petal]")!).fill]);
   await page.evaluate(() => { document.documentElement.dataset.theme = "paper"; });
-  expect(await fill()).toBe("rgb(36, 87, 214)");
+  expect(await fills()).toEqual(["rgb(36, 87, 214)", "rgb(255, 255, 255)"]);
   await page.evaluate(() => { document.documentElement.dataset.theme = "night"; });
-  expect(await fill()).toBe("rgb(126, 166, 255)");
-  // The letters are the theme's text colour.
-  const [ink, text] = await word.evaluate((svg) => [getComputedStyle(svg.querySelector("[data-part='P']")!).stroke, getComputedStyle(document.body).color]);
+  expect(await fills()).toEqual(["rgb(36, 87, 214)", "rgb(255, 255, 255)"]);
+  // The word is the theme's text colour.
+  const [ink, text] = await logo.evaluate((svg) => [getComputedStyle(svg.querySelector("[data-part='word']")!).fill, getComputedStyle(document.body).color]);
   expect(ink).toBe(text);
 });
 

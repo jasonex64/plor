@@ -26,7 +26,7 @@ import { CountUp } from "./count-up";
 import { useNew } from "./shown";
 import kit from "./kit.module.css";
 import styles from "./shell.module.css";
-import { Wordmark } from "./logo";
+import { Logo } from "./logo";
 import { GAME, LETTER_VALUES, SUBSTRINGS } from "@/platform/game";
 import { FORWARD } from "./slide";
 import { markToPlay } from "./to-play";
@@ -250,7 +250,7 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
           inline, as the guide does, since a CSS Module would rename them and the global rules wouldn't match. */}
       <header className={styles.top} style={{ viewTransitionName: "plor-top" }}>
         <span className={styles.topWord}>
-          <Wordmark />
+          <Logo />
         </span>
         <div className={styles.me}>
           <StreakPill days={streak} />
@@ -261,7 +261,7 @@ export function Shell({ lost, admin, profile, streak, requests, onChanged, onSet
       </header>
       <nav ref={nav} aria-label="Main" className={styles.nav} style={{ viewTransitionName: "plor-nav" }}>
         <span className={styles.word}>
-          <Wordmark />
+          <Logo />
         </span>
         <div className={styles.who}>
           <Avatar name={profile.username} />

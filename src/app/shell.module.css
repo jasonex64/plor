@@ -38,8 +38,9 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* The word, drawn (src/app/logo.tsx; M20 20g): the sidebar's 2.125rem less by the two headings' sizes, 1.5rem over
-   1.875rem (kit.module.css, --text-heading and --text-display; assumption 2). */
+/* The logo, drawn (src/app/logo.tsx; M32): its square is as tall as the old word was, so the bar keeps its height
+   (docs/milestones/M32-logo.md, Numbers). That was the sidebar's 2.125rem less by the two headings' sizes, 1.5rem over
+   1.875rem (kit.module.css, --text-heading and --text-display; M20 20g, assumption 2). */
 .topWord svg {
   height: 1.7rem;
 }
@@ -207,8 +208,8 @@
     padding: 0 12px;
   }
 
-  /* The word, drawn (src/app/logo.tsx): 34px from the l's top to the letters' foot, as the sheet's sidebar lockup is
-     (M20 20g, assumption 2); in rem, so it grows with the text. */
+  /* The logo, drawn (src/app/logo.tsx; M32): its square is 34px tall, the height the old word had here (M20 20g,
+     assumption 2; docs/milestones/M32-logo.md, Numbers); in rem, so it grows with the text. */
   .word svg {
     height: 2.125rem;
   }

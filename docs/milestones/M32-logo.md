@@ -1,6 +1,6 @@
 # M32 — The logo: three petals in a square, the word in Outfit
 
-**Status:** planned (drafted 2026-12-24; waits on the human's approval; nothing in the app has changed)
+**Status:** in review (approved 2026-12-24, "yeah build m32"; built in PR #360; waits on the human's look at the pictures and their word to merge)
 
 ## Goal
 Plor's logo becomes a rounded square holding three white petals, beside the word "Plor" set in Outfit, in place of the peeking o and the hand-drawn word.
@@ -22,6 +22,7 @@ So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the
 ## Settled after the sheets (2026-12-24)
 | # | Asked | Answer |
 |---|---|---|
+| 6 | "Say \"approve M32\" and I'll build the new logo into the app." | "yeah build m32" |
 | 5 | "Decide whether the old peeking o character goes away everywhere" (a card; the other option was "Keep him as a mascot") | "Gone everywhere": he leaves the logo and the app, and the front page mocks that draw him (M27, PR #351) get the petals logo and no character |
 
 **Settled without the human, easy to change:** on the dark themes the square is the same blue with white petals, one icon everywhere. This was the agent's recommendation and the project coordinator's choice (2026-12-24: "go with your recommendation, the same blue square with white petals everywhere"), not the human's word. Sheet 4 draws the other way, a lighter square with dark petals; M20 20g's answer 131 gave the old ring a lighter blue on the dark themes.
@@ -30,7 +31,7 @@ So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the
 - Sheet 4 (`docs/research/mocks/M32/4-petals-in-a-square.html`): the petal's path, the three turns, the square's corner, the petals' size in it, the word's weight and spacing.
 - SOURCES.md, web.dev, maskable icons: the safe circle, a radius of 40% of the icon's width.
 - `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/01-metadata/app-icons.md` and `manifest.md`, to be re-read by the session that builds.
-- Google Fonts, Outfit: **not in SOURCES.md yet.** The build adds its row (the file or the outlines taken, the licence, the date) as the other fonts' rows do. *Unverified:* that Outfit is under the SIL Open Font License; sheet 4 loaded it from Google Fonts, and the licence file was not read.
+- SOURCES.md, Google Fonts, Outfit (added with the build): the variable file and its licence, read 2026-12-24, the SIL Open Font License 1.1.
 
 ## Assumptions
 1. The logo stays where it is today: the phone's top bar, the computer's sidebar, the tab icon, the apple icon and the manifest's two icons (M20 20g, answer 132). The signed-out front page and About are M27's.
@@ -39,12 +40,12 @@ So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the
 4. The word reads "Plor" with a capital P, as on every sheet.
 
 ## Acceptance criteria
-- [ ] The top bar and the sidebar show the square with three petals and the word, once each → `npx playwright test e2e/logo.e2e.ts`, at 390 × 844 and 1280 × 720 (`@visual`).
-- [ ] The square's fill is `#2457d6` and the petals' `#ffffff` in Paper and in Night → the same file.
-- [ ] The tab icon, the apple icon and both manifest icons answer 200 as PNGs and draw the square → the same file.
-- [ ] The maskable icon's petals lie inside the safe circle (40% of the width from the centre) → `npm test -- logo`.
-- [ ] No peeking o is drawn anywhere in `src/` (answer 5) → `grep -rn "PeekingO\|facePath" src` prints nothing.
-- [ ] `npm run lint`, `npx tsc --noEmit` and `npm test` exit 0.
+- [x] The top bar and the sidebar show the square with three petals and the word, once each → `npx playwright test e2e/logo.e2e.ts`, at 390 × 844 and 1280 × 720 (`@visual`).
+- [x] The square's fill is `#2457d6` and the petals' `#ffffff` in Paper and in Night → the same file.
+- [x] The tab icon, the apple icon and both manifest icons answer 200 as PNGs and draw the square → the same file.
+- [x] The maskable icon's petals lie inside the safe circle (40% of the width from the centre) → `npm test -- logo`.
+- [x] No peeking o is drawn anywhere in `src/` (answer 5) → `grep -rn "PeekingO\|facePath" src` prints nothing.
+- [x] `npm run lint`, `npx tsc --noEmit` and `npm test` exit 0.
 
 ## Out of scope
 - The front page and About (M27).
@@ -73,7 +74,7 @@ So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the
 6. → verify: `npm run lint`, `npx tsc --noEmit`, `npm test`.
 
 ## Removes
-The peeking o: `FULL`, `SMALL`, `facePoints`, `facePath` and `Drawing` in `src/app/logo-shape.ts`, `PeekingO` and the stroke-drawn letters in `src/app/logo.tsx`, and their tests (answer 5). This draft removes nothing: it is docs only.
+The peeking o: `FULL`, `SMALL`, `ICON_SCALE`, `facePoints`, `facePath` and `Drawing` in `src/app/logo-shape.ts`; `PeekingO`, `Wordmark` and its stroke-drawn letters in `src/app/logo.tsx`; `.ring` and `.word` in `logo.module.css`; and their three unit tests (answer 5). Removed in the build's commit.
 
 ---
 *Fill in the sections below at the end.*
@@ -81,8 +82,19 @@ The peeking o: `FULL`, `SMALL`, `facePoints`, `facePath` and `Drawing` in `src/a
 ## Source diff
 | Source says | We built | Why different |
 |---|---|---|
+| Sheet 4: on a dark page the square is `#7ea6ff` and the petals `#121212` | `#2457d6` and `#ffffff` in every theme | The coordinator's choice, not the human's ("Settled after the sheets"); easy to change |
+| Sheet 4: the word is live text in Outfit, loaded from Google Fonts | One SVG path of Outfit's outlines at 700, from Google's own file | Assumption 3: no font file on every page for four letters. The path is the font's own shaping, so it should match the sheet; compared by eye only |
+| Sheet 4: the icon has rounded corners at every size | The tab icon is rounded; the home-screen icon and the manifest's two are square to the edges | A phone cuts those to its own shape (web.dev, maskable icons); one picture serves "any" and "maskable", as before M32. Where "any" is shown uncut it is a square with sharp corners |
+| Sheet 4: the lockup at 44px and 24px type | The square is 2.125rem tall in the sidebar and 1.7rem in the top bar | The heights the old word had, so both bars keep their heights (Numbers) |
 
 ## Evidence
+- `npm test -- logo`, before the new shape existed: `Tests  3 failed (3)`; after: `Tests  3 passed (3)`.
+- `npx playwright test e2e/logo.e2e.ts`, after the build (not run before it): `3 passed`, chromium and phone. It asks for the icon then the word, a square icon as tall as the logo with three petals inside it, `rgb(36, 87, 214)` and `rgb(255, 255, 255)` in Paper and in Night, the word in the body's colour, and every icon a PNG.
+- `npx playwright test e2e/frame.e2e.ts e2e/streak.e2e.ts`: `6 passed` (the bars' places and heights; unchanged tests).
+- `grep -rn "PeekingO\|facePath" src`: prints nothing.
+- `npm run lint`: exit 0. `npx tsc --noEmit`: exit 0 (after a build made Next's route types). `npm test`: `Tests  930 passed (930)`.
+- Looked at by the agent, from the built app on the local stack: the sidebar and the top bar in Paper and Night, and the 32px, 180px and 512px icons the app answers with. No full e2e run locally; CI runs it.
+- The local run logged one `unhandled route error` in `src/friends/leaderboard.ts` (`reading 'statuses'`), already noted in HANDOFF.md from M20; not this change's.
 - The sheets, each checked by the agent at 390 and 1280 wide: no console error, no sideways scroll; sheet 4's four fonts reported loaded by the browser. *Unverified:* a real phone, Safari.
 
 ## Review
