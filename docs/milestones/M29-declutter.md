@@ -1,6 +1,6 @@
 # M29 — One place for points: comments in the feed, icons for the games
 
-**Status:** in review: written 2026-12-24 from the human's list; built on `claude/project-thread-gm79oj`. Waits on the human: the look, the one migration's `npx supabase db push`, and the merge.
+**Status:** done (2026-12-24, #361): written 2026-12-24 from the human's list, one migration (`20261224100000`), pushed to the hosted database before the merge. The human OK'd the merge the same day ("Yes, merge when ready").
 
 ## Goal
 Points show on the leaderboards and nowhere else among friends, the feed is only comments, and each daily game is an icon instead of a word.
@@ -27,7 +27,7 @@ Points show on the leaderboards and nowhere else among friends, the feed is only
 - **An icon on a comment is a game its author has finished that day** (3). Finishing another game later adds its icon to comments already there.
 - **A comment belongs to the day, not to a game.** The writing box has no game switch, and each game's screen shows the same friends' comments as the feed.
 - **Anyone can read comments before playing** (4), so a comment can give an answer away. Today's feed already worked like this (M16 16f, answer 21); the game screens and group threads now do too. Posting and reacting still wait until the player has finished one game that day, any one.
-- **Friends today becomes a row per friend with an icon lit for each game finished today**, no points, no arrow; the whole row opens the profile. Claude's recommendation, put to the human on a card and then taken without waiting for an answer.
+- **Friends today becomes a row per friend with an icon lit for each game finished today**, no points, no arrow; the whole row opens the profile. Claude's recommendation, built before the human answered; asked whether it looks right, they said "yes" (2026-12-24).
 - **Reactions are on comments only**, since the feed's results and the opened rows that held run reactions are gone. Run reactions already stored stay in the database, unread.
 - **The place strip on Today stays** ("2nd of 5"), with icons: it is a place, not points.
 - **The sidebar's own picture opens Me**, as any other picture opens its player (5).
