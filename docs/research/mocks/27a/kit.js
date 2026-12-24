@@ -1,6 +1,6 @@
 // M27 27a: what the three front-page mocks share: the logo and emblems as the app draws them, the two samples, the
 // mock's own controls, and Today in the app's layout. A mock, not app code.
-const Mock = (() => {
+globalThis.Mock = (() => {
   // The peeking o, from src/app/logo-shape.ts.
   const FULL = { ring: 28, face: { cx: 32, cy: 36, r: 14.5 }, edge: 2, point: { h: 6.2, w: 0.14, lean: 0.2 }, eyes: { x: [34, 42], y: 37, rx: 2.9, ry: 4.1 } };
   const SMALL = { ring: 31, face: { cx: 32, cy: 37, r: 18 }, edge: 2, point: { h: 8, w: 0.14, lean: 0.2 }, eyes: { x: [31.5, 42], y: 39.5, rx: 3.8, ry: 5 } };
@@ -121,7 +121,7 @@ const Mock = (() => {
   }
   function set(k, v) {
     const root = document.documentElement, next = { ...root.dataset, [k]: v };
-    location.hash = Object.entries(SETS).map(([key, vals]) => next[key]).filter((val, i) => val !== Object.values(SETS)[i][0]).join("-") || "front";
+    location.hash = Object.entries(SETS).map(([key]) => next[key]).filter((val, i) => val !== Object.values(SETS)[i][0]).join("-") || "front";
   }
   function start({ front }) {
     const bar = document.createElement("details");

@@ -107,7 +107,7 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
 
 ## Evidence
 - The pages (private to the human): A, the desk, https://claude.ai/artifact/GFkzWwT2vhiGJFXpcgTLY2; B, the poster, https://claude.ai/artifact/RYFeNqFzvu13LbzNsTujwC; C, the shelf, https://claude.ai/artifact/9zwWZGzfFLt9dvXED3YkgS. Sources: `docs/research/mocks/27a/` (`a-desk.html`, `b-poster.html`, `c-shelf.html`, with `kit.css` and `kit.js`, which they share; the fonts are `src/app/fonts/`'s). Each page's top bar switches the page, the theme, two or three games, and a day with no puzzle; a state has a link (`#today-night-3-none`).
-- Criteria 2 to 4, 2026-12-23, in the cloud container: `node docs/research/mocks/27a/check.cjs docs/research/mocks/27a src/app/fonts <out> a-desk.html b-poster.html c-shelf.html` exited 0 and wrote 42 pictures (per mock and size: front, night, today, today-night, 3, none, and the front page after the samples were played). Its output, one mock's lines of three alike:
+- Criteria 2 to 4, 2026-12-23, in the cloud container: `node docs/research/mocks/27a/check.mjs docs/research/mocks/27a src/app/fonts <out> a-desk.html b-poster.html c-shelf.html` exited 0 and wrote 42 pictures (per mock and size: front, night, today, today-night, 3, none, and the front page after the samples were played). Its output, one mock's lines of three alike:
   ```
   ok c-shelf.html phone: main button within first screen (553 of 844)
   ok c-shelf.html phone offbeat: "pizza" refused, "penne" accepted
