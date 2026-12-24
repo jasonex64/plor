@@ -94,6 +94,7 @@ The peeking o: `FULL`, `SMALL`, `ICON_SCALE`, `facePoints`, `facePath` and `Draw
 - `grep -rn "PeekingO\|facePath" src`: prints nothing.
 - `npm run lint`: exit 0. `npx tsc --noEmit`: exit 0 (after a build made Next's route types). `npm test`: `Tests  930 passed (930)`.
 - Looked at by the agent, from the built app on the local stack: the sidebar and the top bar in Paper and Night, and the 32px, 180px and 512px icons the app answers with. No full e2e run locally; CI runs it.
+- CI on `c1d193c`: `check`, `secrets`, `db` and `e2e` (four shards) all succeeded; the run with the videos, artifact `e2e-videos`: https://github.com/jasonex64/plor/actions/runs/51556615849. The agent could not download the videos from the cloud container, so the human was sent pictures from the local run and the link.
 - The local run logged one `unhandled route error` in `src/friends/leaderboard.ts` (`reading 'statuses'`), already noted in HANDOFF.md from M20; not this change's.
 - The sheets, each checked by the agent at 390 and 1280 wide: no console error, no sideways scroll; sheet 4's four fonts reported loaded by the browser. *Unverified:* a real phone, Safari.
 
