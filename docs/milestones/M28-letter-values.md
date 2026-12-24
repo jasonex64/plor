@@ -1,6 +1,6 @@
 # M28 — Game 3: the letter-values game
 
-**Status:** planned. Two playable mocks made (2026-12-24): the safe, then the balance the human asked for after seeing it. Waits on their pick, the name and approval, the security change included. No game code.
+**Status:** planned. Two playable mocks made (2026-12-24): the safe, then the balance the human asked for after seeing it. The balance is a "good idea" (answer 7); its tiles are redrawn to be readable. Waits on the name and approval, the security change included. No game code.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -36,13 +36,18 @@ Round 3 (2026-12-24), after seeing the safe:
 
 **What round 3 settles (Claude's reading):** arrows in place of too low and too high, and far fewer words on every screen, whichever look wins; the balance look is tried beside the safe, which is not dropped until the human says so. The name Safecracker went with the safe, so it is open again.
 
+Round 4 (2026-12-24), after seeing the balance:
+7. "its good idea but i think the letter/tiles are a bit illegible".
+
+**What round 4 settles (Claude's reading):** the balance is the look, once its tiles read well. The mock's tiles are redrawn: letters 17 to 23 units and numbers 13 to 17 in the 360-unit scene, a plainer font, each number on its own pale plate, a gentler tilt (8 degrees at most, was 13), and the letter grid 7 wide with bigger writing.
+
 **What round 1 settles (Claude's reading):** unlimited guesses, and only a word of the right worth ends a run; each guess shows its exact total and whether that is too high or too low; values run 1 to 9 and may repeat; 3 letters are given, at least one a vowel.
 
 Told to the human, who has not commented (so these are Claude's, to confirm with the approval): an anagram of the day's word doesn't count; guesses use Fragments' dictionary; this game takes the "game 3" place ROADMAP gave a word-guessing game, which moves back.
 
 ## The mocks
 Private playable pages with one made-up day (applesauce is 35), each with start, mid game and won, at phone and desktop size, light and dark.
-- **The balance** (now): https://claude.ai/artifact/P3AB6ZazmVmLHF8EtFhfsu, source `docs/research/mocks/m28/balance.html`. A wooden toy: letters are painted blocks on a red board that rocks on a half-moon, a wooden bird in the middle looking at the heavier side. The board tilts by how far off the guess was and levels out on a win.
+- **The balance** (now): https://claude.ai/artifact/P3AB6ZazmVmLHF8EtFhfsu, source `docs/research/mocks/m28/balance.html`. A wooden toy: letters are painted blocks on a red board, held up by a wooden bird that looks at the heavier side. The board tilts by how far off the guess was and levels out on a win.
 - **The safe** (first): https://claude.ai/artifact/3L73ZmSmB8teYFAg24tsaN, source `docs/research/mocks/m28/safecracker.html`. More words than the human wants.
 
 Claude's calls in the balance, for the human to keep or drop:
@@ -55,7 +60,7 @@ Claude's calls in the balance, for the human to keep or drop:
 The fonts load from Google; the build would commit them, as the other games' (a SOURCES.md row for the picked display font, Lilita One in the balance, needs the human's OK).
 
 ## Still open
-1. **The look:** the balance or the safe, and what to change in it.
+1. **The balance's tiles:** do they read well now?
 2. **The name.** Claude's proposal for the balance: Tilt.
 3. **Approval to build,** the security change below included.
 
