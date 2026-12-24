@@ -100,6 +100,12 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
   await expect(letter(page, "a")).toHaveCount(0);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("A 2", { exact: true })).toBeVisible();
+  // The board names the goal, with nothing for the player's own yet, and the given letters are in the drawing too: "triangle"
+  // has one N, the box under the bird the other.
+  await expect(board.getByText("goal", { exact: true })).toBeVisible();
+  await expect(board.getByText("16", { exact: true })).toBeVisible();
+  await expect(board.getByText("?")).toHaveCount(0);
+  await expect(board.getByText("N", { exact: true })).toHaveCount(2);
   expect(await page.evaluate(() => [...document.fonts].some((face) => face.status === "loaded" && /lilita/i.test(face.family)))).toBe(true);
 
   // Notes: two on Z, one on Q, then Z down to one, which the typed word's total takes in.
@@ -110,9 +116,14 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await marks.getByRole("button", { name: "5" }).click();
   await expect(letter(page, "z")).toHaveAccessibleName("z, noted 4, 5");
   await page.getByLabel("Your word").fill("zat");
-  await expect(board.getByText("4+?", { exact: true })).toBeVisible();
+  await expect(board.getByText("4+", { exact: true })).toBeVisible();
   await marks.getByRole("button", { name: "4" }).click();
   await expect(board.getByText("9", { exact: true })).toBeVisible();
+  // The player's own 5 on Z isn't drawn like the given 2s.
+  const drawn = (number: string) => board.getByText(number, { exact: true }).first().evaluate((el) => [getComputedStyle(el).fill, getComputedStyle([...el.parentElement!.querySelectorAll("rect")].at(-1)!).strokeDasharray]);
+  const [own, given] = [await drawn("5"), await drawn("2")];
+  expect(own[0]).not.toBe(given[0]);
+  expect([own[1] === "none", given[1] === "none"]).toEqual([false, true]);
 
   // A text that isn't a word says so and costs nothing; then a guess too high and one too low.
   await guess(page, "zzzqqqzz");
@@ -120,17 +131,25 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
   await guess(page, "zqzqb");
   await expect(guesses(page)).toHaveCount(1);
-  await expect(guesses(page).first()).toHaveText("zqzqb 30");
+  await expect(guesses(page).first()).toHaveText("1 zqzqb 30");
   await expect(guesses(page).first().getByRole("img", { name: "too high" })).toBeVisible();
   await expect(game(page).getByRole("status")).toHaveText("zqzqb weighs 30, too high.");
   await expect(page.getByLabel("Your word")).toHaveValue("");
   await expect(page.getByLabel("Your word")).toBeFocused();
   await waited();
   await guess(page, "zbzb");
-  await expect(guesses(page).first().getByRole("img", { name: "too low" })).toBeVisible();
+  await expect(guesses(page).last().getByRole("img", { name: "too low" })).toBeVisible();
   await expect(game(page).getByText("★ 900 points")).toBeVisible();
   await guess(page, "zqzqb");
   await expect(game(page).getByRole("status")).toHaveText("already tried");
+
+  // Numbered as they were made; by length the shortest is first and keeps its number.
+  await expect(guesses(page)).toHaveText(["1 zqzqb 30", "2 zbzb 14"]);
+  const sort = game(page).getByRole("radiogroup", { name: "Sort guesses" });
+  await sort.getByText("By length").click();
+  await expect(guesses(page)).toHaveText(["2 zbzb 14", "1 zqzqb 30"]);
+  await sort.getByText("In order").click();
+  await expect(guesses(page)).toHaveText(["1 zqzqb 30", "2 zbzb 14"]);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
   await expectFlat(look(page));
   expect(await sideways(page)).toBe(0);
@@ -138,13 +157,13 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   // A reload in the middle: the guesses from the server, the notes from this device.
   await page.reload();
   await expect(guesses(page)).toHaveCount(2);
-  await expect(guesses(page).first()).toHaveText("zbzb 14");
+  await expect(guesses(page).last()).toHaveText("2 zbzb 14");
   await expect(letter(page, "z")).toHaveAccessibleName("z, noted 5");
 
   // The win: level, every value shown, Done to the page.
   await waited();
   await guess(page, "zqa");
-  await expect(guesses(page).first().getByRole("img", { name: "balanced" })).toBeVisible();
+  await expect(guesses(page).last().getByRole("img", { name: "balanced" })).toBeVisible();
   await expect(page.getByLabel("Your word")).toHaveCount(0);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Q 9", { exact: true })).toBeVisible();
   await expect(game(page).getByRole("group", { name: "Letters" }).getByRole("button")).toHaveCount(0);
@@ -180,6 +199,45 @@ test("the board turns with a guess, and not at all with Reduce motion on", { tag
   await guess(page, "zqzqb");
   await expect(guesses(page)).toHaveCount(2);
   expect(await turning()).toBe(0);
+});
+
+// The beat between a word landing and its total (28e), with the page's clock held so nothing depends on how fast it runs.
+test("a word that counts lands and holds its breath before its total shows, unless the next word is typed or motion is reduced", { tag: "@visual" }, async ({ page }, info) => {
+  await addDay();
+  await page.goto("/");
+  await signInAndPick(page, `tiltb${info.project.name[0]}`);
+  await page.clock.install();
+  await page.goto(LETTER_VALUES.path);
+  await start(page).click();
+  const box = page.getByLabel("Your word");
+  await expect(box).toBeVisible();
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+
+  await guess(page, "zbzb");
+  await expect(box).toHaveValue("");
+  const board = game(page).getByRole("img", { name: "triangle weighs 16.", exact: true });
+  await expect(board.getByText("Z", { exact: true })).toHaveCount(2);
+  await expect(guesses(page)).toHaveCount(0);
+  await expect(game(page).getByRole("status")).toHaveText("");
+  await expect(board.getByText("14", { exact: true })).toHaveCount(0);
+  await page.clock.runFor(1200);
+  await expect(guesses(page)).toHaveCount(1);
+  await expect(game(page).getByRole("status")).toHaveText("zbzb weighs 14, too low.");
+
+  // Typing the next word tells the last one's total at once.
+  await waited();
+  await guess(page, "zqzqb");
+  await expect(box).toHaveValue("");
+  await expect(guesses(page)).toHaveCount(1);
+  await box.fill("z");
+  await expect(guesses(page)).toHaveCount(2);
+  await expect(box).toHaveValue("z");
+
+  // With Reduce motion on there is no wait: the win shows with the clock still held.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await waited();
+  await guess(page, "zqa");
+  await expect(guesses(page)).toHaveCount(3);
 });
 
 // What a slow line, a failure or another page can do to a guess.

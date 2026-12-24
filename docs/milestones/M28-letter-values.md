@@ -1,6 +1,6 @@
 # M28 — Game 3: Tilt, the letter-values game
 
-**Status:** done. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else), the last part, is merged (#356, 2026-12-24; the human, on a card: "Yes, merge after my db push", live board included), with its three migrations on the hosted database first. The game shows on each day an admin draws and approves.
+**Status:** in progress: 28e, the screen's polish (answer 10), is built and waits on the human's word to merge (#357); 28a to 28d are merged and live. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else) is merged (#356, 2026-12-24; the human, on a card: "Yes, merge after my db push", live board included), with its three migrations on the hosted database first. The game shows on each day an admin draws and approves.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -53,6 +53,11 @@ Round 6 (2026-12-24), a choice on a card, "Merge Tilt part 1, with two security 
 
 Told to the human before the approval, without comment: an anagram of the day's word doesn't count; guesses use Fragments' dictionary; this game takes the "game 3" place ROADMAP gave a word-guessing game, which moves back.
 
+Round 7 (2026-12-24), after playing it on plor.app, among notes on other pages:
+10. "For the tilt, the actual game screen, I know how it says like which letters are given, but I wish there was like a physical way that's shown aside from the keyboard area where it shows you where the given point values are somewhere in the drawing / whatever. And I think the top part's a little bit lazy. Like it just says the words tilt 35 and question mark. Like I think we could have some more information or a better way of displaying that it's like the score that you have to get, and the question mark kind of is odd as well. Guesses should be numbered and displayed in order. there should be a way to click it where you either display it chronologically or display by length. And when it's displaying your given word, the point values that you're entering in as tentative like guesses shouldn't be the same as just like the actual given ones. Like there should be some sort of distinction, whether it's color or like of the text or the entire tile itself. And just like overall polish, like maybe the way that like when you're typing an answer, maybe like you're preparing to drop it on and then you start dropping it on when you actually answer the question. And then there's a little bit of suspense, like I don't know if coyote time is like the right video game term, but yeah, there's not enough like oomph."
+
+**What round 7 settles (Claude's reading):** 28e, the screen's polish, as designed below. "Coyote time" is read as a held breath: the board comes level and trembles before it tells.
+
 ## The mocks
 Private playable pages with one made-up day (applesauce is 35), each with start, mid game and won, at phone and desktop size, light and dark.
 - **The balance** (now): https://claude.ai/artifact/P3AB6ZazmVmLHF8EtFhfsu, source `docs/research/mocks/m28/balance.html`. A wooden toy: letters are painted blocks on a red board, held up by a wooden bird that looks at the heavier side. The board tilts by how far off the guess was and levels out on a win.
@@ -101,6 +106,13 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - No clock and no giving up. A run open at midnight can still be finished, but scores 0 for its day, as points count only what was scored before midnight (DECISIONS.md, Points ledger).
 - The overall board leaves the game out until the human sets its par from real runs, as Offbeat is now.
 
+### The polish (28e; Claude's design for answer 10)
+- **The given letters in the drawing:** the bird stands on a red box that holds the three given letters as teal blocks, each with its number.
+- **The top:** a teal "goal 35" sign over the day's word, a "you" sign over the player's, and "=" between them, as the two must be equal. The player's sign is an empty dashed outline until there is something to add up. After a guess the "=" gives way to an arrow and how far off it was. No question mark: a word whose letters aren't all known reads "18+".
+- **Guesses:** one a line, numbered, oldest first; from the second one, an "In order" / "By length" switch. By length is shortest first, and each guess keeps its number.
+- **The player's own values:** a dashed paper slip with a red-brown slanted number on the board, and the running total in the same pencil. A given value is painted solid, and an unknown one is an empty hollow.
+- **The drop:** the typed word floats over its raised side, the bird looking up at it. When the guess counts, it falls and thumps, and the board comes level and trembles the same way whatever the word weighs. Then the total, the arrow, the points and the list show together and the board tips. A win makes the blocks jump. Typing the next word skips the wait; Reduce motion has none of it.
+
 ### Security change (approved, answer 8)
 One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values.
 
@@ -134,6 +146,8 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 | 50 everyday words | A day's floor | Claude, a third of the lowest simulated day (145); approved, answer 8 |
 | 0.5 s | Wait between guesses | Fragments' (human, 2026-11-06: "0.5 seconds"); approved here, answer 8 |
 | 100 | Tries at one draw before it gives up | Claude, 28a: every simulated day passed the floor on its first try, so only a missing word list gets there |
+| 1.2 s | From a word's fall to its total (28e): 0.18 to fall, level by 0.6, the rest the held breath | Claude, by eye on the film; the human can change it |
+| 16 up; signs 108 × 38; the box 190 × 36 with 54 × 26 blocks | The drawing's new parts, in its 360-wide units (28e) | Claude, to the mock's scale: 16 is the most that keeps a three-row word clear of its sign |
 | 1,000, −50, floor 250 | Points | Claude's proposal, taken by the human "for now", 2026-12-24, answer 5 |
 
 ## Plan
@@ -143,6 +157,8 @@ One PR each:
 3. **28c, the screen:** play, notes, result, the picked look in light and dark → verify: e2e at phone and desktop size.
 4. **28d, everywhere else:** guests, Today, the points ledger, boards, feed, share, comments, Me → verify: e2e and db tests.
 
+5. **28e, the screen's polish** (answer 10) → verify: `tilt-notes.test.ts` and `e2e/tilt.e2e.ts` at phone and desktop size, and a film the human sees.
+
 The game stays hidden from players until 28d is merged and a day is approved.
 
 ## Removes
@@ -151,6 +167,8 @@ The game stays hidden from players until 28d is merged and a day is approved.
 28b: nothing. It only adds.
 
 28d: `BOTH_GAMES` (now `ALL_GAMES`), the board's own list of game names, and the streak's rule that left Tilt's days out.
+
+28e: the "?" before a guess and in the running total, the two-column newest-first list, and `knownValue` (now `letterValue`, which says whose number it is).
 
 28c: nothing. `e2e/looks.ts`'s check that nothing is raised but what can be pressed is its own function, `expectFlat`, so a look with no free-standing drawings can use it.
 
@@ -174,6 +192,9 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | Plan: guests in 28d | A guest can play at `/play3` too (28c) | The page needs something for a signed-out visitor, and the guest routes were there; the front page's card and what follows a guest's result are 28d's |
 | "Security change (approved, answer 8)" names tables and functions only | Also a trigger that sends a Tilt guess to the live board (28d) | The board moves live for the other two games; the message is the same as theirs, with no word, total or value. Put to the human with the merge |
 | A past day's comments stay shut while the reader's run of that day is open (M08 D6) | A Tilt run that wasn't won doesn't keep them shut (28d) | It is never over, so a player who tried would be locked out for good, while one who never played could read them |
+| "The player's guesses newest first" (A run) | Oldest first, numbered (28e) | Answer 10; the newest is on the board and its sign |
+| The mock's two bare totals over the board | Two signs with "=" or the way to go between them (28e) | Answer 10 |
+| Typed letters land on the board as blocks (the mock) | They float over it, and land when the guess counts (28e) | Answer 10 |
 | Me shows each game's chart and rarest answers | Best, average, days played and a link, as Fragments' (28d) | A Tilt run has nothing else kept that adds up over days |
 
 ## Evidence
@@ -205,6 +226,12 @@ Run 2026-12-24 in the cloud container, on a built app and a local stack with eve
 - `e2e/tilt.e2e.ts`, "a player's run shows on Today, the leaderboard, ...", at 1280 × 720 and 390 × 844: the card before, during and after a run, the share text, a comment, the feed, the leaderboard, Me. `look-bands.e2e.ts` now holds Tilt's band to the same rules as the other two.
 - Found by looking at the pictures and fixed: at 320px "Fragments" broke in two in the leaderboard's four-choice switch; a test holds it, seen failing first.
 - 27 e2e files the change could touch: passed, but for the guest starts, and `frame.e2e.ts`, which starts a browser the container doesn't have. CI runs both.
+
+### 28e
+Run 2026-12-24 in the cloud container, on a built app and a local stack.
+- `npm test`: 933 passed; `tilt-notes.test.ts`'s cases for `letterValue`, `runningTotal` and `listed` failed first without the code. `npm run lint` and `npx tsc --noEmit`: clean.
+- `e2e/tilt.e2e.ts` at 1280 × 720 and 390 × 844: 11 passed. New in it: the goal and the given letters in the drawing, a noted number drawn unlike a given one, the list's order and sort, and, with the page's clock held, that nothing tells the total before the 1.2 seconds are up, that typing cuts them short, and that Reduce motion has no wait. Its 2 guest tests fail in the container, where Cloudflare's bot check is blocked; CI runs them.
+- A film of a whole run at both sizes was looked at frame by frame and sent to the human. Found that way and fixed: a three-row word touched its sign, and a win's true values were in the notes' pencil on the letter keys.
 
 ## Review
 28a, by the `reviewer` agent, 2026-12-24, on `fa68205d`: no defect found in the code.

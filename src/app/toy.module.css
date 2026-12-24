@@ -74,9 +74,55 @@
   text-anchor: middle;
 }
 
-.scene .total {
+/* The signs over the two words, and what is between them (28e). */
+.scene .total,
+.scene .equals {
   font-family: var(--toy-display);
-  font-size: 34px;
+  font-size: 30px;
+}
+
+.scene .open {
+  fill: var(--toy-dim);
+}
+
+.scene .name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.scene .clue .name,
+.scene .clue .total {
+  fill: #fff;
+}
+
+.scene .guess .name,
+.scene .guess .total {
+  fill: var(--toy-on-plate);
+}
+
+.pencil .face {
+  fill: var(--toy-card);
+  stroke: var(--toy-pencil);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+}
+
+.scene .pencil text {
+  fill: var(--toy-pencil);
+}
+
+.go {
+  fill: none;
+  stroke: var(--toy-pencil);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scene .off {
+  fill: var(--toy-pencil);
+  font-family: var(--toy-display);
+  font-size: 22px;
 }
 
 /* The board turns on the bird's head, over the mock's 0.8 seconds with a small overshoot. */
@@ -90,10 +136,100 @@
   transition: transform 0.5s;
 }
 
+/* A guess's drop (docs/milestones/M28-letter-values.md, 28e). Held, the word floats over its side; landing, it falls in
+   0.18 seconds, thumps, and the board comes level and trembles until the total is told, 1.2 seconds in all (src/app/tilt.tsx,
+   BEAT_MS). The floating stops by itself inside 5 seconds (WCAG 2.2 2.2.2). */
+.lift {
+  transform-origin: 271px 190px;
+  transition: transform 0.25s ease-out;
+}
+
+.weight {
+  transform-origin: 271px 190px;
+}
+
+.held .weight {
+  animation: float 0.8s ease-in-out 6 alternate;
+}
+
+.held .guess .tile {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: pop 0.16s ease-out;
+}
+
+.landing .lift {
+  transition: transform 0.18s cubic-bezier(0.6, 0, 1, 0.7);
+}
+
+.landing .weight {
+  animation: thump 0.32s 0.18s ease-out;
+}
+
+.landing .board {
+  transition: transform 0.42s cubic-bezier(0.3, 1.8, 0.5, 1) 0.18s;
+}
+
+.trembling {
+  transform-origin: 180px 196px;
+}
+
+.landing .trembling {
+  animation: tremble 0.12s 0.6s ease-in-out 5 alternate;
+}
+
+/* A win: the blocks jump one after another once the board has settled. */
+.hop {
+  animation: hop 0.45s calc(0.25s + var(--turn) * 0.07s) ease-out 2;
+}
+
+@keyframes float {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+@keyframes thump {
+  30% {
+    transform: scale(1.06, 0.84);
+  }
+  65% {
+    transform: scale(0.98, 1.05);
+  }
+}
+
+@keyframes tremble {
+  from {
+    transform: rotate(-0.7deg);
+  }
+  to {
+    transform: rotate(0.7deg);
+  }
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .board,
-  .eyes {
+  .eyes,
+  .lift {
     transition: none;
+  }
+
+  .held .weight,
+  .held .guess .tile,
+  .hop {
+    animation: none;
   }
 }
 
@@ -163,6 +299,24 @@
 .scene .number {
   font-size: 17px;
   font-weight: 800;
+}
+
+/* The player's own note on a block: the same slip, but dashed, and its number in the light theme's pencil, as the slip is
+   paper in both. A block with no number has an empty hollow. */
+.slip {
+  fill: var(--toy-plate);
+  stroke: #942612;
+  stroke-width: 2;
+  stroke-dasharray: 3.5 2.5;
+}
+
+.scene .pencilled {
+  fill: #942612;
+  font-style: italic;
+}
+
+.hollow {
+  fill: #0003;
 }
 
 .way,
