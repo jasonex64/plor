@@ -108,7 +108,7 @@ async function expectLookBands(page: Page) {
     expect(lightness(light.behindName)).toBeGreaterThan(200);
     expect(lightness(dark.behindName)).toBeLessThan(80);
 
-    // Only the band: the card is Plor's own card in each version, its fill, edge and text the theme's, and neither it,
+    // Only the band: the card is Plor's own card in each version, its fill and text the theme's and no edge (M30), and neither it,
     // the band nor anything under the band has a theme slot of the look's.
     for (const version of ["dark", "light"] as const) {
       await scheme(page, version);
@@ -119,12 +119,12 @@ async function expectLookBands(page: Page) {
           probe.style.color = `var(${name})`;
           return getComputedStyle(probe).color;
         };
-        const theme = { fill: slot("--surface"), edge: slot("--ink"), text: slot("--text") };
+        const theme = { fill: slot("--surface"), edge: "0px", text: slot("--text") };
         probe.remove();
         const style = getComputedStyle(el);
         const page = getComputedStyle(document.body);
         const changed = [el, ...el.children].flatMap((part) => slots.filter((name) => getComputedStyle(part).getPropertyValue(name) !== page.getPropertyValue(name)).map((name) => `${part.tagName.toLowerCase()} ${name}`));
-        return { card: { fill: style.backgroundColor, edge: style.borderTopColor, text: style.color }, theme, changed, parts: el.children.length };
+        return { card: { fill: style.backgroundColor, edge: style.borderTopWidth, text: style.color }, theme, changed, parts: el.children.length };
       }, SLOTS);
       expect(drawn.card, `${game.name}, ${version}`).toEqual(drawn.theme);
       expect(drawn.changed, `${game.name}, ${version}`).toEqual([]);

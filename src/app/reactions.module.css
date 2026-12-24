@@ -51,6 +51,8 @@
   margin: 0;
   padding: 0;
   border: 0;
+  border-radius: 50%;
+  --fill: transparent;
   color: var(--muted);
 }
 
@@ -79,16 +81,16 @@
 }
 
 /* The popover: the kit's card, right under the ⋯ with their right edges lined up (approved placement), over the rows
-   below it. Scoped above the kit's .card, whose padding and gap its full-width items don't take, as the admin phone
-   menu's (admin.module.css .phone .menu). */
+   below it. Scoped above the kit's .card, with a hairline round it, as it floats (M30), and less padding, which
+   its items have of their own. */
 .menu .panel {
   position: absolute;
   top: 100%;
   right: 0;
   z-index: 1;
-  gap: 0;
-  padding: 0;
-  overflow: hidden;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--line);
   transform-origin: top right;
 }
 
@@ -101,7 +103,7 @@
 .action {
   margin: 0;
   border: 0;
-  border-radius: 0;
+  --fill: transparent;
   color: var(--text);
 }
 
@@ -117,8 +119,7 @@
   background: var(--accent);
 }
 
-/* Delete or Report, full width under the emoji, split from them by the admin phone menu's line (admin.module.css
-   .menuLookUp), at the fields' 12px inset (globals.css). */
+/* Delete or Report, full width under the emoji, at the fields' 12px inset (globals.css). */
 .action {
   display: block;
   width: 100%;
@@ -126,10 +127,6 @@
   padding: 0 12px;
   font-weight: 700;
   text-align: left;
-}
-
-.emojis + .action {
-  border-top: 2px solid var(--ink);
 }
 
 @media (hover: hover) {

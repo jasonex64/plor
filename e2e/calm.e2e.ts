@@ -63,7 +63,7 @@ const short = (page: Page) =>
     });
     const drop = (el: Element) => {
       const shadow = getComputedStyle(el).boxShadow;
-      return shadow === "none" ? 0 : parseFloat(shadow.replace(/^rgba?\([^)]*\)\s*/, "").split(/\s+/)[1]);
+      return shadow === "none" ? 0 : parseFloat(shadow.replace(/^\w+\([^)]*\)\s*/, "").split(/\s+/)[1]);
     };
     const low = controls
       .map((el) => ({ el, height: el.getBoundingClientRect().height + drop(el) }))
@@ -209,7 +209,7 @@ test("the streak pill is round and tinted, and the sizes are the new ones", asyn
   await page.goto("/me");
   const tiles = page.getByRole("region", { name: "All games" }).locator("dd");
   await expect(tiles).toHaveCount(4);
-  expect(await page.getByRole("region", { name: "All games" }).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(soft);
+  expect(await page.getByRole("region", { name: "All games" }).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await slot(page, "--soft-card"));
   for (const tile of await tiles.all()) expect(await tile.evaluate((el) => getComputedStyle(el.parentElement!).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
   expect(await fits(tiles.first(), "999,999")).toBe(true);
   await page.setViewportSize(WIDE);

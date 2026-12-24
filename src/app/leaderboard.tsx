@@ -16,7 +16,6 @@ import { GAME, GAMES, OVERALL } from "@/platform/game";
 import { PlaceBadge } from "./place-badge";
 import { PlayerAvatar, PlayerName } from "./player-link";
 import kit from "./kit.module.css";
-import { gameColour } from "./game-colour";
 import styles from "./leaderboard.module.css";
 import { dayText } from "./day-text";
 import { FindPlayer } from "./find-player";
@@ -108,7 +107,7 @@ export function Leaderboard({
 
   const others = board ? board.thisWeek.entries.filter((e) => !e.you).map((e) => ({ key: e.username, name: e.name })) : [];
   return (
-    <section aria-label={title} className={`${kit.card} ${gameColour(game) ?? ""}`}>
+    <section aria-label={title} className={kit.card}>
       <h2>{title}</h2>
       <GameSwitch
         choices={CHOICES}
@@ -264,7 +263,7 @@ export function LeaderboardCard() {
 
   const label = PERIODS[period];
   return (
-    <section aria-label="Leaderboard" className={`${kit.card} ${gameColour(game) ?? ""}`}>
+    <section aria-label="Leaderboard" className={kit.card}>
       {/* Mockup 3's card: the heading with the day it shows as a chip (M14 14b-8b). */}
       <div className={kit.head}>
         <h2>Leaderboard</h2>

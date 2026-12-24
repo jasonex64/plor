@@ -1,8 +1,8 @@
 /* Today's leaderboard card and the weekly boards (docs/milestones/M14-14a-2a-today.md; the approved mockups, rounds 5 to 7), a card of the
    new look (kit.module.css; M14 14b-8b). */
 
-/* Yesterday / This week as mockup 3's segmented control (.seg): one ink-bordered strip, the chosen half filled in ink;
-   not clipped at the corners as the mockup's is, so each choice's focus ring shows (WCAG 2.2 2.4.7).
+/* Yesterday / This week as a segmented control: one filled strip, the chosen part raised out of it by a lighter fill
+   (M30); not clipped at the corners, so each choice's focus ring shows (WCAG 2.2 2.4.7).
    The chosen one is filled and bold, not only coloured (WCAG 2.2 1.4.1; docs/milestones/M14-14b-2c-review-items.md,
    item 17). */
 .switch {
@@ -10,8 +10,10 @@
   /* One row of equal choices: two, or as many as a board switches between (--choices, from GameSwitch). A name keeps its own
      width where an equal share is less, so "Fragments" isn't broken in two on the narrowest phone. */
   grid-template-columns: repeat(var(--choices, 2), minmax(max-content, 1fr));
-  border: 2px solid var(--ink);
-  border-radius: var(--r-small);
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-button);
+  background: var(--fill);
 }
 
 .choice {
@@ -19,9 +21,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  /* With the strip's 2px border, 44px: a field's and a button's height (M14 14b-10, answer 7). */
-  min-height: 40px;
-  background: var(--surface);
+  /* With the strip's 3px each side, 44px: a field's and a button's height (M14 14b-10, answer 7). */
+  min-height: 38px;
+  border-radius: calc(var(--r-button) - 3px);
   color: var(--muted);
   font-size: var(--text-note);
   cursor: pointer;
@@ -42,8 +44,9 @@
 }
 
 .on {
-  background: var(--ink);
-  color: var(--bg);
+  /* Lighter than the strip in a dark theme too, where the card's own surface is the darker of the two. */
+  background: light-dark(var(--surface), color-mix(in srgb, var(--text) 24%, var(--surface)));
+  color: var(--text);
   font-weight: 700;
 }
 

@@ -45,7 +45,7 @@ async function caught(page: Page) {
   await expect(page.locator("#result")).toBeVisible();
 }
 
-test("a disabled button is flat, edged in grey and muted, the accent and small kinds too, in Paper and Night", async ({ page }) => {
+test("a disabled button is flat, edged in a hairline and muted, the accent and small kinds too, in Paper and Night", async ({ page }) => {
   await page.goto("/groups");
   await signInAndPick(page, "cd");
   for (const scheme of ["light", "dark"] as const) {
@@ -66,7 +66,7 @@ test("a disabled button is flat, edged in grey and muted, the accent and small k
         return [s.boxShadow, s.borderTopColor, s.backgroundColor, s.color];
       });
     });
-    const expected = [await slot(page, "--edge"), await slot(page, "--surface"), await slot(page, "--muted")];
+    const expected = [await slot(page, "--line"), await slot(page, "--surface"), await slot(page, "--muted")];
     for (const look of looks) expect(look, scheme).toEqual(["none", ...expected]);
   }
 });

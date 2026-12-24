@@ -93,7 +93,7 @@
   font-size: var(--text-subheading);
 }
 
-/* The game's block beside its name, edged like the kit's tiles, its emblem in the middle (src/app/emblem.tsx; M20
+/* The game's block beside its name, its emblem in the middle (src/app/emblem.tsx; M20
    20n-10, answers 115 and 116). 40px at the default text size; in rem, so it grows with the emblem's 1.5rem. */
 .block {
   display: grid;
@@ -101,7 +101,6 @@
   width: 2.5rem;
   height: 2.5rem;
   flex-shrink: 0;
-  border: 2px solid var(--ink);
   border-radius: var(--r-small);
   background: var(--offbeat);
 }
@@ -131,21 +130,20 @@
 }
 
 /* A day of the calendar (round 7; L46). A played day
-   is edged in ink, as drawn. */
+   is its fill alone (M30). */
 .day {
   box-sizing: border-box;
   aspect-ratio: 1 / 1;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid transparent;
   border-radius: var(--r-cell);
 }
 
 .missed {
-  border-color: var(--edge);
+  background: var(--fill);
 }
 
 .later {
   border-color: var(--line);
-  border-style: dashed;
 }
 
 .today {

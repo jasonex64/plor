@@ -1,6 +1,6 @@
-/* The new look's shared pieces (docs/milestones/M14-14b-8-the-new-look.md; mockup 3's toolkit, "Nearly square (5px)"):
-   a card, a list of bordered rows, chips and badges, and the button kinds beyond the base one (globals.css). One way
-   each: every page takes them from here. Sizes are mockup 3's; colours are the theme's own slots. */
+/* The shared pieces (docs/milestones/M30-filled-kit.md, over docs/milestones/M14-14b-8-the-new-look.md): a card, a list of
+   rows, chips and badges, and the button kinds beyond the base one (globals.css). One way each: every page takes them
+   from here. Colours are the theme's own slots; the corners, fills and lines are globals.css's. */
 
 /* The text sizes every screen uses, defined once here and named by the modules (docs/milestones/
    M20-design-rules-and-clean-up.md, 20f): headings at 30, 24 and 18px (answer 60), the body's 16px, small text at 14, 13
@@ -16,14 +16,14 @@
   --text-label: 0.75rem;
 }
 
-/* A section as a card (mockup 3's .tile): the ink border and the card's corners, flat, as only what can be pressed has a
+/* A section as a card: a lighter surface than the page with the card's corners and no outline (M30), flat, as only what can be pressed has a
    shadow (docs/milestones/M14-14b-10-calm-and-alive.md, answers 3 and 9). */
 .card {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px;
-  border: 2px solid var(--ink);
+  padding: var(--pad-card);
+  border: var(--line-card);
   border-radius: var(--r-card);
   background: var(--surface);
 }
@@ -35,9 +35,10 @@
   margin-top: 16px;
 }
 
-/* The one tinted card on a screen (mockup 3's .tile.soft), in the theme's soft slot. */
+/* The one tinted card on a screen (mockup 3's .tile.soft), its tint laid over the card's own surface, so it is a card and not
+   a stain on the page (M30). */
 .soft {
-  background: var(--soft);
+  background: var(--soft-card);
 }
 
 /* No browser margins on a card's own headings and paragraphs, so the card's gap spaces them, as in mockup 3; at no
@@ -65,11 +66,11 @@
   gap: 8px;
 }
 
-/* A list as bordered rows (mockup 3's ul.list). */
+/* A list as rows, with no outline (M30): your own and the one under the pointer show by their tint. */
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--gap-rows);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -79,8 +80,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
-  border: 1.5px solid var(--ink);
+  padding: var(--pad-row);
+  border: var(--line-row);
   border-radius: var(--r-small);
   background: var(--surface);
 }
@@ -170,13 +171,13 @@
       color var(--quick) var(--ease);
   }
 
-  .row:hover,
   .hover:not(.primary):hover {
-    background: var(--soft);
+    background: var(--hover-own, var(--soft));
     color: var(--text);
   }
 
   .row:hover {
+    background: var(--soft);
     --chip-fill: var(--soft-strong);
   }
 
@@ -184,6 +185,11 @@
   .row.danger:hover,
   .danger:not(.primary):hover:not(:disabled) {
     color: var(--danger);
+  }
+
+  /* Its fill stays too, as red on the accent's tint falls under 4.5:1 in the dark themes; its edge shows instead (M30). */
+  :is(button, a).danger:hover:not(:disabled) {
+    border-color: var(--danger);
   }
 }
 
@@ -220,7 +226,7 @@
   gap: 4px;
   padding: 2px 9px;
   border: 1.5px solid transparent;
-  border-radius: var(--r-small);
+  border-radius: var(--r-chip);
   background: var(--chip-fill, var(--soft));
   color: var(--text);
   font-size: 0.75rem;
@@ -290,7 +296,7 @@ form.chips {
    class (the button-link's .button) whatever order the CSS loads in. */
 
 /* A screen's one main action, and the only raised button (docs/milestones/M20-design-rules-and-clean-up.md, answers 6
-   and 45): filled in the accent, with the ink border and a hard 4px edge below (mockup 3's .btn; 14b-8, answer 9). The
+   and 45): filled in the accent, with no outline and a hard 4px edge below in a darker step of it (M30; --under). The
    face is 40px and the edge 4px, 44px in all (answer 11); the edge's room is kept as margin below it, so in a row it
    ends with a field, not 4px below it. On a device that hovers it lifts 2px, its edge 2px longer so its foot stays
    put; pressed, it drops onto its edge in 80ms (14b-10, answers 12 and 14); neither under reduced motion (WCAG 2.2,
@@ -299,10 +305,10 @@ form.chips {
   min-height: 40px;
   margin-bottom: 4px;
   padding: 0 18px;
-  border: 2px solid var(--ink);
+  border: var(--line-main);
   border-radius: var(--r-button);
   background: var(--accent);
-  box-shadow: var(--shadow-button);
+  box-shadow: 0 4px 0 var(--under);
   color: var(--on-accent);
   font-size: 1.0625rem;
   font-weight: 700;
@@ -325,19 +331,19 @@ button.primary:disabled {
 @media (hover: hover) {
   :is(button, a).primary:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 6px 0 var(--ink);
+    box-shadow: 0 6px 0 var(--under);
   }
 }
 
 :is(button, a).primary:active:not(:disabled) {
   transform: translateY(4px);
-  box-shadow: 0 0 0 var(--ink);
+  box-shadow: 0 0 0 var(--under);
   /* The transform's and the edge's. */
   transition-duration: 80ms, 80ms;
 }
 
 /* The one × for a frame, a dialog or a sheet (M14 L44; docs/milestones/M14-14c-8-plain-game-1.md): the × alone, with no
-   border, in a 44px square that takes the hover rule's fill (answer 38). */
+   border, in a 44px square that takes the hover rule's fill (answer 38), here a circle (M30). */
 button.close {
   display: inline-flex;
   align-items: center;
@@ -347,6 +353,8 @@ button.close {
   margin: 0;
   padding: 0;
   border: 0;
+  border-radius: 50%;
+  --fill: transparent;
 }
 
 /* A flat button set into a row or a line, without the buttons' 8px above and below (mockup 3's .link). */
@@ -354,16 +362,14 @@ button.link {
   margin: 0;
 }
 
-/* A warning drawn as a button or a chip, in the danger colour: the admin's "Tomorrow has no puzzle" (M14 14b-6f), its
+/* A warning drawn as a button or a chip, in the danger colour on a lighter fill, so the text keeps 4.5:1 in every theme (M30): the admin's "Tomorrow has no puzzle" (M14 14b-6f), its
    "Not drafted" day and its last steps before deleting (14b-8d). */
 :is(button, a, span).danger {
-  border-color: var(--danger);
+  --fill: var(--fill-danger);
+  --chip-fill: var(--fill-danger);
+  --hover-fill: var(--fill-danger);
+  --hover-own: var(--fill-danger);
   color: var(--danger);
-}
-
-/* The one outlined chip: a warning keeps its edge, on the card's own fill (M20 20n-9, answer 109). */
-.chip.danger {
-  background: var(--surface);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -374,7 +380,7 @@ button.link {
   :is(button, a).primary:hover:not(:disabled),
   :is(button, a).primary:active:not(:disabled) {
     transform: none;
-    box-shadow: var(--shadow-button);
+    box-shadow: 0 4px 0 var(--under);
   }
 }
 
@@ -412,8 +418,8 @@ button.link {
 }
 
 /* The names box (docs/milestones/M20-design-rules-and-clean-up.md, 20j, answer 53): who used a reaction, under the line
-   it's on and as wide, so a long list wraps there; the reaction chip's padding, border and corners on the surface, in
-   the line's 13px, over what's below it as the reactions' popover is (reactions.module.css .panel). */
+   it's on and as wide, so a long list wraps there; the reaction chip's padding and corners on the surface, a
+   hairline round it as it floats, in the line's 13px, over what's below it as the reactions' popover is (reactions.module.css .panel). */
 .tip {
   position: absolute;
   top: 100%;
@@ -421,7 +427,7 @@ button.link {
   right: 0;
   z-index: 1;
   padding: 1px 8px;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: var(--r-small);
   background: var(--surface);
   color: var(--text);
@@ -446,25 +452,17 @@ button.link {
 }
 
 /* The Balanced look (answers 34 and 56; src/app/admin/kit/looks.module.css, .balanced). A friend's result in the feed
-   keeps its box and carries its game's 4px edge inside its left (20h). A board's row is a hairline in --line with its
-   game's edge, none on the overall board, which is no one game's; your own row the accent edge, in bold. A comment has
-   no box, so the card's ink edge is the one strong line. */
+   carries its game's 4px edge inside its left (20h). On a board your own row is in bold on its tint (M30: no stripe, which
+   bends round a corner, on a board that names its game already). */
+/* Square at the left, so the stripe stays straight. */
 .edge {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
   box-shadow: inset 4px 0 0 var(--game);
 }
 
-.board {
-  border-color: var(--line);
-  box-shadow: inset 4px 0 0 var(--game, transparent);
-}
-
 .board.you {
-  box-shadow: inset 4px 0 0 var(--accent);
   font-weight: 700;
-}
-
-.bare {
-  border-color: transparent;
 }
 
 /* A dropdown with the kit's own arrow, not the browser's (docs/milestones/M20-design-rules-and-clean-up.md, answer 39):
@@ -503,6 +501,7 @@ button.link {
   margin: 0;
   padding: 0;
   border: 0;
+  --fill: transparent;
   font-size: 1.125rem;
   color: var(--muted);
 }

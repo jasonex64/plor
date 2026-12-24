@@ -126,3 +126,28 @@ test("a switch's reply landing before a picked theme is saved leaves the page on
   gates[1]();
   await expect(group.getByRole("radio", { name: "Ink", exact: true })).toBeChecked();
 });
+
+// M30 (docs/milestones/M30-filled-kit.md; the human, 2026-12-24: "if it's in the same like area of the screen, I want
+// it to be the same size, roughly"): every row's button is one width and height, in one column.
+test("the settings sheet's buttons are one size, in one column", { tag: "@visual" }, async ({ page }) => {
+  await page.goto("/");
+  await signInAndPick(page, "ye");
+  await page.getByRole("button", { name: "Settings" }).filter({ visible: true }).click();
+  const sheet = sheetOf(page);
+  const controls = [
+    sheet.getByRole("button", { name: "Change username" }),
+    sheet.getByRole("button", { name: "Set display name" }),
+    sheet.getByRole("link", { name: /About Plor/ }),
+    sheet.getByRole("link", { name: /[Pp]rivacy/ }),
+    sheet.getByRole("button", { name: "Sign out", exact: true }),
+    sheet.getByRole("button", { name: "Delete…" }),
+  ];
+  const boxes: { x: number; width: number; height: number }[] = [];
+  for (const control of controls) {
+    await expect(control).toBeVisible();
+    const { x, width, height } = (await control.boundingBox())!;
+    boxes.push({ x, width, height });
+  }
+  expect(boxes).toEqual(boxes.map(() => boxes[0]));
+  expect(boxes[0].height).toBe(44);
+});

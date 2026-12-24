@@ -9,8 +9,7 @@
   box-sizing: border-box;
   height: 64px;
   background: var(--surface);
-  /* The new look's 2px ink rule (mockup 3's .tabs; M14 14b-8). */
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 
 .word,
@@ -97,7 +96,8 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--r-small);
+  border-radius: 50%;
+  --fill: transparent;
 }
 
 .tabs {
@@ -167,8 +167,8 @@
   }
 }
 
-/* The current tab: a box behind the icon and bold text, not colour alone (WCAG 2.2 1.4.1); the box is mockup 3's current
-   tab, the soft fill outlined in ink with small corners (M14 14b-8). */
+/* The current tab: a box behind the icon and bold text, not colour alone (WCAG 2.2 1.4.1); the box is the
+   soft fill with the small corners (M30). */
 .on {
   color: var(--text);
   font-weight: 700;
@@ -176,7 +176,6 @@
 
 .on .icon {
   background: var(--soft);
-  outline: 2px solid var(--ink);
   border-radius: var(--r-small);
 }
 
@@ -199,7 +198,7 @@
     flex-direction: column;
     gap: 20px;
     border-top: 0;
-    border-right: 2px solid var(--ink);
+    border-right: 1px solid var(--line);
   }
 
   .word {
@@ -248,10 +247,9 @@
     width: auto;
   }
 
-  /* The current item, as mockup 3's sidebar draws it: the soft fill and a 2px ink border, flat (M14 14b-10, answer 3). */
+  /* The current item, the soft fill alone (M30). */
   .on {
     background: var(--soft);
-    border-color: var(--ink);
   }
 }
 
@@ -281,7 +279,6 @@
 
   .on .icon {
     background: none;
-    outline: 0;
   }
 
   /* Settings at the sidebar's foot (round 7, board 3). */
@@ -294,6 +291,7 @@
     /* The wordmark's 12px, so the gear starts on its left edge (answer 42). */
     padding: 0 12px;
     border: 0;
+    --fill: transparent;
     border-radius: var(--r-small);
     font-size: var(--text-body);
     font-weight: 700;
@@ -312,7 +310,7 @@
 
   /* In the admin area, Admin is the current section, as a tab is (round 10). */
   .admin[aria-current] {
-    border: 2px solid var(--ink);
+    border-top-color: transparent;
     border-radius: var(--r-small);
     background: var(--soft);
     color: var(--text);
@@ -335,7 +333,7 @@
   justify-content: space-between;
   gap: 12px;
   background: var(--surface);
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line);
   font-weight: 700;
 }
 
@@ -346,7 +344,7 @@
     left: 280px;
     right: var(--right-column, 0);
     border-top: 0;
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 1px solid var(--line);
   }
 }
 

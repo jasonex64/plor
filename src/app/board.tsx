@@ -31,7 +31,6 @@ import { useOpen } from "./open";
 import { ordinal } from "./ordinal";
 import styles from "./board.module.css";
 import kit from "./kit.module.css";
-import { gameColour } from "./game-colour";
 import { gameName } from "./feed-logic";
 import { LiveStatus } from "./live-status";
 import { errorText } from "./messages";
@@ -153,7 +152,7 @@ export function Board({
   }
 
   return (
-    <section aria-label="Friends today" className={`${kit.card} ${gameColour(shown) ?? ""}`}>
+    <section aria-label="Friends today" className={kit.card}>
       <h2>Friends today</h2>
       <LiveStatus channel={channel} />
       {/* The games with a day today, when the page doesn't name one and there are two (answers 56 and 57). */}
@@ -219,7 +218,7 @@ function FriendRow({
   const [open, setOpen] = useOpen();
   const standing = stands(f, game, rounds, questions);
   return (
-    <li className={`${kit.row} ${kit.board}`}>
+    <li className={kit.row}>
       <details className={styles.friend} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary>
           <Avatar name={f.name} />

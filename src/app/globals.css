@@ -8,7 +8,8 @@
 :root,
 [data-theme="paper"] {
   color-scheme: light;
-  --bg: #fafaf8;
+  /* A step darker than the card, which has no outline to set it apart (docs/milestones/M30-filled-kit.md). */
+  --bg: #f0f0ec;
   --surface: #ffffff;
   --text: #1a1a18;
   --muted: #5f5f5a;
@@ -393,17 +394,38 @@ label {
   display: block;
 }
 
-/* The new look's kit (docs/milestones/M14-14b-8-the-new-look.md; mockup 3, "Nearly square (5px)"): nearly square
-   corners, and borders and hard shadows in the ink, each theme's own text colour. On every element that carries a
-   theme too, so a theme tile draws in its own ink. */
+/* The filled kit (docs/milestones/M30-filled-kit.md; the human, 2026-12-24: "yeah ets do filled"): round corners, and no
+   outline but on what is typed in or picked from. A button is a soft fill, a card a lighter surface, and the main button
+   stands on a darker step of its own accent. Each is worked out from the theme's own slots, so a new theme declares none
+   of them; src/app/colors.test.ts checks their contrast. On every element that carries a theme too, so a theme tile
+   draws in its own. */
 :root,
 [data-theme] {
   --ink: var(--text);
-  --r-card: 5px;
-  --r-button: 5px;
-  --r-small: 4px;
-  --r-cell: 2px;
-  --shadow-button: 0 4px 0 var(--ink);
+  --r-card: 20px;
+  --r-button: 12px;
+  --r-small: 12px;
+  --r-chip: 999px;
+  --r-cell: 6px;
+  /* Clear tints of the text, so a button shows on the page as well as on a card; under danger text an opaque one,
+     so its contrast is the same wherever it lies. */
+  --fill: color-mix(in srgb, var(--text) 8%, transparent);
+  --fill-danger: color-mix(in srgb, var(--text) 4%, var(--surface));
+  --soft-card: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  --under: color-mix(in srgb, var(--accent) 68%, #000000);
+  --line-card: 0px solid transparent;
+  /* Clear, not none: the size stays and an edge shows where the system draws its own colours, as a chip's does. */
+  --line-button: 1.5px solid transparent;
+  --line-main: 2px solid transparent;
+  --line-row: 1.5px solid transparent;
+  --line-field: 1.5px solid var(--edge);
+  --line-disabled: var(--line);
+  --pad-card: 18px;
+  --pad-row: 10px 12px;
+  --pad-button: 16px;
+  --gap-rows: 4px;
+  --r-band: var(--r-card);
+  --hover-fill: var(--soft-strong);
   /* 14b-10b's motion: 200ms, quick out with a soft settle (docs/milestones/M14-14b-10-calm-and-alive.md, answers 14
      and 26). */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -412,6 +434,29 @@ label {
      Connections' 300ms (answer 35), the fade at Atlassian's xlong 400ms (answer 36). */
   --pop: 300ms;
   --fade: 400ms;
+}
+
+/* A game's own screens keep the look drawn for them (DECISIONS.md, 2026-11-28): outlined in their own ink, with the
+   corners each look sets (doodle, album and toy .module.css, whose own values win over these). */
+:where([data-look]) {
+  --r-card: 5px;
+  --r-chip: var(--r-small);
+  --fill: transparent;
+  --fill-danger: transparent;
+  --soft-card: var(--soft);
+  --under: var(--ink);
+  --line-card: 2px solid var(--ink);
+  --line-button: 1.5px solid var(--ink);
+  --line-main: 2px solid var(--ink);
+  --line-row: 1.5px solid var(--ink);
+  --line-field: 2px solid var(--ink);
+  --line-disabled: var(--edge);
+  --pad-card: 14px;
+  --pad-row: 8px 10px;
+  --pad-button: 10px;
+  --gap-rows: 8px;
+  --r-band: 3px;
+  --hover-fill: var(--soft);
 }
 
 /* The comment box and the pickers take the page's font (M14 14b-6d: one font for all text) at the inputs' 16px, so iOS
@@ -429,13 +474,13 @@ button {
   font-size: 1rem;
 }
 
-/* Fields: a 2px ink border and small corners (mockup 3's input, textarea and select). */
+/* Fields keep an outline, in the control outline's colour, so a box to type in never looks like a button (M30). */
 input,
 textarea,
 select {
   color: var(--text);
   background: var(--surface);
-  border: 2px solid var(--ink);
+  border: var(--line-field);
   border-radius: var(--r-small);
 }
 
@@ -459,24 +504,24 @@ input {
   margin: 8px 0;
 }
 
-/* Buttons are flat: a 1.5px ink outline, the small corners, no shadow and no press, 14px 700, at the buttons' one 44px
-   height (mockup 3's .link; 14b-10, answer 7). The raised look is the main action's alone, the kit's .primary, and
+/* Buttons are flat: a soft fill with no outline (M30), no shadow and no press, 14px 700, at the buttons' one 44px
+   height (14b-10, answer 7). The raised look is the main action's alone, the kit's .primary, and
    the hover rule is the kit's (docs/milestones/M20-design-rules-and-clean-up.md, answers 6, 37 and 45). */
 button {
   min-height: 44px;
   margin: 8px 0;
-  padding: 0 10px;
+  padding: 0 var(--pad-button);
   color: var(--text);
-  border: 1.5px solid var(--ink);
+  border: var(--line-button);
   border-radius: var(--r-small);
   cursor: pointer;
   font-size: 0.875rem;
   font-weight: 700;
 }
 
-/* No fill, at no specificity, so the hover rule below, a button's own class and the main button's fill each win. */
+/* The fill, at no specificity, so the hover rule below, a button's own class and the main button's fill each win. */
 :where(button) {
-  background: none;
+  background: var(--fill);
 }
 
 /* The hover rule (kit.module.css) on every button: the soft fill and the text colour under the pointer, over --quick
@@ -490,7 +535,7 @@ button {
   }
 
   :where(button:hover:not(:disabled)) {
-    background: var(--soft);
+    background: var(--hover-fill);
     color: var(--text);
   }
 }
@@ -501,11 +546,11 @@ button {
   }
 }
 
-/* A disabled button looks it: flat, a grey edge on the surface, muted text, no pointer, whatever its kind (docs/milestones/M14-14b-19-controls-layout-and-state.md,
+/* A disabled button looks it: flat, a hairline on the surface, muted text, no pointer, whatever its kind (docs/milestones/M14-14b-19-controls-layout-and-state.md,
    answer 6). :root lifts it over the kit's kinds (kit.module.css, :is(button, a).primary and the rest), which it used to
    tie with, so the look depended on the order the CSS loaded in. */
 :root button:disabled {
-  border-color: var(--edge);
+  border-color: var(--line-disabled);
   background: var(--surface);
   box-shadow: none;
   color: var(--muted);

@@ -339,7 +339,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
                 <div
                   className={
                     item.kind === "comment"
-                      ? `${kit.row} ${kit.bare} ${commentStyles.comment}`
+                      ? `${kit.row} ${commentStyles.comment}`
                       : `${kit.row} ${commentStyles.comment} ${kit.edge} ${gameColour(item.game)}`
                   }
                 >
