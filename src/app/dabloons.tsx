@@ -91,9 +91,10 @@ function Shown({ payment, onLanded, onError }: { payment: Payment; onLanded: (id
   const [leaving, setLeaving] = useState(false);
   const coin = useRef<HTMLSpanElement>(null);
   const air = useRef<HTMLDivElement>(null);
+  // Seen once it has had its time or a tap: one cut short, by a game, a closed page or another tab, shows again.
   useEffect(() => {
-    api("/api/dabloons/seen", { method: "POST", body: { payment: id } }).catch(onError);
-  }, [id, onError]);
+    if (leaving) api("/api/dabloons/seen", { method: "POST", body: { payment: id } }).catch(onError);
+  }, [leaving, id, onError]);
   useEffect(() => {
     if (leaving) return;
     const timer = setTimeout(() => setLeaving(true), STAY_MS[reason]);

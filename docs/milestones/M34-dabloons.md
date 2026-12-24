@@ -42,7 +42,7 @@ Claude's calls, for the human to change:
 - **34a, the mock:** the coin, the counter and the pop-up (made; `docs/research/mocks/34a/`).
 - **34b, earning:** the two tables, the daily amount, the bonus for all three, the counter and the pop-up.
 - **34c, the weekly pay.**
-- **34d, the shop of profile frames:** its own questions first (which frames, where they show, prices).
+- **34d, the shop of frames:** the human, 2026-12-24: "think of frames as like whenever on leaderboard or whatever. Like right now, there's no outline that separates between like your little place in the leaderboard ranking", "You can think of some of them as like common, some of them as like legendary." So a frame goes round a player's place on a board. Ten are being drawn first; prices are still to ask.
 
 ## Source
 - The human's words and answers above.
@@ -111,17 +111,19 @@ Nothing: no code is replaced.
 | Source says | We built | Why different |
 |---|---|---|
 | Points ledger: a row is written once its day is closed | A daily payment is written as soon as a game is finished | The pop-up has to show it then; a finished run doesn't unfinish, and the streak on a day can't change later, so the amount is the same whenever it is asked for |
-| The mock: "+10" at 44px, game icons at 34px, a counter that counts up in 0.3 s and bumps | 30px, the app's 24px `GameIcon`, the app's `CountUp` (0.6 s), no bump | The kit's largest size (`src/app/font-sizes.test.ts`), and one way to do each thing |
-| The mock's pop-up shows whenever it is due | It waits while a game covers the counter or the tab is out of view | "It shouldn't just be like passively deposited into your account" |
+| The mock: "+10" at 44px, game icons at 34px, a counter that counts up in 0.3 s and bumps, 0.35 s before the next pop-up | 30px, the app's 24px `GameIcon`, the app's `CountUp` (0.6 s), no bump, the next pop-up at once | The kit's largest size (`src/app/font-sizes.test.ts`), and one way to do each thing |
+| The mock's pop-up shows whenever it is due | It waits while a game covers the counter or the tab is out of view, and one cut short shows again | "It shouldn't just be like passively deposited into your account" |
 
 ## Evidence
 34b, 2026-12-24, in a cloud container against the local stack:
 - `npx vitest run src/dabloons src/app/api/dabloons --no-file-parallelism`: 10 passed (days 1 to 8 and a miss, one started game, the launch day, all three and two games, acknowledging, two connections at once, the routes).
 - `npx supabase test db`: 47 files, 900 tests, PASS (`dabloons.test.sql`; `private_schema.test.sql` holds every private table shut to the Data API roles).
-- `npx playwright test dabloons streak`: 9 passed, `dabloons.e2e.ts` at phone and computer size, with and without reduced motion.
+- `npx playwright test dabloons streak`: 10 passed, `dabloons.e2e.ts` at phone and computer size, with and without reduced motion.
 - `npm test`: 80 files, 3456 passed; `npx tsc --noEmit` and `npx eslint src e2e`: clean.
 - The whole e2e suite and its videos: PR #363's CI (`e2e-videos`).
 
 34a, https://claude.ai/artifact/9aLsPNDhMeS5m4kSGbc7Ah (private): `node docs/research/mocks/34a/check.mjs <folder>`, 2026-12-24: every line "ok", exit 0.
 
 ## Review
+
+34b, the `reviewer` agent, 2026-12-24, on `125152f`: no wrong payout, double payment or security hole; two blocking findings, both fixed. (1) Nothing tested that the pop-up waits under a game or in a tab out of view: now `e2e/dabloons.e2e.ts`, "a payment waits while…", which fails with either guard removed. (2) PR #363's description was still 34a's. Of the rest, a payment was marked seen as its pop-up appeared, so one cut short was lost: fixed, as the same test shows. Left, in ROADMAP's "Next revision": a run that times out with no clock bar, and the last total kept per browser.

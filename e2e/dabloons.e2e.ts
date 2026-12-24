@@ -2,7 +2,8 @@
 // shows by itself after a finished game. What is paid, and when, is src/dabloons/dabloons.db.test.ts's.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, playToEnd, signInAndPick } from "./players";
+import { asked } from "./game";
+import { RUN, play, playToEnd, signInAndPick } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 
@@ -76,4 +77,44 @@ test("payments not shown yet are shown on opening, one after the other, and a ta
   await expect(counter(page, 25)).toBeVisible();
   await expect(counter(page, 35)).toBeVisible();
   await expect(popup(page)).toHaveCount(0);
+});
+
+// It waits for the player: not in a tab out of view, nor under a game, which covers the counter. One cut short comes back.
+test("a payment waits while the tab is out of view or a game is in play, and shows again if it was cut short", async ({ page }) => {
+  // Playwright's pages always count as in view, so the test says when this one isn't.
+  await page.addInitScript(() => {
+    let view: DocumentVisibilityState = window.sessionStorage.getItem("test.view") === "hidden" ? "hidden" : "visible";
+    Object.defineProperty(document, "visibilityState", { get: () => view });
+    window.addEventListener("test.view", (event) => {
+      view = (event as CustomEvent<DocumentVisibilityState>).detail;
+      window.sessionStorage.setItem("test.view", view);
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+  });
+  const turnTab = (view: DocumentVisibilityState) => page.evaluate((detail) => void window.dispatchEvent(new CustomEvent("test.view", { detail })), view);
+  await page.goto("/");
+  await signInAndPick(page, "dw");
+  await expect(counter(page, 0)).toBeVisible();
+  await DB.query("insert into private.dabloon_ledger (user_id, reason, day, amount) select id, 'daily', private.today() - 1, 15 from auth.users where email = $1", [
+    `${RUN}-dw@example.test`,
+  ]);
+  await turnTab("hidden");
+  await page.reload();
+  // The counter shows once the payment is read, and leaves out what hasn't been shown.
+  await expect(counter(page, 0)).toBeVisible();
+  await expect(popup(page)).toHaveCount(0);
+  await play(page);
+  await asked(page, "Name an animal");
+  await turnTab("visible");
+  await expect(popup(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Back to Today" }).click();
+  await expect(popup(page)).toContainText("You got 15 dabloons");
+  // Cut short: the tab goes out of view and the page is opened again.
+  await turnTab("hidden");
+  await expect(popup(page)).toHaveCount(0);
+  await page.reload();
+  await expect(counter(page, 0)).toBeVisible();
+  await turnTab("visible");
+  await expect(popup(page)).toContainText("You got 15 dabloons");
+  await expect(counter(page, 15)).toBeVisible();
 });

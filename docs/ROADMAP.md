@@ -195,6 +195,10 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] The guest peek's words are a borderless card on a blurred card (`src/app/guest-peek.module.css`): look at it in CI's video. Found in its review.
 - [ ] DESIGN.md still cites old line numbers for the kit and `globals.css` on rows M30 didn't rewrite. Found in its review.
 
+**For M34** (34b's review, 2026-12-24)
+- A run that times out while the player is elsewhere with no clock bar, such as Fragments left on its last round, is paid and shown at the next game's end or the next opening, not at once (`src/app/dabloons.tsx`, `useDabloons`).
+- The last total shown is kept per browser, not per account, so a second account on the same browser counts up from the first one's number (`src/app/shell.tsx`, `DabloonPill`; `src/app/shown.ts`).
+
 **For M29** (the build, 2026-12-24)
 - [ ] A friend who finishes Fragments or Tilt isn't announced to a player who hasn't finished that game (M12 12d), so that icon on Friends today waits for the next load. "Finished" gives nothing of the day away, so the broadcast could send it: a security change, for the human.
 - [ ] Reactions to runs given before M29 stay in `private.reaction`, read by nothing, and the database still broadcasts `run_reactions_changed`, which no page hears now. Drop both in a later migration, once no open page is older than M29.
