@@ -65,6 +65,7 @@ Claude's calls in the balance, for the human to keep or drop:
 The fonts load from Google; the build would commit them, as the other games' (a SOURCES.md row for the picked display font, Lilita One in the balance, needs the human's OK).
 
 ## Still open
+- **The two additions to the security change** (28a, below): the human's OK, asked with the merge.
 - **The display font.** Lilita One needs its own SOURCES.md row and the human's OK before 28c commits it.
 
 ## Hypothesis and measurement
@@ -99,7 +100,11 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - The overall board leaves the game out until the human sets its par from real runs, as Offbeat is now.
 
 ### Security change (approved, answer 8)
-One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values. For that to be true, the values can't sit in `private.puzzle`, which `plor_app` reads whole: 28a puts them in `private.letter_values_key`, granted to no role. Drawing reads the dictionary's everyday words through `private.everyday_words`, admins only.
+One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values. 
+
+**Added in 28a, after answer 8, so waiting on the human's own OK before the merge:**
+- `private.letter_values_key`, a table granted to no role, holding each day's 26 values. They can't sit in `private.puzzle`, which `plor_app` reads whole, if the functions are to be the only way to them.
+- `private.everyday_words`, an admin-only function `plor_app` may run, giving Draw the dictionary's everyday words. Until now `plor_app` could not read any list of them.
 
 ## Acceptance criteria
 - [x] The same seed draws the same day, and 1,000 seeds all pass the day's rules (unit test).
@@ -119,6 +124,7 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 |---|---|---|
 | 1 to 9 | A letter's value | human, 2026-12-24, answer 3 |
 | 3 given, at least 1 vowel | The start | human, 2026-12-24, answer 3 and the idea |
+| 18 common letters (`etaoinshrdlucmfwyp`) | The given letters besides the vowel come from these | Claude, as simulated: a given Q or X helps nobody |
 | No limit | Guesses | human, 2026-12-24, answer 2 |
 | 8 to 10 letters, 6 different | The day's word | Claude, as simulated; approved, answer 8 |
 | 50 everyday words | A day's floor | Claude, a third of the lowest simulated day (145); approved, answer 8 |
@@ -145,7 +151,7 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | Source says | We built | Why different |
 |---|---|---|
 | The target is never stored (the ticket as first drafted) | Approval works it out and stores it in the day | The values it comes from are no longer readable beside it |
-| "two new tables for guesses, plus the database functions" (what the human approved) | Also `private.letter_values_key`, which no role may read | `plor_app` reads `private.puzzle` whole, so values stored there would be readable by any route; this makes "the only thing allowed to read the secret values" true |
+| "two new tables for guesses, plus the database functions" (what the human approved) | Also `private.letter_values_key`, granted to no role, and `private.everyday_words` for Draw, both to be OKed with the merge | `plor_app` reads `private.puzzle` whole, so values stored there would be readable by any route; this makes "the only thing allowed to read the secret values" true |
 | DECISIONS, Puzzle drafting: days are files in a PR | Drawn and approved on the admin page | The repo is public and a day's values are its whole answer |
 | DECISIONS, one shared streak: a day with an approved puzzle in any game counts | Only Offbeat's and Fragments' days count until 28d | A Tilt day approved while players can't open it would have broken their streaks |
 
@@ -158,5 +164,6 @@ Run 2026-12-24 in the cloud container, on a local stack with every migration.
 - `letter-values-days.e2e.ts` at desktop and phone size, with `clock-approval`, `substring-days`, `admin-area` and `buttons`: passed. The page was looked at in both sizes.
 
 ## Review
-- Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+28a, by the `reviewer` agent, 2026-12-24, on `fa68205d`: no defect found in the code.
+- Blocking findings and how each was fixed: the key table and `private.everyday_words` were written up as covered by answer 8, which names neither; now marked as added after it and put to the human with the merge. The PR's title and text still described a docs-only ticket; rewritten.
+- Deferred to ROADMAP "Next revision": five items, For M28.

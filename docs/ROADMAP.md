@@ -168,6 +168,13 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] Helpers written twice: `shiftDay` (`src/app/day-text.ts:8`) and `daysBefore` (`src/friends/leaderboard.ts:79`) are one date shift with the sign flipped; `oneDecimal` is in both `src/game/par.ts:6` and `src/game/percentile.ts:6`. Found in the 2026-11-23 audit (A8; `docs/audits/2026-11-23-weekly-audit.md`).
 - [ ] `fix-today-board-no-profile` (review 2026-12-01): the weekly, yesterday and group leaderboard routes have no check for a signed-in person with no profile; they don't crash on one and no error was seen from them. Which screen sent today's board that request in CI (two `unhandled route error`s in run 46210740124's log) was not found: a page open while its account is deleted, or the moment between signing in and picking a username, are guesses.
 
+**For M28** (28a's review, 2026-12-24)
+- [ ] Approving a Tilt day checks its format only: an admin's own request could store a word not in the dictionary, a listed one, or a day too few words match. The page sends the drawn day unchanged.
+- [ ] `e2e/letter-values-days.e2e.ts` expects its made-up `zq` words, so it fails on a local stack with the real dictionary loaded (CI loads none; not run).
+- [ ] `letter-values/route.db.test.ts`'s "too few words" case asserts 503 only where no real dictionary is loaded.
+- [ ] DESIGN.md's `/admin/puzzles` paragraph cites lines of `puzzles.tsx` that had already moved before M28.
+- [ ] DECISIONS says the key table is granted to no role; Postgres's own read-all roles hold SELECT on it, as on every private table. Whether RLS stops each wasn't tested.
+
 **For M26** (26a's and 26b's reviews, 2026-12-01)
 - `scripts/research.db.test.ts`: its setup hook timed out at 10 s in CI's `db` check on two docs-only PRs (#338 on 2026-12-01, https://github.com/jasonex64/plor/actions/runs/46608806007, and #344 on 2026-12-02, https://github.com/jasonex64/plor/actions/runs/46847976482), while the same commit's other `db` run passed each time. Find what the hook waits on, or give it the time it needs.
 - 26b's review, read from the code and not run in a browser: with the writing box open, a window resized across 1200px moves the Feed's column in the page (`src/app/side-column.tsx:35-44`, `remove()` then `appendChild`); a modal `<dialog>` taken out of the page leaves the top layer but keeps `open`, so the box is probably then open with no dimmed page and the page behind it in reach. No text is lost. `e2e/player-screens.e2e.ts:82` and `e2e/screen-readers.e2e.ts:212` cross the width with the box open and check only its text and focus: have them check `:modal`, and close or reopen the box on the move if it fails.
