@@ -253,7 +253,7 @@ test("a group's details, thread and members are closed headings that open on a t
   await expect(group.getByRole("combobox", { name: "Group" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Group leaderboard" }).getByRole("radiogroup", { name: "Game" })).toBeVisible();
   await expect(details.locator("summary")).toHaveText("Group details");
-  await expect(thread.locator("summary")).toHaveText("Comments");
+  await expect(thread.locator("summary")).toHaveText("Comments0 comments");
   await expect(members.locator("summary")).toHaveText("Members1 member");
   for (const closed of [details, thread.locator("details"), members.locator("details")]) {
     await expect(closed).not.toHaveAttribute("open");

@@ -94,4 +94,10 @@ On this branch, in the cloud container, 2026-12-24. Guest-run tests fail there b
 - The db test files touched, with friends' and Me's: 17 files, 145 passed.
 - Playwright, 30 files, the ones that show anything changed here, at 1280 × 720 and, where tagged, 390 × 844: every test passed but four guest-run ones (`clock.e2e.ts`, `tilt.e2e.ts`), which stop at Cloudflare's check. CI runs the whole suite.
 - `npx tsc --noEmit`, `npm run lint`, `npm run build`: clean.
+- The first CI run failed two tests the local files had missed: a closed Comments card now always shows its count (`groups.e2e.ts`), and a time-up no longer reads Friends today again (`jumps-and-finds.e2e.ts`). Both are meant, and the tests say so now.
 - Looked at, before and after, phone and computer, light and dark.
+
+## Review
+The `reviewer` agent, 2026-12-24, on `3b04b4b0`; nothing found wrong in who can read, post or react, the feed's cursor or the migration.
+- Blocking findings and how each was fixed: the two e2e tests above, updated; the privacy page didn't say strangers see the friend count, one phrase added, its wording for the human; the CI videos, linked from the PR once CI is green.
+- Deferred to ROADMAP "Next revision": "For M29".

@@ -10,7 +10,7 @@ export default function Privacy() {
   return (
     <main className="reading">
       <h1>Plor privacy policy</h1>
-      <p>Last updated: 2026-12-01</p>
+      <p>Last updated: 2026-12-24</p>
       <p>
         Plor (plor.app) is a small daily word game. This page says what we keep about you, why, and how to have it
         deleted. Questions: <a href="mailto:privacy@plor.app">privacy@plor.app</a>.
@@ -53,12 +53,12 @@ export default function Privacy() {
           <strong>Your friends:</strong> who you are friends with. Your friends can see your username and your display
           name if you set one.
         </li>
-        {/* The next three: docs/milestones/M17-profiles-and-friend-requests.md, "17c design", Privacy page (answer 33). */}
+        {/* The next three: docs/milestones/M17-profiles-and-friend-requests.md, "17c design", Privacy page (answer 33); the friend count: docs/milestones/M29-declutter.md. */}
         <li>
           <strong>Your profile and who can find it:</strong> any signed-in player can look you up by your exact
           username (not by display name or part of a username) and open your profile. A signed-in player who isn&apos;t
-          your friend sees your username, your display name if you set one, your points, days played and streaks, and
-          your best and average results in the daily game. Your friends also see when you started playing, your
+          your friend sees your username, your display name if you set one, how many friends you have (not who),
+          your points, days played and streaks, and your best and average results in the daily game. Your friends also see when you started playing, your
           calendar of days played this month and a chart of your last 7 days. Nobody who is signed
           out can see a profile. If you change your username, the old one still opens your profile for 30 days and no
           one else can take it; if you delete your account in that time, the old username is freed at once.

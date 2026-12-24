@@ -70,22 +70,22 @@ test("the result comes into view when Result is tapped, and not again by itself 
   await expect(page.getByRole("main").getByRole("link", { name: "Result" })).toHaveCount(0);
 });
 
-test("a time-up on the Friends tab reloads the board alone (answer 7)", async ({ browser }) => {
+// Friends today lights a friend's icon whether or not the player has finished, so their own time-up changes nothing on the
+// tab (docs/milestones/M29-declutter.md; before it the board was read again).
+test("a time-up on the Friends tab reloads nothing on it (answer 7)", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: PHONE })).newPage();
   test.slow();
   await page.goto("/");
   await signInAndPick(page, "zt");
   await inPlayOnFriends(page);
   // The parts that stay: marked, so a remount (a new node) shows.
-  const kept = [page.getByRole("region", { name: "Friends leaderboard" }), page.getByRole("region", { name: "Your friends" })];
+  const kept = [page.getByRole("region", { name: "Friends today" }), page.getByRole("region", { name: "Friends leaderboard" }), page.getByRole("region", { name: "Your friends" })];
   for (const part of kept) await part.evaluate((el) => el.setAttribute("data-kept", ""));
   const asked: string[] = [];
   page.on("request", (r) => void asked.push(new URL(r.url()).pathname));
-  const board = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/board");
 
   await timedOut(page);
-  await board;
   await page.waitForLoadState("networkidle");
-  expect(asked.filter((path) => path.startsWith("/api/leaderboard") || path.startsWith("/api/friends"))).toEqual([]);
+  expect(asked.filter((path) => path.startsWith("/api/board") || path.startsWith("/api/leaderboard") || path.startsWith("/api/friends"))).toEqual([]);
   for (const part of kept) await expect(part).toHaveAttribute("data-kept");
 });
