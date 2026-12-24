@@ -1,4 +1,4 @@
-// 14b-13, the reactions behind a ⋯ menu (docs/milestones/M14-14b-13-reactions-menu.md): a comment or a friend's run
+// 14b-13, the reactions behind a ⋯ menu (docs/milestones/M14-14b-13-reactions-menu.md): a comment
 // shows only the reactions people used, as small text with yours tinted; a ⋯ at its top right opens a popover of the
 // five emoji and Delete or Report, which closes on a pick, Escape, a press outside, focus leaving or another ⋯ opening
 // (WAI-ARIA APG Disclosure).
@@ -47,7 +47,7 @@ const soft = (page: Page) =>
     return color;
   });
 
-test("reactions sit behind each comment's and run's ⋯, and its popover closes the APG disclosure's way", async ({ browser }) => {
+test("reactions sit behind each comment's ⋯, and its popover closes the APG disclosure's way", async ({ browser }) => {
   test.slow();
   const friend = await (await browser.newContext({ viewport: PHONE, permissions: ["clipboard-read", "clipboard-write"] })).newPage();
   await friend.goto("/friends");
@@ -163,17 +163,6 @@ test("reactions sit behind each comment's and run's ⋯, and its popover closes 
   await more.click();
   await expect(theirs.getByRole("button", { name: "😂" })).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
-
-  // A friend's run on the board: the same ⋯, named for the run, with only the emoji.
-  await page.goto("/friends");
-  const run = page.getByRole("region", { name: "Friends today" }).locator(":scope > ul > li").filter({ hasText: `ra${RUN}` });
-  // In the opened row (M25 25a).
-  await run.locator("summary").click();
-  const runMore = run.getByRole("button", { name: `React to ra${RUN}'s run` });
-  await expect(run.getByRole("button", { name: "👍" })).toHaveCount(0);
-  await runMore.click();
-  await expect(run.getByRole("group", { name: "Reactions" }).getByRole("button")).toHaveText([...REACTIONS]);
-  await expect(run.getByRole("button", { name: /^(Report|Delete)$/ })).toHaveCount(0);
 });
 
 test("under reduced motion the popover doesn't pop in", async ({ browser }) => {
@@ -186,10 +175,10 @@ test("under reduced motion the popover doesn't pop in", async ({ browser }) => {
   await befriend(page, "rd", friend, "rc");
   await caught(friend);
   await caught(page);
-  await page.goto("/friends");
-  const run = page.getByRole("region", { name: "Friends today" }).locator(":scope > ul > li").filter({ hasText: `rc${RUN}` });
-  await run.locator("summary").click();
-  await run.getByRole("button", { name: `React to rc${RUN}'s run` }).click();
-  const panel = run.getByRole("group", { name: "Reactions" }).locator("xpath=ancestor::*[@id][1]");
+  await comment(friend, "Hold still.");
+  await page.goto("/");
+  const theirs = page.getByRole("region", { name: "Feed" }).getByRole("article").filter({ hasText: "Hold still." });
+  await theirs.getByRole("button", { name: `Actions for rc${RUN}'s comment` }).click();
+  const panel = theirs.getByRole("group", { name: "Reactions" }).locator("xpath=ancestor::*[@id][1]");
   expect(await panel.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
 });

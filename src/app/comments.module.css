@@ -14,3 +14,12 @@
 .nowrap {
   white-space: nowrap;
 }
+
+/* The name with its author's games beside it, the icons under a name too long for one line with them. */
+.who {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}

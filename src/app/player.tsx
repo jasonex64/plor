@@ -113,6 +113,7 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
     <StatsCards
       name={player.name}
       username={player.username}
+      friends={player.friends}
       since={player.since}
       totals={player.totals}
       offbeat={player.offbeat}

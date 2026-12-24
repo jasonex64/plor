@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { FeedItem } from "@/comments/feed-page";
-import { dateLine, mergeFirstPage, neighbourComment, postableGames } from "./feed-logic";
+import { dateLine, mergeFirstPage, neighbourComment } from "./feed-logic";
 
 // An item at an instant: only what the merge reads.
 const at = (n: number) => `2026-11-14T10:${String(n).padStart(2, "0")}:00.000000Z`;
 const comment = (id: string, n: number, body = id): FeedItem => ({
-  kind: "comment",
-  game: "offbeat",
   date: "2026-11-14",
   at: at(n),
   username: "u",
@@ -14,10 +12,11 @@ const comment = (id: string, n: number, body = id): FeedItem => ({
   mine: false,
   id,
   body,
+  played: ["offbeat"],
   group: null,
   reactions: { counts: [], mine: null },
 });
-const ids = (items: FeedItem[]) => items.map((i) => (i.kind === "comment" ? i.id : "result"));
+const ids = (items: FeedItem[]) => items.map((i) => i.id);
 
 describe("the date line (answer 49)", () => {
   it("is none for today, Yesterday for the day before, then the app's date style", () => {
@@ -26,14 +25,6 @@ describe("the date line (answer 49)", () => {
     expect(dateLine("2026-11-12", "2026-11-14")).toBe("Thu 12 Nov");
     // Across a month's edge.
     expect(dateLine("2026-10-31", "2026-11-01")).toBe("Yesterday");
-  });
-});
-
-describe("the games the comment box offers (answer 23)", () => {
-  it("are the games finished today, Offbeat first, by their shown names", () => {
-    expect(postableGames([])).toEqual([]);
-    expect(postableGames(["substrings"]).map((g) => g.name)).toEqual(["Fragments"]);
-    expect(postableGames(["substrings", "offbeat"]).map((g) => g.name)).toEqual(["Offbeat", "Fragments"]);
   });
 });
 
@@ -80,16 +71,15 @@ describe("a nudge's first page merged into what is loaded", () => {
 });
 
 describe("where focus goes when a comment leaves", () => {
-  const result = (n: number): FeedItem => ({ kind: "result", game: "offbeat", date: "2026-11-14", at: at(n), username: "u", name: "u", mine: true, userId: "x", blurred: true });
-  const items = [comment("a", 9), result(8), comment("b", 7), comment("c", 6), result(5)];
+  const items = [comment("a", 9), comment("b", 7), comment("c", 6)];
 
-  it("is the next comment down, passing over results", () => {
-    expect(neighbourComment(items, 0)).toBe("c:b");
-    expect(neighbourComment(items, 2)).toBe("c:c");
+  it("is the next comment down", () => {
+    expect(neighbourComment(items, 0)).toBe("b");
+    expect(neighbourComment(items, 1)).toBe("c");
   });
 
   it("is the comment above when it was the last, and none when it was the only one", () => {
-    expect(neighbourComment(items, 3)).toBe("c:b");
-    expect(neighbourComment([comment("a", 9), result(8)], 0)).toBeNull();
+    expect(neighbourComment(items, 2)).toBe("b");
+    expect(neighbourComment([comment("a", 9)], 0)).toBeNull();
   });
 });

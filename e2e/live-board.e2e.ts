@@ -1,6 +1,6 @@
 // The live board with two real browsers (docs/milestones/M07-friends-and-live-board.md, 7c): two players sign in
-// with emailed codes, become friends by a friend request, and one sees the other start without reloading, and
-// the run's question and points as it goes, whether or not the watcher has played (M23 answer 47).
+// with emailed codes, become friends by a friend request, and one sees the other's game light up as they finish it,
+// without reloading, whether or not the watcher has played (docs/milestones/M29-declutter.md).
 // Reactions (M08 8b), reports (8c) and comments and reactions arriving live (8d) are checked once both have played.
 // The board is on the Friends tab and the game and the feed on Today (docs/milestones/M14-14a-1-shell.md), so the
 // players move between them. A second test restarts Realtime and checks that the page refetches the board with
@@ -9,6 +9,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { execSync } from "node:child_process";
 import { answerBox, finishClockRun } from "./game";
+import { GAME } from "../src/platform/game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { currentSlot, localStack } from "../scripts/slot.ts";
 import { RUN, play, sent, signInAndPick, befriend, openBoard, playToEnd, commentBox, postButton } from "./players";
@@ -55,27 +56,21 @@ test("a friend's run shows up live, with no spoiler", async ({ browser }) => {
   await DB.query("update private.profile set created_at = now() - interval '14 days' where username = any($1::text[])", [[playerName, watcherName]]);
 
   await openBoard(watcher);
-  // The plain list of friends, not the lists inside a row.
-  const row = watcher.getByRole("region", { name: "Friends today" }).locator(":scope > ul > li").filter({ hasText: playerName });
-  await expect(row).toHaveText(`${playerName}: Not yet`);
+  const icons = watcher.getByRole("region", { name: "Friends today" }).locator(":scope > ul > li").filter({ hasText: playerName }).getByRole("img");
+  await expect(icons).toHaveAccessibleName("No game finished yet");
 
-  // The player starts; the watcher's page shows the points without a reload, though the watcher hasn't played. The
-  // closed row is the name and the points (M25 25a).
-  const started = `${playerName}: 0 points`;
+  // The player plays; the watcher's page lights the game's icon without a reload, though the watcher hasn't played
+  // (docs/milestones/M29-declutter.md).
   await player.goto("/");
   await play(player);
-  await expect(row).toHaveText(started);
-  // The status that changed fades in over 400ms (M20 20k-2, answers 57 and 58); the name beside it doesn't move.
-  const status = row.locator("span[class*='status']");
-  expect(await status.evaluate((el) => [/fade/.test(getComputedStyle(el).animationName), getComputedStyle(el).animationDuration])).toEqual([true, "0.4s"]);
-  expect(await row.locator("span[class*='name']").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   await finishClockRun(player);
   await expect(player.getByText("0 points", { exact: true })).toBeVisible();
-  // The board as the server gives it: the run is over, with its points.
+  await expect(icons).toHaveAccessibleName(`Finished ${GAME.name}`);
+  // The board as the server gives it says the same.
   await openBoard(watcher);
-  await expect(row).toHaveText(`${playerName}: 0 points`);
+  await expect(icons).toHaveAccessibleName(`Finished ${GAME.name}`);
 
-  // Once the watcher has played too, the friend's row can be reacted to.
+  // Once the watcher has played too, their streak and the leaderboard say so, and they can react to comments.
   await watcher.goto("/");
   await playToEnd(watcher);
   await expect(watcher.getByText("0 points", { exact: true })).toBeVisible();
@@ -100,58 +95,6 @@ test("a friend's run shows up live, with no spoiler", async ({ browser }) => {
     `${playerName}: 0 points`,
     `${watcherName} (you): 0 points`,
   ]);
-  // Closed, the row is the name and the points, with no control but
-  // itself; opened (M25 25a), it has the ⋯ for reacting (M08 8b; 14b-13), there only now that the watcher has finished,
-  // and showing without a hover, as the row was opened for it.
-  const more = row.getByRole("button", { name: `React to ${playerName}'s run` });
-  await expect(row).toHaveText(`${playerName}: 0 points`);
-  await expect(more).toHaveCount(0);
-  await row.locator("summary").click();
-  await expect(more).toBeVisible();
-  await watcher.mouse.move(0, 0);
-  await expect.poll(() => more.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-  // On a phone the opened row's ⋯ is inside the row and nothing pushes the page sideways.
-  // Measured once the row has laid out again at the new width: straight after the resize it can still be the old one
-  // (it failed twice that way, in PR #149's and #152's CI).
-  await watcher.setViewportSize({ width: 390, height: 844 });
-  await expect
-    .poll(async () => {
-      const [dots, box] = [(await more.boundingBox())!, (await row.boundingBox())!];
-      return dots.x >= box.x && dots.x + dots.width <= box.x + box.width;
-    })
-    .toBe(true);
-  expect(await watcher.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-
-  // The watcher reacts to the friend's run by tapping (M08 8b): another emoji replaces the first, and the same one
-  // again removes it. The player's open board shows each change without a reload (8d).
-  await openBoard(player);
-  // Each pick is from the run's ⋯ (14b-13), whose popover shows the watcher's own pressed; the counts are in the row's
-  // summary.
-  const pick = async (emoji: string) => {
-    await more.click();
-    await row.getByRole("button", { name: emoji }).click();
-  };
-  await pick("👍");
-  await expect(row.getByText(/^👍 1/)).toHaveText("👍 1, yours");
-  await pick("❤️");
-  await expect(row.getByText(/^❤️ 1/)).toHaveText("❤️ 1, yours");
-  await expect(row.getByText(/^👍/)).toHaveCount(0);
-  await more.click();
-  await expect(row.getByRole("button", { name: "❤️" })).toHaveAttribute("aria-pressed", "true");
-  await expect(row.getByRole("button", { name: "👍" })).toHaveAttribute("aria-pressed", "false");
-  await watcher.keyboard.press("Escape");
-  // Two taps on one row are one held action: only the last is sent (docs/milestones/M14-14b-6-feel-and-polish.md, P2).
-  await sent(watcher, "/api/reactions");
-  await expect(player.getByText("Reactions on your run: ❤️ 1")).toBeVisible();
-  // Read once: "Reactions on your run, ❤️ 1"; a friend's row keeps "Reactions" (14b-23, answer 6).
-  const mineRead = player.getByRole("region", { name: "Friends today" }).getByRole("paragraph").filter({ hasText: "Reactions on your run" });
-  await expect(mineRead).toMatchAriaSnapshot(`- paragraph:\n  - group "Reactions on your run": ❤️ 1`);
-  await expect(row.getByRole("group", { name: "Reactions", exact: true })).toBeVisible();
-  await pick("❤️");
-  await expect(row.getByText(/^❤️/)).toHaveCount(0);
-  await sent(watcher, "/api/reactions");
-  await expect(player.getByText("Reactions on your run")).toHaveCount(0);
-
   // The player comments, and it reaches the watcher's open page; the watcher's reaction on it reaches the player's
   // (8d). Then the watcher reports it and a second one, and they're gone for the watcher at once (8c, D5). Made an
   // admin, the watcher finds them on the reported-comments page, keeps the second (M14 14b-2b-2b), which stays for the
@@ -166,10 +109,23 @@ test("a friend's run shows up live, with no spoiler", async ({ browser }) => {
   await sent(player, "/api/comments");
   const watcherComment = watcher.getByRole("region", { name: "Feed" }).getByRole("article").filter({ hasText: body });
   await expect(watcherComment).toBeVisible();
-  await watcherComment.getByRole("button", { name: /^Actions for / }).click();
-  await watcherComment.getByRole("button", { name: "😂" }).click();
+  // Another emoji replaces the first, and the same one again removes it (M08 8b).
+  const pick = async (emoji: string) => {
+    await watcherComment.getByRole("button", { name: /^Actions for / }).click();
+    await watcherComment.getByRole("button", { name: emoji }).click();
+  };
+  await pick("👍");
+  await expect(watcherComment.getByText(/^👍 1/)).toHaveText("👍 1, yours");
+  await pick("😂");
+  await expect(watcherComment.getByText(/^😂 1/)).toHaveText("😂 1, yours");
+  await expect(watcherComment.getByText(/^👍/)).toHaveCount(0);
+  // Two taps on one comment are one held action: only the last is sent (docs/milestones/M14-14b-6-feel-and-polish.md, P2).
   await sent(watcher, "/api/reactions");
   await expect(playerComment.getByText(/^😂 1/)).toHaveText("😂 1");
+  await pick("😂");
+  await expect(watcherComment.getByText(/^😂/)).toHaveCount(0);
+  await sent(watcher, "/api/reactions");
+  await expect(playerComment.getByText(/^😂/)).toHaveCount(0);
   const kept = `keep me ${RUN}`;
   await (await commentBox(player)).fill(kept);
   await postButton(player).click();
@@ -207,15 +163,13 @@ test("a friend's run shows up live, with no spoiler", async ({ browser }) => {
   await expect(playerComment).toHaveCount(0);
   await expect(player.getByRole("region", { name: "Feed" }).getByRole("article").filter({ hasText: kept })).toBeVisible();
   await watcher.goto("/");
-  // The kept comment is hidden for the watcher who reported it, and the deleted one is gone: no comment in their feed (their
-  // friend's and their own results are items, so the feed isn't empty).
-  await expect(watcher.getByRole("region", { name: "Feed" }).getByRole("feed")).toBeVisible();
+  // The kept comment is hidden for the watcher who reported it, and the deleted one is gone: so their feed is empty.
+  await expect(watcher.getByRole("region", { name: "Feed" }).getByText("No comments yet.")).toBeVisible();
   await expect(watcher.getByRole("region", { name: "Feed" }).getByRole("article").filter({ hasText: /report me|keep me/ })).toHaveCount(0);
 
   // Every change came over Realtime as a nudge, and no frame either page received holds a comment's text.
   const received = [...framesOf.values()].flat().join("\n");
   expect(received).toContain("comments_changed");
-  expect(received).toContain("run_reactions_changed");
   expect(received).not.toContain(body);
   expect(received).not.toContain(kept);
 });

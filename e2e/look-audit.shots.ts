@@ -355,12 +355,12 @@ test("the look audit: every screen, at both sizes, in each theme", async ({ brow
       const friendsBoard = page.getByRole("region", { name: "Friends leaderboard", exact: true });
       // The other two boards, Fragments' today and the overall one by last week.
       await shoot(page, look, "friends-board-fragments-today", async () => {
-        await friendsBoard.getByRole("radiogroup", { name: "Game" }).getByText(SUBSTRINGS.name, { exact: true }).click();
+        await friendsBoard.getByRole("radiogroup", { name: "Game" }).getByRole("radio", { name: SUBSTRINGS.name, exact: true }).check();
         await friendsBoard.getByRole("radiogroup", { name: "Period" }).getByRole("radio", { name: "Today", exact: true }).check();
         await expect(friendsBoard.getByRole("alert")).toHaveCount(0);
       });
       await shoot(page, look, "friends-board-overall-last-week", async () => {
-        await friendsBoard.getByRole("radiogroup", { name: "Game" }).getByText(OVERALL.name, { exact: true }).click();
+        await friendsBoard.getByRole("radiogroup", { name: "Game" }).getByRole("radio", { name: OVERALL.name, exact: true }).check();
         await friendsBoard.getByRole("radiogroup", { name: "Period" }).getByRole("radio", { name: "Last week", exact: true }).check();
         await expect(friendsBoard.getByRole("alert")).toHaveCount(0);
       });

@@ -121,8 +121,9 @@ test("Today's leaderboard card has its Period's three choices on one line", asyn
 });
 
 // Criterion 4, as the human's answer 21 changed it (2026-11-13, "The comment shows"): a friend's comment comes whole to a
-// viewer who hasn't played; only a friend's result is blurred (e2e/feed.e2e.ts).
-test("before playing, a friend's comment is in the feed whole, with its game; their result is blurred", async ({ browser }) => {
+// viewer who hasn't played, with an icon for the game its author finished in place of a game's name, and the friend's
+// result is nowhere in the feed (docs/milestones/M29-declutter.md).
+test("before playing, a friend's comment is in the feed whole, with the icon of the game they finished and no result", async ({ browser }) => {
   const viewer = await player(browser, "tc");
   const friend = await (await browser.newContext({ viewport: PHONE })).newPage();
   await friend.goto("/friends");
@@ -133,8 +134,8 @@ test("before playing, a friend's comment is in the feed whole, with its game; th
   const body = `the words ${RUN}`;
   await (await commentBox(friend)).fill(body);
   await postButton(friend).click();
-  // Posted on the game screen, whose feed is `${GAME.name} comments` (14a-2c); Today's below stays "Feed".
-  await expect(friend.getByRole("region", { name: `${GAME.name} comments` }).getByText(body)).toBeVisible();
+  // Posted on the game screen, whose thread is the day's; Today's below stays "Feed".
+  await expect(friend.getByRole("region", { name: "Comments" }).getByText(body)).toBeVisible();
   await sent(friend, "/api/comments");
 
   await viewer.goto("/");
@@ -142,16 +143,16 @@ test("before playing, a friend's comment is in the feed whole, with its game; th
   const item = feed.getByRole("article").filter({ hasText: body });
   await expect(item).toHaveCount(1);
   await expect(item.locator("strong")).toHaveText(`td${RUN}`);
-  await expect(item).toContainText(`${GAME.name} · Friends`);
-  // The friend's result of the game the viewer hasn't played is the blurred item: a prompt in place of how it ended.
-  const result = feed.getByRole("article").filter({ has: viewer.getByRole("link", { name: "Play to see", exact: true }) });
-  await expect(result).toHaveCount(1);
-  await expect(result).not.toContainText(body);
+  await expect(item.getByRole("img", { name: `Finished ${GAME.name}`, exact: true })).toBeVisible();
+  await expect(item).not.toContainText(GAME.name);
+  // The comment is the feed's only item: no line for the friend's run.
+  await expect(feed.getByRole("article")).toHaveCount(1);
+  await expect(feed).not.toContainText(/points|Play to see/);
   // The feed's names carry the avatar slot (docs/milestones/M14-14a-3a-me.md, criterion 6), and so does the friend's row
-  // on the live board.
+  // on Friends today.
   await expect(item.locator("[data-initial='T']")).toHaveCount(1);
   await viewer.goto("/friends");
-  const row = viewer.getByRole("region", { name: "Friends today" }).getByRole("listitem").filter({ hasText: `td${RUN}:` });
+  const row = viewer.getByRole("region", { name: "Friends today" }).getByRole("listitem").filter({ hasText: `td${RUN}` });
   await expect(row.locator("[data-initial='T']")).toHaveCount(1);
 });
 

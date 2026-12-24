@@ -110,11 +110,10 @@ test("a name opens its profile on the board, the leaderboard, the feed and a gro
   const toProfile = (region: ReturnType<Page["getByRole"]>, name: string, href: string) => expect(region.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
 
   await page.goto("/friends");
-  // On Friends today the whole row opens, and the way to the profile is the Profile link inside it (M25 25a, answer 6).
+  // On Friends today the whole row is the link, with no Profile button (docs/milestones/M29-declutter.md).
   const today = page.getByRole("region", { name: "Friends today" });
-  await expect(today.getByRole("link", { name: friend, exact: true })).toHaveCount(0);
-  await today.locator("summary").filter({ hasText: friend }).click();
-  await toProfile(today, "Profile", `/u/${friend}`);
+  await toProfile(today, `${friend} No game finished yet`, `/u/${friend}`);
+  await expect(today.getByRole("link", { name: "Profile", exact: true })).toHaveCount(0);
   const board = page.getByRole("region", { name: "Friends leaderboard" });
   // Today's board waits for the viewer's own run; the week's doesn't.
   await board.getByRole("radiogroup", { name: "Period", exact: true }).getByText("This week", { exact: true }).click();
@@ -126,7 +125,14 @@ test("a name opens its profile on the board, the leaderboard, the feed and a gro
   // The initial isn't underlined as a link's text is.
   expect(await board.locator(`a[href="/u/${friend}"][aria-hidden="true"]`).evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe("none");
 
-  await toProfile(page.getByRole("region", { name: "Feed" }), friend, `/u/${friend}`);
+  // The picture beside a comment opens the profile as the name does, which says how many friends they have; so does Me.
+  const feed = page.getByRole("region", { name: "Feed" });
+  await toProfile(feed, friend, `/u/${friend}`);
+  await feed.locator(`a[href="/u/${friend}"][aria-hidden="true"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/u/${friend}$`));
+  await expect(page.getByRole("main").getByText("1 friend", { exact: true }).filter({ visible: true })).toHaveCount(1);
+  await page.goto("/me");
+  await expect(page.getByRole("main").getByText("1 friend", { exact: true }).filter({ visible: true })).toHaveCount(1);
 
   await page.goto("/groups");
   await page.getByRole("region", { name: "Groups" }).getByLabel("New group's name").fill("Name Club");

@@ -46,7 +46,7 @@ export function MeStats({ timeUps }: { timeUps: number }) {
         </div>
       </Skeleton>
     );
-  return <StatsCards own name={me.username} since={me.since} totals={me.totals} offbeat={me.offbeat} fragments={me.fragments} tilt={me.tilt} month={me.month} />;
+  return <StatsCards own name={me.username} friends={me.friends} since={me.since} totals={me.totals} offbeat={me.offbeat} fragments={me.fragments} tilt={me.tilt} month={me.month} />;
 }
 
 // A player's stats as cards: the Me tab's (own), and another player's profile, which shows what Me shows
@@ -59,6 +59,7 @@ export function StatsCards({
   own = false,
   name,
   username,
+  friends,
   since,
   totals,
   offbeat,
@@ -67,18 +68,20 @@ export function StatsCards({
   month,
   recent,
   children,
-}: Pick<Me, "totals" | "offbeat"> &
+}: Pick<Me, "friends" | "totals" | "offbeat"> &
   Partial<Pick<Me, "since" | "month" | "fragments" | "tilt">> & { own?: boolean; name: string; username?: string; recent?: Stats["days"]; children?: ReactNode }) {
   const count = (key: string, value: number) => (own ? <CountUp name={key} value={value} /> : value.toLocaleString("en-US"));
   const me = { totals, offbeat };
   return (
     <div className={styles.me}>
-      {/* Mockup 3's Me (M14 14b-8c): the player as a card, the big avatar, the name, when they began as a chip. */}
+      {/* Mockup 3's Me (M14 14b-8c): the player as a card, the big avatar, the name, how many friends they have
+          (docs/milestones/M29-declutter.md) and when they began as chips. */}
       <div className={`${kit.card} ${styles.header}`}>
         <Avatar name={name} large />
         <div className={styles.who}>
           <h2 className={styles.name}>{name}</h2>
           {username && username !== name && <span className={kit.chip}>{username}</span>}
+          <span className={kit.chip}>{friends === 1 ? "1 friend" : `${friends.toLocaleString("en-US")} friends`}</span>
           {since && <span className={kit.chip}>Playing since {dateText(since, { day: "numeric", month: "short", year: "numeric" })}</span>}
         </div>
       </div>

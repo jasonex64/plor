@@ -283,3 +283,37 @@ test("a starred friend comes first in Your friends and on Friends today, after a
   await expect(rows).toContainText(["Abe", "Zed"]);
   await expect(today).toContainText(["Abe", "Zed"]);
 });
+
+// The human, 2026-12-24 (docs/milestones/M29-declutter.md): "you click the ... and it says remove or block, like the text is
+// like all vertical for some reason".
+test("the words in a friend's ⋯ menu each stay on one line, inside the screen", { tag: "@visual" }, async ({ page, browser }) => {
+  test.slow(); // two sign-ins and a friendship made on the screens
+  // The test runs at phone and desktop size at once, so each size has its own players.
+  const size = page.viewportSize()!.width < 600 ? "p" : "d";
+  await page.goto("/friends");
+  await signInAndPick(page, `fw${size}m`);
+  const other = await (await browser.newContext({ viewport: page.viewportSize() })).newPage();
+  await other.goto("/friends");
+  await signInAndPick(other, `fw${size}o`);
+  await befriend(page, `fw${size}m`, other, `fw${size}o`);
+  await other.context().close();
+  await page.goto("/friends");
+  await openCard(page, "Your friends");
+  await friends(page).getByRole("button", { name: /^Actions for / }).click();
+  // Measured once it has popped in: mid-pop it's scaled down (kit .pop).
+  await friends(page).getByRole("button", { name: "Block", exact: true }).evaluate((el) => Promise.all(document.getAnimations().filter((a) => (a.effect as KeyframeEffect).target?.contains(el)).map((a) => a.finished)));
+  for (const word of ["Remove", "Block"]) {
+    const action = friends(page).getByRole("button", { name: word, exact: true });
+    await expect(action).toBeVisible();
+    const lines = await action.evaluate((el) => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      return new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size;
+    });
+    expect(lines, word).toBe(1);
+    const box = (await action.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+});

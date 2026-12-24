@@ -8,7 +8,6 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { getBoard } from "@/friends/board";
 import { listFriends, setFavourite } from "@/friends/friends";
 import { AppError } from "@/lib/http";
-import { GAME_ID } from "@/platform/game";
 import { createGroup, listGroups, setGroupStar } from "./groups";
 import { localStack } from "../../scripts/slot.ts";
 
@@ -77,7 +76,7 @@ it("two moves of one player's star at the same moment always leave exactly one s
 // live board, and never by the friend's star on them.
 it("puts a player's favourites first in their friends list and on their live board, from either side of the pair, and nobody else's", async () => {
   const listed = async (viewer: string) => (await listFriends(app, viewer)).map((f) => f.name);
-  const board = async (viewer: string) => (await getBoard(app, viewer, GAME_ID)).friends;
+  const board = async (viewer: string) => (await getBoard(app, viewer)).friends;
   const orders = async (viewer: string) => [await listed(viewer), (await board(viewer)).map((f) => f.name)];
 
   // Ann is the first of both her pairs: her star on Cy puts Cy above Bea.

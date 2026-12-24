@@ -45,7 +45,7 @@ import { FragmentsScreen } from "./fragments";
 import { TiltScreen } from "./tilt";
 import { OffbeatScreen } from "./offbeat";
 import { SideColumn } from "./side-column";
-import { TodayCards, type CardsView } from "./today-cards";
+import { TodayCards } from "./today-cards";
 import { SIGN_IN_HREF, signInOpen } from "./sign-in-open";
 import { LoadingStatus, PageSkeleton } from "./skeleton";
 import { StreakRanks } from "./streak";
@@ -316,7 +316,7 @@ export function PlayFirst() {
           <SignIn onSignedIn={loadMe} />
         </div>
       )}
-      <TodayCards family="guest" raise={!open} day={day} timeUps={0} onOver={NOTHING} onDayOver={nextDay} onView={NOTHING} />
+      <TodayCards family="guest" raise={!open} day={day} timeUps={0} onOver={NOTHING} onDayOver={nextDay} />
     </>
   );
 }
@@ -362,8 +362,8 @@ export function TodayTab() {
 }
 
 export function FriendsTab() {
-  const { player, timeUps, requestsChanged } = usePlayer();
-  return <Friends username={player.username} timeUps={timeUps} onRequestsChanged={requestsChanged} />;
+  const { requestsChanged } = usePlayer();
+  return <Friends onRequestsChanged={requestsChanged} />;
 }
 
 export function MeTab() {
@@ -613,15 +613,11 @@ function Today({ username, name, timeUps }: { username: string; name: string; ti
   const nextDay = useCallback(() => setDay((d) => d + 1), []);
 
   const wide = useMinWidth(768);
-  // The board's game: the only card's, or the front card's while the cards are a carousel; with the cards side by side the
-  // board has its own switch, opened on the game left to play (16f-6, answers 4 and 57).
-  const [view, setView] = useState<CardsView | null>(null);
-  const boardGame = view && (view.games.length === 1 ? view.games[0] : view.wide ? undefined : view.games[view.at]);
 
   return (
     <div className={styles.today}>
       <div className={styles.game}>
-        <TodayCards day={day} timeUps={timeUps} onOver={setRunOver} onDayOver={nextDay} onView={setView} />
+        <TodayCards day={day} timeUps={timeUps} onOver={setRunOver} onDayOver={nextDay} />
         {/* Read again when the day turns, a run times out or the player's run ends (M20 20n-6b). */}
         <PlaceStrip key={`place-${day}-${timeUps}-${runOver}`} />
       </div>
@@ -629,8 +625,7 @@ function Today({ username, name, timeUps }: { username: string; name: string; ti
           human's answer 19). */}
       {wide && (
         <SideColumn label="Your circle" inPlace className={styles.side}>
-          {/* Again on a time-up too: how friends' runs ended shows once the player's is over (src/friends/board.ts). */}
-          {view && <Board key={`board-${day}-${timeUps}`} username={username} betterWithFriends={false} game={boardGame ?? undefined} initial={view.games[view.front]} />}
+          <Board key={`board-${day}`} betterWithFriends={false} />
           <LeaderboardCard key={`card-${day}`} />
         </SideColumn>
       )}
@@ -690,7 +685,7 @@ function FriendsFeed({ username, name, timeUps }: { username: string; name: stri
 // (human, 2026-10-25: "friends list should be in the friends tab"; "Below the boards (Recommended)";
 // docs/milestones/M14-14a-3b-settings.md). With no game on the page,
 // the time to the reset comes from the run's state, and the boards start again at midnight Pacific (M11 H6).
-function Friends({ username, timeUps, onRequestsChanged }: { username: string; timeUps: number; onRequestsChanged: () => void }) {
+function Friends({ onRequestsChanged }: { onRequestsChanged: () => void }) {
   const [day, setDay] = useState(0);
   // Held in an object, so each answer starts the timer again even when it repeats the last (0 right at midnight), and
   // the next reset still fires (14b-2c-1, item 5).
@@ -714,13 +709,10 @@ function Friends({ username, timeUps, onRequestsChanged }: { username: string; t
     return () => clearTimeout(timer);
   }, [reset]);
 
-  // The board starts again when the clock bar's time runs out too: how friends' runs ended shows once the player's is
-  // over (src/friends/board.ts). Nothing else on the tab changes then, so only the board does (docs/milestones/M14-14b-23-small-jumps-and-finds.md,
-  // answer 7).
   return (
     <Fragment key={day}>
       {error && <p role="alert">{error}</p>}
-      <Board key={`${timeUps}-${changes}`} username={username} betterWithFriends />
+      <Board key={changes} betterWithFriends />
       <Leaderboard title="Friends leaderboard" path="/api/leaderboard" todayPath="/api/leaderboard/today" opensOn={opensOn} onPick={() => router.replace("/friends", { scroll: false })} />
       <FriendsList
         onRequestsChanged={() => {
