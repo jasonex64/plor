@@ -1,6 +1,6 @@
 # M32 — The logo: three petals in a square, the word in Outfit
 
-**Status:** planned (drafted 2026-12-24; waits on the human's approval and on the open question below; nothing in the app has changed)
+**Status:** planned (drafted 2026-12-24; waits on the human's approval; nothing in the app has changed)
 
 ## Goal
 Plor's logo becomes a rounded square holding three white petals, beside the word "Plor" set in Outfit, in place of the peeking o and the hand-drawn word.
@@ -19,8 +19,10 @@ Plor's logo becomes a rounded square holding three white petals, beside the word
 
 So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the word is sheet 4's B, Outfit at 700. Answer 2's "like claude" is taken for one idea only, a plain flat mark beside a word; nothing of that logo is copied.
 
-## Open question (asked 2026-12-24; the build waits for it)
-1. Is the peeking o gone everywhere, or does he stay as a character away from the logo? M27 (the front page, PR #351) draws him on its mocks, and its answer 7 has him "big and present but quiet".
+## Settled after the sheets (2026-12-24)
+| # | Asked | Answer |
+|---|---|---|
+| 5 | "Decide whether the old peeking o character goes away everywhere" (a card; the other option was "Keep him as a mascot") | "Gone everywhere": he leaves the logo and the app, and the front page mocks that draw him (M27, PR #351) get the petals logo and no character |
 
 **Settled without the human, easy to change:** on the dark themes the square is the same blue with white petals, one icon everywhere. This was the agent's recommendation and the project coordinator's choice (2026-12-24: "go with your recommendation, the same blue square with white petals everywhere"), not the human's word. Sheet 4 draws the other way, a lighter square with dark petals; M20 20g's answer 131 gave the old ring a lighter blue on the dark themes.
 
@@ -41,12 +43,12 @@ So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the
 - [ ] The square's fill is `#2457d6` and the petals' `#ffffff` in Paper and in Night → the same file.
 - [ ] The tab icon, the apple icon and both manifest icons answer 200 as PNGs and draw the square → the same file.
 - [ ] The maskable icon's petals lie inside the safe circle (40% of the width from the centre) → `npm test -- logo`.
-- [ ] No peeking o is drawn anywhere in `src/`, unless question 1 keeps him → `grep -rn "PeekingO\|facePath" src` prints nothing.
+- [ ] No peeking o is drawn anywhere in `src/` (answer 5) → `grep -rn "PeekingO\|facePath" src` prints nothing.
 - [ ] `npm run lint`, `npx tsc --noEmit` and `npm test` exit 0.
 
 ## Out of scope
 - The front page and About (M27).
-- A mascot, poses or motion. If question 1 keeps the character, he gets his own ticket.
+- A mascot, poses or motion (answer 5: the character is gone everywhere).
 - Icons for the three daily games (M29's).
 - Making Plor open as its own app from a home screen (the manifest gains no `display`).
 
@@ -71,7 +73,7 @@ So: the mark is sheet 3's D, the three petals; the icon is sheet 4's square; the
 6. → verify: `npm run lint`, `npx tsc --noEmit`, `npm test`.
 
 ## Removes
-The peeking o: `FULL`, `SMALL`, `facePoints`, `facePath` and `Drawing` in `src/app/logo-shape.ts`, `PeekingO` and the stroke-drawn letters in `src/app/logo.tsx`, and their tests, unless question 1 keeps him. This draft removes nothing: it is docs only.
+The peeking o: `FULL`, `SMALL`, `facePoints`, `facePath` and `Drawing` in `src/app/logo-shape.ts`, `PeekingO` and the stroke-drawn letters in `src/app/logo.tsx`, and their tests (answer 5). This draft removes nothing: it is docs only.
 
 ---
 *Fill in the sections below at the end.*
