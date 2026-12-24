@@ -2,6 +2,8 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
+**2026-12-24, the dabloons session (cloud, `claude/project-thread-r0s9hh`). M34, a currency (`docs/milestones/M34-dabloons.md`), is drafted and its mock made (`docs/research/mocks/34a/`); no app code, no migration. Waits on the human: a coin, the look, and approval of the ticket with its security change. Next: 34b. Nothing left running.**
+
 **2026-12-23, a cloud session, on `claude/project-thread-o08ts0`: M21 21c, e2e on four CI machines, is merged (#350; 8.0 minutes against 24.8), and M21 is done. Before a PR, run the e2e files your change touches; CI runs the whole suite (M21, answer 17). 21b, the sign-in shortcut, is skipped (answer 18). Nothing left running.**
 
 **2026-12-24, the kit session (cloud, `claude/project-thread-z58ile`). M30, the Filled kit (`docs/milestones/M30-filled-kit.md`), is done and merged on the human's word (#359). No migration, no database push, nothing left running. M27 (front page), M29 (declutter) and M31 (colour schemes) build on it: a new theme sets only the slots, and its `--surface` must read as different from its `--bg`, since cards have no outline.**

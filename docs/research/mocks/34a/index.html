@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dabloons mock</title>
+<meta name="claude:search" content="A playable mock of dabloons, a coin currency in a small daily word-game site. Finish a game, go to tomorrow or open Monday's results, and a pop-up shows what was earned before the coins fly into a counter in the top bar. Four coin drawings and five colour themes to switch between.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Outfit:wght@700&display=swap" rel="stylesheet">
+<style>
+/* The themes, sizes and button rules are the app's (src/app/globals.css, kit.module.css, shell.module.css), by value. */
+[data-t=paper]{--bg:#f0f0ec;--surface:#fff;--text:#1a1a18;--muted:#5f5f5a;--line:#e2e2dc;--accent:#2457d6;--on:#fff;--soft:#2457d61a;--strong:#2457d633}
+[data-t=night]{--bg:#121212;--surface:#1c1c1c;--text:#ededea;--muted:#a3a39d;--line:#3a3a37;--accent:#7ea6ff;--on:#121212;--soft:#7ea6ff26;--strong:#7ea6ff4d}
+[data-t=sky]{--bg:#eef3fa;--surface:#fff;--text:#14213d;--muted:#4a5a78;--line:#d5deec;--accent:#1f5fbf;--on:#fff;--soft:#1f5fbf1a;--strong:#1f5fbf33}
+[data-t=moonlit]{--bg:#2a273f;--surface:#211f32;--text:#e0def4;--muted:#c4a7e7;--line:#3e3c50;--accent:#9ccfd8;--on:#2a273f;--soft:#9ccfd826;--strong:#9ccfd840}
+[data-t=ink]{--bg:#000;--surface:#111;--text:#fff;--muted:#b5b5b5;--line:#2a2a2a;--accent:#ffd84d;--on:#000;--soft:#ffd84d26;--strong:#ffd84d4d}
+[data-t]{--fill:color-mix(in srgb,var(--text) 8%,transparent);--under:color-mix(in srgb,var(--accent) 68%,#000);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 "Baloo 2",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,p{margin:0}
+button{min-height:44px;padding:0 16px;border:1.5px solid transparent;border-radius:12px;background:var(--fill);color:var(--text);font:700 14px/1.2 "Baloo 2",system-ui,sans-serif;cursor:pointer;transition:background .2s var(--ease)}
+@media(hover:hover){button:hover:not(:disabled){background:var(--strong)}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{background:none;border-color:var(--line);color:var(--muted);cursor:default}
+button[aria-pressed=true]{background:var(--strong);border-color:var(--accent)}
+.primary{min-height:40px;margin-bottom:4px;padding:0 18px;background:var(--accent);color:var(--on);font-size:17px;box-shadow:0 4px 0 var(--under);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+@media(hover:hover){button.primary:hover:not(:disabled){background:var(--accent);transform:translateY(-2px);box-shadow:0 6px 0 var(--under)}}
+button.primary:active{transform:translateY(4px);box-shadow:none}
+.page{max-width:1240px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:24px}
+@media(min-width:760px){.page{grid-template-columns:390px minmax(0,1fr);gap:40px;align-items:start}}
+/* the app */
+.app{position:relative;overflow:hidden;width:100%;max-width:390px;height:480px;margin:0 auto;border:1px solid var(--line);border-radius:28px;background:var(--bg);display:flex;flex-direction:column}
+.wide .app{max-width:none;flex-direction:row}
+.wide.page{grid-template-columns:minmax(0,1fr)}
+.top{flex:none;height:56px;padding:0 12px 0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:7px;font:700 26px/1 Outfit,sans-serif}
+.logo svg{width:27px;height:27px}
+.pills{display:flex;align-items:center;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px 0 8px;border-radius:99px;background:var(--soft);font-size:18px;font-weight:800;line-height:22px}
+.pill svg{width:22px;height:22px;display:block}
+.gear{display:grid;place-items:center;width:32px;height:44px}
+.wide .top{height:auto;width:240px;padding:28px 28px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:20px;border:0;border-right:1px solid var(--line)}
+.wide .gear{display:none}
+.main{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px}
+.main h2{font-size:24px;line-height:1.2;font-weight:800}
+.wide .games{grid-template-columns:repeat(3,minmax(0,1fr))}
+.games{display:grid;gap:12px}
+.game{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:20px;background:var(--g);color:#fff;font-size:22px;font-weight:800;min-height:92px}
+.wide .game{flex-direction:column;align-items:flex-start;min-height:180px}
+.game svg{width:32px;height:32px;flex:none}
+.game span{flex:1}
+.game button{background:#fff;color:var(--g);min-height:40px;padding:0 18px;font-size:16px;margin:0}
+.game button:disabled{background:#ffffff26;color:#fff;border-color:transparent}
+@media(hover:hover){.game button:hover:not(:disabled){background:#ffffffe0}}
+.tabs{flex:none;height:64px;border-top:1px solid var(--line);background:var(--surface);display:grid;grid-template-columns:repeat(4,1fr);place-items:center;font-size:12px;color:var(--muted)}
+.tabs b{color:var(--text)}
+.wide .tabs{display:none}
+/* the pop-up */
+.pop{position:absolute;z-index:3;left:50%;top:84px;width:min(300px,calc(100% - 32px));padding:20px;border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line),0 18px 50px #0005;display:grid;justify-items:center;gap:10px;transform:translateX(-50%);cursor:pointer}
+.pop[hidden]{display:none}
+.pop.in{animation:in .4s var(--ease)}
+.pop.out{opacity:0;transform:translate(-50%,-12px) scale(.95);transition:.2s ease-in}
+@keyframes in{from{opacity:0;transform:translate(-50%,-24px) scale(.9)}}
+.pop .big{width:76px;height:76px}
+.pop.in .big{animation:flip .7s var(--ease)}
+@keyframes flip{from{transform:rotateY(540deg) scale(.6)}}
+.pop .big svg{width:100%;height:100%;display:block}
+.sum{font-size:44px;font-weight:800;line-height:1}
+.steps{display:flex;gap:5px;align-items:flex-end}
+.steps i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--fill);font:700 13px/1 "Baloo 2",sans-serif;color:var(--muted)}
+.steps .got{background:var(--strong);color:var(--text)}
+.steps .now{background:#f0b429;color:#2b1d02;transform:scale(1.18);margin:0 3px}
+.why{display:grid;gap:4px;width:100%;margin:0;padding:0;list-style:none}
+.why li{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--fill);font-weight:700}
+.why li span{flex:1}.why b{font-weight:800}
+.ico{display:flex;gap:6px}.ico i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--g)}.ico svg{width:22px;height:22px}
+.fly{position:absolute;z-index:4;width:24px;height:24px;left:0;top:0;pointer-events:none}
+.fly svg{width:100%;height:100%;display:block}
+.bump{animation:bump .3s var(--ease)}
+@keyframes bump{40%{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.pop.in,.pop.in .big,.bump{animation:none}.pop.out,button{transition:none}}
+/* the controls */
+.side{display:grid;gap:24px}
+.side h1{font-size:32px;line-height:1.05;font-weight:800}
+.side h2{font-size:18px;font-weight:800;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.coins{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.coins button{display:grid;justify-items:center;gap:8px;padding:14px 8px;border-radius:20px;background:var(--surface)}
+.coins .l{width:64px;height:64px}.coins svg{display:block;width:100%;height:100%}
+.coins .s{width:22px;height:22px}
+.coins .two{display:flex;align-items:flex-end;gap:10px}
+.note{color:var(--muted);font-size:14px;max-width:60ch}
+@media(max-width:1039px){.view{display:none}}
+</style>
+</head>
+<body data-t="paper">
+<div class="page" id="page">
+  <div class="app" id="app">
+    <div class="top">
+      <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#2457d6"/><g id="petals" fill="#fff" transform="translate(33.5 32.5) scale(.62) translate(-32 -33)"><path d="M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z"/><path transform="rotate(120 32 34)" d="M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z"/><path transform="rotate(240 32 34)" d="M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z"/></g></svg>Plor</div>
+      <div class="pills">
+        <span class="pill" title="Days in a row"><svg viewBox="0 0 24 24" aria-hidden="true" id="daisy"></svg><span id="streak">3</span></span>
+        <span class="pill" id="purse" title="Dabloons"><span data-coin></span><span id="total">45</span></span>
+        <span class="gear" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>
+      </div>
+    </div>
+    <div class="main"><h2>Today</h2><div class="games" id="games"></div></div>
+    <div class="tabs" aria-hidden="true"><b>Today</b><span>Friends</span><span>Groups</span><span>Me</span></div>
+    <div class="pop" id="pop" role="status" hidden></div>
+  </div>
+  <div class="side">
+    <h1>Dabloons</h1>
+    <div><h2>Try it</h2><p class="note" style="margin-bottom:8px">Press Play on a game to finish it. Skip a day without playing and the daily amount starts over.</p>
+      <div class="row"><button id="next" class="primary">Go to tomorrow</button><button id="monday">Monday's boards</button><button id="reset">Start again</button></div></div>
+    <div><h2>Pick a coin</h2><div class="coins" id="coins"></div></div>
+    <div><h2>Theme</h2><div class="row" id="themes"></div></div>
+    <div class="view"><h2>Screen</h2><div class="row"><button id="phone" aria-pressed="true">Phone</button><button id="computer" aria-pressed="false">Computer</button></div></div>
+    <p class="note">The names and places are made up. Only the counter and the pop-up are new; the rest stands in for the real page.</p>
+  </div>
+</div>
+<script>
+{
+const $=(id)=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion: reduce)');
+const DAILY=[10,15,20,25,30,35,40], ALL=10, PLACE=[100,60,40], PLAYED=10;
+const PETAL='M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z';
+const E='#5b3c06', G='#f0b429', L='#ffdc68', D='#c98a12';
+const round=(art)=>`<circle cx="24" cy="24" r="21" fill="${G}" stroke="${E}" stroke-width="3"/><path d="M8.5 31A17 17 0 0 0 39.5 31A17.6 17.6 0 0 1 8.5 31Z" fill="${D}"/><path d="M10.5 18A15 15 0 0 1 24 8.5" fill="none" stroke="${L}" stroke-width="3" stroke-linecap="round"/>${art}`;
+const COINS={
+  paw:{name:'Paw',art:round(`<g fill="${E}"><path d="M24 22.5C29 22.5 33 27 33 31C33 34.2 30.6 35 28.4 34.4C25.4 33.6 22.6 33.6 19.6 34.4C17.4 35 15 34.2 15 31C15 27 19 22.5 24 22.5Z"/><ellipse cx="13.6" cy="22.4" rx="2.7" ry="3.6" transform="rotate(-24 13.6 22.4)"/><ellipse cx="20" cy="16.6" rx="2.9" ry="4"/><ellipse cx="28" cy="16.6" rx="2.9" ry="4"/><ellipse cx="34.4" cy="22.4" rx="2.7" ry="3.6" transform="rotate(24 34.4 22.4)"/></g>`)},
+  petals:{name:'Plor petals',art:round(`<g fill="${E}" transform="translate(24.8 24) scale(.44) translate(-32 -33)">${[0,120,240].map(a=>`<path d="${PETAL}" transform="rotate(${a} 32 34)"/>`).join('')}</g>`)},
+  letter:{name:'Letter D',art:round(`<path d="M17 13.5H24.2C31 13.5 35 17.8 35 24S31 34.5 24.2 34.5H17ZM22.6 18.6V29.4H24.2C27.4 29.4 29.3 27.4 29.3 24S27.4 18.6 24.2 18.6Z" fill="${E}" fill-rule="evenodd"/>`)},
+  pirate:{name:'Pirate',art:`<path d="M15 4.5L25 3L35 6L43 14L45 25L41 35L32 43.5L21 45L10 40.5L4 31L3.5 19L8 10Z" fill="${G}" stroke="${E}" stroke-width="3" stroke-linejoin="round"/><path d="M7 31L11.6 38L21.2 42L31 40.6L38.6 33.4L41.6 26L38 33L30 38L20 39L12 36Z" fill="${D}"/><path d="M8 20L11 12.6L17 8L24 6.6" fill="none" stroke="${L}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 13V35M13 24H35M19.5 13.5H28.5M19.5 34.5H28.5M13.5 19.5V28.5M34.5 19.5V28.5" stroke="${E}" stroke-width="3.4" stroke-linecap="round"/>`}};
+const W='stroke="#fff" fill="none" stroke-width="1.6" stroke-linejoin="round"', Y='fill="#ffd84d"';
+const GAMES=[
+  ['Offbeat','#2f3d5c',`<g ${W}><rect x="3" y="4" width="13" height="16" rx="2.2"/><g transform="rotate(14 15 13)"><rect x="9" y="5.5" width="12" height="15" rx="2.2" ${Y}/><path d="M12 10.5H18M12 14H16" stroke="#1a1a1a" stroke-linecap="round"/></g></g>`],
+  ['Fragments','#5a2f5e',`<g ${W}><path d="M5 3.5H12.5L10.5 8L13.5 11.5L10 15.5L12 20.5H5A2 2 0 0 1 3 18.5V5.5A2 2 0 0 1 5 3.5Z" ${Y}/><path d="M15.5 4.5H19.5A2 2 0 0 1 21.5 6.5V19.5A2 2 0 0 1 19.5 21.5H15L13 16.5L16.5 12.5L13.5 9Z"/></g>`],
+  ['Tilt','#1d6f73',`<g ${W}><path d="M12 14.5L16 21H8Z"/><g transform="rotate(-14 12 14)"><path d="M2.5 14H21.5" stroke-linecap="round"/><rect x="3.5" y="5.5" width="8" height="8" rx="1.8" ${Y}/><rect x="16" y="9" width="4.5" height="4.5" rx="1.2"/></g></g>`]];
+const svg=(art,box=24)=>`<svg viewBox="0 0 ${box} ${box}" aria-hidden="true">${art}</svg>`;
+let coin='paw', s, queue=[], busy=false, run=0;
+const fresh=()=>({streak:3,total:45,shown:45,done:[],monday:false});
+const face=()=>svg(COINS[coin].art,48);
+$('daisy').innerHTML=Array.from({length:12},(_,i)=>`<ellipse cx="12" cy="6" rx="2.1" ry="4.4" fill="#fff" stroke="#2a0f1a" stroke-width=".9" transform="rotate(${i*30} 12 12)"/>`).join('')+'<circle cx="12" cy="12" r="3.6" fill="#f0b429" stroke="#2a0f1a" stroke-width=".9"/>';
+
+function draw(){
+  $('streak').textContent=s.streak; $('total').textContent=s.shown;
+  document.querySelectorAll('[data-coin]').forEach(e=>e.innerHTML=face());
+  $('games').innerHTML=GAMES.map(([n,g,a],i)=>`<div class="game" style="--g:${g}">${svg(a)}<span>${n}</span><button data-play="${i}" ${s.done.includes(i)?'disabled':''} aria-label="${s.done.includes(i)?n+', done':'Play '+n}">${s.done.includes(i)?'Done':'Play'}</button></div>`).join('');
+  $('monday').disabled=s.monday;
+  $('coins').innerHTML=Object.entries(COINS).map(([k,c])=>`<button data-pick="${k}" aria-pressed="${k===coin}"><span class="two"><span class="l">${svg(c.art,48)}</span><span class="s">${svg(c.art,48)}</span></span>${c.name}</button>`).join('');
+}
+function earn(sum,html,ms,n){ s.total+=sum; queue.push({sum,html,ms,n}); if(!busy) show(); }
+let leave=null;
+function show(){
+  const p=queue.shift(); if(!p){busy=false;return}
+  busy=true; const el=$('pop'), mine=run;
+  el.innerHTML=`<span class="big">${face()}</span><span class="sum">+${p.sum}</span>${p.html}`;
+  el.hidden=false; el.className='pop in';
+  if($('app').getBoundingClientRect().top<0) $('app').scrollIntoView({block:'start'});
+  let gone=false; const go=()=>{ if(gone||mine!==run)return; gone=true; clearTimeout(t); fly(p,mine) };
+  const t=setTimeout(go,p.ms); leave=go;
+}
+function land(p,mine){ if(mine!==run)return; s.shown+=p.sum; count(s.shown-p.sum,s.shown); setTimeout(()=>mine===run&&show(),350) }
+function fly(p,mine){
+  const el=$('pop'), app=$('app').getBoundingClientRect(), from=el.querySelector('.big').getBoundingClientRect(), to=$('purse').querySelector('svg').getBoundingClientRect();
+  el.className='pop out'; setTimeout(()=>{if(mine===run)el.hidden=true},200);
+  if(still.matches) return land(p,mine);
+  const x=from.left+from.width/2-app.left-12, y=from.top+from.height/2-app.top-12, X=to.left+to.width/2-app.left-12, Y2=to.top+to.height/2-app.top-12;
+  let left=p.n;
+  for(let i=0;i<p.n;i++){
+    const c=document.createElement('span'); c.className='fly'; c.innerHTML=face(); $('app').append(c);
+    const a=i/p.n*Math.PI*2, bx=x+Math.cos(a)*58, by=y+Math.sin(a)*46;
+    c.animate([{transform:`translate(${x}px,${y}px) scale(1.4)`},{transform:`translate(${bx}px,${by}px) scale(1.2)`,offset:.35,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:`translate(${X}px,${Y2}px) scale(.9)`}],{duration:620,delay:i*45,fill:'both',easing:'ease-out'})
+      .finished.then(()=>{c.remove(); if(--left===0) land(p,mine)});
+  }
+}
+function count(a,b){
+  const el=$('total'), purse=$('purse'); purse.classList.remove('bump'); void purse.offsetWidth; purse.classList.add('bump');
+  if(still.matches){el.textContent=b;return}
+  const t0=performance.now(), mine=run, step=(t)=>{ if(mine!==run)return; const k=Math.min(1,(t-t0)/300); el.textContent=Math.round(a+(b-a)*k); if(k<1)requestAnimationFrame(step) }; requestAnimationFrame(step);
+}
+function play(i){
+  if(s.done.includes(i))return; s.done.push(i);
+  if(s.done.length===1){ s.streak++; const k=Math.min(s.streak,7);
+    earn(DAILY[k-1],`<span class="steps" role="img" aria-label="Day ${s.streak} in a row">${DAILY.map((v,j)=>`<i class="${j+1===k?'now':j+1<k?'got':''}">${v}</i>`).join('')}</span>`,2400,6); }
+  if(s.done.length===3) earn(ALL,`<span class="ico" role="img" aria-label="All 3 games done">${GAMES.map(g=>`<i style="--g:${g[1]}">${svg(g[2])}</i>`).join('')}</span>`,2000,4);
+  draw();
+}
+$('games').onclick=(e)=>{const b=e.target.closest('[data-play]'); if(b)play(+b.dataset.play)};
+$('next').onclick=()=>{ if(!s.done.length) s.streak=0; s.done=[]; s.monday=false; draw() };
+$('monday').onclick=()=>{ s.monday=true; earn(PLACE[0]+PLACE[2],`<ul class="why"><li><span>1st with friends</span><b>+${PLACE[0]}</b></li><li><span>3rd in Book club</span><b>+${PLACE[2]}</b></li></ul>`,4000,10); draw() };
+$('pop').onclick=()=>leave&&leave();
+function reset(){ run++; queue=[]; busy=false; $('pop').hidden=true; document.querySelectorAll('.fly').forEach(e=>e.remove()); s=fresh(); draw() }
+$('reset').onclick=reset;
+$('coins').onclick=(e)=>{const b=e.target.closest('[data-pick]'); if(b){coin=b.dataset.pick; const f=document.activeElement===b; draw(); if(f)document.querySelector(`[data-pick=${coin}]`).focus()}};
+const T=['paper','night','sky','moonlit','ink'];
+const themes=()=>$('themes').innerHTML=T.map(t=>`<button data-to="${t}" aria-pressed="${document.body.dataset.t===t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('');
+$('themes').onclick=(e)=>{const b=e.target.closest('[data-to]'); if(b){document.body.dataset.t=b.dataset.to; themes(); document.querySelector(`[data-to=${b.dataset.to}]`).focus()}};
+const screen=(w)=>{$('page').classList.toggle('wide',w);$('phone').setAttribute('aria-pressed',!w);$('computer').setAttribute('aria-pressed',w)};
+$('phone').onclick=()=>screen(false); $('computer').onclick=()=>screen(true);
+matchMedia('(max-width:1039px)').addEventListener('change',(e)=>e.matches&&screen(false));
+themes(); reset();
+}
+</script>
+</body>
+</html>
