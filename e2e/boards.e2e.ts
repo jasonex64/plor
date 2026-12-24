@@ -1,14 +1,14 @@
 // The boards for two games (docs/milestones/M16-16f-the-shared-pieces.md, 16f-6; the human's answers 4, 20, 24, 56 and 57):
 // a friend's Fragments row moves live to the round they're on and then to their score, on its own board; the Friends tab's
 // board and Today's have a game switch where the two games' cards sit side by side and follow the front card in the
-// carousel; Today's leaderboard card switches between Offbeat, Fragments and Overall. The viewer's friend is written in
+// carousel; Today's leaderboard card switches between the games and Overall. The viewer's friend is written in
 // the database, with the triggers on, so the live board hears each change as it would from a browser (the phone's own game
 // is play2.e2e.ts's). Fragments' day and words are this file's own, as the real list isn't in git.
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { SUBSTRING_ROUNDS } from "../src/config/tunables";
 import { scoreRun } from "../src/game/substring-scoring";
-import { GAME, SUBSTRINGS } from "../src/platform/game";
+import { GAME, LETTER_VALUES, SUBSTRINGS } from "../src/platform/game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 import { RUN, openBoard, signInAndPick, playToEnd } from "./players";
@@ -220,7 +220,7 @@ test("with the cards in a carousel, Today's board has no switch and follows the 
   await expect(row(page, friend.username)).toContainText(started);
 });
 
-test("Today's leaderboard card switches between Offbeat, Fragments and Overall", { tag: "@visual" }, async ({ browser }) => {
+test("Today's leaderboard card switches between the games and Overall", { tag: "@visual" }, async ({ browser }) => {
   await addDay();
   const page = await viewer(browser, "bve");
   const friend = await friendOf("bve", "bfe");
@@ -231,12 +231,13 @@ test("Today's leaderboard card switches between Offbeat, Fragments and Overall",
 
   // Offbeat on load, as the other leaderboards, in points.
   await expect(choices.getByRole("radio", { name: GAME.name, exact: true })).toBeChecked();
-  await expect(choices.getByRole("radio")).toHaveCount(3);
+  await expect(choices.getByRole("radio")).toHaveCount(4);
   // Today on load, closed until the viewer has finished that game, or each game with a par for Overall, Fragments alone
   // while Offbeat has none (docs/milestones/M22-todays-board.md, answers 3, 6 and 10; M23 23f-2, answer 60).
   await expect(card.getByRole("radio", { name: "Today", exact: true })).toBeChecked();
   for (const [game, line] of [
     [SUBSTRINGS.name, `Finish today's ${SUBSTRINGS.name} to see today's board.`],
+    [LETTER_VALUES.name, `No ${LETTER_VALUES.name} today.`],
     ["Overall", `Finish today's ${SUBSTRINGS.name} to see today's board.`],
     [GAME.name, `Finish today's ${GAME.name} to see today's board.`],
   ] as const) {
@@ -248,7 +249,7 @@ test("Today's leaderboard card switches between Offbeat, Fragments and Overall",
   await expect(list("Yesterday")).toHaveText(names.map((n) => `${n}${n === `bve${RUN}` ? " (you)" : ""}: 0 points`));
 
   // Fragments' are points too (issue #265), Overall's a plain number, and the route is told the game.
-  for (const [game, id, shown] of [[SUBSTRINGS.name, "substrings", "0 points"], ["Overall", "overall", "0"]] as const) {
+  for (const [game, id, shown] of [[SUBSTRINGS.name, "substrings", "0 points"], [LETTER_VALUES.name, LETTER_VALUES.id, "0 points"], ["Overall", "overall", "0"]] as const) {
     const asked = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/leaderboard/yesterday" && new URL(r.url()).searchParams.get("game") === id);
     await choices.getByText(game, { exact: true }).click();
     await asked;

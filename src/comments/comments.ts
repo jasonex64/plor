@@ -9,6 +9,7 @@ import { FINISHED, type RunStatus } from "@/game/status";
 import type { BoardGame } from "@/friends/leaderboard";
 import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
+import { LETTER_VALUES } from "@/platform/game";
 import { NO_REACTIONS, commentReactions, type Reactions } from "@/reactions/reactions";
 import { STATUS } from "@/lib/status";
 
@@ -54,8 +55,10 @@ export async function getThread(db: Db, viewerId: string, game: BoardGame, date:
   const finished = status !== null && FINISHED.includes(status);
   // Today's thread waits for the viewer's run to end. So does a past day's while the viewer's run that day is still
   // going, since a run started before midnight can be played to its end after it (DECISIONS.md, Game 1, Timer); a
-  // past day the viewer never played is shown (D6).
-  if (today ? !finished : status !== null && !finished) return { date: day[0].date, canPost: false, comments: null };
+  // past day the viewer never played is shown (D6). A run of Tilt that wasn't won is never over and can't be found again
+  // after its midnight, so its past day is shown too (M28 28d).
+  const playable = status !== null && !finished && game !== LETTER_VALUES.id;
+  if (today ? !finished : playable) return { date: day[0].date, canPost: false, comments: null };
 
   const { rows } = await db.query<CommentRow>(
     `select c.id::text as id, p.username::text as username, coalesce(p.display_name, p.username::text) as name, c.body, c.created_at
@@ -130,7 +133,7 @@ export async function reportComment(db: Db, userId: string, id: string): Promise
       `with target as (
          select c.id, c.user_id = $1 as own,
                 case when c.puzzle_date = private.today() then coalesce(s.status = any($3::text[]), false)
-                     else s.status is null or s.status = any($3::text[]) end as visible
+                     else s.status is null or s.status = any($3::text[]) or c.game_id = $4 end as visible
          from private.comment c
          left join private.run_status s on s.user_id = $1 and s.game_id = c.game_id and s.puzzle_date = c.puzzle_date
          where c.id = $2 and ${seesCommentSql("$1", "c")}
@@ -140,7 +143,7 @@ export async function reportComment(db: Db, userId: string, id: string): Promise
          on conflict do nothing
        )
        select own, visible from target`,
-      [userId, id, FINISHED],
+      [userId, id, FINISHED, LETTER_VALUES.id],
     ));
   } catch (err) {
     // The comment was deleted between the read and the insert (19b): the same reply as a comment that was already gone.

@@ -1,11 +1,12 @@
 // Every colour pairing the screens use passes WCAG 2.2 in Paper and Night (docs/milestones/M14-14a-1-shell.md,
 // criterion 7): text at 4.5:1 (1.4.3) and control outlines at 3:1 (1.4.11); the calendar's shades at 3:1 on the card,
 // with their numbers at 4.5:1, and the danger colour (docs/milestones/M14-14a-3b-settings.md, criteria 6 and 9). The
-// slots are read from globals.css, so a changed colour is checked where it's defined.
+// slots are read from globals.css and schemes.css, so a changed colour is checked where it's defined.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { SCHEMES } from "@/lib/schemes";
 
-const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8") + readFileSync(new URL("./schemes.css", import.meta.url), "utf8");
 
 // The custom properties declared in the first block after `marker`, a slot named as another (`var(--text)`) read as
 // that slot's colour in the same block.
@@ -43,7 +44,7 @@ function ratio(a: Rgb, b: Rgb): number {
 // The games' own colours sit in :root with Paper's and stay the same in every theme (M14 14a-2a). Each theme is a
 // [data-theme] block, Paper's shared with :root, and Night's repeated for the device's dark mode
 // (docs/milestones/M14-14b-1-themes.md, criterion 1).
-const GAME_SLOTS = ["offbeat", "on-offbeat", "fragments", "on-fragments"];
+const GAME_SLOTS = ["offbeat", "on-offbeat", "fragments", "on-fragments", "tilt", "on-tilt"];
 const root = slots(":root,");
 const themes = {
   Paper: Object.fromEntries(Object.entries(root).filter(([name]) => !GAME_SLOTS.includes(name))),
@@ -51,6 +52,8 @@ const themes = {
   Sky: slots('[data-theme="sky"]'),
   Moonlit: slots('[data-theme="moonlit"]'),
   Ink: slots('[data-theme="ink"]'),
+  // The borrowed schemes, written by `npm run schemes` (docs/milestones/M31-more-colour-schemes.md).
+  ...Object.fromEntries(SCHEMES.map((s) => [s.name, slots(`[data-theme="${s.id}"]`)])),
 };
 
 describe("Night", () => {
@@ -88,6 +91,13 @@ describe("Fragments' colour", () => {
   });
 });
 
+// Tilt's card and its block on Me (docs/milestones/M28-letter-values.md, 28d).
+describe("Tilt's colour", () => {
+  it("white on it is at least 4.5:1", () => {
+    expect(ratio(rgb(root["on-tilt"]), rgb(root.tilt))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe.each(Object.entries(themes))("%s", (_, t) => {
   it("declares every slot", () => {
     expect(Object.keys(t).sort()).toEqual(["accent", "bg", "danger", "edge", "line", "muted", "on-accent", "safe", "safe-bg", "shade-1", "shade-2", "shade-3", "shade-4", "soft", "soft-strong", "surface", "text"]);
@@ -113,6 +123,12 @@ describe.each(Object.entries(themes))("%s", (_, t) => {
   // The current tab: text and the accent icon on the soft pill, over the tab bar and sidebar's surface.
   it.each(["text", "accent"])("%s on the soft pill is at least 4.5:1", (fg) => {
     expect(ratio(rgb(t[fg]), over(t.soft, t.surface))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // The quiet text of a row under the pointer, which the soft tint fills (src/app/kit.module.css, .row:hover), on a card
+  // and on the background (docs/milestones/M31-more-colour-schemes.md, Review).
+  it.each(["surface", "bg"])("muted on the soft tint over the %s is at least 4.5:1", (base) => {
+    expect(ratio(rgb(t.muted), over(t.soft, t[base]))).toBeGreaterThanOrEqual(4.5);
   });
 
   // A chip on a tinted thing: the stronger tint over the soft one, over the card for your own row and a row under the

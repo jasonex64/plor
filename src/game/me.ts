@@ -1,26 +1,29 @@
 // The player's own stats for the Me tab (docs/milestones/M14-14a-3a-me.md; L45): totals across games, this month's
 // calendar and a card per game. Dates are read as text and "today" comes from private.today()
-// alone (M00 §8). "Across games" adds Offbeat's and Fragments' (docs/milestones/M16-16f-the-shared-pieces.md, 16f-1).
-import { GAME_ID, SUBSTRINGS_ID } from "@/platform/game";
+// alone (M00 §8). "Across games" adds every game's (docs/milestones/M16-16f-the-shared-pieces.md, 16f-1).
+import { GAME_ID, LETTER_VALUES, SUBSTRINGS_ID } from "@/platform/game";
 import type { Db } from "@/lib/db";
 import { allTimePoints } from "./ledger";
+import { settleLetterValuesRuns } from "./letter-values-places";
 import { readStats, type Stats } from "./offbeat";
 import { settleSubstringRuns } from "./substring-places";
 import { playedDays } from "./streak";
 
 // since: the day the profile was made, by the Pacific day boundary. month: every day of today's month, oldest first,
-// whether the player started a run in either game that day (human, 2026-11-13: "Played or not") and the points of
+// whether the player started a run in any game that day (human, 2026-11-13: "Played or not") and the points of
 // their Offbeat day from the ledger, or null while it has none, for the calendar's text alternative (days after today included, so the
 // calendar can draw them). fragments: Fragments' card, its best and average score from its ledger rows
-// (a day's score is in once the day is closed, as Offbeat's best) and the days it was started.
+// (a day's score is in once the day is closed, as Offbeat's best) and the days it was started; tilt: Tilt's, the same.
 export type Me = {
   username: string;
   since: string;
   totals: { points: number; daysPlayed: number; streak: number; longestStreak: number };
   month: { today: string; days: { date: string; played: boolean; points: number | null }[] };
   offbeat: { best: number | null; average: number | null };
-  fragments: { best: number | null; average: number | null; daysPlayed: number };
+  fragments: LedgerCard;
+  tilt: LedgerCard;
 };
+type LedgerCard = { best: number | null; average: number | null; daysPlayed: number };
 
 export async function getMe(db: Db, userId: string): Promise<Me> {
   return (await getPlayerStats(db, userId)).me;
@@ -36,6 +39,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
   const day = today[0].day;
   const points = await allTimePoints(db, userId, day);
   await settleSubstringRuns(db);
+  await settleLetterValuesRuns(db);
   const stats = await readStats(db, userId, day);
   const { rows } = await db.query<{
     username: string;
@@ -64,20 +68,28 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
     [userId, GAME_ID, day],
   );
   const row = rows[0];
-  const { rows: fragments } = await db.query<{ points: number; best: number | null; average: number | null; days_played: number }>(
-    `select coalesce(sum(points), 0)::int as points, max(points) as best, avg(points)::float8 as average,
-            (select count(*) from private.run where user_id = $1 and game_id = $2)::int as days_played
-     from private.points_ledger where user_id = $1 and game_id = $2`,
-    [userId, SUBSTRINGS_ID],
-  );
+  const fragments = await ledgerCard(db, userId, SUBSTRINGS_ID);
+  const tilt = await ledgerCard(db, userId, LETTER_VALUES.id);
   const me = {
     username: row.username,
     since: row.since,
-    totals: { points: points + fragments[0].points, daysPlayed: row.days_played, streak: stats.streak, longestStreak: row.longest },
+    totals: { points: points + fragments.points + tilt.points, daysPlayed: row.days_played, streak: stats.streak, longestStreak: row.longest },
     month: { today: row.today, days: row.month },
     offbeat: { best: stats.best, average: stats.average },
-    fragments: { best: fragments[0].best, average: fragments[0].average, daysPlayed: fragments[0].days_played },
+    fragments: fragments.card,
+    tilt: tilt.card,
   };
   return { me, recent: stats.days };
 }
 
+// A game's card from its ledger rows, and their points in all.
+async function ledgerCard(db: Db, userId: string, game: string): Promise<{ points: number; card: LedgerCard }> {
+  const { rows } = await db.query<{ points: number; best: number | null; average: number | null; days_played: number }>(
+    `select coalesce(sum(points), 0)::int as points, max(points) as best, avg(points)::float8 as average,
+            (select count(*) from private.run where user_id = $1 and game_id = $2)::int as days_played
+     from private.points_ledger where user_id = $1 and game_id = $2`,
+    [userId, game],
+  );
+  const { points, best, average, days_played } = rows[0];
+  return { points, card: { best, average, daysPlayed: days_played } };
+}

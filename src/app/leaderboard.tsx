@@ -12,7 +12,7 @@ import type { Leaderboard as Board, Day, LeaderboardEntry, OverallBoard, Overall
 import { ranked } from "@/friends/rank";
 import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
-import { GAME, OVERALL, SUBSTRINGS } from "@/platform/game";
+import { GAME, GAMES, OVERALL } from "@/platform/game";
 import { PlaceBadge } from "./place-badge";
 import { PlayerAvatar, PlayerName } from "./player-link";
 import kit from "./kit.module.css";
@@ -26,9 +26,9 @@ import { Race, RaceTable, hiddenText } from "./race";
 import raceStyles from "./race.module.css";
 import { Line, Skeleton } from "./skeleton";
 
-// The games a board switches between (M16 16e-2, answer 23), game 1 first, as on every load, then the overall board
+// The games a board switches between (M16 16e-2, answer 23), Offbeat first, as on every load, then the overall board
 // (16e-3b, answer 29).
-const GAMES = [GAME, SUBSTRINGS, OVERALL] as const;
+const CHOICES = [...GAMES, OVERALL] as const;
 
 // The Game switch, for a leaderboard, Today's card and the live board (M16 16e-2, answer 23; 16f-6, answers 20, 56 and 57):
 // one choice a game, each by its name.
@@ -73,10 +73,10 @@ export function Leaderboard({
   // Offbeat on every load. Picking one here drops the address's (onPick), so the pick stands. A tab visited before stays
   // in the document with its state, so a link that opens it again on a game is read from the address each time, not
   // only on the first load (20n-6b's review).
-  const [chosen, setChosen] = useState<(typeof GAMES)[number]["id"]>(GAME.id);
-  const named = GAMES.find((g) => g.id === opensOn)?.id;
+  const [chosen, setChosen] = useState<(typeof CHOICES)[number]["id"]>(GAME.id);
+  const named = CHOICES.find((g) => g.id === opensOn)?.id;
   const game = named ?? chosen;
-  const setGame = (to: (typeof GAMES)[number]["id"]) => {
+  const setGame = (to: (typeof CHOICES)[number]["id"]) => {
     setChosen(to);
     if (named) onPick?.();
   };
@@ -111,7 +111,7 @@ export function Leaderboard({
     <section aria-label={title} className={`${kit.card} ${gameColour(game) ?? ""}`}>
       <h2>{title}</h2>
       <GameSwitch
-        choices={GAMES}
+        choices={CHOICES}
         value={game}
         onChange={(id) => {
           setBoard(null);
@@ -195,15 +195,15 @@ export function Leaderboard({
         </Skeleton>
       )}
       {period === "today" ? todayError && <p role="alert">{todayError}</p> : error && <p role="alert">{error}</p>}
-      {overall && <OffbeatJoins />}
+      {overall && <GamesToJoin />}
     </section>
   );
 }
 
-// Offbeat has no par on a clock, so it is no part of the overall board for now (M23 23f-2, answer 60): under every
-// overall board, the line the ticket's approval gave.
-function OffbeatJoins() {
-  return <p className={styles.note}>Offbeat joins once its typical score is known.</p>;
+// Offbeat has no par on a clock, so it is no part of the overall board for now (M23 23f-2, answer 60), and Tilt has none
+// until real runs give one (M28, Design): under every overall board, a line says so.
+function GamesToJoin() {
+  return <p className={styles.note}>Offbeat and Tilt join once their typical scores are known.</p>;
 }
 
 const BOARD_PERIODS = { today: "Today", this: "This week", last: "Last week" } as const;
@@ -212,7 +212,7 @@ const BOARD_PERIODS = { today: "Today", this: "This week", last: "Last week" } a
 const PERIODS = { today: "Today", yesterday: "Yesterday", week: "This week" } as const;
 
 // Today's one leaderboard card (docs/milestones/M14-14a-2a-today.md; L41): Yesterday or This week, for friends or one
-// of the player's groups, from the routes the boards already use, and for Offbeat, Fragments or Overall (M16 16f-6,
+// of the player's groups, from the routes the boards already use, and for one game or Overall (M16 16f-6,
 // answer 20), Offbeat on every load as the other leaderboards. Yesterday is closed, so its points are final (M09
 // D9); this week's count days once they're over. Each choice loads once.
 export function LeaderboardCard() {
@@ -221,7 +221,7 @@ export function LeaderboardCard() {
   const [group, setGroup] = useState<string | null>(null);
   // Today on every load (M22, answer 3).
   const [period, setPeriod] = useState<"today" | "yesterday" | "week">("today");
-  const [game, setGame] = useState<(typeof GAMES)[number]["id"]>(GAME.id);
+  const [game, setGame] = useState<(typeof CHOICES)[number]["id"]>(GAME.id);
   const [today, setToday] = useState<TodayBoard | null>(null);
   const [day, setDay] = useState<Day | null>(null);
   const [week, setWeek] = useState<Week | OverallWeek | null>(null);
@@ -232,7 +232,7 @@ export function LeaderboardCard() {
   const [latest] = useState(latestOnly);
   // A new choice clears the last one's rows and error, so they aren't shown under the new label while it loads, or
   // for good if it fails (docs/milestones/M14-14b-2c-review-items.md, item 13).
-  function choose(next: { period?: "today" | "yesterday" | "week"; group?: string | null; game?: (typeof GAMES)[number]["id"] }) {
+  function choose(next: { period?: "today" | "yesterday" | "week"; group?: string | null; game?: (typeof CHOICES)[number]["id"] }) {
     if (next.period !== undefined) setPeriod(next.period);
     if (next.group !== undefined) setGroup(next.group);
     if (next.game !== undefined) setGame(next.game);
@@ -278,7 +278,7 @@ export function LeaderboardCard() {
           </label>
         ))}
       </div>
-      <GameSwitch choices={GAMES} value={game} onChange={(id) => choose({ game: id })} />
+      <GameSwitch choices={CHOICES} value={game} onChange={(id) => choose({ game: id })} />
       <label className={`${styles.board} ${kit.select}`}>
         {/* Named for screen readers; mockup 3 shows the picker alone. */}
         <span className="sr-only">Board</span>
@@ -301,7 +301,7 @@ export function LeaderboardCard() {
           </Skeleton>
         )}
       </section>
-      {game === OVERALL.id && <OffbeatJoins />}
+      {game === OVERALL.id && <GamesToJoin />}
       {groupsError && <p role="alert">{groupsError}</p>}
       {error && <p role="alert">{error}</p>}
     </section>
@@ -311,8 +311,8 @@ export function LeaderboardCard() {
 // Today's board (docs/milestones/M22-todays-board.md): no board without today's day, the line that says what opens it
 // until the player has finished (answers 7 and 10), then the finished players ranked and the rest below, playing or not
 // played yet (answer 5). On Overall, average ranks by the Average, per game finished today, as the weekly Count does.
-function TodayStandings({ board, game, average }: { board: TodayBoard; game: (typeof GAMES)[number]["id"]; average: boolean }) {
-  const named = (id: string) => GAMES.find((g) => g.id === id)!.name;
+function TodayStandings({ board, game, average }: { board: TodayBoard; game: (typeof CHOICES)[number]["id"]; average: boolean }) {
+  const named = (id: string) => CHOICES.find((g) => g.id === id)!.name;
   // Claude's words for Overall and for a day with no game (M22, Design), the human's for a game (answer 10).
   if (board.games.length === 0) return <p className={styles.note}>{game === OVERALL.id ? "No games today." : `No ${named(game)} today.`}</p>;
   if (!board.open) {

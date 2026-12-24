@@ -1,0 +1,219 @@
+/* Tilt's own look, the wooden toy (src/app/toy.tsx; docs/milestones/M28-letter-values.md, answers 6 to 8). Drawn art keeps its own
+   colours (DECISIONS.md, Styling, and the 2026-11-28 entry): declared once here, each in a light and a dark version picked by
+   the theme's own color-scheme. The values are the mock's (docs/research/mocks/m28/balance.html, :root and .dark), but the dark
+   red and teal are a step darker than drawn, so white on them is at 4.5 to 1. The game's band on its card on Today and the
+   front page (.band, below; 28d) takes the same colours and none of the theme's slots, so the card under it stays Plor's own. */
+.look,
+.band {
+  --toy-bg: light-dark(#ffd2bd, #35172b);
+  --toy-floor: light-dark(#f4a88b, #241020);
+  --toy-ink: light-dark(#43182c, #ffeadb);
+  --toy-dim: light-dark(#743a4c, #dcb0ab);
+  --toy-card: light-dark(#fff3e6, #4a243c);
+  --toy-line: light-dark(#c98274, #94607a);
+  --toy-red: light-dark(#d53e2d, #cf4030);
+  --toy-red-deep: light-dark(#a32a1e, #a9301f);
+  --toy-teal: light-dark(#1d6f73, #237a7c);
+  --toy-teal-deep: light-dark(#124d50, #185a5e);
+  --toy-yellow: #ffc23c;
+  --toy-yellow-deep: #d08f12;
+  /* The pencil, darker than drawn in light so it reads on a pressed button, and the paper and ink of a block's number and the bird, the same in both versions. */
+  --toy-pencil: light-dark(#942612, #ffb39c);
+  --toy-plate: #fff3e6;
+  --toy-on-plate: #43182c;
+  --toy-display: var(--font-toy), sans-serif;
+}
+
+.look {
+  /* The kit's pieces read the theme's slots, so inside the look they draw in the look's colours. */
+  --bg: var(--toy-bg);
+  --surface: var(--toy-card);
+  --text: var(--toy-ink);
+  --ink: var(--toy-ink);
+  --muted: var(--toy-dim);
+  --line: var(--toy-line);
+  --edge: var(--toy-dim);
+  --accent: var(--toy-red);
+  --on-accent: #fff;
+  --soft: light-dark(#43182c1a, #ffeadb1a);
+  --soft-strong: light-dark(#43182c33, #ffeadb33);
+  --danger: var(--toy-pencil);
+  --shadow-button: 0 4px 0 var(--toy-red-deep);
+  --r-button: 14px;
+  --r-small: 10px;
+  background-color: var(--toy-bg);
+  color: var(--toy-ink);
+}
+
+/* The focus ring in the look's ink: the accent is the board's red, too near the page's own colour (WCAG 2.2 1.4.11). */
+.look :focus-visible {
+  outline-color: var(--toy-ink);
+}
+
+/* In play the look covers the window, as the play frame inside it does (play-frame.module.css, .frame). */
+.cover {
+  position: fixed;
+  inset: 0;
+}
+
+.sheet {
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.scene text {
+  fill: var(--toy-ink);
+  text-anchor: middle;
+}
+
+.scene .total {
+  font-family: var(--toy-display);
+  font-size: 34px;
+}
+
+/* The board turns on the bird's head, over the mock's 0.8 seconds with a small overshoot. */
+.board {
+  transform-origin: 180px 196px;
+  transition: transform 0.8s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.eyes {
+  fill: var(--toy-on-plate);
+  transition: transform 0.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board,
+  .eyes {
+    transition: none;
+  }
+}
+
+.floor {
+  fill: var(--toy-floor);
+}
+
+.plank,
+.wing {
+  fill: var(--toy-red);
+}
+
+.plankBase {
+  fill: var(--toy-red-deep);
+}
+
+.body,
+.plate {
+  fill: var(--toy-plate);
+}
+
+.collar {
+  fill: var(--toy-yellow);
+}
+
+.beak {
+  fill: var(--toy-yellow-deep);
+}
+
+.smile {
+  fill: none;
+  stroke: var(--toy-red);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.clue .face {
+  fill: var(--toy-teal);
+}
+
+.clue .base {
+  fill: var(--toy-teal-deep);
+}
+
+.guess .face {
+  fill: var(--toy-yellow);
+}
+
+.guess .base {
+  fill: var(--toy-yellow-deep);
+}
+
+.scene .letter {
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.scene .clue .letter {
+  fill: #fff;
+}
+
+.scene .guess .letter,
+.scene .number {
+  fill: var(--toy-on-plate);
+}
+
+.scene .number {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.way,
+.level {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--toy-pencil);
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.level {
+  stroke: currentColor;
+}
+
+/* The game's band on its card on Today and the signed-out front page (src/app/game.tsx, Band; docs/milestones/
+   M28-letter-values.md, 28d, after Fragments' band, doodle.module.css): the game's own teal as its ground, with the board's red
+   plank along its foot and the game's name on a slip of the toy's card. The name stays in the app's own font, as Today
+   asks for no font of a look's. */
+.band[data-look-band] {
+  background-image: linear-gradient(var(--toy-red) 60%, var(--toy-red-deep) 60%);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 5px;
+}
+
+.band[data-look-band] h2 {
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--toy-card);
+  color: var(--toy-ink);
+}
+
+/* The band's two drawings, standing on the plank 10px in from an end. */
+.bandArt {
+  position: absolute;
+  bottom: 5px;
+  pointer-events: none;
+}
+
+.bandBlock {
+  left: 10px;
+  width: 22px;
+  height: 24px;
+}
+
+.bandBird {
+  right: 10px;
+  width: 26px;
+  height: 25px;
+}

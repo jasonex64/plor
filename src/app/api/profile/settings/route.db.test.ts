@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { GET as profileRoute, POST as createProfile } from "@/app/api/profile/route";
 import { getPool } from "@/lib/db";
+import { THEMES } from "@/lib/profile";
 import { signIn, useLocalStack, useSession } from "@/test/local-stack";
 import { apiRequest } from "@/test/request-scope";
 import { POST as settingsRoute } from "./route";
@@ -54,10 +55,11 @@ describe("the player's settings", () => {
     expect(await settings()).toEqual({ skipGameScreen: false, theme: "device" });
   });
 
-  // The theme is one of the six presets (docs/milestones/M14-14b-1-themes.md, criterion 3).
+  // The theme is one of THEMES, each of which the database takes too (docs/milestones/M14-14b-1-themes.md, criterion 3;
+  // docs/milestones/M31-more-colour-schemes.md).
   it("sets each theme, and back to following the device", async () => {
     useSession(A.session);
-    for (const theme of ["paper", "night", "sky", "moonlit", "ink", "device"]) {
+    for (const theme of [...THEMES.slice(1), THEMES[0]]) {
       expect(await set({ theme })).toEqual({ status: 200, body: { ok: true, settings: { skipGameScreen: false, theme } } });
     }
   });

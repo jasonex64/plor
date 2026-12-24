@@ -17,6 +17,7 @@ import { BACK } from "./slide";
 import { ButtonLink } from "./button-link";
 import { Game } from "./game";
 import { SubstringsScreen } from "./substrings";
+import { TiltGame } from "./tilt";
 import styles from "./offbeat.module.css";
 import { GAME } from "@/platform/game";
 import { BOT_CHECK_LOAD_MS } from "@/config/tunables";
@@ -34,8 +35,10 @@ const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=exp
 
 type Pending = { resolve: (token: string) => void; reject: (error: ApiError) => void };
 
-// game: which of the two games this page plays; the widget and the way back to sign-in are the same.
-export function GuestGame({ siteKey, game }: { siteKey: string; game: "offbeat" | "substrings" }) {
+export type GuestGameName = "offbeat" | "substrings" | "letter-values";
+
+// game: which of the games this page plays; the widget and the way back to sign-in are the same.
+export function GuestGame({ siteKey, game }: { siteKey: string; game: GuestGameName }) {
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const pending = useRef<Pending | null>(null);
@@ -126,6 +129,8 @@ export function GuestGame({ siteKey, game }: { siteKey: string; game: "offbeat" 
         <section id="offbeat" aria-label={GAME.name} className={styles.game}>
           <Game key={`game-${gameDay}`} family="guest" botCheck={botCheck} onOver={() => {}} onDayOver={nextDay} onPlaying={setPlaying} />
         </section>
+      ) : game === "letter-values" ? (
+        <TiltGame family="guest" botCheck={botCheck} onPlaying={setPlaying} />
       ) : (
         <SubstringsScreen family="guest" botCheck={botCheck} onPlaying={setPlaying} />
       )}

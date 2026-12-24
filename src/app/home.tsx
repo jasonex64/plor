@@ -42,6 +42,7 @@ import { useMinWidth } from "./min-width";
 import { errorText, messageForRedirect } from "./messages";
 import { LiveStatus } from "./live-status";
 import { FragmentsScreen } from "./fragments";
+import { TiltScreen } from "./tilt";
 import { OffbeatScreen } from "./offbeat";
 import { SideColumn } from "./side-column";
 import { TodayCards, type CardsView } from "./today-cards";
@@ -56,7 +57,7 @@ import { UndoProvider } from "./undo";
 import { BACK } from "./slide";
 import { PAGE_BACK } from "./page-back";
 import kit from "./kit.module.css";
-import { GAME, SUBSTRINGS } from "@/platform/game";
+import { GAME, LETTER_VALUES, SUBSTRINGS } from "@/platform/game";
 
 // GET /api/profile: signed out; signed in without a username yet; or signed in with the profile, which the settings
 // sheet shows and Today and Me follow (docs/milestones/M14-14a-3b-settings.md), with the streak, which the shell shows as
@@ -74,12 +75,12 @@ function nameOf(player: Player): string {
   return player.displayName ?? player.username;
 }
 
-// The pages without the friends feed's column: Today, the game screen and the admin area have their own, and a
+// The pages without the friends feed's column: Today, the game screens and the admin area have their own, and a
 // group's invite link is one decision, with nothing beside it (human, 2026-10-26: "Hide it there (Recommended)";
 // docs/milestones/M14-14b-2c-review-items.md, answer 12); and the 404, which stands alone (docs/milestones/
 // M14-14b-18-headings-today-invites-words.md, answer 11).
 function feedBeside(path: string, lost: boolean): boolean {
-  return !lost && path !== "/" && path !== GAME.path && path !== SUBSTRINGS.path && !path.startsWith("/admin") && !INVITE_PATH.test(path);
+  return !lost && path !== "/" && path !== GAME.path && path !== SUBSTRINGS.path && path !== LETTER_VALUES.path && !path.startsWith("/admin") && !INVITE_PATH.test(path);
 }
 
 // Google sign-in leaves the page and comes back to "/" (src/app/auth/callback/route.ts), so a group's invite link opened
@@ -298,7 +299,7 @@ export function Signed({ children, signedOut }: { children: ReactNode; signedOut
 const NOTHING = () => {};
 
 // The front page for a signed-out visitor: play first, sign in second (human, 2026-11-11: "Play first, sign in second
-// (Recommended)"; docs/milestones/M18-guest-play.md, Answers, 26). The two games' cards as Today's are, from the guest's
+// (Recommended)"; docs/milestones/M18-guest-play.md, Answers, 26). The games' cards as Today's are, from the guest's
 // own runs, each with "Play without an account" (docs/milestones/M20-design-rules-and-clean-up.md, 20n-7, answers 97
 // and 98). The sign-in form shows at the address every "Sign in" goes to (M18, answers 32 and 33), first on the page,
 // above the cards, so a visitor sent here to sign in meets it at once; it then holds the page's one raised button
@@ -374,6 +375,12 @@ export function MeTab() {
       {player.admin && <MeAdminLink />}
     </>
   );
+}
+
+// Tilt's screen, likewise.
+export function TiltTab() {
+  const { player, reloadStreak } = usePlayer();
+  return <TiltScreen username={player.username} name={nameOf(player)} onStarted={reloadStreak} />;
 }
 
 // Fragments' screen, as the game tab is Offbeat's.

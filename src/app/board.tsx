@@ -2,8 +2,8 @@
 
 // The live board (docs/milestones/M07-friends-and-live-board.md, 7c): friends' runs today, updated over the player's
 // own Realtime topic (src/app/board-channel.ts). On Offbeat a friend shows their question and points as they play
-// (docs/milestones/M23-23d-the-screens.md, answer 47). On Fragments, until the player's own run is over, a friend shows only
-// whether they've started (M12 12d), then their round, and their score once both have finished: the HTTP board gives it once
+// (docs/milestones/M23-23d-the-screens.md, answer 47). On Fragments and Tilt, until the player's own run is over, a friend shows only
+// whether they've started (M12 12d), then their round or guess, and their score once both have finished: the HTTP board gives it once
 // the player's own run is over, so nothing reaches the page early. So do reactions on runs (M08 8b), which the player can add
 // to friends' runs from then on. The same channel carries nudges that comments or
 // reactions changed (8d), with no content: the page refetches over HTTP, which decides what the player may see. The
@@ -32,12 +32,13 @@ import { ordinal } from "./ordinal";
 import styles from "./board.module.css";
 import kit from "./kit.module.css";
 import { gameColour } from "./game-colour";
+import { gameName } from "./feed-logic";
 import { LiveStatus } from "./live-status";
 import { errorText } from "./messages";
 import { pointsText } from "./game";
 import { GameSwitch } from "./leaderboard";
 import { ReactMenu, Reactions, reactionText } from "./reactions";
-import { GAME, GAME_ID, SUBSTRINGS } from "@/platform/game";
+import { GAME_ID, LETTER_VALUES } from "@/platform/game";
 import { Line, Skeleton } from "./skeleton";
 import { useHeldChanges, useUndo } from "./undo";
 
@@ -48,8 +49,6 @@ function reacted(board: BoardData | null, change: { friend: string; emoji: Emoji
     friends: board.friends.map((f) => (f.username === change.friend && f.reactions ? { ...f, reactions: choose(f.reactions, change.emoji) } : f)),
   };
 }
-
-const NAMES = { [GAME.id]: GAME.name, [SUBSTRINGS.id]: SUBSTRINGS.name } as const;
 
 // betterWithFriends: the words for a player with no friends, on the Friends tab, above Find a player; off on Today,
 // where nothing stands in the invite link's place (docs/milestones/M17-profiles-and-friend-requests.md, 17c, answer 34).
@@ -159,7 +158,7 @@ export function Board({
       <LiveStatus channel={channel} />
       {/* The games with a day today, when the page doesn't name one and there are two (answers 56 and 57). */}
       {game === undefined && gameChoices.length > 1 && (
-        <GameSwitch choices={gameChoices.map((id) => ({ id, name: NAMES[id] }))} value={shown} onChange={setChosen} />
+        <GameSwitch choices={gameChoices.map((id) => ({ id, name: gameName(id) }))} value={shown} onChange={setChosen} />
       )}
       {shownBoard?.reactionsOnMine && shownBoard.reactionsOnMine.counts.length > 0 && (
         // Read once, as the group's name: "Reactions on your run, 😂 1" (docs/milestones/M14-14b-23-small-jumps-and-finds.md, answer 6).
@@ -179,7 +178,7 @@ export function Board({
       {shownBoard && shownBoard.friends.length > 0 && (
         <ul className={kit.rows}>
           {shownBoard.friends.map((f) => (
-            <FriendRow key={f.username} friend={f} rounds={shownBoard.rounds} questions={shownBoard.questions} onReact={(emoji) => react(f, emoji)} />
+            <FriendRow key={f.username} friend={f} game={shownBoard.game} rounds={shownBoard.rounds} questions={shownBoard.questions} onReact={(emoji) => react(f, emoji)} />
           ))}
         </ul>
       )}
@@ -204,9 +203,21 @@ const BETTER_WITH_FRIENDS = {
 // stands, the place today, the reactions used and the ⋯ to react (M14 14b-13, answer 3), and the way to the friend's
 // profile, as the name is no link here. A native <details>, as the kit's row that opens, so it works by tap and keyboard and
 // says whether it is open; the rest is drawn only while open, and closed again on each visit (open.ts).
-function FriendRow({ friend: f, rounds, questions, onReact }: { friend: BoardFriend; rounds: number | null; questions: number | null; onReact: (emoji: Emoji | null) => void }) {
+function FriendRow({
+  friend: f,
+  game,
+  rounds,
+  questions,
+  onReact,
+}: {
+  friend: BoardFriend;
+  game: BoardGame;
+  rounds: number | null;
+  questions: number | null;
+  onReact: (emoji: Emoji | null) => void;
+}) {
   const [open, setOpen] = useOpen();
-  const standing = stands(f, rounds, questions);
+  const standing = stands(f, game, rounds, questions);
   return (
     <li className={`${kit.row} ${kit.board}`}>
       <details className={styles.friend} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
@@ -237,8 +248,8 @@ function FriendRow({ friend: f, rounds, questions, onReact }: { friend: BoardFri
   );
 }
 
-// The closed row's chip: the points where the board has them (a clock day's from the first answer, answer 47; Fragments'
-// once both have finished), and otherwise one short word.
+// The closed row's chip: the points where the board has them (a clock day's from the first answer, answer 47; the other
+// games' once both have finished), and otherwise one short word.
 function brief(f: BoardFriend, questions: number | null): string {
   if (f.score !== null) return pointsText(f.score);
   if (questions !== null && f.state !== "not_started") return pointsText(f.points ?? 0);
@@ -248,13 +259,14 @@ function brief(f: BoardFriend, questions: number | null): string {
   return "Not yet";
 }
 
-// How the run stands, in the opened row. rounds: Fragments' rounds today, which a friend's round is counted against; null
+// How the run stands, in the opened row: on Tilt, which guess they are on. rounds: Fragments' rounds today, which a friend's round is counted against; null
 // on Offbeat's board, which has questions. questions: a day on a clock's questions.
-function stands(f: BoardFriend, rounds: number | null, questions: number | null): string | null {
+function stands(f: BoardFriend, game: BoardGame, rounds: number | null, questions: number | null): string | null {
   if (f.state === "not_started") return null;
   if (f.state === "started") return "You'll see how it's going once you finish";
   if (f.state === "finished") return "Finished";
   if (questions !== null) return `Question ${f.question} of ${questions}`;
+  if (game === LETTER_VALUES.id) return `On guess ${f.question}`;
   return rounds === null ? `Question ${f.question}` : `On round ${f.question} of ${rounds}`;
 }
 

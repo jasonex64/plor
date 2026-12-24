@@ -1,15 +1,15 @@
 // The feed screen's own rules, apart from the component so each is unit-tested (docs/milestones/M16-16f-the-shared-pieces.md,
 // 16f-5; the human's answers 23, 49 and the nudge's merge, 16f-5's step 6).
 import type { FeedItem, FeedPage } from "@/comments/feed-page";
-import { GAME, SUBSTRINGS } from "@/platform/game";
+import { GAMES } from "@/platform/game";
 import type { BoardGame } from "@/friends/leaderboard";
 import { dayText, shiftDay } from "./day-text";
 
 // A game's shown name, from its record (src/platform/game.ts).
-export const gameName = (game: BoardGame) => (game === GAME.id ? GAME.name : SUBSTRINGS.name);
+export const gameName = (game: BoardGame) => GAMES.find((g) => g.id === game)!.name;
 
-// Both games, for a thread that shows each (a group's page); a constant, as Comments' games must be.
-export const BOTH_GAMES: readonly BoardGame[] = [GAME.id, SUBSTRINGS.id];
+// Every game, for a thread that shows each (a group's page); a constant, as Comments' games must be.
+export const ALL_GAMES: readonly BoardGame[] = GAMES.map((game) => game.id);
 
 // The line where an earlier day's items begin (answer 49): "Yesterday" for the day before today, then the app's date
 // style ("Thu 12 Nov"); none for today.
@@ -21,7 +21,7 @@ export function dateLine(date: string, today: string): string | null {
 // The games the comment box offers: those the writer has finished today (a comment to a game opens by finishing it, M16
 // 16f-3), Offbeat first as the carousel orders them (answer 25).
 export function postableGames(finishedToday: BoardGame[]) {
-  return [GAME, SUBSTRINGS].filter((game) => finishedToday.includes(game.id));
+  return GAMES.filter((game) => finishedToday.includes(game.id));
 }
 
 // One key per item: a comment's ID, or a result's game, player and day, as the server tells two items apart.

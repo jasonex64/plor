@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import type { TodayBoard } from "@/friends/leaderboard";
 import { api } from "@/lib/api-client";
-import { GAME, SUBSTRINGS } from "@/platform/game";
+import { GAMES } from "@/platform/game";
 import { ButtonLink } from "./button-link";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
@@ -23,7 +23,7 @@ export function PlaceStrip() {
   useEffect(() => {
     let current = true;
     // Each game's board is asked for on its own, so one that fails says so and the other's line still shows.
-    void Promise.allSettled([GAME, SUBSTRINGS].map(async (game) => ({ game, board: (await api<{ board: TodayBoard }>(`/api/leaderboard/today?game=${game.id}`, { method: "GET" })).board }))).then((asked) => {
+    void Promise.allSettled(GAMES.map(async (game) => ({ game, board: (await api<{ board: TodayBoard }>(`/api/leaderboard/today?game=${game.id}`, { method: "GET" })).board }))).then((asked) => {
       if (!current) return;
       setLines(
         asked.flatMap((a) => {

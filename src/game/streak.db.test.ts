@@ -66,9 +66,8 @@ describe("the streak of days played", () => {
     }
   });
 
-  // Tilt is hidden from players until docs/milestones/M28-letter-values.md, 28d: a day only it has can't be played, so approving
-  // one early must not break anyone's streak.
-  it("doesn't count a day that only a game players can't open yet has", async () => {
+  // Tilt counts as the other two do now that Today links to it (docs/milestones/M28-letter-values.md, 28d).
+  it("counts a day only Tilt had when it was played, and is broken by one that wasn't", async () => {
     const client: PoolClient = await admin.connect();
     try {
       await client.query("begin");
@@ -77,9 +76,14 @@ describe("the streak of days played", () => {
       await client.query("delete from private.puzzle where puzzle_date >= $1::date", [rows[3].day]);
       for (const n of [1, 3]) await client.query("insert into private.puzzle (game_id, puzzle_date, content) values ($1, $2::date, $3)", [GAME_ID, rows[n].day, fixture(rows[n].day)]);
       await client.query("insert into private.puzzle (game_id, puzzle_date, content) values ($1, $2::date, jsonb_build_object('game_id', $1::text, 'date', $2::text))", [LETTER_VALUES.id, rows[2].day]);
-      const { rows: user } = await client.query<{ id: string }>("insert into auth.users (id, email) values (gen_random_uuid(), gen_random_uuid() || '@example.test') returning id");
-      for (const n of [1, 3]) await client.query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [user[0].id, GAME_ID, rows[n].day]);
-      expect(await getStreak(client, user[0].id)).toBe(2);
+      async function player(tilt: boolean): Promise<string> {
+        const { rows: user } = await client.query<{ id: string }>("insert into auth.users (id, email) values (gen_random_uuid(), gen_random_uuid() || '@example.test') returning id");
+        const runs: [string, number][] = [[GAME_ID, 1], [GAME_ID, 3], ...(tilt ? [[LETTER_VALUES.id, 2] as [string, number]] : [])];
+        for (const [game, n] of runs) await client.query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [user[0].id, game, rows[n].day]);
+        return user[0].id;
+      }
+      expect(await getStreak(client, await player(true))).toBe(3);
+      expect(await getStreak(client, await player(false))).toBe(1);
     } finally {
       await client.query("rollback");
       client.release();

@@ -440,6 +440,11 @@ button.link {
   --on-game: var(--on-fragments);
 }
 
+.tilt {
+  --game: var(--tilt);
+  --on-game: var(--on-tilt);
+}
+
 /* The Balanced look (answers 34 and 56; src/app/admin/kit/looks.module.css, .balanced). A friend's result in the feed
    keeps its box and carries its game's 4px edge inside its left (20h). A board's row is a hairline in --line with its
    game's edge, none on the overall board, which is no one game's; your own row the accent edge, in bold. A comment has
