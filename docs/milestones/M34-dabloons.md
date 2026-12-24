@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is built and in review; it needs no migration. Next: 34d, whose questions come first.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is built in PR #364; it needs no migration. Next: 34d, whose questions come first.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -123,7 +123,7 @@ Nothing: no code is replaced.
 34c, 2026-12-24, in a cloud container against the local stack:
 - `npx vitest run src/dabloons src/friends src/app/api/dabloons`: 5 files, 35 passed. Each rule was taken out in turn (three players, a score above 0, points from the day a member joined, the week's end, shared places, the launch week, settling first, friends made later) and a weekly test failed each time.
 - `npx playwright test dabloons`: 9 passed, phone and computer size.
-- The whole e2e suite and its videos: the PR's CI (`e2e-videos`).
+- The whole e2e suite and its videos: PR #364's CI (`e2e-videos`).
 
 34b, 2026-12-24, in a cloud container against the local stack:
 - `npx vitest run src/dabloons src/app/api/dabloons --no-file-parallelism`: 10 passed (days 1 to 8 and a miss, one started game, the launch day, all three and two games, acknowledging, two connections at once, the routes).
@@ -135,5 +135,7 @@ Nothing: no code is replaced.
 34a, https://claude.ai/artifact/9aLsPNDhMeS5m4kSGbc7Ah (private): `node docs/research/mocks/34a/check.mjs <folder>`, 2026-12-24: every line "ok", exit 0.
 
 ## Review
+
+34c, the `reviewer` agent, 2026-12-24, on `84ce13a1`: nothing blocking; no way to be paid twice or against the rules. Six smaller findings are in ROADMAP's "Next revision".
 
 34b, the `reviewer` agent, 2026-12-24, on `125152f`: no wrong payout, double payment or security hole; two blocking findings, both fixed. (1) Nothing tested that the pop-up waits under a game or in a tab out of view: now `e2e/dabloons.e2e.ts`, "a payment waits while…", which fails with either guard removed. (2) PR #363's description was still 34a's. Of the rest, a payment was marked seen as its pop-up appeared, so one cut short was lost: fixed, as the same test shows. Left, in ROADMAP's "Next revision": a run that times out with no clock bar, and the last total kept per browser.
