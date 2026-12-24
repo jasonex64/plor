@@ -100,6 +100,9 @@ select is(pg_temp.grants('plor_app'), array[
   -- Guest play (M18 18b): a guest's run is read and started, never deleted by a grant; its game 2 words go through the
   -- judge, and a closed day's runs go through one function (the purge). The tally and round words are read only, round_reject not at all.
   -- Friend requests (M17 17a): read, sent, and deleted by an accept, a decline or a cancel.
+  -- The dictionary's everyday words, admins only, to draw a day of Tilt from (M28 28a). The key to a day's letter values,
+  -- private.letter_values_key, is granted to nobody.
+  'private.everyday_words(uuid) execute',
   'private.friend_request delete', 'private.friend_request insert', 'private.friend_request select',
   'private.friendship delete', 'private.friendship insert', 'private.friendship select',
   -- A player's favourite friends (M24 24a): each side sets its own flag on the pair's row, and no other column.

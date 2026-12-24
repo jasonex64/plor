@@ -78,6 +78,7 @@ const MESSAGES: Record<string, string> = {
   captcha_unavailable: "The check isn't working on our side right now. Try again in a few minutes.",
   // Puzzle entry (docs/milestones/M06-puzzle-entry.md).
   day_past: "That day is over.",
+  no_day_drawn: "No day could be drawn. The dictionary has too few everyday words.",
   puzzle_started: "That day has started, so its puzzle can't change.",
   no_draft: "There's no drafted puzzle for that day yet.",
   puzzle_invalid: "The puzzle breaks a content rule. See the problems listed.",

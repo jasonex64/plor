@@ -1,6 +1,6 @@
 # M21 — Faster e2e
 
-**Status:** approved 2026-11-16 ("Approve, start with the upgrade (Recommended)"). The Next.js 16.4.5 upgrade is merged (Dependabot's #235, 2026-11-16 22:55 UTC, merged before this session got to it) and local e2e starts again (Evidence). **21a is built and reviewed, in pull request #238; merge on green checks and the human's word.** **21c is built ahead of 21b, on four machines (answers 15 and 16), in pull request #350: the e2e check takes 8.0 minutes on CI, down from a median 24.8; merge on green checks and the human's word.** Next: 21b, not built.
+**Status:** done, 2026-12-24 UTC. Approved 2026-11-16 ("Approve, start with the upgrade (Recommended)"). The Next.js 16.4.5 upgrade (#235), 21a, the built app (#238), and 21c, four CI machines (#350, merge commit `c4b6b64`, on green checks and the human's "yes"), are merged: the e2e check takes about 8 minutes on CI, down from a median 24.8. 21b, the sign-in shortcut, is not built (answer 18).
 
 ## Goal
 Make the e2e check, which every pull request waits on, take far less time, in three measured steps: run the tests on a built app, give the tests that don't test sign-in a quicker signed-in player, then split the suite across several CI machines (four, answer 15).
@@ -45,6 +45,7 @@ During 21a (2026-11-16): the full suite on a built app, locally, failed `guest-p
 15. *Claude's call, told to the human.* Four machines, not answer 6's two: the suite grew from 196 tests to 285, and standard GitHub runners cost a public repository nothing. Two would be one line to go back to.
 16. *Claude's call, told to the human.* 21c before 21b: it saves the most and changes no test and no secret handling.
 17. *Claude's call, told to the human.* No full local e2e run before a PR: run the tests of what changed, and CI runs the whole suite.
+18. *Claude's call, told to the human.* 21b is skipped for now: split over four machines it would save about a minute a run (an estimate from PR #237's sign-in times, not measured), for a change to most of the 52 e2e files and tests holding the local stack's admin key.
 
 ## What was measured (PR #237, 2026-11-16, closed unmerged)
 The whole suite twice at once on CI, once on `next dev` and once on `next build` + `next start`, with every sign-in timed as steps (`signInAndPick`, `e2e/players.ts`).
@@ -71,7 +72,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
    → verify: a local targeted run and CI's run both log `next build` and `next start`; CI's e2e passes.
 3. Removes the ROADMAP Next revision item "Run e2e on a production build" and the `npm run dev` web server.
 
-**21b, the sign-in shortcut** (answer 5).
+**21b, the sign-in shortcut** (answer 5; not built, answer 18).
 1. A DECISIONS.md entry, the human's first: tests may hold the local stack's secret key, read at run time from `npx supabase status -o env`, never written to a file, never printed (masked on CI), refused unless the database is the local stack's.
 2. A helper that makes a confirmed player with `auth.admin.createUser`, gets a session for them, saves the username, and returns a signed-in browser context (Playwright's `storageState`). How the session is made (`generateLink` then `verifyOtp`, or another documented way) is confirmed from the installed library's types first (Source, gap).
    → verify: a test using it reaches a signed-in page with the username shown, and the session is the same kind of cookie the real sign-in sets.
@@ -89,10 +90,10 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 - [x] `boards.e2e.ts:223` and `play.e2e.ts:232` pass on a built app, each with its cause recorded (answer 2).
 - [x] Local and CI e2e both run on `npm run build` + `npm run start`; nothing runs e2e on `next dev` (answer 3).
 - [x] A guest's Start pressed before the bot check has loaded waits for it, up to 10 seconds (answers 12 to 14).
-- [ ] Only the five sign-in files use the real sign-in; the admin key never appears in a file, a commit or CI's log (answer 5).
+- [ ] *Dropped with 21b (answer 18):* only the five sign-in files use the real sign-in; the admin key never appears in a file, a commit or CI's log (answer 5).
 - [x] e2e runs on four machines and the required `e2e` check passes only when all do (answers 6 and 15).
-- [ ] `main` still runs the full suite after each merge (answer 4).
-- [ ] Evidence records the e2e job's time before (the #237 table) and after each sub-ticket.
+- [x] `main` still runs the full suite after each merge (answer 4): run 51497057007 started all four shards on #350's merge commit.
+- [x] Evidence records the e2e job's time before (the #237 table) and after each sub-ticket.
 
 ## Out of scope
 - Running tests in parallel on one machine (`workers` stays 1: the tests share one database).
@@ -111,7 +112,6 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 
 ## Removes
 - The `npm run dev` web server in `playwright.config.ts` (21a), and ROADMAP's Next revision item "Run e2e on a production build", which 21a does.
-- The real sign-in in every e2e file but the five (21b); `signInAndPick` stays for those five.
 - The single `e2e` job's test step, replaced by four shards and the joining `e2e` job (21c).
 
 ---

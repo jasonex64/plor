@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Safecracker mock</title>
+<meta name="claude:search" content="A playable mock of Safecracker, a daily word puzzle where every letter has a secret value from 1 to 9. The player finds a word worth the same as the day's word to open a safe, with a turning dial, a list of guesses and pencil notes on each letter. Drawn as a blueprint lit by a flashlight, with a daytime version. Similar to a number-deduction word game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Baloo+2:wght@500;700&display=swap">
+<style>
+/* M28's mock (docs/milestones/M28-letter-values.md). words.json, beside the published page, is not in the repo: every
+   everyday word (SCOWL size 35 and under, npm wordlist-english 1.2.1) of 3 to 12 letters. */
+:root{color-scheme:dark;--desk:#071429;--sheet:#113871;--grid:#ffffff12;--line:#7fa8e6;--ink:#f4f8ff;--dim:#c3d6f5;--fill:#0c2a58;--beam:#fff0b3;--beam-a:.34;--red:#ff9a85;--pencil:#ffe07a;--go:#ffe07a;--on-go:#1b2440;--metal:#1d4c92}
+:root.day{color-scheme:light;--desk:#d8bf94;--sheet:#fbfcff;--grid:#1c4ba818;--line:#3f6cc0;--ink:#12337a;--dim:#46608f;--fill:#e9f0fd;--beam:#ffe58c;--beam-a:.6;--red:#b52f19;--pencil:#7c4700;--go:#12337a;--on-go:#fff;--metal:#dbe6fa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:500 16px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
+h1,.hand{font-family:"Architects Daughter","Comic Sans MS",cursive;font-weight:400}
+h1{font-size:28px;line-height:1.05;margin:0}
+p{margin:0}
+#mock{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;padding:8px 16px;color:var(--ink);font-size:14px}
+#mock button{min-height:44px;padding:0 9px;background:none;border:0;border-bottom:2px solid transparent}
+#mock button[aria-pressed=true]{border-color:currentColor;font-weight:700}
+main{position:relative;max-width:1040px;margin:0 auto 32px;padding:18px 16px 24px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 20px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/20px 100%,var(--sheet)}
+main::before{content:"";position:absolute;inset:7px;border:1.5px solid var(--line);pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 6px 8px}
+.top p{color:var(--dim);font-size:15px}.top b{color:var(--ink);font-size:19px}
+.goal{text-align:center;padding-bottom:4px}
+.clue{display:flex;justify-content:center;gap:3px;margin:4px 0}
+.clue span{width:31px;border:1.5px solid var(--line);background:var(--fill);font-size:23px;line-height:32px}
+.clue i{display:block;font:700 15px/22px "Baloo 2",sans-serif;border-top:1.5px solid var(--line);color:var(--dim)}
+.clue i.k{color:var(--ink)}.clue i.n,.pad .n{color:var(--pencil)}
+.safe{display:block;width:100%;max-width:430px;margin:0 auto}
+.safe text{font-family:"Architects Daughter",cursive;fill:var(--ink)}
+.dial{transition:transform .9s cubic-bezier(.3,.1,.2,1);transform-origin:180px 128px}
+.door{transform-origin:62px 0;transition:transform .8s ease-in-out}
+.open .door{transform:scaleX(.16) skewY(-8deg)}
+.say{text-align:center;min-height:28px;font-size:19px;line-height:28px}
+.say.bad{color:var(--red)}
+form{display:flex;gap:8px;margin-top:6px}
+label{flex:1;font-size:14px;color:var(--dim)}
+input{display:block;width:100%;height:50px;padding:0 12px;font-size:21px;font-weight:700;color:var(--ink);background:var(--fill);border:2px solid var(--line);border-radius:3px}
+.go{align-self:end;height:50px;padding:0 24px;border:0;border-radius:3px;background:var(--go);color:var(--on-go);font-weight:700;font-size:18px;box-shadow:0 4px 0 color-mix(in srgb,var(--go) 60%,#000)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--go) 60%,#000)}
+.sum{min-height:24px;font-size:15px;color:var(--dim);padding-top:3px}
+h2{font-size:17px;font-weight:700;margin:16px 0 6px}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.pad button{height:52px;padding:0;border:1.5px solid var(--line);border-radius:3px;background:var(--fill);line-height:1}
+.pad .l{display:block;font-size:20px;line-height:24px}
+.pad .v{display:block;height:20px;font-weight:700;font-size:17px;line-height:20px;overflow:hidden}
+.pad .many{font-size:13px;letter-spacing:-.5px}
+.pad .given{background:var(--ink);color:var(--sheet);cursor:default}
+.pad .on{outline:3px solid var(--pencil)}
+.marks{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:8px}
+.marks button{height:44px;padding:0;border:1.5px dashed var(--pencil);border-radius:3px;background:none;color:var(--pencil);font-size:20px}
+.marks button[aria-pressed=true]{background:var(--pencil);color:var(--sheet);border-style:solid}
+.hint{font-size:15px;color:var(--dim);padding-top:6px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) 44px 88px;align-items:baseline;border-bottom:1.5px dashed var(--line);padding:5px 2px;font-size:19px}
+li b{text-align:right;font-size:20px}li em{font:500 15px "Baloo 2",sans-serif;text-align:right;color:var(--red)}
+.start{text-align:center;max-width:30em;margin:auto;padding:4px 0 8px}.start .go{margin-top:14px;min-width:180px}.start p+p{margin-top:8px}
+@media(min-width:760px){main{padding:26px 34px 34px}h1{font-size:36px}.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 36px}.clue span{width:36px;font-size:26px}h2:first-child{margin-top:4px}}
+@media(max-width:380px){.clue span{width:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<nav id="mock" aria-label="Mock views"></nav>
+<main id="game" aria-label="Safecracker"></main>
+<script>
+{
+const V={a:4,b:8,c:4,d:5,e:2,f:9,g:3,h:6,i:7,j:1,k:5,l:6,m:8,n:3,o:9,p:3,q:2,r:1,s:2,t:7,u:5,v:6,w:4,x:9,y:8,z:1};
+const GIVEN=['a','s','t'],CLUE='applesauce',ABC=Object.keys(V);
+const worth=w=>[...w].reduce((n,c)=>n+V[c],0),TARGET=worth(CLUE),sorted=w=>[...w].sort().join('');
+const points=n=>Math.max(250,1000-50*(n-1));
+const MID={guesses:['planet','mountain','stamps'],notes:{p:[3],m:[8],e:[1,2,3],l:[5,6,7],n:[2,3,4]}};
+let words=null,S={view:'play',day:false,...structuredClone(MID),sel:'e',text:'',say:'',bad:false};
+const $=i=>document.getElementById(i),game=$('game');
+const known=c=>GIVEN.includes(c)?V[c]:S.notes[c]?.length===1?S.notes[c][0]:null;
+const won=()=>S.guesses.length>0&&worth(S.guesses.at(-1))===TARGET;
+const last=()=>S.guesses.length&&S.view!=='start'?worth(S.guesses.at(-1)):0;
+
+function clue(){return `<div class="clue hand" aria-label="${CLUE}">${[...CLUE].map(c=>{const k=won()?V[c]:known(c);return `<span aria-hidden="true">${c}<i class="${GIVEN.includes(c)||won()?'k':k?'n':''}">${k??'?'}</i></span>`}).join('')}</div>`}
+function dial(){
+  let t='';
+  for(let i=0;i<100;i++){const big=i%10===0,hit=i===TARGET;
+    t+=`<g transform="rotate(${i*3.6} 180 128)"><path d="M180 ${hit?42:46}V${big?58:hit?62:52}" stroke="var(--${hit?'red':'ink'})" stroke-width="${hit?4:big?2.2:1.1}"/>${big?`<text x="180" y="72" text-anchor="middle" font-size="13">${i}</text>`:''}</g>`}
+  return t}
+function safe(){
+  const open=won();
+  return `<svg class="safe ${open?'open':''}" viewBox="0 0 360 262" role="img" aria-label="${open?'The safe is open':`Safe dial at ${last()}, opens at ${TARGET}`}">
+  <defs><radialGradient id="b"><stop offset="0" stop-color="var(--beam)" stop-opacity="var(--beam-a)"/><stop offset=".72" stop-color="var(--beam)" stop-opacity="calc(var(--beam-a)*.55)"/><stop offset="1" stop-color="var(--beam)" stop-opacity="0"/></radialGradient></defs>
+  <g fill="none" stroke="var(--line)" stroke-width="2"><rect x="40" y="6" width="280" height="238" rx="8" fill="var(--fill)"/><path d="M60 244v12h36v-12M264 244v12h36v-12" fill="var(--fill)"/><rect x="60" y="22" width="240" height="206" rx="3" fill="${open?'var(--desk)':'none'}"/></g>
+  ${open?`<circle cx="196" cy="124" r="150" fill="url(#b)"/><path d="M62 176H298" stroke="var(--line)" stroke-width="2"/><g fill="var(--pencil)" stroke="var(--sheet)" stroke-width="2"><path d="M150 226l8-22h44l8 22zM214 226l8-22h44l8 22zM182 203l8-22h44l8 22z"/></g><text x="196" y="112" text-anchor="middle" font-size="58">${points(S.guesses.length)}</text><text x="196" y="142" text-anchor="middle" font-size="19">points</text>`:''}
+  <g class="door"><rect x="62" y="24" width="236" height="202" rx="3" fill="var(--metal)" stroke="var(--ink)" stroke-width="2.4"/><rect x="72" y="34" width="216" height="182" rx="2" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+  ${open?'':`<circle cx="196" cy="124" r="150" fill="url(#b)"/><circle cx="180" cy="128" r="89" fill="none" stroke="var(--ink)" stroke-width="2.4"/><g class="dial" id="dial">${dial()}<circle cx="180" cy="128" r="46" fill="var(--metal)" stroke="var(--ink)" stroke-width="2.2"/><path d="M180 86V170M138 128H222" stroke="var(--line)" stroke-width="1.4"/></g><circle cx="180" cy="128" r="29" fill="var(--sheet)" stroke="var(--ink)" stroke-width="2"/><text x="180" y="137" text-anchor="middle" font-size="26">${last()||'0'}</text><path d="M172 25h16l-8 15z" fill="var(--ink)"/>`}</g>
+  <g fill="var(--metal)" stroke="var(--ink)" stroke-width="2"><rect x="46" y="54" width="16" height="34" rx="3"/><rect x="46" y="164" width="16" height="34" rx="3"/></g>
+  </svg>`}
+function pad(){return `<div class="pad">${ABC.map(c=>{
+  const g=GIVEN.includes(c),n=S.notes[c]||[],w=won();
+  const v=g||w?V[c]:n.join('');
+  return `<button type="button" data-l="${c}" class="${g?'given':''} ${S.sel===c&&!w?'on':''}" ${g||w?'disabled':''} aria-label="${c}, ${g||w?`worth ${V[c]}`:n.length?`noted ${n.join(', ')}`:'no notes'}"><span class="l hand">${c}</span><span class="v ${g||w?'':'n'} ${!g&&!w&&n.length>1?'many':''}">${n.length>4&&!g&&!w?n.slice(0,3).join('')+'…':v}</span></button>`}).join('')}</div>`}
+function marks(){const n=S.notes[S.sel]||[];return `<div class="marks hand" role="group" aria-label="Notes for ${S.sel}">${[1,2,3,4,5,6,7,8,9].map(i=>`<button type="button" data-m="${i}" aria-pressed="${n.includes(i)}">${i}</button>`).join('')}</div><p class="hint">Pencil what ${S.sel.toUpperCase()} could be. One number left counts in your sums.</p>`}
+function sum(){
+  const w=S.text.toLowerCase().replace(/[^a-z]/g,'');if(!w)return 'Type a word to add up the letters you know.';
+  const no=[...w].filter(c=>known(c)===null),s=[...w].reduce((n,c)=>n+(known(c)??0),0);
+  return no.length?`${s} so far, plus ${no.map(c=>c.toUpperCase()).join(' + ')}`:`Adds up to ${s} by your notes`}
+function log(){return S.guesses.length?`<ol>${S.guesses.map((g,i)=>[g,i]).reverse().map(([g])=>{const t=worth(g);return `<li><span class="hand">${g}</span><b>${t}</b><em ${t===TARGET?'style="color:var(--ink)"':''}>${t===TARGET?'opened it':t<TARGET?'too low':'too high'}</em></li>`}).join('')}</ol>`:'<p class="hint">Your guesses land here with what they were worth.</p>'}
+
+function draw(){
+  document.documentElement.classList.toggle('day',S.day);
+  const w=won();
+  $('mock').innerHTML=[['start','Start'],['play','Mid game'],['open','Safe open']].map(([v,t])=>`<button type="button" id="v-${v}" data-v="${v}" aria-pressed="${(w?'open':S.view)===v}">${t}</button>`).join('')+`<button type="button" id="v-day" data-v="day" aria-pressed="${S.day}">Daytime</button>`;
+  const top=`<div class="top"><h1>Safecracker</h1>${S.view==='start'?'<p>Sample day</p>':`<p>${w?`${S.guesses.length} guesses`:`Open it now for <b>${points(S.guesses.length+1)}</b>`}</p>`}</div>`;
+  if(S.view==='start'){game.innerHTML=top+safe()+`<div class="start"><p class="hand" style="font-size:23px">${CLUE} is worth ${TARGET}</p><p>Every letter hides a value from 1 to 9. Find another word worth ${TARGET} and the safe opens.</p><p>You get 3 letters to start. Guess as often as you like, and fewer guesses score more.</p><button class="go" id="begin" type="button">Start</button></div>`}
+  else game.innerHTML=top+`<div class="cols"><div><div class="goal"><p>${w?`${S.guesses.at(-1)} is worth ${TARGET} too`:`Find another word worth <b style="font-size:20px">${TARGET}</b>`}</p>${clue()}</div>${safe()}
+  <p class="say hand ${S.bad?'bad':''}" role="status">${S.say||(w?'It’s open.':'')}</p>
+  ${w?'':`<form id="f"><label for="word">Your word<input id="word" value="${S.text.replace(/[^a-zA-Z' -]/g,'')}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="24"></label><button class="go">Try</button></form><p class="sum" id="sum">${sum()}</p>`}</div>
+  <div><h2>${w?'What every letter was worth':'Letters'}</h2>${pad()}${w?'':marks()}<h2>Guesses</h2>${log()}</div></div>`;
+  const d=$('dial');if(d)d.style.transform=`rotate(${-last()*3.6}deg)`;
+}
+function turn(from){const d=$('dial');if(!d)return;d.style.transition='none';d.style.transform=`rotate(${-from*3.6}deg)`;d.getBoundingClientRect();d.style.transition='';d.style.transform=`rotate(${-last()*3.6}deg)`}
+function attempt(){
+  const w=S.text.toLowerCase().replace(/[^a-z]/g,'');if(!w)return;
+  const from=last();let no='';
+  if(w===CLUE)no='That’s the word on the safe.';
+  else if(sorted(w)===sorted(CLUE))no='Same letters as the word on the safe.';
+  else if(S.guesses.includes(w))no='You tried that one.';
+  else if(!words)no='Word list is still loading. Try again.';
+  else if(!words.has(w))no='Not in the dictionary.';
+  S.text='';
+  if(no){S.say=no+' Not counted.';S.bad=true}
+  else{S.guesses.push(w);const t=worth(w);S.bad=t!==TARGET;S.say=t===TARGET?'':`${w} is ${t}. Too ${t<TARGET?'low':'high'}.`}
+  draw();turn(from);$('word')?.focus({preventScroll:true});
+}
+document.addEventListener('submit',e=>{e.preventDefault();attempt()});
+document.addEventListener('input',e=>{if(e.target.id==='word'){S.text=e.target.value;$('sum').textContent=sum()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const {l,m,v}=b.dataset;
+  if(l){S.sel=l;draw();document.querySelector(`[data-l=${l}]`).focus({preventScroll:true})}
+  else if(m){const n=new Set(S.notes[S.sel]);n.has(+m)?n.delete(+m):n.add(+m);S.notes[S.sel]=[...n].sort();draw();document.querySelector(`[data-m="${m}"]`).focus({preventScroll:true})}
+  else if(b.id==='begin'){Object.assign(S,{view:'play',guesses:[],notes:{},say:'',text:'',sel:'e'});draw()}
+  else if(v==='day'){S.day=!S.day;draw();$('v-day').focus()}
+  else if(v){Object.assign(S,{view:v==='open'?'play':v,say:'',bad:false,text:'',...structuredClone(MID)});if(v==='open')S.guesses.push('painter',WIN);draw();$('v-'+v).focus()}
+});
+const WIN='sandwich';
+fetch('words.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(a=>{words=new Set(a)}).catch(()=>{S.say='The word list didn’t load. Reload the page to play.';S.bad=true;draw()});
+const hot=window.claude?.hot;
+hot?.snapshot(()=>S);
+const boot=d=>{if(d?.guesses)S=d;draw()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

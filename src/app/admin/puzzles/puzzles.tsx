@@ -6,9 +6,9 @@
 // the days as a row, the chosen day below.
 import { useCallback, useEffect, useState } from "react";
 import type { DayView } from "@/admin/puzzles";
+import type { LetterValuesDayView } from "@/admin/letter-values-day";
 import type { SubstringDayView } from "@/admin/substring-sets";
 import { api } from "@/lib/api-client";
-import { GAME } from "@/platform/game";
 import { errorText } from "../../messages";
 import { dayText } from "../../day-text";
 import admin from "../admin.module.css";
@@ -16,11 +16,12 @@ import kit from "../../kit.module.css";
 import styles from "./puzzles.module.css";
 import { Line, Skeleton } from "../../skeleton";
 import { tomorrowOf } from "../tomorrow";
-import { hasDraft, isApproved, slotDates } from "../puzzle-dates";
+import { hasDraft, isApproved, nextWithout, slotDates } from "../puzzle-dates";
 import { ClockDay, LEAVE_WARNING } from "./clock-day";
+import { LetterValuesDay } from "./letter-values-day";
 import { SubstringDay } from "./substring-days";
 
-type DaysResponse = { today: string; days: DayView[]; substringDays: SubstringDayView[] };
+type DaysResponse = { today: string; days: DayView[]; substringDays: SubstringDayView[]; letterValuesDays: LetterValuesDayView[] };
 
 function stateOf(day: DayView): { label: string; tone: string } {
   if (day.started) return { label: "Live", tone: kit.chip };
@@ -53,18 +54,18 @@ export function Puzzles({ onChanged }: { onChanged: () => void }) {
         <Line />
       </Skeleton>
     );
-  // Offbeat's days and Fragments' share one Days row: the chosen date shows each game's day for it, or says it has none
+  // Every game's days share one Days row: the chosen date shows each game's day for it, or says it has none
   // (docs/milestones/M15-15f-fragments-test-run.md, 15f-1).
   const offbeat = [...data.days].sort((a, b) => a.date.localeCompare(b.date));
   // Tomorrow with nothing drafted is an empty slot among the days, so the gap shows where it falls (design 7, 14b-6f).
   const tomorrow = tomorrowOf(data.today, data.days);
-  const empty = tomorrow.state === "missing" ? tomorrow.date : null;
+  const tilt = data.letterValuesDays.map((d) => d.date);
   const dates = slotDates(
     offbeat.map((d) => d.date),
     data.substringDays.map((d) => d.date),
-    empty,
+    tilt,
+    [...(tomorrow.state === "missing" ? [tomorrow.date] : []), nextWithout(data.today, tilt)],
   );
-  if (offbeat.length === 0 && data.substringDays.length === 0) return <p>No {GAME.name} days yet: a Claude session drafts them from the question bank.</p>;
   // At first, the first day waiting for approval, else today, else the first Offbeat day, else the first date listed.
   const first = offbeat.find((d) => hasDraft(d) && !isApproved(d))?.date ?? offbeat.find((d) => d.date === data.today)?.date ?? offbeat[0]?.date ?? dates[0];
   const date = chosen !== null && dates.includes(chosen) ? chosen : first;
@@ -110,12 +111,9 @@ export function Puzzles({ onChanged }: { onChanged: () => void }) {
         key={`game-2-${date}`}
         date={date}
         day={substringDay ?? null}
-        onApproved={() => {
-          setChosen(date);
-          load();
-          onChanged();
-        }}
+        onApproved={stay}
       />
+      <LetterValuesDay key={`game-3-${date}`} date={date} day={data.letterValuesDays.find((d) => d.date === date) ?? null} onApproved={stay} />
     </>
   );
 }
