@@ -251,8 +251,9 @@ test("a guess that is slow, sent twice, too quick, or fails, or whose run is gon
   await expect(done).toBeFocused();
 });
 
-// A friend's finished run, written with the rules off: one guess too low, then the word, 950 points.
-async function friendWon(viewer: string, name: string): Promise<void> {
+const GUESSED = "insert into private.letter_guess (user_id, puzzle_date, guess_no, word_key, word, total) values ($1, $2::date, $3, $4, $4, $5)";
+// A friend's run with these guesses, written with the rules off; returns their ID.
+async function friendPlayed(viewer: string, name: string, guessed: [string, number][]): Promise<string> {
   const client = await ADMIN.connect();
   try {
     await client.query("begin");
@@ -262,8 +263,9 @@ async function friendWon(viewer: string, name: string): Promise<void> {
     await client.query("insert into private.profile (user_id, username) values ($1, $2)", [friend, `${name}${RUN}`]);
     await client.query("insert into private.friendship (user_a, user_b) select least(id, $1::uuid), greatest(id, $1::uuid) from auth.users where email = $2", [friend, `${RUN}-${viewer}@example.test`]);
     await client.query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [friend, LETTER_VALUES.id, today]);
-    await client.query("insert into private.letter_guess (user_id, puzzle_date, guess_no, word_key, word, total) values ($1, $2::date, 1, 'zbzb', 'zbzb', 14), ($1, $2::date, 2, 'zqa', 'zqa', 16)", [friend, today]);
+    for (const [i, [word, total]] of guessed.entries()) await client.query(GUESSED, [friend, today, i + 1, word, total]);
     await client.query("commit");
+    return friend;
   } finally {
     client.release();
   }
@@ -276,13 +278,15 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   const friend = `tiltf${info.project.name[0]}`;
   await page.goto("/");
   await signInAndPick(page, name);
-  await friendWon(name, friend);
+  await friendPlayed(name, friend, [["zbzb", 14], ["zqa", 16]]);
   await page.reload();
   const card = game(page);
 
   // Today's card: Play, then Continue while the run is open. Nothing of the day's word or the friend's shows yet.
   await expect(card.getByText("Find a word that balances", { exact: true })).toBeVisible();
   await expect(card.getByRole("button", { name: "How to play" })).toBeVisible();
+  const feed = page.getByRole("region", { name: "Feed", exact: true }).filter({ visible: true }).getByRole("article");
+  await expect(feed.filter({ hasText: `${friend}${RUN}` })).toContainText("Play to see");
   await expect(page.getByText(/triangle|zqa/i)).toHaveCount(0);
   await card.getByRole("link", { name: "Play", exact: true }).click();
   await start(page).click();
@@ -319,7 +323,6 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   await expect(card.getByText("900 points", { exact: true })).toBeVisible();
   await expect(card.getByText("3 guesses", { exact: true })).toBeVisible();
   await expect(card.getByRole("link", { name: "Result", exact: true })).toHaveAttribute("href", LETTER_VALUES.path);
-  const feed = page.getByRole("region", { name: "Feed", exact: true }).filter({ visible: true }).getByRole("article");
   await expect(feed.filter({ hasText: `${friend}${RUN}` }).filter({ hasText: LETTER_VALUES.name })).toContainText("950 points");
   await expect(feed.filter({ hasText: body })).toContainText(LETTER_VALUES.name);
   await page.goto("/friends");
@@ -340,6 +343,19 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.setViewportSize(size);
 
+  // The live board, open now the player has won: which guess a friend still playing is on, moving as they guess.
+  const other = `tiltg${info.project.name[0]}`;
+  const playing = await friendPlayed(name, other, [["zbzb", 14]]);
+  await page.reload();
+  const live = page.getByRole("region", { name: "Friends today", exact: true });
+  const row = live.locator(":scope > ul > li").filter({ hasText: `${other}${RUN}` });
+  await expect(row).toHaveText(`${other}${RUN}: Playing`);
+  await row.locator("summary").click();
+  await expect(row).toContainText("On guess 2");
+  await ADMIN.query(GUESSED, [playing, today, 2, "zqzqb", 30]);
+  await expect(row).toContainText("On guess 3");
+  await expect(live).not.toContainText(/zbzb|zqzqb/);
+
   // Me: Tilt's card with its own colour block. The day's points come once it closes.
   await page.goto("/me");
   const me = game(page);
@@ -348,7 +364,7 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   await expect(me.locator(`svg[data-emblem='${LETTER_VALUES.id}']`)).toBeVisible();
 });
 
-test("a guest plays the same game", { tag: "@visual" }, async ({ page }) => {
+test("a guest plays the same game, to a result with the peek and no Share", { tag: "@visual" }, async ({ page }) => {
   await addDay();
   await page.goto(LETTER_VALUES.path);
   await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
@@ -357,4 +373,7 @@ test("a guest plays the same game", { tag: "@visual" }, async ({ page }) => {
   await guess(page, "zqa");
   await expect(guesses(page).first().getByRole("img", { name: "balanced" })).toBeVisible();
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
+  await game(page).getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Make an account", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Share", exact: true })).toHaveCount(0);
 });

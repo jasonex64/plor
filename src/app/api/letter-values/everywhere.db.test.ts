@@ -7,6 +7,7 @@
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { GET as boardRoute } from "@/app/api/board/route";
+import { POST as reportRoute } from "@/app/api/comments/report/route";
 import { GET as threadRoute, POST as postRoute } from "@/app/api/comments/route";
 import { GET as feedRoute } from "@/app/api/feed/items/route";
 import { GET as weekRoute } from "@/app/api/leaderboard/route";
@@ -33,6 +34,9 @@ const GAME = LETTER_VALUES.id;
 const GUESSES: [string, number][] = [["zqzqb", 30], ["zbzb", 14], ["zqa", 16]];
 let today = "";
 let yesterday = "";
+// The players' own sessions: signing in again would pass the sign-in limit.
+const sessions = new Map<string, Awaited<ReturnType<typeof signIn>>["session"]>();
+const useOwnSession = (who: { email: string }) => useSession(sessions.get(who.email)!);
 
 async function call(route: (r: Request) => Promise<Response>, path: string, body?: unknown) {
   const response = await route(apiRequest(path, body === undefined ? { method: "GET" } : { method: "POST", body }));
@@ -81,7 +85,7 @@ describe("Tilt in the rest of the app", () => {
   // Signing in polls the local inbox with expect.poll, which only runs inside a test.
   it("signs in the three and writes their runs", async () => {
     for (const p of [W, F, V]) {
-      await signIn(p.email);
+      sessions.set(p.email, (await signIn(p.email)).session);
       p.userId = (await admin.query<{ id: string }>("select id from auth.users where email = $1", [p.email])).rows[0].id;
       // Signed up before last week: a friends board lists only players whose account was made by the week's end (M19 19c).
       await admin.query("insert into private.profile (user_id, username, created_at) values ($1, $2, now() - interval '14 days')", [p.userId, p.username]);
@@ -92,7 +96,7 @@ describe("Tilt in the rest of the app", () => {
     await run(W, yesterday, GUESSES.slice(0, 1), "12:00");
     await run(F, today, GUESSES.slice(1), "00:01");
     await run(W, today, GUESSES.slice(0, 1), "00:01");
-    useSession((await signIn(V.email)).session);
+    useOwnSession(V);
   });
 
   it("tells a viewer who hasn't won only that friends have started, and keeps the thread and today's board closed", async () => {
@@ -138,6 +142,19 @@ describe("Tilt in the rest of the app", () => {
     expect((await call(threadRoute, "/api/comments?game=substrings")).body.thread.comments).toBeNull();
     expect((await call(reactRoute, "/api/reactions", { game: GAME, date: today, target: { type: "run", userId: F.userId }, emoji: "👍" })).status).toBe(200);
     expect((await friend(F)).reactions).toEqual({ counts: [{ emoji: "👍", count: 1, names: [] }], mine: "👍" });
+  });
+
+  // Unlike the other games' runs, one nobody won stays open for good, and can't be won for points or found again.
+  it("opens a past day's thread, and reporting in it, to a player who never won that day", async () => {
+    await admin.query("set session_replication_role = replica");
+    const { rows } = await admin.query<{ id: string }>("insert into private.comment (user_id, game_id, puzzle_date, body) values ($1, $2, $3::date, 'took me all day') returning id::text", [V.userId, GAME, yesterday]);
+    await admin.query("set session_replication_role = origin");
+    useOwnSession(W);
+    const past = (await call(threadRoute, `/api/comments?game=${GAME}&date=${yesterday}`)).body.thread;
+    expect(past).toMatchObject({ canPost: false, comments: [{ body: "took me all day" }] });
+    expect(await thread()).toMatchObject({ comments: null });
+    expect((await call(reportRoute, "/api/comments/report", { id: rows[0].id })).status).toBe(200);
+    useOwnSession(V);
   });
 
   it("settles closed days once, by the points made before midnight, for yesterday's board and the week's", async () => {

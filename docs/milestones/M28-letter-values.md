@@ -1,6 +1,6 @@
 # M28 — Game 3: Tilt, the letter-values game
 
-**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else), the last part, is built, in review; it waits on the human: their word to merge, their OK for the live board's broadcast, and `npx supabase db push` **before** the merge. Then the game shows on the first day approved.
+**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else), the last part, is built, in review; it waits on the human: their OK for the live board's broadcast, then `npx supabase db push` from this branch, then the merge. Then the game shows on the first day approved.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -173,6 +173,7 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | The mock has no way out after a win | Done, then the result in the page (28c) | The other games' play screen ends the same way, and the focus needs somewhere to go |
 | Plan: guests in 28d | A guest can play at `/play3` too (28c) | The page needs something for a signed-out visitor, and the guest routes were there; the front page's card and what follows a guest's result are 28d's |
 | "Security change (approved, answer 8)" names tables and functions only | Also a trigger that sends a Tilt guess to the live board (28d) | The board moves live for the other two games; the message is the same as theirs, with no word, total or value. Put to the human with the merge |
+| A past day's comments stay shut while the reader's run of that day is open (M08 D6) | A Tilt run that wasn't won doesn't keep them shut (28d) | It is never over, so a player who tried would be locked out for good, while one who never played could read them |
 | Me shows each game's chart and rarest answers | Best, average, days played and a link, as Fragments' (28d) | A Tilt run has nothing else kept that adds up over days |
 
 ## Evidence
@@ -218,3 +219,8 @@ Run 2026-12-24 in the cloud container, on a built app and a local stack with eve
 - Blocking findings and how each was fixed: letters typed while the winning word was being judged stayed on the level board, and Done on one day hid the next day's win in a page left open; both fixed, each with a test seen failing first. Four paths of a guess had no test, two tests had no `@visual`, and the contrast check didn't read the drawing: all added. The light red was a shade off the mock for no reason: back to the mock's. The font rests on the project coordinator's word: put to the human with the merge.
 - Fixed though not blocking: the letter keys had no hover, which the human likes.
 - Deferred to ROADMAP "Next revision": five items, For M28, 28c.
+
+28d, by the `reviewer` agent, 2026-12-24, on `e6679129`: no way found for a word, total or value to be seen before a win, and no wrong or double ledger row.
+- Blocking findings and how each was fixed: the handoff said the new migration could follow the merge, which would have left no run of Tilt ever finished, and put the database push before the human's OK for the broadcast in it; both corrected here and in the PR. The live board's "On guess N" and what follows a guest's result had no browser test: added.
+- Fixed though not blocking: a player who hadn't won could never open that day's comments; four stale lines in DESIGN.md; the three cards' layout had no test.
+- Deferred to ROADMAP "Next revision": three items, For M28, 28d.
