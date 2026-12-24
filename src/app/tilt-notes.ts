@@ -54,16 +54,30 @@ export function keepNotes(date: string, notes: Notes): void {
 const ROOM = 3;
 export const noted = (marks: number[]): string => (marks.length > ROOM ? `${marks.slice(0, 2).join("")}…` : marks.join(""));
 
-// What a letter is worth as far as the player can tell: given, or their only note; once the run is won, what it is.
-export function knownValue(letter: string, run: { given: Record<string, number> | null; values: Record<string, number> | null }, notes: Notes): number | null {
+// What a letter is worth as far as the player can tell, and where that is from, as each is drawn its own way (28e): given, their
+// only note, or, once the run is won, what the win told.
+export type LetterValue = { value: number; from: "given" | "note" | "win" };
+export function letterValue(letter: string, run: { given: Record<string, number> | null; values: Record<string, number> | null }, notes: Notes): LetterValue | null {
+  const given = run.given?.[letter];
+  if (given !== undefined) return { value: given, from: "given" };
+  const told = run.values?.[letter];
+  if (told !== undefined) return { value: told, from: "win" };
   const marks = notes[letter] ?? [];
-  return run.values?.[letter] ?? run.given?.[letter] ?? (marks.length === 1 ? marks[0] : null);
+  return marks.length === 1 ? { value: marks[0], from: "note" } : null;
 }
 
-// "18", or "18+?" while some of its letters aren't known.
-export function runningTotal(word: string, known: (letter: string) => number | null): string {
-  const values = [...word].map(known);
-  return `${values.reduce<number>((sum, v) => sum + (v ?? 0), 0)}${values.includes(null) ? "+?" : ""}`;
+// "18", "18+" while some of its letters aren't known, or nothing while none is.
+export function runningTotal(word: string, value: (letter: string) => number | null): string {
+  const known = [...word].map(value).filter((v) => v !== null);
+  return known.length === 0 ? "" : `${known.reduce((sum, v) => sum + v, 0)}${known.length < word.length ? "+" : ""}`;
+}
+
+// The guesses as the list shows them, each with its number: as they were made, or the shortest first (28e). The sort
+// keeps the order made within a length (ECMAScript's sort is stable: https://tc39.es/ecma262/#sec-array.prototype.sort).
+export type GuessOrder = "order" | "length";
+export function listed(guesses: readonly { word: string; total: number }[], by: GuessOrder) {
+  const numbered = guesses.map((g, i) => ({ ...g, no: i + 1 }));
+  return by === "order" ? numbered : numbered.sort((a, b) => a.word.length - b.word.length);
 }
 
 // A word's tiles on the board, read from the top row down: five to a row at most, as the mock draws them
