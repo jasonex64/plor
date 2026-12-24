@@ -1,6 +1,6 @@
 # M28 — Game 3: Tilt, the letter-values game
 
-**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`, linked from nowhere yet) is built, in review; it waits on the human's word to merge. Next: 28d. Players see nothing until 28d.
+**Status:** in progress. Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else), the last part, is built, in review; it waits on the human: their word to merge, their OK for the live board's broadcast, and `npx supabase db push` **before** the merge. Then the game shows on the first day approved.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -68,7 +68,7 @@ Claude's calls in the balance, for the human to keep or drop:
 The fonts load from Google; the build would commit them, as the other games' (a SOURCES.md row for the picked display font, Lilita One in the balance, needs the human's OK).
 
 ## Still open
-- Nothing. The display font is Lilita One, as in the mock the human approved; the project coordinator settled it for the human, who can swap it (SOURCES.md).
+- Nothing. The display font is Lilita One, as in the mock (the human, 2026-12-24, on the card "Merge Tilt's screen once checks pass, with Lilita One as its font?": "Yes, merge when green").
 
 ## Hypothesis and measurement
 Expected before measuring: about 2 to 4% of everyday words match a day's total by chance, and a guesser shown exact totals opens it in 4 to 6 guesses. `docs/research/m28/guess-sim.py` (700 random days a row, a bot that never slips in arithmetic, SCOWL words from an npm package and not the repo's dictionary, so rough):
@@ -115,9 +115,9 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 - [x] A guess's total, high or low, opening, and each refusal are right, for a player and a guest (db test).
 - [x] Two guesses sent at once are judged one after the other, and a retry is not counted twice (db test).
 - [x] No response before a win holds a value that wasn't given (db test on the routes' payloads).
-- [ ] Points follow the approved table, and an unopened run scores 0 at midnight (unit and db tests). The table and the 0 after midnight are 28b's; the ledger row comes in 28d with the boards that read it.
+- [x] Points follow the approved table, and an unopened run scores 0 at midnight (unit and db tests).
 - [x] A player wins, uses notes, reloads mid-run and finds guesses and notes there (e2e, `@visual`).
-- [ ] The third card shows on Today and the signed-out page, and the game has its own leaderboard, feed line, share text and comments (e2e).
+- [x] The third card shows on Today and the signed-out page, and the game has its own leaderboard, feed line, share text and comments (e2e).
 
 ## Out of scope
 - The live multiplayer games, and the front page's playable samples (their own threads).
@@ -150,6 +150,8 @@ The game stays hidden from players until 28d is merged and a day is approved.
 
 28b: nothing. It only adds.
 
+28d: `BOTH_GAMES` (now `ALL_GAMES`), the board's own list of game names, and the streak's rule that left Tilt's days out.
+
 28c: nothing. `e2e/looks.ts`'s check that nothing is raised but what can be pressed is its own function, `expectFlat`, so a look with no free-standing drawings can use it.
 
 ---
@@ -170,6 +172,8 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | The mock's dark red and teal | A step darker, and the light pencil too (28c) | White on them, and the pencil on a pressed button, were under 4.5 to 1 |
 | The mock has no way out after a win | Done, then the result in the page (28c) | The other games' play screen ends the same way, and the focus needs somewhere to go |
 | Plan: guests in 28d | A guest can play at `/play3` too (28c) | The page needs something for a signed-out visitor, and the guest routes were there; the front page's card and what follows a guest's result are 28d's |
+| "Security change (approved, answer 8)" names tables and functions only | Also a trigger that sends a Tilt guess to the live board (28d) | The board moves live for the other two games; the message is the same as theirs, with no word, total or value. Put to the human with the merge |
+| Me shows each game's chart and rarest answers | Best, average, days played and a link, as Fragments' (28d) | A Tilt run has nothing else kept that adds up over days |
 
 ## Evidence
 ### 28a
@@ -192,6 +196,14 @@ Run 2026-12-24 in the cloud container, on a built app and a local stack.
 - `e2e/tilt.e2e.ts`: a whole run at 1280 × 720 and 390 × 844 (refusal, both arrows, notes, a reload, the win), every text at 4.5 to 1 in both versions, the drawing's own included (a block's letter against its block), nothing raised but buttons, one font host, no motion with Reduce motion on; and a guess that fails, is sent twice, comes too quickly, or whose run is gone: passed. Its guest test fails in the container, where Cloudflare's bot check is blocked; CI runs it.
 - Found by looking at the pictures and fixed: from 1200px the friends feed's column lay over the letters; the test now holds it away.
 - `fragments-look`, `offbeat-look`, `shell`, `feed` and `how-to-play` e2e: 38 passed, 4 guest starts failed for the same block.
+
+### 28d
+Run 2026-12-24 in the cloud container, on a built app and a local stack with every migration.
+- `npm test`: 931 passed; `npm run lint` and `npx tsc --noEmit`: clean. `npm run test:sql`: passed; `live_board_letter_values.test.sql`: 10 of its 15 failed first without the migration.
+- `src/app/api/letter-values/everywhere.db.test.ts`: the ledger rows of a won, an unfinished and a late run, each board, the feed, comments and Me. `streak.db.test.ts`: a day only Tilt had counts when played and breaks the streak when not (this reverses 28a's test, whose reason ended here). `npm run test:db`: every failure left is a guest start, blocked in the container; CI runs them.
+- `e2e/tilt.e2e.ts`, "a player's run shows on Today, the leaderboard, ...", at 1280 × 720 and 390 × 844: the card before, during and after a run, the share text, a comment, the feed, the leaderboard, Me. `look-bands.e2e.ts` now holds Tilt's band to the same rules as the other two.
+- Found by looking at the pictures and fixed: at 320px "Fragments" broke in two in the leaderboard's four-choice switch; a test holds it, seen failing first.
+- 27 e2e files the change could touch: passed, but for the guest starts, and `frame.e2e.ts`, which starts a browser the container doesn't have. CI runs both.
 
 ## Review
 28a, by the `reviewer` agent, 2026-12-24, on `fa68205d`: no defect found in the code.

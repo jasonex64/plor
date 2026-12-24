@@ -43,7 +43,7 @@ function ratio(a: Rgb, b: Rgb): number {
 // The games' own colours sit in :root with Paper's and stay the same in every theme (M14 14a-2a). Each theme is a
 // [data-theme] block, Paper's shared with :root, and Night's repeated for the device's dark mode
 // (docs/milestones/M14-14b-1-themes.md, criterion 1).
-const GAME_SLOTS = ["offbeat", "on-offbeat", "fragments", "on-fragments"];
+const GAME_SLOTS = ["offbeat", "on-offbeat", "fragments", "on-fragments", "tilt", "on-tilt"];
 const root = slots(":root,");
 const themes = {
   Paper: Object.fromEntries(Object.entries(root).filter(([name]) => !GAME_SLOTS.includes(name))),
@@ -85,6 +85,13 @@ describe("Fragments' colour", () => {
 
   it("the white focus ring on it is at least 3:1", () => {
     expect(ratio(rgb(root["on-fragments"]), rgb(root.fragments))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// Tilt's card and its block on Me (docs/milestones/M28-letter-values.md, 28d).
+describe("Tilt's colour", () => {
+  it("white on it is at least 4.5:1", () => {
+    expect(ratio(rgb(root["on-tilt"]), rgb(root.tilt))).toBeGreaterThanOrEqual(4.5);
   });
 });
 

@@ -1,12 +1,12 @@
-// The bands of the two game cards wear their games' looks (docs/milestones/M20-20o-game-looks.md, 20o-3; answers 138 to
+// The bands of the game cards wear their games' looks (docs/milestones/M20-20o-game-looks.md, 20o-3; answers 138 to
 // 140): on Today and on the signed-out front page, Offbeat's band is a strip of its sticker album and Fragments' a strip
-// of its marker doodle, marked data-look-band, in a light and a dark version by the theme's color-scheme. Only the band:
+// of its marker doodle, and Tilt's its toy's (docs/milestones/M28-letter-values.md, 28d), marked data-look-band, in a light and a dark version by the theme's color-scheme. Only the band:
 // the emblem and the band's words are as they were, the card under it is Plor's own card in the theme's own colours, no
 // decoration crosses what the band says, nothing in it casts a shadow or moves, every text is at 4.5 to 1, and neither
 // page asks for a look's font. Offbeat's day is the fixture's and Fragments' this file's own, as today-games.e2e.ts's.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { GAME, SUBSTRINGS } from "../src/platform/game";
+import { GAME, LETTER_VALUES, SUBSTRINGS } from "../src/platform/game";
 import { expectUncovered, lowContrast } from "./looks";
 import { RUN, signInAndPick } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
@@ -22,11 +22,16 @@ test.beforeAll(async () => {
     puzzle.created,
     { format: 1, game_id: "substrings", date: puzzle.created, rounds: ROUNDS, bonus_letter: "j" },
   ]);
+  await DB.query("insert into private.puzzle (game_id, puzzle_date, content) values ($1, $2::date, $3) on conflict do nothing", [
+    LETTER_VALUES.id,
+    puzzle.created,
+    { format: 1, game_id: LETTER_VALUES.id, date: puzzle.created, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 } },
+  ]);
 });
 
 test.afterAll(async () => {
   await DB.query("delete from auth.users where email like $1", [`${RUN}-%@example.test`]);
-  await DB.query("delete from private.puzzle where game_id = 'substrings' and puzzle_date = $1::date", [puzzle.created]);
+  await DB.query("delete from private.puzzle where game_id = any($1) and puzzle_date = $2::date", [[SUBSTRINGS.id, LETTER_VALUES.id], puzzle.created]);
   await removePuzzle(DB, puzzle);
   await DB.end();
 });
@@ -35,11 +40,12 @@ test.afterAll(async () => {
 const BANDS = [
   { game: GAME, look: "album", mark: "data-album" },
   { game: SUBSTRINGS, look: "doodle", mark: "data-doodle" },
+  { game: LETTER_VALUES, look: "toy", mark: "data-toy" },
 ] as const;
 // The theme's slots a look's own screens set again for everything inside them (src/app/album.module.css and
 // doodle.module.css, .look): on a card they must be the page's, in the band too.
 const SLOTS = ["--bg", "--surface", "--text", "--ink", "--muted", "--line", "--edge", "--accent", "--on-accent", "--soft", "--soft-strong", "--danger", "--r-button", "--r-small"];
-const LOOK_FONT = /caveat|gochi/i;
+const LOOK_FONT = /caveat|gochi|lilita/i;
 
 // What a band is drawn on, and the fill behind the game's name.
 const ground = (band: Locator) =>
@@ -61,7 +67,7 @@ async function scheme(page: Page, colorScheme: "light" | "dark") {
   await page.locator("main").evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((moving) => (moving instanceof CSSTransition ? moving.finished : null))));
 }
 
-// The page's two cards, as a signed-in player's Today and a visitor's front page both draw them.
+// The page's three cards, as a signed-in player's Today and a visitor's front page both draw them.
 async function expectLookBands(page: Page) {
   await scheme(page, "light");
   for (const { game, look, mark } of BANDS) {
@@ -133,7 +139,7 @@ async function expectLookBands(page: Page) {
 
 test("on the signed-out front page each game's band wears its look, light and dark, and only the band", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Plor is a small site with two daily word games.")).toBeVisible();
+  await expect(page.getByText("Plor is a small site with three daily word games.")).toBeVisible();
   await expectLookBands(page);
 });
 

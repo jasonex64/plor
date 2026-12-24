@@ -1,5 +1,5 @@
 // The endless feed's data (docs/milestones/M16-16f-the-shared-pieces.md, 16f-4; the human's answers 9 to 15, 21, 22, 30,
-// 44 and 45): comments and finished runs of both games in one list, newest first, a page at a time from today back
+// 44 and 45): comments and finished runs of every game in one list, newest first, a page at a time from today back
 // through earlier days. Comments are the friends thread's and each of the viewer's groups' (the reports filter,
 // seesCommentSql), as the old whole-day feed listed them; results are the viewer's own finished runs and their friends'. Today's results of a
 // game the viewer hasn't finished come with the name, the game and the time and nothing of the run, not even a reaction
@@ -8,11 +8,12 @@
 import { FEED_PAGE_SIZE } from "@/config/tunables";
 import { blockedSql, circleSql, seesCommentSql } from "@/friends/circle";
 import type { Scored } from "@/friends/board";
+import { letterValuesTotals } from "@/game/letter-values-places";
 import { runTotals } from "@/game/substring-places";
 import { FINISHED } from "@/game/status";
 import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
-import { GAME_ID, SUBSTRINGS_ID } from "@/platform/game";
+import { GAME_ID, LETTER_VALUES, SUBSTRINGS_ID } from "@/platform/game";
 import { NO_REACTIONS, commentReactions, runReactions, type Reactions } from "@/reactions/reactions";
 import type { BoardGame } from "@/friends/leaderboard";
 import { STATUS } from "@/lib/status";
@@ -34,7 +35,7 @@ export type FeedCommentItem = Base & {
 type ResultBase = Base & { kind: "result"; userId: string };
 export type FeedResultItem =
   | (ResultBase & { game: typeof GAME_ID; blurred: false; ended: Scored; reactions: Reactions })
-  | (ResultBase & { game: typeof SUBSTRINGS_ID; blurred: false; score: number; reactions: Reactions })
+  | (ResultBase & { game: typeof SUBSTRINGS_ID | typeof LETTER_VALUES.id; blurred: false; score: number; reactions: Reactions })
   | (ResultBase & { blurred: true });
 
 export type FeedItem = FeedCommentItem | FeedResultItem;
@@ -98,7 +99,8 @@ type Row = {
 //
 // When a result is at: an Offbeat run is finished at its Finish, or at the clock's end, the start plus the clock's own time
 // and every answer's added time (M23 23d-2). A game 2 run is finished when its last round
-// is done, so at that round's word, or at that round's deadline when it had none.
+// is done, so at that round's word, or at that round's deadline when it had none. A run of Tilt is finished at its winning guess,
+// its last.
 const PAGE_SQL = `
   select i.kind, i.tie, i.game_id as game, i.puzzle_date::text as date,
          to_char(i.at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as at,
@@ -130,6 +132,8 @@ const PAGE_SQL = `
           (select w.created_at from private.round_word w
            where w.user_id = s.user_id and w.game_id = s.game_id and w.puzzle_date = s.puzzle_date and w.round_idx = s.questions - 1),
           private.question_deadline(private.question_started_at(s.user_id, s.game_id, s.puzzle_date, s.questions - 1)))
+        when s.game_id = '${LETTER_VALUES.id}' then
+          (select max(g.created_at) from private.letter_guess g where g.user_id = s.user_id and g.game_id = s.game_id and g.puzzle_date = s.puzzle_date)
         else
           (select least(
              coalesce((select f.finished_at from private.clock_finish f
@@ -181,8 +185,13 @@ export async function getFeedPage(db: Db, viewerId: string, cursor: Cursor | nul
     [GAME_ID, offbeat.map((r) => r.user_id), offbeat.map((r) => r.date)],
   )).rows;
 
-  const fragments = wholeOf(SUBSTRINGS_ID);
-  const scores = fragments.length === 0 ? new Map<string, number>() : await runTotals(db, fragments.map((r) => r.user_id), fragments.map((r) => r.date));
+  // A Fragments or Tilt run says its score, as its ledger row has it.
+  const scores = new Map<string, number>();
+  for (const [game, totals] of [[SUBSTRINGS_ID, runTotals], [LETTER_VALUES.id, letterValuesTotals]] as const) {
+    const runs = wholeOf(game);
+    if (runs.length === 0) continue;
+    for (const [run, score] of await totals(db, runs.map((r) => r.user_id), runs.map((r) => r.date))) scores.set(`${game}:${run}`, score);
+  }
 
   // Reactions on runs come by game and day.
   const runReacts = new Map<string, Reactions>();
@@ -211,7 +220,7 @@ export async function getFeedPage(db: Db, viewerId: string, cursor: Cursor | nul
     }
     const result = { ...base, kind: "result" as const, userId: r.user_id };
     if (r.blurred) return { ...result, blurred: true };
-    if (r.game === SUBSTRINGS_ID) return { ...result, game: SUBSTRINGS_ID, blurred: false, score: scores.get(`${r.user_id}:${r.date}`)!, reactions: reactionsOf(r) };
+    if (r.game !== GAME_ID) return { ...result, game: r.game, blurred: false, score: scores.get(`${r.game}:${r.user_id}:${r.date}`)!, reactions: reactionsOf(r) };
     const run = clockRuns.find((c) => c.key === `${r.user_id}:${r.date}`);
     return { ...result, game: GAME_ID, blurred: false, ended: { result: "scored", points: run?.points ?? 0, answers: run?.answers ?? 0 }, reactions: reactionsOf(r) };
   });

@@ -229,7 +229,7 @@ test("the front page shows the sign-in form only at /?sign-in", async ({ page })
 // did". At /?sign-in the form is first, above the cards, and holds the page's one raised button.
 test("the signed-out front page is one line, the two game cards with their emblems, how the games work, then Sign in", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
-  const line = page.getByText("Plor is a small site with two daily word games.");
+  const line = page.getByText("Plor is a small site with three daily word games.");
   const cards = [
     [page.getByRole("region", { name: GAME.name, exact: true }), GAME],
     [page.getByRole("region", { name: SUBSTRINGS.name, exact: true }), SUBSTRINGS],

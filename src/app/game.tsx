@@ -14,7 +14,7 @@ import styles from "./game.module.css";
 import kit from "./kit.module.css";
 import { gameColour } from "./game-colour";
 import { Emblem } from "./emblem";
-import { GAME, SUBSTRINGS } from "@/platform/game";
+import { GAME, LETTER_VALUES, SUBSTRINGS, type GameRecord } from "@/platform/game";
 import { CLOCK_STEPS } from "./how-to-play";
 import { PlayFrame } from "./play-frame";
 import { Line, Skeleton } from "./skeleton";
@@ -23,6 +23,7 @@ import { runRoutes, type RunFamily } from "./run-routes";
 import { ClockGame, ClockTodayBanner } from "./clock-game";
 import { BAND as ALBUM_BAND, BandArt as AlbumBandArt } from "./album";
 import { BAND as DOODLE_BAND, BandArt as DoodleBandArt } from "./doodle";
+import { BAND as TOY_BAND, BandArt as ToyBandArt } from "./toy";
 
 // run is null on a day with no puzzle, with the time to the reset (M12 12f, F2).
 type RunResponse = { run: ClockState } | { run: null; msToReset: number };
@@ -178,9 +179,9 @@ export function BannerSkeleton() {
 // Play on a game's card: a guest's says what it is, as the front page's buttons did (M18, answer 26; M20 20n-7, answer 98).
 export const playText = (family: RunFamily) => (family === "guest" ? "Play without an account" : "Play");
 
-// game: Fragments' card is this banner in its own colour (src/app/today-fragments.tsx; M16 16f-2).
+// game: Fragments' and Tilt's cards are this banner in their own colours (src/app/today-fragments.tsx, today-tilt.tsx; M16 16f-2).
 // page: the game screen's own card, read from the left at the card's width, as Fragments' is (M20 20n-4).
-export function Banner({ date, game = GAME, page = false, children }: { date?: string; game?: typeof GAME | typeof SUBSTRINGS; page?: boolean; children?: ReactNode }) {
+export function Banner({ date, game = GAME, page = false, children }: { date?: string; game?: GameRecord; page?: boolean; children?: ReactNode }) {
   return (
     <div className={`${kit.card} ${styles.banner} ${gameColour(game.id)}${page ? ` ${styles.page}` : ""}`}>
       {/* The emblem and the look are on Today's cards and the front page; the game's own screen wears its look whole
@@ -191,10 +192,11 @@ export function Banner({ date, game = GAME, page = false, children }: { date?: s
   );
 }
 
-// Each game's look as its card's band wears it (src/app/album.tsx and doodle.tsx, BAND and BandArt).
+// Each game's look as its card's band wears it (src/app/album.tsx, doodle.tsx and toy.tsx, BAND and BandArt).
 const BAND_LOOKS = {
   [GAME.id]: { name: "album", band: ALBUM_BAND, Art: AlbumBandArt },
   [SUBSTRINGS.id]: { name: "doodle", band: DOODLE_BAND, Art: DoodleBandArt },
+  [LETTER_VALUES.id]: { name: "toy", band: TOY_BAND, Art: ToyBandArt },
 };
 
 // A game's band, the first thing in its card: its name, the card's heading, and the day (M20 20k-3, answers 54 and 55).
@@ -202,7 +204,7 @@ const BAND_LOOKS = {
 // card: the band of a game's card on Today or the front page, which has the game's emblem and wears the game's look, the
 // one part of the card that does (docs/milestones/M20-20o-game-looks.md, 20o-3, answer 138): marked data-look-band, with
 // the look's colours and its drawings, which are for the eye only.
-export function Band({ game, date, card = false }: { game: typeof GAME | typeof SUBSTRINGS; date?: string; card?: boolean }) {
+export function Band({ game, date, card = false }: { game: GameRecord; date?: string; card?: boolean }) {
   const look = card ? BAND_LOOKS[game.id] : null;
   return (
     <div data-look-band={look?.name} className={look ? `${styles.band} ${look.band}` : styles.band}>

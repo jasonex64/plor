@@ -1,9 +1,10 @@
 // The share text must never spoil the day (docs/milestones/M05-share.md): no prompt and no answer.
 import { describe, expect, it } from "vitest";
-import { GAME, SUBSTRINGS } from "@/platform/game";
+import { GAME, LETTER_VALUES, SUBSTRINGS } from "@/platform/game";
 import type { PlayedRound, SubstringRun } from "./substring-state";
 import type { ClockAnswer, ClockState } from "./clock-state";
-import { clockShareText, substringShareText } from "./share";
+import type { LetterValuesRun } from "./letter-values-state";
+import { clockShareText, letterValuesShareText, substringShareText } from "./share";
 
 // Fragments' share (docs/milestones/M16-16f-the-shared-pieces.md, 16f-3; human, 2026-11-13, answer 34: "Score and round
 // marks"): the name and day, one mark per round, found or missed, and the score.
@@ -81,5 +82,27 @@ describe("clockShareText", () => {
     const text = clockShareText(over(give(0, [R]), 1));
     expect(text.split("\n")).toEqual([`Plor ${GAME.name}, Nov 25: 1 point`, "1 🟪", "2", "3"]);
     expect(text).not.toContain("secretname");
+  });
+});
+
+// Tilt's share (docs/milestones/M28-letter-values.md, 28d): an arrow a guess, the win, the points.
+describe("letterValuesShareText", () => {
+  const won = (totals: number[], points: number): LetterValuesRun => ({
+    date: "2026-12-25",
+    status: "won",
+    clue: "triangle",
+    target: 16,
+    given: { a: 2, n: 2, t: 2 },
+    guesses: totals.map((total, i) => ({ word: `spoiler${i}`, total })),
+    points,
+    values: { a: 2 },
+  });
+
+  it("points the way each guess had to go and ends on the win and the points, and gives nothing else away", () => {
+    expect(letterValuesShareText(won([14, 30, 16], 900))).toBe(`${LETTER_VALUES.name} · Dec 25\n⬆️⬇️🟩 900`);
+  });
+
+  it("starts a new line every 10 guesses", () => {
+    expect(letterValuesShareText(won([...Array(10).fill(14), 30, 16], 450))).toBe(`${LETTER_VALUES.name} · Dec 25\n${"⬆️".repeat(10)}\n⬇️🟩 450`);
   });
 });

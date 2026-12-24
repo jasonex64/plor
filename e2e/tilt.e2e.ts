@@ -1,11 +1,11 @@
-// Tilt's screen at /play3 (docs/milestones/M28-letter-values.md, 28c), on a day and words of this test's own, as no dictionary is
+// Tilt's screen at /play3 (docs/milestones/M28-letter-values.md, 28c) and its places on the rest of the site (28d), on a day and words of this test's own, as no dictionary is
 // loaded on CI: a whole run (each arrow, a refusal, notes, a reload in the middle, the win), what each screen says to a
 // screen reader, and the look, light and dark: contrast, its font, and nothing raised but what can be pressed.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { LETTER_VALUES } from "../src/platform/game";
 import { expectFlat, lowContrast } from "./looks";
-import { RUN, signInAndPick } from "./players";
+import { RUN, commentBox, postButton, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -249,6 +249,103 @@ test("a guess that is slow, sent twice, too quick, or fails, or whose run is gon
   await expect(box).toBeVisible();
   await guess(page, "zqa");
   await expect(done).toBeFocused();
+});
+
+// A friend's finished run, written with the rules off: one guess too low, then the word, 950 points.
+async function friendWon(viewer: string, name: string): Promise<void> {
+  const client = await ADMIN.connect();
+  try {
+    await client.query("begin");
+    await client.query("set local session_replication_role = replica");
+    const { rows } = await client.query<{ id: string }>("insert into auth.users (id, email) values (gen_random_uuid(), $1) returning id", [`${RUN}-${name}@example.test`]);
+    const friend = rows[0].id;
+    await client.query("insert into private.profile (user_id, username) values ($1, $2)", [friend, `${name}${RUN}`]);
+    await client.query("insert into private.friendship (user_a, user_b) select least(id, $1::uuid), greatest(id, $1::uuid) from auth.users where email = $2", [friend, `${RUN}-${viewer}@example.test`]);
+    await client.query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [friend, LETTER_VALUES.id, today]);
+    await client.query("insert into private.letter_guess (user_id, puzzle_date, guess_no, word_key, word, total) values ($1, $2::date, 1, 'zbzb', 'zbzb', 14), ($1, $2::date, 2, 'zqa', 'zqa', 16)", [friend, today]);
+    await client.query("commit");
+  } finally {
+    client.release();
+  }
+}
+
+test("a player's run shows on Today, the leaderboard, the live board, the feed, its comments, its share text and Me", { tag: "@visual" }, async ({ page }, info) => {
+  test.slow();
+  await addDay();
+  const name = `tilte${info.project.name[0]}`;
+  const friend = `tiltf${info.project.name[0]}`;
+  await page.goto("/");
+  await signInAndPick(page, name);
+  await friendWon(name, friend);
+  await page.reload();
+  const card = game(page);
+
+  // Today's card: Play, then Continue while the run is open. Nothing of the day's word or the friend's shows yet.
+  await expect(card.getByText("Find a word that balances", { exact: true })).toBeVisible();
+  await expect(card.getByRole("button", { name: "How to play" })).toBeVisible();
+  await expect(page.getByText(/triangle|zqa/i)).toHaveCount(0);
+  await card.getByRole("link", { name: "Play", exact: true }).click();
+  await start(page).click();
+  await guess(page, "zqzqb");
+  await expect(guesses(page)).toHaveCount(1);
+  await page.goto("/");
+  await expect(card.getByText("1 guess so far", { exact: true })).toBeVisible();
+  await card.getByRole("link", { name: "Continue", exact: true }).click();
+  await waited();
+  await guess(page, "zbzb");
+  await expect(guesses(page)).toHaveCount(2);
+  await waited();
+  await guess(page, "zqa");
+  await game(page).getByRole("button", { name: "Done", exact: true }).click();
+
+  // The result has Share, whose text gives no word or total away, and the game's own comments, open now.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined }));
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+  const day = new Date(`${today}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  // Windows' clipboard hands the line breaks back as CRLF (e2e/play2.e2e.ts).
+  const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n");
+  expect(copied).toBe(`${LETTER_VALUES.name} · ${day}\n⬇️⬆️🟩 900\n${localStack().appUrl}/`);
+  const thread = page.getByRole("region", { name: `${LETTER_VALUES.name} comments`, exact: true });
+  const body = `level at last ${RUN}`;
+  await (await commentBox(thread)).fill(body);
+  await postButton(thread).click();
+  await expect(thread.getByText(body)).toBeVisible();
+  expect(await sideways(page)).toBe(0);
+
+  // Today again: the score and the guesses on the card, the friend ahead on the leaderboard, both runs and the comment in the feed.
+  await page.goto("/");
+  await expect(card.getByText("900 points", { exact: true })).toBeVisible();
+  await expect(card.getByText("3 guesses", { exact: true })).toBeVisible();
+  await expect(card.getByRole("link", { name: "Result", exact: true })).toHaveAttribute("href", LETTER_VALUES.path);
+  const feed = page.getByRole("region", { name: "Feed", exact: true }).filter({ visible: true }).getByRole("article");
+  await expect(feed.filter({ hasText: `${friend}${RUN}` }).filter({ hasText: LETTER_VALUES.name })).toContainText("950 points");
+  await expect(feed.filter({ hasText: body })).toContainText(LETTER_VALUES.name);
+  await page.goto("/friends");
+  const board = page.getByRole("region", { name: "Friends leaderboard", exact: true }).filter({ visible: true });
+  await board.getByRole("radiogroup", { name: "Game", exact: true }).getByText(LETTER_VALUES.name, { exact: true }).click();
+  await expect(board.getByRole("region", { name: "Today", exact: true }).getByRole("listitem")).toHaveText([`${friend}${RUN}: 950 points`, `${name}${RUN} (you): 900 points`]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  // On the narrowest phone, 320px (WCAG 2.2 1.4.10), the four choices each stay on one line inside the card.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 640 });
+  const choices = board.getByRole("radiogroup", { name: "Game", exact: true });
+  expect(await choices.evaluate((el) => [...el.querySelectorAll("label")].map((label) => {
+    const text = document.createRange();
+    text.selectNodeContents(label.lastChild!);
+    return text.getClientRects().length;
+  }))).toEqual([1, 1, 1, 1]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.setViewportSize(size);
+
+  // Me: Tilt's card with its own colour block. The day's points come once it closes.
+  await page.goto("/me");
+  const me = game(page);
+  await expect(me.getByRole("link", { name: `${LETTER_VALUES.name}'s game screen` })).toHaveAttribute("href", LETTER_VALUES.path);
+  await expect(me.locator("dl")).toContainText("days played");
+  await expect(me.locator(`svg[data-emblem='${LETTER_VALUES.id}']`)).toBeVisible();
 });
 
 test("a guest plays the same game", { tag: "@visual" }, async ({ page }) => {
