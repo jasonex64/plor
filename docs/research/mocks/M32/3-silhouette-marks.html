@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plor logo, silhouette marks</title>
+<meta name="claude:search" content="A design sheet of logo ideas for Plor. It shows four flat one-colour marks, each alone, beside the word Plor, at small icon sizes and as an app icon, on a light and a dark background. A logo exploration, wordmark and symbol study.">
+<style>
+  :root { --bg:#fafaf8; --text:#1a1a18; --mute:#6b6b66; --line:#e3e3de; --card:#ffffff; --night:#121212; --nightText:#ededea; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.4; }
+  main { max-width:1120px; margin:0 auto; padding:28px 16px 56px; }
+  h1 { font-size:1.75rem; margin:0 0 4px; }
+  .sub { color:var(--mute); margin:0 0 24px; max-width:60ch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1.5px solid var(--text); border-radius:14px; overflow:hidden; display:grid; grid-template-rows:auto auto auto auto 1fr; }
+  .head { padding:14px 16px 12px; min-height:112px; }
+  .head h2 { font-size:1.125rem; margin:0 0 2px; display:flex; gap:8px; align-items:baseline; }
+  .head h2 span { font-size:.8125rem; font-weight:600; color:var(--mute); }
+  .head p { margin:0; color:var(--mute); font-size:.875rem; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; }
+  .pane { display:flex; align-items:center; justify-content:center; }
+  .pane.paper { background:var(--bg); color:var(--text); }
+  .pane.night { background:var(--night); color:var(--nightText); }
+  .big { height:176px; }
+  .big svg { width:104px; height:104px; }
+  .wordrow { height:84px; border-top:1.5px solid var(--line); }
+  .night.wordrow { border-top-color:#2a2a2a; }
+  .wordrow svg { height:36px; width:auto; overflow:visible; }
+  .small { height:60px; gap:14px; border-top:1.5px solid var(--line); }
+  .night.small { border-top-color:#2a2a2a; }
+  .faces { display:grid; grid-template-columns:repeat(2,1fr); padding:14px 8px 12px; border-top:1.5px solid var(--text); align-self:end; }
+  .faces figure { margin:0; display:grid; justify-items:center; gap:4px; }
+  .faces svg { width:56px; height:56px; }
+  .tile { fill:#2457d6; } .tileW { fill:#ffffff; stroke:#e3e3de; stroke-width:1.5; } .onTile { fill:#ffffff; }
+  .faces figcaption { font-size:.75rem; color:var(--mute); }
+  .now { margin-bottom:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); grid-template-rows:none; }
+  .now .head { grid-column:span 2; min-height:0; align-self:center; }
+  .now .pane { height:132px; border:0; }
+  .now .big svg { width:84px; height:84px; }
+  @media (max-width:560px) { .head { min-height:0; } }
+  .ring { fill:#2457d6; } .ringS { stroke:#2457d6; }
+  .deep { fill:#17357f; }
+  .night .ring { fill:#7ea6ff; } .night .ringS { stroke:#7ea6ff; }
+  .night .deep { fill:#2b4fae; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Plor logo, silhouette marks</h1>
+  <p class="sub">Four flat marks, one colour, no face. Each sits beside the word, and the o goes back to being a plain o.</p>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+const two = n => Math.round(n * 100) / 100;
+const poly = pts => "M" + pts.map(([x, y]) => two(x) + " " + two(y)).join("L") + "Z";
+const circle = (cx, cy, r, hole) => `M${cx - r} ${cy}a${r} ${r} 0 1 ${hole ? 0 : 1} ${2 * r} 0a${r} ${r} 0 1 ${hole ? 0 : 1} ${-2 * r} 0Z`;
+
+// A. The old character's outline, filled: a round drop whose top curls into a soft point.
+function dollop() {
+  const pts = [];
+  for (let i = 0; i < 360; i++) {
+    const a = ((i - 180) * Math.PI) / 180, u = a - 0.1;
+    const wide = Math.exp(-(u * u) / (2 * 0.55 * 0.55)), peak = Math.exp(-(u * u) / (2 * 0.17 * 0.17));
+    const r = 21 + 13 * (0.35 * wide + 0.65 * peak);
+    pts.push([32 + r * Math.sin(a) + 13 * 0.75 * peak, 39 - r * Math.cos(a)]);
+  }
+  return poly(pts);
+}
+// B. A soft uneven blob with one drop flying off it.
+function plop() {
+  const pts = [];
+  for (let i = 0; i < 360; i++) {
+    const a = (i * Math.PI) / 180;
+    const r = 21.5 * (1 + 0.13 * Math.sin(3 * a + 0.6) + 0.07 * Math.sin(5 * a + 2.1));
+    pts.push([29.5 + r * Math.cos(a), 35.5 + r * Math.sin(a)]);
+  }
+  return poly(pts) + circle(54, 10.5, 5);
+}
+// C. A frog's head as one shape: two bumps on a round, with the eyes cut out, looking right.
+const frog = () => circle(32, 39, 22) + circle(20.5, 17, 10) + circle(43.5, 17, 10) + circle(22.5, 14.5, 3.7, true) + circle(45.5, 14.5, 3.7, true);
+// D. Three leaning petals, one for each daily game.
+function wheel() {
+  const petal = "M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z";
+  return [0, 120, 240].map(deg => `<path d="${petal}" transform="translate(32 33) scale(0.9) rotate(${deg}) translate(-32 -34)"/>`);
+}
+
+const MARKS = [
+  { key: "A", name: "Dollop", line: "The old guy's outline with no face. A round drop that curls to a point.", paths: [`<path d="${dollop()}"/>`] },
+  { key: "B", name: "Plop", line: "A soft blob with one drop flying off, like something just landed. Plor sounds like it.", paths: [`<path d="${plop()}"/>`] },
+  { key: "C", name: "Frog", line: "The frog as one flat shape. The two eyes are holes, so he still looks at the word.", paths: [`<path d="${frog()}"/>`] },
+  { key: "D", name: "Three petals", line: "Three leaning petals, one for each daily game. The most abstract of the four.", paths: wheel() },
+];
+
+const mark = (m, cls = "ring") => `<g class="${cls}">${m.paths.join("")}</g>`;
+const svg = (m, px) => `<svg viewBox="0 0 64 64"${px ? ` width="${px}" height="${px}"` : ""} aria-hidden="true">${mark(m)}</svg>`;
+// The mark, then the word: P, l (level with the P), a plain o and r in round strokes 8 wide.
+const lockup = m => `<svg viewBox="0 4 172 56" aria-hidden="true">
+  <g transform="translate(0 5) scale(${54 / 64})">${mark(m)}</g>
+  <g transform="translate(60 0)" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 14V50M10 14h9a9.5 9.5 0 0 1 0 19H10"/><path d="M44 14V50"/><circle cx="69" cy="38" r="13"/><path d="M94 26V50M94 37a11 11 0 0 1 11-11h1"/></g></svg>`;
+const tile = (m, white) => `<svg viewBox="0 0 64 64" aria-hidden="true"><rect class="${white ? "tileW" : "tile"}" x="1" y="1" width="62" height="62" rx="14"/><g transform="translate(32 32) scale(0.66) translate(-32 -32)">${mark(m, white ? "tile" : "onTile")}</g></svg>`;
+const both = (cls, inner) => `<div class="pane paper ${cls}">${inner}</div><div class="pane night ${cls}">${inner}</div>`;
+document.getElementById("grid").innerHTML = MARKS.map(m => `<section class="card" data-key="${m.key}">
+    <div class="head"><h2>${m.key}. ${m.name}</h2><p>${m.line}</p></div>
+    <div class="pair">${both("big", svg(m))}</div>
+    <div class="pair">${both("wordrow", lockup(m))}</div>
+    <div class="pair">${both("small", svg(m, 32) + svg(m, 16))}</div>
+    <div class="faces"><figure>${tile(m, false)}<figcaption>App icon</figcaption></figure><figure>${tile(m, true)}<figcaption>On white</figcaption></figure></div>
+  </section>`).join("");
+</script>
+</body>
+</html>

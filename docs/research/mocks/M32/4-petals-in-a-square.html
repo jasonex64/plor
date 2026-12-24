@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plor logo, petals in a square</title>
+<meta name="claude:search" content="A design sheet for the Plor logo. It shows a square icon holding three white petals at several sizes, then the icon beside the word Plor set in four different typefaces, on a light and a dark background. A logo lockup and wordmark font study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fafaf8; --text:#1a1a18; --mute:#6b6b66; --line:#e3e3de; --card:#ffffff; --night:#121212; --nightText:#ededea; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.4; }
+  main { max-width:1120px; margin:0 auto; padding:28px 16px 56px; }
+  h1 { font-size:1.75rem; margin:0 0 4px; }
+  .sub { color:var(--mute); margin:0 0 24px; max-width:60ch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1.5px solid var(--text); border-radius:14px; overflow:hidden; }
+  .head { padding:14px 16px 12px; min-height:112px; }
+  .head h2 { font-size:1.125rem; margin:0 0 2px; }
+  .head p { margin:0; color:var(--mute); font-size:.875rem; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; }
+  .pane { display:flex; align-items:center; justify-content:center; gap:14px; }
+  .pane.paper { background:var(--bg); color:var(--text); }
+  .pane.night { background:var(--night); color:var(--nightText); }
+  .pane + .pane, .row2 .pane { border-color:var(--line); }
+  .row2 .pane { border-top:1.5px solid var(--line); }
+  .row2 .night { border-top-color:#2a2a2a; }
+  .stack { grid-template-columns:1fr; }
+  .big { height:104px; font-size:2.75rem; }
+  .mid { height:76px; font-size:1.5rem; }
+  .icon { margin-bottom:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); }
+  .icon .head { grid-column:span 2; min-height:0; align-self:center; }
+  .icon .pane { height:148px; }
+  .lock { display:inline-flex; align-items:center; gap:.26em; line-height:1; white-space:nowrap; }
+  .lock svg { width:1.12em; height:1.12em; flex:none; }
+  .tile { fill:#2457d6; } .petal { fill:#ffffff; }
+  .night .tile { fill:#7ea6ff; } .night .petal { fill:#121212; }
+  .f-baloo { font-family:"Baloo 2",system-ui,sans-serif; font-weight:800; }
+  .f-baloo span { position:relative; top:.06em; }
+  .f-outfit { font-family:"Outfit",system-ui,sans-serif; font-weight:700; letter-spacing:-.01em; }
+  .f-bric { font-family:"Bricolage Grotesque",system-ui,sans-serif; font-weight:700; letter-spacing:-.02em; }
+  .f-fraunces { font-family:"Fraunces",Georgia,serif; font-weight:600; letter-spacing:-.01em; }
+  @media (max-width:560px) { .head { min-height:0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Plor logo, petals in a square</h1>
+  <p class="sub">The icon is a rounded square with the three petals inside. Under it, the same icon beside the word in four typefaces.</p>
+  <div id="icon"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+// Three leaning petals, one for each daily game, turned about (32, 34).
+const PETAL = "M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z";
+const petals = [0, 120, 240].map(deg => `<path d="${PETAL}" transform="rotate(${deg} 32 34)"/>`).join("");
+// The icon: a square with corners rounded by 28% of its side, the petals inside at 62%.
+const tile = px => `<svg viewBox="0 0 64 64"${px ? ` width="${px}" height="${px}"` : ""} aria-hidden="true"><rect class="tile" width="64" height="64" rx="18"/><g class="petal" transform="translate(33.5 32.5) scale(0.62) translate(-32 -33)">${petals}</g></svg>`;
+const both = (cls, inner) => `<div class="pane paper ${cls}">${inner}</div><div class="pane night ${cls}">${inner}</div>`;
+const lock = f => `<span class="lock ${f}">${tile()}<span>Plor</span></span>`;
+
+document.getElementById("icon").innerHTML = `<section class="card icon"><div class="head"><h2>The icon</h2><p>White petals on Plor blue. On dark pages the square goes lighter and the petals go dark. Shown at 96, 32 and 16 pixels.</p></div>${both("", tile(96) + tile(32) + tile(16))}</section>`;
+
+const FONTS = [
+  { key: "A", f: "f-baloo", name: "Baloo 2", line: "The font the whole site already uses, at its heaviest. Round and friendly, nothing new to load." },
+  { key: "B", f: "f-outfit", name: "Outfit", line: "Clean circles and straight lines. Calm and modern, lets the icon do the talking." },
+  { key: "C", f: "f-bric", name: "Bricolage Grotesque", line: "A little quirky in the P and the r. Has character without being cute." },
+  { key: "D", f: "f-fraunces", name: "Fraunces", line: "A soft serif. The closest to the Claude feel you mentioned: plain icon, bookish word." },
+];
+document.getElementById("grid").innerHTML = FONTS.map(v => `<section class="card" data-key="${v.key}">
+    <div class="head"><h2>${v.key}. ${v.name}</h2><p>${v.line}</p></div>
+    <div class="pair stack">${both("big", lock(v.f))}</div>
+    <div class="pair row2">${both("mid", lock(v.f))}</div>
+  </section>`).join("");
+</script>
+</body>
+</html>

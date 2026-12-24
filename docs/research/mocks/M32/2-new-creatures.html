@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plor mascot, new creatures</title>
+<meta name="claude:search" content="A design sheet for the character in the o of the Plor logo. It shows the current drawing beside four different creatures that could replace it, each as a large mark, inside the word, at small icon sizes, with a few facial expressions, on a light and a dark background. A mascot sheet, logo exploration, character study.">
+<style>
+  :root { --bg:#fafaf8; --text:#1a1a18; --mute:#6b6b66; --line:#e3e3de; --card:#ffffff; --night:#121212; --nightText:#ededea; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.4; }
+  main { max-width:1120px; margin:0 auto; padding:28px 16px 56px; }
+  h1 { font-size:1.75rem; margin:0 0 4px; }
+  .sub { color:var(--mute); margin:0 0 24px; max-width:60ch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1.5px solid var(--text); border-radius:14px; overflow:hidden; display:grid; grid-template-rows:auto auto auto auto 1fr; }
+  .head { padding:14px 16px 12px; min-height:112px; }
+  .head h2 { font-size:1.125rem; margin:0 0 2px; display:flex; gap:8px; align-items:baseline; }
+  .head h2 span { font-size:.8125rem; font-weight:600; color:var(--mute); }
+  .head p { margin:0; color:var(--mute); font-size:.875rem; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; }
+  .pane { display:flex; align-items:center; justify-content:center; }
+  .pane.paper { background:var(--bg); color:var(--text); }
+  .pane.night { background:var(--night); color:var(--nightText); }
+  .big { height:176px; }
+  .big svg { width:104px; height:104px; }
+  .wordrow { height:84px; border-top:1.5px solid var(--line); }
+  .night.wordrow { border-top-color:#2a2a2a; }
+  .wordrow svg { height:34px; width:auto; overflow:visible; }
+  .small { height:60px; gap:14px; border-top:1.5px solid var(--line); }
+  .night.small { border-top-color:#2a2a2a; }
+  .faces { display:grid; grid-template-columns:repeat(4,1fr); padding:14px 8px 12px; border-top:1.5px solid var(--text); align-self:end; }
+  .faces figure { margin:0; display:grid; justify-items:center; gap:4px; }
+  .faces svg { width:52px; height:52px; }
+  .faces figcaption { font-size:.75rem; color:var(--mute); }
+  .now { margin-bottom:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); grid-template-rows:none; }
+  .now .head { grid-column:span 2; min-height:0; align-self:center; }
+  .now .pane { height:132px; border:0; }
+  .now .big svg { width:84px; height:84px; }
+  @media (max-width:560px) { .head { min-height:0; } }
+  .ring { fill:#2457d6; } .ringS { stroke:#2457d6; }
+  .deep { fill:#17357f; }
+  .night .ring { fill:#7ea6ff; } .night .ringS { stroke:#7ea6ff; }
+  .night .deep { fill:#2b4fae; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Plor mascot, new creatures</h1>
+  <p class="sub">Four different creatures, each one still the o in Plor and still looking at the next letter. All in Plor blue with one warm colour, so you are judging the animal and not the paint.</p>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+const W = "#ffffff", INK = "#1a1a18", PINK = "#ff9fb0", WARM = "#ffb02e";
+// One eye: a white with a pupil that looks right, or the mood's shape.
+function eye(x, y, rx, ry, mood, look = 1.4) {
+  const arc = up => `<path d="M${x - rx} ${y + (up ? 1.6 : -0.4)}Q${x} ${y + (up ? -ry : ry * 0.7)} ${x + rx} ${y + (up ? 1.6 : -0.4)}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
+  if (mood === "blink") return arc(false);
+  if (mood === "happy") return arc(true);
+  if (mood === "shock") return `<ellipse cx="${x}" cy="${y}" rx="${rx * 1.1}" ry="${ry * 1.1}" fill="${W}"/><circle cx="${x}" cy="${y}" r="${rx * 0.34}" fill="${INK}"/>`;
+  const px = rx * 0.6, py = ry * 0.66;
+  return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${W}"/><ellipse cx="${x + look}" cy="${y + 0.4}" rx="${px}" ry="${py}" fill="${INK}"/><circle cx="${x + look + px * 0.35}" cy="${y + 0.4 - py * 0.4}" r="${px * 0.34}" fill="${W}"/>`;
+}
+const line = (d, w = 2.4, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const cheeks = (xs, y, mood) => mood === "shock" ? "" : xs.map(x => `<ellipse cx="${x}" cy="${y}" rx="3.4" ry="2.2" fill="${PINK}" opacity=".85"/>`).join("");
+
+const CREATURES = [
+  { key: "A", name: "Cat", line: "Two ears on the o and he is a cat. Curious, a bit smug, lands on his feet.", body: { cx: 32, cy: 36, r: 25 },
+    draw(m) {
+      const ear = (a, b, c, d, e, f) => `<path class="ring ringS" d="M${a} ${b}L${c} ${d}L${e} ${f}Z" stroke-width="5" stroke-linejoin="round"/>`;
+      const inner = (a, b, c, d, e, f) => `<path d="M${a} ${b}L${c} ${d}L${e} ${f}Z" fill="${PINK}" stroke="${PINK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+      let s = ear(11.5, 26, 13.5, 5.5, 28, 14) + ear(36, 14, 50.5, 5.5, 52.5, 26) + inner(16, 19, 16.5, 11, 22.5, 15) + inner(41.5, 15, 47.5, 11, 48, 19);
+      s += `<circle class="ring" cx="32" cy="36" r="25"/>`;
+      s += eye(24, 34, 5.2, 6.4, m) + eye(41.5, 34, 5.2, 6.4, m);
+      s += `<path d="M31.4 42.2h4.2l-2.1 2.4Z" fill="${PINK}" stroke="${PINK}" stroke-width="1.6" stroke-linejoin="round"/>`;
+      s += m === "shock" ? `<ellipse cx="33.5" cy="50" rx="2.2" ry="2.8" fill="${INK}"/>` : m === "happy" ? `<path d="M29 47Q33.5 54.5 38 47Z" fill="${INK}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>` : line("M28.5 47.2Q31 50 33.5 47.2Q36 50 38.5 47.2", 2.2);
+      s += line("M5 40l7.5 1M5.5 46.5l7-0.8M59 40l-7.5 1M58.5 46.5l-7-0.8", 1.6, W);
+      return s;
+    } },
+  { key: "B", name: "Frog", line: "Eyes sit on top of the o, big mouth under them. Goofy on purpose and very easy to read small.", body: { cx: 32, cy: 38, r: 24 },
+    draw(m) {
+      let s = `<circle class="ring" cx="19.5" cy="17.5" r="10.5"/><circle class="ring" cx="44.5" cy="17.5" r="10.5"/><circle class="ring" cx="32" cy="38" r="24"/>`;
+      s += eye(19.5, 17.5, 6.6, 6.6, m, 1.8) + eye(44.5, 17.5, 6.6, 6.6, m, 1.8);
+      s += cheeks([15, 49], 41, m);
+      s += m === "shock" ? `<ellipse cx="32" cy="44" rx="4" ry="5" fill="${INK}"/>` : m === "happy" ? `<path d="M19 38Q32 58 45 38Z" fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M26 47.5Q32 44 38 47.5Q32 52.5 26 47.5Z" fill="${PINK}"/>` : line("M17 38.5Q32 51 47 38.5", 2.8);
+      s += `<circle cx="29.5" cy="31" r="1" fill="${INK}"/><circle cx="34.5" cy="31" r="1" fill="${INK}"/>`;
+      return s;
+    } },
+  { key: "C", name: "Bird", line: "A round little bird with a tuft, beak pointed at the r. Chirpy, quick, friendly.", body: { cx: 32, cy: 36, r: 25 },
+    draw(m) {
+      let s = `<path class="ring ringS" d="M27 13Q24 5 30 4Q30 9 33 12Q33 4 40 5Q37 9 38 14Z" stroke-width="3" stroke-linejoin="round"/>`;
+      s += `<circle class="ring" cx="32" cy="36" r="25"/>`;
+      s += `<path d="M14 47a20 15 0 0 0 36 0a22 13 0 0 1-36 0Z" fill="${W}" opacity="0"/>`;
+      s += `<ellipse cx="33" cy="50" rx="15" ry="9.5" fill="${W}"/>`;
+      s += `<path class="deep" d="M8.5 38Q10 50 20 53Q17 45 14.5 36Z" stroke-linejoin="round"/>`;
+      s += eye(27, 31, 5, 6.2, m, 1.6) + eye(43.5, 31, 5, 6.2, m, 1.6);
+      s += m === "shock" || m === "happy"
+        ? `<path d="M35 37.5L47.5 38.5L37 41.5Z" fill="${WARM}" stroke="${WARM}" stroke-width="2.6" stroke-linejoin="round"/><path d="M36 43L45 43.5L37.5 47.5Z" fill="#e8890c" stroke="#e8890c" stroke-width="2.2" stroke-linejoin="round"/>`
+        : `<path d="M35 38L48 41.5L36 45Z" fill="${WARM}" stroke="${WARM}" stroke-width="3" stroke-linejoin="round"/>`;
+      s += cheeks([20.5], 39.5, m);
+      return s;
+    } },
+  { key: "D", name: "Raccoon", line: "Round ears and a bandit mask. Sneaky, up to something, here to steal your first place.", body: { cx: 32, cy: 36, r: 25 },
+    draw(m) {
+      let s = `<circle class="ring" cx="12.5" cy="15" r="8"/><circle class="ring" cx="51.5" cy="15" r="8"/><circle class="deep" cx="12.5" cy="15" r="3.8"/><circle class="deep" cx="51.5" cy="15" r="3.8"/>`;
+      s += `<circle class="ring" cx="32" cy="36" r="25"/>`;
+      s += `<ellipse cx="33" cy="47.5" rx="12" ry="9.5" fill="${W}"/>`;
+      s += `<path class="deep" d="M7.6 31C12 24 22 23.5 28 27.5Q32.5 30.5 37 27.5C43 23.5 53 24 56.4 31C57 37 53 42.5 45.5 42.5C40 42.5 36.5 40 33 38C29 40 25 42.5 19.5 42.5C12 42.5 7.5 37 7.6 31Z"/>`;
+      s += line("M12 24.5Q20 19.5 27.5 23.5M38.5 23.5Q46 19.5 53 24.5", 2.6, W);
+      s += eye(22.5, 33.5, 4.8, 5.6, m) + eye(43, 33.5, 4.8, 5.6, m);
+      s += `<ellipse cx="33.5" cy="43.5" rx="3.2" ry="2.3" fill="${INK}"/>`;
+      s += m === "shock" ? `<ellipse cx="33.5" cy="51" rx="2" ry="2.5" fill="${INK}"/>` : m === "happy" ? `<path d="M29.5 48.5Q33.5 55 37.5 48.5Z" fill="${INK}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>` : line("M30 49.5Q34 52.5 38.5 47.5", 2.2);
+      return s;
+    } },
+];
+
+const svg = (c, mood = "open") => `<svg viewBox="0 0 64 64" aria-hidden="true">${c.draw(mood)}</svg>`;
+// The word: P, l (level with the P) and r in round strokes 8 wide; the creature's round body is the o, 34 tall.
+function word(c) {
+  const k = 17 / c.body.r;
+  return `<svg viewBox="6 6 104 52" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M10 14V50M10 14h9a9.5 9.5 0 0 1 0 19H10"/><path d="M44 14V50"/>
+    <g stroke="none" transform="translate(${69 - c.body.cx * k} ${38 - c.body.cy * k}) scale(${k})">${c.draw("open")}</g>
+    <path d="M94 26V50M94 37a11 11 0 0 1 11-11h1"/></svg>`;
+}
+const MOODS = [["open", "Looking"], ["blink", "Blink"], ["happy", "Happy"], ["shock", "Caught"]];
+const both = (cls, inner) => `<div class="pane paper ${cls}">${inner}</div><div class="pane night ${cls}">${inner}</div>`;
+document.getElementById("grid").innerHTML = CREATURES.map(c => {
+  const tiny = [32, 16].map(px => `<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${c.draw("open")}</svg>`).join("");
+  return `<section class="card" data-key="${c.key}">
+    <div class="head"><h2>${c.key}. ${c.name}</h2><p>${c.line}</p></div>
+    <div class="pair">${both("big", svg(c))}</div>
+    <div class="pair">${both("wordrow", word(c))}</div>
+    <div class="pair">${both("small", tiny)}</div>
+    <div class="faces">${MOODS.map(([m, label]) => `<figure>${svg(c, m)}<figcaption>${label}</figcaption></figure>`).join("")}</div>
+  </section>`;
+}).join("");
+</script>
+</body>
+</html>
