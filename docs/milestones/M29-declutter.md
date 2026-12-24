@@ -74,6 +74,7 @@ The feed's results, blurring and "Play to see"; Friends today's points, places, 
 | DECISIONS.md, 2026-11-14, protocol 8: a thread a game, shut until that game is finished | One thread a day, open to read | The human's words 2 and 4; recorded in DECISIONS.md, 2026-12-24 |
 | DESIGN.md, "A game's emblem": it heads a game's card and goes nowhere smaller (M20 answer 114) | The emblem on its colour, in place of the name | The human's words 3 and 7 replace that answer |
 | M25 25a, answers 4 to 6 and 12: a Friends today row is a name and points, and opens to a Profile button | A name and icons, the whole row a link | The human's words 1 and 5 |
+| M17 17a, answer 5 and D7: a request has "Decline and block" beside Accept and Decline | Accept and Decline; Block on the sender's profile, the same block as before | The human's words 10 |
 | WCAG 2.2, 1.4.11: 3:1 for graphics needed to understand | A game not finished is grey at a quarter strength | It says "not finished"; the finished ones carry the meaning, and the row's text alternative names them |
 
 ## Evidence
@@ -103,4 +104,5 @@ On this branch, in the cloud container, 2026-12-24. Guest-run tests fail there b
 ## Review
 The `reviewer` agent, 2026-12-24, on `3b04b4b0`; nothing found wrong in who can read, post or react, the feed's cursor or the migration.
 - Blocking findings and how each was fixed: the two e2e tests above, updated; the privacy page didn't say strangers see the friend count, one phrase added, its wording for the human; the CI videos, linked from the PR once CI is green.
+- Again on the friend request change (`d249a9d2`): the code right; its test could pass before the lists had loaded, now waits; a Source diff row and the friends statechart (relabelled by hand, its shape unchanged) added.
 - Deferred to ROADMAP "Next revision": "For M29".

@@ -109,8 +109,11 @@ test("a sender is blocked from their profile, which takes the request off the bl
   const you = page.getByRole("region", { name: "You and this player" });
   await you.getByRole("button", { name: "Block", exact: true }).click();
   await expect(you).toContainText("You've blocked this player.");
-  await page.goto("/friends");
-  await expect(friends(page)).toBeVisible();
+  // Back by the tab, as a player goes. The lists have loaded once the friends card says there are none, so a missing
+  // requests card means the request is gone, not still loading.
+  await tab(page).click();
+  await openCard(page, "Your friends");
+  await expect(friends(page).getByText("No friends yet.")).toBeVisible();
   await expect(requests(page)).toHaveCount(0);
   await expect(tab(page)).toHaveAccessibleName("Friends");
   await expect((await blockedList(page)).getByRole("listitem")).toContainText([`frd${RUN}`]);
