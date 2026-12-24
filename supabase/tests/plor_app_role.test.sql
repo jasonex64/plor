@@ -114,7 +114,12 @@ select is(pg_temp.grants('plor_app'), array[
   'private.group_member.starred update',
   'private.guest_clock_answer insert', 'private.guest_clock_answer select',
   'private.guest_clock_finish insert', 'private.guest_clock_finish select',
+  -- A run of Tilt (M28 28b): the guesses are read only, for a player and a guest; they are written, and a day's letter
+  -- values read, only by these functions. The rules they share are granted to nobody.
+  'private.guest_judge_letter_guess(text,date,text) execute',
   'private.guest_judge_word(text,date,text,text,text) execute',
+  'private.guest_letter_guess select',
+  'private.guest_letter_values_answer(text,date) execute',
   'private.guest_question_open insert', 'private.guest_question_open select',
   'private.guest_question_started_at(text,text,date,integer) execute',
   'private.guest_round_examples(text,date) execute',
@@ -124,9 +129,12 @@ select is(pg_temp.grants('plor_app'), array[
   -- Held usernames (M17 17b, E5): read only, to follow an old name to its player; the hold trigger writes and frees them.
   'private.held_username select',
   -- A Fragments test run's one word-list function, admins only, writing nothing (M15 15f-2).
+  'private.judge_letter_guess(uuid,date,text) execute',
   'private.judge_test_word(uuid,text,text,text,text[]) execute',
   'private.judge_word(uuid,date,text,text,text) execute',
   'private.keep_reported_comment(uuid,bigint) execute',
+  'private.letter_guess select',
+  'private.letter_values_answer(uuid,date) execute',
   -- Misses are read by the app; one is logged only through private.record_miss (M13 13b).
   -- The admin's review of a researched list (M23 23b-2): four writes and one read, each refusing a non-admin; the two
   -- tables are granted to nobody. 23e-2 adds a tier change and its undo, a dismissed text and the read of the texts on no
