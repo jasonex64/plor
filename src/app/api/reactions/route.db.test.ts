@@ -1,8 +1,7 @@
 // Reactions end to end against the local stack (run with `npm run test:db`): real players sign in with emailed codes,
-// play today's puzzle, and react through the route, then read reactions from the comments thread and the live board
+// play today's puzzle, and react through the route, then read reactions from the comments thread
 // (docs/milestones/M08-comments-and-reactions.md, 8b). A is the viewer; B is A's friend; C is no one's friend; D is
-// B's friend but not A's; E is A's friend who hasn't played.
-import { randomUUID } from "node:crypto";
+// B's friend but not A's. Reactions are on comments only (docs/milestones/M29-declutter.md).
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { POST as createProfile } from "@/app/api/profile/route";
 import { REACTIONS } from "@/config/tunables";
@@ -12,8 +11,6 @@ import { signIn, useLocalStack, useSession } from "@/test/local-stack";
 import { finishTodaysRun, startTodaysRun } from "@/test/clock-routes";
 import { ensurePuzzle, removeFixtures } from "@/test/puzzles";
 import { apiRequest } from "@/test/request-scope";
-import { handNameOver } from "@/test/usernames";
-import { GET as boardRoute } from "../board/route";
 import { POST as deleteRoute } from "../comments/delete/route";
 import { GET as threadRoute, POST as postRoute } from "../comments/route";
 import { POST as reactRoute } from "./route";
@@ -28,8 +25,6 @@ const players = Object.fromEntries(keys.map((k) => [k, { username: `r${k}${RUN}`
   (typeof keys)[number],
   Player
 >;
-// E never signs in: a friend of A's with no run today, written directly.
-const e = { username: `re${RUN}`, userId: "" };
 let today = "";
 let yesterday = "";
 // Comment IDs by author.
@@ -39,17 +34,12 @@ async function call(response: Promise<Response>) {
   const r = await response;
   return { status: r.status, body: await r.json() };
 }
-type Target = { type: "comment"; id: string } | { type: "run"; userId: string };
-const react = (target: unknown, emoji: unknown, date = today) =>
-  call(reactRoute(apiRequest("/api/reactions", { method: "POST", body: { game: GAME_ID, date, target, emoji } })));
-const onComment = (id: string): Target => ({ type: "comment", id });
-const onRun = (userId: string): Target => ({ type: "run", userId });
+const react = (comment: unknown, emoji: unknown, date = today) =>
+  call(reactRoute(apiRequest("/api/reactions", { method: "POST", body: { date, comment, emoji } })));
 const thread = async (date?: string) =>
-  (await call(threadRoute(apiRequest(date ? `/api/comments?game=${GAME_ID}&date=${date}` : `/api/comments?game=${GAME_ID}`, { method: "GET" })))).body.thread;
+  (await call(threadRoute(apiRequest(date ? `/api/comments?date=${date}` : "/api/comments", { method: "GET" })))).body.thread;
 const reactionsOnComment = async (id: string, date?: string) =>
   (await thread(date)).comments.find((c: { id: string }) => c.id === id).reactions;
-const board = async () => (await call(boardRoute(apiRequest("/api/board?game=offbeat", { method: "GET" })))).body.board;
-const reactionsOnRun = async (username: string) => (await board()).friends.find((f: { username: string }) => f.username === username).reactions;
 const none = { counts: [], mine: null };
 
 async function start() {
@@ -62,7 +52,7 @@ async function finishRun() {
 async function finishAndPost(key: (typeof keys)[number]) {
   await start();
   await finishRun();
-  const r = await call(postRoute(apiRequest("/api/comments", { method: "POST", body: { game: GAME_ID, date: today, body: `hello from ${key}` } })));
+  const r = await call(postRoute(apiRequest("/api/comments", { method: "POST", body: { date: today, body: `hello from ${key}` } })));
   expect(r.status).toBe(201);
   commentOf[key] = r.body.comment.id;
 }
@@ -90,9 +80,9 @@ afterAll(async () => {
   await getPool().end();
 });
 
-describe("reactions on comments and on friends' runs", () => {
+describe("reactions on comments", () => {
   // Signing in polls the local inbox with expect.poll, which only runs inside a test.
-  it("signs in four players (A and B are friends, B and D are friends, C is no one's) and adds E, A's friend", async () => {
+  it("signs in four players (A and B are friends, B and D are friends, C is no one's)", async () => {
     for (const key of keys) {
       const p = players[key];
       p.session = (await signIn(`${RUN}-${key}@example.test`)).session;
@@ -100,17 +90,11 @@ describe("reactions on comments and on friends' runs", () => {
       const { rows } = await getPool().query<{ id: string }>("select id from auth.users where email = $1", [`${RUN}-${key}@example.test`]);
       p.userId = rows[0].id;
     }
-    const { rows } = await getPool().query<{ id: string }>("insert into auth.users (id, email) values (gen_random_uuid(), $1) returning id", [
-      `${RUN}-e@example.test`,
-    ]);
-    e.userId = rows[0].id;
-    await getPool().query("insert into private.profile (user_id, username) values ($1, $2)", [e.userId, e.username]);
     await befriend(players.a, players.b);
     await befriend(players.b, players.d);
-    await befriend(players.a, e);
   });
 
-  it("lets B, C and D finish and comment, and D react to B's run", async () => {
+  it("lets B, C and D finish and comment", async () => {
     // Not a loop: the linter reads useSession as a React hook.
     useSession(players.b.session);
     await finishAndPost("b");
@@ -118,39 +102,34 @@ describe("reactions on comments and on friends' runs", () => {
     await finishAndPost("c");
     useSession(players.d.session);
     await finishAndPost("d");
-    expect(await react(onRun(players.b.userId), "😂")).toEqual({ status: 200, body: { ok: true } });
   });
 
-  it("refuses A's reactions, and shows A no reactions on runs, until A's run is over", async () => {
+  it("refuses A's reactions until A's run is over", async () => {
     useSession(players.a.session);
     const notFinished = { status: 409, body: { ok: false, error: "not_finished" } };
-    expect(await react(onRun(players.b.userId), "👍")).toEqual(notFinished);
+    expect(await react(commentOf.b, "👍")).toEqual(notFinished);
     await start();
-    expect(await react(onRun(players.b.userId), "👍")).toEqual(notFinished);
-    expect(await react(onComment(commentOf.b), "👍")).toEqual(notFinished);
-    const b = await board();
-    expect(b.reactionsOnMine).toBeNull();
-    expect(b.friends.map((f: { reactions: unknown }) => f.reactions)).toEqual([null, null]);
+    expect(await react(commentOf.b, "👍")).toEqual(notFinished);
   });
 
   it("sets, replaces and removes A's reaction on a comment: one per player", async () => {
     useSession(players.a.session);
     await finishRun();
     expect(await reactionsOnComment(commentOf.b)).toEqual(none);
-    expect(await react(onComment(commentOf.b), "👍")).toEqual({ status: 200, body: { ok: true } });
+    expect(await react(commentOf.b, "👍")).toEqual({ status: 200, body: { ok: true } });
     expect(await reactionsOnComment(commentOf.b)).toEqual({ counts: [{ emoji: "👍", count: 1, names: [] }], mine: "👍" });
-    expect((await react(onComment(commentOf.b), "❤️")).status).toBe(200);
+    expect((await react(commentOf.b, "❤️")).status).toBe(200);
     expect(await reactionsOnComment(commentOf.b)).toEqual({ counts: [{ emoji: "❤️", count: 1, names: [] }], mine: "❤️" });
-    expect((await react(onComment(commentOf.b), null)).status).toBe(200);
+    expect((await react(commentOf.b, null)).status).toBe(200);
     expect(await reactionsOnComment(commentOf.b)).toEqual(none);
     // Removing what isn't there is not an error: tapping twice quickly ends where it started.
-    expect((await react(onComment(commentOf.b), null)).status).toBe(200);
+    expect((await react(commentOf.b, null)).status).toBe(200);
   });
 
   // 19b: a NUL character can't reach the database; 19e: nor can anything that is not an ID (22P02).
-  it("refuses a run target whose ID is not an ID, a NUL character included, with 400 bad_request", async () => {
+  it("refuses a comment whose ID is not an ID, a NUL character included, with 400 bad_request", async () => {
     useSession(players.a.session);
-    expect(await react(onRun("a\u0000b"), "👍")).toEqual({ status: 400, body: { ok: false, error: "bad_request" } });
+    for (const id of ["1\u00002", "x", undefined, { type: "run" }]) expect(await react(id, "👍")).toEqual({ status: 400, body: { ok: false, error: "bad_request" } });
   });
 
   // 19b: the same player's other tab stores a reaction between this tab's delete and its insert. The insert waits on the
@@ -167,7 +146,7 @@ describe("reactions on comments and on friends' runs", () => {
         today,
         commentOf.b,
       ]);
-      const second = react(onComment(commentOf.b), "❤️");
+      const second = react(commentOf.b, "❤️");
       await expect
         .poll(async () => (await pool.query<{ n: number }>("select count(*)::int as n from pg_stat_activity where wait_event_type = 'Lock' and query like '%private.reaction%'")).rows[0].n)
         .toBe(1);
@@ -182,42 +161,23 @@ describe("reactions on comments and on friends' runs", () => {
   it(`accepts each of the ${REACTIONS.length} reactions (D3), so the tunable and the database agree, and nothing else`, async () => {
     useSession(players.a.session);
     for (const emoji of REACTIONS) {
-      expect(await react(onRun(players.b.userId), emoji)).toEqual({ status: 200, body: { ok: true } });
+      expect(await react(commentOf.b, emoji)).toEqual({ status: 200, body: { ok: true } });
     }
     const bad = { status: 400, body: { ok: false, error: "bad_request" } };
-    expect(await react(onRun(players.b.userId), "👎")).toEqual(bad);
-    expect(await react(onRun(players.b.userId), "❤")).toEqual(bad);
-    expect(await react(onRun(players.b.userId), undefined)).toEqual(bad);
-    expect(await react(onRun(players.b.userId), 1)).toEqual(bad);
-    expect(await react({ type: "comment", id: "x" }, "👍")).toEqual(bad);
-    expect(await react({ type: "run" }, "👍")).toEqual(bad);
-    expect(await react("run", "👍")).toEqual(bad);
-    expect(await react(onRun(players.b.userId), "👍", "yesterday")).toEqual(bad);
-  });
-
-  it("shows reactions on a run to the runner and their friends, but not a friend of a friend's", async () => {
-    // A's last reaction on B's run is the set's last, ❤️; D's 😂 is on it too.
-    useSession(players.a.session);
-    expect(await reactionsOnRun(players.b.username)).toEqual({ counts: [{ emoji: "❤️", count: 1, names: [] }], mine: "❤️" });
-    useSession(players.b.session);
-    expect((await board()).reactionsOnMine).toEqual({
-      counts: [
-        { emoji: "😂", count: 1, names: [players.d.username] },
-        { emoji: "❤️", count: 1, names: [players.a.username] },
-      ],
-      mine: null,
-    });
-    useSession(players.d.session);
-    expect(await reactionsOnRun(players.b.username)).toEqual({ counts: [{ emoji: "😂", count: 1, names: [] }], mine: "😂" });
+    expect(await react(commentOf.b, "👎")).toEqual(bad);
+    expect(await react(commentOf.b, "❤")).toEqual(bad);
+    expect(await react(commentOf.b, undefined)).toEqual(bad);
+    expect(await react(commentOf.b, 1)).toEqual(bad);
+    expect(await react(commentOf.b, "👍", "yesterday")).toEqual(bad);
   });
 
   it("shows reactions on a comment to its readers the same way, counted in the set's order", async () => {
     useSession(players.a.session);
-    expect((await react(onComment(commentOf.b), "😮")).status).toBe(200);
+    expect((await react(commentOf.b, "😮")).status).toBe(200);
     useSession(players.d.session);
-    expect((await react(onComment(commentOf.b), "👍")).status).toBe(200);
+    expect((await react(commentOf.b, "👍")).status).toBe(200);
     useSession(players.b.session);
-    expect((await react(onComment(commentOf.b), "😮")).status).toBe(200);
+    expect((await react(commentOf.b, "😮")).status).toBe(200);
     expect(await reactionsOnComment(commentOf.b)).toEqual({
       counts: [
         { emoji: "👍", count: 1, names: [players.d.username] },
@@ -238,7 +198,7 @@ describe("reactions on comments and on friends' runs", () => {
     await named(players.a, "Zed");
     await named(players.d, "Amy");
     useSession(players.d.session);
-    expect((await react(onComment(commentOf.b), "😮")).status).toBe(200);
+    expect((await react(commentOf.b, "😮")).status).toBe(200);
     useSession(players.b.session);
     expect(await reactionsOnComment(commentOf.b)).toEqual({ counts: [{ emoji: "😮", count: 3, names: ["Amy", "Zed"] }], mine: "😮" });
     // A isn't D's friend: D's reaction is neither counted nor named for A.
@@ -248,16 +208,10 @@ describe("reactions on comments and on friends' runs", () => {
     await named(players.d, null);
   });
 
-  it("refuses targets A can't see: a non-friend's comment or run, A's own run, someone unknown, a friend with no run", async () => {
+  it("refuses comments A can't see: a non-friend's, and one that doesn't exist", async () => {
     useSession(players.a.session);
-    expect(await react(onComment(commentOf.c), "👍")).toEqual({ status: 404, body: { ok: false, error: "comment_not_found" } });
-    expect(await react(onComment("999999999999"), "👍")).toEqual({ status: 404, body: { ok: false, error: "comment_not_found" } });
-    const notFriends = { status: 404, body: { ok: false, error: "not_friends" } };
-    expect(await react(onRun(players.c.userId), "👍")).toEqual(notFriends);
-    expect(await react(onRun(players.a.userId), "👍")).toEqual(notFriends);
-    expect(await react(onRun(randomUUID()), "👍")).toEqual(notFriends);
-    expect(await react(onRun(e.userId), "👍")).toEqual({ status: 404, body: { ok: false, error: "run_not_found" } });
-    expect((await board()).friends.find((f: { username: string }) => f.username === e.username).reactions).toBeNull();
+    expect(await react(commentOf.c, "👍")).toEqual({ status: 404, body: { ok: false, error: "comment_not_found" } });
+    expect(await react("999999999999", "👍")).toEqual({ status: 404, body: { ok: false, error: "comment_not_found" } });
   });
 
   it("deletes a comment's reactions with it (D4)", async () => {
@@ -284,21 +238,9 @@ describe("reactions on comments and on friends' runs", () => {
     useSession(players.a.session);
     expect(await reactionsOnComment(rows[0].id, yesterday)).toEqual({ counts: [{ emoji: "😢", count: 1, names: [players.b.username] }], mine: null });
     useSession(players.b.session);
-    expect(await react(onComment(rows[0].id), null, yesterday)).toEqual({ status: 409, body: { ok: false, error: "day_past" } });
-    expect(await react(onComment(rows[0].id), "👍", yesterday)).toEqual({ status: 409, body: { ok: false, error: "day_past" } });
+    expect(await react(rows[0].id, null, yesterday)).toEqual({ status: 409, body: { ok: false, error: "day_past" } });
+    expect(await react(rows[0].id, "👍", yesterday)).toEqual({ status: 409, body: { ok: false, error: "day_past" } });
     const { rows: tomorrow } = await pool.query<{ d: string }>("select (private.today() + 1)::text as d");
-    expect(await react(onRun(players.a.userId), "👍", tomorrow[0].d)).toEqual({ status: 400, body: { ok: false, error: "bad_request" } });
-  });
-
-  // 19e: the page names a friend's run by their ID, so a username that has since passed to someone else reacts on nobody
-  // else's run. C has a run today and is made A's friend here, after the tests that needed C a stranger.
-  it("reacts on the run the page showed, not on that of the player who holds its owner's old username now", async () => {
-    const pool = getPool();
-    await befriend(players.a, players.c);
-    await handNameOver(pool, players.b, players.c, `${players.b.username}z`);
-    useSession(players.a.session);
-    expect(await react({ type: "run", userId: players.b.userId }, "👍")).toEqual({ status: 200, body: { ok: true } });
-    const { rows } = await pool.query<{ run_user_id: string }>("select run_user_id from private.reaction where user_id = $1 and run_user_id is not null", [players.a.userId]);
-    expect(rows.map((r) => r.run_user_id)).toEqual([players.b.userId]);
+    expect(await react(rows[0].id, "👍", tomorrow[0].d)).toEqual({ status: 400, body: { ok: false, error: "bad_request" } });
   });
 });

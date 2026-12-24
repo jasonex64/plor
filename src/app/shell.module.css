@@ -57,7 +57,7 @@
 }
 
 /* The streak's pill (round 7's .streak; docs/milestones/M14-14b-2a-streak-ranks.md): the rank's 22px flower and the
-   number, as mockup 3's streak chip (M14 14b-8), with a 1.5px ink border; fully round beside the round avatar, in the
+   number, as mockup 3's streak chip (M14 14b-8), fully round beside the round avatar, with no outline as it has none (M30), in the
    soft accent tint (M14 14b-10, answers 6 and 20). It is the avatar's height, 1.875rem (avatar.module.css .slot), so the
    two line up (docs/milestones/M20-design-rules-and-clean-up.md, answer 40); its ::after makes it a 44px target, as every
    control is (docs/milestones/M14-14b-18-headings-today-invites-words.md, answer 7; 14b-10, answer 7). */
@@ -68,8 +68,7 @@
   gap: 4px;
   box-sizing: border-box;
   height: 1.875rem;
-  padding: 0 10px 0 6px;
-  border: 1.5px solid var(--ink);
+  padding: 0 12px 0 8px;
   border-radius: 999px;
   background: var(--soft);
   color: var(--text);
@@ -77,6 +76,12 @@
   font-weight: 800;
   line-height: 22px;
   text-decoration: none;
+}
+
+/* The flower's box is the flower's own size, so its middle is the number's and the pill's: as text it sat on the
+   line's baseline, above the middle (docs/milestones/M29-declutter.md). */
+.flower {
+  display: grid;
 }
 
 .streak::after {

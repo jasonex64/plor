@@ -122,7 +122,7 @@ test("an admin plays a whole Fragments day as a test run, sees its result and go
   await expect(rounds.getByText("Missed")).toHaveCount(4);
   await expect(rounds.getByText("You could have played").first()).toBeVisible();
   await expect(admin.getByRole("button", { name: /share/i })).toHaveCount(0);
-  await expect(admin.getByRole("region", { name: `${SUBSTRINGS.name} comments` })).toHaveCount(0);
+  await expect(admin.getByRole("region", { name: "Comments" })).toHaveCount(0);
   await expect(admin.getByText(/Better than \d+% of players/)).toHaveCount(0);
   await expect(admin.getByText("Test run of the draft: nothing is saved")).toBeVisible();
 

@@ -121,7 +121,7 @@ export async function cancelRequest(pool: Pool, userId: string, username: string
 }
 
 // Blocks a player; blocking again changes nothing. The database ends the pair's friendship and deletes my request to
-// them (private.block_ends_friendship); their request to me stays, hidden. "Decline and block" is this alone: a
+// them (private.block_ends_friendship); their request to me stays, hidden. Blocking a sender is this alone: a
 // decline would take the request out of the sender's sent list (answers 5, 20, 28).
 export async function blockPlayer(pool: Pool, userId: string, username: string): Promise<void> {
   const refuse = { own: new AppError("block_own", STATUS.conflict), unknown: new AppError("player_not_found", STATUS.notFound) };

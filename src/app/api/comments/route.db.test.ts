@@ -31,8 +31,8 @@ async function call(response: Promise<Response>) {
   const r = await response;
   return { status: r.status, body: await r.json() };
 }
-const thread = (date?: string) => call(threadRoute(apiRequest(date ? `/api/comments?game=${GAME_ID}&date=${date}` : `/api/comments?game=${GAME_ID}`, { method: "GET" })));
-const post = (body: unknown, date = today) => call(postRoute(apiRequest("/api/comments", { method: "POST", body: { game: GAME_ID, date, body } })));
+const thread = (date?: string) => call(threadRoute(apiRequest(date ? `/api/comments?date=${date}` : "/api/comments", { method: "GET" })));
+const post = (body: unknown, date = today) => call(postRoute(apiRequest("/api/comments", { method: "POST", body: { date, body } })));
 const remove = (id: unknown) => call(deleteRoute(apiRequest("/api/comments/delete", { method: "POST", body: { id } })));
 const bodies = (r: { body: { thread: { comments: { body: string }[] } } }) => r.body.thread.comments.map((c) => c.body);
 
@@ -98,17 +98,15 @@ describe("comments on the day's game", () => {
     await finishAndPost("d");
   });
 
-  it("hides today's thread from A, and refuses A's post, until A's run is over", async () => {
+  // M29: comments are for everyone who may see the thread, played or not; talking back waits for a finished game.
+  it("shows A today's thread before A has finished a game, but refuses A's post", async () => {
     useSession(players.a.session);
-    const notStarted = await thread();
-    expect(notStarted).toEqual({ status: 200, body: { ok: true, thread: { date: today, canPost: false, comments: null } } });
+    const readOnly = { date: today, played: [], canPost: false, comments: [{ body: "hello from b", played: [GAME_ID] }] };
+    expect((await thread()).body.thread).toMatchObject(readOnly);
     expect(await post("too early")).toEqual({ status: 409, body: { ok: false, error: "not_finished" } });
     await start();
-    const playing = await thread();
-    expect(playing.body.thread).toEqual({ date: today, canPost: false, comments: null });
+    expect((await thread()).body.thread).toMatchObject(readOnly);
     expect(await post("too early")).toEqual({ status: 409, body: { ok: false, error: "not_finished" } });
-    // No comment text reaches a player who hasn't finished.
-    expect(JSON.stringify([notStarted, playing])).not.toContain("hello from");
   });
 
   it("shows A their own comments and their friends', oldest first, and no one else's", async () => {
@@ -116,7 +114,7 @@ describe("comments on the day's game", () => {
     await finishRun();
     expect((await post("  hello from a \n")).body.comment.body).toBe("hello from a");
     const r = await thread();
-    expect(r.body.thread).toMatchObject({ date: today, canPost: true });
+    expect(r.body.thread).toMatchObject({ date: today, played: [GAME_ID], canPost: true });
     expect(bodies(r)).toEqual(["hello from b", "hello from a"]);
     // B sees both friends, A and D; D sees B only.
     useSession(players.b.session);
@@ -199,16 +197,6 @@ describe("comments on the day's game", () => {
     expect(bodies(r)).toEqual(["yesterday from b"]);
     useSession(players.b.session);
     expect(await post("late", yesterday)).toEqual({ status: 409, body: { ok: false, error: "day_past" } });
-  });
-
-  it("hides a past day's thread while the viewer's run that day is still going (a run can be finished after midnight)", async () => {
-    // A's run on yesterday's day started just now, so its clock is still running: in progress.
-    await getPool().query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [players.a.userId, GAME_ID, yesterday]);
-    useSession(players.a.session);
-    const r = await thread(yesterday);
-    expect(r).toEqual({ status: 200, body: { ok: true, thread: { date: yesterday, canPost: false, comments: null } } });
-    expect(JSON.stringify(r)).not.toContain("yesterday from b");
-    await getPool().query("delete from private.run where user_id = $1 and puzzle_date = $2::date", [players.a.userId, yesterday]);
   });
 
   it("refuses a date that isn't a calendar date, or is after today", async () => {

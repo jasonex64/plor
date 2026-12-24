@@ -32,7 +32,7 @@ This replaces their October pick for corners, "Nearly square (5px)" (`M14-14b-8-
 - [x] 6. Nothing overflows or falls under contrast on any page in the look audit, phone and computer.
 
 ## Out of scope
-- What the pages show (M29), new themes and the theme picker (M31), the front page's layout (M27), a game's own screens, the streak pill (M29).
+- What the pages show (M29), new themes and the theme picker (M31), the front page's layout (M27), a game's own screens.
 
 ## Numbers
 | Value | Used for | Origin |
@@ -55,7 +55,7 @@ This replaces their October pick for corners, "Nearly square (5px)" (`M14-14b-8-
 4. e2e tests that state the old look → verify: each file passes; no assertion dropped without one for the new look.
 
 ## Removes
-`--shadow-button`; the kit's `.bare`, the board rows' stripe and its rules, the outlined danger chip; Settings' About box, danger card and five one-off button classes; the kit page's "Comment row" (now a plain row).
+`--shadow-button`; the kit's `.bare` and `.edge`, the board rows' stripe and its rules, the outlined danger chip; Settings' About box, danger card and five one-off button classes; the kit page's "Comment row" (now a plain row).
 
 ---
 
@@ -64,7 +64,7 @@ This replaces their October pick for corners, "Nearly square (5px)" (`M14-14b-8-
 |---|---|---|
 | The mock: danger buttons take the hover tint | a danger edge under the pointer, the fill unchanged | danger text on the tint is 2.78 to 4.42:1 in the dark themes |
 | The mock: one soft fill for the tinted card | a stronger one, 14% | the old tint looked like the page on the new Paper |
-| The mock shows only the kit and Settings | the same tokens on every page, the feed's game stripe kept with square left corners | "build it site-wide"; a stripe on a round corner bends |
+| The mock shows only the kit and Settings | the same tokens on every page, no game stripe | "build it site-wide"; M29 took the results that had one out of the feed |
 
 ## Evidence
 All on the built app (`next build`, `next start`) and the local stack, 2026-12-24.
@@ -84,4 +84,5 @@ The `reviewer` agent, 2026-12-24.
   5. Numbers without an origin: added above.
   6. Unblock stood outside the Settings column: it is in it, and tested.
 - After merging M31: a chip in the stronger tint on the new soft card was 4.03 to 4.40:1 in 5 of the 80 borrowed schemes (Hanok, Nautilus, Newsprint, Peach Blossom, Repose Dark), so it takes the plain card's fill there; `colors.test.ts` checks every pairing in all 85 themes.
+- After merging M29 (#361): the feed holds no results, so the kit's `.edge` stripe is gone too; the streak pill lost its outline, as the avatar beside it has none; Friends today's rows, the comment rows and the reactions menu take the kit's new look.
 - Deferred to ROADMAP "Next revision": under "For M30".

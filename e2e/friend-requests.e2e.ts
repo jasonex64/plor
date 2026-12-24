@@ -1,7 +1,7 @@
 // M17 17a, friend requests and blocks on the screens (docs/milestones/M17-profiles-and-friend-requests.md, 17a, D7):
 // two players in two browsers. Sending has no screen until 17b's search, so each send is the player's own request to
 // the route, from their signed-in page; everything after it is done on the screens: the Friends tab's count, Accept,
-// Cancel's list, Block on a friend, Decline and block, and Settings' blocked list with Unblock.
+// Cancel's list, Block on a friend, Block on a sender's profile, and Settings' blocked list with Unblock.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { PROTOCOL_VERSION } from "../src/lib/protocol";
@@ -97,7 +97,7 @@ test("a request shows on the Friends tab and its page, is accepted, and a block 
   await other.context().close();
 });
 
-test("Decline and block takes the request off the blocker's page, and the sender still sees it waiting", async ({ page, browser }) => {
+test("a sender is blocked from their profile, which takes the request off the blocker's page, and the sender still sees it waiting", async ({ page, browser }) => {
   test.slow();
   const other = await (await browser.newContext()).newPage();
   await page.goto("/friends");
@@ -107,8 +107,19 @@ test("Decline and block takes the request off the blocker's page, and the sender
   await send(other, `frc${RUN}`);
   await page.reload();
   await expect(tab(page)).toHaveAccessibleName("Friends 1 friend request");
+  // The request is answered with two buttons; blocking its sender is on their profile, a tap on the name away.
+  await expect(requests(page).getByRole("listitem").getByRole("button")).toHaveText(["Accept", "Decline"]);
+  await requests(page).getByRole("link", { name: `frd${RUN}`, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/u/frd${RUN}$`));
   page.once("dialog", (dialog) => void dialog.accept());
-  await requests(page).getByRole("button", { name: "Decline and block" }).click();
+  const you = page.getByRole("region", { name: "You and this player" });
+  await you.getByRole("button", { name: "Block", exact: true }).click();
+  await expect(you).toContainText("You've blocked this player.");
+  // Back by the tab, as a player goes. The lists have loaded once the friends card says there are none, so a missing
+  // requests card means the request is gone, not still loading.
+  await tab(page).click();
+  await openCard(page, "Your friends");
+  await expect(friends(page).getByText("No friends yet.")).toBeVisible();
   await expect(requests(page)).toHaveCount(0);
   await expect(tab(page)).toHaveAccessibleName("Friends");
   await expect((await blockedList(page)).getByRole("listitem")).toContainText([`frd${RUN}`]);
@@ -288,4 +299,38 @@ test("a starred friend comes first in Your friends and on Friends today, after a
   await expect(star).toHaveAttribute("aria-pressed", "false");
   await expect(rows).toContainText(["Abe", "Zed"]);
   await expect(today).toContainText(["Abe", "Zed"]);
+});
+
+// The human, 2026-12-24 (docs/milestones/M29-declutter.md): "you click the ... and it says remove or block, like the text is
+// like all vertical for some reason".
+test("the words in a friend's ⋯ menu each stay on one line, inside the screen", { tag: "@visual" }, async ({ page, browser }) => {
+  test.slow(); // two sign-ins and a friendship made on the screens
+  // The test runs at phone and desktop size at once, so each size has its own players.
+  const size = page.viewportSize()!.width < 600 ? "p" : "d";
+  await page.goto("/friends");
+  await signInAndPick(page, `fw${size}m`);
+  const other = await (await browser.newContext({ viewport: page.viewportSize() })).newPage();
+  await other.goto("/friends");
+  await signInAndPick(other, `fw${size}o`);
+  await befriend(page, `fw${size}m`, other, `fw${size}o`);
+  await other.context().close();
+  await page.goto("/friends");
+  await openCard(page, "Your friends");
+  await friends(page).getByRole("button", { name: /^Actions for / }).click();
+  // Measured once it has popped in: mid-pop it's scaled down (kit .pop).
+  await friends(page).getByRole("button", { name: "Block", exact: true }).evaluate((el) => Promise.all(document.getAnimations().filter((a) => (a.effect as KeyframeEffect).target?.contains(el)).map((a) => a.finished)));
+  for (const word of ["Remove", "Block"]) {
+    const action = friends(page).getByRole("button", { name: word, exact: true });
+    await expect(action).toBeVisible();
+    const lines = await action.evaluate((el) => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      return new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size;
+    });
+    expect(lines, word).toBe(1);
+    const box = (await action.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
 });

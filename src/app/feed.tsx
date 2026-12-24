@@ -1,45 +1,36 @@
 "use client";
 
-// The feed (docs/milestones/M16-16f-the-shared-pieces.md, 16f-5; the human's answers 9, 12, 14, 23, 26, 27, 29, 46 to 54):
-// comments and finished runs of every game in one list, newest first, 20 at a time from /api/feed/items. On Today under
-// the game cards, and in other pages' right column. The next 20 load by themselves when the last loaded item comes on
-// screen (answer 47), and the list follows the WAI-ARIA APG Feed pattern (docs/SOURCES.md; answer 46): the list is a feed
-// holding articles, each focusable and named, Page Down and Page Up move between them, Control+End and Control+Home leave
-// the list. Loading never moves focus. A friend's result of a game the player hasn't finished today comes blurred: their
-// name, the game and the time, and "Play to see", which opens the game (answers 14, 26, 48, 51); it clears once the player
-// finishes that game, because the feed is read again from the top when their run ends and on the new day. An earlier day
-// begins with a date line inside its first article (answer 49). Reactions: today's items only (answer 54).
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import type { FeedCommentItem, FeedPage, FeedResultItem } from "@/comments/feed-page";
+// The feed (docs/milestones/M16-16f-the-shared-pieces.md, 16f-5; docs/milestones/M29-declutter.md, the human, 2026-12-24: "The
+// feed should just be like comments"): the friends' and the groups' comments in one list, newest first, 20 at a time from
+// /api/feed/items, each with an icon for every game its author finished that day. On Today under the game cards, and in
+// other pages' right column. The next 20 load by themselves when the last loaded item comes on screen (answer 47), and the
+// list follows the WAI-ARIA APG Feed pattern (docs/SOURCES.md; answer 46): the list is a feed holding articles, each
+// focusable and named, Page Down and Page Up move between them, Control+End and Control+Home leave the list. Loading never
+// moves focus. An earlier day begins with a date line inside its first article (answer 49). Everyone reads it; posting and
+// reacting wait until the player has finished one of today's games. Reactions: today's items only (answer 54).
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import type { FeedItem, FeedPage } from "@/comments/feed-page";
 import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { choose } from "@/reactions/choose";
-import { gameColour } from "./game-colour";
 import type { Emoji } from "@/reactions/reactions";
 import type { Held } from "@/lib/hold";
-import { GAMES, GAME_ID } from "@/platform/game";
 import { COMMENT_MAX_LENGTH } from "@/config/tunables";
-import { PlayerAvatar, PlayerName } from "./player-link";
-import { ButtonLink } from "./button-link";
 import { CommentContent, PENDING, useArrived } from "./comments";
 import commentStyles from "./comments.module.css";
-import { endedText } from "./ended-text";
-import { dateLine, gameName, instant, itemKey, mergeFirstPage, neighbourComment, postableGames } from "./feed-logic";
+import { dateLine, instant, mergeFirstPage, neighbourComment } from "./feed-logic";
 import styles from "./feed.module.css";
 import kit from "./kit.module.css";
-import { GameSwitch } from "./leaderboard";
 import { errorText } from "./messages";
-import { ReactMenu, Reactions, reactionText } from "./reactions";
+import { reactionText } from "./reactions";
 import { PostBox, characters } from "./post-box";
 import { Line, Skeleton } from "./skeleton";
-import { FORWARD } from "./slide";
 import { useHeldChanges, useUndo } from "./undo";
-import { pointsText } from "./game";
 
 type Change =
-  | { type: "post"; item: FeedCommentItem }
+  | { type: "post"; item: FeedItem }
   | { type: "delete"; id: string }
-  | { type: "react"; key: string; emoji: Emoji | null };
+  | { type: "react"; id: string; emoji: Emoji | null };
 
 // What a change does to the feed as loaded: shown while its action is held, and kept once it is sent (a deeper page isn't
 // read again, so nothing else would show it).
@@ -47,11 +38,11 @@ function changed(feed: FeedPage | null, change: Change): FeedPage | null {
   if (!feed) return feed;
   if (change.type === "post") {
     // A posted comment the loaded feed already has (a load landed before the post's own) isn't shown twice (14b-8b).
-    const have = feed.items.some((i) => i.kind === "comment" && i.mine && i.body === change.item.body);
+    const have = feed.items.some((i) => i.mine && i.body === change.item.body);
     return have ? feed : { ...feed, items: [change.item, ...feed.items] };
   }
-  if (change.type === "delete") return { ...feed, items: feed.items.filter((i) => !(i.kind === "comment" && i.id === change.id)) };
-  return { ...feed, items: feed.items.map((i) => (itemKey(i) === change.key && "reactions" in i ? { ...i, reactions: choose(i.reactions, change.emoji) } : i)) };
+  if (change.type === "delete") return { ...feed, items: feed.items.filter((i) => i.id !== change.id) };
+  return { ...feed, items: feed.items.map((i) => (i.id === change.id ? { ...i, reactions: choose(i.reactions, change.emoji) } : i)) };
 }
 
 const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -64,8 +55,8 @@ function beyond(feed: HTMLElement, forward: boolean): HTMLElement | null {
   return (forward ? after[0] : after.at(-1)) ?? null;
 }
 
-// runOver: the player's run on this page is over, so the feed is read again from the top: a game they have finished
-// clears its blurred items (answer 22). nudge: a count that goes up when comments or reactions changed, from the player's own
+// runOver: the player's run on this page is over, so the feed is read again from the top: they may post and react
+// from then on. nudge: a count that goes up when comments or reactions changed, from the player's own
 // Realtime topic (M08 8d; src/app/board-channel.ts): the first page is read again and merged into what is loaded.
 export function Feed({ username, name, runOver, nudge }: { username: string; name: string; runOver: boolean; nudge: number }) {
   const [feed, setFeed] = useState<FeedPage | null>(null);
@@ -107,7 +98,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
   }, [nudge, readFirst]);
 
   const arrived = useArrived(
-    shown && since !== null ? shown.items.flatMap((i) => (i.kind === "comment" && i.at > since ? [i] : [])) : null,
+    shown && since !== null ? shown.items.filter((i) => i.at > since) : null,
     "feed",
   );
 
@@ -120,7 +111,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
       (r) => {
         if (mine !== generation.current) return;
         // An item a merge already put in the loaded list is not added twice.
-        setFeed((was) => was && { ...was, items: [...was.items, ...r.feed.items.filter((i) => !was.items.some((w) => itemKey(w) === itemKey(i)))], next: r.feed.next });
+        setFeed((was) => was && { ...was, items: [...was.items, ...r.feed.items.filter((i) => !was.items.some((w) => w.id === i.id))], next: r.feed.next });
         setError(null);
         setAdding(false);
       },
@@ -133,7 +124,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
 
   // The last loaded item coming on screen loads the next page (answer 47), whether it was scrolled to or focused.
   const last = useRef<HTMLElement>(null);
-  const lastKey = shown && shown.items.length > 0 ? itemKey(shown.items.at(-1)!) : null;
+  const lastKey = shown && shown.items.length > 0 ? shown.items.at(-1)!.id : null;
   useEffect(() => {
     const el = last.current;
     if (!el || next === null || adding || error) return;
@@ -156,26 +147,21 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
   }
 
   const [draft, setDraft] = useState("");
-  const [picked, setPicked] = useState<string | null>(null);
   // Why Post did nothing, until the box changes (docs/milestones/M14-14b-20-comments-and-undo.md, answer 6).
   const [refused, setRefused] = useState<string | null>(null);
   const posted = useRef(0);
-  const games = shown ? postableGames(shown.finishedToday) : [];
-  const postTo = games.find((g) => g.id === picked) ?? games[0];
+  const joined = shown !== null && shown.playedToday.length > 0;
   // Whether the text was taken: the writing box closes on a post that was (post-box.tsx).
   function post(): boolean {
-    if (!shown || !postTo) return false;
+    if (!shown || !joined) return false;
     const body = draft.trim();
     const length = characters(body);
     if (length === 0 || length > COMMENT_MAX_LENGTH) {
       setRefused(length === 0 ? "Write something first" : `${COMMENT_MAX_LENGTH} characters at most`);
       return false;
     }
-    const game = postTo.id;
     setDraft("");
-    const item: FeedCommentItem = {
-      kind: "comment",
-      game,
+    const item: FeedItem = {
       date: shown.today,
       at: new Date().toISOString(),
       username,
@@ -183,6 +169,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
       mine: true,
       id: `${PENDING}-${posted.current++}`,
       body,
+      played: shown.playedToday,
       group: null,
       reactions: { counts: [], mine: null },
     };
@@ -191,7 +178,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
       {
         text: "Comment posted",
         failed: "Your comment wasn't posted",
-        send: (keepalive) => api("/api/comments", { method: "POST", body: { game, date: shown.today, body }, keepalive }),
+        send: (keepalive) => api("/api/comments", { method: "POST", body: { date: shown.today, body }, keepalive }),
       },
       // The text goes back in the box, unless the player has started another.
       () => setDraft((d) => (d === "" ? body : d)),
@@ -206,7 +193,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
   const leaving = useRef<{ id: string; next: string | null } | null>(null);
   useEffect(() => {
     const gone = leaving.current;
-    if (!gone || !shown || shown.items.some((i) => i.kind === "comment" && i.id === gone.id)) return;
+    if (!gone || !shown || shown.items.some((i) => i.id === gone.id)) return;
     leaving.current = null;
     const item = gone.next && list.current?.querySelector<HTMLElement>(`[data-item="${CSS.escape(gone.next)}"]`);
     (item ? (item.querySelector<HTMLElement>("button[aria-expanded]") ?? item) : heading.current!).focus();
@@ -216,7 +203,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
     setError(null);
     api("/api/comments/report", { method: "POST", body: { id } }).then(
       () => {
-        setFeed((was) => was && { ...was, items: was.items.filter((i) => !(i.kind === "comment" && i.id === id)) });
+        setFeed((was) => was && { ...was, items: was.items.filter((i) => i.id !== id) });
         return readFirst("merge");
       },
       (err) => {
@@ -250,7 +237,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
   const items = shown?.items ?? [];
   // The ⋯ menu's actions on item i. A deleted or reported comment leaves, so focus goes to a neighbour (see `leaving`).
   const leave = (id: string, i: number) => (leaving.current = { id, next: neighbourComment(items, i) });
-  function deleteComment(c: FeedCommentItem, i: number) {
+  function deleteComment(c: FeedItem, i: number) {
     leave(c.id, i);
     act(
       { type: "delete", id: c.id },
@@ -261,30 +248,18 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
       },
     );
   }
-  function reportComment(c: FeedCommentItem, i: number) {
+  function reportComment(c: FeedItem, i: number) {
     leave(c.id, i);
     report(c.id);
   }
-  function reactComment(c: FeedCommentItem, key: string, emoji: Emoji | null) {
+  function reactComment(c: FeedItem, emoji: Emoji | null) {
     act(
-      { type: "react", key, emoji },
+      { type: "react", id: c.id, emoji },
       {
         key: `comment ${c.id}`,
         text: reactionText(c.reactions, emoji),
         failed: "Your reaction wasn't saved",
-        send: (keepalive) => api("/api/reactions", { method: "POST", body: { game: c.game, date: c.date, target: { type: "comment", id: c.id }, emoji }, keepalive }),
-      },
-    );
-  }
-  function reactResult(r: FeedResultItem, key: string, emoji: Emoji | null) {
-    if (r.blurred) return;
-    act(
-      { type: "react", key, emoji },
-      {
-        key: `run ${r.game} ${r.userId}`,
-        text: reactionText(r.reactions, emoji),
-        failed: "Your reaction wasn't saved",
-        send: (keepalive) => api("/api/reactions", { method: "POST", body: { game: r.game, date: r.date, target: { type: "run", userId: r.userId }, emoji }, keepalive }),
+        send: (keepalive) => api("/api/reactions", { method: "POST", body: { date: c.date, comment: c.id, emoji }, keepalive }),
       },
     );
   }
@@ -293,8 +268,8 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
       <h2 ref={heading} tabIndex={-1}>
         Feed
       </h2>
-      {shown && games.length === 0 && <p>Finish today&apos;s game to join in.</p>}
-      {shown && postTo && (
+      {shown && !joined && <p>Finish one of today&apos;s games to join in.</p>}
+      {joined && (
         // The box posts to the friends thread only (M11 H2 (a)), so it says so (M12 12f, F5).
         <PostBox
           label="Comment to your friends"
@@ -305,62 +280,42 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
           }}
           refused={refused}
           onPost={post}
-        >
-          {/* The game as the boards' switch, not the browser's dropdown (docs/milestones/M20-design-rules-and-clean-up.md,
-              answer 39). */}
-          {games.length > 1 && <GameSwitch choices={games} value={postTo.id} onChange={setPicked} />}
-        </PostBox>
+        />
       )}
       {shown && items.length === 0 && <p>No comments yet.</p>}
       {items.length > 0 && (
         // One list under one name, whose articles hold everything, the date lines included (APG Feed).
         <div ref={list} role="feed" aria-label="Feed" aria-busy={adding} className={styles.items} onKeyDown={keys}>
           {items.map((item, i) => {
-            const key = itemKey(item);
             const line = dateLine(item.date, shown!.today);
-            const id = `${ids}${key}`;
+            const id = `${ids}${item.id}`;
             const today = item.date === shown!.today;
             return (
               <article
-                key={key}
+                key={item.id}
                 ref={i === items.length - 1 ? last : undefined}
-                data-item={key}
+                data-item={item.id}
                 // Focusable so a keyboard moves through the items (APG Feed, "Role, Property, State, and Tabindex Attributes").
                 tabIndex={0}
-                aria-labelledby={`${id}-name ${id}-game ${id}-time`}
+                aria-labelledby={`${id}-name ${id}-played ${id}-time`}
                 aria-describedby={`${id}-body`}
                 aria-posinset={i + 1}
                 aria-setsize={items.length}
-                className={item.kind === "comment" && arrived.has(item.id) ? `${styles.item} ${kit.fade}` : styles.item}
+                className={arrived.has(item.id) ? `${styles.item} ${kit.fade}` : styles.item}
               >
                 {line && <p className={styles.date}>{line}</p>}
-                {/* A result carries its game's colour and a comment no box, so the two don't look alike (inbox #243;
-                    docs/milestones/M20-design-rules-and-clean-up.md, answers 19, 34 and 56). */}
-                <div
-                  className={
-                    item.kind === "comment"
-                      ? `${kit.row} ${commentStyles.comment}`
-                      : `${kit.row} ${commentStyles.comment} ${kit.edge} ${gameColour(item.game)}`
-                  }
-                >
-                  {item.kind === "comment" ? (
-                    <CommentContent
-                      comment={{ id: item.id, username: item.username, name: item.name, body: item.body, createdAt: instant(item.at), reactions: item.reactions }}
-                      label={
-                        <>
-                          <span id={`${id}-game`} className={commentStyles.nowrap}>{gameName(item.game)}</span> · {item.group ? item.group.name : "Friends"}
-                        </>
-                      }
-                      ids={{ name: `${id}-name`, time: `${id}-time`, body: `${id}-body` }}
-                      mine={item.mine}
-                      pending={item.id.startsWith(PENDING)}
-                      onDelete={() => deleteComment(item, i)}
-                      onReport={() => reportComment(item, i)}
-                      onReact={today && shown!.finishedToday.includes(item.game) ? (emoji) => reactComment(item, key, emoji) : undefined}
-                    />
-                  ) : (
-                    <ResultContent item={item} ids={id} reactable={today && !item.mine} react={(emoji) => reactResult(item, key, emoji)} />
-                  )}
+                {/* A comment is the plain row (docs/milestones/M30-filled-kit.md). */}
+                <div className={`${kit.row} ${commentStyles.comment}`}>
+                  <CommentContent
+                    comment={{ ...item, createdAt: instant(item.at) }}
+                    group={item.group?.name}
+                    ids={{ name: `${id}-name`, played: `${id}-played`, time: `${id}-time`, body: `${id}-body` }}
+                    mine={item.mine}
+                    pending={item.id.startsWith(PENDING)}
+                    onDelete={() => deleteComment(item, i)}
+                    onReport={() => reportComment(item, i)}
+                    onReact={today && joined ? (emoji) => reactComment(item, emoji) : undefined}
+                  />
                 </div>
               </article>
             );
@@ -395,46 +350,5 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
         </p>
       )}
     </section>
-  );
-}
-
-// A finished run's row: the name, the game and time as a chip, how it went, the reactions used and the ⋯; or, blurred, the
-// name, the game and time and "Play to see" in place of the result (answers 14, 26, 48 and 51).
-function ResultContent({ item, ids, reactable, react }: { item: FeedResultItem; ids: string; reactable: boolean; react: (emoji: Emoji | null) => void }): ReactNode {
-  const game = GAMES.find((g) => g.id === item.game)!;
-  return (
-    <>
-      <PlayerAvatar name={item.name} username={item.username} me={item.mine} />
-      <div className={kit.grow}>
-        <div className={kit.head}>
-          <strong id={`${ids}-name`}>
-            <PlayerName username={item.username} me={item.mine}>
-              {item.name}
-            </PlayerName>
-          </strong>
-          <span className={kit.chip}>
-            <span>
-              <span id={`${ids}-game`} className={commentStyles.nowrap}>{game.name}</span> ·{" "}
-              <time id={`${ids}-time`} dateTime={instant(item.at)} className={commentStyles.nowrap}>
-                {new Date(instant(item.at)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
-              </time>
-            </span>
-          </span>
-        </div>
-        {item.blurred ? (
-          <p id={`${ids}-body`}>
-            <ButtonLink href={game.path} transitionTypes={FORWARD}>
-              Play to see
-            </ButtonLink>
-          </p>
-        ) : (
-          <>
-            <p id={`${ids}-body`}>{item.game === GAME_ID ? endedText(item.ended) : pointsText(item.score)}</p>
-            <Reactions reactions={item.reactions} below />
-          </>
-        )}
-      </div>
-      {!item.blurred && reactable && <ReactMenu label={`React to ${item.name}'s ${game.name} run`} reactions={item.reactions} onReact={react} />}
-    </>
   );
 }

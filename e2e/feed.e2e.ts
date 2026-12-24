@@ -1,6 +1,6 @@
 // The feed on Today (docs/milestones/M16-16f-the-shared-pieces.md, 16f-5; the human's answers 9, 12, 14, 19, 22, 23, 26, 27,
-// 29, 46 to 54): endless scrolling, a friend's result blurred until the viewer finishes that game, reactions on today's
-// items, date lines, the comment box with its game, no leaderboard card on phones, and the APG Feed's keys. Friends'
+// 29, 46 to 54): endless scrolling, the games a comment's author finished as icons (docs/milestones/M29-declutter.md), reactions on
+// today's comments, date lines, the comment box, no leaderboard card on phones, and the APG Feed's keys. Friends'
 // runs and comments are written in the database with the rules off (as today-games.e2e.ts writes Fragments runs), so
 // each item's time and day are chosen; the viewer is a real signed-in player who plays Offbeat for real where a test
 // needs a finished run of it. Fragments' day and words are this file's own, as play2.e2e.ts's are.
@@ -250,13 +250,13 @@ test("the threads under each game and in a group post through the writing box", 
   };
   for (const game of [GAME, SUBSTRINGS]) {
     await page.goto(game.path);
-    await postIn(page.getByRole("region", { name: `${game.name} comments`, exact: true }), "Comment to your friends", `under ${game.name} ${RUN}${size}`);
+    await postIn(page.getByRole("region", { name: "Comments", exact: true }), "Comment to your friends", `under ${game.name} ${RUN}${size}`);
   }
-  const games = await DB.query<{ game_id: string }>("select game_id from private.comment where body like $1 order by game_id", [`under % ${RUN}${size}`]);
-  expect(games.rows.map((r) => r.game_id)).toEqual(["offbeat", "substrings"]);
+  // One thread a day, whichever game's screen it is read on (docs/milestones/M29-declutter.md): Fragments' has Offbeat's too.
+  await expect(page.getByRole("region", { name: "Comments", exact: true }).getByRole("listitem").filter({ hasText: `under ${GAME.name} ${RUN}${size}` })).toBeVisible();
 
   // A box left open is closed when its page is left: back to it, the page can be used and the box opens again.
-  const offbeat = page.getByRole("region", { name: `${GAME.name} comments`, exact: true });
+  const offbeat = page.getByRole("region", { name: "Comments", exact: true });
   await page.goto("/");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Me", exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === "/me");
@@ -342,57 +342,35 @@ test("a page loading shows three still or pulsing dots and a status for a screen
   await expect(status).toHaveCount(0);
 });
 
-test("a friend's result is blurred until the viewer finishes that game, and 'Play to see' opens the game", async ({ browser }) => {
+test("a comment shows an icon for every game its author finished that day, to a viewer who has played nothing, and takes a reaction once they have", async ({ browser }) => {
   test.slow();
   const page = await viewer(browser, "fc");
   const friend = await friendOf("fd", "fc");
-  await offbeatDone(friend);
   await fragmentsDone(friend);
-  await page.goto("/");
-  const name = `fd${RUN}`;
-  const item = (game: string) => articles(page).filter({ hasText: name }).filter({ hasText: game });
-  // Name, game and time, and the words of an offer: nothing of the run.
-  for (const game of [GAME.name, SUBSTRINGS.name]) {
-    await expect(item(game)).toHaveCount(1);
-    await expect(item(game).getByRole("link", { name: "Play to see", exact: true })).toBeVisible();
-    await expect(item(game).locator("time")).toBeVisible();
-    await expect(item(game)).not.toContainText(/scored|points/);
-  }
-  expect(await feedOf(page).innerHTML()).not.toMatch(/scored|\d+ points/);
-  await expect(item(SUBSTRINGS.name).getByRole("link", { name: "Play to see" })).toHaveAttribute("href", SUBSTRINGS.path);
-
-  // It opens that game.
-  await item(SUBSTRINGS.name).getByRole("link", { name: "Play to see" }).click();
-  await expect(page).toHaveURL(/\/play2$/);
-  await page.goto("/");
-
-  // Finishing Offbeat clears Offbeat's alone.
-  await finishOffbeat(page);
-  await expect(item(GAME.name)).toContainText("scored 35 points with 2 answers");
-  await expect(item(GAME.name).getByRole("link", { name: "Play to see" })).toHaveCount(0);
-  await expect(item(SUBSTRINGS.name).getByRole("link", { name: "Play to see" })).toBeVisible();
-
-  // Then Fragments: its item is whole once the viewer has finished it.
-  await fragmentsDone(await idOf("fc"));
-  await page.goto("/");
-  await expect(item(SUBSTRINGS.name)).toContainText(/\d+ points/);
-  await expect(page.getByRole("link", { name: "Play to see" })).toHaveCount(0);
-});
-
-test("a friend's result today takes a reaction from its menu, and it stays", async ({ browser }) => {
-  test.slow();
-  const page = await viewer(browser, "fe");
-  const friend = await friendOf("ff", "fe");
   await offbeatDone(friend);
+  const words = `both today ${RUN}`;
+  await comment(friend, words, 5);
   await page.goto("/");
+  const item = articles(page).filter({ hasText: words });
+  await expect(item.getByRole("img", { name: `Finished ${GAME.name}, ${SUBSTRINGS.name}`, exact: true })).toBeVisible();
+  await expect(item.locator("[role='img'] svg")).toHaveCount(2);
+  // The comment is the whole feed: no line for either run, no points and no game's name.
+  await expect(articles(page)).toHaveCount(1);
+  await expect(feedOf(page)).not.toContainText(new RegExp(`points|scored|Play to see|${GAME.name}|${SUBSTRINGS.name}`));
+  // The article is named by who, what they finished and when.
+  await expect(item).toHaveAccessibleName(new RegExp(`^fd${RUN} Finished ${GAME.name}, ${SUBSTRINGS.name} `));
+  const more = item.getByRole("button", { name: `Actions for fd${RUN}'s comment` });
+  await more.click();
+  await expect(item.getByRole("button", { name: "Report" })).toBeVisible();
+  await expect(item.getByRole("button", { name: "😂" })).toHaveCount(0);
+
   await finishOffbeat(page);
-  const item = articles(page).filter({ hasText: `ff${RUN}` });
-  await item.getByRole("button", { name: `React to ff${RUN}'s ${GAME.name} run` }).click();
+  await more.click();
   await item.getByRole("button", { name: "😂" }).click();
   await expect(item).toContainText("😂 1");
   await sent(page, "/api/reactions");
   await page.reload();
-  await expect(articles(page).filter({ hasText: `ff${RUN}` })).toContainText("😂 1");
+  await expect(item).toContainText("😂 1");
 });
 
 test("a date line begins each earlier day, inside its first article and outside its name; earlier days take no new reaction", async ({ browser }) => {
@@ -426,64 +404,31 @@ test("a date line begins each earlier day, inside its first article and outside 
   await expect(yesterday.getByRole("button", { name: "👍" })).toHaveCount(0);
 });
 
-test("the comment box posts to a game the writer has finished today, chosen in the box", async ({ browser }) => {
-  test.slow();
+test("the comment box waits for a finished game, any one of the day's, and has no game to choose", async ({ browser }) => {
   const page = await viewer(browser, "fi");
   await friendOf("fj", "fi");
   await page.goto("/");
   const section = page.getByRole("region", { name: "Feed" });
   // Nothing finished: no box, and a line saying so.
-  await expect(section.getByText("Finish today's game to join in.")).toBeVisible();
+  await expect(section.getByText("Finish one of today's games to join in.")).toBeVisible();
   await expect(section.getByRole("button", { name: "Post", exact: true })).toHaveCount(0);
   await expect(section.getByRole("textbox")).toHaveCount(0);
 
-  // One game finished: Post opens the box, with no choice to make.
-  await finishOffbeat(page);
-  await commentBox(section);
-  await expect(section.getByLabel("Game")).toHaveCount(0);
-
-  // Both: the box offers each, by its shown name, as a switch like the boards' (docs/milestones/
-  // M20-design-rules-and-clean-up.md, answer 39), not the browser's dropdown.
+  // Fragments finished and Offbeat not: Post opens the box, and the comment carries Fragments' icon.
   await fragmentsDone(await idOf("fi"));
   await page.goto("/");
   await commentBox(section);
-  const game = section.getByRole("radiogroup", { name: "Game" });
-  await expect(game.getByRole("radio")).toHaveCount(2);
-  await expect(section.locator("select")).toHaveCount(0);
-  await expect(game.getByRole("radio", { name: GAME.name })).toBeChecked();
-  await game.getByText(SUBSTRINGS.name, { exact: true }).click();
-  await expect(game.getByRole("radio", { name: SUBSTRINGS.name })).toBeChecked();
-  const body = `to fragments ${RUN}`;
+  await expect(section.getByRole("radiogroup")).toHaveCount(0);
+  const body = `after fragments ${RUN}`;
   await (await commentBox(section)).fill(body);
   await postButton(section).click();
-  const mine = articles(page).filter({ hasText: body });
-  await expect(mine).toContainText(SUBSTRINGS.name);
+  const mine = articles(page).filter({ hasText: body }).getByRole("img", { name: `Finished ${SUBSTRINGS.name}`, exact: true });
+  await expect(mine).toBeVisible();
   await sent(page, "/api/comments");
-  const rows = await DB.query<{ game_id: string }>("select game_id from private.comment where body = $1", [body]);
-  expect(rows.rows).toEqual([{ game_id: "substrings" }]);
+  // Finishing Offbeat too adds its icon to the comment already there.
+  await offbeatDone(await idOf("fi"));
   await page.reload();
-  await expect(articles(page).filter({ hasText: body })).toContainText(SUBSTRINGS.name);
-});
-
-// The chosen game in the comment box looks as it does on a board's switch: the composer's label rule must not reach the
-// switch's choices (docs/milestones/M20-design-rules-and-clean-up.md, 20n-1, finding 1). It sets its own 1280px screen.
-const chosenLook = (switchGroup: Locator) =>
-  switchGroup.locator("label:has(input:checked)").evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { color: s.color, background: s.backgroundColor, fontSize: s.fontSize, fontWeight: s.fontWeight };
-  });
-
-test("the chosen game in the comment box looks as it does on the board's switch", async ({ browser }) => {
-  test.slow();
-  const page = await viewer(browser, "fo");
-  await finishOffbeat(page);
-  await fragmentsDone(await idOf("fo"));
-  await page.goto("/");
-  await commentBox(page.getByRole("region", { name: "Feed" }));
-  const box = page.getByRole("region", { name: "Feed" }).getByRole("radiogroup", { name: "Game" });
-  const board = page.getByRole("region", { name: "Leaderboard" }).getByRole("radiogroup", { name: "Game" });
-  await expect(box.getByRole("radio")).toHaveCount(2);
-  expect(await chosenLook(box)).toEqual(await chosenLook(board));
+  await expect(articles(page).filter({ hasText: body }).getByRole("img", { name: `Finished ${GAME.name}, ${SUBSTRINGS.name}`, exact: true })).toBeVisible();
 });
 
 test("on phones Today has no leaderboard card; from 768px it does", async ({ browser }) => {
@@ -529,80 +474,37 @@ test("Page Down and Page Up move between items; Control+End and Control+Home lea
   expect(await outside("before")).toBe(true);
 });
 
-test("a group's page lists both games' comments for the day, each tagged, and its box picks the game", async ({ browser }) => {
-  test.slow();
+test("a group's page shows its comments to a member who has played nothing, each with its author's icons", async ({ browser }) => {
   const page = await viewer(browser, "fn");
   await page.goto("/groups");
   await page.getByRole("region", { name: "Groups" }).getByLabel("New group's name").fill("Owls");
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
-  const group = page.url();
-  // Offbeat finished for real, Fragments in the database: the box offers both.
-  await page.goto("/");
-  await finishOffbeat(page);
-  await fragmentsDone(await idOf("fn"));
-  await page.goto(group);
+  const group = page.url().split("/").pop();
+  const other = await friendOf("fp", "fn");
+  await fragmentsDone(other);
+  const body = `owls ${RUN}`;
+  await seed(async (q) => {
+    await q("insert into private.group_member (group_id, user_id) values ($1, $2)", [group, other]);
+    await q("insert into private.comment (user_id, game_id, puzzle_date, body, group_id) values ($1, 'substrings', private.today(), $2, $3)", [other, body, group]);
+  });
+  await page.reload();
   const thread = page.getByRole("region", { name: "Comments" });
   await openCard(page, "Comments");
-  // The game as a switch (answer 39), in the writing box.
-  await commentBox(thread, "Comment");
-  const games = thread.getByRole("radiogroup", { name: "Game" });
-  await expect(games.getByRole("radio")).toHaveCount(2);
-  await expect(thread.locator("select")).toHaveCount(0);
-  const posts = [
-    [GAME.name, `owls offbeat ${RUN}`],
-    [SUBSTRINGS.name, `owls fragments ${RUN}`],
-  ];
-  for (const [game, body] of posts) {
-    // The box closes on each post, so it is opened for each.
-    const box = await commentBox(thread, "Comment");
-    await games.getByText(game, { exact: true }).click();
-    await box.fill(body);
-    await postButton(thread).click();
-    await sent(page, "/api/comments");
-  }
-  // One list, oldest first, each comment tagged with its game.
-  const rows = thread.getByRole("listitem");
-  await expect(rows).toHaveCount(2);
-  await expect(rows.nth(0)).toContainText(`${GAME.name} · `);
-  await expect(rows.nth(0)).toContainText(posts[0][1]);
-  await expect(rows.nth(1)).toContainText(`${SUBSTRINGS.name} · `);
-  await expect(rows.nth(1)).toContainText(posts[1][1]);
-  // Each landed in its own game's thread of the group.
-  const stored = await DB.query<{ game_id: string }>("select game_id from private.comment where body = any($1) and group_id is not null order by created_at", [posts.map((p) => p[1])]);
-  expect(stored.rows.map((r) => r.game_id)).toEqual(["offbeat", "substrings"]);
-});
-
-// M20 20h (inbox #243; docs/milestones/M20-design-rules-and-clean-up.md, answers 19 and 34): a friend's result carries
-// its game's colour, as the chosen Balanced look draws it, a 4px edge on its row's left; a comment carries none, so it no
-// longer looks like a result.
-test("a friend's result carries its game's colour on its row, and a comment none", async ({ browser }) => {
-  const page = await viewer(browser, "fh");
-  const friend = await friendOf("fi", "fh");
-  await offbeatDone(friend);
-  await fragmentsDone(friend);
-  await offbeatDone(await idOf("fh"));
-  await fragmentsDone(await idOf("fh"));
-  const words = `that last one ${RUN}`;
-  await comment(friend, words, 5);
-  await page.goto("/");
-  const slot = (name: string) =>
-    page.evaluate((name) => {
-      const probe = document.createElement("span");
-      probe.style.color = `var(${name})`;
-      document.body.append(probe);
-      const color = getComputedStyle(probe).color;
-      probe.remove();
-      return color;
-    }, name);
-  const edge = (item: ReturnType<typeof articles>) => item.locator("[class*='row']").first().evaluate((el) => getComputedStyle(el).boxShadow);
-  const name = `fi${RUN}`;
-  const result = (game: string) => articles(page).filter({ hasText: name }).filter({ hasText: game }).filter({ hasNotText: words });
-  await expect(result(GAME.name)).toContainText("scored 35 points with 2 answers");
-  await expect(result(SUBSTRINGS.name)).toContainText(/\d+ points/);
-  expect(await edge(result(GAME.name))).toBe(`${await slot("--offbeat")} 4px 0px 0px 0px inset`);
-  expect(await edge(result(SUBSTRINGS.name))).toBe(`${await slot("--fragments")} 4px 0px 0px 0px inset`);
-  expect(await edge(articles(page).filter({ hasText: words }))).toBe("none");
+  const theirs = thread.getByRole("listitem").filter({ hasText: body });
+  await expect(theirs.getByRole("img", { name: `Finished ${SUBSTRINGS.name}`, exact: true })).toBeVisible();
+  await expect(theirs).not.toContainText(SUBSTRINGS.name);
+  await expect(thread.getByText("Finish one of today's games to join in.")).toBeVisible();
+  // The viewer finishes Offbeat, a game the author hasn't: they can join in the same thread.
+  await offbeatDone(await idOf("fn"));
+  await page.reload();
+  await openCard(page, "Comments");
+  const mine = `owls too ${RUN}`;
+  await (await commentBox(thread, "Comment")).fill(mine);
+  await postButton(thread).click();
+  await sent(page, "/api/comments");
+  await expect(thread.getByRole("listitem")).toHaveCount(2);
+  await expect(thread.getByRole("listitem").filter({ hasText: mine }).getByRole("img", { name: `Finished ${GAME.name}`, exact: true })).toBeVisible();
 });
 
 // M20 20j (inbox #249; docs/milestones/M20-design-rules-and-clean-up.md, answers 28 and 51 to 53): a reaction names who
@@ -659,7 +561,7 @@ test("a reaction names who used it on hover, on focus and after a long press", a
 });
 
 // M20 20k-1 (answer 56): a comment has no box, in the feed and in the result screen's thread, so the card's edge is the
-// one strong line; a result keeps its box and edge (20h).
+// one strong line.
 test("a comment has no box, in the feed and in the result screen's thread", async ({ browser }) => {
   const page = await viewer(browser, "fm");
   const friend = await friendOf("fn", "fm");
@@ -672,7 +574,7 @@ test("a comment has no box, in the feed and in the result screen's thread", asyn
   await expect(inFeed).toBeVisible();
   expect(await border(inFeed)).toBe("rgba(0, 0, 0, 0)");
   await page.goto(GAME.path);
-  const inThread = page.getByRole("region", { name: `${GAME.name} comments` }).getByRole("listitem").filter({ hasText: words });
+  const inThread = page.getByRole("region", { name: "Comments" }).getByRole("listitem").filter({ hasText: words });
   await expect(inThread).toBeVisible();
   expect(await border(inThread)).toBe("rgba(0, 0, 0, 0)");
 });

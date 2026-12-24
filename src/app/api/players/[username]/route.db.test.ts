@@ -42,7 +42,7 @@ const me = async () => (await json(await meRoute(apiRequest("/api/me", { method:
 const notFound = { status: 404, body: { ok: false, error: "player_not_found" } };
 const tooMany = { status: 429, body: { ok: false, error: "too_many_attempts" } };
 const taken = { status: 409, body: { ok: false, error: "username_taken" } };
-const SHORT = ["name", "offbeat", "relation", "totals", "username"];
+const SHORT = ["friends", "name", "offbeat", "relation", "totals", "username"];
 const lookupsOf = async (userId: string) =>
   (await getPool().query<{ n: number }>("select count(*)::int as n from private.auth_attempt where kind = 'lookup' and key = $1", [hashKey(userId)])).rows[0].n;
 // The hold's end, moved as the test's clock: `left` is how much of the 30 days remains.
@@ -79,12 +79,12 @@ describe("players", () => {
     expect(await lookup(B.username)).toEqual({ status: 409, body: { ok: false, error: "no_profile" } });
   });
 
-  it("shows a stranger the name, the totals and the game's card, and nothing else (1, 4, 11)", async () => {
+  it("shows a stranger the name, how many friends they have, the totals and the game's card, and nothing else (1, 4, 11)", async () => {
     useSession(B.session);
     const own = await me();
     useSession(A.session);
     const { body } = await lookup(B.username);
-    expect(body.player).toEqual({ username: B.username, name: `Bee ${RUN}`, relation: "none", totals: own.totals, offbeat: own.offbeat });
+    expect(body.player).toEqual({ username: B.username, name: `Bee ${RUN}`, relation: "none", friends: 0, totals: own.totals, offbeat: own.offbeat });
   });
 
   it("tells the viewer how they stand to the player: a request sent, one received, then friends", async () => {
@@ -105,10 +105,13 @@ describe("players", () => {
     const mine = (await lookup(B.username)).body.player;
     useSession(A.session);
     const theirs = (await lookup(B.username)).body.player;
-    const full = { userId: B.userId, username: B.username, name: `Bee ${RUN}`, totals: own.totals, offbeat: own.offbeat, since: own.since, month: own.month, rarest: own.rarest };
+    const full = { userId: B.userId, username: B.username, name: `Bee ${RUN}`, friends: 1, totals: own.totals, offbeat: own.offbeat, since: own.since, month: own.month, rarest: own.rarest };
     expect(theirs).toEqual({ ...full, relation: "friend", recent: theirs.recent });
     expect(mine).toEqual({ ...full, relation: "self", recent: theirs.recent });
     expect(theirs.recent).toHaveLength(STATS_CHART_DAYS);
+    // A is on the other side of the pair, and Me says the same (M29).
+    expect(own.friends).toBe(1);
+    expect((await me()).friends).toBe(1);
     expect(theirs.recent.at(-1).date).toBe(own.month.today);
   });
 

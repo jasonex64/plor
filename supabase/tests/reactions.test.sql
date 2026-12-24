@@ -5,7 +5,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(16);
 
 -- r1, r2 and r4 played 2000-01-01; r3 didn't. r4 also played 2000-01-02. r2 commented on 2000-01-01.
 insert into auth.users (id, email) values
@@ -50,10 +50,13 @@ select throws_ok($$insert into private.reaction (user_id, game_id, puzzle_date, 
 select throws_ok($$insert into private.reaction (user_id, game_id, puzzle_date, run_user_id, emoji)
   values ('00000000-0000-0000-0000-0000000000d1', 'offbeat', '2000-01-01', '00000000-0000-0000-0000-0000000000d1', '👍')$$,
   '23514', null, 'no reaction on your own run');
--- A reaction belongs to the reactor's run that day, and its target to the same day.
-select throws_ok($$insert into private.reaction (user_id, game_id, puzzle_date, comment_id, emoji)
+-- A reaction belongs to the reactor's account (docs/milestones/M29-declutter.md), and its target to the same day.
+select lives_ok($$insert into private.reaction (user_id, game_id, puzzle_date, comment_id, emoji)
   values ('00000000-0000-0000-0000-0000000000d3', 'offbeat', '2000-01-01', -1, '👍')$$,
-  '23503', null, 'a reaction needs the player''s run that day');
+  'a reaction from a player with no run in the comment''s game');
+select throws_ok($$insert into private.reaction (user_id, game_id, puzzle_date, comment_id, emoji)
+  values ('00000000-0000-0000-0000-0000000000df', 'offbeat', '2000-01-01', -1, '👍')$$,
+  '23503', null, 'a reaction needs the player''s account');
 select throws_ok($$insert into private.reaction (user_id, game_id, puzzle_date, run_user_id, emoji)
   values ('00000000-0000-0000-0000-0000000000d1', 'offbeat', '2000-01-01', '00000000-0000-0000-0000-0000000000d3', '👍')$$,
   '23503', null, 'a reaction on a run needs that run');

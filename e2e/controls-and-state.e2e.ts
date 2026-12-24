@@ -172,7 +172,7 @@ test("Continue shows the question's skeleton, never the cards, until the run loa
   await expect(page).toHaveURL(new RegExp(`${GAME.path}$`));
   await expect(loading(page)).toBeVisible();
   await expect(page.getByRole("heading", { name: `Your ${GAME.name}` })).toHaveCount(0);
-  await expect(page.getByRole("region", { name: `${GAME.name} comments` })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Comments" })).toHaveCount(0);
   release();
   await expect(answerBox(page)).toBeVisible();
   await expect(page.getByRole("heading", { name: `Your ${GAME.name}` })).toHaveCount(0);
@@ -212,7 +212,7 @@ test("from 1200px the game screen's feed column is there from the first paint, n
   });
   await page.getByRole("link", { name: "Play", exact: true }).click();
   await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
-  await expect(page.getByRole("region", { name: `${GAME.name} comments` })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Comments" })).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { gone: number }).gone)).toBe(0);
 });
 
@@ -291,9 +291,9 @@ test("the game screen's feed keeps the day it shows across Start and the run", a
   await signInAndPick(page, "cs");
   await page.getByRole("link", { name: "Play", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${GAME.path}$`));
-  const feed = page.getByRole("region", { name: `${GAME.name} comments` });
+  const feed = page.getByRole("region", { name: "Comments" });
   await feed.getByRole("button", { name: "Earlier day" }).click();
-  const earlier = page.getByRole("heading", { level: 2, name: /^Friends' comments on / });
+  const earlier = page.getByRole("heading", { level: 2, name: /^Comments on / });
   await expect(earlier).toBeVisible();
   const shown = await earlier.textContent();
   await page.getByRole("button", { name: "Start", exact: true }).click();

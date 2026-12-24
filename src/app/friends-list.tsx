@@ -114,11 +114,10 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
                   <PlayerAvatar name={p.name} username={p.username} />
                   <div className={kit.grow}>
                     <PlayerName username={p.username}>{p.name}</PlayerName>
+                    {/* Blocking a sender is on their profile, a tap on the name away (docs/milestones/M29-declutter.md). */}
                     <div className={kit.below}>
                       {action("Accept", "/api/friends/requests/accept", byName(p))}
                       {action("Decline", "/api/friends/requests/decline", byName(p))}
-                      {/* The block alone: a decline would tell the sender, whose request must look unanswered (answer 28). */}
-                      {action("Decline and block", "/api/friends/block", byName(p), blockQuestion(p.name))}
                     </div>
                   </div>
                 </li>

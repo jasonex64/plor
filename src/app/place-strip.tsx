@@ -3,8 +3,9 @@
 import { useEffect, useId, useState } from "react";
 import type { TodayBoard } from "@/friends/leaderboard";
 import { api } from "@/lib/api-client";
-import { GAMES } from "@/platform/game";
+import { GAMES, type GameRecord } from "@/platform/game";
 import { ButtonLink } from "./button-link";
+import { GameIcon } from "./game-icons";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
 import { ordinal } from "./ordinal";
@@ -12,10 +13,10 @@ import styles from "./place-strip.module.css";
 import { FORWARD } from "./slide";
 
 // Where the player stands among friends today, on Today under the cards (docs/milestones/M20-design-rules-and-clean-up.md,
-// 20n-6b; the human's answers 77 and 91 to 93): one line a game the player has finished, "Fragments: 1st of 4", counted
+// 20n-6b; the human's answers 77 and 91 to 93): one line a game the player has finished, its icon and "1st of 4", counted
 // from today's board for that game, which opens only once the player's own run of it is over. Each line opens the
 // Friends tab's leaderboard on that game. Nothing shows until a friend has finished the same game (answer 93).
-type Line = { id: string; name: string; place: number; of: number };
+type Line = { id: GameRecord["id"]; name: string; place: number; of: number };
 
 export function PlaceStrip() {
   const [lines, setLines] = useState<Line[]>([]);
@@ -49,7 +50,9 @@ export function PlaceStrip() {
       </span>
       {lines.map((line) => (
         <ButtonLink key={line.id} href={`/friends?board=${line.id}`} transitionTypes={FORWARD}>
-          {line.name}: {ordinal(line.place)} of {line.of}
+          <GameIcon game={line.id} />
+          <span className="sr-only">{line.name}: </span>
+          {ordinal(line.place)} of {line.of}
         </ButtonLink>
       ))}
       {error && <p role="alert">{error}</p>}
