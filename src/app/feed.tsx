@@ -7,7 +7,8 @@
 // list follows the WAI-ARIA APG Feed pattern (docs/SOURCES.md; answer 46): the list is a feed holding articles, each
 // focusable and named, Page Down and Page Up move between them, Control+End and Control+Home leave the list. Loading never
 // moves focus. An earlier day begins with a date line inside its first article (answer 49). Everyone reads it; posting and
-// reacting wait until the player has finished one of today's games. Reactions: today's items only (answer 54).
+// reacting wait until the player has finished one of today's games, then any day's
+// comment takes a reaction (the human, 2026-12-25).
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { FeedItem, FeedPage } from "@/comments/feed-page";
 import { api } from "@/lib/api-client";
@@ -291,7 +292,6 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
           {items.map((item, i) => {
             const line = dateLine(item.date, shown!.today);
             const id = `${ids}${item.id}`;
-            const today = item.date === shown!.today;
             return (
               <article
                 key={item.id}
@@ -316,7 +316,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
                     pending={item.id.startsWith(PENDING)}
                     onDelete={() => deleteComment(item, i)}
                     onReport={() => reportComment(item, i)}
-                    onReact={today && joined ? (emoji) => reactComment(item, emoji) : undefined}
+                    onReact={joined ? (emoji) => reactComment(item, emoji) : undefined}
                   />
                   <FrameArt frame={item.frame} />
                 </div>
