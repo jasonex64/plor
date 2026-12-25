@@ -141,6 +141,9 @@ async function expectLookBands(page: Page) {
 test("on Today each game's band wears its look, light and dark, and only the band", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
   await signInAndPick(page, "bz");
+  // Today in a document of its own: the signed-out front page it signed in from draws the live games' tiles, which
+  // load their own display font (M27 27c; src/app/live-games.tsx), and the check below is of what Today asks for.
+  await page.reload();
   await expect(page.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
   await expectLookBands(page);
   // Three cards (docs/milestones/M28-letter-values.md, 28d): Tilt's has the row under the other two on a computer; on a phone it is the

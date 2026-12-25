@@ -13,7 +13,6 @@ import { GAME, LETTER_VALUES, SUBSTRINGS, type GameRecord } from "@/platform/gam
 import { Avatar } from "./avatar";
 import { ButtonLink } from "./button-link";
 import { useCountdown } from "./countdown";
-import { dayText } from "./day-text";
 import { FrontArt } from "./front-art";
 import { TILE_BUTTON, frontTiles, type Tile } from "./front-tiles";
 import { Emblem } from "./emblem";
@@ -79,7 +78,7 @@ export function FrontPage({ signInOpen, day, onDayOver }: { signInOpen: boolean;
           ))}
         </div>
       )}
-      <Friends signInOpen={signInOpen} date={date} />
+      <Friends signInOpen={signInOpen} />
       <Live />
     </div>
   );
@@ -138,7 +137,7 @@ const BOARD: readonly { name: string; points: string; frame: FrameId | null }[] 
   { name: "you?", points: "", frame: null },
 ];
 
-function Friends({ signInOpen, date }: { signInOpen: boolean; date: string | null }) {
+function Friends({ signInOpen }: { signInOpen: boolean }) {
   const heading = useId();
   return (
     <section aria-labelledby={heading} className={styles.band}>
@@ -151,11 +150,8 @@ function Friends({ signInOpen, date }: { signInOpen: boolean; date: string | nul
           </p>
         )}
       </div>
-      <div aria-hidden="true" className={`${kit.card} ${styles.show}`}>
-        <div className={kit.head}>
-          <p className={styles.title}>Leaderboard</p>
-          {date && <span className={kit.chip}>{dayText(date)}</span>}
-        </div>
+      <div aria-hidden="true" className={kit.card}>
+        <p className={styles.title}>Leaderboard</p>
         <ol className={`${kit.rows} ${styles.rows}`}>
           {BOARD.map((row, i) => (
             <li key={row.name} {...framed(`${kit.row} ${kit.board}`, row.frame)}>

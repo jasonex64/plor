@@ -173,6 +173,9 @@ These are non-blocking items found during work or review. Record each one here *
 
 **From M27 27c** (2026-12-25)
 - [ ] The front page's drawn board uses the made-up names mossy, quietfox and dee; nothing stops a later sign-up taking one as a username (`src/app/front-page.tsx`, `BOARD`). Holding them would be a database change.
+- [ ] 27c's review: "Biggest Fan", "Planted" and "Join a room" are level-2 headings beside the front page's "Friends over? Play live", not under it (`src/app/front-page.tsx`, `Live`; `src/app/live-games.tsx`).
+- [ ] 27c's review: DESIGN.md's text-sizes row still names only the kit and the game screens as modules with sizes of their own; `front-hero.module.css` is one more. Its logo entry says "without the shell, so signed out", and the loading state and the pick-username step have no shell either, so a signed-in player sees the logo heading there.
+- [ ] 27c's review: `signInAndPick`'s comment says the front page's Sign in is at the foot of the page; it now presses the one beside the logo (`e2e/players.ts`).
 - [ ] `/about` still says "a daily word game" and "the same puzzle", from when there was one game (`src/app/about/page.tsx`).
 
 **From M27 27b's review** (2026-12-24)

@@ -4,7 +4,7 @@
 .hero {
   position: relative;
   isolation: isolate;
-  padding: 12px 0;
+  padding: 28px 0 12px;
 }
 
 .headline {
@@ -35,9 +35,8 @@
 }
 
 @media (min-width: 700px) {
-  /* Less than the mock's 56px and 28px, so the first tile's Play stays in a 720px-tall first screen. */
   .hero {
-    padding: 16px 0 8px;
+    padding: 56px 0 28px;
   }
 
   .mark {

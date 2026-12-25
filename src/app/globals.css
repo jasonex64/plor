@@ -235,6 +235,13 @@ main > h1 .site-name > svg {
   height: 2.25rem;
 }
 
+/* Without the shell the heading is as tall as its logo: side by side as flex items, the word's line has its own size,
+   none, where in a line of the heading's it kept the heading's height under the logo. The page's name is not drawn
+   there, so nothing is read after the word. */
+body:not([data-shell]) main > h1 .site-name {
+  display: flex;
+}
+
 @media (min-width: 700px) {
   main > h1 .site-name > svg {
     height: 2.75rem;
