@@ -216,7 +216,7 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
         // until it is pressed, so the page draws only the frames looked at.
         <section aria-label="All frames" className={kit.card}>
           <h2>All frames</h2>
-          <p className={styles.note}>Any of these can turn up in your daily {SHOP.slots}.</p>
+          <p className={styles.note}>Any of these but the founder&apos;s can turn up in your daily {SHOP.slots}.</p>
           <Folded title="Founder" inCard chip={<span className={kit.chip}>Not for sale</span>}>
             <ul className={styles.goods} aria-label="Founder frames">
               <li>
