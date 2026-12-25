@@ -41,7 +41,7 @@ SOURCES.md: Supabase migrations; Supabase access tokens; Supabase managing envir
 - [ ] Vercel holds plor.app on the old version until `migrate` passes. *After the merge, on the next one.*
 
 ## Turning it on
-In this order; #366 (live rooms) must be merged first, as its migration is live and the job refuses to run while `main` lacks the file.
+In this order. #366 (live rooms), whose migration was live before `main` had its file, is merged.
 1. **Supabase**, Account, Access Tokens: a new token, only the project `plor-staging`, with Database **read and write** and Connection pooling **read only**.
 2. **GitHub**, the repo's Settings, Environments: a new environment `production-database`; under deployment branches, only `main`; two environment secrets, `SUPABASE_ACCESS_TOKEN` (the token) and `SUPABASE_PROJECT_REF` (the project's ID, in Supabase's Project Settings).
 3. **Merge this.** Its own run has nothing to apply.

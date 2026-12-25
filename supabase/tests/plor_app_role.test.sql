@@ -147,9 +147,18 @@ select is(pg_temp.grants('plor_app'), array[
   'private.list_mark_seen(uuid,text) execute', 'private.list_set_tier(uuid,text,text,text) execute',
   'private.list_strike(uuid,text,text) execute', 'private.list_unlisted(uuid,text) execute',
   'private.list_unset_tier(uuid,text,text) execute', 'private.list_unstrike(uuid,text,text) execute',
+  -- Live rooms (M33 33b): a room's host is the one thing about it that changes, a player's row changes in the columns a
+  -- player or host sets, and no row is deleted by a grant: a quiet room goes through one function (the purge), and the
+  -- nudge is the one way to send to a room's topic.
+  'private.live_chat insert', 'private.live_chat select',
+  'private.live_player insert', 'private.live_player select',
+  'private.live_player.art update', 'private.live_player.colour update', 'private.live_player.drawing update',
+  'private.live_player.gone update', 'private.live_player.joined_at update', 'private.live_player.name update',
+  'private.live_player.seen_at update', 'private.live_player.user_id update',
+  'private.live_room insert', 'private.live_room select', 'private.live_room.host_id update',
   'private.missed_answer select',
-  -- The reset countdown (M04 13c-4).
-  'private.next_reset() execute',
+  -- The reset countdown (M04 13c-4), and a live room's nudge (above).
+  'private.next_reset() execute', 'private.nudge_live_room(bigint) execute',
   -- A group is created, read and deleted; its creator renames it and resets its link (M10 10b, G10).
   'private.player_group delete', 'private.player_group insert', 'private.player_group select',
   'private.player_group.invite_code update', 'private.player_group.name update',
@@ -163,7 +172,7 @@ select is(pg_temp.grants('plor_app'), array[
   'private.profile.skip_game_screen update', 'private.profile.theme update', 'private.profile.user_id insert',
   'private.profile.username insert',
   'private.profile.username update',
-  'private.purge_guest_days() execute',
+  'private.purge_guest_days() execute', 'private.purge_live_rooms() execute',
   'private.puzzle select',
   -- The status view and the answer trigger compute each question's deadline as plor_app (M04 13c-2), from when it
   -- was opened with Next (13c-4).

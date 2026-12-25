@@ -1,7 +1,7 @@
 // A guest's cookie opens no account route (docs/milestones/M18-guest-play.md, Security changes 6 and acceptance; human,
 // 2026-11-11, answer 28: "18d, now (Recommended)"). Every route under src/app/api is listed by scripts/routes.ts and called
 // with a valid guest cookie and no Supabase session; each that isn't an exception answers 401 not_signed_in. The exceptions are
-// the guest routes, which are the cookie's own, the sign-in routes, which exist for a visitor with no session, the health check, and
+// the guest routes, which are the cookie's own, the live rooms' routes (below), the sign-in routes, which exist for a visitor with no session, the health check, and
 // GET /api/profile (human, 2026-11-11, answer 30: "Allow it as a named exception (Recommended)"): it is the site's "who is signed in"
 // probe, answers a visitor with no session "signed out" and reads no guest cookie. Its POST is an account route and is called below.
 // No database is needed: a route refuses before it reads one.
@@ -16,8 +16,13 @@ import { apiRequest, cookieJar } from "@/test/request-scope";
 vi.mock("next/headers", () => import("@/test/request-scope").then((m) => m.nextHeaders));
 vi.mock("next/server", () => import("@/test/request-scope").then((m) => m.nextServer()));
 
+// The live rooms' routes are a seat's, not an account's: signed in or not, a browser gets nothing from them without a seat
+// cookie of its own (docs/milestones/M33-33b-rooms.md), which the guest's isn't. make and join give one, behind the bot check.
+const LIVE = (r: { path: string }) => r.path.startsWith("/api/live/");
+const LIVE_DOORS = ["/api/live/make", "/api/live/join"];
+
 const NOT_ACCOUNT_ROUTES = (r: { method: string; path: string }) =>
-  r.path.startsWith("/api/guest/") || r.path.startsWith("/api/auth/") || r.path === "/api/health" || (r.method === "GET" && r.path === "/api/profile");
+  r.path.startsWith("/api/guest/") || r.path.startsWith("/api/auth/") || LIVE(r) || r.path === "/api/health" || (r.method === "GET" && r.path === "/api/profile");
 
 const routes = listRoutes();
 
@@ -44,6 +49,18 @@ describe("a guest cookie sent to each account route", () => {
     const handler = (await import(/* @vite-ignore */ pathToFileURL(route.file).href))[route.method] as (request: Request) => Promise<Response>;
     const response = await handler(apiRequest(route.path, { method: route.method, body: route.method === "POST" ? {} : undefined }));
     expect({ status: response.status, body: await response.json() }).toEqual({ status: 401, body: { ok: false, error: "not_signed_in" } });
+  });
+
+  it.each(routes.filter((r) => LIVE(r) && !LIVE_DOORS.includes(r.path)).map((r) => [r.path, r] as const))("%s answers 404 no_seat", async (_, route) => {
+    const handler = (await import(/* @vite-ignore */ pathToFileURL(route.file).href))[route.method] as (request: Request) => Promise<Response>;
+    const response = await handler(apiRequest(route.path, { method: route.method, body: { code: "KXQT" } }));
+    expect({ status: response.status, body: await response.json() }).toEqual({ status: 404, body: { ok: false, error: "no_seat" } });
+  });
+
+  it.each(LIVE_DOORS)("%s answers 400 captcha_failed without a bot check", async (path) => {
+    const { POST } = (await import(/* @vite-ignore */ pathToFileURL(routes.find((r) => r.path === path)!.file).href)) as { POST: (request: Request) => Promise<Response> };
+    const response = await POST(apiRequest(path, { method: "POST", body: { code: "KXQT", name: "Ann" } }));
+    expect({ status: response.status, body: await response.json() }).toEqual({ status: 400, body: { ok: false, error: "captcha_failed" } });
   });
 
   it("GET /api/profile, the one exception, answers exactly signed out and nothing else", async () => {

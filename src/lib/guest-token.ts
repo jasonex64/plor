@@ -15,11 +15,14 @@ export function newGuestToken(): string {
   return randomBytes(GUEST_TOKEN_BYTES).toString("base64url");
 }
 
-// The cookie's token, or null when there is none or it is not the shape this app makes (anyone can set a cookie).
-export async function readGuestToken(): Promise<string | null> {
-  const value = (await cookies()).getAll().find((c) => c.name === GUEST_COOKIE)?.value;
+// A cookie's token, or null when there is none or it is not the shape this app makes (anyone can set a cookie). Shared
+// with a live room's seat (src/live/seat-token.ts).
+export async function readTokenCookie(name: string): Promise<string | null> {
+  const value = (await cookies()).getAll().find((c) => c.name === name)?.value;
   return value !== undefined && TOKEN_SHAPE.test(value) ? value : null;
 }
+
+export const readGuestToken = (): Promise<string | null> => readTokenCookie(GUEST_COOKIE);
 
 // For the routes that need a run: with no token there is none.
 export async function requireGuestToken(): Promise<string> {
