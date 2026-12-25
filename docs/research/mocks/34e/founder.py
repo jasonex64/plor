@@ -198,13 +198,27 @@ def vbrush(k,ink,wood,band,right=False):
     # the brush leaning along a vertical edge, wet tip down and outward: 18 by 60
     b=f'<g transform="translate(12 1) rotate(96) scale(1.220)">{brush(k,ink,wood,band)}</g>'
     return f'<g transform="translate(18 0) scale(-1 1)">{b}</g>' if right else b
-def shrine(k,name,ink,wash,red,pk,pk2,gr,gr2,eye,seed,v):
+def heron(k,ink,wash,beak):
+    # a heron standing in the shallows, facing left: 16 by 19
+    return (f'<g filter="url(#fo-{k}-ink)"><path d="M9 12.800L8.500 18.500M11.500 12.800L12 15.500L11 18.500" fill="none" stroke="{ink}" stroke-width=".700" stroke-linecap="round"/>'
+            f'<path d="M6 9C8 7.500 12 8 14.500 10.500C15.500 11.500 16 12.500 15.800 13L11 12.800C9 12.800 7 12 6 10.500Z" fill="{ink}"/><path d="M7 10C5.500 8 8 6 6.500 4C6 3 5.500 2.600 5 2.400" fill="none" stroke="{ink}" stroke-width="1.600" stroke-linecap="round"/>'
+            f'<circle cx="4.800" cy="2.300" r="1.300" fill="{ink}"/><path d="M5.500 2L8.200 3.200" fill="none" stroke="{ink}" stroke-width=".600" stroke-linecap="round"/></g>'
+            f'<path d="M8.500 9.800C10.500 9.300 13 10.200 14.800 12.200C12.500 12 10 11.500 8.500 9.800Z" fill="{wash}"/><path d="M3.800 1.900L0 2.800L3.800 3Z" fill="{beak}"/>')
+def iris(x,y,s,c,c2,gr):
+    return (f'<g transform="translate({x} {y}) scale({s})"><path d="M-1 0C-2.500 -4 -2.500 -7 -3 -9C-1.500 -7 -.500 -4 0 0ZM.300 0C.300 -4 1.500 -7 3 -8.500C2.500 -6 2 -3 1.300 0Z" fill="{gr}"/><path d="M0 0V-9" stroke="{gr}" stroke-width=".700"/>'
+            f'<path d="M0 -9C-1.300 -10.500 -1.300 -12.500 0 -13.500C1.300 -12.500 1.300 -10.500 0 -9Z" fill="{c}"/><path d="M0 -9.500C-2 -9.800 -3.300 -8.800 -3.600 -7.400C-2 -7.200 -.700 -7.900 0 -9.500ZM0 -9.500C2 -9.800 3.300 -8.800 3.600 -7.400C2 -7.200 .700 -7.900 0 -9.500Z" fill="{c2}"/></g>')
+def school(k,ink,eye):
+    # three slimmer mantas gliding together: 78 by 20
+    m=lambda x,y,sx,sy,r: f'<g transform="translate({x} {y}) rotate({r}) scale({sx} {sy})">{imanta(k,ink,eye)}</g>'
+    return m(36,4,.580,.780,-3)+m(9,10,.400,.520,4)+m(3,3,.300,.400,-5)
+def petalsdrift(c,c2): return ''.join(f'<path d="{PETAL}" fill="{(c,c2)[i%2]}" transform="translate({x} {y}) rotate({r}) scale({sc})"/>' for i,(x,y,r,sc) in enumerate(((5,8,30,1.300),(17,12,140,1),(28,8,80,1.150),(39,12,200,.9))))
+def shrine(k,name,ink,wash,red,pk,pk2,gr,gr2,eye,seed,v,to=None,no=None):
     css=(f'.f-fo-{k} .rg{{inset:-2px;border:1.500px solid {ink};border-radius:13px;opacity:.7}}'
          f'\n.f-fo-{k} .gl{{inset:-5px;border:7px solid {ink};border-radius:16px;filter:url(#fo-{k}-ring);clip-path:polygon(0 0,62% 0,56% 50%,0 50%,0 100%,38% 100%,44% 50%,100% 50%,100% 100%,38% 100%,0 100%)}}'
          f'\n.f-fo-{k} .g2{{inset:-8px;border:11px solid {wash};border-radius:19px;opacity:.4;filter:url(#fo-{k}-wash)}}')
     lot=lambda: flora('lotus',k,ink,pk,pk2,gr,gr2)
     dec='<span class="dec g2"></span><span class="dec gl"></span>'+RG
-    dec+=svg('top:-20px;right:10px',76,20,at(2,0,1,imanta(k,ink,eye)))
+    dec+=svg('top:-20px;right:8px',80,20,school(k,ink,eye)) if v==3 else svg('top:-20px;right:10px',76,20,at(2,0,1,imanta(k,ink,eye)))
     dec+=svg('top:-17px;right:92px',40,16,at(4,1,.72,piece(wash,.85),8)+f'<g filter="url(#fo-{k}-bleed)">{dot(30,6,2.200,wash,.6)}{dot(36,11,1.300,ink,.4)}</g>')
     if v==0:   # gate top left in the water with lotus; lantern and lotus bottom right; brush on the left edge
         dec+=svg('top:-20px;left:14px',70,20,at(0,14,1,ripples(k,wash,70))+at(4,0,1,torii(k,red,ink))+lotus(40,17,.800,pk,pk2,ink)+pad(50,17.500,.900,gr)+lotus(62,17.500,.600,pk2,pk,ink))
@@ -217,17 +231,30 @@ def shrine(k,name,ink,wash,red,pk,pk2,gr,gr2,eye,seed,v):
         dec+=svg('bottom:-18px;right:14px',60,20,at(0,14,1,ripples(k,wash,60))+at(34,0,1,torii(k,red,ink))+lotus(16,17,.750,pk,pk2,ink)+pad(26,17.500,.800,gr))
         dec+=svg('top:-16px;left:104px',32,16,at(0,0,.85,joined(wash,ink,.8)))
         dec+=svg('top:calc(50% - 30px);right:-8px',18,60,vbrush(k,ink,'#b9895a',red,True))
+    elif v==3: # the moonlit shrine, with a heron, a blossom and maple branch, irises, drifting petals and a school of mantas
+        dec+=svg('top:-20px;left:14px',46,20,f'<g filter="url(#fo-{k}-bleed)">{dot(36,7,6.500,"#f6e7b0",.55)}</g>'+dot(36,7,4.200,'#fbf3d0')+at(0,14,1,ripples(k,wash,46))+at(4,0,1,torii(k,red,ink)))
+        dec+=svg('top:-18px;left:62px',96,16,flora('both',k,ink,pk,pk2,red,'#f0a04a'))
+        dec+=svg('bottom:-19px;right:8px',132,19,f'<g filter="url(#fo-{k}-bleed)">{dot(8,10,7,"#f6d27a",.5)}</g>'+lantern(k,ink,'#ffe9a0')+iris(22,18,1.050,'#8f7ad6','#b9a7f0',gr)+iris(30,18,.800,'#b9a7f0','#8f7ad6',gr2)
+                 +at(34,13,1,ripples(k,wash,96))+at(39,3.500,.820,heron(k,ink,wash,'#f0c04a'))+koi(62,5,.850,'#f08a4a','#fff7ee',6)+pad(88,17,.850,gr)+lotus(100,16.500,.800,pk,pk2,ink)+lotus(116,17,.600,pk2,pk,ink)+pad(124,17.500,.600,gr2))
+        dec+=svg('bottom:-18px;left:calc(50% - 70px)',32,16,at(0,0,.9,joined(ink,wash,.8)))
+        dec+=svg('bottom:-17px;left:34px',44,15,petalsdrift(pk,pk2))
+        dec+=svg('top:calc(50% - 30px);left:-8px',18,60,vbrush(k,ink,'#b9895a',red))
     else:      # gate under a moon top left, mist; glowing lantern and koi bottom right; brush on the left edge
         dec+=svg('top:-20px;left:14px',84,20,f'<g filter="url(#fo-{k}-bleed)">{dot(40,7,6.500,"#f6e7b0",.55)}</g>'+dot(40,7,4.200,'#fbf3d0')+at(0,14,1,ripples(k,wash,84))+at(4,0,1,torii(k,red,ink))+maple(60,8,.900,red,ink,30)+maple(74,12,.650,'#f0a04a',ink,-40))
         dec+=svg('bottom:-19px;right:10px',96,18,f'<g filter="url(#fo-{k}-bleed)">{dot(8,10,7,"#f6d27a",.5)}</g>'+lantern(k,ink,'#ffe9a0')+at(22,11,1,ripples(k,wash,70))+koi(30,3,.900,'#f08a4a','#fff7ee',6)+lotus(70,16,.750,pk,pk2,ink)+pad(82,16.500,.850,gr))
         dec+=svg('bottom:-18px;left:calc(50% - 60px)',32,16,at(0,0,.9,joined(ink,wash,.8)))
         dec+=svg('top:calc(50% - 30px);left:-8px',18,60,vbrush(k,ink,'#b9895a',red))
     dec+=svg('bottom:-15px;left:-5px',26,26,bigseal(k,red))
-    IW3.append(dict(id='fo-'+k,no='F'+'KLM'[len(IW3)],name=name,tier='Legendary',css=css,dec=dec,defs=inkdefs(k,seed)+wingfade(k,ink)))
+    (IW3 if to is None else to).append(dict(id='fo-'+k,no=no or 'F'+'KLM'[len(IW3)],name=name,tier='Legendary',css=css,dec=dec,defs=inkdefs(k,seed)+wingfade(k,ink)))
 shrine('gate','K  Shrine gate and lantern','#4f6f8f','#8fc4c0','#d2463c','#f6a8bd','#fbd3de','#7fb89a','#a9d1b4','#f4f1ea',23,0)
 shrine('koi','L  Koi, sacred rope, gate','#4f6f8f','#8fc4c0','#d2463c','#f6a8bd','#fbd3de','#7fb89a','#a9d1b4','#f4f1ea',27,1)
 shrine('moon','M  Moonlit shrine (indigo)','#565fb0','#9fb4ea','#d2463c','#f6a8bd','#fbd3de','#7fb89a','#a9d1b4','#f1efff',31,2)
 I3FRAMES=[fit(x) for x in IW3]
+# Round four (2026-12-25: "lets do moonlit shrine, and then add a bird/heron somewhere and then do more florals. the manta ray is a bit wide as well
+# maybe have a few like a school and make it less fat").
+IW4=[]
+shrine('founder','Founder: moonlit shrine','#565fb0','#9fb4ea','#d2463c','#f6a8bd','#fbd3de','#7fb89a','#a9d1b4','#f1efff',31,3,to=IW4,no='FN')
+I4FRAMES=[fit(x) for x in IW4]
 
 FRAMES=[fit(x) for x in FO]
 if __name__=='__main__':
@@ -235,3 +262,4 @@ if __name__=='__main__':
     build('F9',1,IFRAMES,'Founder frame: ink wash','Manta, blossom branches and puzzle pieces in ink wash, three takes on the border.')
     build('F10',1,I2FRAMES,'Founder frame: ink wash, round two','Maple leaves, both, and lotus. Bottom left: a brush with a maker\'s seal of the Plor petals, or a key.')
     build('F11',1,I3FRAMES,'Founder frame: water shrine','Brushstroke border, the Plor seal on the bottom left corner, a brush along one side, and shrine motifs.')
+    build('F12',1,I4FRAMES,'Founder frame: moonlit shrine','With a heron, more florals and a school of slimmer mantas.')
