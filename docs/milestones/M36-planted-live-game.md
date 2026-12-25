@@ -1,6 +1,6 @@
 # M36 — Planted, the code word live game (working name)
 
-**Status:** 36a (rules and mock) is merged (#372). 36b, the game in real rooms, is built in one PR with one migration, on the human's word to build and to merge overnight (2026-12-25): [M36-36b-match.md](M36-36b-match.md). Waits on the human: playing it with friends. 36c, more clippings and lines for late players, is built in its own PR ([M36-36c-more-clippings.md](M36-36c-more-clippings.md)).
+**Status:** 36a (rules and mock) is merged (#372). 36b, the game in real rooms, is built in one PR with one migration, on the human's word to build and to merge overnight (2026-12-25): [M36-36b-match.md](M36-36b-match.md). Waits on the human: playing it with friends. 36c, more clippings and lines for late players, is built in its own PR ([M36-36c-more-clippings.md](M36-36c-more-clippings.md)). The clippings are edited on `/admin/live` ([M33-33d-live-games-admin.md](M33-33d-live-games-admin.md)).
 
 ## Goal
 4 to 8 friends in a live room each sneak a secret code word into one sentence of a shared newspaper clipping, then tap the word they think the others planted.

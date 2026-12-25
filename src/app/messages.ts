@@ -6,6 +6,8 @@ import {
   GROUP_NAME_MAX_LENGTH,
   GROUPS_PER_PLAYER,
   FAVORITES_TEXT_MAX_LENGTH,
+  PLANTED_BODY_MAX_LENGTH,
+  PLANTED_HEAD_MAX_LENGTH,
   LIVE_CHAT_MAX_LENGTH,
   LIVE_NAME_MAX_LENGTH,
   USERNAME_CHANGE_DAYS,
@@ -121,6 +123,12 @@ const MESSAGES: Record<string, string> = {
   match_running: "The match has already started.",
   category_not_allowed: "One of those categories isn't allowed. Change it.",
   match_text_invalid: `Keep each one to ${FAVORITES_TEXT_MAX_LENGTH} characters.`,
+  // The admin's page of live games (docs/milestones/M33-33d-live-games-admin.md).
+  category_invalid: `A category is 1 to ${FAVORITES_TEXT_MAX_LENGTH} characters.`,
+  clipping_invalid: `A clipping needs a headline of up to ${PLANTED_HEAD_MAX_LENGTH} characters, and a story of up to ${PLANTED_BODY_MAX_LENGTH} with {A}, {B} and {C} in it once each, in that order.`,
+  live_taken: "There's already one like that.",
+  live_gone: "That one has changed or gone since you opened this page. Reload it.",
+  live_too_few: "A full room needs all of the ones that are left. Add another before you remove this one.",
   // The Planted match (docs/milestones/M36-36b-match.md, "What players write").
   sentence_not_allowed: "That sentence isn't allowed. Change it.",
   word_not_allowed: "That word isn't allowed. Pick another.",

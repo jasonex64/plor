@@ -184,6 +184,9 @@ export const PLANTED_PAY = {
   rivalTied: 1, // each, when the group ties
   kudos: 1, // per kudos, added at the end
 } as const;
+// A clipping's headline and story. The database's checks hold the same.
+export const PLANTED_HEAD_MAX_LENGTH = 60; // docs/milestones/M33-33d-live-games-admin.md, Numbers
+export const PLANTED_BODY_MAX_LENGTH = 600; // docs/milestones/M33-33d-live-games-admin.md, Numbers
 export const PLANTED_FEATURED = 2; // sentences featured at the end (docs/milestones/M36-planted-live-game.md, Numbers)
 // What the host may set in the lobby, in seconds; the first of each pair is the default's place in SETTINGS.
 export const PLANTED_WRITE_SECONDS = [45, 60, 75, 90, 120] as const; // docs/milestones/M36-planted-live-game.md, Numbers

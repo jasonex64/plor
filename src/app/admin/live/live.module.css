@@ -1,0 +1,70 @@
+/* The admin's page of live games (docs/milestones/M33-33d-live-games-admin.md): its own layout; cards, rows, buttons and
+   fields are the kit's and the admin's. */
+.games {
+  max-width: 360px;
+}
+
+.error {
+  position: sticky;
+  top: 8px;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-small);
+  background: var(--surface);
+}
+
+.form {
+  flex-wrap: wrap;
+}
+
+.story {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 20px;
+}
+
+.words {
+  flex: 1 1 320px;
+}
+
+.words h4,
+.words p {
+  margin: 0;
+}
+
+.words p {
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+.clipping {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.clipping label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.clipping :is(input, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+}
+
+.clipping textarea {
+  min-height: 220px;
+  resize: vertical;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}

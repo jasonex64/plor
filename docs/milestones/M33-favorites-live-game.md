@@ -1,6 +1,6 @@
 # M33 — Biggest Fan, the first live room game (built as Favorites)
 
-**Status:** in progress. The three questions are answered and the rules reworked after the human played two mocks (2026-12-24); the human said to build the real rooms ("i like the real rooms", 2026-12-24). 33b, the rooms, is approved with its security changes and on plor.app (`M33-33b-rooms.md`, #366); 33c, the match (`M33-33c-match.md`), is built and merged: rules, server and screens (#369, #374). 33e, the Live tab (`M33-33e-live-tab.md`), is built and in review. 33d, the admin page for categories, is next.
+**Status:** in progress. The three questions are answered and the rules reworked after the human played two mocks (2026-12-24); the human said to build the real rooms ("i like the real rooms", 2026-12-24). 33b, the rooms, is approved with its security changes and on plor.app (`M33-33b-rooms.md`, #366); 33c, the match (`M33-33c-match.md`), is built and merged: rules, server and screens (#369, #374). 33e, the Live tab (`M33-33e-live-tab.md`), is built and in review. 33d, the admin page for categories (`M33-33d-live-games-admin.md`), is built and in review.
 
 ## Goal
 Up to 8 friends join a room by code and play one match: they rank their favorites, the answers are shuffled and dealt, and they win tricks by knowing each other.
@@ -115,7 +115,7 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 - **33a, the look:** private mock pages of the lobby with drawing, the answer screen, a trick and the end screen, in the scribble style, made by a Fable subagent (CLAUDE.md, Agent setup). Nothing in the app changes. Source: `docs/research/mocks/33a/favorites-scribble.html`.
 - **33b, rooms** (`M33-33b-rooms.md`): make, join, names, pictures, host, chat, leaving and coming back.
 - **33c, the match** (`M33-33c-match.md`): write, pick, answer, play, end.
-- **33d, admin:** the player-written categories, how often each was picked, and Add to the database.
+- **33d, admin** (`M33-33d-live-games-admin.md`)**:** the player-written categories, how often each was picked, and Add to the database.
 - **33e, the Live tab** (`M33-33e-live-tab.md`): a tab of its own for live games, asked for once the screens were built.
 - **33f, live games with friends and groups** (`M33-33f-friends-in-live.md`): friends' rooms and invites on the Live tab, and matches played and won on a profile.
 
@@ -130,7 +130,7 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 - [ ] When the timer runs out the server plays for whoever hasn't, on every timed screen.
 - [ ] A player who drops and returns has the same seat, hand and score; one who doesn't can't stall the match.
 - [ ] If the host leaves, the match goes on with a new host.
-- [ ] A player-written category appears on the admin page and, once added, is offered as a database category.
+- [x] A player-written category appears on the admin page and, once added, is offered as a database category.
 - [ ] With reduced motion set, the idle wiggle stops.
 
 ## Out of scope

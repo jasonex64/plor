@@ -5,6 +5,7 @@ import { LIVE_MIN_PLAYERS, PLANTED_MIN_PLAYERS } from "@/config/tunables";
 import * as favorites from "./favorites/match";
 import { DEFAULT_SETTINGS as FAVORITES_DEFAULTS, SETTINGS as FAVORITES_SETTINGS, type Move as FavoritesMove, type Settings as FavoritesSettings } from "./favorites/state";
 import { viewFor as favoritesView, type StateView as FavoritesStateView } from "./favorites/view";
+import type { Clippings } from "./planted/clippings";
 import * as planted from "./planted/match";
 import { DEFAULT_SETTINGS as PLANTED_DEFAULTS, SETTINGS as PLANTED_SETTINGS, type Move as PlantedMove, type Settings as PlantedSettings } from "./planted/state";
 import { viewFor as plantedView, type StateView as PlantedStateView } from "./planted/view";
@@ -34,4 +35,10 @@ export const stepMs = (match: AnyMatch): { ms: number; grace: number } | null =>
 export const move = (match: AnyMatch, id: number, made: AnyMove): AnyMatch | null =>
   isPlanted(match) ? planted.move(match, id, made as PlantedMove) : favorites.move(match, id, made as FavoritesMove);
 export const close = (seed: string, match: AnyMatch): AnyMatch => (isPlanted(match) ? planted.close(seed, match) : favorites.close(seed, match));
-export const viewFor = (match: AnyMatch, viewer: number): AnyStateView => (isPlanted(match) ? plantedView(match, viewer) : favoritesView(match, viewer));
+// The clippings a match's page may need now, by ID: none in Biggest Fan.
+export const clippingsIn = (match: AnyMatch): number[] => (isPlanted(match) ? match.r.passages : []);
+export const viewFor = (match: AnyMatch, viewer: number, clippings: Clippings): AnyStateView =>
+  isPlanted(match) ? plantedView(match, viewer, clippings) : favoritesView(match, viewer);
+// What players wrote and picked as categories, once Biggest Fan's picks have just closed; null at any other time.
+export const suggestionsAt = (match: AnyMatch): { written: string[]; picked: string[] } | null =>
+  !isPlanted(match) && match.phase === "answer" ? { written: match.players.flatMap((p) => p.written), picked: match.players.flatMap((p) => p.picked) } : null;

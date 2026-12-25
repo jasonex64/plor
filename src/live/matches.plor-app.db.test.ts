@@ -171,6 +171,39 @@ describe("a move", () => {
   });
 });
 
+// docs/milestones/M33-33d-live-games-admin.md, Acceptance criteria.
+describe("the categories players write", () => {
+  it("are counted once, as the picks close, without who wrote them, and outlive the room", async () => {
+    const mine = `Zz ${randomBytes(6).toString("hex")}`;
+    const kept = async () => (await admin.query("select text, written, picked, decided_at from private.live_suggestion where key = lower($1)", [mine])).rows;
+    try {
+      await start(app, host);
+      await playMove(app, host, 1, { do: "write", categories: [mine, "", "pizza TOPPINGS"] });
+      await playMove(app, friends[0].seat, 1, { do: "write", categories: [mine.toUpperCase(), "", ""] });
+      await timeUp();
+      await advance(app, host);
+      expect((await stored()).state.phase).toBe("pick");
+      expect(await kept()).toEqual([]);
+      await timeUp();
+      await advance(app, host);
+      const { state } = await stored();
+      expect(state.phase).toBe("answer");
+      const picked = state.players.flatMap((p) => p.picked).filter((c) => c.toLowerCase() === mine.toLowerCase()).length;
+      const row = { text: expect.stringMatching(new RegExp(mine, "i")), written: 2, picked, decided_at: null };
+      expect(await kept()).toEqual([row]);
+      await timeUp();
+      await advance(app, host);
+      await admin.query("delete from private.live_room where id = $1", [host.roomId]);
+      expect(await kept()).toEqual([row]);
+      // One of the game's own is no suggestion, whatever its case.
+      expect((await admin.query("select from private.live_suggestion where key in ('pizza toppings', '')")).rowCount).toBe(0);
+      await expect(app.query("select from private.live_suggestion")).rejects.toMatchObject({ code: "42501" });
+    } finally {
+      await admin.query("delete from private.live_suggestion where key = lower($1)", [mine]);
+    }
+  });
+});
+
 describe("a step's end", () => {
   it("closes once when everyone asks at its deadline together, and the next step's time starts then", async () => {
     await start(app, host);
