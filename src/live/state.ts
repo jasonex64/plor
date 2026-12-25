@@ -1,6 +1,6 @@
 // What the live routes and the room's page say to each other (docs/milestones/M33-33b-rooms.md). No server imports, so
 // both sides use it.
-import type { MatchView } from "./favorites/state";
+import type { MatchView, Settings } from "./favorites/state";
 
 // A drawing: strokes, each a list of [x, y] points, whole numbers from 0 to LIVE_DRAWING_SIZE.
 export type Drawing = [number, number][][];
@@ -26,6 +26,8 @@ export type LiveRoom = {
   code: string;
   me: number;
   hostId: number | null;
+  // What the host has chosen for the next match.
+  settings: Settings;
   players: LivePlayer[];
   chat: LiveMessage[];
   // Where the page listens for "something changed": the project's address and public key, and the room's own topic.

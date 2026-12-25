@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FAVORITES_TEXT_MAX_LENGTH, LIVE_CHAT_MAX_LENGTH, LIVE_DRAWING_MAX_POINTS, LIVE_DRAWING_MAX_STROKES } from "@/config/tunables";
-import { readChat, readCode, readDrawing, readMove, readName, readStep } from "./read";
+import { DEFAULT_SETTINGS } from "./favorites/state";
+import { readChat, readCode, readDrawing, readMove, readName, readSettings, readStep } from "./read";
 
 const refused = (code: string) => expect.objectContaining({ code });
 const line = (n: number) => Array.from({ length: n }, () => [1, 2]);
@@ -88,5 +89,16 @@ describe("readMove", () => {
     }
     expect(() => readMove({ do: "write", categories: ["a", "b", "Big BITCH energy"] })).toThrow(refused("category_not_allowed"));
     expect(() => readMove({ do: "answer", lists: [list, list, ["bitch", ...list.slice(1)]] })).not.toThrow();
+  });
+});
+
+describe("readSettings", () => {
+  it("takes all five, each one of its choices, and drops anything else", () => {
+    const settings = { timer: "slow", double: "off", round2: "pairs", final: "small", categories: "plor" };
+    expect(readSettings({ ...settings, extra: 1 })).toEqual(settings);
+    expect(readSettings(DEFAULT_SETTINGS)).toEqual(DEFAULT_SETTINGS);
+    for (const bad of [null, "fast", {}, { timer: "slow" }, { ...settings, timer: "never" }, { ...settings, round2: ["pairs"] }, { ...settings, double: true }]) {
+      expect(() => readSettings(bad), JSON.stringify(bad)).toThrow(refused("bad_request"));
+    }
   });
 });

@@ -9,7 +9,7 @@ import { AppError } from "@/lib/http";
 import { log } from "@/lib/log";
 import { STATUS } from "@/lib/status";
 import { close, isIn, MATCH_VERSION, move, playerOf, startMatch, stepMs, type Match } from "./favorites/match";
-import type { MatchPlayer, MatchView, Move } from "./favorites/state";
+import { DEFAULT_SETTINGS, type MatchPlayer, type MatchView, type Move, type Settings } from "./favorites/state";
 import { viewFor } from "./favorites/view";
 import { AWAY, inTransaction, lockRoom, nudge, type Seat } from "./rooms";
 
@@ -125,13 +125,15 @@ export function start(pool: Pool, seat: Seat): Promise<void> {
     const [fresh, seen] = [false, true].map((was) => categories.filter((c) => c.seen === was).map((c) => c.text));
     const seed = randomBytes(SEED_BYTES).toString("hex");
     const players = seated.map((p) => p.id);
-    const state = startMatch(seed, players, fresh, seen);
+    const { rows: rooms } = await client.query<{ settings: Settings | null }>("select settings from private.live_room where id = $1", [seat.roomId]);
+    const settings = rooms[0].settings ?? DEFAULT_SETTINGS;
+    const state = startMatch(seed, players, fresh, seen, settings);
     const { rows } = await client.query<{ id: string }>(
       `insert into private.live_match (room_id, seed, state, deadline)
        values ($1, $2, $3, clock_timestamp() + make_interval(secs => $4::float8 / 1000)) returning id`,
       [seat.roomId, seed, JSON.stringify(state), stepLength(state)],
     );
-    await record(client, rows[0].id, null, { do: "start", players, fresh, seen });
+    await record(client, rows[0].id, null, { do: "start", players, fresh, seen, settings });
     await nudge(client, seat.roomId);
   });
 }
@@ -142,6 +144,15 @@ export function toLobby(pool: Pool, seat: Seat): Promise<void> {
     await lockForHost(client, seat);
     await end(client, seat.roomId);
     await seatWatchers(client, seat.roomId);
+    await nudge(client, seat.roomId);
+  });
+}
+
+// The host's settings for the matches to come: one being played keeps its own.
+export function setSettings(pool: Pool, seat: Seat, settings: Settings): Promise<void> {
+  return inTransaction(pool, async (client) => {
+    await lockForHost(client, seat);
+    await client.query("update private.live_room set settings = $2 where id = $1", [seat.roomId, JSON.stringify(settings)]);
     await nudge(client, seat.roomId);
   });
 }

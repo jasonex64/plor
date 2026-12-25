@@ -1,6 +1,6 @@
 -- M33 33c: the Favorites match in a live room (docs/milestones/M33-33c-match.md). Security change, approved by the human on
--- 2026-12-25 ("Yes, build the match"; DECISIONS.md, Log): three tables, what plor_app may do with each, and one more kind
--- of attempt.
+-- 2026-12-25 ("Yes, build the match", and "Yes, all five" for the host's settings; DECISIONS.md, Log): three tables, what
+-- plor_app may do with each, one more kind of attempt, and the room's settings.
 
 -- One row a match. state holds everything, ranks and hands included, and seed is what they were drawn from: neither is
 -- ever sent to a page (src/live/favorites/view.ts). deadline is when the server closes the step; null at the end. A match
@@ -54,30 +54,34 @@ revoke all on table private.live_category from public, anon, authenticated, serv
 grant select on table private.live_category to plor_app;
 create policy live_category_plor_app_select on private.live_category for select to plor_app using (true);
 
+-- What the host has chosen for the room's next match (src/live/favorites/state.ts, SETTINGS), or null for the defaults.
+alter table private.live_room add column settings jsonb check (jsonb_typeof(settings) = 'object');
+grant update (settings) on table private.live_room to plor_app;
+
 -- A seat's moves (src/config/tunables.ts, AUTH_LIMITS).
 alter table private.auth_attempt drop constraint auth_attempt_kind;
 alter table private.auth_attempt add constraint auth_attempt_kind
   check (kind in ('send_ip', 'send_email', 'check_ip', 'check_email', 'lookup', 'live_make', 'live_try', 'live_write', 'live_move'));
 
--- Written by Claude, struck from by the human.
+-- Written by Claude; the human struck 43 and asked for open-ended ones in their place, some of them the human's own.
 insert into private.live_category (text) values
-  ('Pizza toppings'), ('Ice cream flavors'), ('Movie snacks'), ('Breakfast foods'), ('Sandwiches'), ('Candy'),
-  ('Chip flavors'), ('Fruits'), ('Vegetables'), ('Sodas'), ('Fast food spots'), ('Late night snacks'), ('Desserts'),
-  ('Cookies'), ('Pasta shapes'), ('Soups'), ('Cheeses'), ('Ways to eat potatoes'), ('Ways to eat eggs'),
-  ('Condiments'), ('Cereals'), ('Salad toppings'), ('Burger toppings'), ('Taco fillings'), ('Hot drinks'),
-  ('Cold drinks'), ('Holiday foods'), ('Things on toast'), ('Smells'), ('Sounds'), ('Pets to own'), ('Zoo animals'),
-  ('Sea creatures'), ('Dog breeds'), ('Bugs'), ('Birds'), ('Farm animals'), ('Dinosaurs'), ('Mythical creatures'),
-  ('Baby animals'), ('Video games'), ('Board games'), ('Card games'), ('Party games'), ('Recess games'),
-  ('Arcade games'), ('Sports to play'), ('Sports to watch'), ('Olympic events'), ('Gym exercises'), ('Movies'),
-  ('Animated movies'), ('Scary movies'), ('Superheroes'), ('Villains'), ('TV shows'), ('Childhood cartoons'),
-  ('Karaoke songs'), ('Music genres'), ('Bands'), ('Singers'), ('Instruments'), ('Decades of music'),
-  ('Songs to dance to'), ('Vacation spots'), ('Countries to visit'), ('Cities'), ('Places to nap'), ('Date ideas'),
-  ('Rainy day plans'), ('Weekend plans'), ('Theme park rides'), ('Beach activities'), ('Road trip snacks'),
-  ('Things to do at 2am'), ('Ways to travel'), ('Rooms in a house'), ('Stores to browse'), ('Places to read'),
-  ('Months of the year'), ('Days of the week'), ('Holidays'), ('Times of day'), ('Colors'), ('Flowers'), ('Trees'),
-  ('Planets'), ('Natural wonders'), ('School subjects'), ('School lunches'), ('School supplies'), ('Hobbies'),
-  ('Chores'), ('Dream jobs'), ('Worst jobs'), ('Superpowers'), ('Languages to learn'), ('Things to collect'),
-  ('Halloween costumes'), ('Birthday gifts'), ('Shoes'), ('Hats'), ('Hairstyles'), ('Emojis'), ('Phone apps'),
-  ('Excuses to be late'), ('Ways to say hi'), ('Compliments to get'), ('Things in a backpack'), ('Toys'),
-  ('Crayon colors'), ('Pet names'), ('Baby names'), ('Bad habits'), ('Pet peeves'), ('Fears'), ('Lucky numbers'),
-  ('Letters of the alphabet'), ('Shapes'), ('Kinds of weather');
+  ('Pizza toppings'), ('Ice cream flavors'), ('Breakfast foods'), ('Sandwiches'), ('Candy'), ('Chip flavors'),
+  ('Fruits'), ('Vegetables'), ('Fast food spots'), ('Desserts'), ('Soups'), ('Cheeses'), ('Ways to eat potatoes'),
+  ('Ways to eat eggs'), ('Condiments'), ('Cereals'), ('Hot drinks'), ('Cold drinks'), ('Holiday foods'), ('Smells'),
+  ('Pets to own'), ('Zoo animals'), ('Sea creatures'), ('Dog breeds'), ('Bugs'), ('Birds'), ('Farm animals'),
+  ('Dinosaurs'), ('Mythical creatures'), ('Video games'), ('Board games'), ('Recess games'), ('Sports to play'),
+  ('Sports to watch'), ('Movies'), ('Animated movies'), ('Superheroes'), ('Villains'), ('TV shows'),
+  ('Childhood cartoons'), ('Karaoke songs'), ('Music genres'), ('Bands'), ('Singers'), ('Instruments'),
+  ('Vacation spots'), ('Countries to visit'), ('Cities'), ('Places to nap'), ('Date ideas'), ('Rainy day plans'),
+  ('Weekend plans'), ('Beach activities'), ('Things to do at 2am'), ('Ways to travel'), ('Months of the year'),
+  ('Holidays'), ('Colors'), ('Flowers'), ('Trees'), ('Hobbies'), ('Chores'), ('Dream jobs'), ('Worst jobs'),
+  ('Superpowers'), ('Languages to learn'), ('Things to collect'), ('Halloween costumes'), ('Birthday gifts'),
+  ('Shoes'), ('Emojis'), ('Phone apps'), ('Excuses to be late'), ('Things in a backpack'), ('Bad habits'),
+  ('Pet peeves'), ('Fears'), ('Chinese food'), ('Korean food'), ('Mexican food'), ('Italian food'), ('Japanese food'),
+  ('Indian food'), ('Thai food'), ('Pasta dishes'), ('Noodle dishes'), ('Rice dishes'), ('Comfort foods'),
+  ('Street foods'), ('Snack brands'), ('Food pairings'), ('Foods that start with C'), ('Foods that start with P'),
+  ('Last meals'), ('Pokemon'), ('Mascots'), ('Pop culture icons'), ('Fictional crushes'), ('Celebrity crushes'),
+  ('Cartoon characters'), ('Video game characters'), ('Disney characters'), ('Anime'), ('Famous duos'), ('Sidekicks'),
+  ('Fictional pets'), ('Fictional places'), ('Movie quotes'), ('Comedians'), ('Actors'), ('Athletes'), ('YouTubers'),
+  ('Memes'), ('Slang words'), ('Clothing brands'), ('Conspiracy theories'), ('Dream cars'),
+  ('Things to be famous for'), ('Guilty pleasures'), ('Ways to spend a million');

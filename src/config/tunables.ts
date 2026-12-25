@@ -126,7 +126,13 @@ export const FAVORITES_SWAP_MAX = 2;
 export const FAVORITES_STACK_MIN = 2;
 export const FAVORITES_HAND = [9, 7, 6] as const; // docs/milestones/M33-favorites-live-game.md, Numbers: rounds 1 and 2, the final
 export const FAVORITES_TRICKS = 4; // docs/milestones/M33-favorites-live-game.md, Numbers: tricks a round
-export const FAVORITES_STACK_PAY = [2, 4, 7, 11, 16] as const; // docs/milestones/M33-favorites-live-game.md, Numbers: 2 to 6 cards
+// What a Stack of 2 to 6 cards pays, by the host's setting for the final.
+export const FAVORITES_STACK_PAY = {
+  big: [2, 4, 7, 11, 16], // docs/milestones/M33-favorites-live-game.md, Numbers
+  small: [1, 2, 4, 6, 8], // docs/milestones/M33-33c-match.md, Numbers: half, rounded up
+} as const;
+// What the host's timer setting makes of the clock of a step players act in.
+export const FAVORITES_TIMER = { slow: 1.5, normal: 1, fast: 0.7 } as const; // docs/milestones/M33-33c-match.md, Numbers
 // The even deal (docs/milestones/M33-favorites-live-game.md, The match, 5): 6 is the hated card.
 export const FAVORITES_OPENING = [1, 1, 2, 2, 3, 3, 4, 5, 6] as const; // docs/milestones/M33-favorites-live-game.md, Numbers
 export const FAVORITES_ROUND_2_DRAW = [1, 3] as const; // docs/milestones/M33-favorites-live-game.md, Numbers

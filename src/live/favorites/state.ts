@@ -1,6 +1,22 @@
 // What the match's page and its routes say to each other (docs/milestones/M33-33c-match.md): a move, and the match as one
 // seat may see it. No server imports, so both sides use it.
-import type { Objective, Rank, TrickKind } from "./rules";
+import { OBJECTIVES, type Objective, type Rank, type TrickKind } from "./rules";
+
+// What the host may choose in the lobby (docs/milestones/M33-33c-match.md, Host settings), each with its choices. A match
+// keeps those it was started with.
+export const SETTINGS = {
+  // How long the steps players act in run.
+  timer: ["slow", "normal", "fast"],
+  double: ["on", "off"],
+  // Who or what sets round 2's objective: the last-placed player, chance, or the host, now.
+  round2: ["last", "random", ...OBJECTIVES],
+  // What the Stack pays; off ends the match after round 2.
+  final: ["big", "small", "off"],
+  // Where categories come from: half of them the players', or all Plor's, which skips writing them.
+  categories: ["mix", "plor"],
+} as const;
+export type Settings = { [K in keyof typeof SETTINGS]: (typeof SETTINGS)[K][number] };
+export const DEFAULT_SETTINGS: Settings = { timer: "normal", double: "on", round2: "last", final: "big", categories: "mix" };
 
 // What a player does in a step. next: they have seen a reveal and are ready to go on.
 export type Move =
@@ -14,7 +30,8 @@ export type Move =
   | { do: "next" };
 
 // The steps, in order: write, pick, answer, deal (round 1's opening card), four tricks each with its reveal, the
-// objective, its landing, a swap, round 2's tricks, a swap, the final's landing, the stack, its reveal, the end.
+// objective, its landing, a swap, round 2's tricks, a swap, the final's landing, the stack, its reveal, the end. The host's
+// settings can leave out write, objective, and everything from round 2's last reveal to the end.
 export type Phase = "write" | "pick" | "answer" | "deal" | "trick" | "reveal" | "objective" | "landing" | "swap" | "stack" | "stackReveal" | "end";
 
 // A card as a hand shows it: never its rank.
@@ -40,6 +57,7 @@ export type MatchView = {
   // Which step this is: a move names it.
   step: number;
   phase: Phase;
+  settings: Settings;
   // Milliseconds left on the clock a player sees, or null at the end, which has none.
   left: number | null;
   players: MatchPlayer[];

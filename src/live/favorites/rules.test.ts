@@ -56,7 +56,8 @@ describe("the Stack", () => {
     [[1, 2, 6, 5, 6, 6], 3, 0],
   ])("%j falls at %s and pays %i", (ranks, fall, points) => {
     expect(stackFall(ranks)).toBe(fall);
-    expect(stackPoints(ranks)).toBe(points);
+    expect(stackPoints(ranks, "big")).toBe(points);
+    expect(stackPoints(ranks, "small")).toBe(Math.ceil(points / 2));
   });
 
   it("is revealed for as long as its longest standing stack takes", () => {

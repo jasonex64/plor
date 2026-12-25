@@ -4,11 +4,11 @@
 import { randomBytes } from "node:crypto";
 import { Pool } from "pg";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { FAVORITES_GRACE_MS, FAVORITES_STEP_MS, LIVE_SEATS } from "@/config/tunables";
+import { FAVORITES_GRACE_MS, FAVORITES_STEP_MS, FAVORITES_TIMER, LIVE_SEATS } from "@/config/tunables";
 import { hashKey } from "@/lib/auth-limits";
 import { close, move, startMatch, type Match } from "./favorites/match";
-import type { Move } from "./favorites/state";
-import { advance, matchFor, playMove, start, toLobby } from "./matches";
+import { DEFAULT_SETTINGS, type Move, type Settings } from "./favorites/state";
+import { advance, matchFor, playMove, setSettings, start, toLobby } from "./matches";
 import { joinRoom, leave, makeRoom, removePlayer, requireSeat, roomFor, type Seat, type Visitor } from "./rooms";
 import { localStack } from "../../scripts/slot.ts";
 
@@ -90,6 +90,30 @@ describe("starting", () => {
     expect((await matchFor(app, host))!.players.map((p) => p.name)).toEqual(["Host", "Bo", "Cy"]);
     expect(await colourOf(friends[0].seat)).toBeNull();
     expect((await matchFor(app, friends[0].seat))!.mine).toBeNull();
+  });
+});
+
+describe("the host's settings", () => {
+  const settingsOf = async (seat: Seat) => (await roomFor(app, seat, { url: "", publishableKey: "" })).settings;
+  const FAST: Settings = { timer: "fast", double: "off", round2: "odd", final: "off", categories: "plor" };
+
+  it("are the defaults until the host, and only the host, changes them, and everyone sees them", async () => {
+    expect(await settingsOf(friends[0].seat)).toEqual(DEFAULT_SETTINGS);
+    await expect(setSettings(app, friends[0].seat, FAST)).rejects.toEqual(refused("not_host"));
+    await setSettings(app, host, FAST);
+    expect(await settingsOf(friends[0].seat)).toEqual(FAST);
+  });
+
+  it("are what the next match is played by; one being played keeps its own", async () => {
+    await setSettings(app, host, FAST);
+    await start(app, host);
+    await setSettings(app, host, DEFAULT_SETTINGS);
+    const match = (await matchFor(app, host))!;
+    expect(match).toMatchObject({ phase: "pick", settings: FAST });
+    expect(match.left).toBeLessThanOrEqual(FAVORITES_STEP_MS.pick * FAVORITES_TIMER.fast);
+    expect(await until("end")).toMatchObject({ objective: "odd" });
+    await start(app, host);
+    expect(await matchFor(app, host)).toMatchObject({ phase: "write", settings: DEFAULT_SETTINGS });
   });
 });
 
@@ -259,8 +283,8 @@ describe("the record", () => {
     }
     const { id, seed, state } = await stored();
     const [first, ...rest] = await moves(id);
-    const begun = first.move as { do: "start"; players: number[]; fresh: string[]; seen: string[] };
-    const again = rest.reduce((m, { player, move: made }) => (player === null ? close(seed, m) : move(m, player, made as Move)!), startMatch(seed, begun.players, begun.fresh, begun.seen));
+    const begun = first.move as { do: "start"; players: number[]; fresh: string[]; seen: string[]; settings: Settings };
+    const again = rest.reduce((m, { player, move: made }) => (player === null ? close(seed, m) : move(m, player, made as Move)!), startMatch(seed, begun.players, begun.fresh, begun.seen, begun.settings));
     expect(again).toEqual(state);
   });
 

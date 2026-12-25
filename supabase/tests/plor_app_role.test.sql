@@ -161,6 +161,7 @@ select is(pg_temp.grants('plor_app'), array[
   'private.live_player.gone update', 'private.live_player.joined_at update', 'private.live_player.name update',
   'private.live_player.seen_at update', 'private.live_player.user_id update',
   'private.live_room insert', 'private.live_room select', 'private.live_room.host_id update',
+  'private.live_room.settings update',
   'private.missed_answer select',
   -- The reset countdown (M04 13c-4), and a live room's nudge (above).
   'private.next_reset() execute', 'private.nudge_live_room(bigint) execute',

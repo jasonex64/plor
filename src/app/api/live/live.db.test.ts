@@ -21,6 +21,7 @@ import { POST as me } from "./me/route";
 import { POST as move } from "./move/route";
 import { POST as remove } from "./remove/route";
 import { POST as say } from "./say/route";
+import { POST as settings } from "./settings/route";
 import { POST as start } from "./start/route";
 
 vi.mock("next/headers", () => import("@/test/request-scope").then((m) => m.nextHeaders));
@@ -161,9 +162,13 @@ describe("the live routes", () => {
       expect((await call(join, { code, name, ...GUEST })).room.match).toBeNull();
     }
     expect(await call(start, { code })).toMatchObject({ status: 403, error: "not_host" });
+    const slow = { timer: "slow", double: "off", round2: "last", final: "big", categories: "mix" };
+    expect(await call(settings, { code, settings: slow })).toMatchObject({ status: 403, error: "not_host" });
     useSession(annsBrowser);
-    expect((await call(start, { code })).room.match).toMatchObject({ step: 1, phase: "write", mine: { moves: [] } });
-    for (let i = 2; i < AUTH_LIMITS.live_write.limit; i++) await call(say, { code, text: "hi" });
+    expect(await call(settings, { code, settings: { timer: "slow" } })).toMatchObject({ status: 400, error: "bad_request" });
+    expect((await call(settings, { code, settings: slow })).room.settings).toEqual(slow);
+    expect((await call(start, { code })).room.match).toMatchObject({ settings: slow, step: 1, phase: "write", mine: { moves: [] } });
+    for (let i = 4; i < AUTH_LIMITS.live_write.limit; i++) await call(say, { code, text: "hi" });
     expect(await call(say, { code, text: "hi" })).toMatchObject({ status: 429 });
     const write = { do: "write", categories: ["a", "b", ""] };
     expect(await call(move, { code, step: 1, move: { ...write, categories: ["a"] } })).toMatchObject({ status: 400, error: "bad_request" });

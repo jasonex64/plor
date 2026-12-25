@@ -16,7 +16,7 @@ import { isListed } from "@/game/misses";
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
 import { HATED } from "./favorites/rules";
-import type { Move } from "./favorites/state";
+import { SETTINGS, type Move, type Settings } from "./favorites/state";
 import type { Drawing } from "./state";
 
 const CODE = new RegExp(`^[${LIVE_CODE_LETTERS}]{${LIVE_CODE_LENGTH}}$`);
@@ -114,4 +114,16 @@ export function readMove(input: unknown): Move {
 export function readStep(input: unknown): number {
   if (!Number.isSafeInteger(input)) throw bad("step is not a number");
   return input as number;
+}
+
+// The host's settings, all of them, each one of its choices.
+export function readSettings(input: unknown): Settings {
+  const given = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(SETTINGS).map(([name, choices]) => {
+      const choice = (choices as readonly unknown[]).find((c) => c === given[name]);
+      if (choice === undefined) throw bad(`${name} is not one of its choices`);
+      return [name, choice];
+    }),
+  ) as Settings;
 }

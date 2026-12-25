@@ -61,7 +61,8 @@ export function stackFall(ranks: Rank[]): number | null {
   return at < 0 ? null : at;
 }
 
-export const stackPoints = (ranks: Rank[]): number => (stackFall(ranks) === null ? FAVORITES_STACK_PAY[ranks.length - FAVORITES_STACK_MIN] : 0);
+export const stackPoints = (ranks: Rank[], final: keyof typeof FAVORITES_STACK_PAY): number =>
+  stackFall(ranks) === null ? FAVORITES_STACK_PAY[final][ranks.length - FAVORITES_STACK_MIN] : 0;
 
 // How long the Stack's reveal takes: it turns one card of every standing stack at a time, until none is left to turn.
 export function stackRevealMs(stacks: Rank[][]): number {

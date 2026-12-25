@@ -9,6 +9,7 @@ import { newGuestToken } from "@/lib/guest-token";
 import { AppError } from "@/lib/http";
 import { log } from "@/lib/log";
 import { STATUS } from "@/lib/status";
+import { DEFAULT_SETTINGS, type Settings } from "./favorites/state";
 import type { Drawing, LiveDrawings, LiveMessage, LivePlayer, LiveRoom } from "./state";
 
 // Who is asking: the seat token's hash, and the signed-in player's user ID, if any.
@@ -176,8 +177,8 @@ export async function stillHere(db: Db, seat: Seat): Promise<void> {
 
 // The room as this seat may see it, but for its match (src/live/matches.ts, matchFor). Someone the host removed takes their messages and drawing with them.
 export async function roomFor(db: Db, seat: Seat, listen: { url: string; publishableKey: string }): Promise<Omit<LiveRoom, "match">> {
-  const { rows } = await db.query<{ code: string; topic: string; hostId: number | null; players: LivePlayer[]; chat: LiveMessage[] }>(
-    `select r.code, r.topic, r.host_id::int as "hostId",
+  const { rows } = await db.query<{ code: string; topic: string; hostId: number | null; settings: Settings | null; players: LivePlayer[]; chat: LiveMessage[] }>(
+    `select r.code, r.topic, r.host_id::int as "hostId", r.settings,
        (select coalesce(json_agg(json_build_object('id', p.id, 'name', p.name, 'username', f.username, 'colour', p.colour,
                  'art', p.art, 'away', ${AWAY}) order by p.colour is null, p.joined_at, p.id), '[]')
         from private.live_player p left join private.profile f on f.user_id = p.user_id
@@ -189,8 +190,8 @@ export async function roomFor(db: Db, seat: Seat, listen: { url: string; publish
      from private.live_room r where r.id = $1`,
     [seat.roomId, LIVE_GONE_SECONDS, LIVE_CHAT_SHOWN],
   );
-  const { code, topic, hostId, players, chat } = rows[0];
-  return { code, me: seat.playerId, hostId, players, chat, listen: { ...listen, topic } };
+  const { code, topic, hostId, settings, players, chat } = rows[0];
+  return { code, me: seat.playerId, hostId, settings: settings ?? DEFAULT_SETTINGS, players, chat, listen: { ...listen, topic } };
 }
 
 // Everyone's drawing, those who left included, as their messages stay.

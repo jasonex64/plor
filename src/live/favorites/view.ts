@@ -14,6 +14,7 @@ export function viewFor(match: Match, viewer: number): StateView {
   return {
     step: match.step,
     phase: match.phase,
+    settings: match.settings,
     players: match.players.map(({ id, score }) => ({ id, score, in: isIn(match, id) })),
     round: match.round,
     trick: match.trick,
@@ -23,7 +24,7 @@ export function viewFor(match: Match, viewer: number): StateView {
     mine: me
       ? {
           hand: me.hand.map(hidden),
-          canDouble: !me.doubled[match.round],
+          canDouble: match.settings.double === "on" && !me.doubled[match.round],
           offers: match.phase === "pick" ? me.offers : null,
           categories: match.phase === "answer" ? me.picked : null,
           moves: movesOf(match, viewer),

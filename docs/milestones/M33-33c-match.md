@@ -41,8 +41,21 @@ At the end everyone's real lists are shown to the room.
 ## Categories
 - A written one is 24 characters at most and passes the bad-word list; answers don't, like chat: only the room sees them.
 - One left blank when time runs out is replaced from the database.
-- The database ones start as 120 that Claude writes; the human sees the list in 33c-1's PR and strikes any. 33d lets the human add players' own from the admin page.
+- The database ones start as 120 that Claude wrote; the human struck 43 (2026-12-25): "a lot of these prompts are just like not really relatable in the sense that like there might only be X amount of options. Should be very free form", with examples ("mascots or icons", "fictional crushes", "food pairings", "Foods that start with the letter C", "Pokemon", "pasta dishes"), and 43 in that spirit took their place. 33d lets the human add players' own from the admin page.
 - One offered from the database is never the same, ignoring case, as one written in this match.
+
+## Host settings
+The human, 2026-12-25: "there should be some sort of setting in the lobby to adjust the amount of time it takes to, like the timer. It can change some other settings that affect like scoring and other things, etc., etc., that the host can control." The five were put on a card, "Build these host settings for Favorites, saved with the room in the database?": "Yes, all five".
+
+| Setting | Choices, the default first | What it does |
+|---|---|---|
+| Timer | normal, slow, fast | the clock of every step a player acts in; reveals keep theirs |
+| Double | on, off | |
+| Round 2 | last place picks, random, or one of the four objectives | set by chance or by the host, nobody is asked and it lands at once |
+| Final | big, small, off | what the Stack pays; off ends the match after round 2 |
+| Categories | mix, Plor's only | Plor's only skips writing them |
+
+Kept with the room (`live_room.settings`, null for the defaults), shown to everyone in it, changed by the host alone (`/api/live/settings`). A match keeps the settings it was started with. The controls are 33c-2's. M33's simulation: without a final the leader after round 2 wins over 90% of matches, so "off" trades the comeback for a shorter match.
 
 ## Security changes proposed (each needs the human's yes)
 1. **Three new tables in `private`,** RLS on, granted to `plor_app` alone:
@@ -56,6 +69,8 @@ At the end everyone's real lists are shown to the room.
    No delete on any. Matches and moves go with their room, a day after anyone was last in it (`purge_live_rooms`, unchanged).
 2. **Three new routes,** `/api/live/start`, `/api/live/move` and `/api/live/lobby`, let in by the seat cookie as 33b's are and counted per seat apart from chat, 60 moves a minute, so a chatty player's card is never refused (one more kind of attempt, `live_move`, in `auth_attempt`'s check). Start and lobby are the host's; move is for a player in the match.
 3. **What players type is kept with the room:** categories, answers and moves, deleted as 33b's chat is, when the next room is made after a quiet day. The privacy page's "Live rooms" item says so in the same PR as the routes, 33c-1.
+
+4. **The host's settings** (approved with them, "Yes, all five"): one more column on `live_room`, `settings`, which `plor_app` may change, and one more host-only route, `/api/live/settings`, let in and counted as Start is.
 
 No new Realtime rule, cookie, secret or key.
 
@@ -76,6 +91,8 @@ M33's Numbers hold the players, cards, points and timers. New here:
 | 4 s; 10 s | round 1's opening card; a trick's reveal | the mock's pauses (4.2 s; 0.8 + 1.9 + 1.1 + 6 s) |
 | 2.6 s | the picked objective, or the final, landing | the mock's |
 | 60 a minute | moves a seat may send | 33b's limit for writes; a match needs about 20 in all |
+| × 1.5; × 0.7 | the slow and the fast timer | Claude's proposal: answering is 5 minutes or 2 min 20 s |
+| 1, 2, 4, 6, 8 | a small final's Stack of 2 to 6 cards | half of M33's 2, 4, 7, 11, 16, rounded up |
 | up to 28 s | the Stack's reveal, by its longest stack | the mock's pauses, added up |
 | 120 | database categories to start with | Claude's proposal: 8 players see 24 a match, so five matches without a repeat |
 
@@ -95,9 +112,11 @@ M33's Numbers hold the players, cards, points and timers. New here:
 - [ ] Someone who joins during a match of four watches. At Start and Play again those gone 30 seconds are left out and watchers fill the seats; with fewer than 3 here both are refused; in a full lobby a newcomer gets the seat of whoever has been gone longest, and none if all are here.
 - [ ] Only the host starts, plays again, returns to the lobby or ends early.
 - [ ] A category with a bad word is refused; a blank one is replaced from the database.
-- [ ] The three tables' grants are exactly the ones above.
+- [ ] The three tables' grants, and the one new column's, are exactly the ones above.
+- [ ] Every mix of the five settings plays a whole match by what it says; only the host changes them, everyone sees them, and a match being played keeps its own.
 
 33c-2:
+- [ ] The host sets the five in the lobby and everyone else sees them change.
 - [ ] Eight browsers, some signed in, play a whole match on a running server, with a ninth watching; one drops and returns; the host leaves and another takes over.
 - [ ] A match where nobody clicks anything reaches the end.
 - [ ] Answers half typed when the clock ends are in the match.
@@ -131,6 +150,7 @@ Expected of step 4: eight requests at one deadline close the step once, because 
 - **What a page is told:** every state of 60 random matches as every seat and a watcher sees it, over 5,000 views. Sending a hand with its ranks made the test fail ("a rank before its flip, in deal"), so it does look.
 - **Same moment, deadlines, seats:** `matches.plor-app.db.test.ts`, as `plor_app`: four moves at once all count; eight asks at one deadline close the step once; a watcher's closes nothing; a gone player isn't waited for; one alone has the whole clock; a player who left comes back to the same hand and colour while a newcomer watches.
 - **Routes:** `live.db.test.ts`: only the host starts and ends; a seat that has used up its chat still moves.
+- **Host settings:** all 216 mixes play a whole match with the steps they say (`match.test.ts`); who may change them and when they count, as `plor_app` (`matches.plor-app.db.test.ts`) and through the route (`live.db.test.ts`).
 - **Tables:** `supabase/tests/live_match.test.sql` and `plor_app_role.test.sql`.
 
 ## Review
