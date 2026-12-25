@@ -86,7 +86,7 @@ balloons=st('M9 22C8 40 14 50 12 66M22 16C22 36 16 50 14 66M30 26C28 42 18 52 16
 gift=rc(1,6,18,13,'#8b5bd6',1.500)+rc(0,4,20,4,'#6b3fa0',1)+rc(8.500,4,3,15,YL)+p('M10 4C6 -1 2 1 4 4ZM10 4C14 -1 18 1 16 4Z',YL)
 phat=p('M9 0L17 18H1Z','#3f8fd0')+p('M6.300 6H11.700L13.500 10H4.500Z',YL)+p('M3.200 13H14.800L16 16H2Z','#e2483d')+ci(9,1.500,2.500,'#f08fb5')
 conf=''.join(g(x,y,a,rc(-2.500,-1,5,2,c,1)) for x,y,a,c in ((6,6,30,'#e2483d'),(20,9,-40,'#3f8fd0'),(34,5,70,YL),(48,9,10,'#49b369'),(62,6,-25,'#8b5bd6')))
-add('bday','Birthday','Rare',ring('ff-bday','#f08fb5',5)+f'\n.f-ff-bday{{margin-right:34px}}\n.f-ff-bday .bn{{left:40px;right:16px;top:-17px;height:12px;background:{uri(48,12,BNT)} repeat-x}}',
+add('bday','Birthday','Rare',ring('ff-bday','#f08fb5',5)+f'\n.f-ff-bday{{margin-right:34px}}\n.f-ff-bday .bn{{left:40px;right:16px;top:-17px;height:12px;background:{uri(48,12,BNT)} round no-repeat}}',
  RG+'<span class="dec bn"></span>'+svg('top:-20px;left:0',28,23,cake)+svg('right:-40px;top:-8px',40,68,balloons)+svg('bottom:-20px;left:4px',20,20,gift)+svg('bottom:-20px;right:6px;transform:rotate(12deg)',18,18,phat)
  +svg('bottom:-17px;left:34px',70,14,conf)+svg('bottom:-17px;right:34px',70,14,conf))
 # 98 Koi pond
@@ -114,7 +114,7 @@ dball=rc(10.500,0,1.200,5,'#8a93a0')+ci(11,14,9.500,'#b9c4d0')+st('M2 11H20M1.50
 TILE=''.join(f'<rect x="{k*10}" y="0" width="9" height="8" rx="1.500" fill="{c}"/>' for k,c in enumerate((DM,YL,DC,DV,'#49b369')))
 vinyl=ci(10,10,9.500,'#3d3d4a')+donut(10,10,7,6.300,'#6b6b7a')+donut(10,10,5,4.400,'#6b6b7a')+ci(10,10,3,DM)+ci(10,10,.9,'#fff')
 note=lambda x,y,c: g(x,y,0,f'<ellipse cx="0" cy="0" rx="3" ry="2.300" transform="rotate(-20)" fill="{c}"/><rect x="2.200" y="-10" width="1.300" height="10" fill="{c}"/><path d="M3.500 -10C6.500 -8.500 7.500 -6 6 -3.500C6.500 -6 5 -7 3.500 -7.500Z" fill="{c}"/>')
-add('disco','Disco','Legendary',f'.f-ff-disco .rg{{inset:-5px;padding:6px;border-radius:17px;background:linear-gradient(90deg,{DM},{DV},{DC},{DV},{DM});{MASK}}}\n.f-ff-disco .gl{{inset:-7.500px;border:1.500px solid {YL};border-radius:19.500px}}\n.f-ff-disco .tl{{left:50px;right:50px;bottom:-18px;height:8px;background:{uri(50,8,TILE)} repeat-x}}',
+add('disco','Disco','Legendary',f'.f-ff-disco .rg{{inset:-5px;padding:6px;border-radius:17px;background:linear-gradient(90deg,{DM},{DV},{DC},{DV},{DM});{MASK}}}\n.f-ff-disco .gl{{inset:-7.500px;border:1.500px solid {YL};border-radius:19.500px}}\n.f-ff-disco .tl{{left:50px;right:50px;bottom:-18px;height:8px;background:{uri(50,8,TILE)} round no-repeat}}',
  RG+'<span class="dec gl"></span><span class="dec tl"></span>'+svg('top:-20px;left:2px',22,26,dball)+svg('top:-20px;right:2px',22,26,dball)+svg('bottom:-20px;left:4px',20,20,vinyl)+svg('bottom:-20px;right:4px',20,20,vinyl.replace(DM,DC))
  +svg('top:-19px;left:32px',80,16,star(8,8,7,YL)+star(26,6,4,DM)+note(42,13,DC)+star(58,8,5,DV)+star(74,6,3.500,YL))+svg('top:-19px;right:32px',80,16,star(6,6,3.500,YL)+star(22,8,5,DC)+note(38,13,DM)+star(54,6,4,DV)+star(72,8,7,YL)))
 FRAMES=[fit(x) for x in F]
