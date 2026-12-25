@@ -158,6 +158,39 @@ export const FAVORITES_TRICK_REVEAL_MS = { before: 1_500, card: 600, after: 13_4
 // card; each card's wait, longer by `more` each time; the turn itself; a pause when a stack falls or stands; the end.
 export const FAVORITES_STACK_REVEAL_MS = { before: 2_200, card: 900, more: 260, turn: 650, settle: 1_300, after: 4_200 } as const; // docs/research/mocks/33a/favorites-scribble.html
 
+// Planted, the second live game (docs/milestones/M36-planted-live-game.md, Numbers). Feedback from real players will
+// change these (the human, 2026-12-25), so every number of the game is here.
+export const PLANTED_MIN_PLAYERS = 4; // with 3 everyone would share one clipping and nobody could guess
+export const PLANTED_ROUNDS = 3; // plain, hand-picked, double plant
+export const PLANTED_VALUES = [1, 2, 3] as const; // what a plain, an odd and a weird word pay per reader fooled
+export const PLANTED_CUSTOM_VALUE = 4; // a word your rival typed for you
+export const PLANTED_CUSTOM_LETTERS = [3, 14] as const; // letters in a typed word
+export const PLANTED_MAX_CHARS = [120, 120, 150] as const; // the longest sentence, by round
+export const PLANTED_MIN_WORDS = 4; // the shortest sentence
+export const PLANTED_ENDINGS = ["s", "es", "d", "ed", "ing", "ly", "er", "est"] as const; // a code word may take one
+export const PLANTED_PAY = {
+  catch: 1, // a reader's, for tapping a planted word
+  both: 1, // a reader's extra, for both words of a double plant
+  doubleTimes: 2, // the double plant pays the two values added up, times this, per reader who taps neither
+  clean: 2, // the clean player's, per reader who taps a word of theirs
+  cleanCall: 2, // a reader's, for calling a clean sentence clean
+  nonsenseCall: 1, // a reader's, for calling nonsense when over half of the readers do
+  rival: 2, // for fooling the biggest share of readers in your group
+  rivalTied: 1, // each, when the group ties
+  kudos: 1, // per kudos, added at the end
+} as const;
+export const PLANTED_FEATURED = 2; // sentences featured at the end
+// What the host may set in the lobby, in seconds; the first of each pair is the default's place in SETTINGS.
+export const PLANTED_WRITE_SECONDS = [45, 60, 75, 90, 120] as const;
+export const PLANTED_GUESS_SECONDS = [15, 20, 25, 35, 45] as const; // per sentence of the clipping
+export const PLANTED_DEFAULT_SECONDS = { write: 75, guess: 25 } as const;
+export const PLANTED_GIVE_MS = 20_000; // picking or typing your rival's word
+export const PLANTED_BOARD_MS = 8_000; // the scores between rounds
+export const PLANTED_GRACE_MS = 2_000; // as FAVORITES_GRACE_MS: the clock a player sees ends this much sooner
+// A sentence's review, by the mock's beats (docs/research/mocks/36a/index.html, PAUSE): a circled word lights up, each face
+// lands, the verdict, a call that changes nothing, the Clean or Thrown out stamp, then the points, held to be read.
+export const PLANTED_REVIEW_MS = { start: 600, word: 420, face: 230, lastFace: 620, verdict: 950, call: 1_500, clean: 1_700, thrown: 1_900, tally: 6_000 } as const;
+
 
 // Offbeat's game screen (docs/milestones/M14-14a-2b-game-screen.md, Numbers): the chart of points covers
 // today and the days before it, this many in all (human, 2026-10-24, M14 L35: "Last 7 days chart").
