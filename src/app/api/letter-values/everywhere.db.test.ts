@@ -105,7 +105,7 @@ describe("Tilt in the rest of the app", () => {
     expect(await friend(F)).toEqual({ username: F.username, name: F.username, played: [GAME] });
     expect((await friend(W)).played).toEqual([]);
     expect(await todayBoard()).toEqual({ date: today, games: [GAME], open: false, entries: [], rest: [] });
-    expect(await thread()).toEqual({ date: today, played: [], canPost: false, comments: [] });
+    expect(await thread()).toEqual({ date: today, played: [], canPost: false, canReact: false, comments: [] });
   });
 
   it("opens today's board once the viewer has won, with points and never a word", async () => {

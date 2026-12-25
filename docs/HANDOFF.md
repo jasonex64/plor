@@ -4,6 +4,8 @@ Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It hol
 
 **2026-12-25, the menus session (cloud, `claude/project-thread-o1ax3v`). M42 (`docs/milestones/M42-menus-and-group-page.md`): one drop-down of Plor's own for the whole site (`src/app/dropdown.tsx`, held by `local/no-native-select`), and the group page as layout A. All built, in PR #396. Waits on the human: the word to merge. No migration. Nothing left running.**
 
+**2026-12-25, the old-posts session (cloud, `claude/project-thread-3byl98`). A quick fix, no ticket or migration: comments of any day take reactions (DECISIONS.md, 2026-12-25), and the writing box is 560px wide with a 160px text box. PR #394 touches `src/app/feed.tsx`, `src/app/comments.tsx` and `src/comments/comments.ts` too, so whichever merges second may take a small conflict. In the cloud, the local stack starts with `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`. It merges on the human's "green" (#398). Nothing left running.**
+
 **2026-12-25, the database-space session (cloud, `claude/project-thread-79ukam`). M41 (`docs/milestones/M41-clear-old-answers.md`): 41a is merged (#393) and the old WordNet and Wikidata answers are gone from the live database: plor and riftmate use 165 of 500 MB. 41b, in its own PR with no migration, takes the scripts and files that imported them out of the repo; `npm run base` now loads the researched lists and the dictionary only. Waits on the human: the word to merge 41b. Nothing left running.**
 
 **2026-12-25, the more-questions session (cloud, `claude/project-thread-qx4o4d`). M23 23g (`docs/milestones/M23-23g-more-lists.md`): 21 more researched Offbeat lists, 42 in all, in one PR with no migration. Merged (#392), and all 42 are loaded on plor.app. Nothing left running.**

@@ -297,9 +297,7 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] Reactions to runs given before M29 stay in `private.reaction`, read by nothing, and the database still broadcasts `run_reactions_changed`, which no page hears now. Drop both in a later migration, once no open page is older than M29.
 - [ ] The live board's message still carries a friend's points and question to the page, which now uses only "finished".
 
-- [ ] A comment deleted between a reaction's check and its save tells the player "That day is over." instead of that the comment is gone (`src/reactions/reactions.ts`). A tiny window. Found in review.
 - [ ] A day's comments are read without their game now, so the index on `private.comment (game_id, puzzle_date, created_at)` can't serve them; measure with the feed's own note under M16 16f-4 before adding one. Found in review.
-- [ ] No test sends a reaction, or takes one off, on yesterday's comment with today's date (`src/app/api/reactions/route.db.test.ts`). Found in review.
 
 **For M28** (28a's review, 2026-12-24)
 - [ ] Approving a Tilt day checks its format only: an admin's own request could store a word not in the dictionary, a listed one, or a day too few words match. The page sends the drawn day unchanged.
