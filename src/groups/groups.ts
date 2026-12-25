@@ -140,7 +140,7 @@ export async function joinGroup(db: Db, userId: string, code: string): Promise<G
 // after the join with this has run, so the group always comes first; otherwise a creator handing the group to a
 // member who is leaving at the same moment deadlocks with them (10b review: the handover's commit waits on that
 // member's row while they wait on the group).
-const LOCK_GROUP = "with locked as materialized (select id from private.player_group where id = $2 for update)";
+export const LOCK_GROUP = "with locked as materialized (select id from private.player_group where id = $2 for update)";
 
 // Any member may leave; a creator who leaves hands the group on, and the last member deletes it (G6, in the database).
 export async function leaveGroup(db: Db, userId: string, groupId: string): Promise<void> {
@@ -210,7 +210,7 @@ export async function deleteGroup(db: Db, userId: string, groupId: string): Prom
 }
 
 // Maps the rule a rejected write broke to the player-facing error; anything else is rethrown as is.
-function groupError(err: unknown): unknown {
+export function groupError(err: unknown): unknown {
   if (!(err instanceof DatabaseError)) return err;
   if (err.code === "23514" && err.constraint === "player_group_name_format") return new AppError("group_name_invalid", STATUS.badRequest);
   if (err.code === "23505" && err.constraint === "group_member_pkey") return new AppError("already_member", STATUS.conflict);

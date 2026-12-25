@@ -41,6 +41,7 @@ Coverage (each step of `GroupMembership.tla` names its code):
 
 | File | What |
 |---|---|
+| `src/groups/invites.ts` | `acceptInvite` (`JoinWrites`: `LOCK_GROUP`, then the same insert as `joinGroup`, in one statement) |
 | `src/groups/groups.ts` | `createGroup`, `joinGroup`, `leaveGroup`, `LOCK_GROUP`, `checkCreator`, `removeMember`, `deleteGroup` |
 | `supabase/migrations/20261028140000_baseline.sql` | `group_member_guard`, `group_member_left` and their triggers, `player_group_creator_is_member`, `private.group_member` (its primary key and foreign keys), `delete_account` |
 | `src/config/tunables.ts` | `GROUP_MAX_MEMBERS`, `GROUPS_PER_PLAYER` (the model shrinks them; below) |
@@ -86,6 +87,6 @@ Once the check passes and the model describes the code at the new commit, move t
 - `joined_at` is when the join's transaction started (`now()`), not when it committed; the model orders members by
   commit. Two joins racing into one group can be ordered the other way in the code, which matters only for a
   handover's choice among several members.
-- Names, invite codes and their reset (a player may join any group that exists), rename, comments and reactions.
+- Names, invite codes and their reset, and the invites of `private.group_invite` (a player may join any group that exists), rename, comments and reactions.
 - Deadlocks other than account deletion's: a deadlock aborts one side, which changes nothing. The deletion's own
   (a group joined after `delete_account` read its list, left to Auth's cascade) is modelled as the deletion aborting.
