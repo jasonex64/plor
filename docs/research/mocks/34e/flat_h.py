@@ -122,7 +122,7 @@ mtail=p('M9 17C10 12 13 9.500 15.500 7L21.500 8C21.500 11 22.500 14 25 17Z',MT)+
 shell=p('M10 16C2 14 0 6 4 2C6 0 14 0 16 2C20 6 18 14 10 16Z','#fbd0b8')+st('M10 15L5 3M10 15L10 1.500M10 15L15 3','#e89a8a',1)
 sfish=star(9,9,9,'#f08a5a',.45,5)+ci(9,9,1.500,'#fbd0b8')
 weed=lambda c: st('M5 20C0 15 10 11 5 6C2 3 6 1 5 0',c,2.600)
-addh('mermaid','Mermaid lagoon','Epic',ring('fh-mermaid',MT,5)+gl('mermaid',MPK,2.500,1.500)+f'\n.f-fh-mermaid :is(.sc,.sb){{height:6px;background:{uri(12,6,SCALE)} round}}\n.f-fh-mermaid .sc{{left:30px;right:96px;top:-11px;transform:rotate(180deg)}}\n.f-fh-mermaid .sb{{left:60px;right:66px;bottom:-11px}}',
+addh('mermaid','Mermaid lagoon','Epic',ring('fh-mermaid',MT,5)+gl('mermaid',MPK,2.500,1.500)+f'\n.f-fh-mermaid .sc{{left:30px;right:96px;top:-11px;height:6px;background:{uri(12,6,SCALE)} round;transform:rotate(180deg)}}\n.f-fh-mermaid .sb{{left:60px;right:66px;bottom:-11px;height:6px;background:{uri(12,6,SCALE)} round}}',
  '<span class="dec sc"></span><span class="dec sb"></span>'+RG+GLS+svg('top:-17px;right:52px',34,17,mtail)
  +svg('top:-19px;left:2px',20,18,shell)+svg('bottom:-19px;left:4px',18,18,sfish)+svg('bottom:-20px;left:28px',22,20,weed('#3f9a6b')+g(10,0,0,weed('#6fc48a')))
  +svg('top:-18px;right:4px',40,12,''.join(ci(5+k*10,6,3.200,'#f6c9d8') for k in range(4))+''.join(ci(4+k*10,5,1,WH) for k in range(4)))
