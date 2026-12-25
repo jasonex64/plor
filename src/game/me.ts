@@ -10,7 +10,7 @@ import { readStats, type Stats } from "./offbeat";
 import { settleSubstringRuns } from "./substring-places";
 import { playedDays } from "./streak";
 
-// frame: the shop's frame the player wears, or none (docs/milestones/M34-dabloons.md, 34d). friends: how many friends the player has (docs/milestones/M29-declutter.md). since: the day the profile was made, by the Pacific day boundary. month: every day of today's month, oldest first,
+// frame: the shop's frame the player wears, or none (docs/milestones/M34-dabloons.md, 34d). friends: how many friends the player has (docs/milestones/M29-declutter.md). bio: what they wrote about themself, or none (docs/milestones/M38-bios.md). since: the day the profile was made, by the Pacific day boundary. month: every day of today's month, oldest first,
 // whether the player started a run in any game that day (human, 2026-11-13: "Played or not") and the points of
 // their Offbeat day from the ledger, or null while it has none, for the calendar's text alternative (days after today included, so the
 // calendar can draw them). fragments: Fragments' card, its best and average score from its ledger rows
@@ -19,6 +19,7 @@ export type Me = {
   username: string;
   frame: FrameId | null;
   friends: number;
+  bio: string | null;
   since: string;
   totals: { points: number; daysPlayed: number; streak: number; longestStreak: number };
   month: { today: string; days: { date: string; played: boolean; points: number | null }[] };
@@ -48,6 +49,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
     username: string;
     frame: FrameId | null;
     friends: number;
+    bio: string | null;
     since: string;
     days_played: number;
     longest: number;
@@ -58,7 +60,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
      -- The streak's days (src/game/streak.ts); each unplayed day starts a new group.
      ${playedDays("$1", "$3")},
      groups as (select played, count(*) filter (where not played) over (order by d) as g from days)
-     select p.username::text, p.frame,
+     select p.username::text, p.frame, p.bio,
             (select count(*) from private.friendship f where $1 in (f.user_a, f.user_b))::int as friends,
             private.day_of(p.created_at)::text as since,
             (select count(*) from days where played)::int as days_played,
@@ -80,6 +82,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
     username: row.username,
     frame: row.frame,
     friends: row.friends,
+    bio: row.bio,
     since: row.since,
     totals: { points: points + fragments.points + tilt.points, daysPlayed: row.days_played, streak: stats.streak, longestStreak: row.longest },
     month: { today: row.today, days: row.month },
