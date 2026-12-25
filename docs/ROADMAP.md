@@ -873,3 +873,8 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] Planted has 24 clippings, so a group that plays a third 8-player match in one room sees repeats; nothing remembers what a room has been shown. 36c. Found in M36 36b (2026-12-25).
 - [ ] `src/app/live/planted/planted.module.css` is laid out one declaration a line, unlike the other modules. Found in M36 36b (2026-12-25).
 - [ ] Planted's lobby has no Invite friends button (M33 33f's is in the crayon lobby only). Found in M36 36b (2026-12-25).
+- [ ] Planted: "gently" for the code word "gentle" (and "simply" for "simple") is refused, though the message says -ly is fine; the mock's rule does the same. Found in M36 36b (review, 2026-12-25).
+- [ ] Planted: a code word in single quotes isn't counted, and a curly apostrophe splits a word in two for tapping (`src/live/planted/rules.ts`, `pieces`). Found in M36 36b (review, 2026-12-25).
+- [ ] Planted: a kudos tapped just as the reading step closes is dropped without a message. Found in M36 36b (review, 2026-12-25).
+- [ ] Planted: the secrecy test stops at a review, so nothing checks that one sentence's review hides the next sentence's marks. Found in M36 36b (review, 2026-12-25).
+- [ ] `src/app/live/planted/use-planted.ts` repeats `use-match.ts`'s `ASK_AFTER_MS`. Found in M36 36b (review, 2026-12-25).

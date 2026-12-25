@@ -132,9 +132,9 @@ describe("a Planted room", () => {
     expect([...phases].sort()).toEqual(["board", "give", "guess", "review", "write"]);
     const end = await view(watcher);
     expect(end).toMatchObject({ phase: "end", left: null });
-    // Nobody guessed, so every server-written sentence fooled every reader.
-    expect(end.players.every((p) => p.score > 0)).toBe(true);
-    expect(end.end!.featured).toHaveLength(2);
+    // A sentence the server wrote pays nothing, and nobody guessed: everyone ends on nothing, and nothing is featured.
+    expect(end.players.every((p) => p.score === 0)).toBe(true);
+    expect(end.end!.featured).toEqual([]);
     const kept = await admin.query("select game, place, players from private.live_result where user_id = $1", [ann]);
     const place = 1 + end.players.filter((p) => p.score > end.players.find((me) => me.id === seats[1].playerId)!.score).length;
     expect(kept.rows).toEqual([{ game: "planted", place, players: LIVE_SEATS }]);

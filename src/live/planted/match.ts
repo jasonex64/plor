@@ -158,9 +158,11 @@ function codesOf(match: Match, id: number, chosen: number[]): Word[] {
   return chosen.map((i) => match.r.offers[id][i]);
 }
 
-// Whom a player may give kudos now: the others whose sentences have been shown this round.
+// Whom a player may give kudos now: the others whose sentences have been shown this round. Only while a clipping is being
+// read (docs/milestones/M36-planted-live-game.md, "The match", 6): a review shows what was planted, and kudos given after
+// it would follow the answer.
 export function canKudos(match: Match, id: number): number[] {
-  if (match.phase !== "guess" && match.phase !== "review") return [];
+  if (match.phase !== "guess") return [];
   return match.r.groups.slice(0, match.r.at + 1).flat().filter((p) => p !== id);
 }
 
@@ -208,7 +210,8 @@ function readMarks(match: Match, marks: Record<string, Mark>): Record<string, Ma
   const group = groupNow(match);
   const out: Record<string, Mark> = {};
   for (const [writer, mark] of Object.entries(marks)) {
-    if (!group.includes(Number(writer))) throw refuse("a sentence not in this clipping");
+    // The key as the server writes a player's id, so one sentence has one mark and nothing else is stored.
+    if (!group.some((id) => String(id) === writer)) throw refuse("a sentence not in this clipping");
     if (mark.type === "tap") {
       const count = wordsOf(match.r.plays[writer].text).length;
       if (mark.taps.length < 1 || mark.taps.length > tapsOf(match) || !distinct(mark.taps) || !mark.taps.every((i) => isIndex(i, count))) throw refuse("not a tap on this sentence");
@@ -227,7 +230,7 @@ export function move(old: Match, id: number, made: Move): Match | null {
   const { r } = match;
   switch (made.do) {
     case "kudos":
-      if (match.phase !== "guess" && match.phase !== "review") return null;
+      if (match.phase !== "guess") return null;
       if (made.to === null) delete r.kudos[id];
       else if (canKudos(match, id).includes(made.to)) r.kudos[id] = made.to;
       else throw refuse("no sentence of theirs to give kudos to");
@@ -286,7 +289,7 @@ function toSentence(match: Match, n: number): void {
   for (const [reader, { reader: points }] of Object.entries(scored.from)) add(match, reader, points);
   if (n === group.length - 1) for (const [id, bonus] of Object.entries(rivalBonus(group, r.scored))) add(match, id, bonus);
   const { text, codes, clean } = r.plays[writer];
-  if (!scored.thrown) match.featured.push({ writer, round: match.round, text, codes, clean, fooled: scored.fooled, readers: scored.readers });
+  if (!scored.thrown && !r.plays[writer].auto) match.featured.push({ writer, round: match.round, text, codes, clean, fooled: scored.fooled, readers: scored.readers });
 }
 
 const CLOSES: Record<Phase, (match: Match, chance: Chance) => void> = {
@@ -311,7 +314,17 @@ const CLOSES: Record<Phase, (match: Match, chance: Chance) => void> = {
   guess(match) {
     const { r } = match;
     const readers = readersNow(match);
-    for (const writer of groupNow(match)) r.scored[writer] = scoreSentence(r.plays[writer], readers, marksOn(match, writer));
+    for (const writer of groupNow(match)) {
+      const scored = scoreSentence(r.plays[writer], readers, marksOn(match, writer));
+      // A sentence the server wrote pays its late writer nothing, and wins no rival bonus (docs/milestones/M36-36b-match.md,
+      // "How it runs", 4); its readers still score for catching it.
+      if (r.plays[writer].auto) {
+        scored.got = 0;
+        scored.fooled = 0;
+        for (const from of Object.values(scored.from)) from.writer = 0;
+      }
+      r.scored[writer] = scored;
+    }
     match.phase = "review";
     toSentence(match, 0);
   },

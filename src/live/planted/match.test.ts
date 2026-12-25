@@ -66,7 +66,7 @@ function play(size: number, n: number, each: (match: Match) => void = () => {}):
     for (const { id } of match.players) {
       const made = anyMove(match, id, roll);
       if (made) match = move(match, id, made) ?? match;
-      if ((match.phase === "guess" || match.phase === "review") && roll(3) === 0) {
+      if (match.phase === "guess" && roll(3) === 0) {
         const to = match.players[roll(size)].id;
         if (to !== id && match.r.groups.slice(0, match.r.at + 1).flat().includes(to)) match = move(match, id, { do: "kudos", to })!;
       }
@@ -104,13 +104,15 @@ describe("content", () => {
 });
 
 describe("a match", () => {
-  it("ends at every size, with random players and with nobody playing at all", () => {
+  // Hundreds of whole matches: over vitest's 5 s on a slow machine.
+  it("ends at every size, with random players and with nobody playing at all", { timeout: 60_000 }, () => {
     for (const size of sizes) {
       for (let n = 0; n < SEEDS; n++) expect(play(size, n).phase).toBe("end");
       let idle = startMatch(seedOf(size), idsOf(size), DEFAULT_SETTINGS);
       while (idle.phase !== "end") idle = close(seedOf(size), idle);
-      // Nobody guessed, so every server-written sentence fooled everyone: nobody is left on nothing.
-      expect(idle.players.every((p) => p.score > 0)).toBe(true);
+      // A sentence the server wrote pays its writer nothing, and nobody guessed: everyone ends on nothing.
+      expect(idle.players.every((p) => p.score === 0)).toBe(true);
+      expect(idle.featured).toEqual([]);
       expect(Object.values(idle.r.plays).every((p) => p.auto)).toBe(true);
     }
   });
@@ -199,6 +201,8 @@ describe("a match", () => {
     expect(() => move(match, reader, { do: "guess", marks: { [writer]: { type: "clean" } }, lock: false })).toThrow();
     expect(() => move(match, reader, { do: "guess", marks: { [writer]: { type: "tap", taps: [0, 1] } }, lock: false })).toThrow();
     expect(() => move(match, reader, { do: "guess", marks: { [writer]: { type: "tap", taps: [99] } }, lock: false })).toThrow();
+    // Another spelling of a writer's id would be a second mark on one sentence.
+    for (const alias of [`0${writer}`, ` ${writer}`, `${writer}.0`]) expect(() => move(match, reader, { do: "guess", marks: { [alias]: { type: "nonsense" } }, lock: false })).toThrow();
     expect(() => move(match, reader, { do: "kudos", to: reader })).toThrow();
     expect(() => move(match, reader, { do: "kudos", to: other })).toThrow();
     match = move(match, reader, { do: "guess", marks: { [writer]: { type: "nonsense" } }, lock: false })!;
@@ -208,6 +212,13 @@ describe("a match", () => {
     match = move(match, reader, { do: "kudos", to: writer })!;
     match = move(match, reader, { do: "kudos", to: null })!;
     expect(match.r.kudos).toEqual({});
+    // Once the review shows what was planted, kudos stay where they are.
+    match = move(match, reader, { do: "kudos", to: writer })!;
+    for (const id of readersNow(match)) match = move(match, id, { do: "guess", marks: {}, lock: true }) ?? match;
+    match = close(seed, match);
+    expect(match.phase).toBe("review");
+    expect(move(match, reader, { do: "kudos", to: null })).toBeNull();
+    expect(match.r.kudos).toEqual({ [reader]: writer });
   });
 
   it("the hand-picked round: a typed word pays 4, a picked one its own value, and the clean player's is ignored", () => {

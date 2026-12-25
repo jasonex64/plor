@@ -194,7 +194,7 @@ export const PLANTED_BOARD_MS = 8_000; // the scores between rounds (docs/milest
 export const PLANTED_GRACE_MS = 2_000; // as FAVORITES_GRACE_MS: the clock a player sees ends this much sooner (docs/milestones/M36-planted-live-game.md, Numbers)
 // A sentence's review, by the mock's beats (docs/research/mocks/36a/index.html, PAUSE): a circled word lights up, each face
 // lands, the verdict, a call that changes nothing, the Clean or Thrown out stamp, then the points, held to be read.
-export const PLANTED_REVIEW_MS = { start: 600, word: 420, face: 230, lastFace: 620, verdict: 950, call: 1_500, clean: 1_700, thrown: 1_900, tally: 6_000 } as const; // docs/research/mocks/36a/index.html
+export const PLANTED_REVIEW_MS = { start: 800, word: 420, face: 230, lastFace: 620, verdict: 950, call: 1_500, clean: 1_700, thrown: 1_900, tally: 6_000 } as const; // docs/research/mocks/36a/index.html
 
 
 // Offbeat's game screen (docs/milestones/M14-14a-2b-game-screen.md, Numbers): the chart of points covers

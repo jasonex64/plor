@@ -22,13 +22,13 @@ Four to eight friends pick Planted on the Live tab, make a room, and play a whol
 1. **The rules are one pure function** (`src/live/planted/`): a match and a move in, the next match out, all chance from the match's seed, as Biggest Fan's (33c, "How it runs", 1). Unit tests replay a match from its seed and moves.
 2. **Nobody clicks to move on** (M36, the human on bottlenecks). Every step has a deadline. A step ends early when everyone here has made its move. The review of each sentence is a step with a length worked out from its beats, and plays by itself on every page from the step's start time.
 3. **Steps:** give (round 2 only, 20 s) → write → for each clipping: guess, then one review step a sentence → the board → the next round → the end.
-4. **Out of time,** the server plays for whoever hasn't: a giver's first offer, the sentence "Nobody mentioned the <word> at all." (it scores nothing: M36, Assumptions), and an unmarked sentence counts as fooled. The clock a player sees ends 2 s before the server's, and the page then sends what is picked, typed or marked so far (`src/app/live/planted/play.ts`, `moveOf`).
+4. **Out of time,** the server plays for whoever hasn't: one of a giver's three offers by chance, the sentence "Nobody mentioned the <word> at all." (it scores nothing: M36, Assumptions), and an unmarked sentence counts as fooled. The clock a player sees ends 2 s before the server's, and the page then sends what is picked, typed or marked so far (`src/app/live/planted/play.ts`, `moveOf`).
 5. **Nonsense calls are sent as they are made,** so everyone sees who is calling; other marks stay on the page until Lock in or the clock.
 6. **The host's settings:** the two clocks, writing (45, 60, 75, 90, 120 s) and guessing a sentence (15, 20, 25, 35, 45 s), in `live_room.settings` as Biggest Fan's are.
 7. **Every number of the game is in `src/config/tunables.ts`** under one heading, and every clipping and word in `src/live/planted/content.ts` (24 clippings; three banks of words by value), so feedback changes one place.
 
 ## Moves
-`give` (which of three, or a typed word), `write` (which words, the text), `guess` (marks by writer; `lock`), `kudos` (a writer, or none), and the host's `end`. A move for a step that has closed changes nothing.
+`give` (which of three, or a typed word), `write` (which words, the text), `guess` (marks by writer; `lock`), `kudos` (a writer, or none; only while a clipping is being read), and the host's `end`. A move for a step that has closed changes nothing.
 
 ## What players write
 A sentence and a typed word are checked at the door (`src/live/read.ts`) against the bad-word list (`src/game/ldnoobw-en.ts`), as names and categories are: `sentence_not_allowed`, `word_not_allowed`. Length, one sentence, the code word as given or with one ending, and a typed word's 3 to 14 letters are the engine's rules (`src/live/planted/rules.ts`), checked on the page first so the player reads why.
@@ -68,7 +68,8 @@ M36's table, plus:
 |---|---|---|
 | 8 s | the board between rounds | Claude's guess |
 | 2 s | grace | 33c's |
-| 600, 420, 230, 620, 950, 1,500, 1,700, 1,900 ms; 6 s for the tally | a review's beats | the mock's pauses (`PAUSE`), which the human played; the tally is held longer since nobody presses Next |
+| 800, 420, 230, 620, 950, 1,500, 1,700, 1,900 ms; 6 s for the tally | a review's beats | the mock's pauses (`PAUSE`), which the human played; the tally is held longer since nobody presses Next |
+| 250 ms | how often a page reads its clock | Claude's: four readings a second, so a second never shows late by more than that |
 | 24 | clippings | Claude's, enough for 2 full 8-player matches without a repeat; 36c adds more |
 
 ## Acceptance criteria
@@ -112,12 +113,19 @@ M36's table, plus:
 | 33b: guests play | the browser test signs its four players in | Cloudflare's bot check can't run in the test's browsers at this count; guests are let in by the same code path 33b's own e2e covers |
 
 ## Evidence
-- **Engine:** `npx vitest run src/live/planted src/app/live/planted src/live/read.test.ts`: 63 passed (rules 17, match 14, the page's decisions 7, the door 25).
-- **Database:** `npm run test:db` for `planted.plor-app`, `matches.plor-app`, `rooms.plor-app`: 41 passed. `npx supabase test db`: 963 pass.
-- **Whole suite:** `npm test`: 4,461 passed in 94 files. `npm run lint`, `npx tsc --noEmit`: clean.
+- **Engine:** `npx vitest run src/live/planted/ src/app/live/planted src/live/read.test.ts`: 63 passed (rules 17, match 14, the page's decisions 7, the door 25).
+- **Database:** `npm run test:db` for `planted.plor-app`, `matches.plor-app`, `rooms.plor-app`, `friends.plor-app` and `src/app/api/live`: 61 passed. `npx supabase test db`: 963 pass.
+- **Whole suite:** `npm test`: 4,471 passed in 94 files. `npm run lint`, `npx tsc --noEmit`: clean.
 - **Browsers:** `npx playwright test e2e/planted.e2e.ts`: 2 passed (chromium 1280 × 720, phone 390 × 844), a played match and a hands-off one each. `e2e/shell.e2e.ts`: 10 passed, with the Live tab's new section. In the cloud container `e2e/live-rooms.e2e.ts` can't pass (its guests need Cloudflare, blocked there); CI runs it.
 - **Videos:** the PR's CI run, artifact `e2e-videos`.
 
 ## Review
+The `reviewer` agent (Sonnet, a fresh context), 2026-12-25, on b2ec4257. It found no way for a seat or a watcher to learn a secret early.
 - Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+  1. The every-size test ran past vitest's 5 s on one CI machine: it has 60 s now.
+  2. A sentence the server wrote for a late player scored like any other, against "a player who is late scores nothing for that step": it pays its writer nothing now, wins no rival bonus and isn't featured; its readers still score for catching it. Tests changed to say so.
+  3. A reader's marks could be sent under other spellings of a writer's id ("012", " 12"), each stored as its own mark, so one request could make a match's saved state very large, and a tap under one crashed: a mark's key must be the id as the server writes it. Tested.
+  4. Kudos could be given or moved during a review, after the answer was shown: only while a clipping is being read now (M36, "The match", 6). Tested.
+  5. This ticket said a late giver's first offer is given; the code gives one of the three by chance, which stays. The sentence is fixed.
+  6. Two numbers without their origin: a review's first pause is the mock's 800 ms now (was 600), and the page's 250 ms clock reading has its row in Numbers.
+- Deferred to ROADMAP "Next revision": "gently" for "gentle" is refused though the message says -ly is fine (the mock's rule too); a word in single quotes or with a curly apostrophe isn't matched; a kudos tapped as the step closes is dropped without a word; the secrecy test doesn't check that one sentence's review hides the next sentence's marks; `use-planted.ts` repeats `use-match.ts`'s `ASK_AFTER_MS`.
