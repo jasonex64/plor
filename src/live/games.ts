@@ -39,6 +39,12 @@ export const close = (seed: string, match: AnyMatch): AnyMatch => (isPlanted(mat
 export const clippingsIn = (match: AnyMatch): number[] => (isPlanted(match) ? match.r.passages : []);
 export const viewFor = (match: AnyMatch, viewer: number, clippings: Clippings): AnyStateView =>
   isPlanted(match) ? plantedView(match, viewer, clippings) : favoritesView(match, viewer);
-// What players wrote and picked as categories, once Biggest Fan's picks have just closed; null at any other time.
+// What players wrote as categories and which offers they picked, while Biggest Fan's picks are about to close; null in any
+// other step. A pick the server makes for someone out of time isn't one.
 export const suggestionsAt = (match: AnyMatch): { written: string[]; picked: string[] } | null =>
-  !isPlanted(match) && match.phase === "answer" ? { written: match.players.flatMap((p) => p.written), picked: match.players.flatMap((p) => p.picked) } : null;
+  isPlanted(match) || match.phase !== "pick"
+    ? null
+    : {
+        written: match.players.flatMap((p) => p.written),
+        picked: match.players.flatMap((p) => favorites.movesOf(match, p.id).flatMap((m) => (m.do === "pick" ? [p.offers[m.n][m.which].text] : []))),
+      };

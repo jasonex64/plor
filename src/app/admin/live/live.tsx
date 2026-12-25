@@ -41,14 +41,15 @@ export function LiveGames() {
     setError(null);
     try {
       await api("/api/admin/live", { method: "POST", body: edit });
-      await load();
-      return true;
     } catch (err) {
       setError(errorText(err));
-      return false;
-    } finally {
       setBusy(false);
+      return false;
     }
+    // The change is made, whether or not the page can be read again.
+    await load().catch((err) => setError(errorText(err)));
+    setBusy(false);
+    return true;
   };
 
   return (
@@ -329,7 +330,7 @@ function ClippingForm({ start, busy, save, onCancel }: {
         without it. {count(body.length)} of {PLANTED_BODY_MAX_LENGTH} characters.
       </p>
       <div className={styles.buttons}>
-        <button type="submit" className={`${kit.primary} ${admin.button}`} disabled={busy || head.trim() === "" || body.trim() === ""}>
+        <button type="submit" className={`${kit.primary} ${admin.button}`} disabled={busy || head.trim() === "" || body.trim() === "" || (head === start?.head && body === start?.body)}>
           Save
         </button>
         <button type="button" className={admin.button} onClick={onCancel}>

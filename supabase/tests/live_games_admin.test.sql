@@ -6,7 +6,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(23);
 
 create function pg_temp.u(n int) returns uuid language sql immutable
   return ('00000000-0000-0000-0000-' || lpad(to_hex(n), 12, '0'))::uuid;
@@ -43,6 +43,10 @@ select private.planted_clipping_save(pg_temp.u(1), 0, 'zz edited', 'One. {A} Two
 select is((select retired_at is not null and head <> 'zz edited' from private.planted_clipping where id = 0), true, 'an edited clipping keeps its words, out of play');
 select throws_ok($$select private.planted_clipping_save(pg_temp.u(1), 0, 'zz again', '{A}{B}{C}')$$, 'OB020', null, 'and can''t be edited again');
 
+select private.planted_clipping_remove(pg_temp.u(1), 1);
+select private.live_category_edit(pg_temp.u(1), pg_temp.id_of('zz reworded'), 'zz again');
+select private.live_category_remove(pg_temp.u(1), pg_temp.id_of('zz again'));
+
 -- Enough stay for a full room (src/live/matches.plor-app.db.test.ts and planted's hold the numbers to the game's).
 delete from private.live_category where id not in (select id from private.live_category order by id limit 48);
 select throws_ok($$select private.live_category_remove(pg_temp.u(1), (select min(id) from private.live_category))$$, 'OB021', null, 'the last 48 categories stay');
@@ -50,7 +54,8 @@ update private.planted_clipping set retired_at = now() where id not in (select i
 select throws_ok($$select private.planted_clipping_remove(pg_temp.u(1), 5)$$, 'OB021', null, 'and the last 12 clippings');
 
 select is((select array_agg(detail ->> 'action' order by id) from private.base_log where actor = 'admin:' || pg_temp.u(1)),
-  array['category_add', 'suggestion_dismiss', 'clipping_save'], 'every change is logged, and no refused one');
+  array['category_add', 'suggestion_dismiss', 'clipping_save', 'clipping_remove', 'category_edit', 'category_remove'], 'every change is logged, and no refused one');
+select is((select detail ->> 'was' from private.base_log where actor = 'admin:' || pg_temp.u(1) and detail ->> 'action' = 'category_edit'), 'zz reworded', 'an edit with the old words');
 select is((select count(*)::int from unnest(array['anon', 'authenticated', 'service_role']) r, unnest(array['planted_clipping', 'live_suggestion']) t
   where has_any_column_privilege(r, 'private.' || t, 'select, insert, update') or has_table_privilege(r, 'private.' || t, 'delete')), 0, 'no browser''s role has either table');
 

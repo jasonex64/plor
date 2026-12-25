@@ -67,6 +67,8 @@ const isOver = (row: Row, here: number[]) => row.state.phase !== "end" && (isLat
 async function settle(client: PoolClient, roomId: number, row: Row): Promise<boolean> {
   if (!isOver(row, await whoIsHere(client, roomId, row.state))) return false;
   await record(client, row.id, null, { do: "close", step: row.state.step });
+  const suggested = suggestionsAt(row.state);
+  if (suggested) await client.query("select private.keep_live_suggestions($1, $2)", [suggested.written, suggested.picked]);
   row.state = close(row.seed, row.state);
   row.left = stepLength(row.state);
   await client.query("update private.live_match set state = $2, deadline = clock_timestamp() + make_interval(secs => $3::float8 / 1000) where id = $1", [
@@ -74,8 +76,6 @@ async function settle(client: PoolClient, roomId: number, row: Row): Promise<boo
     JSON.stringify(row.state),
     row.left,
   ]);
-  const suggested = suggestionsAt(row.state);
-  if (suggested) await client.query("select private.keep_live_suggestions($1, $2)", [suggested.written, suggested.picked]);
   if (row.state.phase === "end") await keepResult(client, row.id, gameOf(row.state), row.state.players);
   return true;
 }

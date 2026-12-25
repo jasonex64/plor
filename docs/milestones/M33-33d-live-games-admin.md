@@ -23,7 +23,7 @@ M33's rules and DECISIONS.md (guarded functions for an admin's writes, as M23 23
 
 ## What changes
 1. **Planted's clippings move to the database** (`private.planted_clipping`), the same 96 under the numbers they had, so a match being played at the switch goes on. A row's words never change: an edit retires the row and adds another. So a match keeps the story it started with, and the server remembers each row it has read and asks the database for it once (`src/live/planted/clippings.ts`).
-2. **What players write is counted** as Biggest Fan's picks close (`private.live_suggestion`): the text, how many times written, how many times picked when offered. Never who. A text that is already one of the game's categories isn't kept.
+2. **What players write is counted** as Biggest Fan's picks close (`private.live_suggestion`): the text, how many times written, how many times picked when offered. Never who, and only a player's own pick, not one the server made for someone out of time. A text that is already one of the game's categories isn't kept. Once added or dismissed the text itself stays, so that the same one doesn't wait again. What was typed in rooms before this isn't copied: their players were told it goes with the room.
 3. **`/admin/live`:** Biggest Fan (written by players: Add, Reword, Dismiss; categories: add, edit, remove, find) and Planted (clippings: new, edit, remove, find). A change counts from the next match started.
 4. Every change an admin makes is a row of `private.base_log` (action `live`), with the old words of a category.
 5. The privacy page says what is kept.

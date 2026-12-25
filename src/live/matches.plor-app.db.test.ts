@@ -184,12 +184,14 @@ describe("the categories players write", () => {
       await advance(app, host);
       expect((await stored()).state.phase).toBe("pick");
       expect(await kept()).toEqual([]);
+      // One player picks it; the server picks for the others, which counts for nothing.
+      const { step, players } = (await stored()).state;
+      const offered = [host, ...friends.map((f) => f.seat)].flatMap((seat) => players.find((p) => p.id === seat.playerId)!.offers.flatMap((o, n) => o.flatMap((c, which) => (c.text.toLowerCase() === mine.toLowerCase() ? [{ seat, n, which: which as 0 | 1 }] : []))))[0];
+      await playMove(app, offered.seat, step, { do: "pick", n: offered.n, which: offered.which });
       await timeUp();
       await advance(app, host);
-      const { state } = await stored();
-      expect(state.phase).toBe("answer");
-      const picked = state.players.flatMap((p) => p.picked).filter((c) => c.toLowerCase() === mine.toLowerCase()).length;
-      const row = { text: expect.stringMatching(new RegExp(mine, "i")), written: 2, picked, decided_at: null };
+      expect((await stored()).state.phase).toBe("answer");
+      const row = { text: expect.stringMatching(new RegExp(mine, "i")), written: 2, picked: 1, decided_at: null };
       expect(await kept()).toEqual([row]);
       await timeUp();
       await advance(app, host);

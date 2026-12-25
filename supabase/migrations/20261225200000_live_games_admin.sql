@@ -194,11 +194,6 @@ grant execute on function private.keep_live_suggestions(text[], text[]), private
   private.live_category_remove(uuid, bigint), private.live_suggestion_dismiss(uuid, text),
   private.planted_clipping_save(uuid, int, text, text), private.planted_clipping_remove(uuid, int) to plor_app;
 
--- What the players of the rooms still here have written so far.
-select private.keep_live_suggestions(
-  array(select w from private.live_match m, jsonb_array_elements(m.state -> 'players') p, jsonb_array_elements_text(p -> 'written') w where not m.state ? 'game'),
-  array(select w from private.live_match m, jsonb_array_elements(m.state -> 'players') p, jsonb_array_elements_text(p -> 'picked') w where not m.state ? 'game'));
-
 -- Written by Claude (docs/milestones/M36-36c-more-clippings.md).
 insert into private.planted_clipping (id, head, body) values
   (0, 'Record pumpkin stuns harvest fair',
