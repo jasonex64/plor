@@ -13,18 +13,23 @@ export type Times = Record<string, number>;
 
 const ROOT = join(import.meta.dirname, "..");
 const TIMES = join(ROOT, "e2e", "times.json");
-// A line of Playwright's list, planned or finished: "[phone] › e2e/feed.e2e.ts:12:1 › a title @visual (4.2s)".
-const TEST = /\[(\w+)\] › (?:e2e\/)?([\w-]+\.e2e\.ts):\d+:\d+ › (.*)$/;
+// A finished test in the list reporter's log: "[phone] › e2e/feed.e2e.ts:12:1 › a title @visual (4.2s)".
+const TEST = /\[([^\]]+)\] › (?:e2e\/)?(\S+\.e2e\.ts):\d+:\d+ › /;
 const TOOK = /\((\d+(?:\.\d+)?)(ms|s|m)\)\s*$/;
 const SECONDS = { ms: 0.001, s: 1, m: 60 };
 
-// Every part Playwright would run, each once, from its own list, so a file or a screen size added later is in it.
-export function partsOf(list: string): string[] {
+// What `playwright test --list --reporter=json` prints: a suite per file, holding its tests and its describe blocks.
+type Suite = { specs: { file: string; tests: { projectName: string }[] }[]; suites?: Suite[] };
+
+// Every part Playwright would run, each once. From its own data, not its printed lines: a file whose name a pattern here didn't
+// expect would run on no machine, with every check green.
+export function partsOf(list: { suites: Suite[] }): string[] {
   const parts = new Set<string>();
-  for (const line of list.split("\n")) {
-    const test = TEST.exec(line);
-    if (test) parts.add(`[${test[1]}] › ${test[2]}`);
-  }
+  const visit = (suite: Suite) => {
+    for (const spec of suite.specs) for (const test of spec.tests) parts.add(`[${test.projectName}] › ${spec.file}`);
+    suite.suites?.forEach(visit);
+  };
+  list.suites.forEach(visit);
   return [...parts].sort();
 }
 
@@ -65,8 +70,8 @@ function main([first, ...logs]: string[]): void {
   }
   const [n, machines] = (/^(\d+)\/(\d+)$/.exec(first ?? "") ?? []).slice(1).map(Number);
   if (!n || !machines || n > machines) throw new Error("usage: npm run e2e:split -- <n>/<machines> | times <log>...");
-  const list = execFileSync("npx", ["playwright", "test", "--list"], { cwd: ROOT, encoding: "utf8", shell: process.platform === "win32" });
-  const share = split(partsOf(list), JSON.parse(readFileSync(TIMES, "utf8")) as Times, machines)[n - 1];
+  const list = execFileSync("npx", ["playwright", "test", "--list", "--reporter=json"], { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, shell: process.platform === "win32" });
+  const share = split(partsOf(JSON.parse(list) as { suites: Suite[] }), JSON.parse(readFileSync(TIMES, "utf8")) as Times, machines)[n - 1];
   if (!share.length) throw new Error(`machine ${n} of ${machines} has nothing to run`);
   console.log(share.join("\n"));
 }

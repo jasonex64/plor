@@ -20,5 +20,4 @@ export default defineConfig({
   timeout: AUDIT_MS,
   // The suite's phone project would run the one test twice; the audit sets its own sizes.
   projects: [{ name: "look-audit", use: { ...devices["Desktop Chrome"] } }],
-  reporter: "list",
 });

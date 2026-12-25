@@ -3,15 +3,17 @@ import { describe, expect, it } from "vitest";
 import { partsOf, split, timesOf } from "./e2e-split.ts";
 
 describe("e2e split", () => {
-  it("lists each file once per screen size, from Playwright's own list", () => {
-    const list = [
-      "Listing tests:",
-      "  [chromium] › feed.e2e.ts:12:1 › a first test",
-      "  [chromium] › feed.e2e.ts:30:3 › a group › a second test @visual",
-      "  [phone] › feed.e2e.ts:30:3 › a group › a second test @visual",
-      "Total: 3 tests in 1 file",
-    ].join("\n");
-    expect(partsOf(list)).toEqual(["[chromium] › feed.e2e.ts", "[phone] › feed.e2e.ts"]);
+  it("lists each file once per screen size, whatever its name, folder or describe blocks", () => {
+    const spec = (file: string, ...projects: string[]) => ({ file, tests: projects.map((projectName) => ({ projectName })) });
+    const suites = [
+      { specs: [spec("feed.e2e.ts", "chromium"), spec("feed.e2e.ts", "chromium")] },
+      { specs: [], suites: [{ specs: [spec("only/in-a.group.e2e.ts", "chromium", "small-phone")] }] },
+    ];
+    expect(partsOf({ suites })).toEqual([
+      "[chromium] › feed.e2e.ts",
+      "[chromium] › only/in-a.group.e2e.ts",
+      "[small-phone] › only/in-a.group.e2e.ts",
+    ]);
   });
 
   it("gives every part to exactly one machine, with or without a time", () => {
