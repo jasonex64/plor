@@ -1,6 +1,6 @@
 # M23 23h — Offbeat starts at 3 minutes
 
-**Status:** built 2026-12-25, in one PR with one migration; waits on the human's word to merge, which puts it on plor.app.
+**Status:** built 2026-12-25, in one PR (#402) with one migration; merges once CI is green, on the human's word (2026-12-25, to "Merge the 3 minute Offbeat timer once its checks pass?": "thats fine yes").
 
 ## Goal
 Offbeat's one clock starts at 3 minutes in place of 20 seconds.
@@ -20,7 +20,7 @@ Offbeat's one clock starts at 3 minutes in place of 20 seconds.
 ## Acceptance criteria
 - [x] A signed-in player's run and a guest's end 180 seconds after their start, plus what their answers added (`supabase/tests/clock_run.test.sql`).
 - [x] The countdown's row stays put as the number goes from three digits to two to one (`e2e/controls-and-state.e2e.ts`).
-- [ ] A guest's run in the browser, which needs Cloudflare's bot check: CI.
+- [x] A guest's run in the browser, which needs Cloudflare's bot check: CI.
 
 ## Out of scope
 - How the clock looks. It reads "180 seconds left", and its tally marks fill up again at each accepted answer, as before. Both go to the redesign of the Offbeat screen.

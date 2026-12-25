@@ -2,7 +2,7 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
-**2026-12-25, the Offbeat-timer session (cloud, `claude/project-thread-rbms1c`). M23 23h (`docs/milestones/M23-23h-three-minutes.md`): Offbeat's clock starts at 3 minutes in place of 20 seconds, in one PR with one migration (`20261226000500_clock_three_minutes.sql`: one function's number, removes nothing). Waits on the human: the word to merge. How the clock looks at three digits is left to the Offbeat redesign session. Nothing left running.**
+**2026-12-25, the Offbeat-timer session (cloud, `claude/project-thread-rbms1c`). M23 23h (`docs/milestones/M23-23h-three-minutes.md`): Offbeat's clock starts at 3 minutes in place of 20 seconds, in one PR with one migration (`20261226000500_clock_three_minutes.sql`: one function's number, removes nothing). It merges when CI is green, on the human's word (#402). How the clock looks at three digits is left to the Offbeat redesign session. Nothing left running.**
 
 **2026-12-25, the database-space session (cloud, `claude/project-thread-79ukam`). M41 (`docs/milestones/M41-clear-old-answers.md`): 41a is merged (#393) and the old WordNet and Wikidata answers are gone from the live database: plor and riftmate use 165 of 500 MB. 41b, in its own PR with no migration, takes the scripts and files that imported them out of the repo; `npm run base` now loads the researched lists and the dictionary only. Waits on the human: the word to merge 41b. Nothing left running.**
 
