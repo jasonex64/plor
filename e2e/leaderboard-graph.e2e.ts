@@ -237,7 +237,7 @@ test("the Friends leaderboard switches to each week's race; a tap or Find picks 
   await expect(table.getByRole("columnheader")).toHaveText(["Player", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
   await expect(table.getByRole("row").nth(1)).toHaveText(["Ana", "5", "11", "14", "18", "24", "31", "36"].join(""));
   await expect(table.getByRole("row").nth(2)).toHaveText(["You", "4", "7", "13", "18", "22", "28", "35"].join(""));
-  expect((await table.boundingBox())!.width).toBeLessThanOrEqual(1);
+  expect((await table.locator("xpath=..").boundingBox())!.width).toBeLessThanOrEqual(1);
   const rows = week(page, "Last week").getByRole("listitem");
   await expect(rows.nth(0)).toContainText("Ana");
   await expect(rows.nth(0)).toContainText("36");

@@ -102,29 +102,32 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // The running totals by place, a dash on a day the viewer is still playing (answer 28): what the graph draws, as text.
 export function RaceTable({ label, week }: { label: string; week: Week }) {
   return (
-    <table className="sr-only">
-      <caption>{label}, running totals by day</caption>
-      <thead>
-        <tr>
-          <th scope="col">Player</th>
-          {DAYS.slice(0, week.days).map((d) => (
-            <th key={d} scope="col">
-              {d}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {week.entries.map((e) => (
-          <tr key={e.username}>
-            <th scope="row">{e.you ? "You" : e.name}</th>
-            {running(e.daily).map((sum, i) => (
-              <td key={i}>{week.hidden.includes(i) ? "–" : sum}</td>
+    // A table keeps its cells' width whatever its own is set to, so the box around it is what is hidden.
+    <div className="sr-only">
+      <table>
+        <caption>{label}, running totals by day</caption>
+        <thead>
+          <tr>
+            <th scope="col">Player</th>
+            {DAYS.slice(0, week.days).map((d) => (
+              <th key={d} scope="col">
+                {d}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {week.entries.map((e) => (
+            <tr key={e.username}>
+              <th scope="row">{e.you ? "You" : e.name}</th>
+              {running(e.daily).map((sum, i) => (
+                <td key={i}>{week.hidden.includes(i) ? "–" : sum}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
