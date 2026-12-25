@@ -1,6 +1,6 @@
 /* The live rooms' look (docs/milestones/M33-33b-rooms.md): the approved crayon mock's "room" screen, drawing pad, chat
-   drawer, bubbles and decor, with its sizes and colours (docs/research/mocks/33a/favorites-scribble.html). Only what a
-   room needs is here: no cards, tricks, ring or stack. Every rule starts at .frame, so the site's own rules for buttons,
+   drawer, bubbles and decor, with its sizes and colours (docs/research/mocks/33a/favorites-scribble.html), and below
+   them the match's screens from the same mock (docs/milestones/M33-33c-match.md, 33c-2). Every rule starts at .frame, so the site's own rules for buttons,
    fields, paragraphs and <main> (globals.css) don't reach in, whatever order the stylesheets load in. */
 
 /* ---------- the sheet: the whole window, light paper in every theme ---------- */
@@ -179,6 +179,368 @@ html:has(.frame) { scrollbar-gutter: auto; }
 .frame .chatform { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; }
 .frame .send { width: 48px; height: 48px; display: grid; place-items: center; color: var(--sheet); }
 
+/* ==========================================================================================================
+   The match (docs/milestones/M33-33c-match.md, 33c-2): the fourth mock's screens, with its sizes
+   (docs/research/mocks/33a/favorites-scribble.html). What differs from it says so.
+   ========================================================================================================== */
+.frame .gcode { font: 20px/1 var(--disp); letter-spacing: 2px; color: var(--soft); margin-right: 8px; }
+.frame .matchnote { flex: none; position: relative; z-index: 2; padding: 2px 16px; text-align: center; color: var(--ink); }
+.frame .sway > .rb { animation: sway 2.8s ease-in-out infinite alternate; animation-delay: var(--ph, 0s); }
+@keyframes sway { from { transform: translateY(-1.5px) rotate(-1deg); } to { transform: translateY(1.5px) rotate(1deg); } }
+.frame .playing .decor { display: none; }
+.frame .topline { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.frame .topline .title { margin-right: auto; }
+.frame .timer { display: flex; align-items: center; gap: 6px; flex: none; }
+.frame .timer .ic { width: 22px; height: 22px; }
+.frame .tbar { width: 96px; height: 12px; }
+.frame .tbar i { display: block; height: 100%; width: 100%; background: var(--ink); border-radius: 6px; transform-origin: left; }
+.frame .timer b { min-width: 44px; height: 34px; padding: 0 7px; display: grid; place-items: center; font: 400 23px/1 var(--disp); font-variant-numeric: tabular-nums; }
+.frame .timer.low b { animation: tick .45s infinite alternate; }
+.frame .timer.off { opacity: .3; }
+@keyframes tick { to { transform: scale(1.18); } }
+/* every number: ink on paper white. Plus is a round chip, minus a solid ink ticket. */
+.frame .chip { min-width: 34px; height: 34px; padding: 0 7px; display: inline-grid; place-items: center; font: 400 23px/1 var(--disp); font-variant-numeric: tabular-nums; color: var(--ink); }
+.frame .chip.dark { color: var(--sheet); }
+.frame .chip.minus { min-width: 44px; height: 30px; }
+.frame .chip .ic { width: 20px; height: 20px; }
+
+/* ---------- the lobby: the host's settings (not in the mock; the room's own label and field) ---------- */
+.frame .settings { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 10px; }
+.frame .settings .field { padding: 0 6px 0 10px; }
+.frame .settings select {
+  display: block; width: 100%; min-width: 0; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; outline: none;
+  font: 19px/1 var(--body); color: var(--ink); cursor: pointer; text-overflow: ellipsis;
+}
+.frame .settings .note { grid-column: 1 / -1; min-height: 0; }
+.frame .settled { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; margin: 0; font-size: 17px; }
+.frame .settled div { display: flex; gap: 5px; }
+.frame .settled dt { color: var(--soft); }
+.frame .settled dd { margin: 0; }
+
+/* ---------- before the cards: write, pick, answer, and waiting for the others ---------- */
+.frame .seat .tick { position: absolute; top: -4px; left: 50%; margin-left: 14px; width: 28px; height: 28px; min-width: 0; padding: 0; z-index: 2; animation: pop .3s; }
+.frame .seat .tick .ic { width: 17px; height: 17px; stroke-width: 3.2; }
+.frame .steps { font: 20px/1 var(--disp); color: var(--soft); }
+.frame .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.frame .pickcard { min-height: 230px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.frame .from { display: flex; align-items: center; gap: 6px; font-size: 17px; color: var(--soft); }
+.frame .cat { margin: auto 0; font: 30px/1.1 var(--disp); overflow-wrap: anywhere; }
+.frame .pickcard .tick { width: 36px; height: 36px; visibility: hidden; }
+.frame .pickcard .tick .ic { width: 36px; height: 36px; stroke-width: 3; }
+.frame .pickcard.chosen .tick { visibility: visible; }
+.frame .pickcard.chosen .from { color: var(--ink); }
+:root .frame .pickcard.passed { opacity: .4; }
+.frame .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.frame .tab { min-height: 44px; padding: 0 8px; font: 18px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame .alist { display: flex; flex-direction: column; gap: 8px; }
+.frame .arow { display: grid; grid-template-columns: 40px minmax(0, 1fr) 44px 44px; gap: 6px; align-items: center; }
+.frame .arow.hate { margin-top: 10px; padding-top: 12px; }
+.frame .hateline { position: absolute; left: 0; right: 0; top: 0; height: 3px; }
+.frame .badge { width: 40px; height: 40px; display: grid; place-items: center; font: 24px/1 var(--disp); }
+.frame .badge.dark { color: var(--sheet); }
+.frame .amove { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
+.frame .amove.drag { position: relative; z-index: 3; }
+.frame .grip { width: 44px; height: 48px; display: grid; place-items: center; touch-action: none; cursor: grab; color: var(--soft); }
+.frame .mv { width: 44px; height: 48px; display: grid; place-items: center; }
+:root .frame .mv:disabled { opacity: .3; }
+
+/* ---------- play: portraits in a ring round the edge of the screen, the middle left open ---------- */
+.frame .play { overflow: hidden; overflow: clip; gap: 6px; padding: 2px 12px 8px; }
+.frame .trickbar { flex: none; position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding-bottom: 8px; }
+.frame .obj { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 8px; font: 19px/1 var(--disp); white-space: nowrap; animation: markin .45s; }
+.frame .hid { visibility: hidden; }
+.frame .opic { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--ink); stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+.frame .where { display: inline-flex; align-items: center; gap: 7px; font: 19px/1 var(--disp); color: var(--soft); white-space: nowrap; }
+.frame .trickbar .where { margin-right: auto; }
+.frame .pips { display: inline-flex; gap: 4px; }
+.frame .pips i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
+.frame .pips i.on { background: var(--ink); }
+.frame .trickbar .tbar { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: 5px; }
+
+.frame .scene { flex: 1; min-height: 0; position: relative; z-index: 0; }
+.frame .pseat { z-index: 3; position: absolute; transform: translate(-50%, -50%); width: var(--sw); height: var(--sh); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.frame .who { position: relative; display: block; line-height: 0; }
+.frame .pseat .av { width: var(--avs); height: var(--avs); }
+.frame .sname { font: var(--nfs)/1 var(--disp); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame .pseat .score { position: absolute; right: -12px; top: -7px; min-width: 28px; height: 28px; padding: 0 4px; font-size: 19px; z-index: 2; }
+.frame .score.bump { animation: bump .5s; }
+/* whose turn it is: a dashed ink ring that breathes, a pencil mark, and the name in ink. Who is next gets a small tag. */
+.frame .tring { position: absolute; inset: -7px; z-index: 1; pointer-events: none; }
+.frame .nowmark { position: absolute; left: -11px; top: -8px; width: 28px; height: 28px; min-width: 0; padding: 0; z-index: 3; animation: pop .3s; }
+.frame .nowmark .ic { width: 16px; height: 16px; stroke-width: 2.6; }
+.frame .nextmark { position: absolute; left: -16px; top: -8px; z-index: 3; padding: 2px 6px 3px; font: 14px/1 var(--disp); color: var(--ink); white-space: nowrap; }
+.frame .pseat.turn .sname { padding: 2px 8px 3px; border-radius: 9px 12px 8px 11px; background: var(--ink); color: var(--sheet); }
+/* Away (not the mock's, which has nobody leave): the portrait fades as in the lobby. */
+.frame .pseat.away .av, .frame .foot.away .av { opacity: .4; }
+/* what a trick gave or took, left on the seat it went to; and the winner's crown, on the scorer's own picture wherever it shows */
+.frame .pseat .gain { position: absolute; left: -15px; top: -8px; z-index: 3; min-width: 32px; height: 28px; padding: 0 4px; font-size: 20px; animation: markin .45s; }
+.frame .wincrown { position: absolute; left: 50%; top: 0; z-index: 4; width: 130%; min-width: 24px; max-width: 46px; transform: translate(-50%, -58%) rotate(-9deg); pointer-events: none; animation: crownin .45s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.frame .pseat .wincrown { width: 56%; transform: translate(-50%, -45%) rotate(-9deg); }
+.frame .ptab .wincrown { width: 105%; min-width: 22px; transform: translate(-50%, -74%) rotate(-9deg); }
+.frame .wincrown svg { display: block; width: 100%; fill: var(--sheet); stroke: var(--ink); stroke-width: 2.3; stroke-linejoin: round; }
+@keyframes crownin { from { transform: translate(-50%, -120%) rotate(-9deg); opacity: 0; } }
+.frame .pseat.hit .who { animation: shake .5s; }
+@keyframes shake { 25% { transform: translateX(-4px) rotate(-5deg); } 75% { transform: translateX(4px) rotate(5deg); } }
+.frame .flyer { position: fixed; z-index: 40; pointer-events: none; transform: translate(-50%, -50%); }
+.frame .flyer .chip { min-width: 40px; height: 38px; padding: 0 6px; font-size: 26px; }
+@keyframes bump { 40% { transform: scale(1.7); } }
+.frame .pseat .tick { position: absolute; left: -9px; top: -7px; width: 26px; height: 26px; min-width: 0; padding: 0; z-index: 3; animation: pop .3s; }
+.frame .pseat .tick .ic { width: 16px; height: 16px; stroke-width: 3.4; }
+.frame .pseat.watcher { color: var(--soft); }
+.frame .ring .pseat.watcher { width: 56px; height: 54px; }
+.frame .ring .pseat.watcher .av { width: 30px; height: 30px; }
+.frame .ring .pseat.watcher .sname { font-size: 15px; }
+.frame .eye { position: absolute; right: -14px; top: -6px; width: 18px; height: 18px; }
+@keyframes markin { from { transform: scale(.4); } 60% { transform: scale(1.25); } }
+.frame .gd { position: absolute; }
+
+/* the words at the top of the middle: whose turn it is, and what the trick is worth */
+.frame .status { position: absolute; left: var(--mx); top: var(--sy); width: var(--mw); height: var(--sth); z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; font: 22px/1 var(--disp); text-align: center; }
+.frame .pot { flex: none; min-width: 32px; height: 30px; padding: 0 4px; font-size: 20px; }
+.frame .sline { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.frame .ssub { font: 16px/1 var(--body); color: var(--soft); }
+.frame .ssub:empty { display: none; }
+.frame .status.loud .stext { padding: 6px 18px 8px; border-radius: 15px 19px 13px 18px; background: var(--ink); color: var(--sheet); font-size: 28px; transform: rotate(-1.5deg); animation: markin .45s; }
+.frame .revealing .status { display: none; }
+
+/* A played card's place: the tag of who PLAYED it (their colour, picture and name) over the card, which is in its
+   WRITER's colour. Places are in the order of play. While cards are being laid they share the middle with the hand;
+   for the reveal the hand tucks away and they take all of it. */
+.frame .spot { position: absolute; z-index: 1; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 3px; transition: left .35s, top .35s, width .35s, height .35s, transform .45s, opacity .45s; }
+.frame .snap .spot { transition: none; }
+.frame .ph { flex: 1; min-height: 0; display: grid; place-items: center; color: var(--soft); font: 16px/1 var(--disp); text-align: center; }
+.frame .spot .ph .ic { width: 40%; height: 40%; max-width: 34px; max-height: 34px; stroke-width: 2.2; animation: bob 1.2s ease-in-out infinite alternate; }
+.frame .spot.wait .phead { opacity: .5; }
+.frame .spot.wait.now .phead { opacity: 1; }
+.frame .spot.laid > * { animation: layin .45s cubic-bezier(.2, .9, .3, 1) backwards; }
+@keyframes layin { from { transform: translate(calc(var(--fx) * .3), calc(var(--fy) * .3)); opacity: 0; } }
+.frame .phead { flex: none; height: var(--hh2); display: flex; align-items: center; gap: 4px; min-width: 0; }
+.frame .ptab { display: inline-flex; align-items: center; gap: 4px; min-width: 0; height: 100%; padding: 0 8px 0 2px; }
+.frame .pwho { position: relative; flex: none; line-height: 0; }
+.frame .ptab .av { width: var(--hav); height: var(--hav); }
+.frame .pname { font: var(--hfs)/1 var(--disp); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame .x2 { flex: none; min-width: 28px; height: 22px; padding: 0 3px; font-size: 16px; }
+.frame .tight .x2 { min-width: 21px; height: 17px; padding: 0 1px; font-size: 13px; }
+.frame .x2.miss { text-decoration: line-through; text-decoration-thickness: 2px; }
+.frame .phead .delta { flex: none; margin-left: auto; min-width: 30px; height: 26px; padding: 0 3px; font-size: 19px; animation: markin .4s; }
+.frame .tight .phead .delta { display: none; }
+.frame .pcards { flex: 1; min-height: 0; display: flex; gap: 6px; }
+.frame .spot.piled .pcards { flex-direction: column; }
+.frame .tcard { flex: 1; min-width: 0; min-height: 0; padding: var(--tp); display: flex; flex-direction: column; gap: 2px; }
+.frame .tcard .cCat { font-size: var(--cfs); }
+.frame .tcard .cAns { font-size: var(--tfs); }
+.frame .cFoot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; min-height: var(--wav); }
+.frame .tcard .cBy { display: flex; align-items: center; gap: 4px; font-size: var(--bfs); line-height: 1; }
+.frame .tcard .cBy .av { width: var(--wav); height: var(--wav); }
+/* the rank's place is kept free from the start of the reveal; the rank itself is not on the page until it turns */
+.frame .rslot { display: none; flex: none; width: var(--rk); height: var(--rk); place-items: center; }
+.frame .ranks .rslot { display: grid; }
+.frame .rank { width: var(--rk); height: var(--rk); min-width: 0; padding: 0; font-size: var(--rkf); animation: rankin .45s cubic-bezier(.3, 1.5, .5, 1); }
+.frame .rank small { font-size: .6em; margin-right: 1px; }
+.frame .rank .ic { width: 62%; height: 62%; }
+/* a short card (a full table on a phone): the answer beside its rank, the category and the writer's picture under them */
+.frame .tcard.strip { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: 0 4px; }
+.frame .tcard.strip .cFoot { display: contents; }
+.frame .tcard.strip .cAns { grid-area: 1 / 1; }
+.frame .tcard.strip .rslot { grid-area: 1 / 2; align-self: center; }
+.frame .tcard.strip .cCat { grid-area: 2 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame .tcard.strip .cBy { grid-area: 2 / 2; justify-self: end; }
+.frame .tcard.strip .cBy span:not(.av), .frame .tcard.slim .cBy span:not(.av) { display: none; }
+/* a card with room for a line or two (Pairs with a full table on a phone, while the hand is up): the answer whole, then
+   as much of the category as fits, the writer's picture, the rank. Not the mock's: the answer may take a second line
+   here, where the mock kept it to one and wrote it smaller. */
+.frame .tcard.slim { flex-direction: row; align-items: center; gap: 5px; padding: 0 6px; }
+.frame .tcard.slim .cAns { order: -1; flex: 0 1 auto; align-self: stretch; }
+.frame .tcard.slim .cAns > span { width: auto; max-width: 100%; }
+.frame .tcard.slim .cCat { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
+.frame .nocat .tcard.slim .cCat { visibility: hidden; }
+.frame .tcard.slim .cFoot { display: contents; }
+.frame .tcard.slim .cBy { flex: none; }
+@keyframes flip { from { transform: rotateY(90deg) scale(1.1); } }
+@keyframes rankin { from { transform: rotateY(90deg) scale(1.7); } }
+/* the call: the cards that lost step back and fade; a winner lifts, its card goes paper white inside its PLAYER's colour */
+.frame .spot.lose { opacity: .5; transform: translate(-50%, -50%) scale(.93); }
+.frame .spot.win { z-index: 2; transform: translate(-50%, calc(-50% - 5px)) scale(1.02); }
+.frame .spot.lose.fined { opacity: .85; }
+.frame .nextup { position: absolute; left: var(--ncx); top: var(--ncy); z-index: 1; transform: translate(-50%, -50%); }
+
+/* the reveal's own words, where the status was: first the rule, then who takes it, why, and any wrong Double */
+.frame .call { position: absolute; left: var(--mx); top: var(--sy); width: var(--mw); height: var(--sth); z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; }
+.frame .revealing .call { display: flex; }
+.frame .rule { display: inline-flex; align-items: center; gap: 8px; font: 21px/1.05 var(--disp); color: var(--soft); text-align: left; }
+.frame .rule .opic { width: 34px; height: 34px; stroke: var(--soft); }
+.frame .rule small { display: block; font: 16px/1.1 var(--body); }
+.frame .banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 8px; max-width: 100%; padding: 7px 14px 9px; font: 28px/1 var(--disp); animation: callin .4s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes callin { from { transform: scale(.7); opacity: 0; } }
+.frame .bwho { position: relative; flex: none; line-height: 0; }
+.frame .bwho .av { width: 44px; height: 44px; }
+.frame .btags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.frame .btag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 3px; font-size: 21px; }
+.frame .btag.bare { padding: 2px 3px; }
+.frame .btag .av { width: 28px; height: 28px; }
+.frame .pts { height: 36px; min-width: 40px; padding: 0 10px; display: inline-grid; place-items: center; font: 26px/1 var(--disp); white-space: nowrap; }
+.frame .why { font: 18px/1.1 var(--body); }
+.frame .why b { display: block; font-weight: 400; }
+.frame .fine { display: inline-flex; align-items: center; gap: 5px; padding: 3px 5px 4px 10px; font: 19px/1 var(--disp); color: var(--sheet); white-space: nowrap; animation: markin .4s; }
+.frame .fine .pts { flex: none; height: 26px; min-width: 30px; padding: 0 7px; font-size: 19px; color: var(--ink); }
+.frame .fine .av { width: 22px; height: 22px; }
+
+/* objective cards */
+.frame .ocard { padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: var(--ink); }
+.frame .ocard .opic { width: 60px; height: 60px; stroke-width: 3.6; }
+.frame .oname { font: 28px/1 var(--disp); }
+.frame .oline { font-size: 17px; line-height: 1.15; color: var(--soft); }
+.frame .kick { font-size: 16px; color: var(--soft); }
+.frame .ocard.big { width: min(370px, 100%); padding: 14px 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 4px; text-align: left; }
+.frame .ocard.big .opic { grid-row: 1 / 3; align-self: center; width: 76px; height: 76px; }
+.frame .ocard.big .oname { align-self: end; font-size: 36px; }
+.frame .ocard.big .oline { align-self: start; font-size: 19px; }
+.frame .ocard.mini { width: 176px; padding: 10px 10px 12px; gap: 3px; }
+.frame .ocard.mini .opic { width: 46px; height: 46px; stroke-width: 3.8; }
+.frame .ocard.mini .oname { font-size: 23px; }
+.frame .ocard.mini .oline { font-size: 15px; }
+.frame .moment { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); height: var(--calm); z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.frame .moment > .kick { display: flex; align-items: center; gap: 8px; font: 24px/1 var(--disp); color: var(--ink); }
+.frame .moment > .kick .av { width: 40px; height: 40px; }
+.frame .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(460px, 100%); }
+.frame .mix { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; font: 20px/1 var(--disp); color: var(--soft); }
+.frame .mixrow { display: flex; gap: 4px; }
+.frame .mix .chip { min-width: 28px; width: 28px; height: 28px; padding: 0; font-size: 19px; }
+.frame .mix .chip .ic { width: 17px; height: 17px; }
+.frame .land { animation: land .55s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes land { from { transform: scale(2.6) rotate(-10deg); opacity: 0; } }
+
+/* a chat line, for a moment, by whoever said it: beside the portrait, or over or under it */
+.frame .pbub { position: absolute; z-index: 5; padding: 5px 10px 6px; font: 17px/1.1 var(--body); color: var(--ink); overflow-wrap: anywhere; animation: bubin .25s cubic-bezier(.3, 1.5, .5, 1); }
+.frame .pbub .tail { top: auto; left: auto; transform: none; }
+.frame .pbub[data-side="td"] .tail { bottom: -8px; left: clamp(8px, calc(var(--tx) - 7px), calc(100% - 22px)); }
+.frame .pbub[data-side="tu"] .tail { top: -8px; left: clamp(8px, calc(var(--tx) - 7px), calc(100% - 22px)); transform: rotate(180deg); }
+.frame .pbub[data-side="tl"] .tail { left: -10px; top: calc(50% - 5px); transform: rotate(90deg); }
+.frame .pbub[data-side="tr"] .tail { right: -10px; top: calc(50% - 5px); transform: rotate(-90deg); }
+
+.frame .watchnote { flex: none; min-height: 48px; display: grid; place-items: center; font: 22px/1 var(--disp); color: var(--soft); }
+
+/* ---------- the hand, and under it the row you sit in ---------- */
+.frame .hand { --hw: 86px; --hh: 118px; --handh: 136px; flex: none; position: relative; z-index: 2; height: var(--handh); touch-action: none; transition: height .3s, opacity .3s; }
+/* while the table reads the cards the hand tucks away, and the middle takes its room */
+.frame .revealing .hand, .frame .stackshow .hand { height: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+.frame .stackshow .hand { transition: none; }
+.frame .stackshow .ring { display: none; }
+.frame .pbar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.frame .barl, .frame .barr { display: none; align-items: center; gap: 14px; min-width: 0; }
+.frame .barr { justify-content: flex-end; gap: 6px; }
+.frame .me { display: grid; place-items: center; }
+.frame .me .pseat { position: relative; transform: none; width: auto; height: auto; --avs: 50px; }
+.frame .hcard {
+  position: absolute; top: 0; width: var(--hw); height: var(--hh); padding: 7px 8px 6px; text-align: left; color: var(--ink);
+  transform: translateY(var(--y, 0)) rotate(var(--rot, 0deg)); transform-origin: 50% 100%;
+  transition: transform .16s cubic-bezier(.3, 1.3, .5, 1);
+}
+/* a held card rocks as a whole, words and all; the button round it stays put, so it is easy to hit */
+.frame .hcard > .rb, .frame .hcard > .face, .frame .hcard > .spine { animation: drift 3.2s ease-in-out var(--ph, 0s) infinite alternate; }
+@keyframes drift { from { translate: 0 -1.5px; rotate: -.8deg; } to { translate: 0 1.5px; rotate: .8deg; } }
+.frame .hcard:hover, .frame .hcard:focus-visible { transform: translateY(calc(var(--y, 0px) - 12px)) rotate(var(--rot, 0deg)); }
+.frame .hcard:focus-visible { z-index: 19 !important; }
+/* a hovered card keeps the pointer while it lifts, so it cannot flicker at its edge */
+.frame .hcard:hover::after { content: ""; position: absolute; inset: -4px -4px -16px; }
+.frame .hcard.up { transform: translateY(var(--lift)) scale(var(--grow)); z-index: 20 !important; }
+.frame .face { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+.frame .cCat { flex: none; font-size: 13px; line-height: 1.12; }
+/* an answer sits in the room its card leaves it; the script shrinks the writing until it fits (match-parts.tsx, Answer).
+   Not the mock's: at the smallest size a word too long for its line breaks, where the mock wrote smaller still. */
+.frame .cAns { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; font: 19px/1.05 var(--disp); }
+.frame .cAns > span { display: block; width: 100%; overflow-wrap: normal; }
+.frame .cAns[data-broke] > span { overflow-wrap: anywhere; }
+.frame .cBy { flex: none; font-size: 15px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame .spine { display: none; position: absolute; left: 3px; top: 8px; bottom: 8px; width: 24px; writing-mode: vertical-rl; transform: rotate(180deg); font: 16px/24px var(--disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: end; }
+.frame .tight .hcard:not(.up):not(:last-child) .face { visibility: hidden; }
+.frame .tight .hcard:not(.up):not(:last-child) .spine { display: block; }
+.frame .hcard.deal { animation: deal .42s cubic-bezier(.3, 1.3, .5, 1) var(--dd, 0s) backwards; }
+@keyframes deal { from { transform: translateY(-90px) rotate(-16deg); opacity: 0; } }
+.frame .hcard.toss { transform: translateY(-130px) rotate(22deg) scale(.8) !important; opacity: 0; pointer-events: none; transition: transform .32s ease-in, opacity .32s; }
+
+/* ---------- the Stack ---------- */
+.frame .stackstage { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.frame .sboard { width: 100%; max-width: 780px; padding: 6px 12px 4px; display: flex; flex-direction: column; gap: 4px; color: var(--sheet); }
+.frame .srow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.frame .slot { height: calc(var(--sloth) + 30px); padding-top: 30px; position: relative; }
+.frame .slot .ph, .frame .scard { display: block; width: 100%; height: 100%; }
+.frame .paychip { position: absolute; left: 50%; top: 1px; margin-left: -15px; min-width: 30px; height: 26px; padding: 0 4px; font-size: 18px; color: var(--sheet); transition: transform .15s; }
+.frame .paychip.now { color: var(--ink); transform: scale(1.15); }
+.frame .scard { padding: 7px 8px 6px; text-align: left; color: var(--ink); transition: transform .14s; }
+:root .frame .scard:disabled { color: var(--ink); }
+.frame .scard.sel { transform: translateY(-5px); }
+.frame .sboard :focus-visible { outline-color: var(--sheet); }
+.frame .sctl { white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; line-height: 1; }
+.frame .sctl i { flex: 1; height: 0; border-top: 2px dashed rgba(255, 250, 240, .5); }
+.frame .sctl button { width: 46px; height: 44px; display: grid; place-items: center; color: var(--sheet); }
+:root .frame .sctl button:disabled { color: var(--sheet); opacity: .28; }
+/* its reveal: towers side by side where they are wide enough to read ... */
+.frame .sreveal { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
+.frame .skyboard { position: relative; padding: 12px 10px 10px 42px; }
+.frame .levels { position: absolute; left: 6px; bottom: 10px; width: 30px; }
+.frame .levels .chip { position: absolute; left: 0; min-width: 30px; height: 26px; padding: 0 3px; font-size: 19px; color: var(--sheet); }
+.frame .towers, .frame .feet { display: flex; justify-content: center; gap: var(--tg); }
+.frame .feet { padding: 0 10px 0 42px; }
+.frame .tower { width: var(--tw); height: var(--th); flex: none; position: relative; display: flex; flex-direction: column-reverse; gap: var(--sg); }
+.frame .tower::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: -4px; border-top: 2px dashed rgba(255, 250, 240, .45); }
+.frame .slab { height: var(--slh); flex: none; position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 2px 6px 2px 5px; color: #8d8172; transition: transform .75s cubic-bezier(.35, 0, .6, 1), opacity .75s; animation: slabin .35s backwards cubic-bezier(.3, 1.3, .5, 1); }
+.frame .slab.face { height: var(--slh); animation: flip .45s; color: var(--ink); flex-direction: row; }
+.frame .slab .ic { width: 18px; height: 18px; stroke-width: 2; }
+.frame .slab .chip { min-width: var(--srk); width: var(--srk); height: var(--srk); padding: 0; font-size: var(--srf); flex: none; }
+.frame .slab .chip .ic { width: 60%; height: 60%; }
+.frame .slab .cAns { align-self: stretch; font-size: var(--sfs); line-height: 1; }
+@keyframes slabin { from { transform: translateY(-40px); opacity: 0; } }
+.frame .tower.fell .slab { opacity: .5; }
+.frame .foot { width: var(--tw); flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.frame .foot .who { line-height: 0; }
+.frame .foot .av { width: var(--fav); height: var(--fav); }
+.frame .foot .sname { font: 18px/1 var(--disp); }
+.frame .foot .score { min-width: 28px; height: 26px; padding: 0 4px; font-size: 19px; }
+.frame .pay { min-width: 32px; height: 26px; padding: 0 3px; font-size: 18px; animation: markin .45s; }
+.frame .foot .pay { position: absolute; right: -16px; top: -8px; z-index: 3; }
+.frame .foot.fell { opacity: .45; }
+/* ... and on a narrow screen a row for each player, so every answer can still be read */
+.frame .sreveal.rows { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) 34px; gap: var(--rg) 4px; align-items: center; padding: 7px 4px 7px 0; }
+.frame .inkback { grid-column: 2 / 4; margin: -7px -4px -7px -2px; align-self: stretch; }
+.frame .payslot { grid-column: 3; display: grid; place-items: center; }
+.frame .rows .foot { grid-column: 1; width: auto; gap: 0; }
+/* three to a line: the rank sits on the card's corner, so the answer has its whole width */
+.frame .three .slab { padding-left: 6px; }
+.frame .three .slab .chip { position: absolute; left: -3px; top: -5px; z-index: 1; min-width: 18px; width: 18px; height: 18px; font-size: 14px; }
+.frame .three .slab .cAns > span { text-indent: 12px; }
+.frame .rows .foot .sname { display: none; }
+.frame .rows .foot .score { min-width: 26px; height: 22px; font-size: 17px; }
+.frame .rows .tower { grid-column: 2; width: auto; height: auto; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--sg); padding: 0 0 0 6px; }
+.frame .rows .tower.fell .slab { opacity: .6; }
+.frame .rows .tower::before { display: none; }
+
+/* ---------- the end ---------- */
+.frame .endcols { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; width: 100%; max-width: 780px; margin: 0 auto; }
+.frame .endcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.frame .board { display: flex; flex-direction: column; gap: 8px; }
+.frame .brow { display: grid; grid-template-columns: 22px 36px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; padding: 0 8px 0 10px; animation: laid .4s backwards; }
+@keyframes laid { from { transform: translateY(26px) scale(.9); opacity: 0; } }
+.frame .place { font: 22px/1 var(--disp); }
+.frame .brow .av { width: 36px; height: 36px; }
+.frame .bn { font: 21px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame .crown { position: absolute; left: 30px; top: -12px; width: 26px; height: 26px; z-index: 2; }
+.frame .crown svg { width: 100%; height: 100%; fill: var(--sheet); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.frame .revtabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.frame .revtab { width: 48px; height: 48px; display: grid; place-items: center; }
+.frame .revtab .av { width: 40px; height: 40px; }
+.frame .revtab[aria-selected="true"] { outline: 3px solid var(--ink); outline-offset: 0; border-radius: 50%; }
+.frame .revname { font: 22px/1 var(--disp); margin-left: 6px; }
+.frame .revlists { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 12px; }
+.frame .rev { padding: 10px 10px 12px; min-width: 0; }
+.frame .rev h3 { margin: 0 0 6px; font: 400 19px/1.1 var(--disp); overflow-wrap: anywhere; }
+.frame .rev li { display: flex; gap: 7px; align-items: center; min-height: 27px; font-size: 17px; line-height: 1.1; animation: laid .35s backwards; }
+.frame .rev li .chip { min-width: 22px; width: 22px; height: 22px; padding: 0; font-size: 16px; flex: none; }
+.frame .rev li .chip .ic { width: 13px; height: 13px; }
+.frame .rev li > span:last-child { overflow-wrap: anywhere; min-width: 0; }
+.frame .endactions { width: 100%; max-width: 780px; margin: auto auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 6px; }
+.frame .endactions .waiting { grid-column: 1 / -1; }
+
 /* ---------- phone ---------- */
 @media (max-width: 899px) {
   .frame .screen { padding: 6px 14px 12px; margin-bottom: 58px; }
@@ -192,7 +554,61 @@ html:has(.frame) { scrollbar-gutter: auto; }
   .frame .wordmark { font-size: 26px; padding-bottom: 4px; }
   .frame .dcol { display: none; }
   .frame .dlamp { display: block; position: absolute; left: 150px; top: -3px; width: 48px; }
+  .frame .game:has(.gcode) .dlamp { display: none; }
   .frame .dband { display: flex; }
+  .frame .screen.play { margin-bottom: 0; padding: 0 4px 6px; }
+  .frame .hand { --lift: -34px; --grow: 1.2; }
+  .frame .stackshow .trickbar { display: none; }
+  .frame .settings { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 8px; }
+  .frame .settings > label { grid-column: span 2; }
+  .frame .settings > label:nth-child(n + 4) { grid-column: span 3; }
+  .frame .pickcard { min-height: 250px; }
+  .frame .cat { font-size: 26px; }
+  .frame .endcols { grid-template-columns: 1fr; gap: 16px; }
+  .frame .obj { font-size: 18px; padding: 0 9px 0 6px; }
+  .frame .where { font-size: 17px; }
+  .frame .trickbar, .frame .pbar { margin: 0 6px; }
+  .frame .eye { right: -9px; }
+  .frame .status { font-size: 20px; }
+  .frame .status.loud .stext { font-size: 25px; padding: 5px 16px 7px; }
+  .frame .ssub { font-size: 15px; }
+  .frame .banner { padding: 5px 8px 7px; font-size: 22px; gap: 4px 5px; }
+  .frame .bwho .av { width: 36px; height: 36px; }
+  .frame .btag { font-size: 18px; padding: 1px 7px 1px 2px; }
+  .frame .btag .av { width: 24px; height: 24px; }
+  .frame .btags { gap: 3px 4px; }
+  .frame .btag.bare { padding: 1px; }
+  .frame .btag.bare .av { width: 20px; height: 20px; }
+  .frame .pts { height: 30px; min-width: 34px; padding: 0 6px; font-size: 21px; }
+  .frame .why { font-size: 16px; }
+  .frame .fine { font-size: 17px; }
+  .frame .rule { font-size: 19px; }
+  .frame .rule small { font-size: 15px; }
+  .frame .pseat .gain { left: -11px; min-width: 28px; height: 26px; font-size: 18px; }
+  .frame .nextmark { left: -10px; font-size: 13px; padding: 1px 5px 2px; }
+  .frame .pseat .score { right: -9px; min-width: 26px; height: 26px; font-size: 18px; }
+  .frame .pseat .tick { left: -7px; width: 24px; height: 24px; }
+  /* Not the mock's, whose crown on a card's tag was as small as 22px on a phone
+     (docs/milestones/M33-33c-match.md, 33c-2: the mock's weak spots). */
+  .frame .ptab .wincrown { min-width: 30px; transform: translate(-50%, -66%) rotate(-9deg); }
+  .frame .ocard.big { padding: 12px 14px; }
+  .frame .ocard.big .opic { width: 62px; height: 62px; }
+  .frame .ocard.big .oname { font-size: 28px; }
+  .frame .ocard.big .oline { font-size: 17px; }
+  .frame .two { grid-template-columns: 1fr; gap: 10px; width: calc(100% - 10px); }
+  .frame .two .ocard { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; padding: 10px 14px; text-align: left; }
+  .frame .two .ocard .opic { grid-row: 1 / 3; align-self: center; width: 50px; height: 50px; }
+  .frame .two .ocard .oname { align-self: end; font-size: 24px; }
+  .frame .two .ocard .oline { align-self: start; font-size: 16px; }
+  .frame .mix { font-size: 18px; }
+  .frame .mixrow { gap: 2px; }
+  .frame .mix .chip { min-width: 23px; width: 23px; height: 23px; font-size: 16px; }
+  .frame .mix .chip .ic { width: 14px; height: 14px; }
+  .frame .srow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .frame .sboard { padding: 4px 8px 2px; }
+  .frame .scard { padding: 6px 6px 4px; }
+  .frame .scard .cAns { font-size: 17px; }
+  .frame .scard .cBy { font-size: 13px; line-height: 14px; }
 }
 @media (min-width: 900px) {
   .frame .seat .av, .frame .drawbtn { width: 88px; height: 88px; }
@@ -202,11 +618,27 @@ html:has(.frame) { scrollbar-gutter: auto; }
   .frame .bub { font-size: 18px; max-width: 170px; }
   /* Beside the code where there is room, so the room fits a 720px-high window without scrolling. */
   .frame .copy { position: absolute; left: calc(50% + 160px); bottom: 14px; }
+  .frame .hand { --hw: 112px; --hh: 150px; --handh: 166px; --lift: -30px; --grow: 1.1; }
+  .frame .endactions { margin-top: 20px; gap: 8px; }
+  .frame .endactions .btn { font-size: 20px; padding-inline: 6px; white-space: nowrap; }
+  .frame .pbar { grid-template-columns: minmax(0, 1fr) 124px auto 124px minmax(0, 1fr); }
+  .frame .barl, .frame .barr { display: flex; }
+  .frame .me .pseat { --avs: 60px; }
+  .frame .hcard { padding: 9px 10px 8px; }
+  .frame .hcard .cAns { font-size: 20px; }
+  .frame .hcard .cCat, .frame .scard .cCat { font-size: 15px; }
+  .frame .hcard .cBy, .frame .scard .cBy { font-size: 17px; line-height: 18px; }
+  .frame .spine { font-size: 19px; left: 5px; }
+  .frame .scard .cAns { font-size: 20px; }
+  .frame .pbub { font-size: 18px; }
 }
 /* room for the chat beside the seats, not over them; narrower than this it covers the page */
 @media (min-width: 1100px) {
   .frame:has(.chat.open) .game { margin-right: 340px; }
 }
+/* wide enough, the logo, the code, the objective, the timer and chat all move down into your row, and the ring has every edge */
+.frame .inbar .play { padding-top: 8px; }
+.frame .inbar .wordmark { font-size: 26px; padding-bottom: 3px; margin-right: 0; }
 @media (prefers-reduced-motion: reduce) {
   .frame *, .frame *::before, .frame *::after { animation: none !important; transition: none !important; }
 }

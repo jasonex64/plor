@@ -10,6 +10,5 @@ import { fromSeat, roomReply } from "@/live/requests";
 export const POST = handle(async (request) => {
   const { body, seat } = await fromSeat(request);
   await takeAttempt(getPool(), "live_move", String(seat.playerId));
-  await playMove(getPool(), seat, readStep(body.step), readMove(body.move));
-  return roomReply(seat);
+  return roomReply(seat, await playMove(getPool(), seat, readStep(body.step), readMove(body.move)));
 });

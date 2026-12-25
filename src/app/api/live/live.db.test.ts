@@ -176,6 +176,11 @@ describe("the live routes", () => {
     // The step's time runs out, and the page's next ask moves the match on.
     await getPool().query("update private.live_match set deadline = now() where room_id = (select id from private.live_room where code = $1)", [code]);
     expect((await call(here, { code })).room.match).toMatchObject({ step: 2, phase: "pick" });
+    // An ask reads the match's state from the database once: most of what the database sends (docs/milestones/M33-33c-match.md, Numbers).
+    const asked = vi.spyOn(getPool(), "query");
+    expect((await call(here, { code })).room.match).toMatchObject({ step: 2 });
+    expect(asked.mock.calls.filter(([sql]) => /\bstate\b[^]*from private\.live_match/.test(String(sql)))).toHaveLength(1);
+    asked.mockRestore();
     await getPool().query("delete from private.auth_attempt where kind = 'live_write'");
     expect((await call(lobby, { code })).room.match).toBeNull();
   });

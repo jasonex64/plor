@@ -2,8 +2,9 @@
 
 // A room's page, /live/<code> (docs/milestones/M33-33b-rooms.md, "What a player can do"; the look is the mock's "room"
 // screen, docs/research/mocks/33a/favorites-scribble.html): the code and its link, eight seats with their portraits, who
-// is watching, the player's own name and picture, chat, and for the host Start and removing a player. What Start opens is
-// 33c, so for now it only says so.
+// is watching, the player's own name and picture, chat, and for the host the next match's settings, Start and removing a
+// player. While a match is on, its screens take the lobby's place (docs/milestones/M33-33c-match.md, 33c-2;
+// src/app/live/match.tsx); the header, the chat and Leave stay, and the host can end the match early.
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LIVE_MIN_PLAYERS, LIVE_NAME_MAX_LENGTH, LIVE_SEATS } from "@/config/tunables";
@@ -15,9 +16,12 @@ import { Decor, Icon, Outline, Portrait } from "./crayon";
 import { PENCIL, SHEET } from "./crayon-lines";
 import { Entry, useVisitor } from "./entry";
 import { Wordmark } from "./landing";
+import { Match, atTable } from "./match";
+import { useMedia } from "./match-parts";
 import { Pad } from "./pad";
 import { Btn, Field, Modal } from "./parts";
 import { cleanName, keepName, seatFree, seated, watching } from "./rooms";
+import { HostSettings } from "./settings";
 import { useRoom, type Room } from "./use-room";
 import styles from "./live.module.css";
 
@@ -25,7 +29,7 @@ export function RoomScreen({ code, siteKey }: { code: string; siteKey: string })
   const router = useRouter();
   const room = useRoom(code);
   const { state } = room;
-  if (state.at === "room") return <RoomView room={room} live={state.room} siteKey={siteKey} />;
+  if (state.at === "room") return <RoomView room={room} live={state.room} arrived={state.arrived} siteKey={siteKey} />;
   return (
     <main className={styles.game}>
       <Decor />
@@ -178,12 +182,36 @@ function TakeSeat({ name, room, siteKey }: { name: string; room: Room; siteKey: 
   );
 }
 
-function RoomView({ room, live, siteKey }: { room: Room; live: LiveRoom; siteKey: string }) {
+// The host's way to end a match early. Its question goes when the match ends by itself.
+function EndMatch({ onEnd }: { onEnd: () => void }) {
+  const [asking, setAsking] = useState(false);
+  return (
+    <>
+      <button type="button" className={styles.iconbtn} aria-label="End the match" onClick={() => setAsking(true)}>
+        <Icon name="stop" />
+      </button>
+      {asking && (
+        <Modal label="End the match?" onClose={() => setAsking(false)}>
+          <h2 className={styles.title}>End the match for everyone?</h2>
+          <div className={styles.row2}>
+            <Btn type="submit" autoFocus>
+              Keep playing
+            </Btn>
+            <Btn main type="submit" onClick={onEnd}>
+              End match
+            </Btn>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+function RoomView({ room, live, arrived, siteKey }: { room: Room; live: LiveRoom; arrived: number; siteKey: string }) {
   const router = useRouter();
   const chatButton = useRef<HTMLButtonElement>(null);
   const [pad, setPad] = useState(false);
   const [removing, setRemoving] = useState<LivePlayer | null>(null);
-  const [started, setStarted] = useState(false);
   // The name as it is being typed, or null while the field shows the name the room has.
   const [typed, setTyped] = useState<string | null>(null);
   const me = live.players.find((p) => p.id === live.me)!;
@@ -211,90 +239,120 @@ function RoomView({ room, live, siteKey }: { room: Room; live: LiveRoom; siteKey
     router.push("/live");
   };
   const note = room.error ?? room.readError;
+  const { match } = live;
+  // Wide enough, at the table, the header's things sit in the player's own row
+  // (docs/research/mocks/33a/favorites-scribble.html, placeBars: from 1180px).
+  // An open chat takes 340px of the window (live.module.css, .chat).
+  const inbar = useMedia(room.chatOpen ? "(min-width: 1520px)" : "(min-width: 1180px)") && atTable(match);
+  // Started while the pad was open: the match comes first.
+  if (match && pad) setPad(false);
+  const controls = (
+    <>
+      {match && (
+        <span className={styles.gcode} role="img" aria-label={`Room code ${[...live.code].join(" ")}`}>
+          {live.code}
+        </span>
+      )}
+      {match && match.phase !== "end" && hosting && <EndMatch onEnd={() => void room.toLobby()} />}
+      <button type="button" className={styles.iconbtn} aria-label="Leave the room" onClick={() => void leave()}>
+        <Icon name="leave" />
+      </button>
+      <button ref={chatButton} type="button" className={styles.iconbtn} aria-label={room.unread ? `Open chat, ${room.unread} unread` : "Open chat"} aria-expanded={room.chatOpen} onClick={() => room.openChat(!room.chatOpen)}>
+        <Icon name="chat" />
+        {room.unread > 0 && (
+          <span className={styles.unread} aria-hidden="true">
+            {room.unread}
+          </span>
+        )}
+      </button>
+    </>
+  );
 
   return (
     <>
-      <main className={styles.game}>
+      <main className={`${styles.game} ${atTable(match) ? styles.playing : ""} ${inbar ? styles.inbar : ""}`}>
         <Decor />
-        <header className={styles.ghead}>
-          <Wordmark />
-          <button type="button" className={styles.iconbtn} aria-label="Leave the room" onClick={() => void leave()}>
-            <Icon name="leave" />
-          </button>
-          <button ref={chatButton} type="button" className={styles.iconbtn} aria-label={room.unread ? `Open chat, ${room.unread} unread` : "Open chat"} aria-expanded={room.chatOpen} onClick={() => room.openChat(!room.chatOpen)}>
-            <Icon name="chat" />
-            {room.unread > 0 && (
-              <span className={styles.unread} aria-hidden="true">
-                {room.unread}
-              </span>
-            )}
-          </button>
-        </header>
-        <section className={styles.screen} aria-label="Room">
-          <div className={styles.col}>
-            <CodeBlock code={live.code} onError={room.fail} />
-            <ul className={styles.seats} aria-label="Players">
-              {seats.map((player) => (
-                <Seat key={player.id} player={player} live={live} room={room} onDraw={() => setPad(true)} onRemove={setRemoving} />
-              ))}
-              {Array.from({ length: LIVE_SEATS - seats.length }, (_, i) => (
-                <EmptySeat key={`empty-${i}`} />
-              ))}
-            </ul>
-            {watchers.length > 0 && (
-              <ul className={styles.watchers} aria-label="Watching">
-                <li aria-hidden="true">
-                  <Icon name="eye" />
-                </li>
-                {watchers.map((player) => (
-                  <li key={player.id} className={player.away ? styles.away : ""}>
-                    {player.name}
-                    {hosting && (
-                      <button type="button" className={styles.unwatch} aria-label={`Remove ${player.name}`} onClick={() => setRemoving(player)}>
-                        <Icon name="x" />
-                      </button>
-                    )}
-                  </li>
+        {!inbar && (
+          <header className={styles.ghead}>
+            <Wordmark />
+            {controls}
+          </header>
+        )}
+        {match && (room.paused || note) && (
+          <p role={note ? "alert" : "status"} className={styles.matchnote}>
+            {note ?? "Live updates paused, reconnecting…"}
+          </p>
+        )}
+        {match ? (
+          <Match live={live} room={room} match={match} arrived={arrived} inbar={inbar} controls={controls} />
+        ) : (
+          <section className={styles.screen} aria-label="Room">
+            <div className={styles.col}>
+              <CodeBlock code={live.code} onError={room.fail} />
+              <ul className={styles.seats} aria-label="Players">
+                {seats.map((player) => (
+                  <Seat key={player.id} player={player} live={live} room={room} onDraw={() => setPad(true)} onRemove={setRemoving} />
+                ))}
+                {Array.from({ length: LIVE_SEATS - seats.length }, (_, i) => (
+                  <EmptySeat key={`empty-${i}`} />
                 ))}
               </ul>
-            )}
-            <div className={styles.namerow}>
-              <label className={styles.label}>
-                Your name
-                <Field
-                  value={typed ?? me.name}
-                  maxLength={LIVE_NAME_MAX_LENGTH}
-                  onChange={(event) => setTyped(cleanName(event.target.value))}
-                  onBlur={() => void saveName()}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") event.currentTarget.blur();
-                  }}
-                />
-              </label>
-              {hosting ? (
-                <Btn main disabled={!enough} onClick={() => setStarted(true)}>
-                  Start
-                </Btn>
-              ) : me.colour === null ? (
-                seatFree(live.players) ? (
-                  <TakeSeat name={me.name} room={room} siteKey={siteKey} />
+              {watchers.length > 0 && (
+                <ul className={styles.watchers} aria-label="Watching">
+                  <li aria-hidden="true">
+                    <Icon name="eye" />
+                  </li>
+                  {watchers.map((player) => (
+                    <li key={player.id} className={player.away ? styles.away : ""}>
+                      {player.name}
+                      {hosting && (
+                        <button type="button" className={styles.unwatch} aria-label={`Remove ${player.name}`} onClick={() => setRemoving(player)}>
+                          <Icon name="x" />
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <HostSettings settings={live.settings} hosting={hosting} onChange={room.setSettings} />
+              <div className={styles.namerow}>
+                <label className={styles.label}>
+                  Your name
+                  <Field
+                    value={typed ?? me.name}
+                    maxLength={LIVE_NAME_MAX_LENGTH}
+                    onChange={(event) => setTyped(cleanName(event.target.value))}
+                    onBlur={() => void saveName()}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") event.currentTarget.blur();
+                    }}
+                  />
+                </label>
+                {hosting ? (
+                  <Btn main disabled={!enough} onClick={() => void room.start()}>
+                    Start
+                  </Btn>
+                ) : me.colour === null ? (
+                  seatFree(live.players) ? (
+                    <TakeSeat name={me.name} room={room} siteKey={siteKey} />
+                  ) : (
+                    <p className={styles.waiting}>Watching</p>
+                  )
                 ) : (
-                  <p className={styles.waiting}>Watching</p>
-                )
-              ) : (
-                <p className={styles.waiting}>Waiting for {host ? host.name : "a host"}</p>
+                  <p className={styles.waiting}>Waiting for {host ? host.name : "a host"}</p>
+                )}
+              </div>
+              <p className={styles.note} role="status">
+                {room.paused ? "Live updates paused, reconnecting…" : hosting && !enough ? `Needs ${LIVE_MIN_PLAYERS} players` : ""}
+              </p>
+              {note && (
+                <p role="alert" className={styles.alert}>
+                  {note}
+                </p>
               )}
             </div>
-            <p className={styles.note} role="status">
-              {room.paused ? "Live updates paused, reconnecting…" : hosting && !enough ? `Needs ${LIVE_MIN_PLAYERS} players` : hosting && started ? "The game itself comes next." : ""}
-            </p>
-            {note && (
-              <p role="alert" className={styles.alert}>
-                {note}
-              </p>
-            )}
-          </div>
-        </section>
+          </section>
+        )}
         {/* Each new line from someone else, read out once wherever the drawer is; the bubbles are the same lines for the eye. */}
         <div className={styles.vh} aria-live="polite">
           {room.bubbles.map((line) => (
