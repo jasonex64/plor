@@ -4,7 +4,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(27);
 
 create function pg_temp.u(n int) returns uuid language sql immutable
   return ('00000000-0000-0000-0000-' || lpad(to_hex(n), 12, '0'))::uuid;
@@ -26,15 +26,15 @@ select is(
     'group_invite_plor_app_select SELECT plor_app'], 'one plor_app policy per granted command and no other');
 select has_index('private', 'group_invite', 'group_invite_invitee', array['invitee'], 'invites are indexed by invitee');
 
--- The functions: group_joined and block_ends_friendship run with the caller's rights, unblock with its owner's, as before.
+-- The functions: group_invites_answered and block_ends_friendship run with the caller's rights, unblock with its owner's, as before.
 select is(
   (select array_agg(format('%s %s %s', proname, prosecdef, proconfig) order by proname) from pg_proc
-   where oid in ('private.group_joined()'::regprocedure, 'private.block_ends_friendship()'::regprocedure, 'private.unblock(uuid,uuid)'::regprocedure)),
-  array['block_ends_friendship f {"search_path=\"\""}', 'group_joined f {"search_path=\"\""}', 'unblock t {"search_path=\"\""}'],
+   where oid in ('private.group_invites_answered()'::regprocedure, 'private.block_ends_friendship()'::regprocedure, 'private.unblock(uuid,uuid)'::regprocedure)),
+  array['block_ends_friendship f {"search_path=\"\""}', 'group_invites_answered f {"search_path=\"\""}', 'unblock t {"search_path=\"\""}'],
   'each keeps its rights and an empty search_path');
 select ok(has_function_privilege('plor_app', 'private.unblock(uuid,uuid)', 'execute')
   and not has_function_privilege('authenticated', 'private.unblock(uuid,uuid)', 'execute')
-  and not has_function_privilege('plor_app', 'private.group_joined()', 'execute')
+  and not has_function_privilege('plor_app', 'private.group_invites_answered()', 'execute')
   and not has_function_privilege('plor_app', 'private.block_ends_friendship()', 'execute'), 'and its grants');
 
 -- Two groups: 1 made 'a', with 2 in it; 2 made 'b'.
@@ -68,6 +68,12 @@ select pg_temp.invite('b', 2, 3), pg_temp.invite('a', 1, 4);
 insert into private.group_member (group_id, user_id) values (pg_temp.g('a'), pg_temp.u(3));
 select is(pg_temp.invites(), array['a:1>4', 'b:2>3'], 'a join takes that player''s invites to the group, and only those');
 
+-- An invite to a player who is already a member (one sent at the moment they joined) goes when they do.
+select pg_temp.invite('a', 1, 2);
+delete from private.group_member where group_id = pg_temp.g('a') and user_id = pg_temp.u(2);
+select is(pg_temp.invites(), array['a:1>4', 'b:2>3'], 'a member who goes leaves no invite to come back on');
+insert into private.group_member (group_id, user_id) values (pg_temp.g('a'), pg_temp.u(2));
+
 -- A member who leaves takes their invites with them; the others' stay.
 select pg_temp.invite('a', 2, 4), pg_temp.invite('a', 3, 4);
 delete from private.group_member where group_id = pg_temp.g('a') and user_id = pg_temp.u(3);
@@ -83,16 +89,16 @@ select is(private.unblock(pg_temp.u(2), pg_temp.u(1)), false, 'unblocking the wr
 select is(pg_temp.invites(), array['a:1>4', 'a:1>5', 'b:2>1', 'b:2>3'], 'and deletes no invite');
 select is(private.unblock(pg_temp.u(1), pg_temp.u(2)), true, 'the blocker unblocks');
 select is(pg_temp.invites(), array['a:1>4', 'a:1>5', 'b:2>3'], 'and the hidden invite goes, with no other');
-select is((select count(*)::int from private.friend_request), 0, 'the hidden friend request still goes with it');
+select is((select count(*)::int from private.friend_request where sender = pg_temp.u(2) and receiver = pg_temp.u(1)), 0, 'the hidden friend request still goes with it');
 insert into private.block (blocker, blocked) values (pg_temp.u(1), pg_temp.u(5));
-select is((select count(*)::int from private.friendship), 0, 'and a block still ends the friendship');
+select is((select count(*)::int from private.friendship where user_a = pg_temp.u(1) and user_b = pg_temp.u(5)), 0, 'and a block still ends the friendship');
 
 -- Deleting the invitee, and the group.
 select is(pg_temp.invites(), array['a:1>4', 'b:2>3'], 'that block took back the invite to 5');
 delete from auth.users where id = pg_temp.u(4);
 select is(pg_temp.invites(), array['b:2>3'], 'a deleted account has no invites');
 delete from private.player_group where id = pg_temp.g('b');
-select is((select count(*)::int from private.group_invite), 0, 'a deleted group has none');
+select is(pg_temp.invites(), '{}', 'a deleted group has none');
 
 select * from finish();
 rollback;

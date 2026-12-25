@@ -30,7 +30,7 @@ A member picks a friend, or looks someone up, and invites them to a group with o
 ## Design
 - `private.group_invite (group_id, inviter, invitee, created_at)`, one row per invite waiting. Joining, declining and cancelling delete it.
 - It references the inviter's membership and goes with it, so a member who left or was removed invites nobody. It goes with a deleted group and with either account.
-- A trigger on joining, by an invite or by the link, deletes every invite of that player to that group.
+- A trigger on joining, by an invite or by the link, deletes every invite of that player to that group. It runs on leaving and removal too, so an invite that crossed with the join can't let a removed player back in.
 - A block takes back the blocker's own invites to that player; the other way round they stay, unseen, and an unblock deletes them. So `private.block_ends_friendship` and `private.unblock` each gain one delete.
 - Joining locks the group first, as leaving does, then takes the invite and joins in one statement. The member and group caps and the creator rules are the existing trigger's, unchanged.
 - An invite to someone who isn't a friend counts as one of the 60 lookups an hour, as opening their profile does.
@@ -46,7 +46,7 @@ A member picks a friend, or looks someone up, and invites them to a group with o
 - [x] A full group refuses the join and keeps the invite. (db)
 - [x] A join and its inviter's leaving at the same moment both finish. (db, 20 rounds)
 - [x] `plor_app` holds exactly the new grants. (sql)
-- [x] The group membership model still holds. (`npm run verify -- group-membership`)
+- [x] The group membership model still holds. (TLC on `GroupMembership.cfg`; Evidence)
 
 ## Out of scope
 - Live delivery: the count is read on each page, as the Friends tab's is (M17 answer 14).
@@ -63,3 +63,27 @@ None new: 50 members, 10 groups (M10 G11), 60 lookups an hour (M17 answer 15).
 
 ## Removes
 Nothing in the database. "Share group link" and "Reset link" leave the Members card for "Invite players"; the profile's own copy of the lookup limit's words moves to `lookupErrorText` (`src/app/messages.ts`).
+
+---
+
+## Source diff
+| Source says | We built | Why different |
+|---|---|---|
+| M10: a player joins by the group's link | An invite is a second way in; the link stays | The human's words above |
+| M17 answers 13, 28, 29: a block hides requests, an unblock starts clean | The same for invites, except that the blocked player's row stays, unseen, until the unblock | Deleting it at the block would tell them |
+| OWASP WSTG-IDNT-04: don't reveal which usernames exist | An invite by username says when nobody has it, and counts toward the 60 lookups an hour | Find a player already does this (M17 answer 15) |
+
+## Evidence
+Run in the cloud container on 2026-12-25, on the code after the review's fixes, before `main` (#374) was merged in; CI runs the whole suite on the merged code.
+- `npx supabase test db`: `Files=51, Tests=990`, `Result: PASS`.
+- `npx vitest run` on the groups, friends and players folders, database tests included: `Test Files 15 passed (15)`, `Tests 127 passed (127)`.
+- `npx vitest run --exclude '**/*.db.test.ts'`: `Tests 4327 passed (4327)`.
+- `npx playwright test e2e/group-invites e2e/groups`: `11 passed`, phone and desktop.
+- `npx tsc --noEmit`, `npx eslint src e2e`: no output.
+- The model: `900792 states generated, 97961 distinct states found`, `No error has been found`. TLC v1.7.4 was run directly with the container's own Java, as mise isn't there, so `npm run verify` itself was not run.
+
+## Review
+The `reviewer` agent read the diff before the fixes below; it has not read the fixes, which the runs above cover.
+- Blocking: HANDOFF.md not updated. Fixed.
+- Fixed though not blocking: an invite crossing with a join could outlive it (the trigger now also runs on leaving); inviting from a profile cost two lookups; a failed read of the friends list left the loading shape up for good.
+- Deferred: ROADMAP "Next revision", For M37.

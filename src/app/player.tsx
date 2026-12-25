@@ -124,7 +124,7 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
     >
       <section aria-label="You and this player" className={kit.card}>
         <div className={kit.chips}>{actions[player.relation]}</div>
-        {player.groups && <InviteToGroup player={player} groups={player.groups} onChanged={load} />}
+        {player.groups && <InviteToGroup player={player} groups={player.groups} />}
         {error && <p role="alert">{error}</p>}
       </section>
     </StatsCards>

@@ -57,13 +57,14 @@ function InviteButton({ invited, to, busy, onInvite, onCancel }: { invited: bool
 export function InvitePlayers({ group, members, invited, onInvited }: { group: string; members: { username: string }[]; invited: Friend[]; onInvited: (invited: Friend[]) => void }) {
   const [friends, setFriends] = useState<ListedFriend[] | null>(null);
   const [find, setFind] = useState("");
-  const { busy, error, setError, run } = useSend();
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const { busy, error, run } = useSend();
   useEffect(() => {
     api<{ friends: ListedFriend[] }>("/api/friends", { method: "GET" }).then(
       (r) => setFriends(r.friends),
-      (err) => setError(errorText(err)),
+      (err) => setLoadError(errorText(err)),
     );
-  }, [setError]);
+  }, []);
 
   const send = async (path: "/api/groups/invites" | "/api/groups/invites/cancel", username: string) => {
     const r = await api<{ invited: Friend[] }>(path, { method: "POST", body: { id: group, username } });
@@ -83,7 +84,7 @@ export function InvitePlayers({ group, members, invited, onInvited }: { group: s
   const inGroup = new Set(members.map((m) => m.username));
   const waiting = new Set(invited.map((p) => p.username));
   const known = new Set(friends?.map((f) => f.username));
-  const rows: Friend[] = friends ? [...friends.filter((f) => !inGroup.has(f.username)), ...invited.filter((p) => !known.has(p.username))] : [];
+  const rows: Friend[] = [...(friends ?? []).filter((f) => !inGroup.has(f.username)), ...invited.filter((p) => !known.has(p.username))];
   return (
     <>
       {rows.length > 0 && (
@@ -103,7 +104,8 @@ export function InvitePlayers({ group, members, invited, onInvited }: { group: s
         </ul>
       )}
       {friends && rows.length === 0 && <p>{friends.length === 0 ? "No friends to pick from yet." : "All your friends are in this group."}</p>}
-      {!friends && !error && (
+      {loadError && <p role="alert">{loadError}</p>}
+      {!friends && !loadError && (
         <Skeleton label="Loading your friends">
           <Line />
         </Skeleton>
@@ -122,16 +124,15 @@ export function InvitePlayers({ group, members, invited, onInvited }: { group: s
   );
 }
 
-// On a player's profile: each of the viewer's groups, to invite them to. onChanged reads the profile again.
-export function InviteToGroup({ player, groups, onChanged }: { player: Friend; groups: InvitableGroup[]; onChanged: () => void }) {
+// On a player's profile: each of the viewer's groups, to invite them to. What was sent or taken back here is kept here: reading
+// the profile again would count as one more lookup of a player who isn't a friend.
+export function InviteToGroup({ player, groups }: { player: Friend; groups: InvitableGroup[] }) {
+  const [changed, setChanged] = useState<Record<string, boolean>>({});
   const { busy, error, run } = useSend();
-  const send = (path: string, id: string) =>
+  const send = (path: "/api/groups/invites" | "/api/groups/invites/cancel", id: string) =>
     void run(async () => {
-      try {
-        await api(path, { method: "POST", body: { id, username: player.username } });
-      } finally {
-        onChanged();
-      }
+      await api(path, { method: "POST", body: { id, username: player.username } });
+      setChanged((c) => ({ ...c, [id]: path === "/api/groups/invites" }));
     });
   return (
     <Folded title="Invite to a group" inCard>
@@ -149,7 +150,7 @@ export function InviteToGroup({ player, groups, onChanged }: { player: Friend; g
                 <span className={kit.chip}>In this group</span>
               ) : (
                 <InviteButton
-                  invited={g.state === "invited"}
+                  invited={changed[g.id] ?? g.state === "invited"}
                   to={`to ${g.name}`}
                   busy={busy}
                   onInvite={() => send("/api/groups/invites", g.id)}
