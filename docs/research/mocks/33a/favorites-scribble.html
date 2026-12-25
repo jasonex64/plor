@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Favorites: crayon scribble mock</title>
-<meta name="claude:search" content="A throwaway look mock for Favorites, a live party game planned for the Plor site, drawn as wax crayon on paper with eight crayon colours. Its screens: the room with a working drawing pad, picking three categories, ranking answers, and a whole match against scripted players at a round table: hidden cards played at once on a timer, a picked objective, card swaps, the Stack final and the end screen. A late joiner's watching view is included. All players and answers are made up, and nothing here is app code.">
+<meta name="claude:search" content="A throwaway look mock for Favorites, a live party game planned for the Plor site, drawn as wax crayon on paper with eight crayon colours. Its screens: the room with a working drawing pad, picking three categories, ranking answers, and a whole match against scripted players in a ring round the screen: hidden cards played at once on a timer, a big reveal of everyone's answers, a picked objective, card swaps, the Stack final and the end screen. A late joiner's watching view is included. All players and answers are made up, and nothing here is app code.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap">
@@ -14,10 +14,9 @@
   --sheet: #fffaf0;
   --ink: #2a211c;
   --soft: #5c5047;
-  --pencil: #a2968a;
   --disp: 'Gochi Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
   --body: 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
-  --hw: 86px; --hh: 118px; --handh: 136px; --lift: -72px; --grow: 1.22;
+  --hw: 86px; --hh: 118px; --handh: 136px;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -46,18 +45,18 @@ ol, ul { list-style: none; }
 .mockbar button[aria-current="true"] { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
 .mockbar :focus-visible { outline-color: #fff; }
 
-/* ---------- frame: game + chat ---------- */
+/* ---------- frame ---------- */
 .frame {
-  flex: 1; min-height: 0; width: 100%; max-width: 1280px; margin: 0 auto;
+  flex: 1; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto;
   display: flex; position: relative; overflow: hidden; overflow: clip;
   background: var(--fibre, none), var(--paper);
 }
 .game { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
-.ghead { flex: none; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 16px 0; position: relative; z-index: 2; pointer-events: none; }
-.ghead > * { pointer-events: auto; }
+.ghead { flex: none; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 16px 0; position: relative; z-index: 2; }
 .wordmark { font: 30px/1 var(--disp); padding: 0 2px 6px; }
-.gcode { margin-left: auto; font: 20px/1 var(--disp); letter-spacing: 2px; color: var(--soft); }
-.iconbtn { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
+.gcode { font: 20px/1 var(--disp); letter-spacing: 2px; color: var(--soft); }
+.ghead .gcode { margin-left: auto; }
+.iconbtn { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
 .iconbtn svg, .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #chatbtn .unread {
   position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
@@ -69,24 +68,25 @@ ol, ul { list-style: none; }
 .rb { position: absolute; left: -8px; top: -8px; z-index: -1; pointer-events: none; overflow: visible; }
 .wax { -webkit-mask-image: var(--grain); mask-image: var(--grain); -webkit-mask-size: 128px 128px; mask-size: 128px 128px; }
 /* the breathing: each moving line is drawn several times along one slow drift, and one drawing shows at a time.
-   The rules that pick the drawing are written by the script (see setBoil). */
+   The rules that pick the drawing are written by the script (see setBoil).
+   On top of it a slow sway: portraits and doodles rock a little, and a card's outline drifts under its words,
+   which stay put. Each one has its own place in the sway (--ph). */
+.av > *, .dd { animation: bob 3.6s ease-in-out infinite alternate; animation-delay: var(--ph, 0s); }
+.sway > .rb { animation: sway 2.8s ease-in-out infinite alternate; animation-delay: var(--ph, 0s); }
+@keyframes bob { from { transform: translateY(-.8px) rotate(-.8deg); } to { transform: translateY(.8px) rotate(.8deg); } }
+@keyframes sway { from { transform: translateY(-1.5px) rotate(-1deg); } to { transform: translateY(1.5px) rotate(1deg); } }
 
-/* ---------- room decor: pencil and kraft, behind everything ---------- */
+/* ---------- room decor: muted wax, behind everything. In play the doodles sit in the ring's gaps instead ---------- */
 .decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.dd { position: absolute; fill: none; stroke: var(--pencil); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.d-win { left: 12px; top: 74px; width: 84px; }
-.d-plant { left: 18px; top: 286px; width: 70px; }
-.d-notes { right: 8px; top: 74px; width: 86px; }
-.d-shelf { right: 8px; top: 210px; width: 86px; }
-.d-cat { right: 6px; top: 366px; width: 88px; }
+.game.playing .decor { display: none; }
+.dd { display: block; fill: none; stroke: #6c7783; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.dcol { position: absolute; top: 84px; bottom: 24px; width: min(124px, calc((100% - 760px) / 2 - 30px)); display: flex; flex-direction: column; justify-content: space-evenly; }
+.dcol.l { left: 3%; }
+.dcol.r { right: 3%; }
 .d-lamp, .d-band { display: none; }
-.d-band { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; }
-.d-band .dd { bottom: 6px; }
-.d-band .floor { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 4px; }
-.b-plant { left: 14px; width: 36px; }
-.b-cray { left: 66px; width: 58px; }
-.b-mug { right: 118px; width: 32px; }
-.b-cat { right: 14px; width: 88px; }
+.d-band { position: absolute; left: 14px; right: 14px; bottom: 5px; height: 48px; justify-content: space-between; align-items: flex-end; }
+.d-band .dd { width: 46px; }
+.d-band .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
 
 /* ---------- shared parts ---------- */
 .screen { flex: 1; min-height: 0; display: none; flex-direction: column; gap: 10px; padding: 8px 16px 14px; overflow-x: hidden; overflow-y: auto; position: relative; z-index: 1; }
@@ -174,176 +174,216 @@ ol, ul { list-style: none; }
 .arow .mv { width: 44px; height: 48px; display: grid; place-items: center; }
 .arow .mv:disabled { opacity: .3; }
 
-/* ---------- 4. play: the round table ---------- */
-#s-play { overflow: hidden; gap: 6px; padding-bottom: 10px; }
-.trickbar { flex: none; position: relative; display: flex; align-items: center; gap: 10px; min-height: 46px; padding-bottom: 9px; }
+/* ---------- 4. play: portraits in a ring round the edge of the screen, the middle left open ---------- */
+#s-play { overflow: hidden; gap: 6px; padding: 2px 12px 8px; }
+.trickbar { flex: none; position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding-bottom: 8px; }
 .obj { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 8px; font: 19px/1 var(--disp); white-space: nowrap; }
 .obj.pop { animation: markin .45s; }
-.opic { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.where { display: inline-flex; align-items: center; gap: 7px; margin-right: auto; font: 19px/1 var(--disp); color: var(--soft); white-space: nowrap; }
+.obj.gone { visibility: hidden; }
+.opic { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--ink); stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+.where { display: inline-flex; align-items: center; gap: 7px; font: 19px/1 var(--disp); color: var(--soft); white-space: nowrap; }
+.trickbar .where { margin-right: auto; }
 .pips { display: inline-flex; gap: 4px; }
 .pips i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
 .pips i.on { background: var(--ink); }
 .trickbar .timer .bar { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: 5px; }
 
-.scene { flex: 1; min-height: 0; position: relative; }
-.under { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.under > * { position: absolute; }
-.grain { fill: none; stroke: #b9a67f; stroke-width: 1.6; stroke-linecap: round; opacity: .7; }
-.sd { position: absolute; }
-.sd-mug { left: 4px; top: 2px; width: 38px; }
-.sd-cray { right: 2px; top: 6px; width: 54px; }
-.sd-cat { right: 2px; bottom: 0; width: 92px; }
+.scene { flex: 1; min-height: 0; position: relative; z-index: 0; }
 .pseat { z-index: 3; position: absolute; transform: translate(-50%, -50%); width: var(--sw); height: var(--sh); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 .pseat .who { position: relative; display: block; line-height: 0; }
 .pseat .av { width: var(--avs); height: var(--avs); }
 .pseat .sname { font: var(--nfs)/1 var(--disp); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pseat .score { position: absolute; right: -14px; top: -7px; min-width: 28px; height: 28px; padding: 0 4px; font-size: 19px; z-index: 2; }
+.pseat .score { position: absolute; right: -12px; top: -7px; min-width: 28px; height: 28px; padding: 0 4px; font-size: 19px; z-index: 2; }
 .score.bump { animation: bump .5s; }
 @keyframes bump { 40% { transform: scale(1.7); } }
-.pseat .score.delta { animation: markin .45s; }
-.pseat .score.minus { min-width: 36px; }
 .pseat .tick { position: absolute; left: -9px; top: -7px; width: 26px; height: 26px; min-width: 0; padding: 0; z-index: 3; animation: pop .3s; }
 .pseat .tick .ic { width: 16px; height: 16px; stroke-width: 3.4; }
-.pseat.watcher { width: 56px; height: 54px; color: var(--soft); }
-.pseat.watcher .av { width: 30px; height: 30px; }
-.pseat.watcher .sname { font-size: 15px; }
+.pseat.watcher { color: var(--soft); }
+.ring .pseat.watcher { width: 56px; height: 54px; }
+.ring .pseat.watcher .av { width: 30px; height: 30px; }
+.ring .pseat.watcher .sname { font-size: 15px; }
 .pseat.watcher .eye { position: absolute; right: -14px; top: -6px; width: 18px; height: 18px; }
 @keyframes markin { from { transform: scale(.4); } 60% { transform: scale(1.25); } }
+.gd { position: absolute; }
 
-.spot { position: absolute; transform: translate(-50%, -50%); width: var(--cw); height: var(--ch); }
-.spot .ph, .back, .tcard { position: absolute; inset: 0; }
+/* one line of words at the top of the middle, with what the trick is worth */
+#status { position: absolute; left: var(--mx); top: var(--sy); width: var(--mw); height: var(--sth); z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; font: 22px/1 var(--disp); text-align: center; }
+#status .pot { flex: none; min-width: 32px; height: 30px; padding: 0 4px; font-size: 20px; }
+
+/* a played card's place. Face down they wait small in the middle; face up they take the whole of it. */
+.spot { position: absolute; z-index: 1; transform: translate(-50%, -50%); transition: left .35s, top .35s, width .35s, height .35s, transform .3s; }
+.spot .ph, .back { position: absolute; inset: 0; }
 .back { display: grid; place-items: center; color: #8d8172; animation: slidein .4s cubic-bezier(.3, 1.3, .5, 1) backwards; }
 .back .ic { width: 55%; height: 55%; max-width: 44px; stroke-width: 2; }
 .spot.duo .back:nth-child(2) { transform: translate(7px, 6px) rotate(6deg); }
 @keyframes slidein { from { transform: translate(var(--fx), var(--fy)) scale(.5) rotate(-24deg); opacity: 0; } }
-.tcard { padding: 3px 6px; display: flex; flex-direction: column; justify-content: center; animation: flip .45s; }
-.tcard .c-ans { font: var(--tfs)/1.05 var(--disp); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.spot.duo { display: flex; flex-direction: column; gap: 4px; }
-.spot.duo .tcard { position: relative; inset: auto; flex: 1; min-height: 0; }
-.spot.duo .tcard .c-ans { font-size: calc(var(--tfs) - 2px); line-height: 1; padding-right: calc(var(--rk) - 12px); }
-.spot.duo .rank { width: calc(var(--rk) - 4px); height: calc(var(--rk) - 4px); font-size: calc(var(--rkf) - 3px); right: -8px; top: calc(50% - var(--rk) / 2 + 2px); }
-@keyframes flip { from { transform: rotateY(90deg) scale(1.15); } }
-.rank { position: absolute; right: -6px; top: -9px; width: var(--rk); height: var(--rk); min-width: 0; padding: 0; font-size: var(--rkf); z-index: 2; }
+.spot.show { display: flex; flex-direction: column; gap: 3px; }
+.phead { flex: none; height: var(--hh2); display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0 2px; }
+.pwho { position: relative; flex: none; line-height: 0; }
+.pwho.dbl { margin-right: 18px; }
+.phead .av { width: var(--hav); height: var(--hav); }
+.phead .x2 { position: absolute; left: 62%; top: 0; min-width: 26px; height: 18px; padding: 0 2px; font-size: 15px; }
+.tight .pwho.dbl { margin-right: 9px; }
+.tight .phead .x2 { left: 30%; min-width: 20px; height: 16px; padding: 0 1px; font-size: 13px; }
+.tight .phead .delta { min-width: 24px; padding: 0 2px; font-size: 16px; }
+.phead .pname { font: var(--hfs)/1 var(--disp); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phead .chip { flex: none; min-width: 28px; height: 24px; padding: 0 3px; font-size: 18px; animation: markin .4s; }
+.phead .delta { margin-left: auto; }
+.pcards { flex: 1; min-height: 0; display: flex; gap: 6px; }
+.spot.piled .pcards { flex-direction: column; }
+.tcard { flex: 1; min-width: 0; min-height: 0; padding: var(--tp); display: flex; flex-direction: column; gap: 2px; animation: flip .45s; }
+.tcard .c-cat { font-size: var(--cfs); }
+.tcard .c-ans { font-size: var(--tfs); }
+.c-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+.tcard .c-by { display: flex; align-items: center; gap: 4px; font-size: var(--bfs); line-height: 1; }
+.tcard .c-by .av { width: var(--wav); height: var(--wav); }
+.rslot { flex: none; width: var(--rk); height: var(--rk); display: grid; place-items: center; }
+.rank { width: var(--rk); height: var(--rk); min-width: 0; padding: 0; font-size: var(--rkf); animation: rankin .45s cubic-bezier(.3, 1.5, .5, 1); }
 .rank .ic { width: 62%; height: 62%; }
-.pseat .x2 { position: absolute; left: -15px; top: -5px; min-width: 30px; height: 22px; padding: 0 3px; font-size: 16px; z-index: 2; animation: markin .4s; }
-.spot.win { z-index: 2; }
-.obj.gone { visibility: hidden; }
-#go.gone { visibility: hidden; }
-.pot, .nextup { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.pot { min-width: 38px; height: 38px; padding: 0 4px; font-size: 22px; }
-.spot { z-index: 1; }
+/* a short card (Pairs on a phone): the answer beside its rank, the category and the writer's picture under them */
+.tcard.strip { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: 0 4px; }
+.tcard.strip .c-foot { display: contents; }
+.tcard.strip .c-ans { grid-area: 1 / 1; }
+.tcard.strip .rslot { grid-area: 1 / 2; align-self: center; }
+.tcard.strip .c-cat { grid-area: 2 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tcard.strip .c-by { grid-area: 2 / 2; justify-self: end; }
+.tcard.strip .c-by span:not(.av) { display: none; }
+@keyframes flip { from { transform: rotateY(90deg) scale(1.1); } }
+@keyframes rankin { from { transform: rotateY(90deg) scale(1.7); } }
+.spot.win { z-index: 2; transform: translate(-50%, calc(-50% - 6px)) scale(1.03); }
+.nextup { position: absolute; left: var(--ncx); top: var(--ncy); z-index: 1; transform: translate(-50%, -50%); }
 
 /* objective cards */
 .ocard { padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: var(--ink); transition: transform .25s, opacity .25s; }
-.ocard .opic { width: 64px; height: 64px; }
+.ocard .opic { width: 60px; height: 60px; stroke-width: 3.6; }
 .ocard .oname { font: 28px/1 var(--disp); }
 .ocard .oline { font-size: 17px; line-height: 1.15; color: var(--soft); }
-.ocard.big { width: min(280px, 86%); padding: 20px 16px; gap: 8px; }
-.ocard.big .opic { width: 104px; height: 104px; }
-.ocard.big .oname { font-size: 40px; }
-.ocard.big .oline { font-size: 20px; }
-.ocard.mini { width: 150px; padding: 8px 8px 9px; gap: 2px; }
-.ocard.mini .opic { width: 38px; height: 38px; }
-.ocard.mini .oname { font-size: 21px; }
+.ocard .kick { font-size: 16px; color: var(--soft); }
+.ocard.big { width: min(370px, 100%); padding: 14px 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 4px; text-align: left; }
+.ocard.big .opic { grid-row: 1 / 3; align-self: center; width: 76px; height: 76px; }
+.ocard.big .oname { align-self: end; font-size: 36px; }
+.ocard.big .oline { align-self: start; font-size: 19px; }
+.ocard.mini { width: 176px; padding: 10px 10px 12px; gap: 3px; }
+.ocard.mini .opic { width: 46px; height: 46px; stroke-width: 3.8; }
+.ocard.mini .oname { font-size: 23px; }
 .ocard.mini .oline { font-size: 15px; }
-.ocard .kick { font-size: 15px; color: var(--soft); }
 .ocard.out { opacity: .2; transform: scale(.9); }
 .ocard.took { transform: scale(1.06); }
-.moment { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(246, 239, 224, .93); }
+.moment { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); height: var(--calm); z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .moment .kick { display: flex; align-items: center; gap: 8px; font: 24px/1 var(--disp); }
 .moment .kick .av { width: 40px; height: 40px; }
-.moment .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(440px, 100%); }
+.moment .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(460px, 100%); }
+.mix { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; font: 20px/1 var(--disp); color: var(--soft); }
+.mix .row { display: flex; gap: 4px; }
+.mix .chip { min-width: 28px; width: 28px; height: 28px; padding: 0; font-size: 19px; }
+.mix .chip .ic { width: 17px; height: 17px; }
 .land { animation: land .55s cubic-bezier(.2, 1.5, .4, 1); }
 @keyframes land { from { transform: scale(2.6) rotate(-10deg); opacity: 0; } }
 
-#status { flex: none; min-height: 26px; font: 22px/26px var(--disp); text-align: center; }
+/* a chat line, for a moment, by whoever said it */
+.bub { position: absolute; z-index: 5; padding: 5px 10px 6px; font: 17px/1.1 var(--body); color: var(--ink); overflow-wrap: anywhere; animation: bubin .25s cubic-bezier(.3, 1.5, .5, 1); }
+.bub .tail { position: absolute; width: 14px; height: 10px; fill: var(--sheet); stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.bub.td .tail { bottom: -8px; left: clamp(8px, calc(var(--tx) - 7px), calc(100% - 22px)); }
+.bub.tu .tail { top: -8px; left: clamp(8px, calc(var(--tx) - 7px), calc(100% - 22px)); transform: rotate(180deg); }
+.bub.tl .tail { left: -10px; top: calc(50% - 5px); transform: rotate(90deg); }
+.bub.tr .tail { right: -10px; top: calc(50% - 5px); transform: rotate(-90deg); }
+@keyframes bubin { from { transform: scale(.4); opacity: 0; } }
+
 .watchnote { flex: none; min-height: 48px; display: grid; place-items: center; font: 22px/1 var(--disp); color: var(--soft); }
 
-/* ---------- the hand ---------- */
-.handrow { flex: none; display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "hand hand" "dbl go"; gap: 6px 12px; }
-#hand { grid-area: hand; position: relative; height: var(--handh); touch-action: none; }
-#dbl { grid-area: dbl; }
-#go { grid-area: go; }
-#dbl.gone { visibility: hidden; }
+/* ---------- the hand, and under it the row you sit in ---------- */
+#hand { flex: none; position: relative; z-index: 2; height: var(--handh); touch-action: none; transition: height .3s, opacity .3s; }
+/* while the table reads the cards the hand tucks away, and the middle takes its room */
+#s-play.revealing #hand, #s-play.stackshow #hand { height: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+#s-play.stackshow #hand { transition: none; }
+#s-play.stackshow .ring { display: none; }
+.bar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.barl, .barr { display: none; align-items: center; gap: 14px; min-width: 0; }
+.barr { justify-content: flex-end; }
+#dbl.gone, #go.gone { visibility: hidden; }
+#me { display: grid; place-items: center; }
+#me .pseat { position: relative; transform: none; width: auto; height: auto; --avs: 50px; }
 .hcard {
   position: absolute; top: 0; width: var(--hw); height: var(--hh); padding: 7px 8px 6px; text-align: left; color: var(--ink);
   transform: translateY(var(--y, 0)) rotate(var(--rot, 0deg)); transform-origin: 50% 100%;
   transition: transform .16s cubic-bezier(.3, 1.3, .5, 1);
 }
+/* a held card rocks as a whole, words and all; the button round it stays put, so it is easy to hit */
+.hcard > .rb, .hcard > .face, .hcard > .spine { animation: drift 3.2s ease-in-out var(--ph, 0s) infinite alternate; }
+@keyframes drift { from { translate: 0 -1.5px; rotate: -.8deg; } to { translate: 0 1.5px; rotate: .8deg; } }
 .hcard:hover, .hcard:focus-visible { transform: translateY(calc(var(--y, 0px) - 12px)) rotate(var(--rot, 0deg)); }
 .hcard:focus-visible { z-index: 19 !important; }
 /* a hovered card keeps the pointer while it lifts, so it cannot flicker at its edge */
 .hcard:hover::after { content: ""; position: absolute; inset: -4px -4px -16px; }
 .hcard.up { transform: translateY(var(--lift)) scale(var(--grow)); z-index: 20 !important; }
-.hcard .face { display: flex; flex-direction: column; height: 100%; min-width: 0; }
-.c-cat { font-size: 13px; line-height: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hcard .c-ans { margin: auto 0; font: 19px/1.05 var(--disp); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.hcard .c-ans.long, .scard .c-ans.long { font-size: 16px; }
-.hcard .c-ans.xlong, .scard .c-ans.xlong { font-size: 13px; }
-.tcard .c-ans.long { font-size: calc(var(--tfs) - 2px); }
-.tcard .c-ans.xlong { font-size: calc(var(--tfs) - 4px); }
-.c-by { font-size: 15px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hcard .face, .scard .face { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+.c-cat { flex: none; font-size: 13px; line-height: 1.12; }
+/* an answer sits in the room its card leaves it; the script shrinks the writing until it fits (fitText) */
+.c-ans { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; font: 19px/1.05 var(--disp); }
+.c-ans > span { display: block; width: 100%; }
+.c-by { flex: none; font-size: 15px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .spine { display: none; position: absolute; left: 3px; top: 8px; bottom: 8px; width: 24px; writing-mode: vertical-rl; transform: rotate(180deg); font: 16px/24px var(--disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: end; }
 .tight .hcard:not(.up):not(:last-child) .face { visibility: hidden; }
 .tight .hcard:not(.up):not(:last-child) .spine { display: block; }
-.hcard.deal { animation: deal .42s backwards cubic-bezier(.3, 1.3, .5, 1); }
+.hcard.deal { animation: deal .42s cubic-bezier(.3, 1.3, .5, 1) var(--dd, 0s) backwards; }
 @keyframes deal { from { transform: translateY(-90px) rotate(-16deg); opacity: 0; } }
 .hcard.toss { transform: translateY(-130px) rotate(22deg) scale(.8) !important; opacity: 0; transition: transform .32s ease-in, opacity .32s; }
 
 /* ---------- the Stack ---------- */
-.stackstage { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.scene.stacking .ring, .scene.stacking .under, .scene.stacking .sd { display: none; }
-.sothers { display: flex; gap: 14px; }
-.sothers .who { position: relative; line-height: 0; }
-.sothers .av { width: 36px; height: 36px; }
-.sothers .tick { position: absolute; right: -9px; top: -7px; width: 24px; height: 24px; min-width: 0; padding: 0; animation: pop .3s; }
-.sothers .tick .ic { width: 15px; height: 15px; stroke-width: 3.4; }
-.sboard { width: 100%; max-width: 720px; padding: 12px 10px 8px; display: flex; flex-direction: column; gap: 8px; color: var(--sheet); }
-.pays, .srow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.pays span { justify-self: center; }
-.paychip { min-width: 32px; height: 32px; padding: 0 5px; font-size: 21px; color: var(--sheet); transition: transform .15s; }
-.paychip.now { color: var(--ink); transform: scale(1.25); }
-.slot { height: var(--sloth, 128px); position: relative; }
-.slot .ph, .scard { position: absolute; inset: 0; }
+.stackstage { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.sboard { width: 100%; max-width: 780px; padding: 6px 12px 4px; display: flex; flex-direction: column; gap: 4px; color: var(--sheet); }
+.srow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.slot { height: calc(var(--sloth) + 30px); padding-top: 30px; position: relative; }
+.slot .ph, .scard { display: block; width: 100%; height: 100%; }
+.paychip { position: absolute; left: 50%; top: 1px; margin-left: -15px; min-width: 30px; height: 26px; padding: 0 4px; font-size: 18px; color: var(--sheet); transition: transform .15s; }
+.paychip.now { color: var(--ink); transform: scale(1.15); }
 .scard { padding: 7px 8px 6px; text-align: left; color: var(--ink); transition: transform .14s; }
-.scard.sel { transform: translateY(-7px); }
+.scard.sel { transform: translateY(-5px); }
 .scard:focus-visible { outline-color: var(--sheet); }
-.scard .c-ans { margin: auto 0; font: 20px/1.05 var(--disp); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.scard .face { display: flex; flex-direction: column; height: 100%; min-width: 0; }
-.srow.tight .scard .face { display: none; }
-.srow.tight .scard .spine { display: block; left: calc(50% - 12px); }
-.sends { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1; }
-.sends i { flex: 1; height: 0; border-top: 2px dashed rgba(255, 250, 240, .5); }
-.sctl { display: flex; justify-content: center; gap: 12px; }
-.sctl button { width: 48px; height: 44px; display: grid; place-items: center; color: var(--sheet); }
+.sctl { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; line-height: 1; }
+.sctl i { flex: 1; height: 0; border-top: 2px dashed rgba(255, 250, 240, .5); }
+.sctl button { width: 46px; height: 44px; display: grid; place-items: center; color: var(--sheet); }
 .sctl button:disabled { opacity: .28; }
 .sctl :focus-visible { outline-color: var(--sheet); }
-.sreveal { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 8px; }
-.skyboard { position: relative; padding: 12px 8px 10px 40px; }
+/* its reveal: towers side by side where they are wide enough to read ... */
+.sreveal { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
+.skyboard { position: relative; padding: 12px 10px 10px 42px; }
 .levels { position: absolute; left: 6px; bottom: 10px; width: 30px; }
 .levels .chip { position: absolute; left: 0; min-width: 30px; height: 26px; padding: 0 3px; font-size: 19px; color: var(--sheet); }
 .towers, .feet { display: flex; justify-content: center; gap: var(--tg); }
-.feet { padding: 0 8px 0 40px; }
+.feet { padding: 0 10px 0 42px; }
 .tower { width: var(--tw); height: var(--th); flex: none; position: relative; display: flex; flex-direction: column-reverse; gap: var(--sg); }
 .tower::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: -4px; border-top: 2px dashed rgba(255, 250, 240, .45); }
-.slab { height: var(--slh); flex: none; position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 5px; color: #8d8172; transition: transform .75s cubic-bezier(.35, 0, .6, 1), opacity .75s; animation: slabin .35s backwards cubic-bezier(.3, 1.3, .5, 1); }
+.slab { height: var(--slh); flex: none; position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 2px 6px 2px 5px; color: #8d8172; transition: transform .75s cubic-bezier(.35, 0, .6, 1), opacity .75s; animation: slabin .35s backwards cubic-bezier(.3, 1.3, .5, 1); }
 .slab.face { animation: flip .45s; color: var(--ink); }
 .slab .ic { width: 18px; height: 18px; stroke-width: 2; }
 .slab .chip { min-width: var(--srk); width: var(--srk); height: var(--srk); padding: 0; font-size: var(--srf); flex: none; }
 .slab .chip .ic { width: 60%; height: 60%; }
-.slab .c-ans { flex: 1; min-width: 0; font: 17px/1 var(--disp); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@keyframes slabin { from { transform: translateY(-60px); opacity: 0; } }
-.tower .pay { position: absolute; left: 50%; margin-left: -19px; min-width: 38px; z-index: 3; animation: markin .45s; }
+.slab .c-ans { align-self: stretch; font-size: var(--sfs); line-height: 1; }
+@keyframes slabin { from { transform: translateY(-40px); opacity: 0; } }
 .tower.fell .slab { opacity: .5; }
 .foot { width: var(--tw); flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
 .foot .who { position: relative; line-height: 0; }
 .foot .av { width: var(--fav); height: var(--fav); }
-.foot .sname { font: var(--ffs)/1 var(--disp); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.foot .score { min-width: 28px; height: 28px; padding: 0 4px; font-size: 19px; }
-.foot .tick { position: absolute; right: -8px; top: -7px; width: 22px; height: 22px; min-width: 0; padding: 0; animation: pop .3s; }
-.foot .tick .ic { width: 14px; height: 14px; stroke-width: 3.4; }
+.foot .sname { font: 18px/1 var(--disp); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foot .score { min-width: 28px; height: 26px; padding: 0 4px; font-size: 19px; }
+.foot .pay { position: absolute; right: -16px; top: -8px; min-width: 32px; height: 26px; padding: 0 3px; font-size: 18px; z-index: 3; animation: markin .45s; }
 .foot.fell { opacity: .45; }
+/* ... and on a narrow screen a row for each player, so every answer can still be read */
+.sreveal.rows { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) 34px; gap: var(--rg) 4px; align-items: center; padding: 7px 4px 7px 0; }
+.rows .inkback { grid-column: 2 / 4; margin: -7px -4px -7px -2px; align-self: stretch; }
+.rows .payslot { grid-column: 3; display: grid; place-items: center; }
+.payslot .pay { min-width: 32px; height: 26px; padding: 0 3px; font-size: 18px; animation: markin .45s; }
+.rows .foot { grid-column: 1; width: auto; gap: 0; }
+/* three to a line: the rank sits on the card's corner, so the answer has its whole width */
+.three .slab { padding-left: 6px; }
+.three .slab .chip { position: absolute; left: -3px; top: -5px; z-index: 1; min-width: 18px; width: 18px; height: 18px; font-size: 14px; }
+.three .slab .c-ans > span { text-indent: 12px; }
+.rows .foot .sname { display: none; }
+.rows .foot .score { min-width: 26px; height: 22px; font-size: 17px; }
+.rows .tower { grid-column: 2; width: auto; height: auto; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--sg); padding: 0 0 0 6px; }
+.rows .tower.fell .slab { opacity: .6; }
+.rows .tower::before { display: none; }
 
 /* ---------- 5. end ---------- */
 .endcols { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; width: 100%; max-width: 780px; margin: 0 auto; }
@@ -370,10 +410,10 @@ ol, ul { list-style: none; }
 .rev li span { overflow-wrap: anywhere; min-width: 0; }
 .endactions { width: 100%; max-width: 780px; margin: auto auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 6px; }
 
-/* ---------- chat ---------- */
-.chat { flex: none; width: 300px; display: flex; flex-direction: column; padding: 8px 14px 14px; gap: 8px; background: var(--fibre, none), #efe6d2; z-index: 30; }
+/* ---------- chat: a drawer over the page ---------- */
+.chat { position: absolute; top: 0; right: 0; bottom: 0; width: 340px; max-width: 100%; z-index: 30; display: flex; flex-direction: column; padding: 8px 14px 14px; gap: 8px; background: var(--fibre, none), #efe6d2; transform: translateX(105%); transition: transform .22s; visibility: hidden; box-shadow: -6px 0 24px rgba(42, 33, 28, .25); }
+.chat.open { transform: none; visibility: visible; }
 .chathead { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font: 24px/1 var(--disp); }
-#chatclose { display: none; }
 .msgs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
 .msg { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: start; }
 .msg .av { width: 26px; height: 26px; }
@@ -385,14 +425,14 @@ ol, ul { list-style: none; }
 
 /* ---------- phone ---------- */
 @media (max-width: 899px) {
+  :root { --lift: -34px; --grow: 1.2; }
+  #s-play.stackshow .trickbar { display: none; }
   .mockbar { justify-content: center; padding: 3px 8px 0; }
   .mockbar nav { width: 100%; justify-content: space-between; }
   .screen { padding: 6px 14px 12px; }
   .screen:not(#s-play) { margin-bottom: 58px; }
-  .ghead { padding: 2px 14px 0; min-height: 48px; }
-  .chat { position: absolute; left: 0; right: 0; bottom: 0; top: 18%; width: auto; transform: translateY(105%); transition: transform .22s; visibility: hidden; box-shadow: 0 -6px 24px rgba(42, 33, 28, .25); }
-  .chat.open { transform: none; visibility: visible; }
-  #chatclose { display: grid; }
+  .ghead { padding: 0 14px; min-height: 44px; }
+  .chat { top: 18%; left: 0; width: auto; transform: translateY(105%); box-shadow: 0 -6px 24px rgba(42, 33, 28, .25); }
   .seat .av, .seat .drawbtn { width: 64px; height: 64px; }
   .seat .burst { top: 32px; }
   .code span { width: 56px; height: 68px; font-size: 48px; }
@@ -400,37 +440,58 @@ ol, ul { list-style: none; }
   .pickcard .cat { font-size: 26px; }
   .endcols { grid-template-columns: 1fr; gap: 16px; }
   .title { font-size: 26px; }
+  .wordmark { font-size: 26px; padding-bottom: 4px; }
   .obj { font-size: 18px; padding: 0 9px 0 6px; }
   .where { font-size: 17px; }
-  .d-win, .d-plant, .d-notes, .d-shelf, .d-cat { display: none; }
-  .d-lamp { display: block; left: 150px; top: 0; width: 46px; }
-  .d-band { display: block; }
-  .game.playing .d-band { display: none; }
-  .ocard .oname { font-size: 24px; }
-  .ocard .oline { font-size: 16px; }
+  .dcol { display: none; }
+  .d-lamp { display: block; position: absolute; left: 150px; top: -3px; width: 48px; }
+  .d-band { display: flex; }
+  #s-play { padding: 0 4px 6px; }
+  .trickbar, .bar { margin: 0 6px; }
+  .pseat.watcher .eye { right: -9px; }
+  #status { font-size: 20px; }
+  .pseat .score { right: -9px; min-width: 26px; height: 26px; font-size: 18px; }
+  .pseat .tick { left: -7px; width: 24px; height: 24px; }
+  .ocard.big { padding: 12px 14px; }
+  .ocard.big .opic { width: 62px; height: 62px; }
+  .ocard.big .oname { font-size: 28px; }
+  .ocard.big .oline { font-size: 17px; }
+  .moment .two { grid-template-columns: 1fr; gap: 10px; width: calc(100% - 10px); }
+  .two .ocard { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; padding: 10px 14px; text-align: left; }
+  .two .ocard .opic { grid-row: 1 / 3; align-self: center; width: 50px; height: 50px; }
+  .two .ocard .oname { align-self: end; font-size: 24px; }
+  .two .ocard .oline { align-self: start; font-size: 16px; }
+  .mix { font-size: 18px; }
+  .mix .row { gap: 2px; }
+  .mix .chip { min-width: 23px; width: 23px; height: 23px; font-size: 16px; }
+  .mix .chip .ic { width: 14px; height: 14px; }
+  .srow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sboard { padding: 4px 8px 2px; }
+  .scard { padding: 6px 6px 4px; }
+  .scard .c-ans { font-size: 17px; }
+  .scard .c-by { font-size: 13px; line-height: 14px; }
 }
 @media (min-width: 900px) {
   :root { --hw: 112px; --hh: 150px; --handh: 166px; --lift: -30px; --grow: 1.1; }
-  #chatbtn { display: none; }
   .seat .av, .seat .drawbtn { width: 88px; height: 88px; }
   .seat .burst { top: 44px; }
   .seat .tag { margin-left: 22px; }
   .endactions { margin-top: 20px; }
-  #s-play { margin-top: -56px; padding-top: 5px; padding-bottom: 0; }
-  .trickbar { margin: 0 86px 0 176px; min-height: 50px; }
-  .handrow { grid-template-columns: 104px minmax(0, 1fr) 104px; grid-template-areas: "dbl hand go"; align-items: center; gap: 12px; }
-  .handrow .btn { padding: 0 8px; }
+  .bar { grid-template-columns: minmax(0, 1fr) 124px auto 124px minmax(0, 1fr); }
+  .barl, .barr { display: flex; }
+  #me .pseat { --avs: 60px; }
   .hcard { padding: 9px 10px 8px; }
   .hcard .c-ans { font-size: 20px; }
-  .hcard .c-ans.long, .scard .c-ans.long { font-size: 18px; }
-  .hcard .c-ans.xlong, .scard .c-ans.xlong { font-size: 15px; }
-  .c-cat { font-size: 15px; line-height: 17px; }
+  .c-cat { font-size: 15px; }
   .c-by { font-size: 17px; line-height: 18px; }
   .spine { font-size: 19px; left: 5px; }
-  .sd { display: none; }
-  .slot { --sloth: 140px; }
-  .sboard { padding: 14px 16px 10px; gap: 10px; }
+  .scard .c-ans { font-size: 20px; }
+  .bub { font-size: 18px; }
 }
+/* wide enough, the logo, the code, the objective, the timer and chat all move down into your row, and the ring has every edge */
+.game.inbar .ghead, .game.inbar .trickbar { display: none; }
+.game.inbar #s-play { padding-top: 8px; }
+.game.inbar .wordmark { font-size: 26px; padding-bottom: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -455,9 +516,9 @@ ol, ul { list-style: none; }
 <div class="frame">
   <main class="game" id="game">
     <div class="decor" id="decor" aria-hidden="true"></div>
-    <header class="ghead">
-      <span class="wordmark rough" data-shape="line" data-sw="4">Favorites</span>
-      <span class="gcode" aria-label="Room code">KXQT</span>
+    <header class="ghead" id="ghead">
+      <span class="wordmark rough" id="wordmark" data-shape="line" data-sw="4">Favorites</span>
+      <span class="gcode" id="gcode" aria-label="Room code">KXQT</span>
       <button type="button" class="iconbtn" id="chatbtn" aria-label="Open chat"><span class="unread" id="unread" hidden>1</span></button>
     </header>
 
@@ -504,26 +565,30 @@ ol, ul { list-style: none; }
       </div>
     </section>
 
-    <!-- 4. Play: tricks, the objective, swaps and the Stack all happen at this table -->
+    <!-- 4. Play: tricks, the objective, swaps and the Stack all happen inside one ring of portraits -->
     <section class="screen" id="s-play" aria-label="Play">
-      <div class="trickbar">
+      <div class="trickbar" id="trickbar">
         <span class="obj rough still" id="obj" data-fill="#fffaf0" data-sw="2.6" data-r="10"></span>
         <span class="where" id="where"></span>
         <div class="timer" id="clock"></div>
       </div>
-      <p id="status" aria-live="polite"></p>
       <div class="scene" id="scene">
-        <div class="under" id="under"></div>
         <div class="ring" id="ring"></div>
+        <p id="status"><span id="stext" aria-live="polite"></span></p>
+        <div class="mid" id="mid"></div>
         <div class="stackstage" id="stackstage" hidden></div>
         <div class="moment" id="moment" hidden></div>
+        <div class="bubs" id="bubs" aria-hidden="true"></div>
       </div>
-      <div class="handrow" id="handrow">
-        <button type="button" class="btn rough" id="dbl" data-fill="#fffaf0" aria-pressed="false" disabled>Double</button>
-        <div id="hand" aria-label="Your hand"></div>
-        <button type="button" class="btn pri rough" id="go" data-fill="#2a211c" disabled>Play</button>
-      </div>
+      <div id="hand" aria-label="Your hand"></div>
       <p class="watchnote" id="watchnote" hidden>You're in next match</p>
+      <div class="bar">
+        <div class="barl" id="barl"></div>
+        <button type="button" class="btn rough" id="dbl" data-fill="#fffaf0" aria-pressed="false" disabled>Double</button>
+        <div id="me"></div>
+        <button type="button" class="btn pri rough" id="go" data-fill="#2a211c" disabled>Play</button>
+        <div class="barr" id="barr"></div>
+      </div>
     </section>
 
     <!-- 5. End -->
@@ -695,7 +760,6 @@ function icon(name) {
    The eight crayon colours mean "this player" and nothing else. Numbers, buttons and decor never use them. */
 const INK = "#2a211c";
 const SHEET = "#fffaf0";
-const KRAFT = "#e6d9bd";
 const PENCIL = "#8d8172";
 const CRAYONS = [
   { name: "green",  wax: "#7cc36a", edge: "#3d8a34" },
@@ -787,13 +851,13 @@ const listsOf = (pid) => (pid === 0 ? myLists() : BOT_LISTS[pid]);
 /* =====================================================================
    Crayon lines. Every .rough element gets an SVG behind it holding its outline.
    A line that breathes is drawn VARS times along one small, smooth drift, and the page steps
-   through the drawings there and back, about 11 a second. A .still element (a card, a number)
-   is drawn once and never moves.
+   through the drawings there and back, about 12 a second. A .still element (a card, a number)
+   is drawn once; a card's outline sways instead (.sway), and its words stay where they are.
    ===================================================================== */
 const PAD = 8;
-const VARS = 11;                 // drawings of one line: 20 steps there and back, about 1.8 s
-const STEP_MS = 90;
-const DRIFT = 0.55;              // px a point strays from its place while it breathes
+const VARS = 13;                 // drawings of one line: 24 steps there and back, about 2 s
+const STEP_MS = 82;
+const DRIFT = 1.15;              // px a point strays from its place, each way, while it breathes
 function drift(pts, rand, amp, count) {
   const sway = pts.map(() => [(rand() * 2 - 1) * amp, (rand() * 2 - 1) * amp, (rand() * 2 - 1) * amp * 0.5, (rand() * 2 - 1) * amp * 0.5]);
   return Array.from({ length: count }, (_, k) => {
@@ -819,7 +883,6 @@ function smoothOpen(pts) {
   if (pts.length === 2) d += "L" + fmt(pts[1]);
   return d;
 }
-const polyline = (pts) => "M" + pts.map(fmt).join("L");
 function rectPoints(w, h, r, j, rand) {
   const pts = [];
   const jit = () => (rand() * 2 - 1) * j;
@@ -851,12 +914,14 @@ function drawRough(e) {
     e.prepend(svg);
     e._rb = svg;
     e._seed = roughSeed++;
+    e.style.setProperty("--ph", (-(e._seed * 1.37 % 9)).toFixed(2) + "s");
   }
   const d = e.dataset;
   const shape = d.shape || "rect";
   const sw = +(d.sw || 3.2);
   const j = shape === "circle" ? Math.min(2.2, w / 22) : 1.9;
   const count = e.classList.contains("still") ? 1 : VARS;
+  const amp = Math.min(DRIFT, Math.max(0.5, Math.min(w, h) / 34));     // small things stray less
   svg.setAttribute("width", w + 2 * PAD);
   svg.setAttribute("height", h + 2 * PAD);
   svg.setAttribute("viewBox", -PAD + " " + -PAD + " " + (w + 2 * PAD) + " " + (h + 2 * PAD));
@@ -868,8 +933,8 @@ function drawRough(e) {
     return rectPoints(w, h, Math.min(+(d.r || 13), w / 2, h / 2), j, rand);
   };
   const toPath = shape === "line" ? smoothOpen : smoothClosed;
-  const first = drift(outline(), rand, DRIFT, count);
-  const second = d.dash ? null : drift(outline(), rand, DRIFT, count);   // a second, lighter pass of the crayon
+  const first = drift(outline(), rand, amp, count);
+  const second = d.dash ? null : drift(outline(), rand, amp, count);   // a second, lighter pass of the crayon
   if (d.fill && shape !== "line") {
     const area = svgEl("path", { d: toPath(first[0]) });
     area.style.fill = d.fill;
@@ -901,20 +966,47 @@ function setKids(e, ...kids) {
 }
 function restyle(e, opts) { Object.assign(e.dataset, opts); drawRough(e); }
 
-/* a loose drawing from lists of points: a portrait, an objective's picture, a piece of decor */
+/* A loose crayon drawing from lists of points: a portrait, an objective's picture, a piece of decor.
+   A stroke is a list of points, or { p, c: its colour, w: its width, wax: coloured in with this, tilt, dense, bare: no outline }. */
+function hatch(poly, gap, deg) {            // one zigzag of wax back and forth inside a shape
+  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const rot = poly.map(([x, y]) => [x * c + y * s, y * c - x * s]);
+  const ys = rot.map((p) => p[1]), out = [];
+  let back = false;
+  for (let y = Math.min(...ys) + gap * 0.8; y < Math.max(...ys) - gap * 0.4; y += gap) {
+    const xs = [];
+    rot.forEach((p, i) => {
+      const q = rot[(i + 1) % rot.length];
+      if ((p[1] <= y) !== (q[1] <= y)) xs.push(p[0] + (y - p[1]) * (q[0] - p[0]) / (q[1] - p[1]));
+    });
+    const lo = Math.min(...xs) + gap * 0.7, hi = Math.max(...xs) - gap * 0.7;
+    if (xs.length < 2 || hi <= lo) continue;
+    (back ? [hi, lo] : [lo, hi]).forEach((x) => out.push([x * c - y * s, x * s + y * c]));
+    back = !back;
+  }
+  return out;
+}
 function sketch(strokes, o) {
   const svg = svgEl("svg", { viewBox: o.vb, class: o.cls, "aria-hidden": "true" });
   const count = o.still ? 1 : VARS;
   const rand = rng(o.seed || 3);
-  const lines = strokes.map((s) => {
-    const pts = (s.p || s).map((q) => [q[0] + (rand() * 2 - 1) * o.jit, q[1] + (rand() * 2 - 1) * o.jit]);
-    return { fill: s.fill, moves: drift(pts, rand, o.amp, count) };
+  const loose = (pts) => pts.map((q) => [q[0] + (rand() * 2 - 1) * o.jit, q[1] + (rand() * 2 - 1) * o.jit]);
+  const lines = [];
+  strokes.forEach((s) => {
+    const pts = s.p || s;
+    if (s.wax) {
+      const gap = s.dense ? o.gap * 0.62 : o.gap, zig = hatch(pts, gap, s.tilt || -32);
+      if (zig.length > 1) lines.push({ moves: drift(loose(zig), rand, o.amp, count), stroke: s.wax, width: gap * (s.dense ? 1.5 : 1.02), opacity: s.dense ? 1 : 0.62 });
+    }
+    if (!s.bare) lines.push({ moves: drift(loose(pts), rand, o.amp, count), stroke: s.c, width: s.w });
   });
   for (let k = 0; k < count; k++) {
     const g = svgEl("g", { class: count === 1 ? "vs" : "v" + k });
     lines.forEach((ln) => {
-      const path = svgEl("path", { d: o.curve ? smoothOpen(ln.moves[k]) : polyline(ln.moves[k]) });
-      if (ln.fill) path.style.fill = ln.fill;
+      const path = svgEl("path", { d: smoothOpen(ln.moves[k]) });
+      if (ln.stroke) path.style.stroke = ln.stroke;
+      if (ln.width) path.setAttribute("stroke-width", ln.width);
+      if (ln.opacity) path.setAttribute("opacity", ln.opacity);
       g.append(path);
     });
     svg.append(g);
@@ -972,18 +1064,19 @@ function setBoil() {
 reduceMotion.addEventListener("change", setBoil);
 
 /* ---------- pictures ---------- */
-function picSvg(pid) {
-  const svg = sketch(PLAYERS[pid].pic, { vb: "0 0 100 100", cls: "pic wax", jit: 0.9, amp: 1, curve: true, seed: pid * 97 + 5 });
+function picSvg(pid, still) {
+  const svg = sketch(PLAYERS[pid].pic, { vb: "0 0 100 100", cls: "pic wax", jit: 0.9, amp: 1.3, seed: pid * 97 + 5, still });
   svg.style.stroke = CRAYONS[pid].edge;
   return svg;
 }
-function avatar(pid) {
-  const a = roughBox("span", "av", { shape: "circle", fill: SHEET, stroke: CRAYONS[pid].edge, sw: "3", pid: String(pid) });
-  a.append(picSvg(pid));
+/* a portrait. A small one on a card is drawn once (still): it sways with the rest but its lines do not breathe */
+function avatar(pid, still) {
+  const a = roughBox("span", "av" + (still ? " still" : ""), { shape: "circle", fill: SHEET, stroke: CRAYONS[pid].edge, sw: still ? "2.4" : "3", pid: String(pid) });
+  a.append(picSvg(pid, still));
   return a;
 }
 function refreshMyPics() {
-  document.querySelectorAll('.av[data-pid="0"] .pic').forEach((old) => old.replaceWith(picSvg(0)));
+  document.querySelectorAll('.av[data-pid="0"] .pic').forEach((old) => old.replaceWith(picSvg(0, old.parentNode.classList.contains("still"))));
 }
 /* a number or a mark: always ink on paper white, or white on ink */
 function chip(text, cls, dark) {
@@ -997,10 +1090,21 @@ function rankChip(rank, cls) {
   c.append(icon("hate"), el("span", "vh", "hated"));
   return c;
 }
-/* an answer as it is written on a card: a long word is written smaller instead of being broken */
+/* An answer as it is written on a card. It is never cut and a word is never split: the writing shrinks
+   until all of it fits the room the card leaves it, again whenever that room changes. */
+function fitText(box) {
+  const t = box.firstElementChild;
+  if (!t || !box.clientHeight) return;
+  box.style.fontSize = "";
+  let px = parseFloat(getComputedStyle(box).fontSize);
+  while (px > 9 && (t.scrollWidth > t.clientWidth + 0.5 || t.offsetHeight > box.clientHeight + 0.5)) box.style.fontSize = --px + "px";
+}
+const fitObserver = new ResizeObserver((entries) => entries.forEach((en) => fitText(en.target)));
 function answer(text) {
-  const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
-  return el("span", "c-ans" + (longest > 10 ? " xlong" : longest > 7 ? " long" : ""), text);
+  const box = el("span", "c-ans");
+  box.append(el("span", "", text));
+  fitObserver.observe(box);
+  return box;
 }
 function tick() {
   const t = roughBox("span", "chip still dark tick", { shape: "circle", fill: INK, sw: "2" });
@@ -1008,58 +1112,72 @@ function tick() {
   return t;
 }
 
-/* ---------- decor: one room behind every screen, in pencil and kraft ---------- */
-const PALE = "#ece2cb";
+/* ---------- decor: the same crayon as the portraits, in muted wax that is nobody's colour ---------- */
+const SLATE = "#6c7783", SLATE_WAX = "#b7c0c7";
+const TAN = "#a8926a", TAN_WAX = "#dccfae";
+const DUST = "#a3898a", DUST_WAX = "#dcc9c6";
+const SAGE = "#7f8b74", SAGE_WAX = "#bfc8b2";
+/* corners stay corners: each side of a shape gets two more points, so the crayon only rounds the very tip */
+const firm = (pts) => pts.slice(0, -1).flatMap((p, i) => {
+  const q = pts[i + 1];
+  return [p, [p[0] + (q[0] - p[0]) * 0.22, p[1] + (q[1] - p[1]) * 0.22], [p[0] + (q[0] - p[0]) * 0.78, p[1] + (q[1] - p[1]) * 0.78]];
+}).concat([pts[pts.length - 1]]);
+const leaf = (x, y, tx, ty, fat) => {
+  const nx = (ty - y) * fat, ny = (x - tx) * fat, mx = (x + tx) / 2, my = (y + ty) / 2;
+  return [[x, y], [mx + nx, my + ny], [tx, ty], [mx - nx, my - ny], [x, y]];
+};
 const DOODLES = {
-  window: { vb: "0 0 100 124", s: [
-    { p: box(10, 8, 80, 94), fill: "#f1e9d6" }, [[50, 8], [50, 102]], [[10, 55], [90, 55]],
-    { p: [[3, 104], [97, 104], [95, 112], [5, 112], [3, 104]], fill: PALE },
-    arc(71, 31, 9, 9, 50, 290, 8), [[24, 38], [25, 39]], [[36, 22], [37, 23]], [[30, 30], [31, 31]],
-    arc(22, 82, 6, 6, 180, 360, 5).concat(arc(33, 80, 8, 8, 200, 370, 6), [[41, 86], [16, 86]]),
-    arc(70, 78, 13, 4, 180, 360, 6) ] },
-  plant: { vb: "0 0 90 130", s: [
-    { p: [[46, 92], [32, 62], [22, 30], [40, 54], [46, 92]], fill: PALE }, { p: [[46, 92], [50, 52], [60, 16], [64, 54], [46, 92]], fill: PALE },
-    { p: [[46, 92], [66, 68], [84, 50], [74, 76], [46, 92]], fill: PALE }, { p: [[46, 92], [24, 78], [6, 70], [20, 86], [46, 92]], fill: PALE },
-    { p: [[24, 92], [68, 92], [62, 126], [30, 126], [24, 92]], fill: KRAFT }, [[28, 101], [64, 101]] ] },
-  notes: { vb: "0 0 100 96", s: [
-    { p: [[6, 12], [50, 6], [54, 48], [10, 54], [6, 12]], fill: "#f4ecd9" }, arc(29, 11, 3, 3, 0, 360, 6),
-    arc(30, 31, 7, 7, 0, 360, 8)].concat(rays(30, 31, 10, 14, 6), [
-    { p: [[52, 44], [94, 50], [90, 92], [48, 86], [52, 44]], fill: "#f4ecd9" }, arc(73, 49, 3, 3, 0, 360, 6),
-    [[71, 82], [60, 68], [64, 61], [71, 67], [78, 61], [82, 68], [71, 82]] ]) },
-  shelf: { vb: "0 0 100 74", s: [
-    [[2, 64], [98, 64]], [[12, 64], [12, 72]], [[88, 64], [88, 72]],
-    { p: [[10, 38], [12, 64], [36, 64], [38, 38], [10, 38]], fill: KRAFT }, arc(41, 50, 7, 8, -80, 80, 5),
-    [[20, 30], [17, 24], [22, 19]], [[29, 30], [26, 23], [31, 17]],
-    { p: [[60, 40], [62, 64], [84, 64], [86, 40], [60, 40]], fill: PALE },
-    [[66, 40], [63, 16], [68, 12], [71, 40]], [[73, 40], [76, 10], [81, 13], [79, 40]], [[80, 40], [88, 20], [92, 23], [85, 40]] ] },
-  cat: { vb: "0 0 120 70", s: [
-    { p: arc(64, 46, 46, 20, 168, 372, 12).concat([[18, 50]]), fill: KRAFT },
-    { p: arc(28, 36, 16, 13, 0, 360, 12), fill: KRAFT }, [[15, 28], [13, 13], [24, 23]], [[32, 23], [41, 12], [41, 27]],
-    [[20, 36], [23, 38], [26, 36]], [[31, 36], [34, 38], [37, 36]], [[27, 41], [29, 43], [31, 41]],
-    [[108, 46], [116, 56], [100, 64], [72, 62]], [[60, 30], [70, 27]], [[78, 28], [88, 30]] ] },
-  mug: { vb: "0 0 56 60", s: [
-    { p: [[10, 22], [12, 54], [36, 54], [38, 22], [10, 22]], fill: KRAFT }, arc(41, 36, 8, 9, -80, 80, 5),
-    [[19, 15], [16, 9], [21, 4]], [[29, 15], [26, 8], [31, 2]] ] },
-  crayons: { vb: "0 0 80 50", s: [
-    { p: [[6, 28], [40, 10], [43, 16], [9, 34], [6, 28]], fill: PALE }, [[40, 10], [50, 8], [43, 16]], [[16, 23], [19, 29]],
-    { p: [[20, 40], [60, 34], [61, 40], [21, 46], [20, 40]], fill: KRAFT }, [[60, 34], [70, 36], [61, 40]], [[32, 38], [33, 44]] ] },
-  lamp: { vb: "0 0 60 62", s: [
-    [[30, 0], [30, 22]], { p: [[14, 46], [22, 22], [38, 22], [46, 46], [14, 46]], fill: KRAFT }, arc(30, 47, 7, 7, 10, 170, 5),
-    [[14, 54], [10, 60]], [[30, 58], [30, 62]], [[46, 54], [50, 60]] ] }
+  window: [
+    { p: box(20, 12, 60, 62), wax: SLATE_WAX, bare: true },
+    { p: firm(box(20, 12, 60, 62)), c: SLATE }, { p: [[50, 14], [50, 72]], c: SLATE }, { p: [[22, 43], [78, 43]], c: SLATE },
+    { p: arc(65, 28, 6, 6, 0, 360, 8), c: TAN }, { p: [[10, 84], [90, 84]], c: TAN, w: 8 } ],
+  plant: [
+    { p: leaf(50, 62, 26, 14, 0.24), c: SAGE, wax: SAGE_WAX }, { p: leaf(50, 62, 66, 10, 0.2), c: SAGE, wax: SAGE_WAX },
+    { p: leaf(50, 62, 88, 38, 0.22), c: SAGE, wax: SAGE_WAX }, { p: leaf(50, 62, 12, 44, 0.2), c: SAGE, wax: SAGE_WAX },
+    { p: firm([[30, 62], [70, 62], [64, 92], [36, 92], [30, 62]]), c: TAN, wax: TAN_WAX } ],
+  notes: [
+    { p: firm([[10, 16], [50, 10], [55, 50], [15, 56], [10, 16]]), c: TAN, wax: TAN_WAX },
+    { p: [[21, 26], [42, 23]], c: SLATE }, { p: [[23, 36], [45, 33]], c: SLATE }, { p: [[25, 46], [38, 44]], c: SLATE },
+    { p: firm([[50, 46], [90, 52], [85, 92], [45, 86], [50, 46]]), c: DUST, wax: DUST_WAX },
+    { p: [[68, 82], [57, 68], [61, 61], [68, 67], [75, 61], [79, 68], [68, 82]], c: SLATE } ],
+  cat: [
+    { p: arc(60, 66, 32, 18, 150, 395, 12).concat([[32, 75]]), c: SLATE, wax: SLATE_WAX },
+    { p: arc(30, 56, 16, 14, 0, 360, 12), c: SLATE, wax: SLATE_WAX },
+    { p: [[17, 48], [15, 32], [27, 43]], c: SLATE }, { p: [[34, 43], [44, 32], [44, 49]], c: SLATE },
+    { p: [[22, 56], [25, 58], [28, 56]], c: SLATE, w: 4 }, { p: [[33, 56], [36, 58], [39, 56]], c: SLATE, w: 4 },
+    { p: [[90, 70], [95, 82], [78, 88], [56, 86]], c: SLATE } ],
+  mug: [
+    { p: firm([[24, 36], [28, 88], [62, 88], [66, 36], [24, 36]]), c: DUST, wax: DUST_WAX },
+    { p: arc(67, 60, 14, 15, -75, 75, 6), c: DUST },
+    { p: [[36, 25], [31, 17], [38, 9]], c: SLATE }, { p: [[53, 25], [48, 16], [55, 8]], c: SLATE } ],
+  crayons: [
+    { p: firm([[10, 60], [58, 24], [66, 35], [18, 71], [10, 60]]), c: SLATE, wax: SLATE_WAX }, { p: [[58, 24], [74, 16], [66, 35]], c: SLATE },
+    { p: [[25, 49], [33, 60]], c: SLATE },
+    { p: firm([[26, 78], [78, 66], [81, 78], [29, 90], [26, 78]]), c: DUST, wax: DUST_WAX }, { p: [[78, 66], [93, 68], [81, 78]], c: DUST },
+    { p: [[42, 75], [45, 86]], c: DUST } ],
+  lamp: [
+    { p: [[50, 4], [50, 30]], c: SLATE },
+    { p: firm([[24, 64], [38, 30], [62, 30], [76, 64], [24, 64]]), c: TAN, wax: TAN_WAX },
+    { p: arc(50, 66, 9, 9, 10, 170, 5), c: DUST },
+    { p: [[28, 78], [23, 88]], c: DUST }, { p: [[50, 84], [50, 94]], c: DUST }, { p: [[72, 78], [77, 88]], c: DUST } ]
 };
 function doodle(name, cls, seed) {
-  const d = DOODLES[name];
-  return sketch(d.s, { vb: d.vb, cls: "dd " + cls, jit: 0.7, amp: 0.7, seed: seed || 21 });
+  const d = sketch(DOODLES[name], { vb: "0 0 100 100", cls: "dd wax " + (cls || ""), jit: 1, amp: 1.7, gap: 8, seed });
+  d.style.setProperty("--ph", (-(seed * 2.3 % 9)).toFixed(2) + "s");
+  return d;
 }
 (function buildDecor() {
   const room = $("#decor");
-  room.append(doodle("window", "d-win", 21), doodle("plant", "d-plant", 22), doodle("notes", "d-notes", 23),
-              doodle("shelf", "d-shelf", 24), doodle("cat", "d-cat", 25), doodle("lamp", "d-lamp", 26));
+  const col = (cls, names, seed) => {
+    const c = el("div", "dcol " + cls);
+    names.forEach((name, i) => c.append(doodle(name, "", seed + i)));
+    return c;
+  };
   const band = el("div", "d-band");
   const floor = el("span", "floor rough");
-  Object.assign(floor.dataset, { shape: "line", stroke: "#a2968a", sw: "2" });
-  band.append(doodle("plant", "b-plant", 27), doodle("crayons", "b-cray", 28), doodle("mug", "b-mug", 29), doodle("cat", "b-cat", 30), floor);
-  room.append(band);
+  Object.assign(floor.dataset, { shape: "line", stroke: TAN, sw: "3" });
+  band.append(doodle("plant", "", 27), doodle("crayons", "", 28), doodle("mug", "", 29), doodle("cat", "", 30), floor);
+  room.append(col("l", ["window", "plant", "crayons"], 21), col("r", ["notes", "mug", "cat"], 24), doodle("lamp", "d-lamp", 26), band);
 })();
 
 /* ---------- screens and waits ----------
@@ -1086,6 +1204,7 @@ function show(name) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === "s-" + section));
   document.querySelectorAll(".mockbar button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.go === name)));
   $("#game").classList.toggle("playing", section === "play");
+  placeBars();
   SCREENS[name]();
 }
 
@@ -1123,11 +1242,11 @@ function startTimer(holder, secs) {
 }
 
 /* =====================================================================
-   Chat
+   Chat: a drawer over the page. In play a new line also pops up by its sender's portrait.
    ===================================================================== */
-const wide = matchMedia("(min-width: 900px)");
+const wide = matchMedia("(min-width: 1180px)");     // room for the logo, the objective and the timer in your own row
 let unread = 0;
-function chatSeen() { return wide.matches || $("#chat").classList.contains("open"); }
+function chatSeen() { return $("#chat").classList.contains("open"); }
 function say(pid, text) {
   let m;
   if (pid == null) {
@@ -1136,17 +1255,60 @@ function say(pid, text) {
     m = el("div", "msg");
     const body = el("p");
     body.append(el("b", "", nameOf(pid)), el("span", "", text));   // player text only ever goes in as text
-    m.append(avatar(pid), body);
+    m.append(avatar(pid, true), body);
   }
   const list = $("#msgs");
   list.append(m);
   list.scrollTop = list.scrollHeight;
-  if (pid != null && pid !== ME && !chatSeen()) {
+  if (pid == null || pid === ME) return;
+  bubble(pid, text);
+  if (!chatSeen()) {
     unread++;
     $("#unread").textContent = String(unread);
     $("#unread").hidden = false;
     $("#chatbtn").setAttribute("aria-label", "Open chat, " + unread + " unread");
   }
+}
+/* the line goes beside the portrait, or over or under it: the first of those places where it covers
+   no portrait, card or words. If there is none, it stays in the drawer only. */
+function bubble(pid, text) {
+  const sc = $("#scene"), seat = seatOf(pid);
+  if (!seat || !seat.offsetWidth || !seat.closest("#ring")) return;
+  const S = sc.getBoundingClientRect();
+  const rect = (e) => {
+    if (e.classList.contains("bub")) return { l: e.offsetLeft, t: e.offsetTop, r: e.offsetLeft + e.offsetWidth, b: e.offsetTop + e.offsetHeight };   // its full size, though it may still be popping in
+    const r = e.getBoundingClientRect();
+    return { l: r.left - S.left, t: r.top - S.top, r: r.right - S.left, b: r.bottom - S.top };
+  };
+  const taken = [...sc.querySelectorAll(".pseat, .spot, .nextup, #status, .bub, #moment > *, #stackstage > *")]
+    .filter((e) => e.offsetWidth && (!e.classList.contains("spot") || e.childElementCount)).map(rect);
+  const b = roughBox("div", "bub still", { fill: SHEET, sw: "2.6", r: "12" });
+  const tail = svgEl("svg", { class: "tail", viewBox: "0 0 14 10", "aria-hidden": "true" });
+  tail.append(svgEl("path", { d: "M1 0L7 9L13 0" }));
+  b.append(el("span", "", text), tail);
+  $("#bubs").append(b);
+  const at = rect(seat), cx = (at.l + at.r) / 2, cy = (at.t + at.b) / 2, gap = 10;
+  const roomy = Math.min(200, S.width * 0.5), slim = Math.max(seat.offsetWidth + 16, 92);
+  const within = (w) => Math.max(3, Math.min(S.width - w - 3, cx - w / 2));
+  const beside = (dir) => [dir > 0 ? "tl" : "tr", roomy, (w, h) => [dir > 0 ? at.r + gap : at.l - gap - w, cy - h / 2]];
+  const over = (max) => ["td", max, (w, h) => [within(w), at.t - gap - h]];
+  const under = (max) => ["tu", max, (w, h) => [within(w), at.b + gap]];
+  const inward = cx < S.width / 2 ? 1 : -1;
+  const tries = at.t < 8 ? [under(roomy), beside(inward), beside(-inward)] : [beside(inward), over(slim), under(slim)];
+  const placed = tries.some(([cls, max, place]) => {
+    b.style.maxWidth = max + "px";
+    const w = b.offsetWidth, h = b.offsetHeight, [l, t] = place(w, h);
+    const hit = l < 2 || t < 2 || l + w > S.width - 2 || t + h > S.height - 2 ||
+      taken.some((o) => l < o.r + 4 && l + w > o.l - 4 && t < o.b + 4 && t + h > o.t - 4);
+    if (hit) return false;
+    b.classList.add(cls);
+    b.style.left = l + "px";
+    b.style.top = t + "px";
+    b.style.setProperty("--tx", (cx - l) + "px");
+    return true;
+  });
+  if (!placed) { b.remove(); return; }
+  setTimeout(() => b.remove(), 3600);
 }
 function openChat(open) {
   $("#chat").classList.toggle("open", open);
@@ -1161,7 +1323,8 @@ $("#chatbtn").prepend(icon("chat"));
 $("#chatclose").append(icon("x"));
 $(".chatform .send").append(icon("send"));
 $("#chatbtn").addEventListener("click", () => openChat(true));
-$("#chatclose").addEventListener("click", () => openChat(false));
+$("#chatclose").addEventListener("click", () => { openChat(false); $("#chatbtn").focus(); });
+$("#chat").addEventListener("keydown", (ev) => { if (ev.key === "Escape") { openChat(false); $("#chatbtn").focus(); } });
 $("#chatform").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const text = $("#chatinput").value.trim();
@@ -1170,7 +1333,20 @@ $("#chatform").addEventListener("submit", (ev) => {
   $("#chatinput").value = "";
 });
 const BANTER = ["called it", "noooo", "how did you know that", "ok that one was a guess", "I KNEW it", "rude", "wait what", "easy"];
-
+/* where the logo, the code, the objective, the timer and the chat button sit: along the top, or, on a wide
+   screen in play, down in your own row so the ring has the top edge too */
+function placeBars() {
+  const inBar = wide.matches && $("#game").classList.contains("playing");
+  $("#game").classList.toggle("inbar", inBar);
+  if (inBar) {
+    $("#barl").append($("#wordmark"), $("#obj"), $("#where"));
+    $("#barr").append($("#clock"), $("#gcode"), $("#chatbtn"));
+  } else {
+    $("#ghead").append($("#wordmark"), $("#gcode"), $("#chatbtn"));
+    $("#trickbar").append($("#obj"), $("#where"), $("#clock"));
+  }
+}
+wide.addEventListener("change", placeBars);
 /* =====================================================================
    1. Room
    ===================================================================== */
@@ -1474,41 +1650,53 @@ function roundPlan(round, kind) {
   const pairs = kind === "pairs";
   return { tricks: pairs ? 2 : 4, need: pairs ? 2 : 1, value: round === 0 ? 1 : pairs ? 4 : 2 };
 }
+/* The even deal. Everyone wrote three cards of every rank, and everyone is dealt three of every rank, none
+   their own: the same opening nine, the same two before round 2, and the other seven in one shuffled order
+   that all share. What differs is whose answers you hold. 6 is the hated card. */
+const OPENING = [1, 1, 2, 2, 3, 3, 4, 5, 6];
+const ROUND2 = [1, 3];
+const REST = [2, 4, 4, 5, 5, 6, 6];
 /* players: how many (3 to 8), or the list of their ids. The same seed and answers give the same match. */
 function newMatch(seed, players) {
   const ids = Array.isArray(players) ? players.slice() : Array.from({ length: Math.max(3, Math.min(8, players || 5)) }, (_, i) => i);
   const rand = rng(seed), n = ids.length;
-  const m = { seed, rand, ids, scores: {}, reads: {}, piles: {}, hands: {}, doubleUsed: {}, offer: null, picker: null, objective: null, stacks: null, paid: null };
-  // each player owns 18 cards: three lists of five ranked answers and one hated
-  const own = ids.map((pid) => {
-    const cards = [];
-    listsOf(pid).forEach((list) => list.items.forEach((text, i) => cards.push({ writer: pid, rank: i + 1, cat: list.cat, text: text.trim() || "ran out of time" })));
-    return shuffle(cards, rand);
-  });
-  ids.forEach((pid) => { m.scores[pid] = 0; m.reads[pid] = {}; m.piles[pid] = []; m.hands[pid] = []; m.doubleUsed[pid] = [false, false]; });
-  // one pile of 18 each, none their own: every writer's k-th card moves the same number of seats round the table
-  for (let k = 0; k < 18; k++) {
+  const m = { seed, rand, ids, scores: {}, reads: {}, piles: {}, hands: {}, doubleUsed: {}, order: shuffle(REST.slice(), rand), offer: null, picker: null, objective: null, stacks: null, paid: null };
+  const got = {};                           // got[pid][rank]: the three cards of that rank dealt to pid
+  ids.forEach((pid) => { m.scores[pid] = 0; m.reads[pid] = {}; m.doubleUsed[pid] = [false, false]; got[pid] = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] }; });
+  // each list's cards of one rank all move the same number of seats round the ring: one to everyone, never their own
+  for (let list = 0; list < 3; list++) for (let rank = 1; rank <= 6; rank++) {
     const shift = 1 + Math.floor(rand() * (n - 1));
-    ids.forEach((pid, w) => m.piles[ids[(w + shift) % n]].push(own[w][k]));
+    ids.forEach((pid, w) => {
+      const from = listsOf(pid)[list];
+      got[ids[(w + shift) % n]][rank].push({ writer: pid, rank, cat: from.cat, text: from.items[rank - 1].trim() || "ran out of time" });
+    });
   }
   ids.forEach((pid, i) => {
-    shuffle(m.piles[pid], rand);
     // a scripted player's guess at each card's rank: the truth, blurred. One of them reads the others well.
     const blur = i === 1 ? 1.2 : 2.6;
-    m.piles[pid].forEach((c) => { c.guess = Math.max(1, Math.min(6, c.rank + (rand() + rand() + rand() - 1.5) * blur)); });
-    draw(m, pid, HAND[0]);
+    for (let rank = 1; rank <= 6; rank++) {
+      shuffle(got[pid][rank], rand).forEach((c) => { c.guess = Math.max(1, Math.min(6, c.rank + (rand() + rand() + rand() - 1.5) * blur)); });
+    }
+    const take = (ranks) => ranks.map((rank) => got[pid][rank].pop());
+    m.hands[pid] = shuffle(take(OPENING), rand);          // shuffled, so where a card sits says nothing about it
+    m.piles[pid] = { next: take(ROUND2), rest: take(m.order) };
   });
   return m;
 }
-function draw(m, pid, count) {
-  const got = m.piles[pid].splice(0, Math.max(0, count));
-  m.hands[pid] = m.hands[pid].concat(got).sort((a, b) => a.writer - b.writer || (a.cat < b.cat ? -1 : a.cat > b.cat ? 1 : 0));
-  return got;
+/* new cards go into the hand at places picked at random, for the same reason */
+function addToHand(m, pid, cards) {
+  cards.forEach((c) => m.hands[pid].splice(Math.floor(m.rand() * (m.hands[pid].length + 1)), 0, c));
+  return cards;
 }
-/* a swapped card is out of the match; its owner draws another */
+/* a swapped card is out of the match; its owner takes the next of the shared order */
 function swapCards(m, pid, cards) {
   m.hands[pid] = m.hands[pid].filter((c) => !cards.includes(c));
-  return draw(m, pid, cards.length);
+  return addToHand(m, pid, m.piles[pid].rest.splice(0, cards.length));
+}
+/* the draw after a swap: before round 2 it is the #1 and the #3, later the next of the shared order */
+function drawUp(m, pid, upTo) {
+  const pile = m.piles[pid];
+  return addToHand(m, pid, (pile.next.length ? pile.next : pile.rest).splice(0, Math.max(0, upTo - m.hands[pid].length)));
 }
 function applyTrick(m, plays, kind, value, round) {
   const res = scoreTrick(plays, kind, value);
@@ -1596,7 +1784,7 @@ function silentRound(m, round) {
 function silentSwap(m, next, upTo) {
   m.ids.forEach((pid) => {
     swapCards(m, pid, botSwap(m, pid, next));
-    draw(m, pid, upTo - m.hands[pid].length);
+    drawUp(m, pid, upTo);
   });
 }
 function playSilently(seed, players, steps) {
@@ -1627,24 +1815,26 @@ function bestRead(m, pid) {
    ===================================================================== */
 let M = null;               // the match on screen
 let finished = null;        // the last match played to its end
-/* what the viewer is being asked for. mode: "play", "swap", "stack", "next" or null (watching the table). */
-const ui = { mode: null, phase: "", round: 0, need: 1, sel: [], double: false, act: null, next: null, out: [], row: [], rowSel: -1, els: new Map(), fan: null };
+/* what the viewer is being asked for. mode: "play", "swap", "stack", "next" or null (watching the table).
+   show: the played cards are face up and take the whole middle. mid: the open middle, in the scene's pixels. */
+const ui = { mode: null, phase: "", round: 0, need: 1, sel: [], double: false, act: null, next: null, out: [], row: [], rowSel: -1, els: new Map(), fan: null, show: false, mid: null, gd: [] };
 const playing = () => !WATCH && M && M.ids.includes(ME);
+const others = () => M.ids.filter((pid) => pid !== ME);
 
-/* ---------- the objective's pictures ---------- */
+/* ---------- the objective's pictures: crayon, in ink ---------- */
 const OBJ_PICS = {
-  normal: [arc(24, 29, 12, 12, 0, 360, 14), [[17, 19], [12, 4], [36, 4], [31, 19]], [[20, 27], [25, 23], [25, 36]]],
-  middle: [arc(9, 26, 5, 5, 0, 360, 10), { p: arc(24, 26, 9, 9, 0, 360, 14), fill: INK }, arc(39, 26, 5, 5, 0, 360, 10), [[4, 40], [44, 40]]],
-  worst: [[[24, 5], [24, 36]], [[12, 25], [24, 38], [36, 25]], [[9, 44], [39, 44]]],
-  odd: [arc(13, 13, 7, 7, 0, 360, 10), arc(35, 13, 7, 7, 0, 360, 10), arc(13, 35, 7, 7, 0, 360, 10), { p: [[35, 25], [45, 35], [35, 45], [25, 35], [35, 25]], fill: INK }],
-  pairs: [{ p: [[6, 12], [23, 9], [26, 37], [9, 40], [6, 12]], fill: SHEET }, { p: [[22, 11], [39, 8], [42, 36], [25, 39], [22, 11]], fill: SHEET }, [[28, 20], [36, 19]], [[29, 26], [37, 25]]],
-  stack: [box(9, 35, 30, 8), box(12, 25, 30, 8), box(7, 15, 30, 8), box(13, 5, 26, 8)]
+  normal: [arc(24, 29, 13, 13, 0, 360, 12), [[16, 18], [12, 4], [36, 4], [32, 18]], [[20, 28], [25, 23], [25, 37]]],
+  middle: [arc(8, 22, 4, 4, 0, 360, 8), { p: arc(24, 22, 9, 9, 0, 360, 12), wax: INK, dense: true }, arc(40, 22, 4, 4, 0, 360, 8), [[5, 41], [43, 41]]],
+  worst: [[[24, 5], [24, 35]], [[12, 24], [24, 37], [36, 24]], [[9, 44], [39, 44]]],
+  odd: [arc(13, 13, 7, 7, 0, 360, 10), arc(35, 13, 7, 7, 0, 360, 10), arc(13, 35, 7, 7, 0, 360, 10), { p: [[35, 25], [45, 35], [35, 45], [25, 35], [35, 25]], wax: INK, dense: true }],
+  pairs: [firm([[5, 12], [20, 9], [23, 38], [8, 41], [5, 12]]), firm([[27, 10], [42, 13], [39, 42], [24, 39], [27, 10]]), { p: [[14, 24], [14.5, 26]], w: 6 }, { p: [[33, 25], [33.5, 27]], w: 6 }],
+  stack: [{ p: [[9, 41], [39, 41]], w: 6.5 }, { p: [[12, 30], [42, 30]], w: 6.5 }, { p: [[7, 19], [37, 19]], w: 6.5 }, { p: [[13, 8], [38, 8]], w: 6.5 }]
 };
 function objPic(kind) {
-  return sketch(OBJ_PICS[kind], { vb: "0 0 48 48", cls: "opic", jit: 0.5, amp: 0.45, seed: 40 + kind.length * 7 + kind.charCodeAt(0) });
+  return sketch(OBJ_PICS[kind], { vb: "0 0 48 48", cls: "opic wax", jit: 0.5, amp: 0.9, gap: 4, seed: 40 + kind.length * 7 + kind.charCodeAt(0) });
 }
 function objCard(kind, cls, tag) {
-  const c = roughBox(tag || "div", "ocard " + (cls || ""), { fill: SHEET, sw: "3.6", r: "16" });
+  const c = roughBox(tag || "div", "ocard sway " + (cls || ""), { fill: SHEET, sw: "3.6", r: "16" });
   if (tag === "button") c.type = "button";
   c.append(objPic(kind), el("span", "oname", KINDS[kind].tag), el("span", "oline", KINDS[kind].sub));
   return c;
@@ -1669,24 +1859,25 @@ function paintWhere(label, done, total) {
     w.append(pips);
   }
 }
-function setStatus(text) { $("#status").textContent = text; }
+function setStatus(text) { $("#stext").textContent = text; }
 
-/* ---------- the round table, laid out by angle ---------- */
+/* ---------- the ring ---------- */
 const seatOf = (pid) => $('.pseat[data-pid="' + pid + '"]');
 const spotOf = (pid) => $('.spot[data-pid="' + pid + '"]');
 function buildScene() {
-  const ring = $("#ring"), under = $("#under");
+  const ring = $("#ring"), mid = $("#mid"), mine = $("#me");
   ring.textContent = "";
-  under.textContent = "";
-  under.append(roughBox("div", "rug", { shape: "circle", fill: "#efe6d1", stroke: "#b5a88f", sw: "2.2", dash: "2 10" }),
-               roughBox("div", "tabletop", { shape: "circle", fill: KRAFT, stroke: "#7d6f5d", sw: "3.4" }));
+  mid.textContent = "";
+  mine.textContent = "";
+  $("#bubs").textContent = "";
+  ui.gd = [];
   const seat = (pid) => {
     const s = el("div", "pseat");
     s.dataset.pid = pid;
     const who = el("span", "who");
     who.append(avatar(pid));
-    s.append(who, el("span", "sname", seatName(pid)));
-    ring.append(s);
+    s.append(who, el("span", pid === ME ? "vh" : "sname", seatName(pid)));
+    (pid === ME ? mine : ring).append(s);         // you sit under your hand; everyone else is round the edge
     return who;
   };
   M.ids.forEach((pid) => {
@@ -1696,125 +1887,199 @@ function buildScene() {
     who.append(score);
     const spot = el("div", "spot");
     spot.dataset.pid = pid;
-    ring.append(spot);
+    mid.append(spot);
   });
-  // whoever joined late sits off the table, in pencil
+  // whoever joined late is in pencil, small, at the ring's end
   const who = seat(WATCHER);
   seatOf(WATCHER).classList.add("watcher");
   const eye = icon("eye");
   eye.classList.add("eye");
   who.append(eye, el("span", "vh", "watching"));
+  const old = $("#pot");
+  if (old) old.remove();
   const pot = chip("", "pot");
   pot.id = "pot";
-  ring.append(pot);
-  const sc = $("#scene");
-  sc.querySelectorAll(".sd").forEach((d) => d.remove());
-  sc.append(doodle("mug", "sd sd-mug", 31), doodle("crayons", "sd sd-cray", 32), doodle("cat", "sd sd-cat", 33));
+  $("#status").append(pot);
   layoutScene();
 }
-/* n places round an ellipse, evenly spaced along its edge, the first at the bottom */
-function ellipseStops(rx, ry, n) {
-  const N = 720, pts = [], run = [0];
-  for (let i = 0; i <= N; i++) {
-    const a = Math.PI / 2 + i / N * 2 * Math.PI;
-    pts.push([rx * Math.cos(a), ry * Math.sin(a)]);
-    if (i) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  }
-  const out = [];
-  let j = 0;
-  for (let k = 0; k < n; k++) {
-    while (run[j] < run[N] * k / n) j++;
-    out.push(pts[j]);
-  }
-  return out;
+/* The ring's line: up the left edge, across the top and down the right, with round corners.
+   at(d) is the point d pixels along it. */
+function ringPath(W, inx, iny, bottom, r) {
+  const pts = [], run = [0], x1 = W - inx;
+  const line = (ax, ay, bx, by) => {
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 4));
+    for (let i = 0; i < n; i++) pts.push([ax + (bx - ax) * i / n, ay + (by - ay) * i / n]);
+  };
+  const turn = (cx, cy, a0) => {
+    for (let i = 0; i < 24; i++) {
+      const a = (a0 + 90 * i / 24) * Math.PI / 180;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+  };
+  line(inx, bottom, inx, iny + r); turn(inx + r, iny + r, 180); line(inx + r, iny, x1 - r, iny); turn(x1 - r, iny + r, 270); line(x1, iny + r, x1, bottom);
+  pts.push([x1, bottom]);
+  for (let i = 1; i < pts.length; i++) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return {
+    len: run[run.length - 1],
+    at(d) {
+      let i = 0;
+      while (i < run.length - 1 && run[i] < d) i++;
+      return pts[i];
+    }
+  };
 }
 function layoutScene() {
   const sc = $("#scene"), W = sc.clientWidth, H = sc.clientHeight;
-  if (!M || !W || !H || !$("#ring").children.length) return;
-  const big = W >= 700, n = M.ids.length;
-  const sw = big ? 96 : 66, sh = big ? 92 : 68;
-  const tall = ui.need === 2 ? 1.3 : 1;       // Pairs lays two cards in each place
-  const cw0 = big ? (n > 5 ? 118 : 136) : (n > 5 ? 66 : 84), ch0 = tall * (big ? (n > 5 ? 70 : 78) : (n > 5 ? 52 : 60));
-  const ryMost = H / 2 - sh / 2 - 2;
-  const rx = Math.max(sw, Math.min(W / 2 - sw / 2 - (big ? 104 : 2), ryMost * (n > 5 ? 1.9 : 1.55)));
-  const ry = Math.min(ryMost, rx * 1.3);            // never much taller than it is wide
-  const seats = ellipseStops(rx, ry, n);
-  // the cards lie on a smaller ring just inside the seats, each in front of its player; shrink them until none touch
-  // and, where there's room, slid toward the middle until it's clear of that player's name
-  const roomy = n <= 5 && ui.need !== 2;
-  const place = (s) => ellipseStops(Math.max(10, rx - sw / 2 - cw0 * s / 2 - 5), Math.max(10, ry - sh / 2 - ch0 * s / 2 - 5), n).map(([x, y], i) => {
-    const [px, py] = seats[i], hw = (sw + cw0 * s) / 2 - 10, hh = (sh + ch0 * s) / 2 - 2;
-    let k = 1;
-    while (roomy && k > 0.6 && Math.abs(px - x * k) < hw && Math.abs(py - y * k) < hh) k -= 0.02;
-    return [x * k, y * k];
-  });
-  let s = 1, spots = place(s);
-  // room is kept for the rank chip on a card's corner and for the coin in the middle
-  const clash = () => spots.some((a, i) => Math.abs(a[0]) < cw0 * s / 2 + 28 && Math.abs(a[1]) < ch0 * s / 2 + 30 ||
-    spots.some((b, k) => k > i && Math.abs(a[0] - b[0]) < cw0 * s + 9 && Math.abs(a[1] - b[1]) < ch0 * s + 12));
-  while (clash() && s > 0.55) { s -= 0.05; spots = place(s); }
-  const cw = Math.round(cw0 * s), ch = Math.round(ch0 * s);
-  const set = (k, v) => sc.style.setProperty(k, v);
-  set("--sw", sw + "px"); set("--sh", sh + "px"); set("--avs", (big ? 56 : 40) + "px"); set("--nfs", (big ? 19 : 16) + "px");
-  set("--cw", cw + "px"); set("--ch", ch + "px");
-  set("--tfs", Math.max(13, Math.round((big ? (n > 5 ? 17 : 20) : (n > 5 ? 14 : 15)) * Math.min(1, s + 0.1))) + "px");
-  set("--rk", (big ? 34 : 28) + "px"); set("--rkf", (big ? 23 : 20) + "px");
+  if (!M || !W || !H || !$("#mid").children.length) return;
+  const big = W >= 700, ring = others(), k = ring.length;
+  const set = (key, v) => sc.style.setProperty(key, v + "px");
+  const whole = $("#s-play").classList.contains("stackshow");      // the Stack's reveal takes the whole scene
+  const avs = big ? Math.round(Math.max(64, Math.min(92, W * 0.062))) : k > 5 ? 48 : 54;
+  const nfs = big ? 20 : 16, sw = avs + (big ? 30 : 12), sh = avs + nfs + 8;
+  const keep = big ? 52 : 62;                 // the strip above the hand that a raised card comes up into
+  const sth = big ? 34 : whole ? 30 : 46;     // the line of words at the top of the middle
+  const mx = whole ? 4 : sw + (big ? 14 : 11), my = whole ? 0 : sh + (big ? 8 : 4);
+  ui.mid = { x: mx, y: my + sth, w: W - 2 * mx, h: H - 4 - my - sth, calm: Math.max(60, H - keep - my - sth) };
+  set("--sw", sw); set("--sh", sh); set("--avs", avs); set("--nfs", nfs);
+  set("--mx", mx); set("--mw", ui.mid.w); set("--sy", my); set("--sth", sth); set("--my", ui.mid.y); set("--mh", ui.mid.h); set("--calm", ui.mid.calm);
+  set("--ncx", mx + ui.mid.w / 2); set("--ncy", ui.mid.y + ui.mid.calm / 2);
+  if (ui.was !== W + "x" + H) { ui.was = W + "x" + H; $("#bubs").textContent = ""; }      // the ring moved: a bubble would be left behind
+  if (!whole) {
+    const path = ringPath(W, sw / 2 + 3, sh / 2 + 2, H - keep, big ? 96 : 50);
+    const END = 58, span = path.len - 2 * END;            // each end of the line: the watcher's place, and the cat's
+    const stops = ring.map((_, i) => END + (i + 0.5) * span / k);
+    const put = (e, d) => { const [x, y] = path.at(d); e.style.left = x + "px"; e.style.top = y + "px"; };
+    ring.forEach((pid, i) => put(seatOf(pid), stops[i]));
+    if (!WATCH) put(seatOf(WATCHER), 28);
+    // doodles in the gaps between portraits, as many and as big as each gap has room for
+    const want = [{ name: "cat", d: path.len - 30, size: big ? 60 : 46 }];
+    if (WATCH) want.push({ name: "plant", d: 30, size: big ? 60 : 46 });
+    const along = Math.max(sw, sh), edge = big ? 14 : 8, most = big ? Math.min(88, sh - 8) : 44;
+    const tops = ["lamp", "window", "notes"], sides = ["plant", "mug", "crayons"];
+    let ti = 0, si = 0;
+    for (let g = 0; g <= k; g++) {
+      const a = (g === 0 ? END : stops[g - 1] + along / 2) + edge, b = (g === k ? path.len - END : stops[g] - along / 2) - edge;
+      if (b - a < (big ? 50 : 36)) continue;
+      const count = Math.max(1, Math.min(3, Math.round((b - a) / (big ? 360 : 240))));
+      for (let j = 0; j < count; j++) {
+        const d = a + (j + 0.5) * (b - a) / count;
+        want.push({ name: path.at(d)[1] <= sh / 2 + 3 ? tops[ti++ % 3] : sides[si++ % 3], d, size: Math.min(most, (b - a) / count - 10) });
+      }
+    }
+    want.forEach((w, i) => {
+      let g = ui.gd[i];
+      if (!g || g.name !== w.name) {
+        if (g) g.el.remove();
+        g = ui.gd[i] = { name: w.name, el: doodle(w.name, "gd", 60 + i) };
+        $("#ring").append(g.el);
+      }
+      const [x, y] = path.at(w.d);
+      Object.assign(g.el.style, { width: w.size + "px", left: (x - w.size / 2) + "px", top: (y - w.size / 2) + "px" });
+    });
+    ui.gd.splice(want.length).forEach((g) => g.el.remove());
+  }
+  layoutSpots();
+}
+/* The played cards. Face down they wait in a small row in the middle. Face up they are laid out as large as the
+   whole middle allows for their number: each place is its player's name over the card, or over two in Pairs. */
+function layoutSpots() {
+  const sc = $("#scene"), mid = ui.mid, n = M.ids.length, duo = ui.need === 2, big = mid.w >= 560;
+  const set = (key, v) => sc.style.setProperty(key, v + "px");
+  const clamp = (lo, v, hi) => Math.max(lo, Math.min(hi, v));
+  const cells = [];
+  let w, h, piled = false;
+  if (ui.show) {
+    const gap = big ? 14 : 8, most = big ? 300 : 236, lift = 8;      // a winner lifts: that much is left free above
+    let best = null;
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const sw = Math.min(duo ? most * 2 : most, (mid.w - gap * (cols - 1)) / cols), sh = Math.min(duo ? most * 1.6 : most, (mid.h - lift - gap * (rows - 1)) / rows);
+      [false, true].forEach((pile) => {
+        if (pile && !duo) return;
+        const head = big ? 38 : sh < 150 && duo ? 22 : 26;
+        const kh0 = sh - head - 3, kh = Math.min(duo && pile ? (kh0 - 6) / 2 : kh0, most * 0.8);
+        const kw = Math.min(duo && !pile ? (sw - 6) / 2 : sw, kh * 2.6, most), khFit = Math.min(kh, kw * 0.95);
+        // how big the writing can be: a short card holds one line, so its width counts for less. A full last row is worth a little.
+        const q = Math.min(khFit < 78 ? kw * 0.6 : kw, khFit * 1.45) * (n % cols ? 0.9 : 1);
+        if (!best || q > best.q + 0.5) best = { q, cols, rows, head, kw, kh: khFit, pile };
+      });
+    }
+    piled = best.pile;
+    w = duo && !piled ? best.kw * 2 + 6 : best.kw;
+    h = best.head + 3 + (duo && piled ? best.kh * 2 + 6 : best.kh);
+    const y0 = mid.y + lift + (mid.h - lift - best.rows * h - (best.rows - 1) * gap) / 2;
+    for (let i = 0; i < n; i++) {
+      const r = Math.floor(i / best.cols), inRow = Math.min(best.cols, n - r * best.cols), c = i - r * best.cols;
+      cells.push([mid.x + (mid.w - inRow * w - (inRow - 1) * gap) / 2 + c * (w + gap) + w / 2, y0 + r * (h + gap) + h / 2]);
+    }
+    // the writing on a card, from its size
+    const strip = best.kh < 78, tp = strip ? 4 : clamp(5, best.kh * 0.07, 12);
+    const rk = strip ? clamp(18, best.kh - 2 * tp - 16, 26) : clamp(24, best.kh * 0.25, 40), cfs = strip ? 11 : clamp(12, best.kh * 0.115, 17);
+    const room = strip ? best.kh - 2 * tp - cfs * 1.15 : best.kh - 2 * tp - cfs * 1.15 - rk - 4;
+    set("--tp", tp); set("--rk", rk); set("--rkf", rk * 0.68); set("--cfs", cfs);
+    set("--tfs", strip ? clamp(13, room / 1.08, 17) : clamp(16, Math.min(best.kw * 0.13, room / 2.12), 36));
+    set("--bfs", clamp(13, rk * 0.5, 19)); set("--wav", strip ? 14 : clamp(16, rk * 0.82, 32));
+    set("--hh2", best.head); set("--hav", best.head - 4); set("--hfs", big ? 21 : best.head < 26 ? 15 : 17);
+    sc.querySelectorAll(".tcard").forEach((c) => c.classList.toggle("strip", strip));
+    sc.classList.toggle("tight", best.kw < 150 || best.head < 26);
+  } else {
+    const gap = big ? 14 : 9, per = n <= (big ? 8 : 4) ? n : Math.ceil(n / 2), rows = Math.ceil(n / per), more = duo ? 8 : 0;
+    const bw = big ? 74 : 52, bh = big ? 98 : 68;
+    const fit = Math.min(1, (mid.w - 4 - (per - 1) * gap) / (per * (bw + more)), (mid.calm - 8 - (rows - 1) * gap) / (rows * (bh + more)));
+    w = bw * fit;
+    h = bh * fit;
+    const y0 = mid.y + (mid.calm - rows * (h + more) - (rows - 1) * gap) / 2;
+    for (let i = 0; i < n; i++) {
+      const r = Math.floor(i / per), inRow = Math.min(per, n - r * per), c = i - r * per;
+      cells.push([mid.x + (mid.w - inRow * (w + more) - (inRow - 1) * gap) / 2 + c * (w + more + gap) + w / 2, y0 + r * (h + more + gap) + h / 2]);
+    }
+  }
+  const S = sc.getBoundingClientRect();
   M.ids.forEach((pid, i) => {
-    const seat = seatOf(pid), spot = spotOf(pid);
-    seat.style.left = (W / 2 + seats[i][0]) + "px";
-    seat.style.top = (H / 2 + seats[i][1]) + "px";
-    spot.style.left = (W / 2 + spots[i][0]) + "px";
-    spot.style.top = (H / 2 + spots[i][1]) + "px";
-    spot.style.setProperty("--fx", (seats[i][0] - spots[i][0]) + "px");
-    spot.style.setProperty("--fy", (seats[i][1] - spots[i][1]) + "px");
+    const spot = spotOf(pid), seat = seatOf(pid).getBoundingClientRect();
+    spot.classList.toggle("piled", piled);
+    Object.assign(spot.style, { left: cells[i][0] + "px", top: cells[i][1] + "px", width: w + "px", height: h + "px" });
+    spot.style.setProperty("--fx", (seat.left + seat.width / 2 - S.left - cells[i][0]) + "px");     // a card slides in from its player
+    spot.style.setProperty("--fy", (seat.top + seat.height / 2 - S.top - cells[i][1]) + "px");
   });
-  const watcher = seatOf(WATCHER);
-  watcher.style.left = (big ? 52 : 30) + "px";
-  watcher.style.top = (H - 28) + "px";
-  const tw = 2 * (rx - sw / 2 + (big ? 14 : 8)), th = 2 * (ry - sh / 2 - 2);
-  const fit = (e, w, h) => Object.assign(e.style, { left: (W / 2 - w / 2) + "px", top: (H / 2 - h / 2) + "px", width: w + "px", height: h + "px" });
-  fit($(".tabletop"), tw, th);
-  fit($(".rug"), 2 * (rx + sw / 2 + 12), 2 * (ry + sh / 2 + 12));
-  // wood grain: a few long pencil lines along the table, and one knot
-  const old = $(".grain");
-  if (old) old.remove();
-  const lines = [-0.74, -0.5, 0.52, 0.76].map((v, i) => {
-    const half = tw / 2 * Math.sqrt(1 - v * v) * 0.82, y = th / 2 + v * th / 2;
-    const steps = Math.max(4, Math.round(half / 22));
-    return Array.from({ length: steps + 1 }, (_, k) => [tw / 2 - half + 2 * half * k / steps, y + Math.sin(k * 1.3 + i * 2) * 2.2]);
-  });
-  lines.push(arc(tw * 0.3, th * 0.37, 7, 3.5, 0, 330, 8));
-  const grain = sketch(lines, { vb: "0 0 " + tw.toFixed(0) + " " + th.toFixed(0), cls: "grain", jit: 0.6, amp: 0.6, curve: true, seed: 17 });
-  fit(grain, tw, th);
-  $("#under").append(grain);
+  sc.querySelectorAll(".tcard .c-ans").forEach(fitText);
 }
 new ResizeObserver(() => { layoutScene(); layoutHand(); }).observe($("#scene"));
+/* face up or face down: the hand tucks away while the table reads the cards */
+function setShow(on) {
+  ui.show = on;
+  $("#s-play").classList.toggle("revealing", on);
+  layoutScene();
+}
 
 const minus = (n) => (n < 0 ? "\u2212" + Math.abs(n) : String(n));
-function paintScores() {
+function paintScores(bumped) {
   M.ids.forEach((pid) => {
-    const s = chip(minus(M.scores[pid]), "score");
+    const s = chip(minus(M.scores[pid]), "score" + (bumped && bumped.includes(pid) ? " bump" : ""));
     s.setAttribute("aria-label", "score " + M.scores[pid]);
     $(".score", seatOf(pid)).replaceWith(s);
   });
 }
 function clearMarks() {
-  document.querySelectorAll(".pseat .tick, .pseat .x2").forEach((e) => e.remove());
+  document.querySelectorAll(".pseat .tick").forEach((e) => e.remove());
   paintScores();
 }
 function setReady(pid) {
   const who = $(".who", seatOf(pid));
   if (!$(".tick", who)) who.append(tick());
 }
-/* empty the table; with places, a dashed spot waits in front of each player */
+/* empty the middle; with places, a dashed spot waits for each player's card */
 function clearSpots(places) {
   clearMarks();
+  document.querySelectorAll("#mid .nextup").forEach((e) => e.remove());
+  $("#bubs").textContent = "";
   M.ids.forEach((pid) => {
     const spot = spotOf(pid);
-    spot.className = "spot";
+    spot.className = "spot" + (ui.need === 2 ? " duo" : "");
     spot.textContent = "";
     if (places) spot.append(roughBox("div", "ph", { stroke: "#a2937b", sw: "2.2", dash: "3 9", r: "10" }));
   });
+  if (ui.show) setShow(false); else layoutScene();
 }
 function setPot(value) {
   const pot = $("#pot");
@@ -1828,41 +2093,57 @@ function setPot(value) {
 function layBack(pid, count) {
   const spot = spotOf(pid);
   spot.textContent = "";
-  spot.classList.toggle("duo", count === 2);
   for (let i = 0; i < count; i++) {
-    const b = roughBox("div", "back still", { fill: "#d9c9a8", stroke: "#7d6f5d", sw: "2.6", r: "10" });
+    const b = roughBox("div", "back still sway", { fill: "#d9c9a8", stroke: "#7d6f5d", sw: "2.6", r: "10" });
     b.append(icon("scribble"));
     spot.append(b);
   }
 }
+/* The flip: who played it over the card, and on the card its category, the answer, and who wrote it.
+   The rank comes a beat later (showRanks), so the answers get read first. */
 function flipPlay(play) {
   const spot = spotOf(play.pid);
   spot.textContent = "";
-  play.cards.forEach((card) => {
-    const c = roughBox("div", "tcard still", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "3", r: "10" });
-    c.append(answer(card.text), rankChip(card.rank, "rank"));
-    c.setAttribute("aria-label", card.text + ", by " + (card.writer === ME ? "you" : nameOf(card.writer)) + ", " + (card.rank === 6 ? "hated" : "number " + card.rank));
-    spot.append(c);
-    fitWords($(".c-ans", c));
-  });
+  spot.classList.add("show");
+  const head = el("div", "phead"), who = el("span", "pwho");
+  who.append(avatar(play.pid, true));
   if (play.double) {                          // a Double shows at the flip, on the player who called it
-    const mk = roughBox("span", "chip still x2", { fill: SHEET, sw: "3.4", r: "6" });
+    const mk = roughBox("span", "chip still x2", { fill: SHEET, sw: "3", r: "6" });
     mk.append("\u00d72");
     mk.setAttribute("aria-label", "Double");
-    $(".who", seatOf(play.pid)).append(mk);
+    who.append(mk);
+    who.classList.add("dbl");
   }
+  head.append(who, el("span", "pname", seatName(play.pid)));
+  const cards = el("div", "pcards");
+  play.cards.forEach((card) => {
+    const c = roughBox("div", "tcard still sway", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "3.2", r: "12" });
+    const by = el("span", "c-by"), foot = el("span", "c-foot");
+    by.append(el("span", "", "by"), avatar(card.writer, true), el("span", "", card.writer === ME ? "you" : nameOf(card.writer)));
+    foot.append(by, el("span", "rslot"));
+    c.append(el("span", "c-cat", card.cat), answer(card.text), foot);
+    c.setAttribute("aria-label", seatName(play.pid) + " played " + cardLabel(card));
+    c._card = card;
+    cards.append(c);
+  });
+  spot.append(head, cards);
 }
-/* a word is never split on a small card: the type shrinks until the longest one fits */
-function fitWords(e) {
-  let px = parseFloat(getComputedStyle(e).fontSize);
-  while (e.scrollWidth > e.clientWidth && px > 9) e.style.fontSize = --px + "px";
+function showRanks() {
+  document.querySelectorAll("#mid .tcard").forEach((c, i) => {
+    const mark = rankChip(c._card.rank, "rank");
+    mark.style.animationDelay = (i * 70) + "ms";
+    mark.style.animationFillMode = "backwards";
+    $(".rslot", c).append(mark);
+    c.setAttribute("aria-label", c.getAttribute("aria-label") + ", " + (c._card.rank === 6 ? "hated" : "number " + c._card.rank));
+  });
 }
-/* what a trick gave or took, shown where the score is until the next trick: plus is a round chip, minus an ink ticket */
+/* what a trick gave or took: plus is a round chip, minus an ink ticket */
 function deltaChip(d) {
-  const c = d > 0 ? chip("+" + d, "score delta plus") : chip("\u2212" + Math.abs(d), "score delta minus", true);
+  const c = d > 0 ? chip("+" + d, "delta plus") : chip("\u2212" + Math.abs(d), "delta minus", true);
   c.setAttribute("aria-label", (d > 0 ? "plus " : "minus ") + Math.abs(d));
   return c;
 }
+/* the winners lift, in a thick ink line; the points show by the name, and the score on the portrait moves */
 function showOutcome(plays, res) {
   plays.forEach((p, i) => {
     const spot = spotOf(p.pid);
@@ -1870,8 +2151,9 @@ function showOutcome(plays, res) {
       spot.classList.add("win");
       spot.querySelectorAll(".tcard").forEach((c) => restyle(c, { stroke: INK, sw: "5" }));
     }
-    if (res.deltas[i] !== 0) $(".score", seatOf(p.pid)).replaceWith(deltaChip(res.deltas[i]));
+    if (res.deltas[i] !== 0) $(".phead", spot).append(deltaChip(res.deltas[i]));
   });
+  paintScores(plays.filter((p, i) => res.deltas[i] !== 0).map((p) => p.pid));
 }
 function listNames(pids) {
   const names = pids.map((p, k) => (p === ME ? (k ? "you" : "You") : nameOf(p)));
@@ -1887,19 +2169,27 @@ function resultText(plays, res, kind) {
   return t;
 }
 
-/* ---------- a full-table moment: an objective lands ---------- */
-function landing(kicker, kind) {
+/* ---------- a moment in the middle of the ring: an objective lands ---------- */
+function landing(kicker, kind, more, ms) {
   const m = $("#moment");
   m.textContent = "";
-  const card = objCard(kind, "big land");
-  m.append(el("p", "kick", kicker), card);
+  m.append(el("p", "kick", kicker), objCard(kind, "big land"));
+  if (more) m.append(more);
   m.hidden = false;
   $("#obj").classList.remove("gone");
   paintObj(kind);
-  return live(Promise.race([wait(2600), new Promise((res) => m.addEventListener("click", res, { once: true }))]))
+  return live(Promise.race([wait(ms || 2600), new Promise((res) => m.addEventListener("click", res, { once: true }))]))
     .then(() => { m.hidden = true; });
 }
-
+/* what every hand is dealt, shown once: the ranks, never which card is which */
+function mixRow() {
+  const mix = el("div", "mix"), row = el("span", "row");
+  OPENING.forEach((rank) => row.append(rankChip(rank)));
+  row.setAttribute("role", "img");
+  row.setAttribute("aria-label", "two number 1s, two 2s, two 3s, a 4, a 5 and a hated one");
+  mix.append(el("span", "", "Every hand has"), row);
+  return mix;
+}
 /* ---------- the hand: a fan along the bottom ---------- */
 function handCards() {
   if (!playing()) return [];
@@ -1916,12 +2206,12 @@ function paintHand(fresh) {
   hand.textContent = "";
   ui.els = new Map();
   handCards().forEach((card) => {
-    const c = roughBox("button", "hcard still", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "3.2", r: "12" });
+    const c = roughBox("button", "hcard still sway", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "3.2", r: "12" });
     c.type = "button";
     c.setAttribute("aria-label", cardLabel(card));
     c.setAttribute("aria-pressed", "false");
     c.append(el("span", "spine", card.text), cardFace(card));
-    if (fresh && fresh.includes(card)) { c.classList.add("deal"); c.style.animationDelay = (fresh.indexOf(card) * 80) + "ms"; }
+    if (fresh && fresh.includes(card)) { c.classList.add("deal"); c.style.setProperty("--dd", (fresh.indexOf(card) * 80) + "ms"); }
     c.addEventListener("click", (ev) => {
       if (ui.scrubbed) { ui.scrubbed = false; return; }
       let target = card;
@@ -1947,7 +2237,7 @@ function layoutHand() {
   const step = n > 1 ? Math.min(cw + 8, (W - 2 * edge - cw) / (n - 1)) : 0;
   const x0 = (W - (cw + step * (n - 1))) / 2;
   hand.classList.toggle("tight", n > 1 && step < cw * 0.9);     // too close to read: each card shows its answer down its edge
-  const turn = Math.min(big ? 10 : 9, n * 1.6), sag = big ? 22 : 15;
+  const turn = Math.min(big ? 10 : 9, n * 1.6), sag = Math.min(big ? 14 : 12, n * 2.5);
   kids.forEach((c, i) => {
     const t = n > 1 ? i / (n - 1) * 2 - 1 : 0;
     c.style.left = (x0 + i * step) + "px";
@@ -1993,11 +2283,11 @@ function refreshActions() {
   else if (ui.phase === "swap") label = "Keep all";
   else if (ui.phase === "stack") label = "Lock in";
   else if (ui.phase === "reveal") label = "Next";
-  go.classList.toggle("gone", ui.phase === "objective" || ui.phase === "reveal" && ui.mode !== "next");
+  go.classList.toggle("gone", WATCH || ui.phase === "objective" || ui.phase === "reveal" && ui.mode !== "next");
   setKids(go, label);
   go.disabled = !ok;
   const used = !playing() || M.doubleUsed[ME][ui.round];
-  dbl.classList.toggle("gone", ui.phase !== "trick");
+  dbl.classList.toggle("gone", WATCH || ui.phase !== "trick");
   dbl.disabled = used || ui.mode !== "play";
   dbl.setAttribute("aria-pressed", String(ui.double));
   dbl.classList.toggle("on", ui.double);
@@ -2075,15 +2365,15 @@ $("#go").addEventListener("click", () => {
 })();
 const pickSome = (list, count) => shuffle(list.slice(), uiRand).slice(0, count);
 
-/* ---------- one trick: everyone picks at once, face down, then all flip ---------- */
+/* ---------- one trick: everyone picks at once, face down; then the big reveal ---------- */
 async function trickPhase(round, t, kind, plan) {
   ui.phase = "trick";
   ui.round = round;
-  if (ui.need !== plan.need) { ui.need = plan.need; layoutScene(); }
+  ui.need = plan.need;
   paintWhere("Round " + (round + 1), t, plan.tricks);
   clearSpots(true);
   setPot(plan.value);
-  const plays = {}, inSet = new Set(), bots = M.ids.filter((pid) => pid !== ME);
+  const plays = {}, inSet = new Set(), bots = others();
   bots.forEach((pid) => { plays[pid] = Object.assign({ pid }, botChoose(M, pid, kind, round, t === plan.tricks - 1)); });
   let allIn, closed = false;
   const everyone = new Promise((res) => { allIn = res; });
@@ -2117,18 +2407,26 @@ async function trickPhase(round, t, kind, plan) {
   bots.forEach(arrive);
   closed = true;
   endAsk();
-  await wait(650);
-  setStatus("Flip!");
+  ui.phase = "reveal";
+  refreshActions();
+  // the reveal, in steps so there is time to read: the cards spread over the whole middle, the answers flip,
+  // a beat, the ranks, the winners lift, and it all stays about 6 seconds (Next skips the rest)
   const list = M.ids.map((pid) => plays[pid]);
   setPot(null);
+  setStatus("");
+  setShow(true);
+  await wait(800);
   list.forEach(flipPlay);                     // all together
+  layoutSpots();
+  await wait(1900);
+  showRanks();
   await wait(1100);
   const res = applyTrick(M, list, kind, plan.value, round);
   ui.out = [];
   showOutcome(list, res);
   setStatus(resultText(list, res, kind));
   if (uiRand() < 0.45) say(bots[Math.floor(uiRand() * bots.length)], BANTER[Math.floor(uiRand() * BANTER.length)]);
-  await pause(3200);
+  await pause(6000);
 }
 
 /* ---------- the objective: round 1's lands; before round 2, last place picks one of two ---------- */
@@ -2157,14 +2455,13 @@ async function objectivePhase() {
   });
   m.append(kick, two);
   m.hidden = false;
-  setStatus(M.picker === ME ? "Pick one" : "");
+  setStatus("");
   const clock = startTimer($("#clock"), T.objective);
   if (M.picker !== ME) wait(2600 + uiRand() * 3000).then(() => choose(botPick));
   const which = await live(Promise.race([chosen, clock.out.then(() => 0)]));   // out of time: the first is taken
   clock.stop();
   M.objective = M.offer[which];
   cards.forEach((c, i) => { c.classList.add(i === which ? "took" : "out"); c.disabled = true; });
-  setStatus("");
   await wait(800);
   await landing("Round 2", M.objective);
   ui.phase = "";
@@ -2173,13 +2470,15 @@ async function objectivePhase() {
 /* ---------- the swap: throw in 1 or 2 cards, or keep all; then the draw ---------- */
 async function swapPhase(next, upTo) {
   ui.phase = "swap";
+  ui.need = 1;
   paintWhere("Swap");
+  paintObj(next);
   clearSpots(false);
   setPot(null);
   const up = objCard(next, "mini nextup");
-  up.prepend(el("span", "kick", next === "stack" ? "The Stack is next" : "Next"));
-  $("#ring").append(up);
-  const throws = {}, inSet = new Set(), bots = M.ids.filter((pid) => pid !== ME);
+  up.prepend(el("span", "kick", "Next"));
+  $("#mid").append(up);
+  const throws = {}, inSet = new Set(), bots = others();
   bots.forEach((pid) => { throws[pid] = botSwap(M, pid, next); });
   let allIn, closed = false;
   const everyone = new Promise((res) => { allIn = res; });
@@ -2214,42 +2513,38 @@ async function swapPhase(next, upTo) {
   paintHand(fresh);
   await wait(1000);
   fresh = [];
-  M.ids.forEach((pid) => { const got = draw(M, pid, upTo - M.hands[pid].length); if (pid === ME) fresh = got; });
+  const first = M.piles[M.ids[0]].next.length > 0;         // before round 2 everyone's draw is the same two ranks
+  M.ids.forEach((pid) => { const got = drawUp(M, pid, upTo); if (pid === ME) fresh = got; });
   paintHand(fresh);
-  setStatus("Everyone draws");
-  await wait(1300);
+  setStatus(first ? "Everyone draws a #1 and a #3" : "Everyone draws");
+  await wait(first ? 1900 : 1300);
   up.remove();
   clearMarks();
 }
 
 /* ---------- the final: the Stack ---------- */
 function paintRow(focusAt) {
-  const pays = $("#spays"), row = $("#srow");
+  const row = $("#srow");
   if (!row) return;
-  pays.textContent = "";
   row.textContent = "";
-  const tight = row.clientWidth < 560;
   let toFocus = null;
-  row.classList.toggle("tight", tight);
   for (let i = 0; i < 6; i++) {
-    const cell = el("span");
-    if (i > 0) {
+    const slot = el("div", "slot");
+    if (i > 0) {                                           // what a stack this long pays, on the slot that makes it so
       const now = ui.row.length === i + 1;
       const c = roughBox("span", "chip still paychip" + (now ? " now" : ""), now ? { shape: "circle", fill: SHEET, stroke: SHEET, sw: "2" } : { shape: "circle", stroke: "rgba(255,250,240,.6)", sw: "2", dash: "3 6" });
       c.append(String(STACK_PAY[i - 1]));
       c.setAttribute("aria-label", (i + 1) + " cards pay " + STACK_PAY[i - 1]);
-      cell.append(c);
+      slot.append(c);
     }
-    pays.append(cell);
-    const slot = el("div", "slot");
     const card = ui.row[i];
     if (card) {
       const on = ui.rowSel === i;
-      const c = roughBox("button", "scard still" + (on ? " sel" : ""), { fill: CRAYONS[card.writer].wax, stroke: on ? SHEET : CRAYONS[card.writer].edge, sw: on ? "5" : "3", r: "11" });
+      const c = roughBox("button", "scard still sway" + (on ? " sel" : ""), { fill: CRAYONS[card.writer].wax, stroke: on ? SHEET : CRAYONS[card.writer].edge, sw: on ? "5" : "3", r: "11" });
       c.type = "button";
       c.setAttribute("aria-label", (i + 1) + ": " + cardLabel(card));
       c.setAttribute("aria-pressed", String(on));
-      c.append(el("span", "spine", card.text), cardFace(card));
+      c.append(cardFace(card));
       c.addEventListener("click", () => {
         if (ui.rowSel >= 0 && ui.rowSel !== i) {             // tap one, then tap where it goes: they trade places
           const a = ui.row[ui.rowSel];
@@ -2295,19 +2590,14 @@ function dropRow(i) {
   paintRow();
   paintHand();
 }
+/* the board you build on, in the middle of the ring: six places in a line, or three by two on a phone */
 function buildBuilder(stage) {
-  const others = el("div", "sothers");
-  M.ids.filter((pid) => pid !== ME).forEach((pid) => {
-    const who = el("span", "who");
-    who.dataset.pid = pid;
-    who.append(avatar(pid));
-    others.append(who);
-  });
   const board = roughBox("div", "sboard", { fill: INK, sw: "3", r: "18" });
-  const pays = el("div", "pays"), row = el("div", "srow"), ends = el("div", "sends"), ctl = el("div", "sctl");
-  pays.id = "spays";
+  const row = el("div", "srow"), ctl = el("div", "sctl");
   row.id = "srow";
-  ends.append(el("span", "", "most liked"), el("i"), el("span", "", "least"));
+  const phone = stage.clientWidth < 560, most = stage.clientHeight - (phone ? 134 : 100);     // less the pay marks, the controls and the edges
+  board.style.setProperty("--sloth", Math.max(68, Math.min(phone ? 104 : 140, phone ? most / 2 : most)) + "px");
+  ctl.append(el("span", "", "most liked"), el("i"));
   [["sleft", "left", "Move earlier", () => moveRow(ui.rowSel, -1)], ["sright", "right", "Move later", () => moveRow(ui.rowSel, 1)],
    ["sout", "x", "Take out", () => dropRow(ui.rowSel)]].forEach(([id, ic, label, fn]) => {
     const b = el("button");
@@ -2318,46 +2608,77 @@ function buildBuilder(stage) {
     b.addEventListener("click", fn);
     ctl.append(b);
   });
-  board.append(pays, row, ends, ctl);
-  stage.append(others, board);
+  ctl.append(el("i"), el("span", "", "least"));
+  board.append(row, ctl);
+  stage.append(board);
 }
-/* every stack as a tower, side by side: the first card laid is the bottom, and the marks on the left
-   show what a tower that tall pays */
-function buildSky(stage, scores) {
+/* The Stack's reveal takes the whole scene. Where a stack can be wide enough to read, each is a tower built
+   upward, and the marks on the left show what a tower that tall pays. On a narrow screen each player gets a
+   row of cards instead, two to a line, or three when two would not all fit. */
+function buildSky(stage, stacks, scores) {
   stage.textContent = "";
-  const W = stage.clientWidth, big = W >= 700, n = M.ids.length;
-  const gap = big ? 12 : 4, sg = big ? 5 : 4;
-  const slh = Math.max(26, Math.min(40, Math.floor((stage.clientHeight - 150) / 6) - sg));
-  const tw = Math.floor(Math.min(big ? 112 : 84, (Math.min(W, 760) - 48 - gap * (n - 1)) / n));
-  const reveal = el("div", "sreveal");
+  const W = stage.clientWidth, H = stage.clientHeight, n = M.ids.length, big = W >= 700;
+  const gap = big ? 12 : 6;
+  const tw = Math.floor(Math.min(210, (W - 66 - gap * (n - 1)) / n));
+  const rows = tw < 104;
+  const reveal = el("div", "sreveal" + (rows ? " rows" : ""));
   const set = (k, v) => reveal.style.setProperty(k, v);
-  set("--tw", tw + "px"); set("--tg", gap + "px"); set("--slh", slh + "px"); set("--sg", sg + "px");
-  set("--th", (6 * slh + 5 * sg) + "px"); set("--fav", Math.min(44, tw - 6) + "px"); set("--ffs", (tw < 50 ? 13 : 17) + "px");
-  set("--srk", (big ? 28 : 24) + "px"); set("--srf", (big ? 20 : 18) + "px");
-  const board = roughBox("div", "skyboard", { fill: INK, sw: "3", r: "18" });
-  const levels = el("div", "levels");
-  STACK_PAY.forEach((pay, i) => {
-    const c = roughBox("span", "chip still", { shape: "circle", stroke: "rgba(255,250,240,.6)", sw: "2", dash: "3 6" });
-    c.append(String(pay));
-    c.style.bottom = ((i + 1) * (slh + sg) + (slh - 26) / 2) + "px";
-    levels.append(c);
-  });
-  const towers = el("div", "towers"), feet = el("div", "feet");
-  M.ids.forEach((pid) => {
-    const t = el("div", "tower");
-    t.dataset.pid = pid;
-    towers.append(t);
+  const dims = { rows, tw };
+  const foot = (pid) => {
     const f = el("div", "foot");
     f.dataset.pid = pid;
     const who = el("span", "who");
     who.append(avatar(pid));
-    f.append(who, el("span", "sname", seatName(pid)), chip(String((scores || M.scores)[pid]), "score"));
-    feet.append(f);
-  });
-  board.append(levels, towers);
-  reveal.append(board, feet);
+    f.append(who, el("span", "sname", seatName(pid)), chip(minus(scores[pid]), "score"));
+    return f;
+  };
+  const tower = (pid) => {
+    const t = el("div", "tower");
+    t.dataset.pid = pid;
+    return t;
+  };
+  if (rows) {
+    const rg = 6, sg = 3, least = 52;                       // a row is never shorter than its portrait and score
+    const tall = (cols, cell) => M.ids.reduce((sum, pid) => {
+      const lines = Math.ceil(stacks[pid].length / cols);
+      return sum + Math.max(least, lines * cell + (lines - 1) * sg);
+    }, 14 + rg * (n - 1));
+    let cols = 2, cell = 42;
+    while (cell > 26 && tall(cols, cell) > H) cell--;
+    if (tall(cols, cell) > H) { cols = 3; cell = 40; while (cell > 28 && tall(cols, cell) > H) cell--; reveal.classList.add("three"); }
+    dims.slh = cell;
+    set("--cols", cols); set("--rg", rg + "px"); set("--sg", sg + "px"); set("--slh", cell + "px");
+    set("--fav", "30px"); set("--srk", "22px"); set("--srf", "17px"); set("--sfs", (cols === 3 ? 15 : cell >= 34 ? 17 : 16) + "px");
+    const back = roughBox("div", "inkback still", { fill: INK, sw: "3", r: "16" });
+    back.style.gridRow = "1 / span " + n;
+    reveal.append(back);
+    M.ids.forEach((pid, i) => {
+      const f = foot(pid), t = tower(pid), p = el("span", "payslot");
+      p.dataset.pid = pid;
+      f.style.gridRow = t.style.gridRow = p.style.gridRow = String(i + 1);
+      reveal.append(f, t, p);
+    });
+  } else {
+    const sg = 5, slh = Math.max(28, Math.min(58, Math.floor((H - (big ? 150 : 132)) / 6) - sg));
+    dims.slh = slh;
+    dims.sg = sg;
+    set("--tw", tw + "px"); set("--tg", gap + "px"); set("--slh", slh + "px"); set("--sg", sg + "px"); set("--th", (6 * slh + 5 * sg) + "px");
+    set("--fav", (big ? 56 : 44) + "px"); set("--srk", (big ? 30 : 24) + "px"); set("--srf", (big ? 21 : 18) + "px"); set("--sfs", (big ? 20 : 17) + "px");
+    const board = roughBox("div", "skyboard still", { fill: INK, sw: "3", r: "18" });
+    const levels = el("div", "levels");
+    STACK_PAY.forEach((pay, i) => {
+      const c = roughBox("span", "chip still", { shape: "circle", stroke: "rgba(255,250,240,.6)", sw: "2", dash: "3 6" });
+      c.append(String(pay));
+      c.style.bottom = ((i + 1) * (slh + sg) + (slh - 26) / 2) + "px";
+      levels.append(c);
+    });
+    const towers = el("div", "towers"), feet = el("div", "feet");
+    M.ids.forEach((pid) => { towers.append(tower(pid)); feet.append(foot(pid)); });
+    board.append(levels, towers);
+    reveal.append(board, feet);
+  }
   stage.append(reveal);
-  return { tw, slh, sg };
+  return dims;
 }
 const towerOf = (pid) => $('.tower[data-pid="' + pid + '"]');
 const footOf = (pid) => $('.foot[data-pid="' + pid + '"]');
@@ -2366,15 +2687,15 @@ function slabBack() {
   s.append(icon("scribble"));
   return s;
 }
-function slabFace(card, wide) {
+function slabFace(card) {
   const s = roughBox("div", "slab face still", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "2.6", r: "7" });
-  s.append(rankChip(card.rank));
-  if (wide) s.append(el("span", "c-ans", card.text));
-  s.setAttribute("aria-label", card.text + ", " + (card.rank === 6 ? "hated" : "number " + card.rank));
+  s.append(rankChip(card.rank), answer(card.text));
+  s.setAttribute("aria-label", cardLabel(card) + ", " + (card.rank === 6 ? "hated" : "number " + card.rank));
   return s;
 }
 async function stackPhase() {
   ui.phase = "stack";
+  ui.need = 1;
   refreshActions();
   clearSpots(false);
   setPot(null);
@@ -2383,21 +2704,23 @@ async function stackPhase() {
   await landing("The final", "stack");
   const stage = $("#stackstage");
   stage.textContent = "";
-  stage.hidden = false;
-  $("#scene").classList.add("stacking");
-  const stacks = {}, inSet = new Set(), bots = M.ids.filter((pid) => pid !== ME);
+  const stacks = {}, inSet = new Set(), bots = others();
   bots.forEach((pid) => { stacks[pid] = botStack(M, pid); });
   ui.row = [];
   ui.rowSel = -1;
-  let dims = null;
-  if (playing()) { buildBuilder(stage); paintRow(); } else { dims = buildSky(stage); }
+  if (playing()) {
+    stage.hidden = false;
+    buildBuilder(stage);
+    paintRow();
+  } else {                                    // watching: the ring fills with ticks round the Stack's card
+    $("#mid").append(objCard("stack", "mini nextup"));
+  }
   let allIn, closed = false;
   const everyone = new Promise((res) => { allIn = res; });
   const arrive = (pid) => {
     if (closed || inSet.has(pid)) return;
     inSet.add(pid);
-    const who = playing() ? $('.sothers .who[data-pid="' + pid + '"]') : $(".who", footOf(pid));
-    if (who) who.append(tick());
+    setReady(pid);
     if (inSet.size === M.ids.length) allIn();
   };
   const clock = startTimer($("#clock"), T.stack);
@@ -2425,8 +2748,12 @@ async function stackPhase() {
   ui.out = [];
   await wait(500);
 
-  // the reveal: every tower goes up face down, then one card at a time flips in all of them together
-  dims = buildSky(stage, before);
+  // the reveal: every stack goes up face down, then one card at a time flips in all of them together
+  clearSpots(false);
+  $("#s-play").classList.add("stackshow");
+  stage.hidden = false;
+  layoutScene();
+  const dims = buildSky(stage, stacks, before);
   setStatus("");
   M.ids.forEach((pid) => stacks[pid].forEach((_, i) => {
     const s = slabBack();
@@ -2436,7 +2763,6 @@ async function stackPhase() {
   await wait(1700);
   const alive = {};
   M.ids.forEach((pid) => { alive[pid] = true; });
-  const wideSlab = dims.tw >= 96;
   for (let k = 0; k < 6; k++) {
     const up = M.ids.filter((pid) => alive[pid] && stacks[pid].length > k);
     if (!up.length) break;
@@ -2445,31 +2771,33 @@ async function stackPhase() {
     const fell = [], stood = [];
     up.forEach((pid) => {
       const cards = stacks[pid];
-      towerOf(pid).children[k].replaceWith(slabFace(cards[k], wideSlab));
+      towerOf(pid).children[k].replaceWith(slabFace(cards[k]));
       if (k > 0 && cards[k].rank < cards[k - 1].rank) { alive[pid] = false; fell.push(pid); }
       else if (cards.length === k + 1) stood.push(pid);
     });
     await wait(650);
-    fell.forEach((pid) => {                   // out of order: the whole tower topples
+    fell.forEach((pid) => {                   // out of order: the whole stack topples
       const t = towerOf(pid);
       t.classList.add("fell");
       footOf(pid).classList.add("fell");
       [...t.children].forEach((s, i) => {
-        const side = (i % 2 ? 1 : -1) * (3 + uiRand() * dims.tw * 0.16);
-        s.style.transform = "translate(" + side.toFixed(0) + "px, " + (i * (dims.slh + dims.sg) * 0.72).toFixed(0) + "px) rotate(" + ((uiRand() * 2 - 1) * 38).toFixed(0) + "deg)";
+        // it slumps into a heap on its own ground, so it never lies over a neighbour's cards
+        const turn = ((uiRand() * 2 - 1) * (dims.rows ? 2.2 : 7)).toFixed(1);
+        const side = (i % 2 ? 1 : -1) * (1 + uiRand() * (dims.rows ? 1 : 3));
+        const drop = dims.rows ? uiRand() * 2 : i * (dims.slh + dims.sg) * 0.45;
+        s.style.transform = "translate(" + side.toFixed(0) + "px, " + drop.toFixed(0) + "px) rotate(" + turn + "deg)";
       });
     });
-    stood.forEach((pid) => {                  // all in order: it pays by its height
+    stood.forEach((pid) => {                  // all in order: it pays by its size
       const pay = chip("+" + M.paid[pid], "pay plus");
-      pay.style.bottom = ((k + 1) * (dims.slh + dims.sg) + 2) + "px";
       pay.setAttribute("aria-label", "plus " + M.paid[pid]);
-      towerOf(pid).append(pay);
+      ($('.payslot[data-pid="' + pid + '"]') || $(".who", footOf(pid))).append(pay);
       const score = $(".score", footOf(pid));
-      setKids(score, String(M.scores[pid]));
+      setKids(score, minus(M.scores[pid]));
       score.classList.add("bump");
     });
-    if (fell.length) setStatus(listNames(fell) + (fell.length === 1 && fell[0] !== ME ? " falls" : " fall"));
-    else if (stood.length) setStatus(stood.length === 1 ? listNames(stood) + " +" + M.paid[stood[0]] : listNames(stood) + " stand");
+    if (fell.length) setStatus((fell.length > 3 ? fell.length + " stacks" : listNames(fell)) + (fell.length === 1 && fell[0] !== ME ? " falls" : " fall"));
+    else if (stood.length) setStatus(stood.length === 1 ? listNames(stood) + " +" + M.paid[stood[0]] : (stood.length > 3 ? stood.length + " stacks" : listNames(stood)) + " stand");
     if (fell.length || stood.length) await wait(1300);
   }
   const top = Math.max(...M.ids.map((pid) => M.scores[pid]));
@@ -2480,12 +2808,12 @@ async function stackPhase() {
 
 /* ---------- the whole match ---------- */
 function enterPlay(from) {
-  Object.assign(ui, { mode: null, phase: "", round: 0, need: 1, sel: [], double: false, act: null, next: null, out: [], row: [], rowSel: -1 });
+  Object.assign(ui, { mode: null, phase: "", round: 0, need: 1, sel: [], double: false, act: null, next: null, out: [], row: [], rowSel: -1, show: false });
   M = from ? playSilently(seedCounter++, SEATS, from) : newMatch(seedCounter++, SEATS);
   $("#moment").hidden = true;
   $("#stackstage").hidden = true;
-  $("#scene").classList.remove("stacking");
-  $("#handrow").hidden = WATCH;
+  $("#s-play").classList.remove("revealing", "stackshow");
+  $("#hand").hidden = WATCH;
   $("#watchnote").hidden = !WATCH;
   $("#clock").textContent = "";
   buildScene();
@@ -2498,7 +2826,7 @@ function enterPlay(from) {
   if (from) paintHand(handCards()); else $("#hand").textContent = "";
   (async () => {
     if (from < 1) {
-      await landing("Round 1", "normal");
+      await landing("Round 1", "normal", mixRow(), 4200);
       paintHand(handCards());
       const plan = roundPlan(0, "normal");
       for (let t = 0; t < plan.tricks; t++) await trickPhase(0, t, "normal", plan);
@@ -2595,7 +2923,7 @@ document.querySelectorAll(".mockbar button").forEach((b) => {
 });
 document.querySelectorAll(".rough").forEach(rough);
 setBoil();
-window.FAV = { trickWinners, scoreTrick, stackScore, newMatch, playSilently, get match() { return M; } };
+window.FAV = { trickWinners, scoreTrick, stackScore, newMatch, playSilently, say, get match() { return M; } };
 (function start() {
   const asked = params.get("screen");
   const ok = asked in SCREENS && !(WATCH && ["room", "pick", "answer"].includes(asked));

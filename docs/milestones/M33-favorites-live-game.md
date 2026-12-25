@@ -1,6 +1,6 @@
 # M33 — Favorites, the first live room game (working name)
 
-**Status:** planned. The three questions are answered and the rules reworked after the human played the first mock (2026-12-24); 33a's second mock waits on their look. Also waits on their approval of the ticket, its security changes above all, before any app code.
+**Status:** planned. The three questions are answered and the rules reworked after the human played two mocks (2026-12-24); 33a's third mock waits on their look. Also waits on their approval of the ticket, its security changes above all, before any app code.
 
 ## Goal
 Up to 8 friends join a room by code and play one match: they rank their favorites, the answers are shuffled and dealt, and they win tricks by knowing each other.
@@ -29,6 +29,10 @@ Up to 8 friends join a room by code and play one match: they rank their favorite
   - Play: "There's got to be a timer on the actual game itself"; "player choices should be hidden until they all play"; "the hand should be bigger [...] you have a bunch of different cards, and then you might want to play certain cards at certain times. So whether that means that you're answering more questions, or [...] instead of like 1 to 5, we have 1 to 6 or something like that. Whatever change needs to be made for that, we should go ahead and make that change"; "after each round, you can mulligan 1 or 2 cards in anticipation for the next one"; "there should be like a clear transition phase where we're picking what the objective of the game is. Like maybe the first round, it's always best rank wins, but maybe after the next round we can do whatever".
   - The final: "after 2 full rounds of tricks, there should be like a final mini game, kind of like how you know how in Quiplash [...] there's a third final round with a special twist on it, and it kind of like is worth all the marbles. So it's like kind of like all or nothing. Maybe you play multiple cards at once, or maybe you do something unique and go through with that."
   - Watching: "give the ability for players that join after the room has started to spectate."
+- **After playing the second mock:**
+  - Layout: "I kind of wanted it to be kind of like a larger radius, like all across the screen. Like there doesn't have to be a physical table, but just the profile should be displayed in a ring-like shape. And it should take up the outer perimeter of the screen"; "during the reveal, you barely get to see what other people wrote. Like it just kind of all gets turned up in this tiny area in the middle"; on the swap before the Stack, "the people are blocking the middle one".
+  - Look: "the drawings that appear on the screen don't have the same look and texture as the profile drawn ones, so that needs to change"; "I still want a little bit of wiggle and shake and animation wise. Just wanted it to be more smooth and less intense."
+  - Luck: "you just might have a really unlucky hand, and there's nothing you can do about it. Same thing if you have just like closest to 3. If you just are dealt a hand that is all really far away from 3, then you're just never going to win, right? So we got to find a way to make it either more balanced skill-wise or come up with a way to mitigate that problem."
 
 ## Answers
 1. **Twist:** Double (the first option). The special tricks became round 2's objective, and a final was added, after the first mock.
@@ -40,7 +44,7 @@ Up to 8 friends join a room by code and play one match: they rank their favorite
 2. **Write.** Everyone writes X categories.
 3. **Pick.** X times, each player is shown two categories, one from the database and one another player wrote, and picks one. A player is never shown their own. Everyone writes X and is shown X player-written ones, so each written category is shown exactly once.
 4. **Answer.** Each player fills in all X categories at once: a top 5 in order, plus one thing they hate. That makes 18 cards a player.
-5. **Deal.** All the cards are shuffled together into one face-down pile per player, 18 each, none their own. A card shows its text, its category and its writer's colour, never its rank. A hand can be held back and planned with, because it lasts the match.
+5. **Deal, the same ranks for everyone.** Each player wrote three cards of every rank (1 to 5, and hated), so each is dealt exactly three of every rank, none their own. The opening nine are always 1, 1, 2, 2, 3, 3, 4, 5 and a hated one. The rest come in one shuffled order of ranks, the same for every player, except that the two cards drawn before round 2 are always a #1 and a #3. So nobody is dealt a hopeless hand: what differs is whose answers you hold and how well you read them. Players are told the mix, never which card is which. A card shows its text, its category and its writer's colour. A hand lasts the match, so cards can be held back.
 6. **Round 1:** nine cards in hand, four tricks, best rank wins, 1 point a trick.
 7. **Between rounds.** The last-placed player is shown two objectives and picks round 2's; the whole table sees it land. Then everyone may swap 1 or 2 cards, and draws two more: seven in hand.
 8. **Round 2:** the picked objective, 2 points a trick.
@@ -81,6 +85,17 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 - **The final** is what gives last place a chance. It also rewards the best reader most, so it isn't a coin toss.
 - **Last place picking the objective** hardly helps: about 1 point more match wins than a random one. It is kept because a person choosing makes the moment, not as a comeback.
 - 59% of tricks tied for the best card with 8 players in the first design's runs, hence all tied players score.
+- **The even deal** (4,000 matches per setting, `favorites-sim-v3.py`; the table above is from the random deal before it):
+
+  | Players | Opened with no #1: random / even | Began round 2 with no #3: random / even | Best reader wins: random / even |
+  |---|---|---|---|
+  | 3 | 15% / 0% | 25% / 0% | 68.2% / 70.2% |
+  | 4 | 17% / 0% | 26% / 0% | 59.9% / 60.7% |
+  | 5 | 18% / 0% | 27% / 0% | 52.0% / 55.7% |
+  | 6 | 18% / 0% | 27% / 0% | 48.1% / 51.8% |
+  | 8 | 18% / 0% | 27% / 0% | 42.4% / 46.1% |
+
+  The cost is more ties: 49 to 60% of round 1's tricks have more than one winner, against 38 to 56%. All of them score, so nobody loses out.
 - **To watch in a playtest:** whether typing 18 answers takes too long; whether the hated card makes a #1 feel risky; whether 16 points for a full stack is too much.
 
 ## Source
@@ -104,6 +119,7 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 - [ ] Someone joining after the start watches, can chat, can't play, and gets a free seat in the next match.
 - [ ] No response or broadcast to a player or a watcher holds an unflipped rank, a card laid but not flipped, or another player's hand (a test reads every message of a full match).
 - [ ] The same seed and moves give the same deal, tricks and scores, so a logged match can be replayed.
+- [ ] At any size from 3 to 8, every player is dealt three cards of each rank, the opening nine and the round 2 draw hold the ranks above, and the rest follow the same order of ranks for all.
 - [ ] Nobody is shown their own category, or dealt their own card, at any size from 3 to 8.
 - [ ] Unit tests cover every card rule above, ties, a wrong Double, each objective, swaps and the Stack included.
 - [ ] When the timer runs out the server plays for whoever hasn't, on every timed screen.
@@ -123,6 +139,7 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 | 3 | X: categories written, picked and answered | Claude's call, from the human's "answering more questions": 18 cards each is exactly what nine in hand, two swaps of 2 and two draws can use |
 | 9, 7, 6 | cards in hand at rounds 1 and 2 and the final | Claude's proposal, simulated |
 | 4 | tricks a round (Pairs: 2 of two cards) | Claude's proposal, simulated |
+| 1, 1, 2, 2, 3, 3, 4, 5, hated; then 1 and 3 | ranks in the opening hand and the round 2 draw | Claude's proposal, simulated, for the human's "unlucky hand" |
 | 1 or 2 | cards swapped between rounds | the human, 2026-12-24 |
 | 2, 4, 7, 11, 16 | the Stack, by size | Claude's proposal, simulated against 1, 3, 5, 8, 12: last place wins more often |
 | 5 + 1 | ranked answers, plus one hated | Claude's proposal, told to the human 2026-12-24, no objection |
@@ -151,6 +168,6 @@ Nothing: a new game beside the daily ones.
 |---|---|---|
 
 ## Evidence
-- **33a, the mock, second version:** the same private page, https://claude.ai/artifact/HTrP83Qxm87NzkW2eWrxt3. Playwright, at 390 x 844 and 1280 x 720: a whole match by real clicks and a whole match with no clicks (the timers play) both reach the end with no console errors; 28 rule cases right; 240 silent matches at 3 to 8 players deal 18 cards each, none a player's own; 3, 5 and 8 seats with no cards overlapping and no sideways scroll; watching never puts a hidden card in the page; the lines step 11 times a second, stray at most 1.1 px, and stop under reduced motion. At 390 wide a nine-card hand shows 32 px of each card, under 44: sliding along the hand and the arrow keys reach each one. Not tried on a real phone. Left out: the Write screen, removing a player.
+- **33a, the mock, third version:** the same private page, https://claude.ai/artifact/HTrP83Qxm87NzkW2eWrxt3. Playwright: whole matches by real clicks at 3, 5 and 8 seats, at 390 x 844, 1280 x 720 and 1440 x 900 (9 of 9 to the end, no console errors, nothing overlapping, no answer cut); whole matches with no clicks also end; 28 rule cases right; 360 matches at 3 to 8 players dealt three of each rank to everyone, none their own; a watcher's page never holds a hidden card; the wiggle stops under reduced motion. At the reveal a card is about 120 px wide on a phone with 8 players and 243 px at 1280 wide; Pairs with 8 on a phone is tighter, answers 13 to 17 px. Not tried on a real phone. Left out: the Write screen, removing a player.
 
 ## Review
