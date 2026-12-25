@@ -206,7 +206,6 @@ These are non-blocking items found during work or review. Record each one here *
 **For M33** (33b's review, 2026-12-24; for 33c unless it says otherwise)
 - From 33f (2026-12-25): a few dabloons for a live match (the human, 2026-12-24: "maybe when we implement the live feature, you get a few by playing them as well"); an invite reaches the tab at the next read, up to 30 s, not at once; a way to hide that you are in a room, if anyone asks; rejoining a seat with another account puts that account's name on the invites it sent.
 - From main's e2e run after #377 (2026-12-25): `e2e/look.e2e.ts:86` once read the sidebar's current item with no fill right after the page was widened from 390px, and passed on its retry; not explained.
-- From 33e's review (2026-12-25): with a second live game's tile, two raised Plays stand on one screen, against "at most one in view" (`src/app/live-games.tsx`).
 - From 33c-2's review and build (2026-12-25):
   - The host can't remove someone during a match, only end it (`src/app/live/room.tsx`).
   - A bad word in one of a player's three categories refuses all three, so when the clock sends them the two good ones are lost too (`src/live/read.ts`, `readMove`).
