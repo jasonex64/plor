@@ -2,10 +2,16 @@
 // room by its link and code, through Cloudflare's always-pass test check (CI's .env.local); each sees the others' names,
 // drawings and chat as they happen; the ninth watches; one who closes the page comes back to the same seat; and one the
 // host removes can't. The rules themselves are src/live/rooms.plor-app.db.test.ts's and src/app/api/live/live.db.test.ts's.
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect as patiently, test, type Browser, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { RUN, signInAndPick } from "./players";
+import { LIVE_HERE_MS } from "../src/config/tunables";
 import { localStack } from "../scripts/slot.ts";
+
+// A page that misses a "changed" catches up when it next asks, at most LIVE_HERE_MS later, so everything is waited for that
+// long, and Playwright's own 5 s more. It does happen: the local stack's Realtime drops its database connection ten minutes
+// after each start ("Rebalancing Tenant database connection" in its log), and what is sent in the next 3 s is lost.
+const expect = patiently.configure({ timeout: LIVE_HERE_MS + 5_000 });
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const codes: string[] = [];

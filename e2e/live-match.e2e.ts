@@ -2,11 +2,17 @@
 // them signed in, and a ninth watching play one from Start to its end by pressing what the page offers, while one drops
 // and comes back and the host leaves; and one nobody clicks in reaches its end by the pages' own clocks. Each match's
 // state is read from the database only to know whose turn it is. The rules are src/live/favorites/'s own tests'.
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect as patiently, test, type Browser, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { RUN, signInAndPick } from "./players";
+import { LIVE_HERE_MS } from "../src/config/tunables";
 import type { Match } from "../src/live/favorites/match";
 import { localStack } from "../scripts/slot.ts";
+
+// A page that misses a "changed" catches up when it next asks, at most LIVE_HERE_MS later, so everything is waited for that
+// long, and Playwright's own 5 s more. It does happen: the local stack's Realtime drops its database connection ten minutes
+// after each start ("Rebalancing Tenant database connection" in its log), and what is sent in the next 3 s is lost.
+const expect = patiently.configure({ timeout: LIVE_HERE_MS + 5_000 });
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const codes: string[] = [];
@@ -54,8 +60,11 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const hand = (page: Page) => page.getByRole("group", { name: "Your hand" }).getByRole("button");
 // As a finger does it, at the card's left edge: on a phone the cards of a hand lie over one another, a raised one over its
 // neighbour too, and the hand itself works out whose edge was pressed, which a locator's own click would refuse to try.
+// Only once the card lies still: one being dealt in is on its way from somewhere else.
 async function raise(page: Page, n: number): Promise<void> {
-  const box = (await hand(page).nth(n).boundingBox())!;
+  const card = hand(page).nth(n);
+  await card.evaluate((e) => Promise.all(e.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)));
+  const box = (await card.boundingBox())!;
   await page.mouse.click(box.x + 12, box.y + 40);
 }
 const stateOf = async (code: string): Promise<Match> =>
@@ -113,6 +122,8 @@ test("eight friends play a whole match while a ninth watches, one drops and come
   await Promise.all(others.map((p, i) => join(p, code, names[i])));
 
   // The host sets the match up, and everyone else sees it, with nothing to change.
+  // Slow: a turn is longer than a page that missed its start takes to catch up.
+  await host.getByLabel("Timer").selectOption({ label: "Slow" });
   await host.getByLabel("Round 2").selectOption({ label: "Pairs" });
   await expect(page.getByLabel("Game settings")).toContainText("Pairs");
   await expect(page.getByRole("combobox")).toHaveCount(0);
@@ -165,14 +176,17 @@ test("eight friends play a whole match while a ninth watches, one drops and come
       const turn = state.players[(state.starts + state.laid.length) % state.players.length].id;
       const p = pageOf.get(turn);
       if (p) {
-        await expect(p.getByText("Your turn")).toBeVisible();
+        // Read off the whole page, so a failure prints what this player saw instead.
+        await expect(p.locator("body")).toContainText("Your turn");
         for (let n = 0; n <= round; n++) await raise(p, n * 2);
+        await expect(p.getByRole("group", { name: "Your hand" }).getByRole("button", { pressed: true })).toHaveCount(round + 1);
         await button(p, round ? "Play 2" : "Play").click();
       } else await hurry(code, 0);
       // Seven of the eight have laid: the table at its fullest while the hand is up.
       if (state.laid.length === 6 && trick === 0) for (const p of cameras) await expect.poll(() => wrongs(p)).toEqual([]);
       if (round === 0 && trick === 1 && state.laid.length === 7) {
-        // Eli's page is gone, and back in the same seat with the same cards.
+        // Eli's page is gone, and back in the same seat with the same cards, less one just laid.
+        await nextStep(code, step);
         const eli = idOf("Eli");
         const context = pageOf.get(eli)!.context();
         const cards = (await stateOf(code)).players.find((p) => p.id === eli)!.hand.map((c) => c.text).sort();
@@ -201,12 +215,15 @@ test("eight friends play a whole match while a ninth watches, one drops and come
         await expect(button(page, "End the match")).toBeVisible();
         pageOf.delete(idOf("Ann"));
       }
+      // The database is a step ahead of the pages: a card pressed before its page has the step too does something else.
+      await expect(page.getByText(/^Swap up to/)).toBeVisible();
       await raise(page, 0);
       await button(page, "Swap 1").click();
       await Promise.all(playing().filter((p) => p !== page).map((p) => button(p, "Keep all").click()));
     } else if (phase === "stack") {
       await Promise.all(
         playing().map(async (p) => {
+          await expect(p.getByText(/^Lay \d/)).toBeVisible();
           for (const n of [1, 2]) {
             await raise(p, 0);
             await expect(p.getByRole("button", { name: new RegExp(`^${n}: `) })).toBeVisible();
