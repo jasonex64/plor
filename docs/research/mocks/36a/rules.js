@@ -14,7 +14,7 @@ globalThis.Planted = (() => {
     nonsenseCall: 1,     // a guesser's pay for calling nonsense when over half the guessers do
     rival: 2,            // for fooling the bigger share of guessers in your group; 1 each on a tie
     writeSecs: 75,
-    guessSecs: 20        // per sentence
+    guessSecs: 25        // per sentence; both times are the lobby's defaults, the host can change them
   };
 
   function rng(seed) {   // mulberry32

@@ -6,15 +6,16 @@
 <meta name="claude:search" content="A playable mock of Planted, a party word game planned for Plor, played here against five scripted players. Everyone sneaks a secret code word into one sentence of a newspaper clipping, then taps the word they think the others planted. It looks like a cut-and-paste newsroom table: newsprint clippings, typewriter strips, tape and a ransom note title. Similar to a word smuggling or spot-the-impostor-word game.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Permanent+Marker&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bitter:ital,wght@0,400;0,700;0,800;1,800&family=Permanent+Marker&family=Special+Elite&display=swap">
 <style>
-/* One world: a cutting mat with newspaper clippings, typewriter strips taped in, red grease pencil for guesses. */
+/* One world: a cutting mat with newspaper clippings, typewriter strips taped in, red grease pencil for guesses.
+   Everything paper jitters a little, like stop-motion. */
 :root {
   color-scheme: light;
   --mat: #1f6a59; --mat-line: rgba(255, 255, 255, .1); --mat-deep: #164d41;
   --paper: #efe7d3; --strip: #fffdf6; --ink: #1c1a16; --faded: #5c564a;
-  --red: #d3202f; --tape: rgba(255, 233, 140, .82);
-  --head: "Abril Fatface", Georgia, serif; --body: "Libre Caslon Text", Georgia, serif;
+  --red: #d3202f; --tape: rgba(255, 233, 140, .82); --marker: #ffe14d;
+  --head: "Abril Fatface", Georgia, serif; --body: Bitter, Rockwell, "Roboto Slab", serif;
   --type: "Special Elite", "Courier New", monospace; --pen: "Permanent Marker", "Comic Sans MS", cursive; --block: Anton, Impact, sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -27,51 +28,64 @@ body { margin: 0; display: flex; flex-direction: column; color: var(--ink); font
 button, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; } li { list-style: none; }
-:focus-visible { outline: 3px solid #ffe14d; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
+svg { display: block; }
 
 /* ransom letters */
 .ransom { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .06em; line-height: 1; }
-.rl { display: inline-block; padding: .1em .2em .06em; box-shadow: 0 2px 0 rgba(0, 0, 0, .28); text-transform: uppercase; }
+.rl { display: inline-block; padding: .1em .2em .06em; box-shadow: 0 2px 0 rgba(0, 0, 0, .28); text-transform: uppercase; transform: rotate(calc(var(--r) * 1deg)) translateY(calc(var(--y) * 1px)); }
 .rl.k0 { font-family: var(--head); background: var(--paper); color: var(--ink); }
 .rl.k1 { font-family: var(--block); background: var(--ink); color: #fff; letter-spacing: .02em; }
 .rl.k2 { font-family: var(--type); background: #fff; color: var(--ink); text-transform: lowercase; }
 .rl.k3 { font-family: var(--block); background: var(--red); color: #fff; }
-.rl.k4 { font-family: var(--body); font-style: italic; font-weight: 700; background: #ffe14d; color: var(--ink); text-transform: none; }
+.rl.k4 { font-family: var(--body); font-style: italic; font-weight: 800; background: var(--marker); color: var(--ink); text-transform: none; }
 .rl.k5 { font-family: var(--head); background: #bfe0ee; color: #12324a; }
 
-.top { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; background: var(--mat-deep); border-bottom: 2px solid rgba(0, 0, 0, .25); }
+.top { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; background: var(--mat-deep); border-bottom: 2px solid rgba(0, 0, 0, .25); position: relative; z-index: 3; }
 .top .ransom { font-size: 22px; }
 .top .where { font: 400 15px/1 var(--pen); color: #fff; }
-#clock { font: 400 18px/1 var(--block); color: var(--ink); background: #ffe14d; padding: 5px 9px 3px; transform: rotate(-2deg); font-variant-numeric: tabular-nums; }
-#clock.low { background: var(--red); color: #fff; }
+#clock { font: 400 20px/1 var(--block); color: var(--ink); background: var(--marker); padding: 6px 10px 4px; transform: rotate(-2deg); font-variant-numeric: tabular-nums; box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.low #clock { background: var(--red); color: #fff; font-size: 26px; }
 .scores { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { display: inline-flex; align-items: center; gap: 5px; background: var(--strip); padding: 2px 8px 2px 2px; font: 400 13px/1 var(--type); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
-.chip b { font: 400 15px/1 var(--block); font-variant-numeric: tabular-nums; }
-.tok { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 400 14px/1 var(--block); color: var(--ink); border: 2px solid var(--ink); flex: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--strip); padding: 2px 8px 2px 3px; font: 400 13px/1 var(--type); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.chip b { font: 400 16px/1 var(--block); font-variant-numeric: tabular-nums; }
+.face { display: inline-block; flex: none; vertical-align: middle; background: #fffdf6; padding: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, .35); transform: rotate(var(--ft, -3deg)); }
 
-#stage { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 16px 40px; }
+#stage { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 16px 40px; position: relative; }
+#stage::after { content: ""; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0 rgba(211, 32, 47, 0); z-index: 2; }
+.low #stage::after { box-shadow: inset 0 0 60px 6px rgba(211, 32, 47, .55); }
 .col { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 
 /* a clipping */
 .clipwrap { filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .28)); }
-.clip { background: var(--paper); padding: 20px 22px 22px; clip-path: polygon(0 1.2%, 6% 0, 31% .9%, 62% 0, 100% 1%, 99.3% 34%, 100% 71%, 99.2% 100%, 70% 99%, 38% 100%, 8% 99.1%, .5% 100%, 0 64%, .8% 30%); }
-.clipwrap:nth-of-type(odd) .clip { transform: rotate(-.5deg); } .clipwrap:nth-of-type(even) .clip { transform: rotate(.4deg); }
+.clip { background: var(--paper); padding: 20px 22px 22px; clip-path: polygon(0 .6%, 6% 0, 31% .5%, 62% 0, 100% .6%, 99.3% 34%, 100% 71%, 99.2% 100%, 70% 99.5%, 38% 100%, 8% 99.5%, .5% 100%, 0 64%, .8% 30%); transform: rotate(-.4deg); }
 .mast { display: flex; justify-content: space-between; gap: 10px; font: 400 11px/1.2 var(--type); text-transform: uppercase; letter-spacing: .12em; color: var(--faded); border-bottom: 3px double var(--ink); padding-bottom: 5px; margin-bottom: 9px; }
 .clip h2 { font: 400 clamp(24px, 6vw, 34px)/1.05 var(--head); text-wrap: balance; margin-bottom: 10px; }
-.clip .text { font-size: 17px; line-height: 1.55; }
+.clip .text { font-size: 16.5px; line-height: 1.6; }
+.clip.torn h2 { font-size: clamp(18px, 4.5vw, 24px); }
 
 /* a pasted strip */
-.strip { display: block; position: relative; background: var(--strip); font: 400 17px/1.9 var(--type); padding: 7px 12px 4px 16px; margin: 12px -8px; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); border-left: 12px solid var(--hue, #ccc); transform: rotate(.35deg); }
-.strip:nth-of-type(even) { transform: rotate(-.45deg); }
+.strip { display: block; position: relative; background: var(--strip); font: 400 17px/1.9 var(--type); padding: 7px 12px 4px 16px; margin: 14px -8px 18px; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); border-left: 12px solid var(--hue, #ccc); transform: rotate(var(--tilt, .35deg)); }
 .strip::before, .strip::after { content: ""; position: absolute; width: 46px; height: 16px; background: var(--tape); top: -8px; }
 .strip::before { left: 18px; transform: rotate(-5deg); } .strip::after { right: 14px; transform: rotate(4deg); }
-.strip .who { position: absolute; right: 8px; bottom: -11px; font: 400 13px/1 var(--pen); background: var(--hue); padding: 3px 7px 2px; transform: rotate(-2deg); }
+.strip .who { position: absolute; right: 8px; bottom: -13px; font: 400 13px/1 var(--pen); background: var(--hue); padding: 3px 7px 2px 3px; transform: rotate(-2deg); display: inline-flex; align-items: center; gap: 5px; }
 .strip.empty { color: var(--faded); border-left-style: dashed; background: repeating-linear-gradient(-45deg, #fffdf6, #fffdf6 10px, #f3eee0 10px, #f3eee0 20px); font-size: 15px; }
-.w { background: none; border: 2.5px solid transparent; border-radius: 50%; padding: 1px 3px; margin: 0 -3px; line-height: 1.2; }
-button.w:hover { background: #ffe14d; border-radius: 3px; }
+.strip.live { min-height: 46px; }
+.strip.live mark { background: var(--marker); padding: 2px 1px; }
+.caret { display: inline-block; width: 9px; height: 1.1em; background: var(--ink); vertical-align: -3px; margin-left: 2px; }
+.strip.big { font-size: clamp(18px, 4.6vw, 22px); line-height: 3.1; padding: 12px 14px 12px 18px; margin: 18px -6px 22px; }
+.w { background: none; border: 2.5px solid transparent; border-radius: 50%; padding: 1px 3px; margin: 0 -3px; line-height: 1.2; position: relative; }
+button.w:hover { background: var(--marker); border-radius: 3px; }
 .w.on { border-color: var(--red); transform: rotate(-2deg); background: none; }
+.w.miss { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
 .w.code { background: var(--red); color: #fff; border-radius: 0; font-family: var(--block); text-transform: uppercase; letter-spacing: .03em; padding: 2px 6px 0; margin: 0 1px; transform: rotate(-2deg); display: inline-block; line-height: 1.25; }
 .w.code.on { box-shadow: 0 0 0 3px var(--strip), 0 0 0 6px var(--red); }
+.gs { position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%) rotate(-5deg); display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; background: var(--strip); border: 2px solid var(--ink); padding: 2px 4px 2px 2px; font: 400 12px/1 var(--block); letter-spacing: .04em; color: var(--ink); text-transform: uppercase; z-index: 1; }
+.gs.right { background: var(--red); border-color: var(--red); color: #fff; }
+.gs .face { padding: 1px; box-shadow: none; }
+.bigstamp { position: absolute; right: 10px; top: 50%; font: 400 clamp(22px, 6vw, 34px)/1 var(--block); letter-spacing: .08em; color: var(--red); border: 4px solid var(--red); padding: 6px 12px 3px; transform: translateY(-50%) rotate(-9deg); background: rgba(255, 253, 246, .88); text-transform: uppercase; z-index: 2; }
+.xout { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.xout path { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 .calls { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 6px; }
 .call { font: 400 14px/1 var(--type); background: var(--paper); border: 2px dashed var(--ink); padding: 8px 10px 6px; min-height: 36px; }
@@ -84,13 +98,20 @@ button.w:hover { background: #ffe14d; border-radius: 3px; }
 .pen { font-family: var(--pen); color: var(--red); }
 .btn { align-self: flex-start; font: 400 19px/1 var(--block); letter-spacing: .04em; text-transform: uppercase; background: var(--ink); color: #fff; border: 0; padding: 12px 18px 10px; min-height: 44px; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); transform: rotate(-1deg); }
 .btn.go { background: var(--red); }
+.btn.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); font-size: 15px; padding: 9px 12px 7px; }
 .btn:disabled { background: #8d887b; cursor: not-allowed; box-shadow: none; }
 .btn:not(:disabled):active { transform: rotate(-1deg) translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .wordchip { font: 400 18px/1 var(--type); background: var(--paper); border: 2px solid var(--ink); padding: 10px 12px 7px; min-height: 44px; display: inline-flex; gap: 8px; align-items: center; }
 .wordchip i { font: 400 13px/1 var(--block); font-style: normal; background: var(--ink); color: #fff; padding: 3px 5px 2px; }
-.wordchip.on { background: #ffe14d; transform: rotate(-1.5deg); box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+.wordchip.on { background: var(--marker); transform: rotate(-1.5deg); box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: 400 15px/1 var(--type); background: var(--paper); border: 2px solid var(--ink); padding: 8px 10px 6px; min-height: 38px; }
+.seg button.on { background: var(--ink); color: #fff; }
+.set { display: grid; grid-template-columns: minmax(0, 150px) 1fr; gap: 8px 12px; align-items: center; font: 400 14px/1.3 var(--type); }
 textarea { width: 100%; min-height: 84px; resize: vertical; border: 0; border-left: 12px solid var(--hue); background: #fff; font: 400 17px/1.5 var(--type); padding: 10px 12px; box-shadow: inset 0 0 0 2px var(--ink); }
+.set { } @media (max-width: 520px) { .set { grid-template-columns: 1fr; } }
+.low textarea { box-shadow: inset 0 0 0 3px var(--red); }
 .small { font: 400 14px/1.4 var(--type); color: var(--faded); }
 .bad { color: var(--red); }
 
@@ -98,21 +119,46 @@ textarea { width: 100%; min-height: 84px; resize: vertical; border: 0; border-le
 .hero .ransom { font-size: clamp(32px, 10.5vw, 84px); gap: .08em; flex-wrap: nowrap; }
 .how li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: baseline; margin-top: 6px; }
 .how li b { font: 400 20px/1 var(--block); background: var(--ink); color: #fff; text-align: center; padding: 4px 0 2px; }
+.cast { display: flex; flex-wrap: wrap; gap: 12px; }
+.cast span { display: grid; justify-items: center; gap: 4px; font: 400 13px/1 var(--pen); color: #fff; }
 
-.verdict { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; padding-left: 12px; border-left: 3px solid var(--ink); font: 400 14px/1.45 var(--type); }
-.verdict .tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 1px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.tag.hit { background: var(--ink); color: #fff; }
-.stamp { display: inline-block; font: 400 15px/1 var(--block); letter-spacing: .08em; color: var(--red); border: 2.5px solid var(--red); padding: 4px 7px 2px; transform: rotate(-4deg); text-transform: uppercase; }
+/* the reveal's caption and tally */
+.cap { position: sticky; bottom: 0; z-index: 2; background: var(--strip); padding: 14px 16px; box-shadow: 0 -3px 0 rgba(0, 0, 0, .2), 0 3px 0 rgba(0, 0, 0, .28); display: flex; flex-direction: column; gap: 10px; min-height: 120px; }
+.cap .say { font: 700 clamp(17px, 4.4vw, 21px)/1.3 var(--body); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.stamp { display: inline-block; font: 400 17px/1 var(--block); letter-spacing: .08em; color: var(--red); border: 3px solid var(--red); padding: 5px 8px 2px; transform: rotate(-4deg); text-transform: uppercase; }
+.stamp.good { background: var(--red); color: #fff; }
+.trow { display: grid; grid-template-columns: 96px auto 1fr auto; gap: 8px; align-items: center; font: 400 14px/1.2 var(--type); padding: 4px 0; border-bottom: 1px dashed #b9b2a0; }
+.trow .faces { display: flex; flex-wrap: wrap; gap: 4px; }
+.tally { color: var(--red); }
+.tally path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.got { font: 400 clamp(24px, 6vw, 32px)/1 var(--pen); color: var(--red); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-.board li { display: grid; grid-template-columns: 26px 30px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--faded); font-family: var(--type); }
+.board li { display: grid; grid-template-columns: 26px 40px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--faded); font-family: var(--type); }
 .board li b { font: 400 24px/1 var(--block); font-variant-numeric: tabular-nums; }
 .board .gain { font-family: var(--pen); color: var(--red); }
 .board .rank { font: 400 18px/1 var(--head); color: var(--faded); }
+
 @media (prefers-reduced-motion: no-preference) {
+  .rl { animation: jit 1.3s steps(1) infinite; animation-delay: calc(var(--i) * -0.21s); }
+  @keyframes jit { 50% { transform: rotate(calc(var(--r) * 1deg + 3deg)) translateY(calc(var(--y) * 1px - 1.5px)); } }
+  .face { animation: nod 1.9s steps(1) infinite; animation-delay: calc(var(--fi, 0) * -0.37s); }
+  @keyframes nod { 50% { transform: rotate(calc(var(--ft, -3deg) + 5deg)); } }
+  .strip { animation: sway 5s ease-in-out infinite alternate; }
+  .strip:nth-of-type(even) { animation-duration: 6.3s; animation-direction: alternate-reverse; }
+  @keyframes sway { from { transform: rotate(calc(var(--tilt, .35deg) - .45deg)); } to { transform: rotate(calc(var(--tilt, .35deg) + .45deg)); } }
+  .clip { animation: drift 9s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: rotate(.35deg) translateY(-2px); } }
+  .caret { animation: blink .9s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } }
+  .tick { animation: tick .09s linear; } @keyframes tick { 50% { translate: 0 2px; } }
   .w.on, .wordchip.on { transition: transform .12s; }
-  .pop { animation: pop .3s ease-out; }
-  @keyframes pop { from { transform: scale(.94) rotate(-2deg); opacity: .4; } }
+  .pop { animation: pop .3s ease-out; } @keyframes pop { from { transform: scale(.94) rotate(-2deg); opacity: .4; } }
+  .slam { animation: slam .38s cubic-bezier(.2, 1.6, .4, 1); } @keyframes slam { from { scale: 2.6; opacity: 0; } 60% { opacity: 1; } }
+  .shake { animation: shake .35s linear; } @keyframes shake { 20% { translate: -4px 2px; } 40% { translate: 4px -2px; } 60% { translate: -3px -1px; } 80% { translate: 2px 2px; } }
+  .xout path { animation: draw .5s ease-out both; } .xout path + path { animation-delay: .35s; }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  .low #clock { animation: alarm .5s steps(2) infinite; } @keyframes alarm { 50% { transform: rotate(3deg) scale(1.12); } }
+  .low #stage::after { animation: pulse 1s ease-in-out infinite; } .low5 #stage::after { animation-duration: .45s; }
+  @keyframes pulse { 50% { box-shadow: inset 0 0 20px 0 rgba(211, 32, 47, .2); } }
 }
 </style>
 </head>
@@ -135,27 +181,55 @@ const IDS = NAMES.map((_, i) => i);
 const KIND = { 1: "Plain plant", 2: "Hand-picked", 3: "Double plant" };
 const BASE = { 1: .25, 2: .45, 3: .65 }, SKILL = [0, .08, -.08, .12, -.05, 0];
 const STOP = new Set("a an the and or but of to in on at by for with from as is was were be been it its his her their this that had has have he she they them him who which while then than so not no one two each every all into out up off over under after before until did do does said says say will would can could just very also my your our i we you me us".split(" "));
-const col = document.getElementById("col"), clock = document.getElementById("clock");
+const CFG = { write: N.writeSecs, guess: N.guessSecs };   // the lobby's two timers
+const col = document.getElementById("col"), clock = document.getElementById("clock"), stage = document.getElementById("stage");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const who = (p) => (p === 0 ? "You" : NAMES[p]);
-const whose = (p) => (p === 0 ? "Your" : NAMES[p] + "'s");
-const tok = (p) => `<span class="tok" style="background:${HUES[p]}">${NAMES[p][0]}</span>`;
 const list = (ps) => ps.map(who).join(", ").replace(/, ([^,]*)$/, " and $1");
 
+// A player's picture: a cut-out newspaper photo, drawn from their seat number.
+const HAIR = [
+  '<path d="M10 23Q10 10 20 10Q30 10 30 23Q27 15 20 16Q13 15 10 23Z"/>',
+  '<path d="M8 32Q6 9 20 9Q34 9 32 32L28 32Q30 16 20 15Q10 16 12 32Z"/>',
+  '<path d="M9 17Q20 5 31 17L35 19.5L9 19.5Z"/><g fill="none" stroke="#1c1a16" stroke-width="1.4"><circle cx="16" cy="23.5" r="3"/><circle cx="24" cy="23.5" r="3"/></g>',
+  '<circle cx="20" cy="8" r="4.5"/><path d="M10 23Q10 11 20 11Q30 11 30 23Q27 16 20 16Q13 16 10 23Z"/>',
+  '<path d="M14.5 29.5Q20 26 25.5 29.5Q20 32 14.5 29.5Z"/><path d="M11 20Q12 13 20 13" fill="none" stroke="#1c1a16" stroke-width="1.6"/>',
+  '<circle cx="11.5" cy="17" r="4"/><circle cx="15.5" cy="12" r="4"/><circle cx="20" cy="10.5" r="4"/><circle cx="24.5" cy="12" r="4"/><circle cx="28.5" cy="17" r="4"/>'
+];
+function face(p, size) {
+  const h = Math.round(size * 1.1);
+  return `<span class="face" style="--ft:${[-4, 3, -2, 4, -3, 2][p]}deg;--fi:${p}"><svg width="${size}" height="${h}" viewBox="0 0 40 44" role="img" aria-label="${esc(NAMES[p])}">
+    <rect width="40" height="44" fill="${HUES[p]}"/><g fill="rgba(28,26,22,.16)">${[6, 14, 22, 30, 38].map((y, r) => [4, 12, 20, 28, 36].map((x) => `<circle cx="${x + (r % 2) * 4}" cy="${y}" r="1.5"/>`).join("")).join("")}</g>
+    <path d="M4 44Q6 34 20 34Q34 34 36 44Z" fill="#1c1a16"/><ellipse cx="20" cy="24" rx="9" ry="10.5" fill="#f6ead6" stroke="#1c1a16" stroke-width="1.6"/>
+    <g fill="#1c1a16"><circle cx="16" cy="23.5" r="1.3"/><circle cx="24" cy="23.5" r="1.3"/>${HAIR[p]}</g>
+    <path d="${["M16 29Q20 32 24 29", "M16 29.5Q20 31 24 28", "M16.5 30H23.5", "M16 28.5Q20 33 24 28.5", "M17 31H23", "M16 30Q20 28.5 24 30"][p]}" fill="none" stroke="#1c1a16" stroke-width="1.5" stroke-linecap="round"/></svg></span>`;
+}
+const faces = (ps, size) => ps.map((p) => face(p, size)).join("");
+function tally(n) {   // pencil tally marks, in fives
+  if (!n) return '<span class="small">none</span>';
+  let d = "", x = 3;
+  for (let i = 1; i <= n; i++) {
+    if (i % 5 === 0) { d += `M${x - 30} 17L${x - 2} 5`; x += 8; } else { d += `M${x} 3L${x + (i % 2 ? 1 : -1)} 19`; x += 7; }
+  }
+  return `<svg class="tally" width="${x + 2}" height="22" viewBox="0 0 ${x + 2} 22" role="img" aria-label="${n}"><path d="${d}"/></svg>`;
+}
 function ransom(text) {   // the same text always gets the same cut-outs
   return [...text].map((ch, i) => {
     if (ch === " ") return '<span style="width:.3em"></span>';
     const h = (ch.charCodeAt(0) * 31 + i * 17) % 97;
-    return `<span class="rl k${h % 6}" style="transform:rotate(${(h % 13) - 6}deg) translateY(${(h % 5) - 2}px);font-size:${(92 + (h % 4) * 8) / 100}em">${esc(ch)}</span>`;
+    return `<span class="rl k${h % 6}" style="--r:${(h % 13) - 6};--y:${(h % 5) - 2};--i:${i};font-size:${(92 + (h % 4) * 8) / 100}em">${esc(ch)}</span>`;
   }).join("");
 }
 document.getElementById("logo").innerHTML = ransom("Planted");
 
-let S = null, timer = null;
-function stopClock() { clearInterval(timer); timer = null; clock.hidden = true; }
+let S = null, timer = null, revTimer = null;
+function stopClock() { clearInterval(timer); timer = null; clock.hidden = true; document.body.classList.remove("low", "low5"); }
 function startClock(secs, onEnd) {
   stopClock(); let left = secs; clock.hidden = false;
-  const show = () => { clock.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); clock.classList.toggle("low", left <= 10); };
+  const show = () => {
+    clock.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+    document.body.classList.toggle("low", left <= 10); document.body.classList.toggle("low5", left <= 5);
+  };
   show();
   timer = setInterval(() => { left--; show(); if (left <= 0) { stopClock(); onEnd(); } }, 1000);
 }
@@ -163,7 +237,7 @@ const pick = (a) => a[Math.floor(S.rand() * a.length)];
 
 function newMatch() {
   const seed = (Date.now() % 100000) + 1;
-  S = { seed, rand: R.rng(seed), round: 0, score: IDS.map(() => 0), cleanBefore: [], phase: "title" };
+  S = { seed, rand: R.rng(seed), round: 0, score: IDS.map(() => 0), show: IDS.map(() => 0), cleanBefore: [], phase: "title" };
   nextRound();
 }
 function nextRound() {
@@ -175,7 +249,7 @@ function nextRound() {
   S.clean = S.round > 1 ? R.pickClean(IDS, S.rand, S.cleanBefore) : null;
   if (S.clean !== null) S.cleanBefore = [S.clean];
   S.offer = C.bank.map((tier, i) => ({ w: pick(tier), v: N.values[i] }));
-  S.chosen = []; S.given = null; S.plays = {}; S.mine = {}; S.page = 0; S.result = null;
+  S.chosen = []; S.given = null; S.plays = {}; S.mine = {}; S.page = 0; S.result = null; S.rev = null;
   S.rival = S.groups[0].find((p) => R.giverOf(S.groups[0], p) === 0);    // the one I hand a word to
   if (S.round === 2) S.chosen = [S.rand() < .6 ? 2 : Math.floor(S.rand() * 3)];   // what my rival hands me
   S.phase = "intro"; render();
@@ -203,15 +277,14 @@ function submit(text) {
 function fallback() {
   if (S.clean === 0) return "Nothing odd happened here at all, honestly.";
   while (S.chosen.length < need()) S.chosen.push([0, 1, 2].find((i) => !S.chosen.includes(i)));
-  const ws = myCodes().map((c) => c.w);
-  return "Nobody mentioned the " + ws.join(" or the ") + " at all.";
+  return "Nobody mentioned the word " + myCodes().map((c) => c.w).join(" or the word ") + " at all.";
 }
 
 function botGuess(q, p) {
   const play = S.plays[p], all = R.words(play.text), codes = play.codes.map((c) => c.w.toLowerCase());
   const cands = [...new Set(all)].filter((w) => !STOP.has(w) && w.length > 2), decoys = cands.filter((w) => !codes.includes(w));
   const want = S.round === 3 ? 2 : 1, taps = [];
-  if (p === 0 && all.filter((w) => STOP.has(w)).length / all.length < .2 && S.rand() < .8) return { type: "nonsense" };
+  if (p === 0 && all.filter((w) => STOP.has(w)).length / all.length < .2) return { type: "nonsense" };
   if (play.clean) {
     if (S.rand() < .5 || !cands.length) return { type: "clean" };
   } else {
@@ -236,7 +309,66 @@ function scoreIt() {
   }
   S.guesses = guesses;
   S.result = R.scoreRound(S.groups, S.plays, guesses);
+  S.show = S.score.slice();
   IDS.forEach((p) => { S.score[p] += S.result.points[p]; });
+}
+
+// ---------- the reveal, one sentence at a time ----------
+function tapIdx(q, p) {   // where in p's sentence q tapped
+  if (q === 0) return S.mine[p] && S.mine[p].type === "tap" ? S.mine[p].idx : [];
+  const ps = R.pieces(S.plays[p].text), used = [];
+  for (const w of S.guesses[q][p].taps) {
+    const i = ps.findIndex((x, k) => x.word && x.t.toLowerCase() === w && !used.includes(k));
+    if (i >= 0) used.push(i);
+  }
+  return used;
+}
+function stepsFor(p) {
+  const d = S.result.by[p], play = S.plays[p], ps = R.pieces(play.text), codes = play.codes.map((c) => c.w.toLowerCase());
+  const at = {}, calls = { nonsense: [], clean: [] };
+  for (const q of Object.keys(d.from).map(Number)) {
+    const g = S.guesses[q][p]; if (!g) continue;
+    if (g.type === "tap") tapIdx(q, p).forEach((i) => (at[i] = at[i] || []).push(q)); else calls[g.type].push(q);
+  }
+  const isCode = (i) => codes.includes(ps[i].t.toLowerCase()), steps = [];
+  Object.keys(at).map(Number).filter((i) => !isCode(i)).sort((a, b) => a - b).forEach((i) => steps.push({ kind: "wrong", i, names: at[i] }));
+  if (d.thrown) steps.push({ kind: "thrown", names: calls.nonsense });
+  else {
+    if (calls.nonsense.length) steps.push({ kind: "call", what: "nonsense", names: calls.nonsense });
+    if (play.clean) steps.push({ kind: "clean", names: calls.clean });
+    else {
+      if (calls.clean.length) steps.push({ kind: "call", what: "clean", names: calls.clean });
+      ps.forEach((x, i) => { if (x.word && isCode(i)) steps.push({ kind: "right", i, names: at[i] || [] }); });
+    }
+  }
+  steps.push({ kind: "tally" });
+  return steps;
+}
+function startReveal() {
+  S.rev = { list: S.groups.slice(1).concat([S.groups[0]]).flat(), k: -1 };
+  S.phase = "reveal"; nextSentence();
+}
+function nextSentence() {
+  clearTimeout(revTimer);
+  S.rev.k++;
+  if (S.rev.k >= S.rev.list.length) { S.phase = S.round === 3 ? "end" : "board"; render(); return; }
+  S.rev.steps = stepsFor(S.rev.list[S.rev.k]); S.rev.n = 0;
+  render(); revTimer = setTimeout(advance, 1100);
+}
+function advance() {
+  clearTimeout(revTimer);
+  if (S.rev.n >= S.rev.steps.length) return;
+  S.rev.n++;
+  const cur = S.rev.steps[S.rev.n - 1];
+  if (cur.kind === "tally") paySentence();
+  const y = stage.scrollTop; setTop(); col.innerHTML = VIEWS.reveal(); stage.scrollTop = y;
+  if (cur.kind !== "tally") revTimer = setTimeout(advance, cur.kind === "wrong" ? 1500 : 2100);
+}
+function paySentence() {   // the top bar's scores follow the reveal
+  const p = S.rev.list[S.rev.k], d = S.result.by[p], grp = S.groups[groupOf(p)];
+  S.show[p] += d.got;
+  Object.entries(d.from).forEach(([q, f]) => { S.show[q] += f.guesser; });
+  if (grp[grp.length - 1] === p) grp.forEach((x) => { S.show[x] += S.result.by[x].rival; });
 }
 
 // ---------- drawing ----------
@@ -246,63 +378,70 @@ function clipping(g, strip) {
   S.groups[g].forEach((id, i) => { text = text.replace("{" + "AB"[i] + "}", strip(id)); });
   return `<div class="clipwrap"><article class="clip"><div class="mast"><span>The Plor Post</span><span>Late edition</span></div><h2>${esc(p.head)}</h2><div class="text">${text}</div></article></div>`;
 }
-function stripWords(p, mode) {
-  const play = S.plays[p], codes = play.codes.map((c) => c.w.toLowerCase()), m = S.mine[p];
-  return R.pieces(play.text).map((x, i) => {
-    if (!x.word) return esc(x.t);
-    const on = m && m.type === "tap" && m.idx.includes(i) ? " on" : "";
-    if (mode === "guess") return `<button class="w${on}" data-act="tap" data-p="${p}" data-i="${i}">${esc(x.t)}</button>`;
-    const code = mode === "show" && !S.result.by[p].thrown && codes.includes(x.t.toLowerCase()) ? " code" : "";
-    return `<span class="w${on}${code}">${esc(x.t)}</span>`;
-  }).join("");
+function guessWords(p) {
+  const m = S.mine[p];
+  return R.pieces(S.plays[p].text).map((x, i) => !x.word ? esc(x.t)
+    : `<button class="w${m && m.type === "tap" && m.idx.includes(i) ? " on" : ""}" data-act="tap" data-p="${p}" data-i="${i}">${esc(x.t)}</button>`).join("");
 }
-const strip = (p, inner) => `<span class="strip" style="--hue:${HUES[p]}">${inner}<span class="who">${esc(who(p))}</span></span>`;
+const strip = (p, inner, cls) => `<span class="strip ${cls || ""}" style="--hue:${HUES[p]};--tilt:${p % 2 ? -.4 : .35}deg">${inner}<span class="who">${face(p, 18)}${esc(who(p))}</span></span>`;
+function liveStrip() {   // my own sentence, in the clipping, as I type it
+  const box = document.getElementById("mine"), el = document.getElementById("live"); if (!el) return;
+  const codes = myCodes().map((c) => c.w.toLowerCase());
+  const body = box.value.trim() ? R.pieces(box.value).map((x) => x.word && codes.includes(x.t.toLowerCase()) ? `<mark>${esc(x.t)}</mark>` : esc(x.t)).join("") : '<span class="small">Your sentence goes here.</span>';
+  el.innerHTML = body + '<span class="caret"></span>';
+  el.parentElement.classList.remove("tick"); void el.offsetWidth; el.parentElement.classList.add("tick");
+}
 
 function setTop() {
   document.getElementById("where").textContent = S.phase === "title" ? "a mock against scripted players" : S.phase === "end" ? "final scores" : `Round ${S.round} of 3 · ${KIND[S.round]}`;
-  const order = IDS.slice().sort((a, b) => S.score[b] - S.score[a] || a - b);
-  document.getElementById("scores").innerHTML = S.phase === "title" ? "" : order.map((p) => `<span class="chip">${tok(p)}${esc(who(p))} <b>${S.score[p]}</b></span>`).join("");
+  const pts = S.phase === "reveal" ? S.show : S.score;
+  const order = IDS.slice().sort((a, b) => pts[b] - pts[a] || a - b);
+  document.getElementById("scores").innerHTML = S.phase === "title" ? "" : order.map((p) => `<span class="chip">${face(p, 20)}${esc(who(p))} <b>${pts[p]}</b></span>`).join("");
 }
+const seg = (k, opts) => `<span class="seg">${opts.map((v) => `<button class="${CFG[k] === v ? "on" : ""}" data-act="cfg" data-k="${k}" data-v="${v}" aria-pressed="${CFG[k] === v}">${v} s</button>`).join("")}</span>`;
 
 const VIEWS = {
   title() {
     return `<section class="hero"><h1 class="ransom" aria-label="Planted">${ransom("Planted")}</h1>
       <div class="note"><h3>Sneak a code word into the news. Spot everyone else's.</h3>
       <ol class="how">
-        <li><b>1</b><span>You and a rival get the same clipping with two gaps. You each write one sentence, and yours has to hold your secret word.</span></li>
+        <li><b>1</b><span>You and a rival get the same clipping. You each write one sentence for it, and yours has to hold your secret word.</span></li>
         <li><b>2</b><span>Then you read the other clippings and circle the word you think was planted in each sentence.</span></li>
         <li><b>3</b><span>You score when your word slips past people, and when you catch theirs. Weirder words pay more.</span></li>
-      </ol>
-      <p class="small">Three rounds, about 8 minutes. The other five players are scripted, and their sentences were written ahead of time.</p></div>
+      </ol></div>
+      <div class="cast">${IDS.map((p) => `<span>${face(p, 46)}${esc(who(p))}</span>`).join("")}</div>
+      <div class="note"><h3>Lobby settings</h3>
+        <div class="set"><span>Time to write</span>${seg("write", [45, 60, 75, 90, 120])}<span>Time to guess, per sentence</span>${seg("guess", [15, 20, 25, 35, 45])}</div>
+        <p class="small">The host sets these. The other five players here are scripted, and their sentences were written ahead of time.</p></div>
       <button class="btn go" data-act="start">Start round 1</button></section>`;
   },
   intro() {
     const g = S.groups[0], rival = g.find((p) => p !== 0);
     const what = {
-      1: "Pick one of three words. A plain word pays 1 point for every player it gets past, an odd one 2 and a weird one 3.",
-      2: "This round your rival picks which of your three words you have to use, and you pick theirs. One player is secretly clean: they have no word at all and score when people circle something anyway.",
-      3: "The last round. You plant two words in one sentence. It pays double, but only from players who circle neither. Guessers circle two words. One player is clean again."
+      1: "Pick one of three words. The weirder the word, the more it pays for each reader it gets past: 1, 2 or 3.",
+      2: "Your rival picks your word, and you pick theirs. One player is secretly clean: no word at all.",
+      3: "Plant two words in one sentence. It pays double, but only from readers who circle neither. One player is clean."
     }[S.round];
     let pickRival = "";
     if (S.round === 2) {
       const opts = gapOf(S.rival).plants;
-      pickRival = `<div class="note"><h3>Pick ${esc(NAMES[S.rival])}'s word</h3><p>They have to work it into their sentence. A harder word is worth more to them if they pull it off.</p>
+      pickRival = `<div class="note"><h3>Pick ${esc(NAMES[S.rival])}'s word</h3>
         <div class="row">${opts.map((o, i) => `<button class="wordchip${S.given === i ? " on" : ""}" data-act="give" data-i="${i}">${esc(o.w[0])} <i>${o.v[0]}</i></button>`).join("")}</div></div>`;
     }
     const ready = S.round !== 2 || S.given !== null;
     return `<div class="note pop"><h3>Round ${S.round}: ${KIND[S.round]}</h3><p>${what}</p>
-      <p>${tok(rival)} Your rival this round is <b>${esc(NAMES[rival])}</b>. You share a clipping, so you don't guess each other. Whoever of you fools more people gets 2 extra points.</p></div>
+      <p class="row">${face(rival, 34)}<span><b>Rival: ${esc(NAMES[rival])}.</b> Fool more readers than them for +${N.rival}.</span></p></div>
       ${pickRival}
       <button class="btn go" data-act="write" ${ready ? "" : "disabled"}>${ready ? "Get writing" : "Pick a word first"}</button>`;
   },
   write() {
     const clean = S.clean === 0, n = need(), max = S.round === 3 ? N.maxCharsDouble : N.maxChars;
     const clip = clipping(0, (id) => id === 0
-      ? `<span class="strip empty" style="--hue:${HUES[0]}">Your sentence goes here.<span class="who">You</span></span>`
-      : `<span class="strip empty" style="--hue:${HUES[id]}">${esc(NAMES[id])} is writing.<span class="who">${esc(NAMES[id])}</span></span>`);
+      ? strip(0, '<span id="live"></span>', "live")
+      : `<span class="strip empty" style="--hue:${HUES[id]}">${esc(NAMES[id])} is writing.<span class="who">${face(id, 18)}${esc(NAMES[id])}</span></span>`);
     let words;
-    if (clean) words = `<p><span class="stamp">You are clean</span></p><p>You have no word this round. Write a sentence with something in it that looks planted. You get ${N.cleanPay} points for every player who circles a word, and nothing from players who call you clean.</p>`;
-    else if (S.round === 2) { const c = S.offer[S.chosen[0]]; words = `<p>${esc(NAMES[R.giverOf(S.groups[0], 0)])} picked your word:</p><div class="row"><span class="wordchip on">${esc(c.w)} <i>${c.v}</i></span></div>`; }
+    if (clean) words = `<p><span class="stamp">You are clean</span></p><p>No word this round. Write something that looks planted: ${N.cleanPay} points for every reader who circles a word.</p>`;
+    else if (S.round === 2) { const c = S.offer[S.chosen[0]]; words = `<p class="row">${face(R.giverOf(S.groups[0], 0), 26)} ${esc(NAMES[R.giverOf(S.groups[0], 0)])} picked your word:</p><div class="row"><span class="wordchip on">${esc(c.w)} <i>${c.v}</i></span></div>`; }
     else words = `<p>${n === 2 ? "Pick two words. Both go in the same sentence." : "Pick your word."}</p><div class="row">${S.offer.map((o, i) => `<button class="wordchip${S.chosen.includes(i) ? " on" : ""}" data-act="choose" data-i="${i}">${esc(o.w)} <i>${o.v}</i></button>`).join("")}</div>`;
     return `${clip}<div class="note"><h3>Write your sentence</h3>${words}
       <label class="small" for="mine">One sentence, ${max} characters at most. Use the word exactly as it is spelled.</label>
@@ -312,31 +451,55 @@ const VIEWS = {
   },
   guess() {
     const others = S.groups.slice(1), g = S.groups.indexOf(others[S.page]), n = S.round === 3 ? 2 : 1;
-    const clip = clipping(g, (id) => strip(id, stripWords(id, "guess")));
+    const clip = clipping(g, (id) => strip(id, guessWords(id)));
     const calls = others[S.page].map((id) => {
       const m = S.mine[id];
-      return `<div><p class="small">${tok(id)} ${esc(NAMES[id])}'s sentence: ${m ? (m.type === "tap" ? (m.idx.length < n ? "circle one more word" : "marked") : "called " + m.type) : "not marked yet"}</p>
+      return `<div><p class="small row">${face(id, 22)} ${esc(NAMES[id])}'s sentence: ${m ? (m.type === "tap" ? (m.idx.length < n ? "circle one more word" : "marked") : "called " + m.type) : "not marked yet"}</p>
         <div class="calls"><button class="call${m && m.type === "nonsense" ? " on" : ""}" data-act="call" data-p="${id}" data-t="nonsense">That's nonsense</button>
         ${S.round > 1 ? `<button class="call${m && m.type === "clean" ? " on" : ""}" data-act="call" data-p="${id}" data-t="clean">No word here, they're clean</button>` : ""}</div></div>`;
     }).join("");
-    return `<div class="note"><h3>Which word was planted?</h3><p>Tap ${n === 2 ? "the two words" : "the one word"} you think each player was made to use.${S.round > 1 ? " One player this round has no word." : ""} Clipping ${S.page + 1} of ${others.length}.</p></div>
+    return `<div class="note"><h3>Which word was planted?</h3><p>Tap ${n === 2 ? "the two words" : "the one word"} in each taped sentence.${S.round > 1 ? " One player this round has no word." : ""} Clipping ${S.page + 1} of ${others.length}.</p></div>
       ${clip}<div class="note">${calls}<p class="small">A sentence is thrown out if more than half its readers call it nonsense.</p>
       <button class="btn go" data-act="lock">${S.page + 1 < others.length ? "Next clipping" : "Lock in my guesses"}</button></div>`;
   },
   reveal() {
-    const order = S.groups.slice(1).concat([S.groups[0]]), grp = order[S.page], g = S.groups.indexOf(grp);
-    const clip = clipping(g, (id) => strip(id, stripWords(id, "show")));
-    const verdicts = grp.map((p) => {
-      const d = S.result.by[p], play = S.plays[p], outs = Object.keys(d.from).map(Number);
-      const head = d.thrown ? `<span class="stamp">Thrown out</span> Too many readers called ${esc(whose(p).toLowerCase())} sentence nonsense.`
-        : play.clean ? `<span class="stamp">Clean</span> ${esc(who(p))} had no word.`
-        : `${esc(who(p))} planted <b>${play.codes.map((c) => esc(c.w) + " (" + c.v + ")").join("</b> and <b>")}</b>.`;
-      const tags = outs.map((q) => { const f = d.from[q]; return `<span class="tag${f.guesser ? " hit" : ""}">${tok(q)}${esc(who(q))}: ${f.result}${f.guesser ? " +" + f.guesser : ""}</span>`; }).join("");
-      const pay = `${esc(who(p))} ${p === 0 ? "get" : "gets"} <b class="pen">+${d.got}</b>${d.rival ? ` and <b class="pen">+${d.rival}</b> for ${d.rival === 2 ? "beating" : "tying"} ${p === 0 ? "your" : "their"} rival` : ""}.`;
-      return `<div class="verdict" style="border-color:${HUES[p]}"><p>${tok(p)} ${head}</p><div class="tags">${tags}</div><p>${pay}</p></div>`;
-    }).join("");
-    return `<div class="note pop"><h3>${grp.includes(0) ? "Your clipping" : esc(list(grp)) + "'s clipping"}</h3><p class="small">Planted words are in red. Your own guesses are circled.</p></div>
-      ${clip}<div class="note">${verdicts}<button class="btn go" data-act="next">${S.page + 1 < order.length ? "Next clipping" : "See the scores"}</button></div>`;
+    const rv = S.rev, p = rv.list[rv.k], d = S.result.by[p], play = S.plays[p], ps = R.pieces(play.text);
+    const done = rv.steps.slice(0, rv.n), cur = done[done.length - 1], last = done.length - 1;
+    const marks = {}; let over = "";
+    done.forEach((s, k) => {
+      const slam = k === last ? " slam" : "";
+      if (s.kind === "wrong") marks[s.i] = { cls: play.clean ? "" : " miss", stamp: `<span class="gs${slam}">${faces(s.names, 15)}${play.clean ? "" : "✗"}</span>` };
+      if (s.kind === "right") marks[s.i] = { cls: " code", stamp: `<span class="gs right${slam}">${s.names.length ? faces(s.names, 15) + "caught" : "got away"}</span>` };
+      if (s.kind === "thrown") over = `<svg class="xout" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M2 22L98 78"/><path pathLength="1" d="M2 78L98 22"/></svg><span class="bigstamp${slam}">Thrown out</span>`;
+      if (s.kind === "clean") over = `<span class="bigstamp${slam}">Clean</span>`;
+    });
+    const words = ps.map((x, i) => !x.word ? esc(x.t) : `<span class="w${marks[i] ? marks[i].cls : ""}">${marks[i] ? marks[i].stamp : ""}${esc(x.t)}</span>`).join("");
+    const word = (s) => "“" + esc(ps[s.i].t) + "”";
+    let say, body = "";
+    if (!cur) say = `${face(p, 30)} ${esc(p === 0 ? "Your" : NAMES[p] + "'s")} sentence. Who circled what?`;
+    else if (cur.kind === "wrong") say = `${faces(cur.names, 26)} ${esc(list(cur.names))} circled ${word(cur)}. ${play.clean ? "" : '<span class="stamp slam">Wrong</span>'}`;
+    else if (cur.kind === "call") say = `${faces(cur.names, 26)} ${esc(list(cur.names))} called it ${cur.what}. ${cur.what === "clean" ? '<span class="stamp slam">Wrong</span>' : "Not enough readers agreed."}`;
+    else if (cur.kind === "thrown") say = `${faces(cur.names, 26)} ${esc(list(cur.names))} called it nonsense. That's more than half. <span class="stamp good slam">Thrown out</span>`;
+    else if (cur.kind === "clean") say = `<span class="stamp good slam">Clean</span> ${esc(who(p))} had no word. ${cur.names.length ? faces(cur.names, 26) + " " + esc(list(cur.names)) + " called it." : "Nobody called it."}`;
+    else if (cur.kind === "right") say = cur.names.length ? `${faces(cur.names, 26)} ${esc(list(cur.names))} caught ${word(cur)}. <span class="stamp good slam">Caught</span>` : `Nobody caught ${word(cur)}. <span class="stamp slam">Got away</span>`;
+    else {
+      const outs = Object.keys(d.from).map(Number), by = (r) => outs.filter((q) => r.includes(d.from[q].result));
+      const row = (label, qs, pay) => `<div class="trow"><span>${label}</span>${tally(qs.length)}<span class="faces">${faces(qs, 22)}</span><span class="pen">${qs.length && pay ? pay : ""}</span></div>`;
+      let rows;
+      if (d.thrown) rows = row("Called nonsense", by(["called nonsense"]), "+" + N.nonsenseCall + " each") + row("Didn't", by(["thrown out"]));
+      else if (play.clean) rows = row("Called clean", by(["called clean"]), "+" + N.cleanCall + " each") + row("Took the bait", by(["baited"])) + (by(["no guess"]).length ? row("No guess", by(["no guess"])) : "");
+      else rows = (play.codes.length === 2 ? row("Caught both", by(["caught"]), "+3 each") + row("Caught one", by(["caught one"]), "+1 each") : row("Caught it", by(["caught"]), "+" + N.catch + " each")) + row("Fooled", by(["fooled"]));
+      const grp = S.groups[groupOf(p)], endOfGroup = grp[grp.length - 1] === p;
+      const best = grp.filter((x) => S.result.by[x].rival);
+      const rival = !endOfGroup ? "" : `<p class="row"><b>Rivals:</b> ${best.length === 1 ? face(best[0], 26) + " " + esc(who(best[0])) + ` fooled more. <span class="pen">+${N.rival}</span>` : best.length ? `a tie. <span class="pen">+1 each</span>` : "nobody fooled anyone, so no bonus."}</p>`;
+      say = d.thrown ? `${esc(who(p))} wrote nonsense.` : play.clean ? `${esc(who(p))} was clean.` : `${esc(who(p))} planted ${play.codes.map((c) => `<span class="w code">${esc(c.w)}</span> <span class="small">${c.v}</span>`).join(" and ")}`;
+      body = `${rows}<p class="got pop">${face(p, 34)} ${esc(who(p))} +${d.got}</p>${rival}
+        <button class="btn go" data-act="sentence">${rv.k + 1 < rv.list.length ? "Next sentence" : "See the scores"}</button>`;
+    }
+    const skip = cur && cur.kind === "tally" ? "" : '<button class="btn quiet" data-act="skip">Skip ahead</button>';
+    return `<div class="clipwrap"><article class="clip torn"><div class="mast"><span>Cut from</span><span>Sentence ${rv.k + 1} of ${rv.list.length}</span></div><h2>${esc(S.passages[groupOf(p)].head)}</h2>
+      <div class="text">${strip(p, words + over, "big" + (cur && cur.kind === "thrown" && rv.n - 1 === last ? " shake" : ""))}</div></article></div>
+      <div class="cap"><p class="say">${say}</p>${body}${skip}</div>`;
   },
   board() { return board(false); },
   end() { return board(true); }
@@ -344,8 +507,9 @@ const VIEWS = {
 function board(final) {
   const order = IDS.slice().sort((a, b) => S.score[b] - S.score[a] || a - b), top = S.score[order[0]];
   const winners = order.filter((p) => S.score[p] === top);
-  const rows = order.map((p, i) => `<li><span class="rank">${i + 1}</span>${tok(p)}<span>${esc(who(p))}${p === S.clean ? ' <span class="small">(was clean)</span>' : ""}</span><span class="gain">+${S.result.points[p]}</span><b>${S.score[p]}</b></li>`).join("");
-  const head = final ? `<h1 class="ransom" style="font-size:clamp(30px,8vw,52px)" aria-label="${esc(list(winners))} ${winners.length === 1 && winners[0] !== 0 ? "wins" : "win"}">${ransom(list(winners) + (winners.length === 1 && winners[0] !== 0 ? " wins" : " win"))}</h1>` : "";
+  const rows = order.map((p, i) => `<li><span class="rank">${i + 1}</span>${face(p, 32)}<span>${esc(who(p))}${p === S.clean ? ' <span class="small">(was clean)</span>' : ""}</span><span class="gain">+${S.result.points[p]}</span><b>${S.score[p]}</b></li>`).join("");
+  const line = list(winners) + (winners.length === 1 && winners[0] !== 0 ? " wins" : " win");
+  const head = final ? `<h1 class="ransom" style="font-size:clamp(30px,8vw,52px)" aria-label="${esc(line)}">${ransom(line)}</h1>` : "";
   return `${head}<div class="note pop"><h3>${final ? "Final scores" : "After round " + S.round}</h3><ol class="board">${rows}</ol>
     <button class="btn go" data-act="${final ? "again" : "round"}">${final ? "Play again" : "Start round " + (S.round + 1)}</button></div>`;
 }
@@ -353,13 +517,13 @@ function board(final) {
 function render() {
   setTop();
   col.innerHTML = VIEWS[S.phase]();
-  document.getElementById("stage").scrollTop = 0;
+  stage.scrollTop = 0;
   if (S.phase === "write") {
     const box = document.getElementById("mine");
-    box.addEventListener("input", checkMine); checkMine();
-    startClock(N.writeSecs, () => { const t = box.value; submit(S.chosen.length === need() && !R.problem(t, myCodes().map((c) => c.w), S.round === 3) ? t : fallback()); });
+    box.addEventListener("input", () => { checkMine(); liveStrip(); }); checkMine(); liveStrip();
+    startClock(CFG.write, () => { const t = box.value; submit(S.chosen.length === need() && !R.problem(t, myCodes().map((c) => c.w), S.round === 3) ? t : fallback()); });
   } else if (S.phase === "guess") {
-    startClock(N.guessSecs * 2, lock);
+    startClock(CFG.guess * S.groups[S.page + 1].length, lock);
   } else stopClock();
 }
 function checkMine() {
@@ -375,20 +539,21 @@ function checkMine() {
 }
 function lock() {
   if (S.page + 1 < S.groups.length - 1) { S.page++; render(); return; }
-  stopClock(); scoreIt(); S.phase = "reveal"; S.page = 0; render();
+  stopClock(); scoreIt(); startReveal();
 }
 
 col.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const act = b.dataset.act, p = Number(b.dataset.p), i = Number(b.dataset.i);
   if (act === "start") { S.phase = "intro"; render(); }
+  else if (act === "cfg") { CFG[b.dataset.k] = Number(b.dataset.v); const y = stage.scrollTop; col.innerHTML = VIEWS.title(); stage.scrollTop = y; }
   else if (act === "give") { S.given = i; render(); }
   else if (act === "write") { botPlays(); S.phase = "write"; render(); }
   else if (act === "choose") {
     const n = need(), at = S.chosen.indexOf(i);
     if (at >= 0) S.chosen.splice(at, 1); else { if (S.chosen.length >= n) S.chosen.shift(); S.chosen.push(i); }
     col.querySelectorAll('[data-act="choose"]').forEach((el) => el.classList.toggle("on", S.chosen.includes(Number(el.dataset.i))));
-    checkMine();
+    checkMine(); liveStrip();
   }
   else if (act === "paste") submit(document.getElementById("mine").value);
   else if (act === "tap" || act === "call") {
@@ -399,15 +564,13 @@ col.addEventListener("click", (e) => {
       if (at >= 0) idx.splice(at, 1); else { if (idx.length >= n) idx.shift(); idx.push(i); }
       S.mine[p] = idx.length ? { type: "tap", idx } : undefined;
     }
-    const y = document.getElementById("stage").scrollTop;
-    col.innerHTML = VIEWS.guess(); document.getElementById("stage").scrollTop = y;
+    const y = stage.scrollTop; col.innerHTML = VIEWS.guess(); stage.scrollTop = y;
   }
   else if (act === "lock") lock();
-  else if (act === "next") {
-    if (S.page + 1 < S.groups.length) { S.page++; render(); } else { S.phase = S.round === 3 ? "end" : "board"; render(); }
-  }
+  else if (act === "skip") { clearTimeout(revTimer); while (S.rev.n < S.rev.steps.length - 1) S.rev.n++; advance(); }
+  else if (act === "sentence") nextSentence();
   else if (act === "round") nextRound();
-  else if (act === "again") { newMatch(); }
+  else if (act === "again") newMatch();
 });
 
 newMatch(); S.phase = "title"; render();
