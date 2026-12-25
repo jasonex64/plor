@@ -117,6 +117,7 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 - **33c, the match** (`M33-33c-match.md`): write, pick, answer, play, end.
 - **33d, admin:** the player-written categories, how often each was picked, and Add to the database.
 - **33e, the Live tab** (`M33-33e-live-tab.md`): a tab of its own for live games, asked for once the screens were built.
+- **33f, live games with friends and groups** (`M33-33f-friends-in-live.md`): friends' rooms and invites on the Live tab, and matches played and won on a profile.
 
 ## Acceptance criteria
 - [ ] 8 browsers, some signed in and some not, join one room and finish a match on a running server; a ninth is refused before the start.

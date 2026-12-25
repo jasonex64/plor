@@ -105,9 +105,9 @@ describe("players", () => {
     const mine = (await lookup(B.username)).body.player;
     useSession(A.session);
     const theirs = (await lookup(B.username)).body.player;
-    const full = { userId: B.userId, username: B.username, name: `Bee ${RUN}`, frame: null, friends: 1, bio: "I like maps", totals: own.totals, offbeat: own.offbeat, since: own.since, month: own.month, rarest: own.rarest };
-    expect(theirs).toEqual({ ...full, relation: "friend", recent: theirs.recent });
-    expect(mine).toEqual({ ...full, relation: "self", recent: theirs.recent });
+    const full = { userId: B.userId, username: B.username, name: `Bee ${RUN}`, frame: null, friends: 1, bio: "I like maps", totals: own.totals, offbeat: own.offbeat, since: own.since, month: own.month, live: own.live };
+    expect(theirs).toEqual({ ...full, relation: "friend", recent: theirs.recent, room: null });
+    expect(mine).toEqual({ ...full, relation: "self", recent: theirs.recent, room: null });
     expect(theirs.recent).toHaveLength(STATS_CHART_DAYS);
     // A is on the other side of the pair, and Me says the same (M29).
     expect(own.friends).toBe(1);

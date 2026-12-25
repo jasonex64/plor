@@ -64,6 +64,7 @@ export function MeStats({ timeUps }: { timeUps: number }) {
       offbeat={me.offbeat}
       fragments={me.fragments}
       tilt={me.tilt}
+      live={me.live}
       month={me.month}
     >
       {form === "open" && (
@@ -99,11 +100,12 @@ export function StatsCards({
   offbeat,
   fragments,
   tilt,
+  live,
   month,
   recent,
   children,
 }: Pick<Me, "frame" | "friends" | "totals" | "offbeat"> &
-  Partial<Pick<Me, "since" | "month" | "fragments" | "tilt">> & { own?: boolean; name: string; bio: ReactNode; username?: string; recent?: Stats["days"]; children?: ReactNode }) {
+  Partial<Pick<Me, "since" | "month" | "fragments" | "tilt" | "live">> & { own?: boolean; name: string; bio: ReactNode; username?: string; recent?: Stats["days"]; children?: ReactNode }) {
   const count = (key: string, value: number) => (own ? <CountUp name={key} value={value} /> : value.toLocaleString("en-US"));
   const me = { totals, offbeat };
   return (
@@ -155,6 +157,21 @@ export function StatsCards({
       </section>
       {fragments && <LedgerCard game={SUBSTRINGS} colour={styles.plum} numbers={fragments} />}
       {tilt && <LedgerCard game={LETTER_VALUES} colour={styles.teal} numbers={tilt} />}
+      {/* Live matches: only once there are any, and never on a stranger's profile (docs/milestones/M33-33f-friends-in-live.md). */}
+      {live && live.played > 0 && (
+        <section aria-label="Live games" className={kit.card}>
+          <h2>Live games</h2>
+          <dl className={styles.stats}>
+            <Chip value={live.played.toLocaleString("en-US")} label="played" />
+            <Chip value={live.won.toLocaleString("en-US")} label="won" />
+          </dl>
+          {own && (
+            <ButtonLink href="/live" transitionTypes={FORWARD}>
+              Live games
+            </ButtonLink>
+          )}
+        </section>
+      )}
     </div>
   );
 }

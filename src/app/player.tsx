@@ -12,8 +12,10 @@ import { ButtonLink } from "./button-link";
 import { blockQuestion } from "./friends-list";
 import kit from "./kit.module.css";
 import { StatsCards } from "./me";
+import { roomNow } from "./live-friends";
 import { errorText } from "./messages";
 import { Line, Skeleton } from "./skeleton";
+import { FORWARD } from "./slide";
 
 // The lookup limit's refusal (answer 15), in its own words here: the shared text for the code speaks of sign-in codes.
 const text = (err: unknown) =>
@@ -126,9 +128,18 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
       offbeat={player.offbeat}
       month={player.month}
       recent={player.recent}
+      live={player.live}
     >
       <section aria-label="You and this player" className={kit.card}>
         <div className={kit.chips}>{actions[player.relation]}</div>
+        {player.room && (
+          <div className={kit.chips}>
+            <span className={kit.grow}>In a live room: {roomNow(player.room)}.</span>
+            <ButtonLink href={`/live/${player.room.code}`} transitionTypes={FORWARD}>
+              Join
+            </ButtonLink>
+          </div>
+        )}
         {error && <p role="alert">{error}</p>}
       </section>
     </StatsCards>

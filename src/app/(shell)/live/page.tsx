@@ -1,5 +1,5 @@
 import { ButtonLink } from "../../button-link";
-import { Signed } from "../../home";
+import { FriendsInRooms, Signed } from "../../home";
 import { LiveGames } from "../../live-games";
 import { Slide } from "../../slide";
 
@@ -18,6 +18,7 @@ export default function Page() {
           </>
         }
       >
+        <FriendsInRooms />
         <LiveGames />
       </Signed>
     </Slide>
