@@ -93,7 +93,28 @@ export const AUTH_LIMITS = {
   // Lookups of other players by username, and friend requests sent, per player (human, 2026-11-11: "60 an hour";
   // docs/milestones/M17-profiles-and-friend-requests.md, answer 15, D1 and E2).
   lookup: { limit: 60, windowSeconds: 60 * 60 },
+  // Live rooms (docs/milestones/M33-33b-rooms.md, Numbers; approved by the human, 2026-12-24, "Yes, build the rooms"): rooms
+  // made and room codes tried, per player IP; and what one seat may write (a chat message, a name, a drawing).
+  live_make: { limit: 10, windowSeconds: 60 * 60 },
+  live_try: { limit: 30, windowSeconds: 5 * 60 },
+  live_write: { limit: 60, windowSeconds: 60 },
 } as const;
+
+// Live rooms (docs/milestones/M33-33b-rooms.md, Numbers). The database's checks hold the same lengths and seats.
+export const LIVE_SEATS = 8; // docs/milestones/M33-favorites-live-game.md: 3 to 8 players
+export const LIVE_MIN_PLAYERS = 3; // docs/milestones/M33-favorites-live-game.md: 3 to 8 players
+export const LIVE_CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ";
+export const LIVE_CODE_LENGTH = 4; // docs/milestones/M33-33b-rooms.md, Numbers: the room code
+export const LIVE_NAME_MAX_LENGTH = 12; // docs/milestones/M33-33b-rooms.md, "What a player can do"
+export const LIVE_CHAT_MAX_LENGTH = 200; // docs/milestones/M33-33b-rooms.md, Numbers
+// The newest messages a page is given: more would scroll out of a phone's drawer many times over.
+export const LIVE_CHAT_SHOWN = 100; // docs/milestones/M33-33b-rooms.md, Numbers
+export const LIVE_HERE_MS = 10_000; // docs/milestones/M33-33b-rooms.md, Numbers: a page says it is still here
+export const LIVE_GONE_SECONDS = 30; // docs/milestones/M33-33b-rooms.md, Numbers: a player counts as gone
+export const LIVE_COOKIE_SECONDS = 24 * 60 * 60; // docs/milestones/M33-33b-rooms.md, Numbers: 1 day
+export const LIVE_DRAWING_MAX_STROKES = 60; // docs/milestones/M33-33b-rooms.md, Numbers
+export const LIVE_DRAWING_MAX_POINTS = 3_000; // docs/milestones/M33-33b-rooms.md, Numbers
+export const LIVE_DRAWING_SIZE = 100; // docs/milestones/M33-33b-rooms.md, "A drawing is lines": whole numbers from 0 to 100
 
 
 // Offbeat's game screen (docs/milestones/M14-14a-2b-game-screen.md, Numbers): the chart of points covers

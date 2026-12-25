@@ -45,9 +45,17 @@ export default function Privacy() {
           making an account starts fresh.
         </li>
         <li>
-          <strong>The bot check:</strong> when a guest presses Start, Cloudflare Turnstile checks that a person, not a
+          <strong>The bot check:</strong> when a guest presses Start, or makes or joins a live room, Cloudflare Turnstile checks that a person, not a
           program, is there. For that, your browser loads a script from Cloudflare, which sees your IP address and
           details of your browser. Plor gets back only whether the check passed.
+        </li>
+        {/* Live rooms: docs/milestones/M33-33b-rooms.md, acceptance criterion 7. */}
+        <li>
+          <strong>Live rooms:</strong> when you make or join a room, with an account or without one, we keep the name you
+          type, your drawing and your messages, and show them to the people in that room; with an account, your username
+          too. A cookie holds a random code for a day so you can come back to your seat. Once nobody has been in a room for
+          a day, it is deleted with everything in it, the next time anyone makes a room. We also count recent rooms made and
+          codes tried by a scrambled form of your IP address, never the address itself.
         </li>
         <li>
           <strong>Your friends:</strong> who you are friends with. Your friends can see your username and your display
@@ -93,7 +101,7 @@ export default function Privacy() {
         </li>
         <li>
           <strong>Sign-in cookies:</strong> they keep you signed in. Also the guest cookie above, which lasts until you
-          close the browser. Plor has no ads, no analytics and no tracking cookies.
+          close the browser, and the live rooms&apos; cookie, which lasts a day. Plor has no ads, no analytics and no tracking cookies.
         </li>
         <li>
           <strong>Your theme, in this browser:</strong> a copy of the theme you picked, kept in this browser&apos;s
@@ -131,7 +139,7 @@ export default function Privacy() {
         <li>Resend: sends the sign-in emails, so it sees your email address.</li>
         <li>An email forwarding service: passes mail sent to privacy@plor.app on to us.</li>
         <li>Google: only if you choose to sign in with Google.</li>
-        <li>Cloudflare: the bot check when a guest starts a game.</li>
+        <li>Cloudflare: the bot check when a guest starts a game or enters a live room.</li>
       </ul>
 
       <h2>Keeping and deleting</h2>
