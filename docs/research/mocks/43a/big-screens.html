@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Offbeat and Fragments, big screens</title>
-<meta name="claude:search" content="A playable mock of two daily word game screens, Offbeat and Fragments, redrawn to fill the window. Offbeat is an open sticker album where each answer typed becomes a sticker on the right-hand page. Fragments is squared notebook paper where the word is written in marker on a big slip with the round's letters highlighted. Switch games with the two tabs at the top.">
+<meta name="claude:search" content="A playable mock of two daily word game screens, Offbeat and Fragments, each drawn three ways to fill the window. Offbeat as an open sticker album, a prize capsule jar and a dig site; Fragments as marker on squared paper, a neon sign and a split-flap station board. Switch games with the tabs at the top and setups with the A, B and C buttons beside them, then type answers to see each one react.">
 <style>
-/* M43 43a, mock. Layout idea: each game is one big thing that reacts (Offbeat's open album, Fragments' slip) with the
-   controls on one side and what you've collected on the other; two columns from 760px, one below. */
+/* M43 43a, mock. Layout idea: each game is one big thing that reacts to play, the controls on one side and what you've
+   collected on the other; two columns from 760px, one below. Three setups a game, picked by data-setup. */
 @font-face { font-family: "Baloo 2"; src: url("../../../../src/app/fonts/Baloo2-latin.woff2") format("woff2"); font-weight: 400 800; }
 @font-face { font-family: "Gochi Hand"; src: url("../../../../src/app/fonts/GochiHand-latin.woff2") format("woff2"); }
 @font-face { font-family: "Caveat Brush"; src: url("../../../../src/app/fonts/CaveatBrush-latin.woff2") format("woff2"); }
+@font-face { font-family: "Lilita One"; src: url("../../../../src/app/fonts/LilitaOne-latin.woff2") format("woff2"); }
+@font-face { font-family: "Anton"; src: url("../../../../src/app/fonts/Anton-latin.woff2") format("woff2"); }
+@font-face { font-family: "Special Elite"; src: url("../../../../src/app/fonts/SpecialElite-latin.woff2") format("woff2"); }
 :root {
   color-scheme: light dark;
   --body: "Baloo 2", system-ui, sans-serif;
@@ -29,14 +32,14 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.mockbar { flex: none; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; padding: 8px 16px; color: var(--bar-ink); }
-.mockbar [role="tablist"] { display: flex; gap: 6px; }
-.mockbar [role="tab"] { padding: 4px 16px; border: 2px solid var(--bar-dim); border-radius: 999px; background: none; color: var(--bar-ink); font-weight: 700; }
-.mockbar [role="tab"][aria-selected="true"] { border-color: var(--bar-on); background: var(--bar-on); color: #14161c; }
+.mockbar { flex: none; display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; padding: 8px 16px; color: var(--bar-ink); }
+.mockbar div { display: flex; gap: 6px; }
+.mockbar button { padding: 4px 14px; border: 2px solid var(--bar-dim); border-radius: 999px; background: none; color: var(--bar-ink); font-weight: 700; }
+.mockbar button[aria-selected="true"], .mockbar button[aria-pressed="true"] { border-color: var(--bar-on); background: var(--bar-on); color: #14161c; }
 .mockbar p { margin: 0; color: var(--bar-dim); font-size: 0.875rem; }
 
 .stage { flex: 1; min-height: 0; position: relative; }
-.game { position: absolute; inset: 0; overflow-y: auto; container-type: inline-size; }
+.game { position: absolute; inset: 0; overflow: clip auto; container-type: inline-size; }
 .game[hidden] { display: none; }
 .col { max-width: 1040px; min-height: 100%; margin: 0 auto; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
 .top { display: flex; align-items: center; gap: 12px; }
@@ -45,174 +48,189 @@ button { cursor: pointer; }
 .flat { height: 44px; padding: 0 14px; border: 0; background: none; font-weight: 700; border-radius: 12px; }
 .x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 1.75rem; line-height: 1; }
 @media (hover: hover) { .flat:hover, .x:hover { background: var(--soft); } }
+@keyframes shake { 25% { transform: translateX(-5px) rotate(-1deg); } 75% { transform: translateX(5px) rotate(1deg); } }
+@keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.08); } }
+.shake { animation: shake 0.34s; }
 
-/* ───────── Offbeat, the sticker album ───────── */
-#offbeat {
-  --cover: light-dark(#2f3d5c, #1c2540);
-  --page: light-dark(#f8f3e4, #15161b);
-  --card: light-dark(#fffdf6, #20222a);
-  --ink: light-dark(#212b43, #eef0f6);
-  --faint: light-dark(#4d5670, #b9bfd0);
-  --pen: light-dark(#2a4192, #a9c1ff);
-  --red: light-dark(#b3261e, #ff8f85);
-  --rule: light-dark(#d9d2bd, #33363f);
-  --button: light-dark(#2f3d5c, #34446b);
-  --soft: #ffffff24;
-  --hand: "Gochi Hand", cursive;
-  background:
-    repeating-linear-gradient(45deg, #ffffff0b 0 2px, transparent 2px 9px),
-    repeating-linear-gradient(-45deg, #0000001c 0 2px, transparent 2px 9px),
-    var(--cover);
-  color: #f4f1e8;
-}
+/* ───────── Offbeat: what all three setups share ───────── */
+#offbeat { background: var(--bg); color: var(--on-bg); }
 #offbeat .top h1 { font-family: var(--hand); font-size: 2.125rem; }
-.book { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 8px 12px 9px 13px; box-shadow: 0 3px 0 #0003, 5px 6px 0 -1px light-dark(#e9e2cd, #0b0c10), 6px 7px 0 -1px light-dark(#8d8672, #000); background: var(--page); color: var(--ink); }
-.leaf { position: relative; min-width: 0; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.book { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap, 0); }
+.leaf { position: relative; min-width: 0; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; color: var(--ink); }
 .place { display: flex; align-items: center; justify-content: space-between; margin: 0; font-weight: 700; font-size: 0.9375rem; }
-.oval { padding: 2px 16px 0; border: 2.5px solid var(--pen); border-radius: 50%; outline: 1.5px solid var(--pen); outline-offset: 2px; transform: rotate(-2deg); font-family: var(--hand); font-size: 1.5rem; color: var(--pen); }
+.oval { font-family: var(--hand); font-size: 1.5rem; color: var(--pen); }
 .oval + small { margin-left: 8px; font-size: inherit; }
-.question { margin: 4px 0 0; font-family: var(--hand); font-weight: 400; font-size: 2.125rem; line-height: 1.05; color: var(--pen); text-align: center; text-wrap: balance; transform: rotate(-1.2deg); }
-.question::after { content: ""; display: block; height: 9px; margin: 6px 8% 0; border-top: 2.5px solid var(--pen); border-bottom: 1.5px solid var(--pen); border-radius: 50%; transform: rotate(0.6deg); opacity: 0.85; }
+.question { margin: 4px 0 0; font-family: var(--hand); font-weight: 400; font-size: 2.125rem; line-height: 1.05; color: var(--pen); text-align: center; text-wrap: balance; }
 .oclock { display: flex; align-items: center; gap: 14px; }
 .oclock b { font-family: var(--hand); font-weight: 400; font-size: 2.75rem; line-height: 1; min-width: 2.6ch; font-variant-numeric: tabular-nums; }
 .oclock[data-low] b { color: var(--red); }
-.oclock svg { flex: 1; min-width: 0; height: 34px; }
+.oclock svg, .obar { flex: 1; min-width: 0; height: 34px; }
+.obar { height: 16px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.obar i { display: block; height: 100%; width: calc(var(--left) * 100%); border-radius: 99px; background: var(--pen); }
+.oclock[data-low] .obar i { background: var(--red); }
 .oclock .on { stroke: var(--pen); }
 .oclock[data-low] .on { stroke: var(--red); }
 .oclock .off { stroke: var(--pen); opacity: 0.2; }
 .gain { font-family: var(--hand); font-size: 1.375rem; color: var(--pen); opacity: 0; }
 .gain.go { animation: gain 1s ease-out; }
 @keyframes gain { 0% { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
-.entry { position: relative; }
-.entry input { width: 100%; height: 60px; padding: 0 16px; border: 2.5px solid var(--pen); border-radius: 9px 6px 10px 5px / 5px 10px 6px 9px; background: var(--card); font-size: 1.5rem; box-shadow: 5px 5px 0 -2px light-dark(#2a419233, #a9c1ff33); }
+.entry input { width: 100%; height: 60px; padding: 0 16px; border: 2.5px solid var(--pen); border-radius: var(--r-box); background: var(--card); font-size: 1.5rem; }
 .entry input::placeholder { color: var(--faint); opacity: 1; }
 .said { min-height: 28px; margin: 0; font-weight: 700; color: var(--red); text-align: center; }
-.said.shake { animation: shake 0.34s; }
-@keyframes shake { 25% { transform: translateX(-5px) rotate(-1deg); } 75% { transform: translateX(5px) rotate(1deg); } }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
 .foot p { margin: 0; font-weight: 700; }
-.main { min-width: 150px; height: 50px; padding: 0 20px; border: 0; border-radius: 9px 12px 8px 13px / 12px 8px 13px 9px; background: var(--button); color: #fff; font-weight: 800; font-size: 1.125rem; box-shadow: 0 4px 0 #0005; }
+.main { min-width: 150px; height: 50px; padding: 0 20px; border: 0; border-radius: var(--r-button); background: var(--button); color: var(--on-button, #fff); font-weight: 800; font-size: 1.125rem; box-shadow: 0 4px 0 #0005; }
 .main:active { transform: translateY(3px); box-shadow: 0 1px 0 #0005; }
-
-/* The sticker page: empty places drawn in pen, a sticker stuck on each as an answer lands. */
-.stickers { flex: 1; align-content: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 4px; list-style: none; overflow-y: auto; height: 150px; }
-.stickers li { min-width: 0; height: 64px; }
-.slot { border: 2px dashed var(--pen); border-radius: 9px 6px 10px 5px / 5px 10px 6px 9px; opacity: 0.28; }
-.stk { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 3px 10px; border: 3px solid #fff; border-radius: 10px; background: #fff; color: #212b43; outline: 1px solid #2f3d5c55; box-shadow: 0 2px 3px #0003, inset 0 0 0 3px #2f3d5c; transform: rotate(var(--tilt)); line-height: 1.1; }
-.stk b { font-size: 1.1875rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stk span { font-size: 0.8125rem; font-weight: 700; color: #4d5670; }
-.stk[data-tier="uncommon"] { box-shadow: 0 2px 3px #0003, inset 0 0 0 3px transparent; background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(135deg, #2f3d5c 0 6px, #a9bde8 6px 12px) border-box; border: 6px solid transparent; outline-offset: 0; padding: 0 7px; }
-.stk[data-tier="rare"] { box-shadow: 0 2px 4px #0004; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from 40deg at 28% 35%, #ffd84d, #ffb3dc, #9fdcff, #b9f7be, #ffe95c, #cdb8ff, #ffbe94, #ffd84d) border-box; border: 6px solid transparent; padding: 0 7px; }
-.stk[data-tier="rare"]::after { content: ""; position: absolute; right: -9px; top: -11px; width: 24px; height: 24px; background: conic-gradient(#fff3a6 0 36deg, #f5b93a 0 72deg, #ffe26a 0 108deg, #ffd0e6 0 144deg, #fff6c4 0 180deg, #f1ad2e 0 216deg, #ffe680 0 252deg, #c9ecff 0 288deg, #fff0a0 0 324deg, #f7c248 0); clip-path: polygon(50% 0%, 62.8% 32.4%, 97.6% 34.5%, 70.7% 56.7%, 79.4% 90.5%, 50% 71.8%, 20.6% 90.5%, 29.3% 56.7%, 2.4% 34.5%, 37.2% 32.4%); }
-.stk.new { animation: stick 0.36s cubic-bezier(0.2, 1.5, 0.4, 1); }
-.stk.new[data-tier="rare"] { animation-duration: 0.52s; }
-@keyframes stick { 0% { opacity: 0; transform: translateY(-26px) scale(1.5) rotate(calc(var(--tilt) - 8deg)); } 60% { opacity: 1; } }
+.collect { margin: 0; padding: 0; list-style: none; }
 .turn { animation: turn 0.4s ease-in; }
 @keyframes turn { 50% { opacity: 0; transform: translateX(-18px) skewY(-2deg); } }
-
 @container (min-width: 760px) {
   #offbeat .top h1 { font-size: 2.75rem; }
   .book { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 500px; }
   .leaf { padding: 26px 34px 24px; gap: 16px; }
-  /* The fold between the two pages. */
-  .leaf + .leaf { background: linear-gradient(90deg, #0000002e, #0000000d 18px, transparent 46px); border-left: 1px solid var(--rule); }
-  .leaf:first-child { background: linear-gradient(270deg, #00000017, transparent 34px); }
   .question { font-size: 3.5rem; margin-block: auto; }
   .said { min-height: 0; }
   .said:empty { display: none; }
   .oclock b { font-size: 3.5rem; }
   .oclock svg { height: 44px; }
   .entry input { height: 68px; font-size: 1.75rem; }
+}
+
+/* A, the sticker album */
+#offbeat[data-setup="a"] {
+  --page: light-dark(#f8f3e4, #15161b); --card: light-dark(#fffdf6, #20222a); --ink: light-dark(#212b43, #eef0f6);
+  --faint: light-dark(#4d5670, #b9bfd0); --pen: light-dark(#2a4192, #a9c1ff); --red: light-dark(#b3261e, #ff8f85);
+  --rule: light-dark(#d9d2bd, #33363f); --button: light-dark(#2f3d5c, #34446b); --soft: #ffffff24; --on-bg: #f4f1e8;
+  --hand: "Gochi Hand", cursive; --r-box: 9px 6px 10px 5px / 5px 10px 6px 9px; --r-button: 9px 12px 8px 13px / 12px 8px 13px 9px;
+  --bg: repeating-linear-gradient(45deg, #ffffff0b 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, #0000001c 0 2px, transparent 2px 9px), light-dark(#2f3d5c, #1c2540);
+}
+[data-setup="a"] .book { border-radius: 8px 12px 9px 13px; box-shadow: 0 3px 0 #0003, 5px 6px 0 -1px light-dark(#e9e2cd, #0b0c10), 6px 7px 0 -1px light-dark(#8d8672, #000); background: var(--page); }
+[data-setup="a"] .oval { padding: 2px 16px 0; border: 2.5px solid var(--pen); border-radius: 50%; outline: 1.5px solid var(--pen); outline-offset: 2px; transform: rotate(-2deg); display: inline-block; }
+[data-setup="a"] .question { transform: rotate(-1.2deg); }
+[data-setup="a"] .question::after { content: ""; display: block; height: 9px; margin: 6px 8% 0; border-top: 2.5px solid var(--pen); border-bottom: 1.5px solid var(--pen); border-radius: 50%; opacity: 0.85; }
+[data-setup="a"] .obar, [data-setup="b"] #o-tally, [data-setup="c"] #o-tally { display: none; }
+[data-setup="a"] .entry input { box-shadow: 5px 5px 0 -2px light-dark(#2a419233, #a9c1ff33); }
+.stickers { flex: 1; align-content: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px; overflow-y: auto; height: 150px; }
+.stickers li { min-width: 0; height: 64px; }
+.slot { border: 2px dashed var(--pen); border-radius: 9px 6px 10px 5px / 5px 10px 6px 9px; opacity: 0.28; }
+.stk { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 3px 10px; border: 3px solid #fff; border-radius: 10px; background: #fff; color: #212b43; outline: 1px solid #2f3d5c55; box-shadow: 0 2px 3px #0003, inset 0 0 0 3px #2f3d5c; transform: rotate(var(--tilt)); line-height: 1.1; }
+.stk b { font-size: 1.1875rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stk span { font-size: 0.8125rem; font-weight: 700; color: #4d5670; }
+.stk[data-tier="uncommon"] { box-shadow: 0 2px 3px #0003; background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(135deg, #2f3d5c 0 6px, #a9bde8 6px 12px) border-box; border: 6px solid transparent; padding: 0 7px; }
+.stk[data-tier="rare"] { box-shadow: 0 2px 4px #0004; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from 40deg at 28% 35%, #ffd84d, #ffb3dc, #9fdcff, #b9f7be, #ffe95c, #cdb8ff, #ffbe94, #ffd84d) border-box; border: 6px solid transparent; padding: 0 7px; }
+.stk[data-tier="rare"]::after { content: ""; position: absolute; right: -9px; top: -11px; width: 24px; height: 24px; background: conic-gradient(#fff3a6 0 36deg, #f5b93a 0 72deg, #ffe26a 0 108deg, #ffd0e6 0 144deg, #fff6c4 0 180deg, #f1ad2e 0 216deg, #ffe680 0 252deg, #c9ecff 0 288deg, #fff0a0 0 324deg, #f7c248 0); clip-path: polygon(50% 0%, 62.8% 32.4%, 97.6% 34.5%, 70.7% 56.7%, 79.4% 90.5%, 50% 71.8%, 20.6% 90.5%, 29.3% 56.7%, 2.4% 34.5%, 37.2% 32.4%); }
+.stk.new { animation: stick 0.36s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes stick { 0% { opacity: 0; transform: translateY(-26px) scale(1.5) rotate(calc(var(--tilt) - 8deg)); } 60% { opacity: 1; } }
+@container (min-width: 760px) {
+  [data-setup="a"] .leaf + .leaf { background: linear-gradient(90deg, #0000002e, #0000000d 18px, transparent 46px); border-left: 1px solid var(--rule); }
+  [data-setup="a"] .leaf:first-child { background: linear-gradient(270deg, #00000017, transparent 34px); }
   .stickers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; height: auto; padding: 8px 6px; }
   .stickers li { height: 78px; }
   .stk b { font-size: 1.3125rem; }
   .stk span { font-size: 0.875rem; }
 }
 
-/* ───────── Fragments, the marker doodle ───────── */
-#fragments {
-  --paper: light-dark(#f8f6ee, #1f1724);
-  --card: light-dark(#fffdf6, #2b2031);
-  --grid: light-dark(#c3d5ef, #3b2e45);
-  --margin: light-dark(#f0a3ad, #6e3346);
-  --ink: light-dark(#3f1d44, #f4e9f6);
-  --faint: light-dark(#543f59, #cbbcd2);
-  --hl: #ffe14a;
-  --on-hl: light-dark(#3f1d44, #2a1230);
-  --swipe: light-dark(#ffe14a, #7d5f00);
-  --pink: light-dark(#ffa9cd, #7a2f55);
-  --pencil: light-dark(#5e5a55, #b9b0a8);
-  --red: light-dark(#c3251c, #ff8a7a);
-  --soft: light-dark(#3f1d441a, #f4e9f61a);
-  --wob: 255px 15px 225px 15px / 15px 225px 15px 255px;
-  --wob2: 15px 225px 15px 255px / 255px 15px 225px 15px;
-  --hand: "Caveat Brush", cursive;
-  background:
-    linear-gradient(90deg, transparent 9px, var(--margin) 9px 11px, transparent 11px),
-    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 18px,
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 18px 100%,
-    var(--paper);
-  color: var(--ink);
+/* B, the capsule jar: every answer drops a prize capsule into the jar, its colour its tier. */
+#offbeat[data-setup="b"] {
+  --bg: radial-gradient(circle at 20% 0, #ffffff40, transparent 50%), light-dark(#ffcf5c, #3a2a12); --on-bg: light-dark(#3b1d1a, #fff1d6);
+  --card: light-dark(#fffaf0, #2a1f1c); --ink: light-dark(#3b1d1a, #fff1d6); --faint: light-dark(#7a4a40, #d9b9a0);
+  --pen: light-dark(#d93a2b, #ff8a70); --red: light-dark(#a3122f, #ff9db0); --track: light-dark(#3b1d1a26, #fff1d626);
+  --button: #d93a2b; --soft: #3b1d1a1f; --hand: "Lilita One", var(--body); --r-box: 16px; --r-button: 16px; --gap: 14px;
 }
-#fragments .col { padding-left: 24px; }
+[data-setup="b"] .leaf:first-child { background: var(--card); border-radius: 24px; box-shadow: 0 5px 0 #3b1d1a33; }
+[data-setup="b"] .question { color: var(--ink); }
+[data-setup="b"] .oval { padding: 0 14px; border-radius: 99px; background: var(--pen); color: #fff; display: inline-block; }
+[data-setup="b"] .leaf + .leaf { padding: 0 8px; align-items: center; }
+.jar { position: relative; flex: 1; width: 100%; max-width: 440px; min-height: 240px; display: flex; flex-direction: column; }
+.jar::before { content: ""; align-self: center; width: 46%; height: 26px; border-radius: 10px 10px 4px 4px; background: #d93a2b; box-shadow: inset 0 -6px 0 #0003; }
+.balls { flex: 1; display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; gap: 6px; padding: 14px 12px 12px; border: 5px solid light-dark(#ffffffd9, #ffffff59); border-top-width: 3px; border-radius: 36px 36px 56px 56px; background: linear-gradient(100deg, #ffffff80, #ffffff26 30%, #ffffff0d 60%, #ffffff4d); box-shadow: 0 8px 0 #3b1d1a26, inset 0 0 0 2px #3b1d1a1a; overflow: hidden; }
+.ball { position: relative; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: linear-gradient(var(--top) 0 34%, #fff 34% 66%, var(--top) 66%); box-shadow: inset -6px -8px 0 #0000001f, inset 5px 6px 0 #ffffff66, 0 2px 0 #0003; color: #3b1d1a; text-align: center; line-height: 1; transform: rotate(var(--tilt)); }
+.ball b { max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; font-weight: 800; }
+.ball span { position: absolute; bottom: 9px; font-family: var(--hand); font-size: 0.9375rem; color: #fff; text-shadow: 0 1px 0 #0006; }
+.ball[data-tier="common"] { --top: #9fb4c9; }
+.ball[data-tier="uncommon"] { --top: #1fa39a; }
+.ball[data-tier="rare"] { --top: #f5b021; box-shadow: inset -6px -8px 0 #0000001f, inset 5px 6px 0 #ffffffa6, 0 0 0 4px #fff3a6, 0 0 18px #ffd84d; }
+.ball.new { animation: drop 0.55s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes drop { 0% { transform: translateY(-340px) rotate(-40deg); } 70% { transform: translateY(6px) rotate(calc(var(--tilt) + 6deg)); } }
+.key { display: flex; gap: 14px; justify-content: center; margin: 10px 0 0; font-weight: 700; font-size: 0.875rem; color: var(--on-bg); }
+.key i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 50%; background: var(--top); }
+
+/* C, the dig: answers come out of the ground at their depth, common near the top and rare at the bottom. */
+#offbeat[data-setup="c"] {
+  --bg: light-dark(#e9dfc6, #1d1a14); --on-bg: light-dark(#2e2416, #f1e6cc);
+  --card: light-dark(#fffaf0, #2a251b); --ink: light-dark(#2e2416, #f1e6cc); --faint: light-dark(#6b5a3e, #c9b994);
+  --pen: light-dark(#2e2416, #f1e6cc); --red: light-dark(#a3301c, #ff9a80); --track: light-dark(#2e241626, #f1e6cc26);
+  --button: #2f6b4f; --soft: #2e24161f; --hand: "Special Elite", var(--body); --r-box: 4px; --r-button: 6px; --gap: 14px;
+}
+[data-setup="c"] .leaf:first-child { background: var(--card); border: 1.5px solid light-dark(#2e241640, #f1e6cc40); border-radius: 4px; box-shadow: 4px 5px 0 light-dark(#2e241626, #0006); }
+[data-setup="c"] .question { font-size: 1.75rem; line-height: 1.2; }
+[data-setup="c"] .oclock b, [data-setup="c"] .oval { letter-spacing: -0.02em; }
+[data-setup="c"] .obar i { background: #2f6b4f; }
+[data-setup="c"] .leaf + .leaf { padding: 0; }
+.dig { flex: 1; display: flex; flex-direction: column; min-height: 300px; border-radius: 6px; overflow: hidden; box-shadow: 4px 5px 0 light-dark(#2e241626, #0006); }
+.dig::before { content: ""; height: 34px; background: linear-gradient(#bfe3f2 0 70%, #5f9a4a 70%); }
+.layer { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; color: #fff; }
+.layer h3 { margin: 0; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
+.layer ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.layer[data-tier="common"] { background: radial-gradient(circle at 12% 30%, #00000014 2px, transparent 3px) 0 0 / 46px 38px, #b08556; }
+.layer[data-tier="uncommon"] { flex: 1.15; background: radial-gradient(circle at 70% 60%, #0000001f 3px, transparent 4px) 0 0 / 58px 44px, #8a4f33; }
+.layer[data-tier="rare"] { flex: 1.3; background: radial-gradient(circle at 30% 40%, #ffffff14 2px, transparent 3px) 0 0 / 64px 52px, #2c2b36; }
+.find { padding: 3px 12px 2px; border-radius: 99px; background: #f3e7cf; color: #2e2416; font-weight: 800; box-shadow: 0 2px 0 #0004; }
+.layer[data-tier="uncommon"] .find { background: #e7a35c; }
+.layer[data-tier="rare"] .find { background: linear-gradient(120deg, #8ff0e0, #b6c8ff 50%, #f7b5ff); clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); padding-inline: 18px; box-shadow: none; }
+.find.new { animation: dug 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes dug { 0% { opacity: 0; transform: translateY(16px) scale(0.6); } }
+@container (min-width: 760px) {
+  [data-setup="c"] .question { font-size: 2.5rem; }
+  .layer { padding: 12px 18px 14px; gap: 10px; }
+  .find { font-size: 1.125rem; padding: 5px 14px 3px; }
+  .ball { width: 104px; height: 104px; }
+  .ball b { font-size: 1.0625rem; max-width: 96px; }
+}
+
+/* ───────── Fragments: what all three setups share ───────── */
+#fragments { background: var(--bg); color: var(--ink); }
 #fragments .top h1 { font-family: var(--hand); font-size: 2.25rem; }
-.fscore { margin: 0; font-family: var(--hand); font-size: 2rem; line-height: 1; padding: 0 8px; background: linear-gradient(transparent 38%, var(--swipe) 38% 92%, transparent 92%); border-radius: 3px 8px 4px 9px; }
+.fscore { margin: 0; font-family: var(--hand); font-size: 2rem; line-height: 1; padding: 0 8px; }
 .fround { margin: 0; font-weight: 700; font-size: 0.9375rem; white-space: nowrap; }
 .cols { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .left, .right { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-
-/* The slip: the round's letters, then the word as it is written, the letters under the highlighter where they sit. */
-.slip { position: relative; container-type: inline-size; display: grid; place-items: center; height: 150px; border: 4px solid var(--ink); border-radius: var(--wob); background: var(--card); transform: rotate(-1.2deg); }
-.slip::before { content: ""; position: absolute; inset: -7px -5px -5px -8px; border: 3px solid var(--ink); border-radius: var(--wob2); transform: rotate(1.4deg); pointer-events: none; }
-.word { margin: 0; font-family: var(--hand); line-height: 1; white-space: nowrap; font-size: min(var(--max, 6rem), calc(165cqw / var(--n, 3))); letter-spacing: 0.04em; }
-.word .has { background: linear-gradient(transparent 22%, var(--swipe) 22% 88%, transparent 88%); border-radius: 3px 8px 4px 9px; padding: 0 0.06em; }
-.word .lead { color: var(--pencil); }
-.word.missing { color: var(--pencil); }
+.slip { position: relative; container-type: inline-size; display: grid; place-items: center; height: 150px; }
+.word { margin: 0; font-family: var(--hand); line-height: 1; white-space: nowrap; font-size: min(var(--max, 6rem), calc(var(--fit, 165cqw) / var(--n, 3))); }
 .need { position: absolute; left: 14px; top: 8px; margin: 0; font-family: var(--hand); font-size: 1.5rem; line-height: 1; opacity: 0; }
 .need.show { opacity: 1; }
-.need b { font-weight: 400; background: linear-gradient(transparent 22%, var(--swipe) 22% 88%, transparent 88%); padding: 0 4px; }
-.bonus { position: absolute; right: -6px; top: -14px; z-index: 1; display: grid; place-items: center; width: 62px; height: 62px; margin: 0; border: 3px solid var(--ink); border-radius: 50% 46% 52% 44% / 48% 54% 44% 52%; background: var(--pink); transform: rotate(8deg); line-height: 0.9; text-align: center; font-size: 0.6875rem; font-weight: 800; text-transform: uppercase; }
+.need b { font-weight: 400; }
+.bonus { position: absolute; right: -6px; top: -14px; z-index: 1; display: grid; place-items: center; width: 62px; height: 62px; margin: 0; line-height: 0.9; text-align: center; font-size: 0.6875rem; font-weight: 800; text-transform: uppercase; }
 .bonus b { display: block; font-family: var(--hand); font-weight: 400; font-size: 1.875rem; text-transform: uppercase; }
 .pts { position: absolute; right: 14px; bottom: 6px; margin: 0; font-family: var(--hand); font-size: 2rem; line-height: 1; }
 .pts.pop, .slip.done .word { animation: pop 0.3s ease-out; }
-@keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.08); } }
 .slip.out .word { color: var(--red); }
-
 .fclock { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
 .fclock b { font-family: var(--hand); font-weight: 400; font-size: 2.75rem; line-height: 1; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
 .fclock[data-low] b { color: var(--red); }
 .line { position: relative; flex: 1; height: 26px; }
-.line::before, .line i { content: ""; position: absolute; left: 0; top: 9px; height: 8px; border-radius: 5px 9px 6px 10px; background: var(--pencil); }
+.line::before, .line i { content: ""; position: absolute; left: 0; top: 9px; height: 8px; border-radius: 5px; background: var(--clock); }
 .line::before { right: 0; opacity: 0.16; }
 .line i { width: calc(var(--left) * 100%); }
 .fclock[data-low] .line i { background: var(--red); }
-.line u { position: absolute; left: calc(var(--left) * (100% - 24px)); top: 3px; width: 26px; height: 15px; border: 2.5px solid var(--ink); border-radius: 4px; background: #f39bb0; transform: rotate(-24deg); }
-
+.line u { display: none; }
 .fform { display: flex; gap: 8px; }
-.fform input { flex: 1; min-width: 0; height: 60px; padding: 0 16px; border: 2.5px solid var(--ink); border-radius: var(--wob2); background: var(--card); font-size: 1.5rem; font-weight: 700; }
+.fform input { flex: 1; min-width: 0; height: 60px; padding: 0 16px; border: 2.5px solid var(--edge); border-radius: var(--r); background: var(--card); font-size: 1.5rem; font-weight: 700; }
 .fform input::placeholder { color: var(--faint); opacity: 1; font-weight: 500; }
-.fmain { min-width: 96px; height: 56px; border: 2.5px solid var(--ink); border-radius: var(--wob2); background: var(--hl); color: var(--on-hl); font-weight: 800; font-size: 1.25rem; box-shadow: 0 4px 0 var(--ink); }
-.fmain:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.fmain { min-width: 96px; height: 56px; border: 2.5px solid var(--edge); border-radius: var(--r); background: var(--hl); color: var(--on-hl); font-weight: 800; font-size: 1.25rem; box-shadow: 0 4px 0 var(--edge); }
+.fmain:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
 .fmain.wide { flex: 1; }
 .why { min-height: 26px; margin: 0; font-weight: 700; color: var(--red); }
-.why.shake { animation: shake 0.34s; }
-
 .abc { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.abc li { display: grid; place-items: center; height: 34px; border-radius: 12px 5px 11px 6px / 6px 11px 5px 12px; font-family: var(--hand); font-size: 1.375rem; line-height: 1; text-transform: uppercase; color: var(--pencil); border: 2px solid transparent; }
-.abc .used { background: var(--swipe); color: var(--ink); }
-.abc .star { border: 2px dashed var(--ink); background: var(--pink); color: var(--ink); }
-.abc .star.used { border-style: solid; }
+.abc li { display: grid; place-items: center; height: 34px; font-family: var(--hand); font-size: 1.375rem; line-height: 1; text-transform: uppercase; border: 2px solid transparent; }
 .abc .fresh { animation: pop 0.4s ease-out; }
 .count { margin: 0; font-weight: 700; font-size: 0.9375rem; }
 .rounds { margin: 0; padding: 0; list-style: none; }
-.rounds li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 36px; border-bottom: 1.5px solid var(--grid); font-size: 1.0625rem; }
-.rounds .chip { justify-self: start; padding: 0 9px; font-family: var(--hand); font-size: 1.25rem; line-height: 1.25; background: var(--swipe); border-radius: 3px 8px 4px 9px; transform: rotate(-2deg); }
-.rounds .wait .chip { background: none; color: var(--pencil); }
+.rounds li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 36px; border-bottom: 1.5px solid var(--rule); font-size: 1.0625rem; }
+.rounds .chip { justify-self: start; padding: 0 9px; font-family: var(--hand); font-size: 1.25rem; line-height: 1.25; }
 .rounds b { overflow: hidden; text-overflow: ellipsis; }
 .rounds em { font-style: normal; color: var(--faint); }
 .rounds i { font-family: var(--hand); font-style: normal; font-size: 1.375rem; }
-.rounds .now { background: var(--soft); border-radius: 8px; }
-
 @container (min-width: 760px) {
   #fragments .col { padding: 18px 28px 22px 36px; gap: 18px; }
   #fragments .top h1 { font-size: 3rem; }
@@ -229,6 +247,92 @@ button { cursor: pointer; }
   .rounds li { height: 40px; font-size: 1.1875rem; }
   .right { gap: 14px; }
 }
+
+/* A, the marker doodle */
+#fragments[data-setup="a"] {
+  --paper: light-dark(#f8f6ee, #1f1724); --card: light-dark(#fffdf6, #2b2031); --rule: light-dark(#c3d5ef, #3b2e45);
+  --ink: light-dark(#3f1d44, #f4e9f6); --edge: var(--ink); --faint: light-dark(#543f59, #cbbcd2); --hl: #ffe14a; --on-hl: light-dark(#3f1d44, #2a1230);
+  --swipe: light-dark(#ffe14a, #7d5f00); --pink: light-dark(#ffa9cd, #7a2f55); --clock: light-dark(#5e5a55, #b9b0a8); --red: light-dark(#c3251c, #ff8a7a);
+  --soft: light-dark(#3f1d441a, #f4e9f61a); --r: 15px 225px 15px 255px / 255px 15px 225px 15px; --hand: "Caveat Brush", cursive;
+  --bg: linear-gradient(90deg, transparent 9px, light-dark(#f0a3ad, #6e3346) 9px 11px, transparent 11px), linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 18px 100%, var(--paper);
+}
+[data-setup="a"] .fscore, [data-setup="a"] .need b, [data-setup="a"] .rounds .chip { background: linear-gradient(transparent 30%, var(--swipe) 30% 92%, transparent 92%); border-radius: 3px 8px 4px 9px; }
+[data-setup="a"] .slip { border: 4px solid var(--ink); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; background: var(--card); transform: rotate(-1.2deg); }
+[data-setup="a"] .slip::before { content: ""; position: absolute; inset: -7px -5px -5px -8px; border: 3px solid var(--ink); border-radius: var(--r); transform: rotate(1.4deg); pointer-events: none; }
+[data-setup="a"] .word { letter-spacing: 0.04em; }
+[data-setup="a"] .word .has { background: linear-gradient(transparent 22%, var(--swipe) 22% 88%, transparent 88%); }
+[data-setup="a"] .word.missing { color: var(--clock); }
+[data-setup="a"] .bonus { border: 3px solid var(--ink); border-radius: 50% 46% 52% 44% / 48% 54% 44% 52%; background: var(--pink); transform: rotate(8deg); }
+[data-setup="a"] .line u { display: block; position: absolute; left: calc(var(--left) * (100% - 24px)); top: 3px; width: 26px; height: 15px; border: 2.5px solid var(--ink); border-radius: 4px; background: #f39bb0; transform: rotate(-24deg); }
+[data-setup="a"] .abc li { border-radius: 12px 5px 11px 6px / 6px 11px 5px 12px; color: var(--clock); }
+[data-setup="a"] .abc .used { background: var(--swipe); color: var(--ink); }
+[data-setup="a"] .abc .star { border: 2px dashed var(--ink); background: var(--pink); color: var(--ink); }
+[data-setup="a"] .abc .star.used { border-style: solid; }
+[data-setup="a"] .rounds .chip { transform: rotate(-2deg); }
+[data-setup="a"] .rounds .wait .chip { background: none; color: var(--clock); }
+[data-setup="a"] .rounds .now { background: var(--soft); border-radius: 8px; }
+
+/* B, the neon sign: the round's letters are lit, and yours light up round them. */
+#fragments[data-setup="b"] {
+  color-scheme: dark; --ink: #f3ecff; --edge: #5b4a86; --card: #1a1330; --faint: #a99bd0; --rule: #ffffff1f; --red: #ff6b6b; --clock: #5ff2ff;
+  --hl: #ff3fa4; --on-hl: #fff; --soft: #ffffff1a; --r: 14px; --hand: "Lilita One", var(--body);
+  --bg: linear-gradient(#0000 0 47px, #0006 47px 50px) 0 0 / 100% 50px, linear-gradient(90deg, #0000 0 97px, #0006 97px 100px) 0 0 / 100px 100px, radial-gradient(circle at 35% 40%, #3a1f5c, #120c22 70%);
+}
+#fragments[data-setup="b"] .top h1 { color: #fff; text-shadow: 0 0 6px #ff3fa4, 0 0 22px #ff3fa4; }
+[data-setup="b"] .fscore { color: #fff8c9; text-shadow: 0 0 6px #ffd84d, 0 0 20px #ffb800; }
+[data-setup="b"] .slip { border: 4px solid #fff8c9; border-radius: 26px; background: #0b0716cc; box-shadow: 0 0 10px #ffd84d, 0 0 34px #ffb80080, inset 0 0 14px #ffd84d66; }
+[data-setup="b"] .word { letter-spacing: 0.05em; color: #e9fdff; text-shadow: 0 0 5px #5ff2ff, 0 0 18px #19d3ff, 0 0 42px #0aa3ff; }
+[data-setup="b"] .word .has, [data-setup="b"] .need b, [data-setup="b"] .rounds .chip, [data-setup="b"] .rounds b .has { color: #ffe9f5; text-shadow: 0 0 5px #ff7ac3, 0 0 18px #ff3fa4, 0 0 42px #ff0a8a; }
+[data-setup="b"] .word.missing { color: #4b426b; text-shadow: none; -webkit-text-stroke: 1.5px #7c6fa8; }
+[data-setup="b"] .word .on { animation: lit 0.3s steps(2, jump-none); }
+@keyframes lit { 0% { opacity: 0.2; } 50% { opacity: 1; } 75% { opacity: 0.4; } }
+[data-setup="b"] .bonus { border: 3px solid #ffe9f5; border-radius: 50%; background: #0b0716; box-shadow: 0 0 8px #ff3fa4, inset 0 0 8px #ff3fa4; color: #ffe9f5; }
+[data-setup="b"] .pts { color: #fff8c9; text-shadow: 0 0 6px #ffd84d, 0 0 20px #ffb800; }
+[data-setup="b"] .fclock b { color: #e9fdff; text-shadow: 0 0 6px #5ff2ff, 0 0 20px #19d3ff; }
+[data-setup="b"] .line i { box-shadow: 0 0 8px #5ff2ff, 0 0 20px #19d3ff; }
+[data-setup="b"] .fclock[data-low] .line i { box-shadow: 0 0 8px #ff6b6b, 0 0 20px #ff2a2a; }
+[data-setup="b"] .fmain { border-color: #ffe9f5; box-shadow: 0 0 10px #ff3fa4, 0 0 26px #ff3fa480; }
+[data-setup="b"] .abc li { color: #4b426b; }
+[data-setup="b"] .abc .used { color: #e9fdff; text-shadow: 0 0 5px #5ff2ff, 0 0 16px #19d3ff; }
+[data-setup="b"] .abc .star { border: 2px solid #ff3fa4; border-radius: 50%; box-shadow: 0 0 8px #ff3fa4; color: #ff9fd1; }
+[data-setup="b"] .rounds .wait .chip { color: #4b426b; text-shadow: none; }
+[data-setup="b"] .rounds .now { background: var(--soft); border-radius: 8px; }
+
+/* C, the station board: every letter is a flap, the round's letters the yellow ones. */
+#fragments[data-setup="c"] {
+  color-scheme: dark; --ink: #f2eee3; --edge: #f2eee3; --card: #111113; --faint: #a7a397; --rule: #ffffff1a; --red: #ff7a5c; --clock: #ffb92e;
+  --hl: #ffb92e; --on-hl: #17130a; --soft: #ffffff14; --r: 6px; --hand: "Anton", var(--body); --fit: 104cqw;
+  --bg: linear-gradient(#2a2b2f, #1b1c1f);
+}
+#fragments[data-setup="c"] .top h1 { text-transform: uppercase; letter-spacing: 0.04em; }
+[data-setup="c"] .fscore { color: var(--hl); }
+[data-setup="c"] .slip { border-radius: 10px; background: #0c0c0e; box-shadow: inset 0 0 0 3px #3a3b40, 0 6px 0 #0006; padding: 0 14px; }
+[data-setup="c"] .word { display: flex; gap: 0.07em; text-transform: uppercase; }
+[data-setup="c"] .word span { position: relative; display: grid; place-items: center; width: 0.78em; height: 1.3em; border-radius: 0.08em; background: linear-gradient(#2c2d32 0 49%, #0c0c0e 49% 51%, #232428 51%); color: #f2eee3; }
+[data-setup="c"] .word .has { background: linear-gradient(#ffc64a 0 49%, #6b4a00 49% 51%, #ffb01f 51%); color: #17130a; }
+[data-setup="c"] .word.missing span { color: #8d897d; }
+[data-setup="c"] .word .on { animation: flap 0.22s ease-out; }
+@keyframes flap { 0% { transform: rotateX(-90deg); } }
+[data-setup="c"] .need { font-size: 1.125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+[data-setup="c"] .need b { color: var(--hl); }
+[data-setup="c"] .bonus { right: 8px; top: 8px; width: auto; height: auto; padding: 4px 8px; display: flex; gap: 6px; align-items: center; border-radius: 4px; background: #232428; color: var(--faint); }
+[data-setup="c"] .bonus b { font-size: 1.375rem; color: var(--hl); }
+[data-setup="c"] .pts { color: var(--hl); }
+[data-setup="c"] .fclock b { color: var(--hl); }
+[data-setup="c"] .line::before, [data-setup="c"] .line i { top: 6px; height: 14px; border-radius: 0; -webkit-mask: repeating-linear-gradient(90deg, #000 0 10px, #0000 10px 15px); mask: repeating-linear-gradient(90deg, #000 0 10px, #0000 10px 15px); }
+[data-setup="c"] .fform input { text-transform: uppercase; letter-spacing: 0.04em; }
+[data-setup="c"] .fmain { border-color: #0000; box-shadow: 0 4px 0 #8a5f00; text-transform: uppercase; }
+[data-setup="c"] .abc li { border-radius: 4px; background: linear-gradient(#2c2d32 0 49%, #0c0c0e 49% 51%, #232428 51%); color: #6f6c63; }
+[data-setup="c"] .abc .used { color: #f2eee3; }
+[data-setup="c"] .abc .star { color: var(--hl); border-color: var(--hl); }
+[data-setup="c"] .count, [data-setup="c"] .fround { letter-spacing: 0.06em; text-transform: uppercase; }
+[data-setup="c"] .rounds { padding: 4px 12px; border-radius: 8px; background: #0c0c0e; text-transform: uppercase; letter-spacing: 0.05em; }
+[data-setup="c"] .rounds .chip { padding: 0; color: var(--hl); }
+[data-setup="c"] .rounds .wait .chip { color: #6f6c63; }
+[data-setup="c"] .rounds b .has { color: var(--hl); }
+[data-setup="c"] .rounds i { color: var(--hl); }
+[data-setup="c"] .rounds .now .chip::after { content: " ◂"; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
 </head>
@@ -238,14 +342,19 @@ button { cursor: pointer; }
     <button role="tab" id="tab-offbeat" aria-controls="offbeat" aria-selected="true">Offbeat</button>
     <button role="tab" id="tab-fragments" aria-controls="fragments" aria-selected="false">Fragments</button>
   </div>
-  <p>Mock, playable. Same themes as now, rebuilt to fill the screen. Points and seconds here are made up.</p>
+  <div role="group" aria-label="Setup" id="setups">
+    <button type="button" data-setup="a" aria-pressed="true"></button>
+    <button type="button" data-setup="b" aria-pressed="false"></button>
+    <button type="button" data-setup="c" aria-pressed="false"></button>
+  </div>
+  <p>Mock, playable. Three setups a game. Points and seconds here are made up.</p>
 </div>
 <div class="stage">
 
-<section class="game" id="offbeat" role="tabpanel" aria-labelledby="tab-offbeat">
+<section class="game" id="offbeat" role="tabpanel" aria-labelledby="tab-offbeat" data-setup="a">
   <div class="col">
     <div class="top">
-      <h1>Offbeat</h1>
+      <h1 id="o-title">Offbeat</h1>
       <span class="grow"></span>
       <button class="flat" type="button">How to play</button>
       <button class="x" type="button" aria-label="Back to Today">×</button>
@@ -257,6 +366,7 @@ button { cursor: pointer; }
         <div class="oclock" id="o-clock" role="timer">
           <b id="o-time">2:41</b>
           <svg id="o-tally" viewBox="0 0 300 40" preserveAspectRatio="xMinYMid meet" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round"></svg>
+          <div class="obar" aria-hidden="true"><i></i></div>
           <span class="gain" id="o-gain" aria-hidden="true">+4s</span>
         </div>
         <form class="entry" id="o-form">
@@ -269,14 +379,12 @@ button { cursor: pointer; }
           <button class="main" type="button" id="o-next">Next question</button>
         </div>
       </div>
-      <div class="leaf">
-        <ul class="stickers" id="o-stickers" aria-label="Your answers"></ul>
-      </div>
+      <div class="leaf" id="o-collect"></div>
     </div>
   </div>
 </section>
 
-<section class="game" id="fragments" role="tabpanel" aria-labelledby="tab-fragments" hidden>
+<section class="game" id="fragments" role="tabpanel" aria-labelledby="tab-fragments" data-setup="a" hidden>
   <div class="col">
     <div class="top">
       <h1>Fragments</h1>
@@ -319,14 +427,26 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const replay = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
-// Tabs, kept in the hash.
-const tabs = ["offbeat", "fragments"];
-function show(name) {
-  for (const t of tabs) { $(t).hidden = t !== name; $("tab-" + t).setAttribute("aria-selected", String(t === name)); }
-  try { history.replaceState(null, "", "#" + name); } catch {}
-  $(name === "offbeat" ? "o-answer" : "f-input").focus({ preventScroll: true });
+// The game on show and each game's setup, kept in the hash as #offbeat-b.
+const SETUPS = {
+  offbeat: { a: "A · Sticker album", b: "B · Capsule jar", c: "C · Dig site" },
+  fragments: { a: "A · Marker paper", b: "B · Neon sign", c: "C · Station board" },
+};
+// A name to try on with each Offbeat setup, as the old one no longer fits how it plays.
+const O_NAMES = { a: "Offbeat", b: "Rare Find", c: "Deep Cut" };
+const view = { game: "offbeat", setup: { offbeat: "a", fragments: "a" } };
+function show() {
+  const { game } = view, setup = view.setup[game];
+  for (const g of Object.keys(SETUPS)) { $(g).hidden = g !== game; $("tab-" + g).setAttribute("aria-selected", String(g === game)); $(g).dataset.setup = view.setup[g]; }
+  for (const b of $("setups").children) { b.textContent = SETUPS[game][b.dataset.setup]; b.setAttribute("aria-pressed", String(b.dataset.setup === setup)); }
+  $("o-title").textContent = O_NAMES[view.setup.offbeat];
+  try { history.replaceState(null, "", `#${game}-${setup}`); } catch {}
+  drawOffbeat();
+  drawFragments();
+  $(game === "offbeat" ? "o-answer" : "f-input").focus({ preventScroll: true });
 }
-for (const t of tabs) $("tab-" + t).addEventListener("click", () => show(t));
+for (const g of Object.keys(SETUPS)) $("tab-" + g).addEventListener("click", () => { view.game = g; show(); });
+for (const b of $("setups").children) b.addEventListener("click", () => { view.setup[view.game] = b.dataset.setup; show(); });
 
 // ── Offbeat ──
 const TIER = { common: { word: "Common", points: 10, secs: 2 }, uncommon: { word: "Uncommon", points: 25, secs: 4 }, rare: { word: "Rare", points: 50, secs: 6 } };
@@ -343,8 +463,55 @@ function listOf(text) {
   return out.concat(rest.trim().split(/\s+/));
 }
 const o = { index: 0, points: 35, secs: 161, stuck: [[{ name: "cheddar", tier: "common" }, { name: "halloumi", tier: "uncommon" }], [], []] };
-const SLOTS = 12;
+const SLOTS = 12, START_SECS = 180;
 function tierOf(q, name) { for (const t of Object.keys(TIER)) if (listOf(q[t]).includes(name)) return t; return null; }
+const tilt = (i) => ((i * 37) % 7) - 3 + "deg";
+// Each setup draws the run's answers its own way.
+const COLLECT = {
+  a(stuck, fresh) {
+    const list = el("ul", "collect stickers");
+    for (let i = 0; i < Math.max(SLOTS, stuck.length); i++) {
+      const a = stuck[i];
+      if (!a) { list.append(el("li", "slot")); continue; }
+      const li = el("li", "stk" + (a === fresh ? " new" : ""));
+      li.dataset.tier = a.tier;
+      li.style.setProperty("--tilt", tilt(i));
+      li.append(el("b", null, a.name), el("span", null, `${TIER[a.tier].word} · +${TIER[a.tier].points}`));
+      list.append(li);
+    }
+    return [list];
+  },
+  b(stuck, fresh) {
+    const jar = el("div", "jar"), list = el("ul", "collect balls");
+    stuck.forEach((a, i) => {
+      const li = el("li", "ball" + (a === fresh ? " new" : ""));
+      li.dataset.tier = a.tier;
+      li.style.setProperty("--tilt", tilt(i * 3));
+      li.append(el("b", null, a.name), el("span", null, "+" + TIER[a.tier].points));
+      list.append(li);
+    });
+    jar.append(list);
+    const key = el("p", "key");
+    for (const [t, top] of [["common", "#9fb4c9"], ["uncommon", "#1fa39a"], ["rare", "#f5b021"]]) {
+      const s = el("span"), dot = el("i");
+      dot.style.setProperty("--top", top);
+      s.append(dot, TIER[t].word);
+      key.append(s);
+    }
+    return [jar, key];
+  },
+  c(stuck, fresh) {
+    const dig = el("div", "dig");
+    for (const t of Object.keys(TIER)) {
+      const layer = el("div", "layer"), list = el("ul");
+      layer.dataset.tier = t;
+      layer.append(el("h3", null, `${TIER[t].word} · +${TIER[t].points}`), list);
+      for (const a of stuck) if (a.tier === t) list.append(el("li", "find" + (a === fresh ? " new" : ""), a.name));
+      dig.append(layer);
+    }
+    return [dig];
+  },
+};
 function drawTally() {
   // Thirty marks in six bundles of five, six seconds a mark: a bundle is half a minute.
   const left = Math.min(30, Math.ceil(o.secs / 6));
@@ -362,23 +529,14 @@ function drawOffbeat(fresh) {
   $("o-question").textContent = q.prompt;
   $("o-count").textContent = stuck.length === 1 ? "1 answer" : stuck.length + " answers";
   $("o-next").textContent = o.index === QUESTIONS.length - 1 ? "Finish" : "Next question";
-  const list = $("o-stickers");
-  list.textContent = "";
-  for (let i = 0; i < Math.max(SLOTS, stuck.length); i++) {
-    const a = stuck[i];
-    if (!a) { list.append(el("li", "slot")); continue; }
-    const li = el("li", "stk" + (a === fresh ? " new" : ""));
-    li.dataset.tier = a.tier;
-    li.style.setProperty("--tilt", ((i * 37) % 7) - 3 + "deg");
-    li.append(el("b", null, a.name), el("span", null, `${TIER[a.tier].word} · +${TIER[a.tier].points}`));
-    list.append(li);
-  }
-  if (fresh) list.querySelector(".new").scrollIntoView({ block: "nearest" });
+  $("o-collect").replaceChildren(...COLLECT[view.setup.offbeat](stuck, fresh));
+  if (fresh) $("o-collect").querySelector(".new").scrollIntoView({ block: "nearest" });
   drawClock();
 }
 function drawClock() {
   $("o-time").textContent = Math.floor(o.secs / 60) + ":" + String(o.secs % 60).padStart(2, "0");
   $("o-clock").toggleAttribute("data-low", o.secs <= 10);
+  $("o-clock").style.setProperty("--left", Math.min(1, o.secs / START_SECS));
   drawTally();
 }
 $("o-form").addEventListener("submit", (e) => {
@@ -399,11 +557,11 @@ $("o-form").addEventListener("submit", (e) => {
   drawOffbeat(a);
 });
 $("o-next").addEventListener("click", () => {
-  if (o.index === QUESTIONS.length - 1) Object.assign(o, { index: 0, points: 0, secs: 180, stuck: [[], [], []] });
+  if (o.index === QUESTIONS.length - 1) Object.assign(o, { index: 0, points: 0, secs: START_SECS, stuck: [[], [], []] });
   else o.index++;
   $("o-said").textContent = "";
-  replay($("o-stickers"), "turn");
   drawOffbeat();
+  replay($("o-collect"), "turn");
   $("o-answer").focus({ preventScroll: true });
 });
 setInterval(() => { if (!$("offbeat").hidden && o.secs > 0) { o.secs--; drawClock(); } }, 1000);
@@ -411,29 +569,30 @@ setInterval(() => { if (!$("offbeat").hidden && o.secs > 0) { o.secs--; drawCloc
 // ── Fragments ──
 const ROUNDS = ["nk", "thr", "ock", "ea", "mp", "qu", "ing"];
 const BONUS = "j", ROUND_SECS = 20;
-const f = { played: [{ word: "blanket", points: 70 }, { word: "throw", points: 50 }], secs: ROUND_SECS, done: null };
+const f = { played: [{ word: "blanket", points: 70 }, { word: "throw", points: 50 }], secs: ROUND_SECS, done: null, shown: "" };
 // The round on the slip: the one just played until Next, as the next one's letters stay hidden till then.
 const letters = () => ROUNDS[f.played.length - (f.done ? 1 : 0)];
 const usedLetters = () => new Set(f.played.flatMap((p) => (p.word ? [...p.word] : [])));
-function marked(word, frag, into) {
-  into.textContent = "";
+// A word as one span a letter, the round's letters marked where they sit; from: letters past it are new.
+function marked(word, frag, into, from = word.length) {
   const at = word.indexOf(frag);
-  if (at < 0) { into.textContent = word; return false; }
-  into.append(word.slice(0, at), el("span", "has", frag), word.slice(at + frag.length));
-  return true;
+  into.replaceChildren(...[...word].map((c, i) => el("span", [at >= 0 && i >= at && i < at + frag.length && "has", i >= from && "on"].filter(Boolean).join(" "), c)));
+  return at >= 0;
 }
 function drawSlip() {
   const frag = letters(), typed = $("f-input").value.toLowerCase().replace(/[^a-z]/g, "");
-  const word = $("f-word"), need = $("f-need");
-  const shown = f.done ? f.done.word ?? "Time's up" : typed || frag;
-  const has = f.done && !f.done.word ? false : marked(shown, frag, word);
-  if (f.done && !f.done.word) word.textContent = shown;
+  const word = $("f-word"), need = $("f-need"), out = !!f.done && !f.done.word;
+  const shown = f.done ? f.done.word ?? "time's up" : typed || frag;
+  let same = 0;
+  while (same < shown.length && shown[same] === f.shown[same]) same++;
+  const has = marked(shown.replace(" ", "\u00a0"), out ? "\u0000" : frag, word, typed && !f.done ? same : shown.length);
+  f.shown = typed && !f.done ? shown : "";
   word.style.setProperty("--n", Math.max(3, shown.length));
   word.classList.toggle("missing", !f.done && typed !== "" && !has);
   // The letters stay in view, small, while what's typed doesn't hold them yet.
   need.classList.toggle("show", !f.done && typed !== "" && !has);
   need.querySelector("b").textContent = frag;
-  $("f-slip").classList.toggle("out", !!f.done && !f.done.word);
+  $("f-slip").classList.toggle("out", out);
   $("f-slip").classList.toggle("done", !!f.done);
   $("f-pts").textContent = f.done?.word ? "+" + f.done.points : "";
 }
@@ -443,30 +602,22 @@ function drawFragments(freshLetters) {
   $("f-score").textContent = f.played.reduce((s, p) => s + p.points, 0);
   $("f-bonus").textContent = BONUS;
   $("f-count").textContent = `Letters used: ${used.size} of 26`;
-  const abc = $("f-abc");
-  abc.textContent = "";
-  for (const c of "abcdefghijklmnopqrstuvwxyz") {
-    const li = el("li", [used.has(c) && "used", c === BONUS && "star", freshLetters?.has(c) && "fresh"].filter(Boolean).join(" "), c);
-    abc.append(li);
-  }
-  const rounds = $("f-rounds");
-  rounds.textContent = "";
-  ROUNDS.forEach((frag, i) => {
+  $("f-abc").replaceChildren(...[..."abcdefghijklmnopqrstuvwxyz"].map((c) => el("li", [used.has(c) && "used", c === BONUS && "star", freshLetters?.has(c) && "fresh"].filter(Boolean).join(" "), c)));
+  $("f-rounds").replaceChildren(...ROUNDS.map((frag, i) => {
     const p = f.played[i], li = el("li", p ? "" : i === n && !f.done ? "now" : "wait");
     li.append(el("span", "chip", i < n || (i === n && !f.done) ? frag : "?"));
     if (p?.word) { const b = el("b"); marked(p.word, frag, b); li.append(b, el("i", null, "+" + p.points)); }
     else if (p) li.append(el("em", null, "Missed"), el("i"));
     else li.append(el("b"), el("i"));
-    rounds.append(li);
-  });
-  const form = $("f-form");
+    return li;
+  }));
   $("f-input").hidden = !!f.done;
   $("f-try").textContent = f.done ? (n === total ? "See results" : "Next") : "Try";
   $("f-try").classList.toggle("wide", !!f.done);
   $("f-clock").style.visibility = f.done ? "hidden" : "";
   drawSlip();
   drawFClock();
-  if (f.done) $("f-try").focus({ preventScroll: true });
+  if (f.done && !$("fragments").hidden) $("f-try").focus({ preventScroll: true });
 }
 function drawFClock() {
   $("f-time").textContent = f.secs;
@@ -479,8 +630,7 @@ function endRound(result) {
   f.done = result;
   $("f-input").value = "";
   $("f-why").textContent = "";
-  const fresh = new Set([...usedLetters()].filter((c) => !before.has(c)));
-  drawFragments(fresh);
+  drawFragments(new Set([...usedLetters()].filter((c) => !before.has(c))));
   if (result.word) replay($("f-pts"), "pop");
 }
 $("f-input").addEventListener("input", drawSlip);
@@ -507,9 +657,9 @@ setInterval(() => {
   else drawFClock();
 }, 1000);
 
-drawOffbeat();
-drawFragments();
-show(location.hash === "#fragments" ? "fragments" : "offbeat");
+const [, hashGame, hashSetup] = /^#(offbeat|fragments)(?:-([abc]))?$/.exec(location.hash) ?? [];
+if (hashGame) { view.game = hashGame; if (hashSetup) view.setup[hashGame] = hashSetup; }
+show();
 </script>
 </body>
 </html>

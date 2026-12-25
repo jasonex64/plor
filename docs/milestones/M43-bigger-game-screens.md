@@ -18,8 +18,14 @@ Offbeat's and Fragments' play screens fill the window and read as finished as Ti
 - **Offbeat:** the album lies open. Left page: the question, the clock as minutes and seconds with thirty tally marks (six bundles of five, six seconds a mark, for the 180-second clock of the timer change), the answer box, Next question. Right page: twelve empty places drawn in pen, and each accepted answer is a sticker of its tier's kind stuck on the next one, with its name, tier and points. On a phone the sticker page is under the controls.
 - **Fragments:** the round's letters are on one big slip, and the word is written on it as it is typed, the round's letters under the highlighter where they sit in it ("needs ock" while it doesn't hold them). Beside it the 26 letters as keys, used ones highlighted and the bonus letter ringed in pink, and the seven rounds as ruled lines in the result's three columns (letters, word, points).
 
+3. 2026-12-25, after the first mock: "the name shouldn't really be offbeat anymore because the gameplay is totally different. You're no longer trying to not match something. So we gotta think about that. And this looks okay, but let's try to brainstorm 2 or 3 different setups for both that one and fragments as well. Just to see what else there is out there."
+
+So the mock now holds three setups a game, switched at its top (A is the first mock):
+- **Offbeat B, the capsule jar:** every answer drops a prize capsule into a jar, grey, teal or gold by its tier. **C, the dig site:** the ground in three layers, and an answer comes out of the layer of its tier, rare ones deepest. Each setup tries a name on in its title: Offbeat, Rare Find, Deep Cut.
+- **Fragments B, the neon sign:** the round's letters are lit pink and the player's light up blue round them. **C, the station board:** every letter is a split flap, the round's letters the yellow ones.
+
 ## To ask before a design is proposed
-- Whether the themes stay, or each game gets a new one.
+- Which setup each game takes, and Offbeat's new name (its own change: the name is in the app, the rules, the share text and the database's game row is `offbeat`).
 - Offbeat: whether the page turns to a clean one at each question or keeps every sticker of the run; whether the page still gets fancier at 100, 175 and 250 points.
 - Fragments: whether the rounds' list shows in play at all (the letters of rounds to come stay hidden).
 - Whether the start cards change too. The results stay: Fragments' was redone on 2026-12-25 (#391).
