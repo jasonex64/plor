@@ -1,9 +1,9 @@
 // Tilt in the rest of the app, over HTTP against the local stack (`npm run test:db`; docs/milestones/M28-letter-values.md, 28d): its
 // icon on Friends today and on comments, its leaderboards, a comment and a reaction from it, and its numbers on Me. V is the viewer; F
 // and W are V's friends. Runs are written directly, as yesterday can't be played now and each day's guesses need times of
-// their own. Points by the approved table: 1,000 for the first guess, 50 less for each one after.
-//   Yesterday  V won on the 3rd guess: 900. F's winning guess came after midnight: 0. W never won: 0.
-//   Today      F won on the 2nd guess: 950. W has made one guess. V wins on the 1st, 1,000, halfway through this file.
+// their own. Points by the approved table: 1,000 with up to 5 misses, 50 less for each one after.
+//   Yesterday  V won on the 8th guess: 900. F's winning guess came after midnight: 0. W never won: 0.
+//   Today      F won on the 7th guess: 950. W has made one guess. V wins on the 1st, 1,000, halfway through this file.
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { GET as boardRoute } from "@/app/api/board/route";
@@ -47,6 +47,9 @@ const friend = async (who: { username: string }) => (await board()).friends.find
 const thread = async () => (await call(threadRoute, "/api/comments")).body.thread;
 const todayBoard = async () => (await call(todayRoute, `/api/leaderboard/today?game=${GAME}`)).body.board;
 
+// The misses that cost nothing.
+const FREE = ["bb", "bbb", "bbbb", "bbbbb", "bbbbbb"].map((word): [string, number] => [word, word.length * 2]);
+
 // A run's guesses, the last `count` of GUESSES, so one with a win ends on it; the first at `at`, a minute apart.
 async function run(who: { userId: string }, date: string, guesses: [string, number][], at: string) {
   // With the rule that a run is only started on its own day switched off; the pool holds one connection, so it holds for all.
@@ -89,10 +92,10 @@ describe("Tilt in the rest of the app", () => {
       await admin.query("insert into private.profile (user_id, username, created_at) values ($1, $2, now() - interval '14 days')", [p.userId, p.username]);
     }
     for (const p of [F, W]) await admin.query("insert into private.friendship (user_a, user_b) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))", [V.userId, p.userId]);
-    await run(V, yesterday, GUESSES, "12:00");
+    await run(V, yesterday, [...FREE, ...GUESSES], "12:00");
     await run(F, yesterday, GUESSES.slice(2), "24:00");
     await run(W, yesterday, GUESSES.slice(0, 1), "12:00");
-    await run(F, today, GUESSES.slice(1), "00:01");
+    await run(F, today, [...FREE, ...GUESSES.slice(1)], "00:01");
     await run(W, today, GUESSES.slice(0, 1), "00:01");
     useOwnSession(V);
   });

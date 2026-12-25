@@ -1,0 +1,145 @@
+/* The dabloons' pop-up (docs/milestones/M34-dabloons.md, 34b; docs/research/mocks/34a/, the look the human approved 2026-12-24):
+   near the top of the content column, 28px under the phone's 56px top bar, clear of the sidebar and the right column as the
+   Undo toast is (undo.module.css). Over the bars, so its coins cross them. */
+.place {
+  position: fixed;
+  top: 84px;
+  right: calc(var(--right-column, 0px) + 16px);
+  left: calc(var(--sidebar, 0px) + 16px);
+  z-index: 11;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.popup {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  padding: 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 18px 50px #00000055;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: arrive 400ms var(--ease);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.9);
+  }
+}
+
+.leaving {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-12px) scale(0.95);
+  transition:
+    opacity var(--quick) ease-in,
+    transform var(--quick) ease-in;
+}
+
+.coin {
+  width: 76px;
+  height: 76px;
+  animation: flip 700ms var(--ease);
+}
+
+@keyframes flip {
+  from {
+    transform: rotateY(540deg) scale(0.6);
+  }
+}
+
+.coin svg,
+.flying svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sum {
+  font-size: var(--text-display);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* The seven days' amounts, today's on the coin's own gold with the coin's dark brown on it, so it stands out by size and fill
+   and reads in every theme. */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.steps > span {
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.steps > .got {
+  background: var(--soft-strong);
+  color: var(--text);
+}
+
+.steps > .now {
+  margin: 0 3px;
+  background: #f0b429;
+  color: #2b1d02;
+  transform: scale(1.18);
+}
+
+.games {
+  display: flex;
+  gap: 6px;
+}
+
+/* A closed week's pay, a line a board. */
+.places {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  font-size: var(--text-note);
+}
+
+.places > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flying {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup,
+  .coin {
+    animation: none;
+  }
+
+  .leaving {
+    transition: none;
+  }
+}

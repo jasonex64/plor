@@ -2,10 +2,11 @@
 
 // Tilt's screen (docs/milestones/M28-letter-values.md, 28c), in its own look, the wooden toy (src/app/toy.tsx): the board, the word
 // box, the 26 letters with the player's notes, and the guesses. The server judges each guess and says its total; the page
-// is sent no other letter's value until the run is won. No clock, so the run waits as long as the player likes.
+// is sent a value that isn't given only once a miss reveals it or the run is won. No clock, so the run waits as long as the player likes.
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { GuessOutcome, LetterValuesRun } from "@/game/letter-values-state";
+import { freeMissesLeft } from "@/game/letter-values-scoring";
 import { letterValuesShareText } from "@/game/share";
 import { tryKey } from "@/game/substring-try";
 import { ApiError, api } from "@/lib/api-client";
@@ -16,6 +17,7 @@ import { Comments } from "./comments";
 import { GuestPeek } from "./guest-peek";
 import { HowToPlay, TILT_STEPS } from "./how-to-play";
 import kit from "./kit.module.css";
+import switches from "./leaderboard.module.css";
 import { LiveStatus } from "./live-status";
 import { errorText } from "./messages";
 import offbeat from "./offbeat.module.css";
@@ -23,13 +25,18 @@ import { PlayFrame } from "./play-frame";
 import { letterValuesRoutes, startBody, type RunFamily } from "./run-routes";
 import { ShareResult } from "./share";
 import { SideColumn } from "./side-column";
+import { lessMotion } from "./shown";
 import { LoadingStatus } from "./skeleton";
 import { BACK } from "./slide";
-import { ALPHABET, VALUES, keepNotes, knownValue, loadNotes, noted, runningTotal, toggleNote, type Notes } from "./tilt-notes";
+import { ALPHABET, VALUES, keepNotes, letterValue, listed, loadNotes, noted, runningTotal, toggleNote, type GuessOrder, type Notes } from "./tilt-notes";
 import styles from "./tilt.module.css";
-import { Balance, StartBalance, Toy, Way } from "./toy";
+import { Balance, StartBalance, Toy, Way, type Step } from "./toy";
 
 type RunResponse = { run: LetterValuesRun | null };
+
+// From a word that counts leaving its place over the board to its total being told: 0.18 seconds' fall, the board coming level
+// by 0.6, then a held breath (toy.module.css, "A guess's drop").
+const BEAT_MS = 1200; // docs/milestones/M28-letter-values.md, 28e, Numbers
 
 // The signed-in player's page: Back to Today, the game, then the day's comments, as Fragments' page is laid out and for its
 // reasons (src/app/fragments.tsx): the thread follows the board's channel, and stays mounted but
@@ -116,9 +123,11 @@ export function TiltGame({
     }
   };
 
-  const guess = async (text: string): Promise<GuessOutcome | null> => {
+  // beat: waited for before a counted guess's result shows anywhere on the page.
+  const guess = async (text: string, beat: () => Promise<void>): Promise<GuessOutcome | null> => {
     try {
       const result = await api<RunResponse & { outcome: GuessOutcome }>(routes.guess, { method: "POST", body: { date: run!.date, text } });
+      if (result.outcome === "counted") await beat();
       setRun(result.run);
       setError(null);
       return result.outcome;
@@ -192,10 +201,15 @@ const WHY: Partial<Record<GuessOutcome, string>> = {
 
 // onDone: leaves the frame for the result, null once there. focus: coming from Done, which had the focus and is gone with
 // the frame (WCAG 2.2 2.4.3), so the title takes it. share: a player's result has Share; a guest's has the peek instead.
-function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onGuess: (text: string) => Promise<GuessOutcome | null>; onDone: (() => void) | null; focus: boolean; share: boolean }) {
+function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onGuess: (text: string, beat: () => Promise<void>) => Promise<GuessOutcome | null>; onDone: (() => void) | null; focus: boolean; share: boolean }) {
   const [text, setText] = useState("");
   const [why, setWhy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Notes>(() => loadNotes(run.date));
+  // The word on its way down, until its total is told.
+  const [landing, setLanding] = useState<string | null>(null);
+  const hurry = useRef<(() => void) | null>(null);
+  const [order, setOrder] = useState<GuessOrder>("order");
+  const orderName = useId();
   const box = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   // One guess at a time: a ref, as two Enters in one tick must see it.
@@ -209,14 +223,28 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
     if (trying.current) return;
     trying.current = true;
     const sent = text;
-    const outcome = await onGuess(sent);
+    const outcome = await onGuess(sent, () => beat(sent));
     trying.current = false;
+    setLanding(null);
     if (outcome === null) return;
     setWhy(WHY[outcome] ?? null);
     // A word sent too quickly stays, to send again; any other leaves the box empty, unless they've typed on since.
     if (outcome !== "locked") setText((now) => (now === sent ? "" : now));
     // Gone from the page once the run is won.
     box.current?.focus({ preventScroll: true });
+  }
+
+  // The word drops and the board trembles before the result shows. Typing the next word cuts it short, and with Reduce motion
+  // on there is none.
+  function beat(sent: string): Promise<void> {
+    if (lessMotion() || box.current?.value !== sent) return Promise.resolve();
+    setWhy(null);
+    setLanding(tryKey(sent));
+    setText("");
+    return new Promise((resolve) => {
+      hurry.current = resolve;
+      setTimeout(resolve, BEAT_MS);
+    });
   }
 
   const mark = (letter: string, value: number) => {
@@ -226,12 +254,16 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   };
 
   const won = run.status === "won";
-  const known = (letter: string) => knownValue(letter, run, notes);
+  const known = (letter: string) => letterValue(letter, run, notes);
   const target = run.target!;
   const last = run.guesses.at(-1);
+  // None to speak of once won, or once the day is over and a win earns nothing.
+  const free = won || run.points === 0 ? 0 : freeMissesLeft(run.guesses.length);
   // Letters typed on while the winning word was being judged don't count for anything.
   const typed = won ? "" : tryKey(text);
-  const right = typed ? { word: typed, total: runningTotal(typed, known) } : last ? { word: tryKey(last.word), total: String(last.total) } : { word: "", total: "?" };
+  const step: Step = typed ? "held" : landing !== null ? "landing" : "down";
+  const over = typed || (landing ?? "");
+  const guess = over || !last ? { word: over, total: null, running: runningTotal(over, (letter) => known(letter)?.value ?? null) } : { word: tryKey(last.word), total: last.total, running: "" };
   const compared = last && (last.total === target ? "balanced" : last.total < target ? "too low" : "too high");
   const lastSaid = last && `${last.word} weighs ${last.total}, ${compared}.`;
   return (
@@ -240,6 +272,12 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
         <h2 ref={title} tabIndex={-1} className={styles.title}>
           {LETTER_VALUES.name}
         </h2>
+        {/* Said while there are any, as a guess made only to learn something costs nothing then (28f). */}
+        {free > 0 && (
+          <p className={styles.free}>
+            {free} free {free === 1 ? "miss" : "misses"}
+          </p>
+        )}
         <p className={styles.points}>
           <span aria-hidden="true">★ </span>
           {run.points}
@@ -248,14 +286,17 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
       </div>
       <div className={styles.columns}>
         <div>
-          <Balance clue={run.clue!} target={target} right={right} total={last?.total ?? 0} known={known} label={`${run.clue} weighs ${target}. ${lastSaid ?? ""}`.trim()} />
+          <Balance clue={run.clue!} target={target} guess={guess} step={step} given={run.given!} known={known} cheer={won && onDone !== null} label={`${run.clue} weighs ${target}. ${lastSaid ?? ""}`.trim()} />
           {!won && (
             <form onSubmit={submit} className={styles.form}>
               {/* Phones shouldn't change what's typed, and the keyboard waits for a tap, as it would cover the letters. */}
               <input
                 ref={box}
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  hurry.current?.();
+                }}
                 aria-label="Your word"
                 placeholder="your word"
                 autoCapitalize="none"
@@ -269,9 +310,20 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
               </button>
             </form>
           )}
-          {/* Why a guess didn't count is shown; how a counted one went is on the board and in the list, so it is only read out. */}
+          {/* Why a guess didn't count is shown, and the letter a miss revealed; how a counted one went is on the board and in the
+              list, so it is only read out. All of it once it is told: while a word lands the line is empty. */}
           <p role="status" className={styles.why}>
-            {why ?? <span className="sr-only">{lastSaid}</span>}
+            {why ??
+              (landing === null && (
+                <>
+                  <span className="sr-only">{lastSaid}</span>{" "}
+                  {last?.revealed && (
+                    <span className={styles.worth}>
+                      {last.revealed.letter.toUpperCase()} is worth {last.revealed.value}
+                    </span>
+                  )}
+                </>
+              ))}
           </p>
           {won && onDone && (
             <p className={styles.done}>
@@ -284,10 +336,28 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
         </div>
         <div>
           <Letters run={run} notes={notes} onMark={mark} />
+          {/* Nothing to sort with one guess. */}
+          {run.guesses.length > 1 && (
+            <div role="radiogroup" aria-label="Sort guesses" className={`${switches.switch} ${styles.sort}`}>
+              {(["order", "length"] as const).map((by) => (
+                <label key={by} className={order === by ? `${switches.choice} ${switches.on}` : switches.choice}>
+                  <input type="radio" name={orderName} checked={order === by} onChange={() => setOrder(by)} />
+                  {by === "order" ? "In order" : "By length"}
+                </label>
+              ))}
+            </div>
+          )}
+          {/* The number is the guess's own, whatever the sort, so it is text and not the list's marker. */}
           <ul aria-label="Your guesses" className={styles.guesses}>
-            {run.guesses.toReversed().map((g) => (
+            {listed(run.guesses, order).map((g) => (
               <li key={g.word}>
-                <span>{g.word}</span> <b>{g.total}</b> <Way total={g.total} target={target} />
+                <small>{g.no}</small> <span>{g.word}</span>{" "}
+                {g.revealed && (
+                  <i>
+                    <span className="sr-only">revealed</span> {g.revealed.letter.toUpperCase()} {g.revealed.value}
+                  </i>
+                )}{" "}
+                <b>{g.total}</b> <Way total={g.total} target={target} />
               </li>
             ))}
           </ul>
@@ -297,21 +367,23 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   );
 }
 
-// The 26 letters: a given one shows its value, any other its notes, and a tap on it opens 1 to 9 to note. Once the run is
-// won all show their values and none can be noted.
+// The 26 letters: one given, or revealed by a miss, shows its value, any other its notes, and a tap on it opens 1 to 9 to
+// note. Once the run is won all show their values and none can be noted. The letter just revealed pops.
 function Letters({ run, notes, onMark }: { run: LetterValuesRun; notes: Notes; onMark: (letter: string, value: number) => void }) {
   const [open, setOpen] = useState<string | null>(null);
-  const won = run.status === "won";
+  const real = (letter: string) => letterValue(letter, run, {});
+  const fresh = run.guesses.at(-1)?.revealed?.letter;
   return (
     <>
       <div role="group" aria-label="Letters" className={styles.letters}>
         {[...ALPHABET].map((letter) => {
-          const value = run.values?.[letter] ?? run.given![letter];
+          const value = real(letter);
           const marks = notes[letter] ?? [];
-          if (value !== undefined) {
+          if (value !== null) {
+            const kind = value.from === "given" ? styles.given : letter === fresh ? styles.fresh : "";
             return (
-              <p key={letter} className={letter in run.given! ? `${styles.key} ${styles.given}` : styles.key}>
-                <span>{letter.toUpperCase()}</span> <b>{value}</b>
+              <p key={letter} className={`${styles.key} ${kind}`}>
+                <span>{letter.toUpperCase()}</span> <b className={styles.told}>{value.value}</b>
               </p>
             );
           }
@@ -322,7 +394,7 @@ function Letters({ run, notes, onMark }: { run: LetterValuesRun; notes: Notes; o
           );
         })}
       </div>
-      {open !== null && !won && (
+      {open !== null && real(open) === null && (
         <div role="group" aria-label={`Notes for ${open}`} className={styles.marks}>
           {VALUES.map((value) => (
             <button key={value} type="button" aria-pressed={(notes[open] ?? []).includes(value)} onClick={() => onMark(open, value)}>

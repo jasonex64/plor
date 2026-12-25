@@ -253,7 +253,7 @@ test("away from the game screen, a question in play shows its clock above the ta
 
 test("the colours follow the device: Paper when light, Night when dark", async ({ browser }) => {
   for (const [colorScheme, background] of [
-    ["light", "rgb(250, 250, 248)"],
+    ["light", "rgb(240, 240, 236)"],
     ["dark", "rgb(18, 18, 18)"],
   ] as const) {
     const page = await (await browser.newContext({ colorScheme })).newPage();

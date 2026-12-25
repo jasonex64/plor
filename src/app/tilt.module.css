@@ -46,6 +46,13 @@
   line-height: 1;
 }
 
+/* Beside the points it protects, so nothing moves when the last one is used. */
+.free {
+  margin: 0 0 0 auto;
+  color: var(--toy-dim);
+  font-weight: 700;
+}
+
 .form {
   display: flex;
   gap: 8px;
@@ -89,6 +96,11 @@
   color: var(--toy-pencil);
   font-weight: 700;
   text-align: center;
+}
+
+/* A real value, so in ink: the line's pencil is for what the player did. */
+.worth {
+  color: var(--toy-ink);
 }
 
 .done {
@@ -153,12 +165,29 @@
 }
 
 .letters .given {
-  background: var(--toy-teal);
+  background: var(--toy-purple);
   color: #fff;
 }
 
-.given > b {
+/* A real value, given, revealed or shown by a win, is in the key's own ink; only a note is pencilled. */
+.key > .told {
   color: inherit;
+}
+
+.fresh {
+  animation: pop 0.4s ease-out;
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fresh {
+    animation: none;
+  }
 }
 
 .key[aria-expanded="true"] {
@@ -189,11 +218,15 @@
   color: var(--toy-bg);
 }
 
+/* The switch's strip shows as the site's does (M30): a game's look has no fill, only outlines, and a strip has none. */
+.sort {
+  --fill: var(--soft);
+  margin-top: 16px;
+}
+
+/* One guess a line, so the numbers, words, totals and arrows each stand in a column (28e). */
 .guesses {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 24px;
-  margin: 16px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -210,6 +243,24 @@
 .guesses span {
   flex: 1;
   min-width: 0;
+}
+
+.guesses small {
+  min-width: 1.4em;
+  color: var(--toy-dim);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* The letter a miss revealed, in ink with the key's outline, as its key shows it. */
+.guesses i {
+  padding: 0 8px;
+  border: 2px solid var(--toy-line);
+  border-radius: 8px;
+  background: var(--toy-card);
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 700;
 }
 
 .guesses b {

@@ -29,9 +29,9 @@ test("signed out, an unknown address answers 404 with Plor's page, in its theme 
     await expect(main.getByRole("heading", { level: 1, name: "Plor" })).toBeVisible();
     const card = main.getByRole("heading", { level: 2, name: "Page not found" }).locator("xpath=..");
     await expect(card).toContainText("There's nothing at this address.");
-    expect(await card.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("2px");
+    expect(await card.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("20px");
     // The theme: the device's, Paper or Night (globals.css).
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(colorScheme === "light" ? "rgb(250, 250, 248)" : "rgb(18, 18, 18)");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(colorScheme === "light" ? "rgb(240, 240, 236)" : "rgb(18, 18, 18)");
     expect(await fontOf(page, "h2")).toBe(font);
     // Not the sign-in step.
     await expect(page.getByRole("button", { name: "Email me a sign-in code" })).toHaveCount(0);
@@ -40,7 +40,7 @@ test("signed out, an unknown address answers 404 with Plor's page, in its theme 
     await expect(home).toHaveAttribute("href", "/");
     // The main button: a 40px face on its 4px edge, 44px in all (docs/milestones/M20-design-rules-and-clean-up.md, answer 11).
     const [face, edge] = await home.evaluate((el) => [el.getBoundingClientRect().height, getComputedStyle(el).boxShadow]);
-    expect(face + parseFloat(edge.replace(/^rgba?\([^)]*\)\s*/, "").split(/\s+/)[1])).toBeGreaterThanOrEqual(44);
+    expect(face + parseFloat(edge.replace(/^\w+\([^)]*\)\s*/, "").split(/\s+/)[1])).toBeGreaterThanOrEqual(44);
     await home.click();
     await expect(page).toHaveURL("/");
     await page.context().close();

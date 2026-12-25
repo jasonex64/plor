@@ -1,7 +1,7 @@
 // What Tilt's screen works out on the device (docs/milestones/M28-letter-values.md, "A run"): the notes and their saved copy, what a
 // letter shows, the typed word's running total, and how far the board tips.
 import { describe, expect, it } from "vitest";
-import { boardAngle, knownValue, noted, readNotes, runningTotal, savedNotes, tileRows, toggleNote } from "./tilt-notes";
+import { boardAngle, letterValue, listed, noted, readNotes, runningTotal, savedNotes, tileRows, toggleNote } from "./tilt-notes";
 
 const DAY = "2026-12-24";
 
@@ -31,25 +31,44 @@ describe("notes", () => {
   });
 });
 
-describe("knownValue", () => {
-  const run = { given: { a: 4 }, values: null };
-  it("is a given letter's value, or a letter's only note", () => {
-    expect(knownValue("a", run, { a: [9] })).toBe(4);
-    expect(knownValue("e", run, { e: [2] })).toBe(2);
-    expect(knownValue("e", run, { e: [2, 3] })).toBeNull();
-    expect(knownValue("e", run, {})).toBeNull();
+describe("letterValue", () => {
+  const run = { given: { a: 4 }, values: null, guesses: [] };
+  it("is a given letter's value, or a letter's only note, which is a guess", () => {
+    expect(letterValue("a", run, { a: [9] })).toEqual({ value: 4, from: "given" });
+    expect(letterValue("e", run, { e: [2] })).toEqual({ value: 2, from: "note" });
+    expect(letterValue("e", run, { e: [2, 3] })).toBeNull();
+    expect(letterValue("e", run, {})).toBeNull();
   });
-  it("is the real value once the run is won, whatever was noted", () => {
-    expect(knownValue("e", { given: { a: 4 }, values: { a: 4, e: 7 } }, { e: [2] })).toBe(7);
+  it("is the real value once the run is won, whatever was noted, and a given letter's is still a given one", () => {
+    const won = { given: { a: 4 }, values: { a: 4, e: 7 }, guesses: [] };
+    expect(letterValue("e", won, { e: [2] })).toEqual({ value: 7, from: "told" });
+    expect(letterValue("a", won, {})).toEqual({ value: 4, from: "given" });
+  });
+  it("is the real value of a letter a miss revealed, whatever was noted", () => {
+    const missed = { ...run, guesses: [{ revealed: null }, { revealed: { letter: "e", value: 7 } }] };
+    expect(letterValue("e", missed, { e: [2] })).toEqual({ value: 7, from: "told" });
+    expect(letterValue("t", missed, {})).toBeNull();
   });
 });
 
 describe("runningTotal", () => {
-  const known = (l: string) => ({ a: 4, t: 7 })[l] ?? null;
-  it("adds up the letters known, and says when some aren't", () => {
-    expect(runningTotal("tat", known)).toBe("18");
-    expect(runningTotal("tate", known)).toBe("18+?");
-    expect(runningTotal("e", known)).toBe("0+?");
+  const value = (l: string) => ({ a: 4, t: 7 })[l] ?? null;
+  it("adds up the letters known, with a plus when some aren't, and says nothing when none are", () => {
+    expect(runningTotal("tat", value)).toBe("18");
+    expect(runningTotal("tate", value)).toBe("18+");
+    expect(runningTotal("e", value)).toBe("");
+    expect(runningTotal("", value)).toBe("");
+  });
+});
+
+describe("listed", () => {
+  const guesses = [{ word: "stamps", total: 30 }, { word: "tea", total: 12 }, { word: "planet", total: 28 }, { word: "ate", total: 12 }];
+  const shown = (by: "order" | "length") => listed(guesses, by).map((g) => `${g.no} ${g.word}`);
+  it("numbers the guesses as they were made", () => {
+    expect(shown("order")).toEqual(["1 stamps", "2 tea", "3 planet", "4 ate"]);
+  });
+  it("puts the shortest first by length, keeping each guess's number and the order within a length", () => {
+    expect(shown("length")).toEqual(["2 tea", "4 ate", "1 stamps", "3 planet"]);
   });
 });
 

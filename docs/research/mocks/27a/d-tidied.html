@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plor front page mock D: the site as it is, tidied</title>
+<meta name="claude:search" content="A design mock of a daily word-game site's front page in the site's rounded, filled style: white cards with no outlines on a pale page and a coloured band per game. Each game card is a small picture of the game with one short line and a play button, with a friends card and a countdown below. A bar at the top switches between the front page and the signed-in page, light and dark, two or three games.">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* D, the site tidied. The app's own kit (in the Filled look, below), with each game's card doing more and the page filled. */
+.page { max-width: 960px; margin: 0 auto; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 20px; margin-bottom: 4px; }
+.top [data-word] { height: 44px; } .top p { max-width: 44ch; color: var(--muted); }
+/* One grid for every card on the page, so every edge sits on the same column lines and cards in a row are the same
+   height. A game's card takes the grid's rows for its own parts (subgrid), so the picture, the line and the
+   buttons each start at the same height in every card, however a line wraps. */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+/* A game's card: a picture of the game in its colour, with its name and the day on top; under it one short line and
+   the buttons. Cards in a row are the same height. */
+.gc { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 14px; align-content: start; min-width: 0; border: 2px solid var(--ink); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+.hero { background-color: var(--game); color: #fff; } .hero .band { background: none; }
+.g-offbeat .hero { background-image: var(--album-hatch); } .g-fragments .hero { background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px); background-size: 14px 14px; }
+.art { width: 100%; height: auto; max-height: 150px; margin: 2px auto 14px; }
+.gc .band, .view-today .band { justify-content: flex-start; gap: 10px; padding: 10px 14px; }
+.gc .band .em, .view-today .band .em { width: 1.75rem; height: 1.75rem; } .gc .band h2, .view-today .band h2 { font-size: 1.125rem; }
+.gc .band .day, .view-today .band .day { margin-left: auto; }
+.gc .body { display: contents; } .gc .body > * { margin-inline: 14px; }
+.gc .pitch { font-size: 1.0625rem; font-weight: 700; }
+.acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; margin-bottom: 18px; }
+/* The human, 2026-12-24: "the title should cover the entire top of the tile", "the color should kind of be the entire
+   tile", and the date "somewhere on the screen that shows one time". So the whole tile is the game's colour, its name
+   runs across the top, and the day sits once in the page's header. */
+.gc { background-color: var(--game); color: #fff; }
+.g-offbeat.gc { background-image: var(--album-hatch); } .g-fragments.gc { background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px); background-size: 14px 14px; }
+.gc .hero { background: none; } .gc .band { padding: 16px 18px 0; gap: 12px; }
+.gc .band .em { width: 2.25rem; height: 2.25rem; } .gc .band h2 { font-size: 1.75rem; line-height: 1.2; }
+:is(.view-front, .view-today) .gc .primary { background: #fff; color: var(--game); box-shadow: 0 4px 0 #00000059; }
+:is(.view-front, .view-today) .gc :is(button, .btn):not(.primary) { background: #ffffff26; color: #fff; }
+.gc .chip { background: #ffffff26; color: #fff; }
+.gc :focus-visible { outline-color: #fff; }
+@media (hover: hover) {
+  :is(.view-front, .view-today) .gc :is(button, .btn):not(.primary):hover { background: #ffffff40; }
+  :is(.view-front, .view-today) .gc .primary:hover { box-shadow: 0 6px 0 #00000059; }
+}
+:is(.view-front, .view-today) .gc .primary:active { box-shadow: 0 0 0 #00000059; }
+.top .date { margin-left: auto; align-self: center; font-size: 0.875rem; }
+.view-today .band .day { display: none; }
+/* Under the games: what an account adds, shown rather than said, and when the next puzzles start. */
+.grid > .card { min-width: 0; } .grid > .card > :last-child { margin-top: auto; } .row.you { background: var(--soft); }
+/* A friend's row says which games they played today, as the games' icons; points stay on the leaderboards (the human,
+   2026-12-24: "There's too many ways to see the points over and over again"). */
+.played { margin-left: auto; display: flex; gap: 6px; } .ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--game); } .ico .em { width: 18px; height: 18px; }
+.clock { font-size: 1.875rem; font-weight: 800; line-height: 1.1; }
+.links { display: flex; gap: 8px; }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } html[data-games="3"] .friends { grid-column: span 2; order: 1; } }
+@media (min-width: 700px) { .page { padding-top: 32px; } .top [data-word] { height: 56px; } }
+@media (min-width: 900px) { html[data-games="3"] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } html[data-games="3"] .friends { order: 0; } }
+
+/* Today: its layout as built, with the same card. */
+.view-today .gbody { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px; }
+.view-today .gbody .chips { flex-basis: 100%; justify-content: flex-start; }
+.side-o, .today-art { display: none; }
+
+/* The logo the human picked (M32): values from that session's mock. */
+@font-face { font-family: "Outfit"; src: url(Outfit-700-latin.woff2) format("woff2"); font-weight: 700; font-display: block; }
+[data-word] { display: flex; align-items: center; }
+.lock { display: inline-flex; align-items: center; gap: 0.26em; font-family: "Outfit", system-ui, sans-serif; font-weight: 700; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; font-size: 1.5rem; }
+[data-word] .lock svg { width: 1.12em; height: 1.12em; flex: none; }
+.tile { fill: #2457d6; } .petal { fill: #fff; } html[data-theme="night"] .tile { fill: #7ea6ff; } html[data-theme="night"] .petal { fill: #121212; }
+.top .lock, .side .lock { font-size: 2.25rem; }
+@media (min-width: 700px) { .top .lock { font-size: 2.75rem; } }
+/* The kit the human picked on 2026-12-24, "2. Filled" (M30's mock): no outlines except on a box you type in, buttons a
+   soft fill, cards a lighter surface on a slightly darker page, rounder corners. Values copied from that mock, so D can
+   be judged in the look it would be built in. The hover fill and the main button's lift and drop are kept. */
+html { --r-card: 20px; --r-button: 12px; --r-small: 12px; --fill: color-mix(in srgb, var(--text) 8%, var(--surface)); --under: color-mix(in srgb, var(--accent) 68%, #000); --shadow-button: 0 4px 0 var(--under); }
+html:not([data-theme="night"]) { --bg: #f0f0ec; }
+.card, .gc, .gcard { border: 0; } .card { padding: 18px; gap: 12px; }
+.gc .body > * { margin-inline: 18px; } .gc .band, .view-today .band { padding: 12px 18px; }
+:is(.view-front, .view-today) :is(button, .btn):not(.primary, .tab) { border: 0; background: var(--fill); border-radius: var(--r-button); padding-inline: 16px; }
+:is(.view-front, .view-today) .primary { border: 0; min-height: 44px; padding-inline: 22px; }
+:is(.view-front, .view-today) input { border: 1.5px solid var(--edge); border-radius: var(--r-button); }
+.chip { border-radius: 999px; padding-inline: 10px; }
+.rows { gap: 4px; } .row { border: 0; padding: 10px 12px; } .row .av { border: 0; }
+.topbar, .tabbar, .side { border-color: var(--line); border-width: 1px; }
+@media (hover: hover) {
+  :is(.view-front, .view-today) :is(button, .btn):not(.primary, .tab):hover, .row:hover { background: var(--soft-strong); }
+  :is(.view-front, .view-today) .primary:hover { box-shadow: 0 6px 0 var(--under); }
+}
+:is(.view-front, .view-today) .primary:active { box-shadow: 0 0 0 var(--under); }
+@media (prefers-reduced-motion: reduce) { :is(.view-front, .view-today) .primary:is(:hover, :active) { box-shadow: var(--shadow-button); } }
+</style>
+</head>
+<body data-mock="D, the site tidied">
+<div class="view-front"></div>
+<div class="view-today"></div>
+<script src="kit.js"></script>
+<script>
+// The human, 2026-12-24: "no need to try it in the card. i think the cards should look more visually appealing there's too
+// much text on it". So a card is a picture of its game, one short line and its buttons: no sample, no chips.
+const LINE = { offbeat: "Three questions, one clock.", fragments: "Find words that hold the letters.", third: "Match the weight of a word." };
+const tile = (x, y, ch, fill = "#ffd84d", size = 40) => `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${size / 4}" fill="${fill}"/><text x="${x + size / 2}" y="${y + size * 0.72}" font-size="${size * 0.62}">${ch}</text>`;
+const art = (inner) => `<svg class="art" viewBox="0 0 240 104" aria-hidden="true" font-family="inherit" font-weight="800" text-anchor="middle" fill="#1a1a18">${inner}</svg>`;
+const ART = {
+  // Three question cards fanned out, the front one answered, and the clock.
+  offbeat: art(`<g transform="rotate(-14 84 96)"><rect x="52" y="20" width="56" height="74" rx="9" fill="#fff" opacity="0.55"/></g><g transform="rotate(-3 100 96)"><rect x="72" y="16" width="56" height="74" rx="9" fill="#fff" opacity="0.8"/></g>
+    <g transform="rotate(9 122 96)"><rect x="94" y="14" width="58" height="76" rx="9" fill="#ffd84d"/><text x="123" y="52" font-size="30">?</text><path d="M107 66H139M107 76H129" stroke="#1a1a18" stroke-width="4" stroke-linecap="round"/></g>
+    <circle cx="188" cy="34" r="17" fill="#fff"/><path d="M188 24V34L195 39" fill="none" stroke="#1a1a18" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`),
+  // A word with its fragment lit: two blanks, then the three given letters.
+  fragments: art(`${[0, 1].map((k) => `<rect x="${12 + k * 46}" y="34" width="38" height="38" rx="10" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5" opacity="0.7"/>`).join("")}${["C", "K", "S"].map((ch, k) => tile(106 + k * 44, 33, ch)).join("")}`),
+  // A beam on its point: a word on one side, what it must weigh on the other.
+  third: art(`<path d="M120 62L138 96H102Z" fill="#fff"/><g transform="rotate(6 120 62)"><path d="M24 62H216" stroke="#fff" stroke-width="6" stroke-linecap="round"/>${["A", "P", "E"].map((ch, k) => tile(30 + k * 26, 36, ch, "#fff", 24)).join("")}${tile(164, 18, "35", "#ffd84d", 42)}</g>`),
+};
+Mock.start({
+  // The logo the human picked in M32 (docs/research/mocks/M32/4-petals-in-a-square.html, B): three petals, one for each
+  // daily game, in a rounded square beside the word in Outfit 700. The peeking o is "Gone everywhere".
+  word: `<span class="lock" role="img" aria-label="Plor"><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="tile" width="64" height="64" rx="18"/><g class="petal" transform="translate(33.5 32.5) scale(0.62) translate(-32 -33)">${[0, 120, 240].map((deg) => `<path d="M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z" transform="rotate(${deg} 32 34)"/>`).join("")}</g></svg><span aria-hidden="true">Plor</span></span>`,
+  front: (games) => `
+<main class="page">
+  <header class="top"><h1 data-word></h1><p>Three daily word games. Everyone gets the same puzzles, and new ones start at midnight Pacific.</p><span class="chip date">Wed, Dec 23</span></header>
+  <div class="grid">${games.map((g) => `
+    <article class="gc g-${g.id}${g.id === "third" ? " g3" : ""}" data-card>
+      <div class="hero"><div class="band">${Mock.emblem(g.id)}<h2>${g.name}</h2></div>${ART[g.id]}</div>
+      <div class="body"><p class="pitch">${LINE[g.id]}</p>
+        <div class="acts">${Mock.playHTML(g, true, "Play")}<button>How to play</button></div></div>
+    </article>`).join("")}
+
+    <section class="card friends" data-card><div class="head"><h2>Better with friends</h2><span class="chip">Today</span></div>
+      <ul class="rows">${[["mossy", ["offbeat", "fragments", "third"]], ["quietfox", ["offbeat", "fragments"]]].map(([who, played]) => `<li class="row"><span class="av"></span><span class="who">${who}</span><span class="played">${played.filter((id) => games.some((g) => g.id === id)).map((id) => `<span class="ico g-${id}">${Mock.emblem(id)}</span>`).join("")}</span></li>`).join("")}<li class="row you"><span class="av"></span><span class="who">you</span><span class="said">play to join them</span></li></ul>
+      <div><button>Sign in to see your friends</button></div></section>
+    <section class="card" data-card><h2>Next puzzles in</h2><p class="clock">5:44:12</p><p class="note muted">Midnight Pacific, every day.</p><div class="links"><button>Privacy policy</button><button>About Plor</button></div></section>
+  </div>
+</main>`,
+});
+</script>
+</body>
+</html>

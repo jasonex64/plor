@@ -97,7 +97,7 @@ test("a hovered button lifts 2px, and stays put under reduced motion", async ({ 
     await page.goto("/play");
     const start = page.getByRole("button", { name: "Start", exact: true });
     await start.hover();
-    const lift = () => start.evaluate((b) => [getComputedStyle(b).transform, getComputedStyle(b).boxShadow.replace(/^rgba?\([^)]*\) /, "")]);
+    const lift = () => start.evaluate((b) => [getComputedStyle(b).transform, getComputedStyle(b).boxShadow.replace(/^\w+\([^)]*\) /, "")]);
     if (reducedMotion === "reduce") expect(await lift()).toEqual(["none", "0px 4px 0px 0px"]);
     else {
       await expect.poll(lift).toEqual(["matrix(1, 0, 0, 1, 0, -2)", "0px 6px 0px 0px"]);

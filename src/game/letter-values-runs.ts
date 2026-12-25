@@ -1,6 +1,7 @@
 // The database's side of a run of Tilt (docs/milestones/M28-letter-values.md, "A run"), once, for a signed-in player and for a
 // guest: they differ only in the tables, the key column and the functions (a LetterSide), as src/game/clock-play.ts does
-// it. The database judges every guess and alone reads the letter values; this module never sees one before the win.
+// it. The database judges every guess and alone reads the letter values; before the win this module sees only the given ones
+// and those the database revealed for a miss.
 import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
@@ -48,7 +49,7 @@ type Row = {
   day_over: boolean;
   content: { clue: string; target: number; given: Record<string, number> };
   started: boolean;
-  guesses: { word: string; total: number; in_time: boolean }[];
+  guesses: (LetterValuesRun["guesses"][number] & { in_time: boolean })[];
   values: Record<string, number> | null;
 };
 
@@ -58,7 +59,8 @@ async function stateOf(db: Db, side: LetterSide, date: string | null): Promise<L
   const { rows } = await db.query<Row>(
     `select p.puzzle_date::text as date, p.puzzle_date < private.today() as day_over, p.content,
             exists (select from private.${side.run} r where r.${side.keyColumn} = $1 and r.game_id = p.game_id and r.puzzle_date = p.puzzle_date) as started,
-            coalesce((select json_agg(json_build_object('word', g.word, 'total', g.total, 'in_time', private.day_of(g.created_at) = p.puzzle_date) order by g.guess_no)
+            coalesce((select json_agg(json_build_object('word', g.word, 'total', g.total, 'in_time', private.day_of(g.created_at) = p.puzzle_date,
+                                'revealed', case when g.revealed is not null then json_build_object('letter', g.revealed, 'value', g.revealed_value) end) order by g.guess_no)
                       from private.${side.guess} g where g.${side.keyColumn} = $1 and g.puzzle_date = p.puzzle_date), '[]'::json) as guesses,
             private.${side.answer}($1, p.puzzle_date) as values
      from private.puzzle p where p.game_id = $2 and p.puzzle_date = coalesce($3::date, private.today())`,
@@ -77,7 +79,7 @@ async function stateOf(db: Db, side: LetterSide, date: string | null): Promise<L
     clue: content.clue,
     target: content.target,
     given: content.given,
-    guesses: guesses.map(({ word, total }) => ({ word, total })),
+    guesses: guesses.map(({ word, total, revealed }) => ({ word, total, revealed })),
     points: inTime ? letterValuesPoints(won ? guesses.length : guesses.length + 1) : 0,
     values,
   };

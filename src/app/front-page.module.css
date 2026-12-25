@@ -1,0 +1,228 @@
+/* The signed-out front page (docs/milestones/M27-front-page.md, 27b; docs/research/mocks/27a/d-tidied.html): the day, the
+   games' tiles, then two cards. Its columns follow its own width, not the window's. */
+.front {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  /* Between Today's sections (today.module.css, .today). */
+  gap: 16px;
+}
+
+/* The day, once, at the page's right. */
+.date {
+  align-self: flex-end;
+  margin: 0;
+}
+
+/* The tiles: one to a row on a phone; two from 640px, an odd last one taking its row; three side by side from 900px
+   (the mock's own widths, docs/research/mocks/27a/d-tidied.html). */
+.tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@container (min-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tiles > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 900px) {
+  .tiles[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tiles[data-count="3"] > :last-child {
+    grid-column: auto;
+  }
+}
+
+/* Tiles in a row are one height, as Today's cards are (today-cards.module.css). */
+.cell {
+  display: flex;
+  min-width: 0;
+}
+
+/* A tile is the kit's card in the game's colour all over (the human, 2026-12-24: "the color should kind of be the entire
+   tile"), its words in the game's white. --under: the raised button's edge, the colour under the mock's 35% black
+   (#00000059). --quiet: a button on the tile, the mock's 15% and, under the pointer, 25% (#ffffff26, #ffffff40), in
+   black where the mock has white, so the game's white words stay at 4.5 to 1 on Tilt's teal. */
+.cell .tile {
+  --under: color-mix(in srgb, var(--game) 65%, #000000);
+  --quiet: color-mix(in srgb, var(--game) 85%, #000000);
+  --quiet-hover: color-mix(in srgb, var(--game) 75%, #000000);
+  flex: 1;
+  background: var(--game);
+  color: var(--on-game);
+}
+
+/* The name is the tile's heading, across its top (the human: "the title should cover the entire top of the tile"). */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.head > h2 {
+  margin: 0;
+  font-size: var(--text-display);
+}
+
+/* The emblem at the mock's 2.25rem beside the larger name. */
+.head > svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+}
+
+/* The line and the buttons sit at the tile's foot, level across a row. */
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
+}
+
+/* On the colour, a button is a darker shade of it with the game's white words; under the pointer, darker again. */
+.cell .acts > :is(a, button) {
+  margin: 0;
+  border-color: transparent;
+  background: var(--quiet);
+  color: var(--on-game);
+}
+
+.cell .acts > :is(a, button):focus-visible {
+  outline-color: var(--on-game);
+}
+
+@media (hover: hover) {
+  .cell .acts > :is(a, button):hover:not(:disabled) {
+    background: var(--quiet-hover);
+    color: var(--on-game);
+  }
+}
+
+/* The way in is the game's white with the colour's words: Play, Continue or Result. */
+.cell .acts > a.play,
+.cell .acts > a.play:hover:not(:disabled) {
+  background: var(--on-game);
+  color: var(--game);
+}
+
+/* Every tile's way in is one size, raised or not (the human, 2026-12-24: "if it's in the same like area of the screen, I
+   want it to be the same size, roughly"): the main button's 18px sides, 2px edge and corners (kit.module.css, .primary) and the text's size. */
+.cell .acts > a.play {
+  padding-inline: 18px;
+  border-width: 2px;
+  border-radius: var(--r-button);
+  font-size: var(--text-body);
+}
+
+/* The page's one raised button (kit.module.css, .primary) keeps its lift and drop; its edge is the colour's own. */
+.cell .acts > a.main {
+  box-shadow: 0 4px 0 var(--under);
+}
+
+@media (hover: hover) {
+  .cell .acts > a.main:hover:not(:disabled) {
+    box-shadow: 0 6px 0 var(--under);
+  }
+}
+
+.cell .acts > a.main:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--under);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell .acts > a.main:hover:not(:disabled),
+  .cell .acts > a.main:active:not(:disabled) {
+    box-shadow: 0 4px 0 var(--under);
+  }
+}
+
+/* Under the tiles: the friends card twice the countdown's width, side by side from 640px, as the tiles. */
+.under {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@container (min-width: 640px) {
+  .under {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* A face and a name, drawn blank: nobody's. */
+.face {
+  flex: none;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background: var(--soft-strong);
+}
+
+.name {
+  width: 5.5rem;
+  height: 0.625rem;
+  border-radius: 0.3125rem;
+  background: var(--line);
+}
+
+.icons {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.signIn {
+  margin-top: auto;
+}
+
+.clock {
+  font-size: var(--text-display);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.note {
+  color: var(--muted);
+  font-size: var(--text-note);
+}

@@ -78,21 +78,17 @@ export function SettingsSheet({
           <DisplayName name={profile.displayName} onChanged={onChanged} />
         </dl>
         <Preferences settings={profile.settings} onSettings={onSettings} />
-        {/* About and the privacy policy in a box like Delete account's (human, 2026-10-26: "make it a little bubble thing
-            like thedelete account"; docs/milestones/M14-14b-2b-1-shell.md, criterion 3). */}
-        <div className={`${kit.card} ${styles.about}`}>
-          <p className={styles.aboutText}>
-            <strong>About and privacy</strong>
-            <span className={styles.muted}>What Plor is, its credits, and how your data is used.</span>
-          </p>
-          <div className={styles.aboutButtons}>
+        <div>
+          <Row title="About Plor" line="What it is, and its credits.">
             <ButtonLink href="/about" onClick={close}>
-              About Plor
+              Open<span className="sr-only"> About Plor</span>
             </ButtonLink>
+          </Row>
+          <Row title="Privacy policy" line="How your data is used.">
             <ButtonLink href="/privacy" onClick={close}>
-              Privacy policy
+              Open<span className="sr-only"> Privacy policy</span>
             </ButtonLink>
-          </div>
+          </Row>
         </div>
         {opens > 0 && <Blocked key={opens} />}
         <div className={styles.end}>
@@ -101,6 +97,21 @@ export function SettingsSheet({
         </div>
       </div>
     </dialog>
+  );
+}
+
+// A row of the sheet: what it is at the left, its one control at the right. Every row's control has the same column, so
+// they are one size and line up (docs/milestones/M30-filled-kit.md; the human, 2026-12-24: "if it's in the same like area
+// of the screen, I want it to be the same size, roughly").
+function Row({ title, line, children }: { title: ReactNode; line: string; children: ReactNode }) {
+  return (
+    <div className={styles.row}>
+      <span>
+        <strong className={styles.rowTitle}>{title}</strong>
+        <span className={styles.line}>{line}</span>
+      </span>
+      {children}
+    </div>
   );
 }
 
@@ -122,8 +133,8 @@ function Field({ name, value, action, editing, onEdit, children }: {
           children
         ) : (
           <>
-            <strong>{value}</strong>{" "}
-            <button type="button" className={styles.inline} onClick={onEdit}>
+            <strong className={styles.rowTitle}>{value}</strong>
+            <button type="button" onClick={onEdit}>
               {action}
               <span className="sr-only"> {name.toLowerCase()}</span>
             </button>
@@ -337,11 +348,11 @@ function Preferences({ settings, onSettings }: { settings: Settings; onSettings:
   }
 
   return (
-    <div className={styles.switches}>
+    <div>
       {SWITCHES.map((s) => (
-        <label key={s.key} className={styles.switchRow}>
+        <label key={s.key} className={styles.row}>
           <span>
-            <strong>{s.label}</strong>
+            <strong className={styles.rowTitle}>{s.label}</strong>
             <span className={styles.line}>{s.line}</span>
           </span>
           <input
@@ -424,14 +435,14 @@ function Blocked() {
   }
 
   return (
-    <section aria-label="Blocked players" className={kit.card}>
-      <strong>Blocked players</strong>
-      {blocked && blocked.length === 0 && <p>You haven&apos;t blocked anyone.</p>}
+    <section aria-label="Blocked players" className={styles.blocked}>
+      <strong className={styles.rowTitle}>Blocked players</strong>
+      {blocked && blocked.length === 0 && <span className={styles.line}>You haven&apos;t blocked anyone.</span>}
       {blocked && blocked.length > 0 && (
-        <ul className={kit.rows}>
+        <ul className={styles.blockedRows}>
           {blocked.map((p) => (
-            <li key={p.username} className={kit.row}>
-              <span className={kit.grow}>{p.name}</span>
+            <li key={p.username} className={styles.blockedRow}>
+              <span>{p.name}</span>
               <button type="button" className={kit.link} disabled={busy} onClick={() => void unblock(p)}>
                 Unblock
               </button>
@@ -476,9 +487,11 @@ function SignOut({ onSignedOut }: { onSignedOut: () => void }) {
 
   return (
     <>
-      <button type="button" className={styles.secondary} onClick={() => void signOut(true)}>
-        Sign out
-      </button>
+      <Row title="Sign out" line="On this device.">
+        <button type="button" onClick={() => void signOut(true)}>
+          Sign out
+        </button>
+      </Row>
       {unsent && (
         <div role="alert">
           <p>Your post didn&apos;t send. Try again, or sign out without it.</p>
@@ -520,18 +533,14 @@ function DeleteAccount({ username, onDeleted }: { username: string; onDeleted: (
   }
 
   return (
-    <section aria-label="Delete account" className={`${kit.card} ${styles.danger}`}>
-      <div className={styles.dangerHead}>
-        <span>
-          <strong className={styles.dangerText}>Delete account</strong>
-          <span className={styles.line}>You&apos;ll be asked to confirm.</span>
-        </span>
+    <section aria-label="Delete account">
+      <Row title={<span className={styles.dangerText}>Delete account</span>} line="You'll be asked to confirm.">
         {!open && (
-          <button type="button" className={`${kit.danger} ${styles.dangerButton}`} onClick={() => setOpen(true)}>
+          <button type="button" className={kit.danger} onClick={() => setOpen(true)}>
             Delete…
           </button>
         )}
-      </div>
+      </Row>
       {open && (
         <form onSubmit={remove}>
           <p>
@@ -542,7 +551,7 @@ function DeleteAccount({ username, onDeleted }: { username: string; onDeleted: (
             Type your username to confirm
             <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
           </label>
-          <button type="submit" className={`${kit.danger} ${styles.dangerButton}`} disabled={busy || typed !== username}>
+          <button type="submit" className={kit.danger} disabled={busy || typed !== username}>
             Delete my account
           </button>{" "}
           <button type="button" disabled={busy} onClick={() => setOpen(false)}>

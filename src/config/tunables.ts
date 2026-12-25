@@ -162,9 +162,10 @@ export const LETTER_VALUES_DAY = { maxValue: 9, given: 3, minLetters: 8, maxLett
 // words or more, so only a missing or tiny word list gets this far (docs/milestones/M28-letter-values.md, Hypothesis).
 export const LETTER_VALUES_DRAW_TRIES = 100;
 
-// Tilt's points for a win: first on the first guess, step less for each one after, never under floor (human, 2026-12-24,
-// docs/milestones/M28-letter-values.md, answer 5 and Numbers).
-export const LETTER_VALUES_POINTS = { first: 1000, step: 50, floor: 250 } as const;
+// Tilt's points for a win: first with freeMisses misses or fewer, step less for each one after, never under floor (human,
+// 2026-12-24 and 25, docs/milestones/M28-letter-values.md, answers 5 and 12, and Numbers). The misses after the free ones
+// each reveal a letter, which the database counts for itself (private.letter_to_reveal).
+export const LETTER_VALUES_POINTS = { first: 1000, freeMisses: 5, step: 50, floor: 250 } as const;
 
 // A game's par, by its permanent ID: the day's points that count as a full 100 on the overall board
 // (docs/milestones/M15-15i-par-scores.md; each game's own board is in points since issue #265; human, 2026-11-15: Offbeat "1,250: perfect plus half the bonus", Fragments
@@ -217,3 +218,9 @@ export const SHARE_SQUARES_PER_LINE = 10;
 // mock E3's (docs/research/mocks/20m-3/e3-fancier-page-and-stickers.html, STEPS), approved with the ticket (human,
 // 2026-11-28: "Approve 20o", asked as "with a hand-written font per game and steps at 100, 175, 250 points?").
 export const ALBUM_STEP_POINTS = [100, 175, 250] as const;
+
+// Dabloons (docs/milestones/M34-dabloons.md, Numbers; human, 2026-12-24: "Yeah, that's totally fine."). daily: what the first
+// game finished in a day pays, by the day of the streak; the last amount is for every later day too. allGames: more for
+// finishing every game that day. weekly: a closed week's pay for 1st, 2nd, 3rd and any other place, on a board with at least
+// weeklyPlayers players who scored. from: the launch day, the day M34 was approved; earlier days pay nothing.
+export const DABLOONS = { from: "2026-12-24", daily: [10, 15, 20, 25, 30, 35, 40], allGames: 10, weekly: [100, 60, 40, 10], weeklyPlayers: 3 } as const;

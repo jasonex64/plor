@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 // A flag on <body> while the component that sets it is shown, for the room the shell, the clock bar and the right
 // column leave on the page (globals.css),
@@ -12,16 +12,29 @@ import { useLayoutEffect } from "react";
 // when the old one's cleanup runs.
 export type BodyFlag = "shell" | "clock" | "column" | "game";
 const counts = new Map<BodyFlag, number>();
+const watchers = new Set<() => void>();
+const changed = () => watchers.forEach((watcher) => watcher());
 
 export function useBodyFlag(flag: BodyFlag, on: boolean) {
   useLayoutEffect(() => {
     if (!on) return;
     counts.set(flag, (counts.get(flag) ?? 0) + 1);
     document.body.setAttribute(`data-${flag}`, "");
+    changed();
     return () => {
       const left = counts.get(flag)! - 1;
       counts.set(flag, left);
       if (left === 0) document.body.removeAttribute(`data-${flag}`);
+      changed();
     };
   }, [flag, on]);
 }
+
+const watch = (watcher: () => void) => {
+  watchers.add(watcher);
+  return () => void watchers.delete(watcher);
+};
+
+// Whether the flag is set, for a part of the page that isn't styled by it: dabloons wait while a game is in play
+// (src/app/dabloons.tsx).
+export const useFlagged = (flag: BodyFlag): boolean => useSyncExternalStore(watch, () => (counts.get(flag) ?? 0) > 0, () => false);

@@ -1,7 +1,7 @@
 /* The Undo toast (docs/milestones/M14-14b-6-feel-and-polish.md, 14b-6b; answer 18): at the foot of the content
    column, 16px (main's gutter) above the room the page leaves for the tab bar or the clock bar, and clear of the
    sidebar and the right column (globals.css: --room-bottom, --sidebar, --right-column). It's a card of the new look
-   (globals.css's kit, M14 14b-8): the ink border, the card's corners and hard shadow, 16px sides. */
+   (globals.css's kit, M14 14b-8): the card's corners, 16px sides, and a hairline round it, as it floats over the cards (M30). */
 .place {
   position: fixed;
   right: calc(var(--right-column, 0px) + 16px);
@@ -16,7 +16,7 @@
 .toast {
   pointer-events: auto;
   background: var(--surface);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: var(--r-card);
   padding: 0 16px;
 }
