@@ -15,6 +15,7 @@ import { Chat } from "./chat";
 import { Decor, Icon, Outline, Paper, Portrait } from "./crayon";
 import { PENCIL, SHEET } from "./crayon-lines";
 import { Entry, useVisitor } from "./entry";
+import { InviteFriends } from "./invite";
 import { WayOut, Wordmark } from "./landing";
 import { Match, atTable } from "./match";
 import { useMedia } from "./match-parts";
@@ -78,7 +79,8 @@ export function RoomScreen({ code, siteKey, planted = false }: { code: string; s
 }
 
 // The code as four tiles, and its link to copy (docs/research/mocks/33a/favorites-scribble.html, .codeblock).
-function CodeBlock({ code, onError }: { code: string; onError: (error: string) => void }) {
+// inviting: the player is signed in, so may ask their friends in too (docs/milestones/M33-33f-friends-in-live.md).
+function CodeBlock({ code, inviting, onError }: { code: string; inviting: boolean; onError: (error: string) => void }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -105,9 +107,12 @@ function CodeBlock({ code, onError }: { code: string; onError: (error: string) =
           </span>
         ))}
       </div>
-      <Btn small className={styles.copy} onClick={() => void copy()}>
-        <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
-      </Btn>
+      <div className={styles.share}>
+        <Btn small onClick={() => void copy()}>
+          <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
+        </Btn>
+        {inviting && <InviteFriends code={code} onError={onError} />}
+      </div>
     </div>
   );
 }
@@ -309,7 +314,7 @@ function RoomView({ room, live, arrived, siteKey }: { room: Room; live: LiveRoom
         ) : (
           <section className={styles.screen} aria-label="Room">
             <div className={styles.col}>
-              <CodeBlock code={live.code} onError={room.fail} />
+              <CodeBlock code={live.code} inviting={me.username !== null} onError={room.fail} />
               <ul className={styles.seats} aria-label="Players">
                 {seats.map((player) => (
                   <Seat key={player.id} player={player} live={live} room={room} onDraw={() => setPad(true)} onRemove={setRemoving} />

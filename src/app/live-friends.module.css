@@ -1,0 +1,10 @@
+/* The Live tab's card of friends in a room (docs/milestones/M33-33f-friends-in-live.md): above the games, 16px from them as
+   cards are everywhere (docs/DESIGN.md, Gaps). */
+.friends {
+  margin-bottom: 16px;
+}
+
+.now {
+  color: var(--muted);
+  font-size: var(--text-note);
+}

@@ -10,9 +10,10 @@ import { log } from "@/lib/log";
 import { STATUS } from "@/lib/status";
 import { startMatch as startFavorites } from "./favorites/match";
 import type { Settings as FavoritesSettings } from "./favorites/state";
-import { close, DEFAULTS, isCurrent, isIn, MIN_PLAYERS, move, plays, stepMs, viewFor, type AnyMatch as Match, type AnyMove, type AnySettings, type Game } from "./games";
+import { close, DEFAULTS, gameOf, isCurrent, isIn, MIN_PLAYERS, move, plays, stepMs, viewFor, type AnyMatch as Match, type AnyMove, type AnySettings, type Game } from "./games";
 import { startMatch as startPlanted } from "./planted/match";
 import type { Settings as PlantedSettings } from "./planted/state";
+import { keepResult } from "./results";
 import { AWAY, inTransaction, lockRoom, nudge, settleHost, type Seat } from "./rooms";
 import type { LiveMatch } from "./state";
 
@@ -72,6 +73,7 @@ async function settle(client: PoolClient, roomId: number, row: Row): Promise<boo
     JSON.stringify(row.state),
     row.left,
   ]);
+  if (row.state.phase === "end") await keepResult(client, row.id, gameOf(row.state), row.state.players);
   return true;
 }
 

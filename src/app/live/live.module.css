@@ -111,6 +111,11 @@ html:has(.frame) { scrollbar-gutter: auto; }
 .frame .codeblock { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
 .frame .code { display: flex; gap: 10px; }
 .frame .code span { width: 62px; height: 76px; display: grid; place-items: center; font: 54px/1 var(--disp); }
+.frame .share { display: flex; gap: 8px; }
+/* Asking friends in (src/app/live/invite.tsx): a row each, scrolling inside the dialog when there are many. */
+.frame .asks { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; }
+.frame .asks li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 2px; }
+.frame .askname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .frame .seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
 .frame .seat { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; position: relative; }
 .frame .seat .av { width: 72px; height: 72px; }
@@ -621,7 +626,7 @@ html:has(.frame) { scrollbar-gutter: auto; }
   .frame .remove { margin-left: -74px; }
   .frame .bub { font-size: 18px; max-width: 170px; }
   /* Beside the code where there is room, so the room fits a 720px-high window without scrolling. */
-  .frame .copy { position: absolute; left: calc(50% + 160px); bottom: 14px; }
+  .frame .share { position: absolute; left: calc(50% + 160px); top: 50%; transform: translateY(-50%); flex-direction: column; }
   .frame .hand { --hw: 112px; --hh: 150px; --handh: 166px; --lift: -30px; --grow: 1.1; }
   .frame .endactions { margin-top: 20px; gap: 8px; }
   .frame .endactions .btn { font-size: 20px; padding-inline: 6px; white-space: nowrap; }

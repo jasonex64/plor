@@ -53,6 +53,10 @@ const MESSAGES: Record<string, string> = {
   // The shop (docs/milestones/M34-dabloons.md, 34d).
   not_enough_dabloons: "You don't have enough dabloons for that frame.",
   frame_owned: "You already have that frame.",
+  // Group invites (docs/milestones/M37-group-invites.md).
+  group_invite_not_found: "That invite is already gone.",
+  player_in_group: "That player is already in this group.",
+  unblock_first: "You've blocked that player. Unblock them in Settings first.",
   // Friend requests and blocks (docs/milestones/M17-profiles-and-friend-requests.md, 17a): the ones its screens can meet.
   request_not_found: "That friend request is already gone.",
   player_not_found: "There's no player with that username.",
@@ -108,6 +112,8 @@ const MESSAGES: Record<string, string> = {
   drawing_invalid: "That drawing couldn't be saved. Clear it and draw again.",
   chat_invalid: `Messages are 1 to ${LIVE_CHAT_MAX_LENGTH} characters.`,
   not_host: "Only the host can do that.",
+  // Asking friends into a room (docs/milestones/M33-33f-friends-in-live.md).
+  seat_not_yours: "You joined this room signed out. Leave it and join again to invite friends.",
   // The Favorites match (docs/milestones/M33-33c-match.md).
   // The room's game says how many (src/live/games.ts, MIN_PLAYERS), and its lobby says the number.
   too_few_players: "There aren't enough players here to start.",
@@ -137,6 +143,12 @@ export function messageForRedirect(code: string): string {
 // What the page shows for a failed API call: the message for its code, or the unexpected error itself.
 export function errorText(err: unknown): string {
   return err instanceof ApiError ? messageFor(err.code) : `Something went wrong: ${String(err)}`;
+}
+
+// The same for a call that looks a player up, whose limit is not sign-in's (docs/milestones/M17-profiles-and-friend-requests.md,
+// answer 15).
+export function lookupErrorText(err: unknown): string {
+  return err instanceof ApiError && err.code === "too_many_attempts" ? "You've looked up a lot of players. Wait a while and try again." : errorText(err);
 }
 
 // The same for a failed call from a live room's page.

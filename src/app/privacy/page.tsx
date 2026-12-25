@@ -57,6 +57,13 @@ export default function Privacy() {
           a day, it is deleted with everything in it, the next time anyone makes a room. We also count recent rooms made and
           codes tried by a scrambled form of your IP address, never the address itself.
         </li>
+        {/* docs/milestones/M33-33f-friends-in-live.md, acceptance criterion 7. */}
+        <li>
+          <strong>Live rooms and your friends:</strong> with an account, your friends can see when you are in a live room and
+          can join it, and people in a room can invite their friends and the members of their groups. An invite is deleted with its room. We
+          keep how each match you play to the end went: your place, how many played and when. You and your friends see how many you
+          have played and won, and it goes when your account does.
+        </li>
         <li>
           <strong>Your friends:</strong> who you are friends with. Your friends can see your username and your display
           name if you set one.
@@ -73,22 +80,23 @@ export default function Privacy() {
         </li>
         <li>
           <strong>Friend requests and blocks:</strong> we keep the friend requests you send and receive, and the players
-          you block. Blocking someone ends any friendship with them, stops their requests reaching you, and makes your
+          you block. Blocking someone ends any friendship with them, stops their requests and group invites reaching you, and makes your
           profile and username show nothing to them. You and they stop seeing each other&apos;s comments and reactions,
           though results on a shared group&apos;s board still show. They are not told. You can unblock someone from a
           list in Settings.
         </li>
         <li>
           <strong>Lookup counts:</strong> to stop anyone listing usernames, we count how many times each signed-in
-          player looks up a username that isn&apos;t their own or a friend&apos;s, and how many friend requests they
-          send, in an hour. We count by a scrambled form of your account&apos;s ID. An entry stops counting after an
+          player looks up a username that isn&apos;t their own or a friend&apos;s, and how many friend requests and
+          group invites to players who aren&apos;t their friends they send, in an hour. We count by a scrambled form of your account&apos;s ID. An entry stops counting after an
           hour, and is deleted the next time anyone&apos;s lookup is counted after that.
         </li>
         <li>
           <strong>Your groups:</strong> which groups you are in, and the comments and reactions you post in them.
           Everyone in a group, friends or not, can see your username and display name, your points for the week, and
           your comments and reactions in that group. Anyone signed in who opens a group&apos;s invite link sees its
-          name.
+          name. We also keep the group invites you send and receive until they are answered: the player you invite sees the
+          group&apos;s name and yours, and nobody joins a group without choosing to.
         </li>
         {/* docs/milestones/M34-dabloons.md, 34b: private.dabloon_ledger and private.dabloon_seen; 34d: private.dabloon_purchase
             and private.profile.frame. */}

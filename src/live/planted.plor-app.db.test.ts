@@ -3,7 +3,7 @@
 // whoever is out of time, and what each seat is told. Locally the routes connect as postgres (ROADMAP), so this file's
 // pool switches each connection to plor_app. The rules are src/live/planted/'s tests'. The rooms made here are removed
 // at the end.
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { LIVE_SEATS, PLANTED_GRACE_MS } from "@/config/tunables";
@@ -17,8 +17,10 @@ import { localStack } from "../../scripts/slot.ts";
 const admin = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 2 });
 const app = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 10, options: "-c role=plor_app" });
 const made: string[] = [];
+const users: string[] = [];
 afterAll(async () => {
   await admin.query("delete from private.live_room where code = any($1)", [made]);
+  await admin.query("delete from auth.users where id = any($1)", [users]);
   await admin.end();
   await app.end();
 });
@@ -96,6 +98,11 @@ describe("a Planted room", () => {
     for (const name of ["Cy", "Di", "Ed", "Flo", "Gus"]) seats.push(await join(name));
     expect(seats).toHaveLength(LIVE_SEATS);
     const watcher = await join("Wes");
+    // Ann has an account, so how the match ends for her is kept (docs/milestones/M33-33f-friends-in-live.md).
+    const ann = randomUUID();
+    users.push(ann);
+    await admin.query("insert into auth.users (id, email) values ($1, $2)", [ann, `${ann}@example.test`]);
+    await admin.query("update private.live_player set user_id = $2 where id = $1", [seats[1].playerId, ann]);
     await start(app, host);
     const phases = new Set<string>();
     for (let steps = 0; (await stored()).state.phase !== "end"; steps++) {
@@ -128,6 +135,9 @@ describe("a Planted room", () => {
     // Nobody guessed, so every server-written sentence fooled every reader.
     expect(end.players.every((p) => p.score > 0)).toBe(true);
     expect(end.end!.featured).toHaveLength(2);
+    const kept = await admin.query("select game, place, players from private.live_result where user_id = $1", [ann]);
+    const place = 1 + end.players.filter((p) => p.score > end.players.find((me) => me.id === seats[1].playerId)!.score).length;
+    expect(kept.rows).toEqual([{ game: "planted", place, players: LIVE_SEATS }]);
     const moves = await admin.query<{ move: { do: string } }>("select move from private.live_move where match_id = $1 order by id", [(await stored()).id]);
     expect(moves.rows[0].move).toMatchObject({ do: "start", settings: DEFAULT_SETTINGS });
     expect(moves.rows.slice(1).every((r) => r.move.do === "close")).toBe(true);

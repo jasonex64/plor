@@ -81,6 +81,8 @@ export function joinRoom(pool: Pool, visitor: Visitor, code: string, name: strin
     if (removed) throw new AppError("removed", STATUS.forbidden);
     if (!players) await freeSeat(client, roomId, visitor);
     const playerId = await sit(client, roomId, visitor, name, players);
+    // In the room, an invite to it is used up (docs/milestones/M33-33f-friends-in-live.md).
+    await client.query("delete from private.live_invite where room_id = $1 and user_id = $2", [roomId, visitor.userId]);
     await settleHost(client, roomId);
     await nudge(client, roomId);
     return { roomId, playerId, game: rows[0].game };

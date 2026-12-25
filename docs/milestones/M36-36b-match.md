@@ -13,6 +13,7 @@ Four to eight friends pick Planted on the Live tab, make a room, and play a whol
 
 ## One room, one game
 - A room is made for one game and keeps it: `private.live_room.game`, `favorites` or `planted`. The Live tab has a tile for each, and a tile's page makes that game's room. A code joins whichever game the room is.
+- A finished match is kept for the accounts in it as Biggest Fan's is (`live_result`, game `planted`; M33 33f), so it counts in a profile's Live games.
 - A match is a row in `live_match` and its moves rows in `live_move`, as Biggest Fan's are: no new table. Which engine plays a match is read from its state (`src/live/games.ts`); the room's game says which one Start opens.
 - A Planted room's address is `/live/planted/<CODE>`, so someone opening a friend's link gets the join form in Planted's look. `/live/<CODE>` opens it too, with the crayon join form: the server says which game a room is only to someone seated in it.
 - The lobby, chat, seats, host, removal, return and watching are 33b's and 33c's rules unchanged. Planted needs 4 players to start (M36, "The match", 1).
@@ -86,7 +87,7 @@ M36's table, plus:
 - **Names:** "Planted" is still a working name.
 
 ## Out of scope
-36c (more clippings and words, an admin page); keeping a finished match's result for friends (the live-friends work, not on `main` yet); dabloons for playing.
+36c (more clippings and words, an admin page); the Invite friends button in Planted's lobby (M33 33f's is in the crayon lobby; an invite's link opens a Planted room all the same); dabloons for playing.
 
 ## Plan
 1. Engine → verify: `npx vitest run src/live/planted`.

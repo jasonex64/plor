@@ -6,6 +6,7 @@
 import { ButtonLink } from "./button-link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type { Friend } from "@/friends/friends";
 import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
@@ -13,6 +14,7 @@ import { LiveStatus } from "./live-status";
 import { PlayerAvatar, PlayerName } from "./player-link";
 import { Comments } from "./comments";
 import { Fold, Folded } from "./fold";
+import { GroupInvites, InvitePlayers } from "./group-invites";
 import kit from "./kit.module.css";
 import { Leaderboard } from "./leaderboard";
 import { errorText } from "./messages";
@@ -77,8 +79,10 @@ function CreateGroup() {
 }
 
 // The Groups tab (G7; M24 24b, answer 9): the page of the group the player starred, or with no star the first they
-// joined; in no group, Create. username, name and timeUps are the signed-in player's, as GroupPage takes them.
-export function Groups(player: { username: string; name: string; timeUps: number }) {
+// joined; in no group, Create. Above either, the invites waiting for the player's answer (M37); onInvitesAnswered: one was
+// answered here, so the tab's count is read again (src/app/home.tsx). username, name and timeUps are the signed-in
+// player's, as GroupPage takes them.
+export function Groups({ onInvitesAnswered, ...player }: { username: string; name: string; timeUps: number; onInvitesAnswered: () => void }) {
   const [list, setList] = useState<GroupList | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,23 +90,33 @@ export function Groups(player: { username: string; name: string; timeUps: number
     api<GroupList>("/api/groups", { method: "GET" }).then(setList, (err) => setError(errorText(err)));
   }, []);
 
-  if (list?.defaultId) return <GroupPage key={list.defaultId} id={list.defaultId} listed={list.groups} {...player} />;
+  const invites = <GroupInvites onAnswered={onInvitesAnswered} />;
+  if (list?.defaultId)
+    return (
+      <>
+        {invites}
+        <GroupPage key={list.defaultId} id={list.defaultId} listed={list.groups} {...player} />
+      </>
+    );
   return (
-    <section aria-label="Groups" className={kit.card}>
-      <h2>Groups</h2>
-      {list && (
-        <>
-          <p>No groups yet. Make one and send its link to your group chat.</p>
-          <CreateGroup />
-        </>
-      )}
-      {!list && !error && (
-        <Skeleton label="Loading your groups">
-          <Line />
-        </Skeleton>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </section>
+    <>
+      {invites}
+      <section aria-label="Groups" className={kit.card}>
+        <h2>Groups</h2>
+        {list && (
+          <>
+            <p>No groups yet. Make one and invite your friends.</p>
+            <CreateGroup />
+          </>
+        )}
+        {!list && !error && (
+          <Skeleton label="Loading your groups">
+            <Line />
+          </Skeleton>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </section>
+    </>
   );
 }
 
@@ -117,6 +131,8 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
   // "New group…" is chosen in the dropdown: the name box shows under it.
   const [creating, setCreating] = useState(false);
   const [draft, setDraft] = useState("");
+  // The player's own invites to this group that wait for an answer (M37).
+  const [invited, setInvited] = useState<Friend[]>([]);
   const [shared, setShared] = useState<Shared | null>(null);
   const { busy, error, setError, run } = useAction();
   // Counts nudges that this group's thread changed; the page has no game, so the thread opens once loaded after the
@@ -140,10 +156,11 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
   const [day, setDay] = useState(0);
   function load() {
     latest(
-      api<{ group: Group; msToReset: number }>(`/api/groups/detail?id=${encodeURIComponent(id)}`, { method: "GET" }),
+      api<{ group: Group; invited: Friend[]; msToReset: number }>(`/api/groups/detail?id=${encodeURIComponent(id)}`, { method: "GET" }),
       (r) => {
         setGroup(r.group);
         setDraft(r.group.name);
+        setInvited(r.invited);
         setReset({ ms: r.msToReset });
       },
       (err) => setError(errorText(err)),
@@ -297,6 +314,37 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
       {/* Loaded again when the clock bar's time runs out: the box opens once the run is over (the frame's timeUps). */}
       {group && <Comments key={`${day}-${timeUps}`} username={username} name={name} runOver={false} nudge={threadNudge} group={id} />}
       {group && link && (
+        <Fold label="Invite players" title="Invite players">
+          <InvitePlayers group={id} members={group.members} invited={invited} onInvited={setInvited} />
+          <h3>Not on Plor yet?</h3>
+          <p className={kit.chips}>
+            {/* For someone with no account yet, the group's link (M37). Shared from a button
+                (docs/milestones/M14-14b-3-invite-button.md, answer 9): the share sheet, or the clipboard where there's
+                none; shown only when the clipboard refuses it (14b-18, answer 9). */}
+            <button
+              type="button"
+              className={kit.link}
+              disabled={busy}
+              onClick={() =>
+                act(async () => {
+                  setShared(await shareLink(`Join ${group.name} on Plor`, link));
+                })
+              }
+            >
+              Share group link
+            </button>
+            {group.creator && (
+              <button type="button" className={`${kit.link} ${kit.danger}`} disabled={busy} onClick={resetLink}>
+                Reset link
+              </button>
+            )}
+            {shared === "copied" && " Copied."}
+            {linkReset && " New link made. The old one no longer works."}
+          </p>
+          {shared === "refused" && <CopyField value={link} />}
+        </Fold>
+      )}
+      {group && link && (
         <Fold
           label="Members"
           title="Members"
@@ -325,30 +373,6 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
               </li>
             ))}
           </ul>
-          <p className={kit.chips}>
-            {/* Shared from a button (docs/milestones/M14-14b-3-invite-button.md, answer 9): the share sheet, or the
-                clipboard where there's none; shown only when the clipboard refuses it (14b-18, answer 9). */}
-            <button
-              type="button"
-              className={kit.primary}
-              disabled={busy}
-              onClick={() =>
-                act(async () => {
-                  setShared(await shareLink(`Join ${group.name} on Plor`, link));
-                })
-              }
-            >
-              Share group link
-            </button>
-            {group.creator && (
-              <button type="button" className={`${kit.link} ${kit.danger}`} disabled={busy} onClick={resetLink}>
-                Reset link
-              </button>
-            )}
-            {shared === "copied" && " Copied."}
-            {linkReset && " New link made. The old one no longer works."}
-          </p>
-          {shared === "refused" && <CopyField value={link} />}
           <p className={kit.chips}>
             <button type="button" className={kit.link} disabled={busy} onClick={leave}>
               Leave group
