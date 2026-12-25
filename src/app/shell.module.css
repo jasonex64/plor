@@ -142,7 +142,7 @@
 /* A tab icon's two versions, stacked (src/app/shell.tsx, TabIcon; docs/milestones/M14-14b-10-calm-and-alive.md, answers
    29 to 33): the outline at rest, the solid one on the current tab and, from 768px, under the pointer, changing in 200ms
    (answers 26 and 30). Groups turns 60° about its middle as it changes (answer 32); the waves in Live's
-   disc go out from inside its dot (0.4 of their size). */
+   disc go out from inside its dot (at 0.3 of their size they reach 1.83, under its 1.9). */
 .icon > svg {
   grid-area: 1 / 1;
   transition: opacity var(--quick) var(--ease);
@@ -172,7 +172,7 @@
 }
 
 .solid .waves {
-  transform: scale(0.4);
+  transform: scale(0.3);
 }
 
 .on .solid .turn,
