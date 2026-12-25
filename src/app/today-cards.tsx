@@ -1,15 +1,16 @@
 "use client";
 
 // Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2; the human's answers 5, 7, 16, 25, 40 and 42).
-// One card is in front at every size, under a row "Today's games" with Previous and Next and "1 of 3" (the human, 2026-12-25:
-// "we should just have one screen and then have like arrows that like do a carousel"). On phones it is 82% of the row, with a
-// strip of the next; in a wider row it fills it (today-cards.module.css). A day with an approved day in only one game shows
+// One card at a time fills the row at every size, with a big Previous and Next arrow on it and no words round it (the human,
+// 2026-12-25: "we should just have one screen and then have like arrows that like do a carousel"; "should just be the card, and
+// the arrow should be large and somewhere on the on the card itself"). The arrows go round, so neither is ever dead: past the
+// last card is the first (Claude's choice, as no count is shown). A day with an approved day in only one game shows
 // that card alone (src/app/today-games.ts). The row follows the WAI-ARIA APG Carousel pattern as How to play's steps do
-// (src/app/how-to-play.tsx): a carousel group, each card a slide named "N of 3", the arrows' state in aria-disabled.
-// The cards scroll (CSS scroll-snap), so a swipe moves them too; the place and the arrows read the scroll position.
+// (src/app/how-to-play.tsx): a carousel group, each card a slide named "N of 3".
+// The cards scroll (CSS scroll-snap), so a swipe moves them too; the card in front is read from the scroll position.
 // The signed-out front page reads the same three states, a guest's, and draws them as its own tiles (src/app/front-page.tsx,
 // M27 27b).
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { LetterValuesRun } from "@/game/letter-values-state";
 import type { SubstringRun } from "@/game/substring-state";
 import type { ClockState } from "@/game/clock-state";
@@ -97,7 +98,6 @@ export function TodayCards({ day, timeUps, onOver, onDayOver }: { day: number; t
 const AT_REST_MS = 100;
 
 function Carousel({ front, shown }: { front: number; shown: (inFront: number) => ReactNode[] }) {
-  const label = useId();
   const strip = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(front);
   const cards = shown(at);
@@ -134,32 +134,21 @@ function Carousel({ front, shown }: { front: number; shown: (inFront: number) =>
     }, AT_REST_MS);
   }
   const go = (i: number) => {
-    if (i < 0 || i >= cards.length) return;
-    goal.current = i;
-    setAt(i);
-    strip.current!.scrollTo({ left: target(i) });
+    const to = (i + cards.length) % cards.length;
+    goal.current = to;
+    setAt(to);
+    strip.current!.scrollTo({ left: target(to) });
     restSoon();
   };
 
   return (
-    <div role="group" aria-roledescription="carousel" aria-labelledby={label} className={styles.cards}>
-      <div className={styles.top}>
-        <p id={label} className={styles.label}>
-          Today&apos;s games
-        </p>
-        <div className={styles.nav}>
-          {/* Unavailable at an end, and still in its place, so the row doesn't shift (as How to play's Previous). */}
-          <button type="button" aria-label="Previous game" aria-disabled={at === 0} onClick={() => go(at - 1)}>
-            ‹
-          </button>
-          <span className={styles.place} aria-hidden="true">
-            {at + 1} of {cards.length}
-          </span>
-          <button type="button" aria-label="Next game" aria-disabled={at === cards.length - 1} onClick={() => go(at + 1)}>
-            ›
-          </button>
-        </div>
-      </div>
+    <div role="group" aria-roledescription="carousel" aria-label="Today's games" className={styles.cards}>
+      <button type="button" aria-label="Previous game" className={`${styles.arrow} ${styles.previous}`} onClick={() => go(at - 1)}>
+        <Chevron d="M15 5l-7 7 7 7" />
+      </button>
+      <button type="button" aria-label="Next game" className={`${styles.arrow} ${styles.next}`} onClick={() => go(at + 1)}>
+        <Chevron d="M9 5l7 7-7 7" />
+      </button>
       <div ref={strip} className={styles.strip} onScroll={placed}>
         {cards.map((card, i) => (
           <div key={i} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${cards.length}`} className={styles.slide}>
@@ -168,5 +157,13 @@ function Carousel({ front, shown }: { front: number; shown: (inFront: number) =>
         ))}
       </div>
     </div>
+  );
+}
+
+function Chevron({ d }: { d: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
   );
 }

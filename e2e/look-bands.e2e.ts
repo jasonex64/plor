@@ -146,9 +146,8 @@ test("on Today each game's band wears its look, light and dark, and only the ban
   // Three cards (docs/milestones/M28-letter-values.md, 28d): Tilt's is the carousel's last.
   const next = page.getByRole("button", { name: "Next game", exact: true });
   await next.click();
-  await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();
+  await expect(page.getByRole("group", { name: "2 of 3", exact: true })).toBeInViewport({ ratio: 0.99 });
   await next.click();
-  await expect(page.getByText("3 of 3", { exact: true })).toBeVisible();
+  await expect(page.getByRole("group", { name: "3 of 3", exact: true })).toBeInViewport({ ratio: 0.99 });
   await expect(page.getByRole("region", { name: LETTER_VALUES.name, exact: true })).toBeInViewport({ ratio: 0.9 });
-  await expect(next).toHaveAttribute("aria-disabled", "true");
 });

@@ -422,6 +422,7 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] Two reset timers: the banner's, and `TodayCards`' own for a Fragments-only day (`src/app/today-cards.tsx`). Found in M16 16f-2 (review).
 - [ ] On a Fragments-only day the feed's comment box stays locked: `runOver` follows Offbeat's run alone (`src/app/home.tsx`). 16f-3 and 16f-5 change what opens it. Found in M16 16f-2 (build, review).
 - [ ] The carousel's strip hides its scrollbar, so a mouse user on a narrow window has only the arrows. Found in M16 16f-2 (review).
+- [ ] Today's carousel tells a screen reader nothing when an arrow changes the card: no live region, and the card's place ("2 of 3") only names its slide (`src/app/today-cards.tsx`). Found in the on-card arrows' review (2026-12-25).
 - [ ] `src/app/colors.test.ts` checks the same ratio twice for the card's text and its focus ring. Found in M16 16f-2 (review).
 - [ ] Fragments' card has no countdown to the next puzzle after a run; Offbeat's has (it needs the time to the reset in `/api/substrings`). Found in M16 16f-2 (build).
 - [ ] `standingToday` (`src/game/substring-places.ts`) throws if the viewer's run row goes between two reads; seen once in an e2e that deleted a run under an open page, not reachable by a player. Also `e2e/today.e2e.ts:105` timed out once locally mid-`befriend`. Found in M16 16f-2 (e2e).
