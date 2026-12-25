@@ -46,9 +46,9 @@ Coverage (each step of `GroupMembership.tla` names its code):
 | `supabase/migrations/20261028140000_baseline.sql` | `group_member_guard`, `group_member_left` and their triggers, `player_group_creator_is_member`, `private.group_member` (its primary key and foreign keys), `delete_account` |
 | `src/config/tunables.ts` | `GROUP_MAX_MEMBERS`, `GROUPS_PER_PLAYER` (the model shrinks them; below) |
 
-**Sync commit: `d3c2c62`.** The model was last confirmed to describe the code at this commit. A change touches this
+**Sync commit: `716e17a`.** The model was last confirmed to describe the code at this commit. A change touches this
 check when it edits anything above, or adds a migration that replaces one of those functions, triggers or keys. To see
-what changed since: `git log --oneline d3c2c62..HEAD -- <the files above> supabase/migrations/`.
+what changed since: `git log --oneline 716e17a..HEAD -- <the files above> supabase/migrations/`.
 
 ## Run it
 
