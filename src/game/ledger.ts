@@ -4,8 +4,7 @@
 // score"). A day closes at its midnight Pacific; nothing is scheduled. Every read of a board, Me or the game screen's stats
 // settles every player's runs first, as a day's place needs the whole day (M16 16e-3b, answer 27), which is also how runs from
 // before M09 get their rows.
-// Relative imports with extensions: scripts/draft.ts runs this module on plain Node, which knows no "@/" paths.
-import { GAME_ID } from "../platform/game.ts";
+import { GAME_ID } from "@/platform/game";
 import type { Db } from "@/lib/db";
 
 // Writes the missing rows for every player's runs on closed days, and returns how many it wrote. Settling again writes

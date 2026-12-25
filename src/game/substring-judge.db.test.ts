@@ -76,7 +76,7 @@ describe("a run as plor_app", () => {
 });
 
 describe("loadDictionary", () => {
-  it("replaces the list, or on a failure leaves it as it was", async () => {
+  it("replaces the list and counts its sets of letters, or on a failure leaves it as it was", async () => {
     const client = new pg.Client({ connectionString: LOCAL_DATABASE_URL });
     await client.connect();
     // The local list may be the real one: it's put back after.
@@ -88,12 +88,17 @@ describe("loadDictionary", () => {
         { word_key: "apple", spelling: "apple", plain: "apple", everyday: true },
         { word_key: "cafe", spelling: "café", plain: "cafe", everyday: false },
       ]);
+      const sets = "select letters, words, everyday from private.substring_set where letters in ('pp', 'caf', 'pea') order by letters";
+      const counted = [{ letters: "caf", words: 1, everyday: 0 }, { letters: "pp", words: 1, everyday: 1 }];
+      expect((await client.query(sets)).rows).toEqual(counted);
       await expect(loadDictionary(client, [{ key: "pear", spelling: "pear" }, { key: "pear", spelling: "pear" }])).rejects.toThrow();
       const kept = await client.query("select word_key from private.dictionary_word order by word_key");
       expect(kept.rows.map((r) => r.word_key)).toEqual(["apple", "cafe"]);
+      expect((await client.query(sets)).rows).toEqual(counted);
     } finally {
       await client.query("delete from private.dictionary_word");
       await client.query("insert into private.dictionary_word select * from saved");
+      await client.query("select private.count_substring_sets()");
       await client.end();
     }
   });

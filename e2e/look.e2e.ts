@@ -7,7 +7,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { RUN, signInAndPick } from "./players";
 import { GAME } from "../src/platform/game";
-import { removePuzzle, todayPuzzle, tomorrowWarning, type TodayPuzzle } from "./puzzle";
+import { removePuzzle, todayPuzzle, TOMORROW_WARNING, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -215,7 +215,6 @@ test("the admin area's current sub-tab, a card and the rail's warning, in the ki
   const card = page.getByRole("region", { name: "Researched questions" });
   await expect(card).toBeVisible();
   expect(await look(card)).toEqual({ border: `0px ${CLEAR}`, corners: "20px", shadow: "none" });
-  const { what } = await tomorrowWarning(DB);
-  const warning = page.getByRole("complementary", { name: "What needs you" }).getByRole("link", { name: new RegExp(what) });
+  const warning = page.getByRole("complementary", { name: "What needs you" }).getByRole("link", { name: new RegExp(TOMORROW_WARNING) });
   expect(await warning.evaluate((el) => getComputedStyle(el).color)).toBe(await slot(page, "--danger"));
 });

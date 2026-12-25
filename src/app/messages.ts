@@ -97,7 +97,7 @@ const MESSAGES: Record<string, string> = {
   day_past: "That day is over.",
   no_day_drawn: "No day could be drawn. The dictionary has too few everyday words.",
   puzzle_started: "That day has started, so its puzzle can't change.",
-  no_draft: "There's no drafted puzzle for that day yet.",
+  no_letters_drawn: "No letters fit. The word list may not be loaded, or too many are used on days nearby.",
   puzzle_invalid: "The puzzle breaks a content rule. See the problems listed.",
   // A test run (docs/milestones/M14-14b-11-test-runs.md).
   no_puzzle: "There's no approved puzzle for that day.",
@@ -105,8 +105,8 @@ const MESSAGES: Record<string, string> = {
   busy: "Plor was busy. Try again.",
   // The review of a researched list (docs/milestones/M23-23b-research-and-review.md, 23b-2).
   list_invalid: "That change doesn't fit this list any more. Reload the page.",
-  // Drafting a day on a clock (docs/milestones/M23-23e-drafting-and-approving.md, 23e-1): Redraft has shown every list there is.
-  no_lists_left: "There are no more lists to redraft with. Swap a question for one from the menu instead.",
+  // Drafting a day on a clock (docs/milestones/M23-23e-drafting-and-approving.md, 23e-1): Draft again has shown every list there is.
+  no_lists_left: "There are no more lists to draft with. Swap a question for one from the menu instead.",
   // Live rooms (docs/milestones/M33-33b-rooms.md). The name rule and the lengths are the database's checks. The server
   // never says whether a room exists before a join, so no_seat is met by the join form, not by these words.
   no_seat: "You aren't in this room. Join it first.",

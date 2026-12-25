@@ -5,8 +5,9 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { Pool } from "pg";
 import { fixedWidth } from "./fixed-width";
-import { removePuzzle, todayPuzzle, tomorrowWarning, type TodayPuzzle } from "./puzzle";
+import { removePuzzle, todayPuzzle, TOMORROW_WARNING, type TodayPuzzle } from "./puzzle";
 import { fixtureClockDay, loadFixtureBase } from "../src/test/answer-fixture";
+import { dayText } from "../src/app/day-text";
 import { localStack } from "../scripts/slot.ts";
 import { RUN, signInAndPick } from "./players";
 
@@ -46,8 +47,7 @@ test("the admin area sits in the shell, with grouped sub-tabs and what needs the
   const needs = page.getByRole("complementary", { name: "What needs you" });
   await expect(needs.getByRole("listitem")).toHaveCount(4);
   // Tomorrow isn't approved here, so its warning stands in for the days-ahead row, first (14b-6f).
-  const warning = await tomorrowWarning(DB);
-  await expect(needs.getByRole("link")).toHaveText([new RegExp(warning.what), /to approve/, /to look at/, /to look through/]);
+  await expect(needs.getByRole("link")).toHaveText([new RegExp(TOMORROW_WARNING), /to fill/, /to look at/, /to look through/]);
   // At the right edge of the width a fixed bar gets (fixed-width.ts).
   expect(await needs.boundingBox()).toEqual({ x: (await fixedWidth(page)) - 360, y: 0, width: 360, height: 900 });
 });
@@ -82,24 +82,20 @@ test("on a phone the admin pages are one menu in the sub-tabs' order", async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-// Until tomorrow is approved, the rail's first row warns in the danger colour and says what to do, and the phone's
-// Waiting strip shows it first; with nothing drafted, Puzzles also has an empty slot that says how days get drafted;
-// with tomorrow approved, none of them shows (criterion 7; answers 27 to 29). Whether tomorrow is drafted depends on the
-// repo's content on the day the test runs (tomorrowWarning).
-test("the admin is warned until tomorrow is approved", async ({ browser }) => {
-  const warning = await tomorrowWarning(DB);
-  const tomorrow = warning.date;
-  const { rows } = await DB.query<{ taken: boolean }>(
-    "select exists (select 1 from private.puzzle where game_id = 'offbeat' and puzzle_date = $1::date) as taken",
-    [tomorrow],
+// Until tomorrow has every game, the rail's first row warns in the danger colour and names what is missing, and the phone's
+// Waiting strip shows it first; with every game there, neither shows (criterion 7; answers 27 to 29; M40).
+test("the admin is warned until tomorrow has every game", async ({ browser }) => {
+  const { rows } = await DB.query<{ tomorrow: string; taken: boolean }>(
+    "select (private.today() + 1)::text as tomorrow, exists (select from private.puzzle where puzzle_date = private.today() + 1) as taken",
   );
-  expect(rows[0].taken, "the test needs tomorrow free").toBe(false);
+  const { tomorrow, taken } = rows[0];
+  expect(taken, "the test needs tomorrow free").toBe(false);
 
   const page = await admin(browser, "tw", { width: 1440, height: 900 });
   await page.goto("/admin/puzzles");
   const first = page.getByRole("complementary", { name: "What needs you" }).getByRole("link").first();
-  await expect(first).toContainText(warning.what);
-  await expect(first).toContainText(warning.todo);
+  await expect(first).toContainText(TOMORROW_WARNING);
+  await expect(first).toContainText("No Offbeat, Fragments, Tilt yet. A missed game picks its own puzzle.");
   const look = await first.evaluate((el) => {
     const probe = document.createElement("span");
     probe.style.color = "var(--danger)";
@@ -109,38 +105,31 @@ test("the admin is warned until tomorrow is approved", async ({ browser }) => {
     return getComputedStyle(el).color === danger;
   });
   expect(look).toBe(true);
+  // Today and the seven days after it, one of them pressed: the first that lacks a game.
   const days = page.getByRole("navigation", { name: "Days" });
-  // The day the page opens on is the one shown pressed, the empty slot beside it not (14b-6f review).
+  await expect(days.getByRole("button")).toHaveCount(8);
   await expect(days.getByRole("button", { pressed: true })).toHaveCount(1);
-  // Days after tomorrow that only Fragments has (drafted in the repo) are Not drafted slots too.
-  const slots = await days.getByRole("button", { name: /Not drafted/ }).count();
-  if (warning.drafted) {
-    // A drafted tomorrow is a day in the row, not an empty slot.
-    expect(slots).toBe(0);
-  } else {
-    // Tomorrow's is the first of them.
-    const slot = days.getByRole("button", { name: /Not drafted/ }).first();
-    await expect(slot).toHaveAttribute("aria-pressed", "false");
-    await slot.click();
-    await expect(days.getByRole("button", { pressed: true })).toHaveText(/Not drafted/);
-    await expect(page.getByText(/^Nothing drafted for .+\. A Claude session drafts days from the question bank\.$/)).toBeVisible();
-  }
+  await expect(days.getByRole("button", { name: new RegExp(`^${dayText(tomorrow)}`) })).toHaveText(/Offbeat Empty.*Fragments Empty.*Tilt Empty/);
 
   const phone = await admin(browser, "tp", { width: 360, height: 800 });
   await phone.goto("/admin/puzzles");
-  await expect(phone.getByRole("navigation", { name: "Admin" }).getByRole("link").first()).toHaveText(warning.what);
+  await expect(phone.getByRole("navigation", { name: "Admin" }).getByRole("link").first()).toHaveText(TOMORROW_WARNING);
+  expect(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-  await DB.query("insert into private.puzzle (game_id, puzzle_date, content) values ('offbeat', $1::date, $2)", [tomorrow, fixtureClockDay(tomorrow, await loadFixtureBase(DB))]);
+  const add = (game: string, content: object) => DB.query("insert into private.puzzle (game_id, puzzle_date, content) values ($1, $2::date, $3)", [game, tomorrow, content]);
   try {
+    await add("offbeat", fixtureClockDay(tomorrow, await loadFixtureBase(DB)));
+    await add("substrings", { format: 1, game_id: "substrings", date: tomorrow, rounds: ["ou", "lu", "att", "yin", "odo", "hec", "vet"], bonus_letter: "f" });
     await page.reload();
-    await expect(first).toContainText("to approve");
+    await expect(first).toContainText("No Tilt yet.");
+    await add("letter-values", { format: 1, game_id: "letter-values", date: tomorrow, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 } });
+    await page.reload();
+    await expect(first).toContainText("to fill");
     await expect(page.getByText(/^Tomorrow /)).toHaveCount(0);
-    await expect(days.getByRole("button", { name: /Not drafted/ })).toHaveCount(warning.drafted ? slots : slots - 1);
-    await expect(days.getByRole("button", { pressed: true })).toHaveCount(1);
     await phone.reload();
     await expect(phone.getByRole("navigation", { name: "Admin" }).getByRole("button", { name: /Puzzles/ })).toBeVisible();
     await expect(phone.getByText(/^Tomorrow /)).toHaveCount(0);
   } finally {
-    await DB.query("delete from private.puzzle where game_id = 'offbeat' and puzzle_date = $1::date", [tomorrow]);
+    await DB.query("delete from private.puzzle where puzzle_date = $1::date", [tomorrow]);
   }
 });

@@ -1,8 +1,8 @@
 /* Puzzles (round 10, board 1): the days as a row of buttons, the chosen one marked; in the new look (M14 14b-8d) the days are flat
    buttons, the chosen one in the soft fill as the sidebar's current item is. */
 .days {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
   gap: 6px;
 }
 
@@ -11,6 +11,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
+  height: auto;
+  padding-block: 10px;
   margin: 0;
   font-weight: 600;
 }
@@ -18,6 +20,20 @@
 .days .chosen {
   background: var(--soft);
   font-weight: 800;
+}
+
+/* A game's state on a day: its icon, then the word. */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* What is done to the whole week at once. */
+.week {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .dayHead {
@@ -48,22 +64,35 @@
 }
 
 /* The day's description beside it takes the room, so the button's label would otherwise break in two (14b-8d). */
-.approve button {
+.approve button,
+.approve a {
   white-space: nowrap;
 }
 
-.fixFirst {
-  color: var(--danger);
-  font-size: var(--text-caption);
-  font-weight: 700;
-}
-
-/* Game 2's day, under game 1's: a card, its sets of letters as chips (M16 16c-2). */
-.gameDays {
+/* Fragments' sets of letters, a line each: the letters, how many words hold them, and Draw again at the right edge. */
+.sets {
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sets li,
+.bonus {
+  display: flex;
+  align-items: center;
   gap: 12px;
-  margin-top: 24px;
+}
+
+.sets b {
+  min-width: 3ch;
+}
+
+.sets span,
+.bonus span {
+  flex: 1;
 }
 
 .rounds {

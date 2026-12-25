@@ -1,10 +1,7 @@
 // Fragments' test-run route against the local stack (`npm run test:db`; docs/milestones/M15-15f-fragments-test-run.md,
-// 15f-2): who may use it, a draft or an approved day played by its date, a draft refused with its problems, a whole test
+// 15f-2): who may use it, an approved day played by its date, a whole test
 // day judged and scored as the real routes judge and score the same day, and nothing written. The days and their words
-// are this file's own, as the real list isn't in git; the draft files are written to content/substrings for this file and
-// removed afterwards.
-import { existsSync, mkdirSync, readdirSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// are this file's own, as the real list isn't in git.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as nextRoute } from "@/app/api/substrings/next/route";
 import { GET as stateRoute } from "@/app/api/substrings/route";
@@ -22,23 +19,15 @@ vi.mock("next/headers", () => import("@/test/request-scope").then((m) => m.nextH
 vi.mock("next/server", () => import("@/test/request-scope").then((m) => m.nextServer()));
 
 const RUN = Date.now().toString(36);
-const DRAFTS = join(process.cwd(), "content", "substrings");
 const ROUNDS = ["zx", "zy", "zqp", "zrs", "ztv", "zwu", "zkl"];
 // Three rounds have words of their own, for a missed round's examples; zqp's has a fourth that doesn't make the three.
 const WORDS = ["azxb", "azxzyb", "azyb", "azqpb", "bzqpc", "czqpd", "dzqpeeee", "azrsb", "ajzklb", "azwub", "azwuc", "azwud", "aztvb", "aztvc", "aztvd"];
-// A day whose third round differs from ROUNDS', to tell which of a draft and an approved day was played.
-const OTHER_ROUNDS = ["zx", "zy", "zqq", "zrr", "ztt", "zww", "zkk"];
 let today = "";
 let approved = "";
-let drafted = "";
-let both = "";
-let badDraft = "";
 let nothing = "";
 const sessions = new Map<string, Map<string, string>>();
-let createdFolder = false;
-const files: string[] = [];
 
-type Body = { ok: boolean; run?: SubstringRun; outcome?: string; word?: string; played?: string; error?: string; problems?: string[] };
+type Body = { ok: boolean; run?: SubstringRun; outcome?: string; word?: string; error?: string; problems?: string[] };
 const call = async (response: Promise<Response>) => {
   const r = await response;
   return { status: r.status, body: (await r.json()) as Body };
@@ -48,14 +37,6 @@ const play = (date: string, { words = [], open = false, text = null }: Moves = {
   call(POST(apiRequest("/api/admin/test/substrings", { method: "POST", body: { date, words, open, text } })));
 
 const dayOf = (date: string, rounds: string[]) => ({ format: 1, game_id: SUBSTRINGS_ID, date, rounds, bonus_letter: "j" });
-const writeDraft = (date: string, content: unknown) => {
-  const file = join(DRAFTS, `${date}.json`);
-  if (existsSync(file)) throw new Error(`${file} exists; this test writes its own draft there`);
-  writeFileSync(file, JSON.stringify(content));
-  files.push(file);
-  return file;
-};
-
 // What a test run must leave as it was ("Nothing at all", the ticket's answer 3).
 const TABLES = ["puzzle", "run", "question_open", "round_word", "round_reject", "points_ledger", "guest_run", "dictionary_word"];
 async function counts(): Promise<number[]> {
@@ -77,30 +58,23 @@ beforeAll(async () => {
   useLocalStack();
   const db = getPool();
   const { rows } = await db.query<Record<string, string>>(
-    `select private.today()::text as today, (private.today() + 470)::text as approved, (private.today() + 471)::text as drafted,
-            (private.today() + 472)::text as both, (private.today() + 473)::text as "badDraft", (private.today() + 474)::text as nothing`,
+    `select private.today()::text as today, (private.today() + 470)::text as approved, (private.today() + 471)::text as nothing`,
   );
-  ({ today, approved, drafted, both, badDraft, nothing } = rows[0]);
-  const taken = await db.query("select 1 from private.puzzle where game_id = $1 and puzzle_date = any($2::date[])", [SUBSTRINGS_ID, [today, approved, both]]);
+  ({ today, approved, nothing } = rows[0]);
+  const taken = await db.query("select 1 from private.puzzle where game_id = $1 and puzzle_date = any($2::date[])", [SUBSTRINGS_ID, [today, approved]]);
   if (taken.rowCount) throw new Error("today's and the test dates' game 2 days must be free: this test adds its own");
-  for (const date of [today, approved, both]) {
-    await db.query("insert into private.puzzle (game_id, puzzle_date, content) values ($1, $2::date, $3)", [SUBSTRINGS_ID, date, dayOf(date, date === both ? OTHER_ROUNDS : ROUNDS)]);
+  for (const date of [today, approved]) {
+    await db.query("insert into private.puzzle (game_id, puzzle_date, content) values ($1, $2::date, $3)", [SUBSTRINGS_ID, date, dayOf(date, ROUNDS)]);
   }
   await db.query("insert into private.dictionary_word (word_key, spelling, plain, everyday) select w, w, w, true from unnest($1::text[]) as w on conflict do nothing", [WORDS]);
   // A word whose spelling isn't its letters, so what is shown is the list's, as the real game shows it.
   await db.query("update private.dictionary_word set spelling = 'azy-b', plain = 'azy-b' where word_key = 'azyb'");
-  createdFolder = !existsSync(DRAFTS);
-  mkdirSync(DRAFTS, { recursive: true });
-  writeDraft(drafted, dayOf(drafted, ROUNDS));
-  writeDraft(both, dayOf(both, ROUNDS));
 });
 
 afterAll(async () => {
-  for (const file of files) rmSync(file, { force: true });
-  if (createdFolder && existsSync(DRAFTS) && readdirSync(DRAFTS).length === 0) rmdirSync(DRAFTS);
   const db = getPool();
   await db.query("delete from auth.users where email like $1", [`${RUN}-ftr%@example.test`]);
-  await db.query("delete from private.puzzle where game_id = $1 and puzzle_date = any($2::date[])", [SUBSTRINGS_ID, [today, approved, both]]);
+  await db.query("delete from private.puzzle where game_id = $1 and puzzle_date = any($2::date[])", [SUBSTRINGS_ID, [today, approved]]);
   await db.query("delete from private.dictionary_word where word_key = any($1)", [WORDS]);
   await db.end();
 });
@@ -116,17 +90,6 @@ describe("who may play a Fragments test run", () => {
     const response = await call(POST(apiRequest("/api/admin/test/substrings", { method: "POST", body: { date: "not a date" } })));
     expect(response).toEqual({ status: 403, body: { ok: false, error: "admins_only" } });
   });
-
-  it("reads no draft for a player who isn't an admin: a date with a broken draft is only refused", async () => {
-    useSession(await sessionFor("player"));
-    const file = writeDraft(badDraft, dayOf(badDraft, ["zx", "zy", "zqp", "zrs", "ztv", "zwu", "zjl"]));
-    try {
-      expect(await play(badDraft)).toEqual({ status: 403, body: { ok: false, error: "admins_only" } });
-    } finally {
-      rmSync(file);
-      files.pop();
-    }
-  });
 });
 
 describe("what a test run plays", () => {
@@ -137,40 +100,13 @@ describe("what a test run plays", () => {
     expect(before.body.run).toMatchObject({ status: "not_started", total: 7, bonusLetter: null, open: null, rounds: [] });
     const { body } = await play(approved, { open: true });
     expect(body.run).toMatchObject({ status: "in_progress", bonusLetter: "j", open: { index: 0, letters: "zx" }, score: { total: 0 } });
-    expect(body.played).toBe("approved");
     // The 20 seconds from the database's own rule, as if opened now.
     expect(body.run!.open!.msLeft).toBeGreaterThan(19_000);
     for (const letters of ROUNDS.slice(1)) expect(JSON.stringify(body.run)).not.toContain(`"${letters}"`);
   });
 
-  it("plays a draft by its date, though no day is approved for it", async () => {
-    const { body } = await play(drafted, { open: true });
-    expect(body.run!.open).toMatchObject({ index: 0, letters: "zx" });
-    expect(body.played).toBe("draft");
-  });
-
-  it("plays the draft when a date has both, as the Puzzles page shows it", async () => {
-    // The approved day's third round is zqq; the draft's is zqp.
-    const { body } = await play(both, { words: ["azxb", null], open: true });
-    expect(body.run!.open).toMatchObject({ index: 2, letters: "zqp" });
-    expect(body.played).toBe("draft");
-  });
-
-  it("answers 404 no_puzzle for a date with neither", async () => {
+  it("answers 404 no_puzzle for a date with no approved day", async () => {
     expect(await play(nothing)).toEqual({ status: 404, body: { ok: false, error: "no_puzzle" } });
-  });
-
-  it("answers 422 puzzle_invalid, with the problems, for a draft the format refuses", async () => {
-    const file = writeDraft(badDraft, dayOf(badDraft, ["zx", "zy", "zqp", "zrs", "ztv", "zwu", "zjl"]));
-    try {
-      const response = await play(badDraft);
-      expect(response.status).toBe(422);
-      expect(response.body).toMatchObject({ ok: false, error: "puzzle_invalid" });
-      expect(response.body.problems).toEqual([`substrings/${badDraft}.json: bonus letter "j" is in "zjl"`]);
-    } finally {
-      rmSync(file);
-      files.pop();
-    }
   });
 
   it("answers 400 for moves that can't be, and 409 for a try on a round that isn't open", async () => {
@@ -292,7 +228,7 @@ describe("a whole test day, judged and scored as the real routes do", () => {
     await test.timeUp();
     await test.open();
     await test.try("azqpb");
-    await play(drafted, { words: [null, null, null, null, null, null, null] });
+    await play(approved, { words: [null, null, null, null, null, null, null] });
     expect(await counts()).toEqual(before);
   });
 });

@@ -17,7 +17,8 @@ import { BACK } from "./slide";
 import { SubstringsScreen, type SubstringsSource } from "./substrings";
 
 type Moves = { words: (string | null)[]; open: boolean };
-type TestResponse = { run: SubstringRun; outcome?: TryOutcome; played: "draft" | "approved" };
+type TestResponse = { run: SubstringRun; outcome?: TryOutcome };
+const LABEL = "Test run: nothing is saved";
 
 export function FragmentsTestScreen({ date }: { date: string }) {
   // Restart mounts the run again, from the rules; so does leaving it, as Next.js keeps this page hidden and its next Play
@@ -29,14 +30,9 @@ export function FragmentsTestScreen({ date }: { date: string }) {
 function TestRun({ date, onRestart }: { date: string; onRestart: () => void }) {
   const router = useRouter();
   const [playing, setPlaying] = useState(false);
-  const [played, setPlayed] = useState<TestResponse["played"] | null>(null);
   const moves = useRef<Moves>({ words: [], open: false });
   const source = useMemo<SubstringsSource>(() => {
-    const send = async (text: string | null = null) => {
-      const response = await api<TestResponse>("/api/admin/test/substrings", { method: "POST", body: { date, ...moves.current, text } });
-      setPlayed(response.played);
-      return response;
-    };
+    const send = (text: string | null = null) => api<TestResponse>("/api/admin/test/substrings", { method: "POST", body: { date, ...moves.current, text } });
     const open = () => {
       moves.current = { ...moves.current, open: true };
       return send();
@@ -57,7 +53,6 @@ function TestRun({ date, onRestart }: { date: string; onRestart: () => void }) {
       },
     };
   }, [date]);
-  const label = `Test run${played === "draft" ? " of the draft" : ""}: nothing is saved`;
   const restart = (
     <button type="button" onClick={onRestart}>
       Restart
@@ -74,7 +69,7 @@ function TestRun({ date, onRestart }: { date: string; onRestart: () => void }) {
           <ButtonLink href="/admin/puzzles" transitionTypes={BACK}>
             <span aria-hidden="true">‹ </span>Puzzles
           </ButtonLink>
-          <span className={kit.chip}>{label}</span>
+          <span className={kit.chip}>{LABEL}</span>
           {restart}
         </div>
       )}
@@ -85,7 +80,7 @@ function TestRun({ date, onRestart }: { date: string; onRestart: () => void }) {
             onLeave: back,
             label: (
               <p>
-                {label} {restart}
+                {LABEL} {restart}
               </p>
             ),
           }}

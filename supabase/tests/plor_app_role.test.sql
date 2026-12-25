@@ -110,6 +110,8 @@ select is(pg_temp.grants('plor_app'), array[
   -- The dictionary's everyday words, admins only, to draw a day of Tilt from (M28 28a). The key to a day's letter values,
   -- private.letter_values_key, is granted to nobody.
   'private.everyday_words(uuid) execute',
+  -- A day the site drafts, and one it fills itself when nobody approved any (M40).
+  'private.fill_lists() execute', 'private.fill_puzzle(jsonb) execute', 'private.fill_words() execute',
   'private.friend_request delete', 'private.friend_request insert', 'private.friend_request select',
   'private.friendship delete', 'private.friendship insert', 'private.friendship select',
   -- A player's favourite friends (M24 24a): each side sets its own flag on the pair's row, and no other column.
@@ -177,6 +179,7 @@ select is(pg_temp.grants('plor_app'), array[
   'private.live_room insert', 'private.live_room select', 'private.live_room.host_id update',
   'private.live_room.settings update',
   'private.live_suggestion_dismiss(uuid,text) execute',
+  'private.loaded_lists() execute',
   'private.missed_answer select',
   -- The reset countdown (M04 13c-4), and a live room's nudge (above).
   'private.next_reset() execute', 'private.nudge_live_room(bigint) execute',
@@ -219,6 +222,7 @@ select is(pg_temp.grants('plor_app'), array[
   'private.round_word select',
   'private.run insert', 'private.run select',
   'private.run_status select',
+  'private.substring_set select',
   'private.take_auth_attempt(text,text,integer,interval) execute',
   'private.thing_names(uuid[]) execute',
   'private.today() execute',
