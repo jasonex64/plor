@@ -12,7 +12,9 @@ import { thingId } from "../src/content/thing-id.ts";
 import { loadResearch } from "./base.ts";
 import { localStack } from "./slot.ts";
 
-const db = new pg.Client({ connectionString: localStack().databaseUrl });
+// The planner settings are for a stack whose answer tables an earlier test emptied: Postgres then plans the load and the removal for empty
+// tables, compares every row with every other, and passes the hooks' minute. No nested loops and no whole-table reads keep both to seconds.
+const db = new pg.Client({ connectionString: localStack().databaseUrl, options: "-c enable_nestloop=off -c enable_seqscan=off" });
 beforeAll(() => db.connect());
 afterAll(() => db.end());
 

@@ -26,7 +26,7 @@ New (12): pizza topping, ice cream flavor, fast food chain, sea creature, someth
 - [x] The 21 list files validate, each with `passes: 2` (`npm run content:validate`).
 - [x] Every name in their bank questions is on its list (the validator checks).
 - [x] Loaded on the local stack, each category's members equal its file (`scripts/research.db.test.ts`, over 42 keys).
-- [x] A day on a clock can be built from every one of the 42 lists (`src/app/api/admin/puzzles/clock/route.db.test.ts` and the draft's tests pass).
+- [x] A day on a clock can be built from every one of the 42 lists (one run over all 42; Evidence).
 
 ## Out of scope
 - A box on the admin page to suggest a question (inbox #260).
@@ -60,35 +60,43 @@ The nine categories' WordNet and Wikidata roots in `data/categories.json`, and t
 - `npm run content:validate`: `CONTENT OK content: 42 file(s)`. All 21 say `passes: 2`.
 - `npx vitest run scripts/research.db.test.ts --no-file-parallelism`: 76 passed, 42 of them "has exactly the answers of its list file", and 12 new typed answers accepted or refused.
 - The clock day, the draft, the fill and the Lists page over the new files: `npx vitest run src/app/api/admin/puzzles src/game/fill-today.db.test.ts src/app/api/admin/lists scripts/lists.db.test.ts scripts/hosted-lists.db.test.ts --no-file-parallelism`: 60 passed. `npm test`: 4,043 passed.
+- A day from every list: a copy of `clock/route.db.test.ts` with all 42 lists loaded and one more test, 14 days of three lists each with six rare examples per question: passed on 2026-12-25. The copy was thrown away, as loading 42 lists in a second file adds its time to every CI run.
+- The load on tables an earlier test emptied: `scripts/research.db.test.ts` timed out at 60 s, three runs of three, as Postgres planned for empty tables; with nested loops and whole-table reads off on that test's connection, 76 passed in 15 s from the same state. plor.app's tables are full, so its load is not planned this way.
 - A list whose answers plor.app does not have yet is never drafted or filled in: `private.loaded_lists` asks for a researched root, so the nine keys that exist there with old roots don't count (read in `20261225220000_draft_on_the_site.sql`).
 - Size, measured by loading on the local stack: 21 lists 16.4 MB, the 21 new ones 23.6 MB. plor.app's and riftmate's databases were 462 MB together on 2026-12-25, so about 486 MB of the Free plan's 500 after the load.
 
 | List | Answers | Common | Uncommon | Rare | Doubtful | Brands |
 |---|---|---|---|---|---|---|
-| sauce | 1039 | 44 | 328 | 667 | 69 | 203 |
-| pizza_topping | 922 | 46 | 158 | 718 | 33 | 26 |
-| ice_cream_flavor | 953 | 43 | 226 | 684 | 46 | 139 |
-| cocktail | 979 | 52 | 213 | 714 | 73 | 1 |
-| breakfast_food | 1103 | 41 | 352 | 710 | 26 | 237 |
-| fast_food_chain | 930 | 38 | 167 | 725 | 119 | 0 |
-| sea_creature | 1199 | 48 | 194 | 957 | 139 | 0 |
-| dog_breed | 921 | 45 | 233 | 643 | 27 | 0 |
-| flower | 989 | 53 | 194 | 742 | 46 | 0 |
-| furniture | 1024 | 38 | 278 | 708 | 116 | 258 |
-| clothing | 1051 | 57 | 202 | 792 | 79 | 15 |
-| toy | 754 | 49 | 228 | 477 | 77 | 294 |
-| bathroom_item | 814 | 36 | 150 | 628 | 54 | 168 |
-| packing_item | 867 | 61 | 239 | 567 | 25 | 11 |
-| job | 1520 | 60 | 311 | 1149 | 54 | 0 |
-| hobby | 1224 | 47 | 277 | 900 | 31 | 30 |
-| halloween_costume | 2035 | 48 | 380 | 1607 | 19 | 52 |
-| phobia | 456 | 34 | 140 | 282 | 28 | 0 |
-| cartoon_character | 2455 | 53 | 439 | 1963 | 126 | 0 |
-| mascot | 745 | 47 | 323 | 375 | 92 | 0 |
-| tabletop_game | 1330 | 55 | 269 | 1006 | 139 | 938 |
+| sauce | 1034 | 44 | 341 | 649 | 69 | 202 |
+| pizza_topping | 921 | 46 | 180 | 695 | 33 | 26 |
+| ice_cream_flavor | 950 | 42 | 247 | 661 | 46 | 138 |
+| cocktail | 977 | 52 | 222 | 703 | 73 | 1 |
+| breakfast_food | 1100 | 41 | 371 | 688 | 27 | 236 |
+| fast_food_chain | 929 | 38 | 167 | 724 | 118 | 0 |
+| sea_creature | 1199 | 48 | 210 | 941 | 143 | 0 |
+| dog_breed | 919 | 45 | 240 | 634 | 27 | 0 |
+| flower | 988 | 53 | 200 | 735 | 46 | 0 |
+| furniture | 1024 | 38 | 280 | 706 | 156 | 258 |
+| clothing | 1046 | 57 | 218 | 771 | 79 | 15 |
+| toy | 753 | 49 | 242 | 462 | 77 | 294 |
+| bathroom_item | 814 | 36 | 162 | 616 | 54 | 168 |
+| packing_item | 867 | 61 | 248 | 558 | 25 | 11 |
+| job | 1518 | 60 | 358 | 1100 | 54 | 0 |
+| hobby | 1224 | 47 | 303 | 874 | 31 | 30 |
+| halloween_costume | 2035 | 48 | 409 | 1578 | 19 | 52 |
+| phobia | 454 | 34 | 140 | 280 | 28 | 0 |
+| cartoon_character | 2455 | 53 | 472 | 1930 | 126 | 0 |
+| mascot | 743 | 47 | 323 | 373 | 91 | 0 |
+| tabletop_game | 1329 | 55 | 275 | 999 | 139 | 938 |
 
-23310 answers in all.
+23279 answers in all, 1461 of them marked doubtful.
 
 ## Review
-- Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+The `reviewer` agent, 2026-12-25, over the whole diff and every answer name in the 21 files. Each finding's fix:
+- `tabletop_game.json` was not in the file's own format, which failed `npm test`: rewritten with `formatList`.
+- "Every one of the 42 lists" was ticked on tests that load nine at most: run over all 42 (Evidence).
+- Slurs and ethnic caricatures: three answers and three answers' other names removed. The Aunt Jemima brand stays, marked doubtful, for the human to strike.
+- About 35 pairs of lines for one thing: merged, or their wrong other names removed.
+- 315 everyday answers marked rare: now uncommon. More will turn up; the Lists page re-ranks them.
+- Bare IKEA first names, furniture shops and river animals on the sea list: marked doubtful.
+- Deferred to ROADMAP "Next revision": the Lists page over lists not loaded yet, look-alike examples in some questions, and the skill's step 4.
