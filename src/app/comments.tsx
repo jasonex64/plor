@@ -19,6 +19,7 @@ import { PlayedIcons } from "./game-icons";
 import styles from "./comments.module.css";
 import { dayText, shiftDay } from "./day-text";
 import { Fold } from "./fold";
+import { FrameArt, framed } from "./frame";
 import { PostBox, characters } from "./post-box";
 import { errorText } from "./messages";
 import { ReactMenu, Reactions, reactionText } from "./reactions";
@@ -124,7 +125,7 @@ export function Comments({
     }
     const day = thread.date;
     setDraft("");
-    const comment = { id: `${PENDING}-${posted.current++}`, username, name, body, createdAt: new Date().toISOString(), played: thread.played, reactions: { counts: [], mine: null } };
+    const comment = { id: `${PENDING}-${posted.current++}`, username, name, frame: null, body, createdAt: new Date().toISOString(), played: thread.played, reactions: { counts: [], mine: null } };
     act(
       { date: day, type: "post", comment },
       {
@@ -224,7 +225,7 @@ export function Comments({
               <li
                 key={c.id}
                 data-comment={c.id}
-                className={arrived.has(c.id) ? `${kit.row} ${styles.comment} ${kit.fade}` : `${kit.row} ${styles.comment}`}
+                {...framed(arrived.has(c.id) ? `${kit.row} ${styles.comment} ${kit.fade}` : `${kit.row} ${styles.comment}`, c.frame)}
               >
                 <CommentContent
                   comment={c}
@@ -240,6 +241,7 @@ export function Comments({
                   }}
                   onReact={shownThread.canPost ? react : undefined}
                 />
+                <FrameArt frame={c.frame} />
               </li>
             );
           })}

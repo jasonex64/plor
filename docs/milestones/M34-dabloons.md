@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is merged and live (PR #365). 34e, 125 frames, the daily shop of 5 and the collection, is built overnight on the human's word (2026-12-25: "I give you permission to just do whatever's recommended and I'll review it later"; "You can do whatever you want, including merging."); it needs no database change. 34e's review fixes (Mermaid lagoon redrawn, 24 edge strips that ended mid-shape) are merged (PR #381, the human, 2026-12-25: "yes that's fine"). 34g, the human's review of the live shop (no frame moves its row's words, a preview, a catalog, rarity symbols, odds, a Shop tab, its own page heading), is built and merges on the human's word (2026-12-25: "merge"); it needs no database change. 34h, the founder's frame (listed in the shop, not for sale, the human's account alone), is built with one migration and waits on the human's word to merge.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is merged and live (PR #365). 34e, 125 frames, the daily shop of 5 and the collection, is built overnight on the human's word (2026-12-25: "I give you permission to just do whatever's recommended and I'll review it later"; "You can do whatever you want, including merging."); it needs no database change. 34e's review fixes (Mermaid lagoon redrawn, 24 edge strips that ended mid-shape) are merged (PR #381, the human, 2026-12-25: "yes that's fine"). 34g, the human's review of the live shop (no frame moves its row's words, a preview, a catalog, rarity symbols, odds, a Shop tab, its own page heading), is built and merges on the human's word (2026-12-25: "merge"); it needs no database change. 34h, the founder's frame (listed in the shop, not for sale, the human's account alone), is built with one migration and is merged and live (PR #390, 2026-12-25: "sure merge is good"). 34i (frames round comments and in the week's standings under the graph; a Founder tier under Plor's seal, counted as frame 126; 9,999,999 dabloons for the founder's account) is built, with one migration, and waits on the human's word to merge.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -51,6 +51,7 @@ Claude's calls, for the human to change:
 - **34e, the 100 frames, the daily shop and the collection:** the human judged 100 frames drawn flat (2026-12-25: "Other than that, I think we're good. We can implement it."), then, going to bed: "not all 100 are going to be available at once to buy. There's going to be a rotating shop every day. Rotating shop should have 5 frames, and it should be pretty much like random, but with odds. [...] And then just a way to equip the frames needs to be built on the site. Should be in the profile area, or like, yeah, where you have like a collection." Its own section is below.
 - **34g, the human's review of the live shop** (2026-12-25). Its own section is below.
 - **34h, the founder's frame** (2026-12-25). Its own section is below.
+- **34i, frames on comments and on the week's board** (2026-12-25). Its own section is below.
 
 ## Source
 - The human's words and answers above.
@@ -136,6 +137,19 @@ Answers 16 to 20 are Claude's picks (the human can change any):
 
 Who uses it: every signed-in player. What breaks without it: a framed row's name starts further right than its neighbours'; a player buys a frame without seeing it on a profile, can't tell what else exists to save for, and reads rarity only as a word.
 
+## Design (34i; frames on comments and the week's board, 2026-12-25)
+The human, wearing the founder's frame on the live site: "i see but it should also appear in comments, group leaderboards as well and my fram eisnt reflected there". It replaces answer 6's "not on comments".
+
+**Who uses this?** Every player who wears a frame, and everyone who reads their comments or a week's board. **What breaks without it?** A frame bought with a week's dabloons shows on Today's and Yesterday's rows only: a week's board is a graph with no rows, and comments, where a player is seen most, show none.
+
+24. **Comments wear their author's frame**, in a day's thread and in the feed, as a board row does: the row is the comment's own, the art drawn against it. A comment just posted has none until the thread is read again, once Undo's time is over.
+25. **The week's board** (the human, on a card, over "Framed rows under the graph" and "Leave the weekly graph alone"): "Framed rows replace Show table". The button beside a week's date chip now reads Show standings and opens that week's ranked rows, each in its frame, under the graph. The table of running totals by day is gone; the graph still shows each day. *Claude's decision:* the button's words, since it no longer opens a table.
+
+26. **The founder's tier and the count** (the human, 2026-12-25): "The founder should just have like a founder tier, and then instead of a legendary like icon like the rest of them, the icon should just be like the plur stamp. And it says blank out of 125 frames. Technically, it still counts as a frame, so it should be 126. And I own one of them." The chip reads Founder under the frame's own seal, Plor's three petals in white on the seal's red; the collection counts every frame owned of all 126. It replaces 34h's count of 125.
+27. **The founder's dabloons** (the human, 2026-12-25): "Also give me 9999999 doubloons because I'm the creator of the app." One payment of 9,999,999 to the account `jasonex64`, by a migration, as 34h's frame was given. *Claude's decisions:* it is added to the balance, not the balance set to it, as "give me" reads and as the ledger works (a sum of payments); it is a reason of its own, `founder`, which the app never pays; and it is marked as shown, since the pop-up draws a day's, a week's or a mission's pay. Marking it shown also marks any older payment the pop-up had not shown yet.
+
+Not in 34i: the Members list of a group, Friends today, and the friends list keep plain rows; the human named comments and boards.
+
 ## Design (34h; the founder's frame, 2026-12-25)
 The human: "give me a founder only frame (it can be listed in the shop as unavailable to buy) i want it to have a few motifs like a manta ray i want it to look ethereal and try a few diff styles besides the basic line art one". Then, over five rounds of drawings (`docs/research/mocks/34e/founder.py` keeps every round): "i want some floral elements to it as well, and a puzzle motif. maybe in a inkwash style"; "there should be a motif to say im the creator it doesnt have to be so nail-onthehead like a crown"; "go brushstroke style, with the plor logo being on the corner bottom left and a bit bigger [...] kind of like a nice water temple/shrine the paintbrush is cool it can be kinda diagonal along the vertical edge"; "lets do moonlit shrine, and then add a bird/heron somewhere and then do more florals. the manta ray is a bit wide as well maybe have a few like a school and make it less fat". Asked whether "founder only" is their account alone: "yeah just my account u can build it".
 
@@ -203,6 +217,13 @@ Who uses it: the human, on every board and their profile; every player sees it i
 - [x] The catalog lists it under "Founder" with "Not for sale" and no button but its preview, which shows no rarity (`e2e/shop.e2e.ts`, `@visual`).
 - [x] Its row moves nothing and keeps its words at 4.5:1 in Paper and Night (`e2e/shop.e2e.ts`, with the other 125); its drawing passes `src/app/frame-art.test.ts`; `node measure.mjs F12 F12` gives 0 over 20px.
 
+34i:
+- [x] A comment carries the frame its author wears, or none, in the thread, in the feed and in the answer to a post (`src/app/api/comments/route.db.test.ts`).
+- [x] A framed comment draws its art in a group's thread and in the feed, its words inside the row, with no sideways scroll, at phone and computer size (`e2e/shop.e2e.ts`, `@visual`).
+- [x] Show standings opens a week's ranked rows under its graph and Hide standings shuts them (`e2e/leaderboard-graph.e2e.ts`); the rows are the board's own, which wear frames (`e2e/shop.e2e.ts`, "This week").
+- [x] The founder's chip reads Founder under a seal of three petals, with no rarity (`e2e/shop.e2e.ts`, `@visual`), and the collection counts all frames owned of `FRAMES.length`, 126 (the same file).
+- [x] The ledger takes a `founder` payment on any day, once a day, and still refuses an unknown reason (`supabase/tests/dabloons.test.sql`). The migration's payment, run in a rolled-back transaction against a local account named `jasonex64` with 10 dabloons: balance 10,000,009, nothing left for the pop-up.
+
 ## Out of scope
 - Pay for live games: they pay through weekly missions (34f, `M34-34f-missions.md`).
 - Spins, comment frames, emotes, buying with money, trading, gifts.
@@ -223,6 +244,7 @@ Who uses it: the human, on every board and their profile; every player sees it i
 | 4%, 12%, 30% | a slot's chance of a legendary, then an epic, then a rare | 34e, answer 8, Claude's overnight decision |
 | 180, 150, 120 points; 12 friends | the preview's made-up board and profile (34g) | 150 is the shop sample's (34d's mock); the rest are Claude's, 30 either side and a plausible count |
 | #2e9e5b, #2f7fd6, #8b5bd6, #d6951a | the rarity symbols' green, blue, purple and gold (34g) | Claude's call, by eye on a chip in Paper and Night; the name is beside each |
+| 9,999,999 | the founder's payment (34i) | the human: "give me 9999999 doubloons" |
 | 0 | what the founder's frame costs (34h) | it is given: "a founder only frame" |
 | 22px | room above and below a framed row | "about 20px", the human's pick, plus the ring's 2px past it |
 | 2.4 s, 2 s, 4 s | how long the daily, all-three and weekly pop-ups stay | the mock, by eye |
@@ -239,7 +261,7 @@ What that comes to: a player who finishes all three games every day makes 245 in
 5. 34d's questions, then its own section.
 
 ## Removes
-34b to 34d: nothing, no code is replaced. 34e removes `src/app/frame-art.tsx` (the eight old drawings and their shared textures, `FrameDefs` in the shell), each old frame's rules in `frame.module.css`, the `common` price, and the shop's card per tier. 34g removes the side room a framed row kept (`docs/research/mocks/34e/sides.json`, `export.py`'s `SIDES` and its side rule, `measure.mjs`'s side measuring, the side-room test in `frame-art.test.ts`), Ticket's own padding, the shop's "Shop" h2 and its "‹ Me" link. 34h removes nothing: the price rule is widened for one frame, no code is replaced.
+34b to 34d: nothing, no code is replaced. 34e removes `src/app/frame-art.tsx` (the eight old drawings and their shared textures, `FrameDefs` in the shell), each old frame's rules in `frame.module.css`, the `common` price, and the shop's card per tier. 34g removes the side room a framed row kept (`docs/research/mocks/34e/sides.json`, `export.py`'s `SIDES` and its side rule, `measure.mjs`'s side measuring, the side-room test in `frame-art.test.ts`), Ticket's own padding, the shop's "Shop" h2 and its "‹ Me" link. 34h removes nothing: the price rule is widened for one frame, no code is replaced. 34i removes `RaceTable` (`race.tsx`) and its styles (`race.module.css`, `.scroll`, `.table`, `.yourRow`, `.foundRow`): the week's running totals as a table.
 
 ---
 
@@ -257,9 +279,13 @@ What that comes to: a player who finishes all three games every day makes 245 in
 | The drawings: Bedtime and Paper cranes tint the row 6% | No tint | Answer 13: a row keeps its theme's fill, so its words keep the theme's contrast |
 | 34h. The drawing (`founder.py`, round five) | The same, through `export.py` | No difference |
 | 34d: "nothing is free", every purchase costs more than 0 | The founder's frame alone may be a row at 0 | It is given, and a price would come off the human's balance |
+| Answer 6: a frame shows "not on comments" | Comments wear their author's frame (34i) | The human, 2026-12-25, above |
+| M19, answers 17 and 25: Show table, the week's running totals by day | Show standings, the week's ranked rows in their frames | The human, 2026-12-25: "Framed rows replace Show table" |
 | Answer 6: "every frame is in the shop all the time", common 250 | A daily five; no common tier | The human, 2026-12-25, above |
 
 ## Evidence
+34i, 2026-12-25, in a cloud container against the local stack (the CI run and its `e2e-videos` are on the PR): `npx vitest run src/app/api/comments/route.db.test.ts --no-file-parallelism`, 11 passed (the new test failed, 1 of 11, with the server change stashed); `npx playwright test e2e/shop.e2e.ts e2e/leaderboard-graph.e2e.ts`, passed at phone and computer size; `npm test`, lint and tsc as the PR says.
+
 34h, 2026-12-25, in a cloud container against the local stack (the CI run and its `e2e-videos` are on the PR):
 - `npm test`: 4,023 passed. `npm run lint`, `npx tsc --noEmit`: clean. `npm run test:sql`: PASS (it first failed on "nothing is free" when the rule was widened to every frame; the rule now frees the founder's alone).
 - `npx vitest run src/dabloons/shop.plor-app.db.test.ts src/app/api/shop/routes.db.test.ts --no-file-parallelism`: passed.

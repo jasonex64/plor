@@ -6,11 +6,10 @@
 // description, open to everyone (WAI Complex Images, "Long descriptions"; answer 17).
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Week } from "@/friends/leaderboard";
-import { layout, running, summary, type RacePlayer } from "./race-layout";
+import { layout, summary, type RacePlayer } from "./race-layout";
 import { useMinWidth } from "./min-width";
 import styles from "./race.module.css";
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const players = (week: Week): RacePlayer[] =>
   week.entries.map((e) => ({ key: e.username, name: e.you ? "You" : e.name, you: e.you, daily: e.daily }));
@@ -93,38 +92,6 @@ export function Race({ label, week, picked, onPick }: { label: string; week: Wee
           ))}
         </svg>
       )}
-    </div>
-  );
-}
-
-// The running totals by place, a dash on a day the viewer is still playing (answer 28); it scrolls inside its own box
-// with the names held at its left (answer 20).
-export function RaceTable({ label, week, picked }: { label: string; week: Week; picked: string | null }) {
-  return (
-    <div className={styles.scroll}>
-      <table className={styles.table}>
-        <caption className="sr-only">{label}, running totals by day</caption>
-        <thead>
-          <tr>
-            <th scope="col">Player</th>
-            {DAYS.slice(0, week.days).map((d) => (
-              <th key={d} scope="col">
-                {d}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {week.entries.map((e) => (
-            <tr key={e.username} className={e.you ? styles.yourRow : e.username === picked ? styles.foundRow : undefined}>
-              <th scope="row">{e.you ? "You" : e.name}</th>
-              {running(e.daily).map((sum, i) => (
-                <td key={i}>{week.hidden.includes(i) ? "–" : sum}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }

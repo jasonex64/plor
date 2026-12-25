@@ -23,7 +23,7 @@ import { dayText } from "./day-text";
 import { FindPlayer } from "./find-player";
 import { errorText } from "./messages";
 import { useOpen } from "./open";
-import { Race, RaceTable, hiddenText } from "./race";
+import { Race, hiddenText } from "./race";
 import raceStyles from "./race.module.css";
 import { Line, Skeleton } from "./skeleton";
 
@@ -345,7 +345,8 @@ function TodayStandings({ board, game, average }: { board: TodayBoard; game: Cho
   );
 }
 
-// A week as its rows or, in Graph, its race (answers 5 and 15), with Show table beside its chip (answers 17 and 25).
+// A week as its rows or, in Graph, its race (answers 5 and 15), with Show standings beside its chip: the same ranked rows
+// under the graph, each in the frame its player wears (M34 34i; human, 2026-12-25: "Framed rows replace Show table").
 function Standings(props: { label: string; week: Week; graph: boolean; picked: string | null; onPick: (key: string | null) => void }) {
   const { label, week, graph, picked, onPick } = props;
   const [table, setTable] = useState(false);
@@ -360,7 +361,7 @@ function Standings(props: { label: string; week: Week; graph: boolean; picked: s
           <span className={kit.chip}>From {dayText(week.from)}</span>
           {drawn && (
             <button type="button" className={kit.link} aria-expanded={table} onClick={() => setTable(!table)}>
-              {table ? "Hide table" : "Show table"}
+              {table ? "Hide standings" : "Show standings"}
             </button>
           )}
         </div>
@@ -369,7 +370,7 @@ function Standings(props: { label: string; week: Week; graph: boolean; picked: s
       {graph && week.days === 0 && <p className={raceStyles.empty}>The first points arrive Tuesday, once Monday is over.</p>}
       {drawn && <Race label={label} week={week} picked={picked} onPick={onPick} />}
       {drawn && week.hidden.length > 0 && <p className={styles.note}>{hiddenText(week.hidden)}</p>}
-      {drawn && table && <RaceTable label={label} week={week} picked={picked} />}
+      {drawn && table && <Entries entries={week.entries} />}
     </section>
   );
 }

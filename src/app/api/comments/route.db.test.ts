@@ -10,6 +10,7 @@ import { finishTodaysRun, startTodaysRun } from "@/test/clock-routes";
 import { signIn, useLocalStack, useSession } from "@/test/local-stack";
 import { ensurePuzzle, removeFixtures } from "@/test/puzzles";
 import { apiRequest } from "@/test/request-scope";
+import { GET as feedRoute } from "../feed/items/route";
 import { POST as deleteRoute } from "./delete/route";
 import { POST as reportRoute } from "./report/route";
 import { GET as threadRoute, POST as postRoute } from "./route";
@@ -121,6 +122,22 @@ describe("comments on the day's game", () => {
     expect(bodies(await thread())).toEqual(["hello from b", "hello from d", "hello from a"]);
     useSession(players.d.session);
     expect(bodies(await thread())).toEqual(["hello from b", "hello from d"]);
+  });
+
+  // M34 34i: the frame a comment's author wears goes round the comment, in the thread and in the feed.
+  it("gives each comment the frame its author wears, or none", async () => {
+    await getPool().query("insert into private.dabloon_purchase (user_id, frame, price) values ($1, 'vines', 1)", [players.b.userId]);
+    await getPool().query("update private.profile set frame = 'vines' where user_id = $1", [players.b.userId]);
+    useSession(players.a.session);
+    const worn = (list: { body: string; frame: string | null }[]) => Object.fromEntries(list.map((c) => [c.body, c.frame]));
+    expect(worn((await thread()).body.thread.comments)).toEqual({ "hello from b": "vines", "hello from a": null });
+    const feed = await call(feedRoute(apiRequest("/api/feed/items", { method: "GET" })));
+    expect(worn(feed.body.feed.items)).toMatchObject({ "hello from b": "vines", "hello from a": null });
+    // A comment answers with its author's frame as it is posted.
+    useSession(players.b.session);
+    expect((await post("framed")).body.comment.frame).toBe("vines");
+    await getPool().query("update private.profile set frame = null where user_id = $1", [players.b.userId]);
+    await getPool().query("delete from private.comment where user_id = $1 and body = 'framed'", [players.b.userId]);
   });
 
   it(`refuses an empty comment or one over ${COMMENT_MAX_LENGTH} characters (D1), and the database agrees on the length`, async () => {

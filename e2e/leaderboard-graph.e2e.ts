@@ -123,7 +123,7 @@ const unscaled = (graph: Locator) =>
   graph.evaluate((svg) => Math.abs((svg as SVGSVGElement).viewBox.baseVal.width - svg.getBoundingClientRect().width) < 0.5);
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test("the Friends leaderboard switches to each week's race; a tap or Find picks a player; Show table lists it", async ({ browser }) => {
+test("the Friends leaderboard switches to each week's race; a tap or Find picks a player; Show standings lists it", async ({ browser }) => {
   test.slow();
   const page = await (await browser.newContext({ viewport: PHONE })).newPage();
   await withFriends(page, "gv");
@@ -225,22 +225,18 @@ test("the Friends leaderboard switches to each week's race; a tap or Find picks 
   await expect(find).toHaveValue("");
   await expect(find).toBeFocused();
 
-  // Show table: beside the date chip, 44px, a real table of running totals by place, scrolling inside its own box.
-  const show = week(page, "Last week").getByRole("button", { name: "Show table" });
+  // Show standings: beside the date chip, 44px, the week's ranked rows under the graph, where a frame is worn (M34 34i).
+  const show = week(page, "Last week").getByRole("button", { name: "Show standings" });
   await expect(show).toHaveAttribute("aria-expanded", "false");
   expect((await show.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(week(page, "Last week").getByRole("listitem")).toHaveCount(0);
   await show.click();
-  await expect(week(page, "Last week").getByRole("button", { name: "Hide table" })).toHaveAttribute("aria-expanded", "true");
-  const table = week(page, "Last week").getByRole("table");
-  await expect(table.getByRole("columnheader")).toHaveText(["Player", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
-  await expect(table.getByRole("row").nth(1)).toHaveText(["Ana", "5", "11", "14", "18", "24", "31", "36"].join(""));
-  await expect(table.getByRole("row").nth(2)).toHaveText(["You", "4", "7", "13", "18", "22", "28", "35"].join(""));
-  expect(await table.getByRole("rowheader").first().evaluate((th) => getComputedStyle(th).position)).toBe("sticky");
-  // A found player's row is bold.
-  await find.fill("Cleo");
-  expect(await table.getByRole("rowheader", { name: "Cleo" }).evaluate((th) => getComputedStyle(th).fontWeight)).toBe("800");
-  expect(await table.getByRole("rowheader", { name: "Bea" }).evaluate((th) => getComputedStyle(th).fontWeight)).toBe("400");
-  expect(await table.evaluate((t) => t.parentElement!.scrollWidth > t.parentElement!.clientWidth)).toBe(true);
+  await expect(week(page, "Last week").getByRole("button", { name: "Hide standings" })).toHaveAttribute("aria-expanded", "true");
+  const rows = week(page, "Last week").getByRole("listitem");
+  await expect(rows.nth(0)).toContainText("Ana");
+  await expect(rows.nth(0)).toContainText("36");
+  await expect(rows.nth(1)).toContainText("(you)");
+  await expect(rows.nth(1)).toContainText("35");
   expect(await noSidewaysScroll(page)).toBe(true);
   // The graph is redrawn at the new width once its resize observer reports it, a frame later.
   await page.setViewportSize({ width: 320, height: 700 });
@@ -278,7 +274,7 @@ test("a name typed in full that starts others picks it and still lists them all"
   await expect.poll(() => texts(last)).toContain("Bea 12");
 });
 
-test("a day the viewer is still playing is flat, struck through and noted, and '–' in the table (answer 28)", async ({ browser }) => {
+test("a day the viewer is still playing is flat, struck through and noted, and left out of the standings (answer 28)", async ({ browser }) => {
   test.slow();
   const page = await (await browser.newContext({ viewport: PHONE })).newPage();
   const viewer = await withFriends(page, "gh");
@@ -309,6 +305,6 @@ test("a day the viewer is still playing is flat, struck through and noted, and '
   const we = last.locator("text", { hasText: /^We$/ });
   expect(await we.evaluate((t) => getComputedStyle(t).textDecorationLine)).toBe("line-through");
   await expect(week(page, "Last week")).toContainText("Wednesday's points are hidden until you finish that run.");
-  await week(page, "Last week").getByRole("button", { name: "Show table" }).click();
-  await expect(week(page, "Last week").getByRole("table").getByRole("row").nth(1)).toHaveText(["Ana", "5", "11", "–", "15", "21", "28", "33"].join(""));
+  await week(page, "Last week").getByRole("button", { name: "Show standings" }).click();
+  await expect(week(page, "Last week").getByRole("listitem").first()).toContainText("33");
 });
