@@ -17,7 +17,10 @@ const admin = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 2
 const app = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 10, options: "-c role=plor_app" });
 const made: string[] = [];
 const users: string[] = [];
+const began = new Date();
 afterAll(async () => {
+  // What these matches' players wrote, kept though the rooms go.
+  await admin.query("delete from private.live_suggestion where last_at >= $1", [began]);
   await admin.query("delete from private.live_room where code = any($1)", [made]);
   await admin.query("delete from auth.users where id = any($1)", [users]);
   await admin.end();

@@ -4,14 +4,22 @@
   max-width: 360px;
 }
 
+/* Below the phone's top bar, 56px (shell.module.css, .top). */
 .error {
   position: sticky;
-  top: 8px;
+  top: 64px;
   z-index: 1;
   margin: 0;
   padding: 10px 12px;
+  border: 1px solid var(--line);
   border-radius: var(--r-small);
   background: var(--surface);
+}
+
+@media (min-width: 768px) {
+  .error {
+    top: 8px;
+  }
 }
 
 .form {
@@ -66,5 +74,6 @@
 
 .buttons {
   display: flex;
+  align-items: flex-start;
   gap: 8px;
 }

@@ -31,6 +31,11 @@ export function LiveGames() {
   const [error, setError] = useState<string | null>(null);
   const name = useId();
 
+  const choose = (id: typeof game) => {
+    setGame(id);
+    setError(null);
+  };
+
   const load = useCallback(() => api<LiveContent>("/api/admin/live", { method: "GET" }).then(setContent), []);
   useEffect(() => {
     load().catch((err) => setError(errorText(err)));
@@ -57,7 +62,7 @@ export function LiveGames() {
       <div role="radiogroup" aria-label="Game" className={`${board.switch} ${styles.games}`}>
         {GAMES.map((g) => (
           <label key={g.id} className={game === g.id ? `${board.choice} ${board.on}` : board.choice}>
-            <input type="radio" name={name} checked={game === g.id} onChange={() => setGame(g.id)} />
+            <input type="radio" name={name} checked={game === g.id} onChange={() => choose(g.id)} />
             {g.name}
           </label>
         ))}

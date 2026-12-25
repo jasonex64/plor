@@ -64,7 +64,16 @@ Planted's code words and the lines for late players stay in `src/live/planted/co
 | 36c: "a running match keeps each clipping by its place in the list" | by its ID, which is the same number for the first 96 | a list that can be edited has no fixed places |
 
 ## Evidence
-EVIDENCE
+Run on 2026-12-25 in the cloud container, after `main` (#383, #385, #386) was merged in:
+- `npx supabase db reset`: all 42 migrations apply in order to an empty database; `npm run migrations -- check`: `MIGRATIONS OK: 42 files`.
+- `npx supabase test db`: `Result: PASS`; `live_games_admin.test.sql` has 23 checks (who may change what, the floors, the gaps, the log).
+- `npx vitest run src/live src/app/api/admin/live --no-file-parallelism`: 10 files, 169 passed. The other tests without a database: 96 files, 4,070 passed.
+- `npx playwright test live-admin admin-area`: passed, `live-admin` at phone and desktop size.
+- `npx tsc --noEmit` and `npm run lint`: clean.
+- Not run here: the tests that join as a guest, whose bot check is blocked in the container. CI runs them.
 
 ## Review
-REVIEW
+The `reviewer` agent (Sonnet, fresh context), 2026-12-25. It compared the 96 rows with the old list: no difference.
+- **Blocking, fixed:** the migration copied the categories of rooms still here, whose players had been told they go with the room, and the human hadn't been asked. The copy is gone.
+- **Fixed too:** picks the server made for someone out of time were counted; the log of an edit and a removal had no test; a failed reload was told as a failed change; Save was open on an unchanged clipping.
+- **Found on the screenshots, fixed with a test that failed first:** on a phone what was wrong was told under the top bar, out of sight, and it stayed when the other game was chosen.

@@ -1,7 +1,7 @@
 // The admin's page of live games (docs/milestones/M33-33d-live-games-admin.md): an admin adds what a player wrote, reworded,
 // edits and removes a category, adds, edits and removes a clipping, and is told what is wrong with one; a player who isn't
 // an admin sees the refusal. Everything it adds is its own and removed at the end.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { Pool } from "pg";
 import { localStack } from "../scripts/slot.ts";
 import { RUN, signInAndPick } from "./players";
@@ -17,6 +17,16 @@ test.afterEach(async () => {
   await DB.query("delete from auth.users where email like $1", [EMAILS]);
 });
 test.afterAll(() => DB.end());
+
+// In sight, and not under the phone's top bar, which toBeInViewport doesn't notice.
+async function expectSeen(told: Locator) {
+  await expect(told).toBeInViewport();
+  const covered = (el: Element) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return !el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  };
+  await expect.poll(() => told.evaluate(covered)).toBe(false);
+}
 
 test("an admin changes what the live games are played with; a player can't", { tag: "@visual" }, async ({ page, browser }) => {
   // One of players' suggestions, as a match keeps them.
@@ -42,7 +52,11 @@ test("an admin changes what the live games are played with; a player can't", { t
   // One there already is refused, and says so.
   await categories.getByRole("textbox", { name: "Add a category" }).fill("pizza toppings");
   await categories.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "There's already one like that." })).toBeInViewport();
+  await expectSeen(page.getByRole("alert").filter({ hasText: "There's already one like that." }));
+  // What was wrong goes when the other game is looked at.
+  await page.getByText("Planted", { exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "There's already one like that." })).toHaveCount(0);
+  await page.getByText("Biggest Fan", { exact: true }).click();
   // Remove asks first.
   await row.getByRole("button", { name: /^Remove/ }).click();
   await row.getByRole("button", { name: /^Cancel/ }).click();
@@ -53,12 +67,13 @@ test("an admin changes what the live games are played with; a player can't", { t
   // Planted: a story without its gaps is refused and stays in its form; put right, it is the first in the list.
   await page.getByText("Planted", { exact: true }).click();
   const clippings = page.getByRole("region", { name: "Clippings" });
+  await expect(clippings).toBeVisible();
   await clippings.getByRole("button", { name: "New clipping" }).click();
   const form = clippings.getByRole("form", { name: "New clipping" });
   await form.getByRole("textbox", { name: "Headline" }).fill(`${RUN} goat wins`);
   await form.getByRole("textbox", { name: "Story" }).fill("A goat won. {A} It ate the prize.");
   await form.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "{A}, {B} and {C}" })).toBeInViewport();
+  await expectSeen(page.getByRole("alert").filter({ hasText: "{A}, {B} and {C}" }));
   await form.getByRole("textbox", { name: "Story" }).fill("A goat won. {A} It ate the prize. {B} Then the ribbon. {C} It slept well.");
   await form.getByRole("button", { name: "Save" }).click();
   await expect(form).toHaveCount(0);
