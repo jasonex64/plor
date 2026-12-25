@@ -159,7 +159,7 @@ test("a refused clipboard shows the link to copy, for a group and the result", a
   await page.getByLabel("New group's name").fill("Copy Club");
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
-  await openCard(page, "Members");
+  await openCard(page, "Invite players");
   await check("Share group link", new RegExp(`^${localStack().appUrl}/g/[A-Za-z0-9_-]{10}$`));
 
   await page.goto("/");
