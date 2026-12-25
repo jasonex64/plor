@@ -54,6 +54,7 @@ const MESSAGES: Record<string, string> = {
   // The shop (docs/milestones/M34-dabloons.md, 34d).
   not_enough_dabloons: "You don't have enough dabloons for that frame.",
   frame_owned: "You already have that frame.",
+  frame_not_offered: "That frame isn't in today's shop.",
   // Group invites (docs/milestones/M37-group-invites.md).
   group_invite_not_found: "That invite is already gone.",
   player_in_group: "That player is already in this group.",

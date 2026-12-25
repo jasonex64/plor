@@ -1,0 +1,506 @@
+{
+ "sb-vines": [
+  15,
+  15
+ ],
+ "sb-frost": [
+  4,
+  8
+ ],
+ "fa-gilded": [
+  31,
+  31
+ ],
+ "fa-neon": [
+  9,
+  12
+ ],
+ "fa-ticket": [
+  0,
+  0
+ ],
+ "fa-tape": [
+  0,
+  0
+ ],
+ "fa-molten": [
+  4,
+  4
+ ],
+ "fa-circuit": [
+  29,
+  29
+ ],
+ "fa-bamboo": [
+  11,
+  11
+ ],
+ "fa-rope": [
+  5,
+  5
+ ],
+ "fa-glass": [
+  13,
+  13
+ ],
+ "fa-castle": [
+  18,
+  27
+ ],
+ "fa-pixel": [
+  8,
+  8
+ ],
+ "fa-comic": [
+  13,
+  13
+ ],
+ "fa-film": [
+  5,
+  5
+ ],
+ "fa-vines-line": [
+  15,
+  15
+ ],
+ "fb-cherry": [
+  9,
+  9
+ ],
+ "fb-autumn": [
+  18,
+  19
+ ],
+ "fb-coral": [
+  51,
+  51
+ ],
+ "fb-mush": [
+  5,
+  5
+ ],
+ "fb-cactus": [
+  40,
+  40
+ ],
+ "fb-sunflower": [
+  13,
+  14
+ ],
+ "fb-honey": [
+  12,
+  13
+ ],
+ "fb-shell": [
+  13,
+  13
+ ],
+ "fb-rose": [
+  15,
+  15
+ ],
+ "fb-lily": [
+  12,
+  10
+ ],
+ "fb-feather": [
+  28,
+  28
+ ],
+ "fb-pine": [
+  4,
+  4
+ ],
+ "fb-jungle": [
+  32,
+  50
+ ],
+ "fb-wheat": [
+  29,
+  29
+ ],
+ "fb-lavender": [
+  23,
+  23
+ ],
+ "fc-storm": [
+  18,
+  12
+ ],
+ "fc-wave": [
+  4,
+  56
+ ],
+ "fc-stars": [
+  3,
+  3
+ ],
+ "fc-aurora": [
+  14,
+  14
+ ],
+ "fc-sunrise": [
+  16,
+  16
+ ],
+ "fc-moon": [
+  14,
+  14
+ ],
+ "fc-rainbow": [
+  34,
+  33
+ ],
+ "fc-comet": [
+  4,
+  12
+ ],
+ "fc-geode": [
+  28,
+  28
+ ],
+ "fc-dunes": [
+  14,
+  14
+ ],
+ "fc-obsidian": [
+  29,
+  29
+ ],
+ "fc-rain": [
+  12,
+  22
+ ],
+ "fc-wind": [
+  8,
+  8
+ ],
+ "fc-orbit": [
+  5,
+  10
+ ],
+ "fc-nebula": [
+  13,
+  13
+ ],
+ "fd-chain": [
+  16,
+  16
+ ],
+ "fd-brass": [
+  30,
+  30
+ ],
+ "fd-film": [
+  8,
+  10
+ ],
+ "fd-candy": [
+  7,
+  7
+ ],
+ "fd-donut": [
+  15,
+  15
+ ],
+ "fd-bricks": [
+  24,
+  24
+ ],
+ "fd-paint": [
+  8,
+  12
+ ],
+ "fd-scroll": [
+  22,
+  22
+ ],
+ "fd-books": [
+  5,
+  5
+ ],
+ "fd-cards": [
+  10,
+  8
+ ],
+ "fd-roller": [
+  30,
+  30
+ ],
+ "fd-music": [
+  2,
+  2
+ ],
+ "fd-marquee": [
+  44,
+  44
+ ],
+ "fd-finish": [
+  20,
+  7
+ ],
+ "fd-scarf": [
+  10,
+  9
+ ],
+ "se-dragon": [
+  10,
+  39
+ ],
+ "fe-royal": [
+  12,
+  9
+ ],
+ "fe-angel": [
+  36,
+  36
+ ],
+ "fe-imp": [
+  30,
+  32
+ ],
+ "fe-pirate": [
+  6,
+  6
+ ],
+ "fe-runes": [
+  5,
+  5
+ ],
+ "fe-dojo": [
+  24,
+  34
+ ],
+ "fe-pharaoh": [
+  7,
+  8
+ ],
+ "fe-viking": [
+  8,
+  27
+ ],
+ "fe-haunted": [
+  7,
+  8
+ ],
+ "fe-pumpkin": [
+  7,
+  7
+ ],
+ "fe-lights": [
+  8,
+  8
+ ],
+ "fe-phoenix": [
+  36,
+  36
+ ],
+ "fe-holo": [
+  16,
+  16
+ ],
+ "fe-champ": [
+  34,
+  34
+ ],
+ "ff-ness": [
+  36,
+  32
+ ],
+ "ff-bed": [
+  7,
+  7
+ ],
+ "ff-west": [
+  7,
+  27
+ ],
+ "ff-fire": [
+  17,
+  11
+ ],
+ "ff-pickle": [
+  5,
+  5
+ ],
+ "ff-cat": [
+  10,
+  10
+ ],
+ "ff-wiz": [
+  8,
+  9
+ ],
+ "ff-sew": [
+  8,
+  9
+ ],
+ "ff-arcade": [
+  8,
+  8
+ ],
+ "ff-botan": [
+  5,
+  6
+ ],
+ "ff-crane": [
+  7,
+  7
+ ],
+ "ff-chess": [
+  7,
+  7
+ ],
+ "ff-deco": [
+  20,
+  20
+ ],
+ "ff-sushi": [
+  5,
+  5
+ ],
+ "ff-camp": [
+  5,
+  5
+ ],
+ "ff-robot": [
+  5,
+  33
+ ],
+ "ff-ufo": [
+  5,
+  47
+ ],
+ "ff-dino": [
+  34,
+  34
+ ],
+ "ff-coffee": [
+  41,
+  5
+ ],
+ "ff-skate": [
+  6,
+  7
+ ],
+ "ff-tiki": [
+  37,
+  6
+ ],
+ "ff-bday": [
+  4,
+  37
+ ],
+ "ff-koi": [
+  8,
+  9
+ ],
+ "ff-hoops": [
+  5,
+  5
+ ],
+ "ff-disco": [
+  7,
+  8
+ ],
+ "fh-rocket": [
+  4,
+  4
+ ],
+ "fh-boba": [
+  4,
+  4
+ ],
+ "fh-pizza": [
+  5,
+  5
+ ],
+ "fh-light": [
+  4,
+  4
+ ],
+ "fh-rail": [
+  4,
+  4
+ ],
+ "fh-polaroid": [
+  5,
+  5
+ ],
+ "fh-vinyl": [
+  4,
+  4
+ ],
+ "fh-volcano": [
+  5,
+  5
+ ],
+ "fh-jelly": [
+  7,
+  8
+ ],
+ "fh-bfly": [
+  4,
+  4
+ ],
+ "fh-mermaid": [
+  4,
+  36
+ ],
+ "fh-knight": [
+  5,
+  5
+ ],
+ "fh-slime": [
+  5,
+  5
+ ],
+ "fh-fish": [
+  4,
+  4
+ ],
+ "fh-icecream": [
+  4,
+  4
+ ],
+ "fh-safari": [
+  33,
+  4
+ ],
+ "fh-penguin": [
+  4,
+  4
+ ],
+ "fh-frog": [
+  4,
+  4
+ ],
+ "fh-detect": [
+  4,
+  4
+ ],
+ "fh-carnival": [
+  7,
+  8
+ ],
+ "fh-lantern": [
+  8,
+  9
+ ],
+ "fh-synth": [
+  7,
+  8
+ ],
+ "fh-tv": [
+  5,
+  5
+ ],
+ "fh-green": [
+  4,
+  4
+ ],
+ "fh-hoard": [
+  7,
+  8
+ ]
+}

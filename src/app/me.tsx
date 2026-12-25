@@ -12,6 +12,7 @@ import { Avatar } from "./avatar";
 import { Bio, BioForm, EditBio } from "./bio";
 import { Emblem } from "./emblem";
 import { errorText } from "./messages";
+import { Collection } from "./collection";
 import { FrameArt, framed } from "./frame";
 import kit from "./kit.module.css";
 import { CountUp } from "./count-up";
@@ -30,10 +31,12 @@ const dateText = (date: string, options: Intl.DateTimeFormatOptions) =>
 export function MeStats({ timeUps }: { timeUps: number }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The frame put on or taken off in the collection since the stats were read (M34 34e); stats read again are newer.
+  const [worn, setWorn] = useState<Me["frame"] | undefined>(undefined);
   // The bio's form (docs/milestones/M38-bios.md): not opened yet, open, or closed again.
   const [form, setForm] = useState<"unopened" | "open" | "closed">("unopened");
   useEffect(() => {
-    api<{ me: Me }>("/api/me", { method: "GET" }).then((r) => setMe(r.me), (err) => setError(errorText(err)));
+    api<{ me: Me }>("/api/me", { method: "GET" }).then((r) => (setMe(r.me), setWorn(undefined)), (err) => setError(errorText(err)));
   }, [timeUps]);
   if (error) return <p role="alert">{error}</p>;
   if (!me)
@@ -54,7 +57,7 @@ export function MeStats({ timeUps }: { timeUps: number }) {
     <StatsCards
       own
       name={me.username}
-      frame={me.frame}
+      frame={worn === undefined ? me.frame : worn}
       friends={me.friends}
       bio={
         <Bio text={me.bio}>{form !== "open" && <EditBio bio={me.bio} back={form === "closed"} onEdit={() => setForm("open")} />}</Bio>
@@ -77,6 +80,7 @@ export function MeStats({ timeUps }: { timeUps: number }) {
           onClose={() => setForm("closed")}
         />
       )}
+      <Collection name={me.username} onWorn={setWorn} />
     </StatsCards>
   );
 }

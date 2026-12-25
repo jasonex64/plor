@@ -1,10 +1,12 @@
 "use client";
 
-// /shop, opened from the coin (docs/milestones/M34-dabloons.md, 34d): every frame round the player's own row, a card a tier, with
-// one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off.
+// /shop, opened from the coin (docs/milestones/M34-dabloons.md, 34d and 34e): today's few frames round the player's own row,
+// with one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off. What the player
+// has bought is worn from the collection on Me (collection.tsx).
 import { useEffect, useRef, useState } from "react";
 import { FRAME_PRICES } from "@/config/tunables";
 import { FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
+import { ButtonLink } from "./button-link";
 import type { Shop } from "@/dabloons/shop";
 import { api } from "@/lib/api-client";
 import { Avatar } from "./avatar";
@@ -16,11 +18,19 @@ import { useOpen } from "./open";
 import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
 
-const TIERS: { tier: Tier; name: string }[] = [
-  { tier: "common", name: "Common" },
-  { tier: "rare", name: "Rare" },
-  { tier: "legendary", name: "Legendary" },
-];
+export const TIER_NAMES: Record<Tier, string> = { uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
+
+// A picture of the player's row on a board in a frame, its points made up (docs/research/mocks/34d/index.html).
+export function FrameSample({ frame, name }: { frame: FrameId; name: string }) {
+  return (
+    <div aria-hidden="true" {...framed(`${kit.row} ${kit.board}`, frame)}>
+      <Avatar name={name} />
+      <span className={`${kit.grow} ${styles.name}`}>{name}</span>
+      <b>150 points</b>
+      <FrameArt frame={frame} />
+    </div>
+  );
+}
 
 // A double tap, or a key held down, is one press, not the two that buy (docs/milestones/M34-dabloons.md, Numbers).
 const ONE_PRESS_MS = 500;
@@ -107,29 +117,27 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
           </section>
         </Skeleton>
       )}
-      {shop &&
-        TIERS.map(({ tier, name: heading }) => (
-          <section key={tier} aria-label={heading} className={kit.card}>
-            <h3>{heading}</h3>
-            <ul className={styles.goods}>
-              {FRAMES.filter((f) => f.tier === tier).map((f) => (
-                <li key={f.id}>
-                  {/* A picture of the player's row on a board, its points made up (docs/research/mocks/34d/index.html). */}
-                  <div aria-hidden="true" {...framed(`${kit.row} ${kit.board}`, f.id)}>
-                    <Avatar name={name} />
-                    <span className={`${kit.grow} ${styles.name}`}>{name}</span>
-                    <b>150 points</b>
-                    <FrameArt frame={f.id} />
-                  </div>
-                  <div className={styles.act}>
-                    <b className={kit.grow}>{f.name}</b>
-                    {action(f.id, f.name, FRAME_PRICES[f.tier], shop)}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      {shop && (
+        <section aria-label="Today's frames" className={kit.card}>
+          <h3>Today&apos;s frames</h3>
+          <p className={styles.note}>
+            {shop.today.length > 0 ? "New frames every day." : "You have every frame."}
+          </p>
+          <ul className={styles.goods}>
+            {FRAMES.filter((f) => shop.today.includes(f.id)).map((f) => (
+              <li key={f.id}>
+                <FrameSample frame={f.id} name={name} />
+                <div className={styles.act}>
+                  <b>{f.name}</b>
+                  <span className={`${kit.chip} ${styles.tier}`}>{TIER_NAMES[f.tier]}</span>
+                  {action(f.id, f.name, FRAME_PRICES[f.tier], shop)}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <ButtonLink href="/me#collection">Your collection</ButtonLink>
+        </section>
+      )}
     </section>
   );
 }

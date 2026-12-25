@@ -1,0 +1,5 @@
+# What the scripts here write when run.
+__pycache__/
+preview_*.html
+size_*.json
+project/
