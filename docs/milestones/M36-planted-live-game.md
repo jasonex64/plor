@@ -36,6 +36,8 @@
 - **After the third mock** (the human, 2026-12-25):
   - Review: "the right answer should have a different transition than the others, and it's a bit too violent. i like how the stamp on the word is dynamic but the entire paper shaking is a bit much, or at least done too tastelessly". The paper no longer moves; a wrong word gets a pencil strike drawn through it, the planted word flips over to red like a pasted cutting with a ring going out from it.
   - Kudos: "i also dont see how to give kudos (should be done simultaenously as you are int he middle of guessing which words are planted, reveal comes at the end)". The kudos button sits beside each sentence while you read; the separate kudos step is gone.
+  - The planted word's reveal, a few minutes later: "the caught one kinda echoes a bit and it looks a bit sloppy, like the red rectangle keeps rigning/extending it looks unnatural". The ring and the strip's lift are gone: the word flips to red once.
+  - The typed word, confirming Claude's reading: "a typed word pays 4 to the person who uses it".
   - Word forms: "we should have a semantic rule of the word itself being used: for example, light should also allow lights, bright should allow brightly, eat should allow eating, etc. is that too flexible?" Claude's answer: not too flexible if it is only an ending added to the given word, which a program can check the same way every time (Match, step 3).
 
 ## Answers
@@ -127,7 +129,7 @@ Made-up players, not real people, and the chance of a catch is a guess (25%, 45%
 | 2 and 2 | the clean player per tap; a right clean call | Claude's proposal, simulated |
 | over half; 1 | readers to throw a sentence out; a caller's pay | Claude's proposal |
 | 2, or 1 each | rival bonus | Claude's proposal, simulated |
-| 4 | a word your rival typed for you | Claude's reading of the human's "type your own for the biggest bonus": the bonus goes to whoever has to use it |
+| 4 | a word your rival typed for you | the human: "type your own for the biggest bonus", "a typed word pays 4 to the person who uses it" |
 | 3 to 14 letters, one word | a typed word | Claude's guess |
 | -s, -es, -d, -ed, -ing, -ly, -er, -est | the endings a code word may take | Claude's proposal, for the human's "light should also allow lights, bright should allow brightly, eat should allow eating" |
 | 20 s | picking or typing your rival's word | Claude's guess, for the human's "timer when selecting rival's word" |

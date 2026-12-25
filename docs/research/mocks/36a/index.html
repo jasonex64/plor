@@ -168,10 +168,8 @@ textarea { width: 100%; min-height: 84px; resize: vertical; border: 0; border-le
   .slam { animation: slam .22s cubic-bezier(.3, 1.6, .5, 1); } @keyframes slam { from { scale: 2.3; opacity: 0; rotate: 9deg; } 60% { scale: .92; opacity: 1; } }
   .w.hl { animation: glow .42s ease-out; } @keyframes glow { from { background: #fff; scale: 1.35; } }
   .w.miss.hit::after { animation: strike .28s ease-out; } @keyframes strike { from { scale: 0 1; } }
-  .w.code.hit { animation: paste .55s cubic-bezier(.2, .9, .3, 1), ring .9s ease-out .3s; }
-  @keyframes paste { from { transform: perspective(300px) rotateX(-95deg) rotate(-2deg); background: var(--marker); color: var(--ink); } 60% { transform: perspective(300px) rotateX(12deg) rotate(-2deg); } }
-  @keyframes ring { from { box-shadow: 0 0 0 0 rgba(211, 32, 47, .75), 0 0 0 0 rgba(211, 32, 47, .4); } to { box-shadow: 0 0 0 14px rgba(211, 32, 47, 0), 0 0 0 30px rgba(211, 32, 47, 0); } }
-  .torn.lift .strip { animation: lift .6s ease-out; } @keyframes lift { 40% { scale: 1.02; } }
+  .w.code.hit { animation: paste .34s cubic-bezier(.2, .8, .3, 1); }
+  @keyframes paste { from { transform: perspective(300px) rotateX(-90deg) rotate(-2deg); background: var(--marker); color: var(--ink); } }
   .scribble path { animation: scrib 2.2s ease-in-out infinite; } @keyframes scrib { 0% { stroke-dashoffset: 1; } 45%, 60% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
   .torn, .torn .strip { animation: none; }
   .xout path { animation: draw .5s ease-out both; } .xout path + path { animation-delay: .35s; }
@@ -538,10 +536,11 @@ const VIEWS = {
     done.forEach((b, k) => {
       const m = marks[b.i] = marks[b.i] || { faces: [], verdict: null, fresh: false };
       if (b.k === "face") m.faces.push(face(b.q, 17, k === last ? "slam" : ""));
-      if (b.k === "verdict") { m.verdict = b.verdict; m.fresh = k === last; }
+      if (b.k === "verdict") { m.verdict = b.verdict; m.fresh = k === last && rv.shown !== k; }
       if (b.k === "thrown") over = `<svg class="xout" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M2 22L98 78"/><path pathLength="1" d="M2 78L98 22"/></svg><span class="bigstamp${k === last ? " slam" : ""}">Thrown out</span>`;
       if (b.k === "clean") over = `<span class="bigstamp${k === last ? " slam" : ""}">Clean</span>`;
     });
+    rv.shown = last;   // a verdict animates on its first paint only, not on a repaint of the same beat
     const words = ps.map((x, i) => {
       const m = marks[i]; if (!x.word) return esc(x.t); if (!m) return `<span class="w">${esc(x.t)}</span>`;
       const cls = m.verdict === "right" ? " code" : m.verdict === "wrong" ? " miss" : " hl";
@@ -574,9 +573,8 @@ const VIEWS = {
       const more = rv.k + 1 < rv.list.length ? "Next sentence" : S.gi + 1 < S.order.length ? "Next clipping" : "See the scores";
       body = `${rows}<p class="got slam">${face(p, 34)} ${esc(who(p))} +${d.got}</p>${rival}<button class="btn go" data-act="sentence">${more}</button>`;
     }
-    const jolt = cur && cur.k === "verdict" && cur.verdict === "right" ? " lift" : "";
     const skip = cur && cur.k === "tally" ? "" : '<button class="btn quiet" data-act="skip">Skip ahead</button>';
-    return `<div class="clipwrap"><article class="clip torn${jolt}"><div class="mast"><span>Clipping ${S.gi + 1} of ${S.order.length}</span><span>Sentence ${rv.k + 1} of ${rv.list.length}</span></div><h2>${esc(S.passages[groupOf(p)].head)}</h2>
+    return `<div class="clipwrap"><article class="clip torn"><div class="mast"><span>Clipping ${S.gi + 1} of ${S.order.length}</span><span>Sentence ${rv.k + 1} of ${rv.list.length}</span></div><h2>${esc(S.passages[groupOf(p)].head)}</h2>
       <div class="text">${strip(p, words + over, "big")}</div></article></div>
       <div class="cap"><p class="say">${say}</p>${body}${skip}</div>`;
   },
