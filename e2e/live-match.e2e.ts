@@ -60,10 +60,14 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const hand = (page: Page) => page.getByRole("group", { name: "Your hand" }).getByRole("button");
 // As a finger does it, at the card's left edge: on a phone the cards of a hand lie over one another, a raised one over its
 // neighbour too, and the hand itself works out whose edge was pressed, which a locator's own click would refuse to try.
-// Only once the card lies still: one being dealt in is on its way from somewhere else.
+// Only once the card and the hand it is in lie still: a card is dealt in from somewhere else, and after a reveal the hand
+// comes up from under the window's edge.
 async function raise(page: Page, n: number): Promise<void> {
   const card = hand(page).nth(n);
-  await card.evaluate((e) => Promise.all(e.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)));
+  await card.evaluate(async (e) => {
+    const moving = [e, e.parentElement!].flatMap((el) => el.getAnimations()).filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
+    await Promise.allSettled(moving.map((a) => a.finished));
+  });
   const box = (await card.boundingBox())!;
   await page.mouse.click(box.x + 12, box.y + 40);
 }
