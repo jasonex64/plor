@@ -14,6 +14,10 @@ export async function ensureResearched(databaseUrl: string, categories: string[]
     const have = await db.query<{ key: string }>("select key from private.category where key = any($1::text[])", [categories]);
     const missing = categories.filter((c) => !have.rows.some((r) => r.key === c));
     if (missing.length === 0) return [];
+    // Rows an earlier test loaded and took out leave empty pages. If Postgres counts the tables then (autovacuum's analyze, at
+    // any minute), it plans the import for no rows at all however many it adds, and 42 lists take minutes, not 8 s. A
+    // vacuum gives the empty pages back, and an empty table with none is planned well.
+    await db.query("vacuum private.thing, private.thing_source, private.thing_alias, private.fact");
     const lists = missing.map((c) => parseList(`${LISTS_DIR}/${c}.json`, readFileSync(`content/${LISTS_DIR}/${c}.json`, "utf8"), null).list!);
     await loadResearch(db, lists);
     for (const c of missing) await db.query("select private.define_category($1, $1, 'research', $1, null)", [c]);

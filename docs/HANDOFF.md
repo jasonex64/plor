@@ -2,7 +2,7 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
-**2026-12-25, the database-space session (cloud, `claude/project-thread-79ukam`). M41 (`docs/milestones/M41-clear-old-answers.md`): 41a is merged (#393) and the old WordNet and Wikidata answers are gone from the live database: plor and riftmate use 165 of 500 MB. 41b, in its own PR with no migration, takes the scripts and files that imported them out of the repo; `npm run base` now loads the researched lists and the dictionary only. Waits on the human: the word to merge 41b. Nothing left running.**
+**2026-12-25, the database-space session (cloud, `claude/project-thread-79ukam`). M41 (`docs/milestones/M41-clear-old-answers.md`): 41a is merged (#393) and the old WordNet and Wikidata answers are gone from the live database: plor and riftmate use 165 of 500 MB. 41b is merged (#397): it took the scripts and files that imported them out of the repo; `npm run base` now loads the researched lists and the dictionary only. A quick fix in its own PR keeps the list tests from timing out in CI (`src/test/research-lists.ts`); it waits on the human's word to merge. Nothing left running.**
 
 **2026-12-25, the more-questions session (cloud, `claude/project-thread-qx4o4d`). M23 23g (`docs/milestones/M23-23g-more-lists.md`): 21 more researched Offbeat lists, 42 in all, in one PR with no migration. Merged (#392), and all 42 are loaded on plor.app. Nothing left running.**
 
