@@ -1,6 +1,6 @@
 # M41 — Clear the old imported answers
 
-**Status:** built 2026-12-25, in one PR with one migration; waits on the human's word to merge, which is also the word to delete the live rows.
+**Status:** 41a (the live rows) is done: merged 2026-12-25 (#393) on the human's "Yes, merge when checks pass", and the live rows are gone. 41b (the import scripts, below) is built in its own PR with no migration and waits on the human's word to merge.
 
 ## Goal
 The live database drops the WordNet and Wikidata answers no game reads, so there is room for more researched lists and for players.
@@ -28,10 +28,10 @@ The live database drops the WordNet and Wikidata answers no game reads, so there
 - [x] Every other thing and category is gone, and the space with it, without a `vacuum full`.
 - [x] The migration changes nothing if a stored day or a run names a thing that would go.
 - [x] The games' and admin pages' tests pass on a database that has been cleared.
-- [ ] After the merge: the live counts equal the ones under Numbers, and the size has dropped (read through the connector).
+- [x] After the merge: the live counts equal the ones under Numbers, and the size has dropped (read through the connector).
 
 ## Out of scope
-- The scripts and files that import the old answers (`scripts/base.ts`'s sets, `data/manifests/`, the old categories and bank questions): ROADMAP, Next revision.
+- The scripts and files that import the old answers (`scripts/base.ts`'s sets, `data/manifests/`, the old categories and bank questions): 41b, below.
 - The dictionary (52 MB): Fragments and Tilt read it.
 
 ## Numbers
@@ -65,3 +65,37 @@ Live rows only, listed above. **It can't be undone:** the Free plan has no backu
 ## Review
 - Blocking findings and how each was fixed: the `reviewer` agent (fresh context, 2026-12-25) pushed the first version with the repo's CLI and it failed, changing nothing: `lock table` needs a transaction block and `db push` opens none. The migration is now one `do` block, pushed for real at the live size. It found no row wrongly deleted. Its other point, that the stop check was tested on one of its five branches, is fixed too.
 - Deferred to ROADMAP "Next revision": none. Known: a player's request that holds one of these tables at that moment could deadlock with it; Postgres stops one of the two, and if it is the migration, nothing has changed and the job is run again.
+
+## After the merge (41a, read through the connector 2026-12-25)
+35,829 things, 106,360 names, 35,783 facts, 46 categories; 39 runs, 38 points rows, 20 players and 259,968 dictionary words, as before. The lists' and names' fingerprints equal the ones taken before the merge. plor's databases went from 450 MB to 129; with riftmate's 36, 165 of the 500.
+
+# 41b: the import scripts
+
+**Goal:** the repo can't load the old answers back.
+
+**Who uses it / what breaks without it:** whoever runs `npm run base`. Without it, `load all` or `hosted load` into an empty database brings back about 300 MB no game reads (`hosted load lists` never did).
+
+**Source:** 41a's ROADMAP item. The project's coordinator (a Claude session) asked for it, keeping `hosted check` and `hosted load lists` working; the human has not asked for it, so the merge is their word.
+
+**Acceptance criteria**
+- [x] No command loads WordNet, Wikidata or USDA answers, and a category on one of those sources is refused.
+- [x] The files load exactly what plor.app holds.
+- [x] `hosted check`, `hosted load lists` and `hosted load` work, each with its refusals.
+- [x] `content:validate`, lint, unit, SQL and the touched db tests pass.
+
+**Removes:** from `scripts/base.ts`, the 23 sets with their fetching, joining, hand files and links, and `review`, `fetch <set>` and `load <set>` for them; `data/links.json`, `sameness.json`, `names.json`, `listed.json` and 23 manifests; 197 categories and the 191 bank questions that asked them; from `src/content/categories.ts`, `within`, `member_of`, `familyOf` and the fact and number subsets, which only those categories used; five `BASE_`/`CATEGORY_` tunables; `isPlorListed`; the tests of all these.
+
+**Stays, and why**
+- `fetch dictionary` and `load dictionary`: Fragments and Tilt.
+- `hosted load`: the way to fill a new, empty database; it now loads the dictionary and the lists.
+- The database's own functions and `private.category_pool`: removing them takes a migration (ROADMAP).
+- The privacy page's credits to Wikidata, WordNet and USDA: four old answers accepted onto lists are still live.
+
+**Numbers:** none new.
+
+**Evidence** (local stack, 2026-12-25)
+- Files equal live: after `npm run base -- load all` into a reset database, one query over every list's members, every name on them and every category gives the same three checksums there and on plor.app (`32a62ece…`, `5a415d94…`, `778633e7…`; accepted extras left out, as they are the database's own).
+- `load all` over a base with an old category: `ERASED 1 categories: old_cat`, its two names end at the next midnight.
+- `hosted load lists` over a base, run on the local stack with the real lists: `DEFINED 46 categories of the lists`, nothing added. `hosted load` over a base: refused; into an empty one, with a two-word dictionary: 35,825 things, 46 categories. The hidden prompt and a real hosted connection were not run.
+- `npm run base -- load oewn-nouns` and `review bed`: the usage text, exit 2.
+- *Not run:* `fetch dictionary` and `load dictionary` with the real snapshot, which is only on the human's machines.

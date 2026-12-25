@@ -65,23 +65,6 @@ export const TYPO_MIN_LETTERS = 4; // docs/milestones/M02-sign-in-and-play.md, N
 // shows once at least this many players answered it; fewer is "too few players yet" (human, 2026-10-22).
 export const ANSWER_SHARE_MIN_PLAYERS = 5;
 
-// The answer database's imports (docs/milestones/M13-13a-the-base.md; scripts/base.ts).
-// BASE_REVIEW_SAMPLE: random members shown in an import's review (human, 2026-10-24: "Summary + flags (Recommended)",
-// whose text said 20 random samples). BASE_BATCH_IDS: Wikidata IDs one query asks about (the children of these taxa,
-// their names), as the import reads the animal tree by key (13e-4c; human, 2026-10-26: "5,000 (Recommended)", after
-// 5,000 took 3.3 s and 2.1 s against the query service's 60 s limit).
-export const BASE_REVIEW_SAMPLE = 20;
-export const BASE_BATCH_IDS = 5_000; // docs/milestones/M13-13e-4-subsets.md: "5,000 (Recommended)"
-// The places 13b's facts check knows: Wikidata items with a population figure of at least this many people (human,
-// 2026-10-24: "100,000+ people (Recommended)"; docs/milestones/M13-13b-learning-from-misses.md).
-export const BASE_PLACES_MIN_POPULATION = 100_000;
-// The fewest members a category may have: `npm run base -- review` flags any under it (human, 2026-10-24: "10 members";
-// docs/milestones/M13-13e-growing-the-categories.md).
-export const CATEGORY_MIN_MEMBERS = 10;
-// A video game counts as well known with Wikipedia articles in at least this many languages (Wikidata sitelinks; human,
-// 2026-10-27: "10+ languages (Recommended)"; docs/milestones/M13-13e-6-pop-culture.md).
-export const BASE_VIDEO_GAME_MIN_SITELINKS = 10;
-
 // Sign-in code limits (human, 2026-10-23; docs/milestones/M12-12e-sign-in-limits.md, N1–N4), counted per hashed key
 // by private.take_auth_attempt. A code lasts an hour (SOURCES.md, Supabase email sign-in), so the checks per address
 // are counted over the same hour, and sending a new code clears them.
