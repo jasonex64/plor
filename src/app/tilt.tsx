@@ -2,10 +2,11 @@
 
 // Tilt's screen (docs/milestones/M28-letter-values.md, 28c), in its own look, the wooden toy (src/app/toy.tsx): the board, the word
 // box, the 26 letters with the player's notes, and the guesses. The server judges each guess and says its total; the page
-// is sent no other letter's value until the run is won. No clock, so the run waits as long as the player likes.
+// is sent a value that isn't given only once a miss reveals it or the run is won. No clock, so the run waits as long as the player likes.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { GuessOutcome, LetterValuesRun } from "@/game/letter-values-state";
+import { freeMissesLeft } from "@/game/letter-values-scoring";
 import { letterValuesShareText } from "@/game/share";
 import { tryKey } from "@/game/substring-try";
 import { ApiError, api } from "@/lib/api-client";
@@ -256,6 +257,8 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   const known = (letter: string) => letterValue(letter, run, notes);
   const target = run.target!;
   const last = run.guesses.at(-1);
+  // None to speak of once won, or once the day is over and a win earns nothing.
+  const free = won || run.points === 0 ? 0 : freeMissesLeft(run.guesses.length);
   // Letters typed on while the winning word was being judged don't count for anything.
   const typed = won ? "" : tryKey(text);
   const step: Step = typed ? "held" : landing !== null ? "landing" : "down";
@@ -269,6 +272,12 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
         <h2 ref={title} tabIndex={-1} className={styles.title}>
           {LETTER_VALUES.name}
         </h2>
+        {/* Said while there are any, as a guess made only to learn something costs nothing then (28f). */}
+        {free > 0 && (
+          <p className={styles.free}>
+            {free} free {free === 1 ? "miss" : "misses"}
+          </p>
+        )}
         <p className={styles.points}>
           <span aria-hidden="true">★ </span>
           {run.points}
@@ -301,10 +310,20 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
               </button>
             </form>
           )}
-          {/* Why a guess didn't count is shown; how a counted one went is on the board and in the list, so it is only read out, and
-              only once it is told: while a word lands the line is empty. */}
+          {/* Why a guess didn't count is shown, and the letter a miss revealed; how a counted one went is on the board and in the
+              list, so it is only read out. All of it once it is told: while a word lands the line is empty. */}
           <p role="status" className={styles.why}>
-            {why ?? (landing === null && <span className="sr-only">{lastSaid}</span>)}
+            {why ??
+              (landing === null && (
+                <>
+                  <span className="sr-only">{lastSaid}</span>{" "}
+                  {last?.revealed && (
+                    <span className={styles.worth}>
+                      {last.revealed.letter.toUpperCase()} is worth {last.revealed.value}
+                    </span>
+                  )}
+                </>
+              ))}
           </p>
           {won && onDone && (
             <p className={styles.done}>
@@ -332,7 +351,13 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
           <ul aria-label="Your guesses" className={styles.guesses}>
             {listed(run.guesses, order).map((g) => (
               <li key={g.word}>
-                <small>{g.no}</small> <span>{g.word}</span> <b>{g.total}</b> <Way total={g.total} target={target} />
+                <small>{g.no}</small> <span>{g.word}</span>{" "}
+                {g.revealed && (
+                  <i>
+                    <span className="sr-only">revealed</span> {g.revealed.letter.toUpperCase()} {g.revealed.value}
+                  </i>
+                )}{" "}
+                <b>{g.total}</b> <Way total={g.total} target={target} />
               </li>
             ))}
           </ul>
@@ -342,21 +367,23 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   );
 }
 
-// The 26 letters: a given one shows its value, any other its notes, and a tap on it opens 1 to 9 to note. Once the run is
-// won all show their values and none can be noted.
+// The 26 letters: one given, or revealed by a miss, shows its value, any other its notes, and a tap on it opens 1 to 9 to
+// note. Once the run is won all show their values and none can be noted. The letter just revealed pops.
 function Letters({ run, notes, onMark }: { run: LetterValuesRun; notes: Notes; onMark: (letter: string, value: number) => void }) {
   const [open, setOpen] = useState<string | null>(null);
-  const won = run.status === "won";
+  const real = (letter: string) => letterValue(letter, run, {});
+  const fresh = run.guesses.at(-1)?.revealed?.letter;
   return (
     <>
       <div role="group" aria-label="Letters" className={styles.letters}>
         {[...ALPHABET].map((letter) => {
-          const value = run.values?.[letter] ?? run.given![letter];
+          const value = real(letter);
           const marks = notes[letter] ?? [];
-          if (value !== undefined) {
+          if (value !== null) {
+            const kind = value.from === "given" ? styles.given : letter === fresh ? styles.fresh : "";
             return (
-              <p key={letter} className={letter in run.given! ? `${styles.key} ${styles.given}` : styles.key}>
-                <span>{letter.toUpperCase()}</span> <b className={styles.told}>{value}</b>
+              <p key={letter} className={`${styles.key} ${kind}`}>
+                <span>{letter.toUpperCase()}</span> <b className={styles.told}>{value.value}</b>
               </p>
             );
           }
@@ -367,7 +394,7 @@ function Letters({ run, notes, onMark }: { run: LetterValuesRun; notes: Notes; o
           );
         })}
       </div>
-      {open !== null && !won && (
+      {open !== null && real(open) === null && (
         <div role="group" aria-label={`Notes for ${open}`} className={styles.marks}>
           {VALUES.map((value) => (
             <button key={value} type="button" aria-pressed={(notes[open] ?? []).includes(value)} onClick={() => onMark(open, value)}>

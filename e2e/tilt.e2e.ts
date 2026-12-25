@@ -13,8 +13,9 @@ const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const ADMIN = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 1 });
 // Every letter is worth 2, but z 5 and q 9: "triangle" is 16.
 const VALUES = { ...Object.fromEntries([..."abcdefghijklmnopqrstuvwxyz"].map((l) => [l, 2])), z: 5, q: 9 };
-const WORDS = ["zqzqb", "zbzb", "zqa"];
+const WORDS = ["zqzqb", "zbzb", "zqa", "zan"];
 let today = "";
+const GUESSED = "insert into private.letter_guess (user_id, puzzle_date, guess_no, word_key, word, total) values ($1, $2::date, $3, $4, $4, $5)";
 
 const game = (page: Page) => page.getByRole("region", { name: LETTER_VALUES.name, exact: true });
 const look = (page: Page) => page.locator('[data-look="toy"]').filter({ visible: true });
@@ -28,6 +29,13 @@ async function guess(page: Page, word: string): Promise<void> {
 }
 // The 0.5 seconds between guesses.
 const waited = () => ADMIN.query("with p as (update private.letter_guess set created_at = created_at - interval '1 second') update private.guest_letter_guess set created_at = created_at - interval '1 second'");
+// The five misses that cost nothing, made by this player already, all too low.
+const FREE = ["bb", "bbb", "bbbb", "bbbbb", "bbbbbb"].map((word): [string, number] => [word, word.length * 2]);
+async function missed(name: string): Promise<void> {
+  const { rows } = await ADMIN.query<{ id: string }>("select id from auth.users where email = $1", [`${RUN}-${name}@example.test`]);
+  for (const [i, [word, total]] of FREE.entries()) await ADMIN.query(GUESSED, [rows[0].id, today, i + 1, word, total]);
+  await waited();
+}
 // The texts under 4.5 to 1 with the device light, then dark (a new player's theme follows it).
 async function lowInBoth(page: Page) {
   const low: Record<string, unknown> = {};
@@ -98,6 +106,7 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   // The page's own column would lie over the letters.
   await expect(page.getByRole("heading", { name: "Feed", exact: true })).toHaveCount(0);
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
+  await expect(game(page).getByText("5 free misses", { exact: true })).toBeVisible();
   await expect(letter(page, "a")).toHaveCount(0);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("A 2", { exact: true })).toBeVisible();
   // The board names the goal, with nothing for the player's own yet, and the given letters are in the drawing too: "triangle"
@@ -146,7 +155,8 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await waited();
   await guess(page, "zbzb");
   await expect(guesses(page).last().getByRole("img", { name: "too low" })).toBeVisible();
-  await expect(game(page).getByText("★ 900 points")).toBeVisible();
+  await expect(game(page).getByText("★ 1000 points")).toBeVisible();
+  await expect(game(page).getByText("3 free misses", { exact: true })).toBeVisible();
   await guess(page, "zqzqb");
   await expect(game(page).getByRole("status")).toHaveText("already tried");
 
@@ -174,7 +184,8 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await expect(page.getByLabel("Your word")).toHaveCount(0);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Q 9", { exact: true })).toBeVisible();
   await expect(game(page).getByRole("group", { name: "Letters" }).getByRole("button")).toHaveCount(0);
-  await expect(game(page).getByText("★ 900 points")).toBeVisible();
+  await expect(game(page).getByText("★ 1000 points")).toBeVisible();
+  await expect(game(page).getByText(/free miss/)).toHaveCount(0);
   const done = game(page).getByRole("button", { name: "Done", exact: true });
   await expect(done).toBeFocused();
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
@@ -189,6 +200,46 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await expect(guesses(page)).toHaveCount(3);
   await expect(done).toHaveCount(0);
   expect([...fonts]).toEqual([new URL(localStack().appUrl).host]);
+});
+
+// After the free misses (28f). A and N are given, so Z is the only letter "zan" can reveal.
+test("a miss after the free ones costs points and reveals a letter, which can't be noted any more", { tag: "@visual" }, async ({ page }, info) => {
+  await addDay();
+  const name = `tiltr${info.project.name[0]}`;
+  await page.goto("/");
+  await signInAndPick(page, name);
+  await page.goto(LETTER_VALUES.path);
+  await start(page).click();
+  await expect(page.getByLabel("Your word")).toBeVisible();
+  await missed(name);
+  await page.reload();
+  await expect(guesses(page)).toHaveCount(5);
+  await expect(game(page).getByText("★ 1000 points")).toBeVisible();
+  await expect(game(page).getByText(/free miss/)).toHaveCount(0);
+
+  await letter(page, "z").click();
+  const marks = game(page).getByRole("group", { name: "Notes for z" });
+  await marks.getByRole("button", { name: "4" }).click();
+  await guess(page, "zan");
+  await expect(guesses(page)).toHaveCount(6);
+  await expect(game(page).getByText("★ 950 points")).toBeVisible();
+  // Said once under the word box, kept in the list, and on the letter's key in place of the note.
+  await expect(game(page).getByRole("status")).toHaveText("zan weighs 9, too low. Z is worth 5");
+  await expect(game(page).getByRole("status").getByText("Z is worth 5", { exact: true })).toBeVisible();
+  await expect(guesses(page).last()).toHaveText("6 zan revealed Z 5 9");
+  await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Z 5", { exact: true })).toBeVisible();
+  await expect(letter(page, "z")).toHaveCount(0);
+  await expect(marks).toHaveCount(0);
+  // The next word's total takes it in, as a real value and not a note.
+  await page.getByLabel("Your word").fill("za");
+  await expect(game(page).getByRole("img", { name: /^triangle weighs 16\./ }).getByText("7", { exact: true })).toBeVisible();
+  expect(await lowInBoth(page)).toEqual(NONE_LOW);
+  await expectFlat(look(page));
+  expect(await sideways(page)).toBe(0);
+
+  await page.reload();
+  await expect(guesses(page).last()).toHaveText("6 zan revealed Z 5 9");
+  await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Z 5", { exact: true })).toBeVisible();
 });
 
 test("the board turns with a guess, and not at all with Reduce motion on", { tag: "@visual" }, async ({ page }, info) => {
@@ -310,7 +361,7 @@ test("a guess that is slow, sent twice, too quick, or fails, or whose run is gon
   const next = { date: tomorrow, status: "in_progress", clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
   await page.route("**/api/letter-values", (route) => route.fulfill({ json: { ok: true, run: next } }));
   await page.unroute("**/api/letter-values/guess");
-  await page.route("**/api/letter-values/guess", (route) => route.fulfill({ json: { ok: true, outcome: "counted", run: { ...next, status: "won", guesses: [{ word: "zqa", total: 16 }], values: VALUES } } }));
+  await page.route("**/api/letter-values/guess", (route) => route.fulfill({ json: { ok: true, outcome: "counted", run: { ...next, status: "won", guesses: [{ word: "zqa", total: 16, revealed: null }], values: VALUES } } }));
   await page.getByRole("link", { name: "Today" }).filter({ visible: true }).first().click();
   // Both pages carry the heading "Today", so the address says which it is.
   await expect(page).toHaveURL(new URL("/", localStack().appUrl).href);
@@ -321,7 +372,6 @@ test("a guess that is slow, sent twice, too quick, or fails, or whose run is gon
   await expect(done).toBeFocused();
 });
 
-const GUESSED = "insert into private.letter_guess (user_id, puzzle_date, guess_no, word_key, word, total) values ($1, $2::date, $3, $4, $4, $5)";
 // A friend's run with these guesses, written with the rules off; returns their ID.
 async function friendPlayed(viewer: string, name: string, guessed: [string, number][]): Promise<string> {
   const client = await ADMIN.connect();
@@ -348,7 +398,7 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   const friend = `tiltf${info.project.name[0]}`;
   await page.goto("/");
   await signInAndPick(page, name);
-  await friendPlayed(name, friend, [["zbzb", 14], ["zqa", 16]]);
+  await friendPlayed(name, friend, [...FREE, ["zbzb", 14], ["zqa", 16]]);
   await page.reload();
   const card = game(page);
 
@@ -360,14 +410,16 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   await expect(page.getByText(/triangle|zqa/i)).toHaveCount(0);
   await card.getByRole("link", { name: "Play", exact: true }).click();
   await start(page).click();
+  await expect(page.getByLabel("Your word")).toBeVisible();
+  await missed(name);
   await guess(page, "zqzqb");
-  await expect(guesses(page)).toHaveCount(1);
+  await expect(guesses(page)).toHaveCount(6);
   await page.goto("/");
-  await expect(card.getByText("1 guess so far", { exact: true })).toBeVisible();
+  await expect(card.getByText("6 guesses so far", { exact: true })).toBeVisible();
   await card.getByRole("link", { name: "Continue", exact: true }).click();
   await waited();
   await guess(page, "zbzb");
-  await expect(guesses(page)).toHaveCount(2);
+  await expect(guesses(page)).toHaveCount(7);
   await waited();
   await guess(page, "zqa");
   await game(page).getByRole("button", { name: "Done", exact: true }).click();
@@ -380,7 +432,7 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   const day = new Date(`${today}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   // Windows' clipboard hands the line breaks back as CRLF (e2e/play2.e2e.ts).
   const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n");
-  expect(copied).toBe(`${LETTER_VALUES.name} · ${day}\n⬇️⬆️🟩 900\n${localStack().appUrl}/`);
+  expect(copied).toBe(`${LETTER_VALUES.name} · ${day}\n⬆️⬆️⬆️⬆️⬆️⬇️⬆️🟩 900\n${localStack().appUrl}/`);
   const thread = page.getByRole("region", { name: "Comments", exact: true });
   const body = `level at last ${RUN}`;
   await (await commentBox(thread)).fill(body);
@@ -391,7 +443,7 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   // Today again: the score and the guesses on the card, the comment in the feed, the friend ahead on the leaderboard.
   await page.goto("/");
   await expect(card.getByText("900 points", { exact: true })).toBeVisible();
-  await expect(card.getByText("3 guesses", { exact: true })).toBeVisible();
+  await expect(card.getByText("8 guesses", { exact: true })).toBeVisible();
   await expect(card.getByRole("link", { name: "Result", exact: true })).toHaveAttribute("href", LETTER_VALUES.path);
   // The comment alone, with the icon of the game its author finished (docs/milestones/M29-declutter.md).
   await expect(feed).toHaveCount(1);

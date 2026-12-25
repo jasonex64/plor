@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is approved, its security change included, and built (PR #365); it needs the human's `npx supabase db push` before its merge.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is approved, its security change included, and built (PR #365). It is parked: the human put frames on hold (2026-12-25). It needs their `npx supabase db push` before its merge.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.

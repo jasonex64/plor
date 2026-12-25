@@ -32,7 +32,7 @@ describe("notes", () => {
 });
 
 describe("letterValue", () => {
-  const run = { given: { a: 4 }, values: null };
+  const run = { given: { a: 4 }, values: null, guesses: [] };
   it("is a given letter's value, or a letter's only note, which is a guess", () => {
     expect(letterValue("a", run, { a: [9] })).toEqual({ value: 4, from: "given" });
     expect(letterValue("e", run, { e: [2] })).toEqual({ value: 2, from: "note" });
@@ -40,9 +40,14 @@ describe("letterValue", () => {
     expect(letterValue("e", run, {})).toBeNull();
   });
   it("is the real value once the run is won, whatever was noted, and a given letter's is still a given one", () => {
-    const won = { given: { a: 4 }, values: { a: 4, e: 7 } };
-    expect(letterValue("e", won, { e: [2] })).toEqual({ value: 7, from: "win" });
+    const won = { given: { a: 4 }, values: { a: 4, e: 7 }, guesses: [] };
+    expect(letterValue("e", won, { e: [2] })).toEqual({ value: 7, from: "told" });
     expect(letterValue("a", won, {})).toEqual({ value: 4, from: "given" });
+  });
+  it("is the real value of a letter a miss revealed, whatever was noted", () => {
+    const missed = { ...run, guesses: [{ revealed: null }, { revealed: { letter: "e", value: 7 } }] };
+    expect(letterValue("e", missed, { e: [2] })).toEqual({ value: 7, from: "told" });
+    expect(letterValue("t", missed, {})).toBeNull();
   });
 });
 

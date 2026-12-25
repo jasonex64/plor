@@ -97,11 +97,11 @@ async function plays(routes: typeof player): Promise<void> {
   expect(await routes.start()).toEqual({ status: 200, body: { ok: true, run: open } });
   const first = await routes.guess({ date: today, text: "zqzqb" });
   // Whole bodies, so a value that isn't given can't be in one unseen.
-  expect(first).toEqual({ status: 200, body: { ok: true, outcome: "counted", run: { ...open, guesses: [{ word: "zqzqb", total: 30 }], points: 950 } } });
+  expect(first).toEqual({ status: 200, body: { ok: true, outcome: "counted", run: { ...open, guesses: [{ word: "zqzqb", total: 30, revealed: null }] } } });
   expect((await routes.state()).body).toEqual({ ok: true, run: first.body.run });
   await waited();
   const won = await routes.guess({ date: today, text: "zqa" });
-  expect(won.body.run).toMatchObject({ status: "won", points: 950, values: VALUES });
+  expect(won.body.run).toMatchObject({ status: "won", points: 1000, values: VALUES });
 }
 
 describe("a signed-in player", () => {
