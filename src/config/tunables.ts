@@ -65,6 +65,11 @@ export const TYPO_MIN_LETTERS = 4; // docs/milestones/M02-sign-in-and-play.md, N
 // shows once at least this many players answered it; fewer is "too few players yet" (human, 2026-10-22).
 export const ANSWER_SHARE_MIN_PLAYERS = 5;
 
+// `npm run base -- review <category>` (scripts/base.ts): the random members it shows (human, 2026-10-24: "Summary + flags
+// (Recommended)", whose text said 20 random samples), and the fewest a category may have before it's flagged (docs/milestones/M13-13e-growing-the-categories.md).
+export const BASE_REVIEW_SAMPLE = 20;
+export const CATEGORY_MIN_MEMBERS = 10; // human, 2026-10-24: "10 members"
+
 // Sign-in code limits (human, 2026-10-23; docs/milestones/M12-12e-sign-in-limits.md, N1–N4), counted per hashed key
 // by private.take_auth_attempt. A code lasts an hour (SOURCES.md, Supabase email sign-in), so the checks per address
 // are counted over the same hour, and sending a new code clears them.

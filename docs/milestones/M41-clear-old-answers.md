@@ -83,7 +83,7 @@ Live rows only, listed above. **It can't be undone:** the Free plan has no backu
 - [x] `hosted check`, `hosted load lists` and `hosted load` work, each with its refusals.
 - [x] `content:validate`, lint, unit, SQL and the touched db tests pass.
 
-**Removes:** from `scripts/base.ts`, the 23 sets with their fetching, joining, hand files and links, and `review`, `fetch <set>` and `load <set>` for them; `data/links.json`, `sameness.json`, `names.json`, `listed.json` and 23 manifests; 197 categories and the 191 bank questions that asked them; from `src/content/categories.ts`, `within`, `member_of`, `familyOf` and the fact and number subsets, which only those categories used; five `BASE_`/`CATEGORY_` tunables; `isPlorListed`; the tests of all these.
+**Removes:** from `scripts/base.ts`, the 22 sets with their fetching, joining, hand files and links, with `fetch <set>` and `load <set>` for them; `data/links.json`, `sameness.json`, `names.json`, `listed.json` and 23 manifests; 197 categories and the 191 bank questions that asked them; from `src/content/categories.ts`, `within`, `member_of`, `familyOf` and the fact and number subsets, which only those categories used; three `BASE_` tunables; `isPlorListed`; the tests of all these.
 
 **Stays, and why**
 - `fetch dictionary` and `load dictionary`: Fragments and Tilt.
@@ -91,11 +91,17 @@ Live rows only, listed above. **It can't be undone:** the Free plan has no backu
 - The database's own functions and `private.category_pool`: removing them takes a migration (ROADMAP).
 - The privacy page's credits to Wikidata, WordNet and USDA: four old answers accepted onto lists are still live.
 
+- `review <category>`: the human's own pick, and it flags listed words on the lists too. It loses the flags about trees, joins and doubles, which lists don't have.
+
 **Numbers:** none new.
 
 **Evidence** (local stack, 2026-12-25)
 - Files equal live: after `npm run base -- load all` into a reset database, one query over every list's members, every name on them and every category gives the same three checksums there and on plor.app (`32a62ece…`, `5a415d94…`, `778633e7…`; accepted extras left out, as they are the database's own).
 - `load all` over a base with an old category: `ERASED 1 categories: old_cat`, its two names end at the next midnight.
 - `hosted load lists` over a base, run on the local stack with the real lists: `DEFINED 46 categories of the lists`, nothing added. `hosted load` over a base: refused; into an empty one, with a two-word dictionary: 35,825 things, 46 categories. The hidden prompt and a real hosted connection were not run.
-- `npm run base -- load oewn-nouns` and `review bed`: the usage text, exit 2.
+- `npm run base -- load oewn-nouns`: the usage text, exit 2.
 - *Not run:* `fetch dictionary` and `load dictionary` with the real snapshot, which is only on the human's machines.
+
+**Source diff:** none: it removes what followed the Wikidata, WordNet and USDA rows of SOURCES.md and adds nothing.
+
+**Review** (the `reviewer`, 2026-12-25): no blocking finding. It showed that `review` was the only check for listed words on a list, so a trimmed one was put back, with a test; stale wording it named is fixed. Left for ROADMAP: `package.json`'s memory flag on `base`.

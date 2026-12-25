@@ -6,7 +6,9 @@
 // - `npm run base -- load research`: loads every researched list in content/lists/ (M23 23a).
 // - `npm run base -- load all`: loads the lists, defines every category in data/categories.json, the one place categories are
 //   defined (13e), ends what the files no longer give, and analyzes the base's tables (13e-5).
-// `load` takes the local stack only (human, 2026-10-24: "Local only (Recommended)") and refuses any other database.
+// - `npm run base -- review <category>…`: what the human reviews of a loaded category (human, 2026-10-24: "Summary + flags
+//   (Recommended)"): its count, 20 random members, and flags.
+// `load` and `review` take the local stack only (human, 2026-10-24: "Local only (Recommended)") and refuse any other database.
 // The hosted database (plor.app) is reached only by the `hosted` commands, run by hand in a real terminal such as PowerShell
 // (M15 15e-1; DECISIONS.md, Log, 2026-11-14), never by `load`:
 // - `npm run base -- hosted check`: asks for the database's session-mode connection string at a hidden prompt (kept in
@@ -26,11 +28,13 @@ import { pathToFileURL } from "node:url";
 import pg from "pg";
 import pluralize from "pluralize";
 import { type DbConnection, isLocalHost, readDatabaseUrl } from "../src/config/env.ts";
+import { BASE_REVIEW_SAMPLE, CATEGORY_MIN_MEMBERS } from "../src/config/tunables.ts";
 import { CATEGORIES_FILE, isSubset, parseCategories, type CategoryDef } from "../src/content/categories.ts";
 import { type ListEdit, type ListSeen, unfoldedEdits } from "../src/content/list-edits.ts";
 import { LISTS_DIR, RESEARCH_SOURCE, parseList, researchKey, type ListTier, type ResearchList } from "../src/content/list.ts";
 import { normalize } from "../src/content/puzzle.ts";
 import { thingId } from "../src/content/thing-id.ts";
+import { isListed } from "../src/game/misses.ts";
 import { DICTIONARY_METHOD, type DictionaryEntry, fetchDictionary } from "./dictionary.ts";
 import { plainText } from "../src/game/substring-try.ts";
 
@@ -234,7 +238,7 @@ export async function liftStatementTimeout(client: pg.Client): Promise<void> {
 }
 
 // Why a load is refused, or null when it may go ahead (M15 15e-1: "refuses a database that already has a base"). Any thing
-// or category counts as a base, so a load that stopped part-way (each set commits on its own) is refused, never read as done.
+// or category counts as a base, so a load that stopped part-way (the lists and the categories commit apart) is refused, never read as done.
 export function hostedRefusal(host: string, state: Pick<HostedState, "things" | "categories">): string | null {
   if (state.things === 0 && state.categories === 0) return null;
   return `${host} already has a base (${state.things} things, ${state.categories} categories): 15e-1 loads an empty database only. If a load stopped part-way, the base is incomplete: stop and ask before doing anything else; nothing was written`;
@@ -520,6 +524,25 @@ async function analyzeBase(client: pg.Client): Promise<void> {
   console.log(`DATABASE ${rows[0].size}`);
 }
 
+// One category as the human reviews it: the count, random members, and flags for them to decide: too few members (13e), a
+// typed form on the LDNOOBW list or Plor's (13e-2, 13e-9b), and a typed form two members share.
+export async function review(client: pg.Client, key: string): Promise<void> {
+  const { rows } = await client.query<{ name: string; aliases: string[] }>(`select t.name, coalesce(array_agg(a.alias order by a.alias) filter (where a.alias is not null), '{}') as aliases
+    from private.category_members($1) m join private.thing t on t.id = m
+    left join private.thing_alias a on a.thing_id = m and a.removed_at is null group by t.id, t.name order by random()`, [key]);
+  if (rows.length === 0) throw new Error(`category ${key} has no members (is it loaded? \`npm run base -- load all\` defines the categories)`);
+  const listed = rows.flatMap((r) => r.aliases.filter(isListed).map((a) => `${r.name} ("${a}")`)).sort();
+  const holders = new Map<string, string[]>();
+  for (const r of rows) for (const a of r.aliases) holders.set(a, [...(holders.get(a) ?? []), r.name]);
+  const shared = [...holders].filter(([, names]) => names.length > 1).map(([a, names]) => `"${a}": ${names.sort().join(" / ")}`).sort();
+  const flag = (what: string, hits: string[]) => console.log(`  flag, ${what}: ${hits.length}${hits.length ? ` (${hits.join("; ")})` : ""}`);
+  console.log(`REVIEW ${key}: ${rows.length} members`);
+  if (rows.length < CATEGORY_MIN_MEMBERS) console.log(`  flag, fewer than ${CATEGORY_MIN_MEMBERS} members: ${rows.length}`);
+  console.log(`  sample: ${rows.slice(0, BASE_REVIEW_SAMPLE).map((r) => r.name).join("; ")}`);
+  flag("a typed form on the LDNOOBW list or Plor's", listed);
+  flag("a typed form on two or more members", shared);
+}
+
 // `load all`'s steps on one connection: the local stack's, or (hostedLoad) the hosted database's.
 export async function loadAll(client: pg.Client): Promise<void> {
   await beginLoad(client);
@@ -540,6 +563,9 @@ async function onLocal(work: (client: pg.Client) => Promise<void>): Promise<void
 
 async function main(): Promise<void> {
   const [command, name, ...more] = process.argv.slice(2);
+  if (command === "review" && name) return onLocal(async (client) => {
+    for (const key of [name, ...more]) await review(client, key);
+  });
   if (command === "hosted" && name === "load" && more[0] === "lists") return hostedMain("lists");
   if (command === "hosted" && (name === "check" || name === "load")) return hostedMain(name);
   if (command === "load" && name === "all") return onLocal(loadAll);
@@ -552,7 +578,7 @@ async function main(): Promise<void> {
       console.log(`LOADED dictionary: ${items.length} spellings`);
     });
   }
-  console.error(`usage: npm run base -- fetch ${DICTIONARY_SET}\n       npm run base -- load all|${RESEARCH}|${DICTIONARY_SET}\n       npm run base -- hosted check|load\n       npm run base -- hosted load lists`);
+  console.error(`usage: npm run base -- fetch ${DICTIONARY_SET}\n       npm run base -- load all|${RESEARCH}|${DICTIONARY_SET}\n       npm run base -- hosted check|load\n       npm run base -- hosted load lists\n       npm run base -- review <category key>…`);
   process.exit(2);
 }
 

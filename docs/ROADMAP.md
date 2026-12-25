@@ -187,7 +187,8 @@ These are non-blocking items found during work or review. Record each one here *
 
 **For M41** (2026-12-25)
 - [ ] What 41b left, as it takes a migration: `private.category_pool` (nothing calls it) and the functions only the old answers used (`load_links`, `define_subset`'s fact and number filters). `scripts/clear-old-answers.db.test.ts` can go too: its migration has run.
-- [ ] Of the "Next revision" items below on the old sets, `review`, links and sameness, those about code 41b removed no longer apply; they weren't gone through one by one.
+- [ ] `package.json`'s `base` script still asks for 4 GB of memory (`--max-old-space-size`), probably only for the big imports; not tried without it on `fetch dictionary`.
+- [ ] Of the "Next revision" items below on the old sets, links and sameness, those about code 41b removed no longer apply; they weren't gone through one by one.
 
 **For M40 (drafting on the site)** (2026-12-25)
 - [ ] CLAUDE.md's list of work that needs no ticket still names "drafting a day's puzzle (DECISIONS.md, 'Puzzle drafting')", which no longer happens in the repo.
