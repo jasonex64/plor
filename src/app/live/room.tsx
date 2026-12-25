@@ -241,9 +241,10 @@ function RoomView({ room, live, arrived, siteKey }: { room: Room; live: LiveRoom
   const note = room.error ?? room.readError;
   const { match } = live;
   // Wide enough, at the table, the header's things sit in the player's own row
-  // (docs/research/mocks/33a/favorites-scribble.html, placeBars: from 1180px).
+  // (docs/research/mocks/33a/favorites-scribble.html, placeBars: from 1180px; 90px more for the longer name, src/app/live/name.ts,
+  // measured beside "Best rank wins", the widest objective).
   // An open chat takes 340px of the window (live.module.css, .chat).
-  const inbar = useMedia(room.chatOpen ? "(min-width: 1520px)" : "(min-width: 1180px)") && atTable(match);
+  const inbar = useMedia(room.chatOpen ? "(min-width: 1610px)" : "(min-width: 1270px)") && atTable(match);
   // Started while the pad was open: the match comes first.
   if (match && pad) setPad(false);
   const controls = (
