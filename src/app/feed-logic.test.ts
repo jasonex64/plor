@@ -8,6 +8,7 @@ const comment = (id: string, n: number, body = id): FeedItem => ({
   date: "2026-11-14",
   at: at(n),
   username: "u",
+  frame: null,
   name: "u",
   mine: false,
   id,

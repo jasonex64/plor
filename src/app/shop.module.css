@@ -52,6 +52,11 @@
   gap: 6px;
 }
 
+/* The founder's seal keeps its own red and white. */
+.seal {
+  flex: none;
+}
+
 .mark {
   flex: none;
   fill: var(--tier);

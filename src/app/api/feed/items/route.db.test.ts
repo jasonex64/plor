@@ -243,7 +243,7 @@ describe("the feed's pages", () => {
     useSession(V.session);
     const items = await flat();
     // V's friends and V have finished runs, and none of them is an item; an item's fields are these and no score's.
-    for (const i of items) expect(Object.keys(i).sort()).toEqual(["at", "body", "date", "group", "id", "mine", "name", "played", "reactions", "username"]);
+    for (const i of items) expect(Object.keys(i).sort()).toEqual(["at", "body", "date", "frame", "group", "id", "mine", "name", "played", "reactions", "username"]);
     // No stranger, blocked player (either way) or reported comment.
     expect(new Set(items.map((i) => i.username))).toEqual(new Set([V, F, G].map((p) => p.username)));
     expect(items.filter((i) => i.mine).every((i) => i.username === V.username)).toBe(true);
