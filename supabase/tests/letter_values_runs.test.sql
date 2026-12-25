@@ -5,7 +5,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(57);
+select plan(58);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000e283', 'm28-runs-admin@example.test'),
@@ -98,7 +98,7 @@ begin
     perform pg_temp.wait_over();
   end loop;
   return next is(pg_temp.revealed(side), array[null, null, null, null, null]::text[], side || ': the first five misses reveal nothing');
-  foreach w in array array['zzq', 'qqz', 'zq', 'cz', 'zqa'] loop
+  foreach w in array array['zzq', 'qqz', 'zq', 'cz', 'zqb'] loop
     perform pg_temp.guess(side, w);
     perform pg_temp.wait_over();
   end loop;
@@ -107,13 +107,15 @@ begin
   return next is((select array_agg(l order by l) from unnest(told[6:7]) l), array['q9', 'z5'], side || ': the seventh its other letter, as none is revealed twice');
   return next is(told[8], null, side || ': a miss whose letters are all known reveals nothing');
   return next is(told[9], 'c2', side || ': the next new letter is revealed');
-  return next is(told[10], null, side || ': the win reveals none, as it opens them all');
+  return next is(told[10], null, side || ': the win reveals none, though its B is still unknown');
 end $$;
 select pg_temp.script('player');
 select pg_temp.script('guest');
 select pg_temp.reveals('player');
 select pg_temp.reveals('guest');
 select is(pg_temp.revealed('player'), pg_temp.revealed('guest'), 'the same guesses on the same day reveal the same letters to everyone');
+select is((select array_agg((private.letter_to_reveal(repeat('zq', n), day, 6, '{}')).letter order by n) from d, generate_series(1, 20) n),
+  (select array_agg((private.letter_to_reveal(repeat('zq', n), day, 6, '{}')).letter order by n) from d, generate_series(1, 20) n), 'asked again, twenty words reveal the same letters');
 select is((select count(distinct (private.letter_to_reveal(repeat('zq', n), day, 6, '{}')).letter)::int from d, generate_series(1, 20) n), 2, 'which letter it is differs from word to word');
 
 select ok(private.letter_values_answer('00000000-0000-0000-0000-00000000e285', (select day from d)) is null, 'another player''s win opens nothing for you');

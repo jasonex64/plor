@@ -138,11 +138,11 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 **Added in 28f (asked for by answer 12):** from a run's sixth miss, one letter's value leaves the secret table before a win, stored by the judge with the guess, where `plor_app` can read it. No new grant.
 
 ## Acceptance criteria
-- [x] 28f: five misses cost nothing and reveal nothing; each after them costs 50 and reveals one new letter of its word, the same for a player and a guest; no other value shows before a win (SQL, db and e2e tests).
+- [x] 28f: five misses cost nothing and reveal nothing; each after them costs 50, down to the floor, and reveals one new letter of its word when it has one, the same for a player and a guest; no other value shows before a win (SQL, db and e2e tests).
 - [x] The same seed draws the same day, and 1,000 seeds all pass the day's rules (unit test).
 - [x] A guess's total, high or low, opening, and each refusal are right, for a player and a guest (db test).
 - [x] Two guesses sent at once are judged one after the other, and a retry is not counted twice (db test).
-- [x] No response before a win holds a value that wasn't given (db test on the routes' payloads).
+- [x] No response before a win holds a value that wasn't given, or since 28f revealed by a miss (db test on the routes' payloads).
 - [x] Points follow the approved table, and an unopened run scores 0 at midnight (unit and db tests).
 - [x] A player wins, uses notes, reloads mid-run and finds guesses and notes there (e2e, `@visual`).
 - [x] The third card shows on Today and the signed-out page, and the game has its own leaderboard, feed line, share text and comments (e2e).
@@ -219,6 +219,8 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | The mock's two bare totals over the board | Two signs with "=" or the way to go between them (28e) | Answer 10 |
 | Typed letters land on the board as blocks (the mock) | They float over it, and land when the guess counts (28e) | Answer 10 |
 | "The client never receives a value that isn't given until the run is won" (A run) | From the sixth miss, one letter's value a miss (28f) | Answer 12 |
+| "after each guess reveals a random letter" (answer 12) | A letter of the missed word, picked by a hash; none when all its letters are known (28f) | A reveal about the word just tried is the one that miss was "sacrificed" for; a hash can be tested and is the same for everyone |
+| Points, on days before 28f | A run whose day isn't written to the ledger yet gets the new points; written ones keep the old (28f) | Points only go up, and the game is two days old |
 | Me shows each game's chart and rarest answers | Best, average, days played and a link, as Fragments' (28d) | A Tilt run has nothing else kept that adds up over days |
 
 ## Evidence
@@ -261,7 +263,7 @@ Run 2026-12-24 in the cloud container, on a built app and a local stack.
 ### 28f
 Before building, 2026-12-25:
 - Real runs on the hosted database, read only: one day, 5 runs, won in 1, 2, 7, 8 and 25 guesses, the 8 over 65 minutes. Too few to conclude from.
-- Simulated, 500 days each, as `guess-sim.py`, by a "careful" bot that does all the arithmetic and a "casual" one that does none: 5 or 7 letters given barely helped the casual one (middle 14 guesses to 12 and 10; slowest tenth 46 to 43 and 38). The rule as built, against 28e's:
+- Simulated, 500 days each, `docs/research/m28/reveal-sim.py`, by a "careful" bot that does all the arithmetic and a "casual" one that does none: 5 or 7 letters given barely helped the casual one (middle 14 guesses to 12 and 10; slowest tenth 46 to 43 and 38; those settings are not in the script). The rule as built, against 28e's:
 
 | | Middle guesses | 90% within | Average points |
 |---|---|---|---|
@@ -272,7 +274,7 @@ Before building, 2026-12-25:
 
 Run 2026-12-25 in the cloud container, on a built app and a local stack with every migration:
 - `npm test`: 3461 passed. `npm run lint` and `npx tsc --noEmit`: clean. The points, `letterValue` and SQL cases failed first without the code.
-- `npm run test:sql`: 47 files; `letter_values_runs.test.sql`, 57 tests, for a player and a guest. The Tilt, dabloons and streak db tests: 88 passed.
+- `npm run test:sql`: 47 files; `letter_values_runs.test.sql`, 58 tests, for a player and a guest. The Tilt, dabloons and streak db tests: 88 passed.
 - `e2e/tilt.e2e.ts` at 1280 × 720 and 390 × 844: 13 passed; the new test and the changed one failed first without the screen. Its 2 guest tests fail in the container, where Cloudflare's bot check is blocked; CI runs them.
 - Looked at in light and dark, at both sizes.
 
@@ -299,3 +301,8 @@ Run 2026-12-25 in the cloud container, on a built app and a local stack with eve
 - Blocking findings and how each was fixed: after a refusal, a screen reader heard the guess before's result while the new word landed; the line is now empty until the total is told, with a test seen failing first. The test that a noted number is drawn unlike a given one read the box, not a block; it now reads the word's own blocks.
 - Fixed though not blocking: two class names with no style, the board coming level had no test, and contrast wasn't checked with a word held.
 - Deferred to ROADMAP "Next revision": one item, For M28, 28e.
+
+28f, by the `reviewer` agent, 2026-12-25, on `27864471`: no defect found in the code, and no way for another value to reach a page.
+- Blocking findings and how each was fixed: the Source diff had no row for the reveal being only one of the missed word's letters, and none when all are known; added.
+- Fixed though not blocking: How to play and a criterion promised a letter every time; two SQL checks that could pass with the rule broken; the simulation's script wasn't in the repo; three stale lines.
+- Deferred to ROADMAP "Next revision": two items, For M28, 28f.

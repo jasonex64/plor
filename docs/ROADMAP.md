@@ -233,6 +233,8 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] 28d's review: the comments on `/play3` refreshing live, the streak's number changing on Start, and Tilt's line in the place strip have no test.
 - [ ] 28d's review: a day only Tilt has, approved before 28d is on plor.app, breaks the streak of whoever didn't find it. Matters only if one is approved then.
 - [ ] 28e's review: no test would notice the fall, the thump, the tremble or a win's jump going missing; only that something moves.
+- [ ] 28f's review: a refusal right after a reveal takes the place of "Z is worth 5" under the word box (the key and the list keep it); no test covers it.
+- [ ] 28f's review: the repo is public, so someone who reads the code can work out which letter a word would reveal, though never its value.
 - [ ] CI's e2e shard 1 once failed before any test at "Start the local Supabase stack": port 54322 was already in use (#352, 2026-12-24; the re-run passed). A guess, not checked: the step that keeps outgoing connections off the stack's ports runs after checkout and `npm ci`; moving it first in `e2e.yml` and `ci.yml` may end it.
 
 **For M26** (26a's and 26b's reviews, 2026-12-01)

@@ -2,7 +2,7 @@
 
 // Tilt's screen (docs/milestones/M28-letter-values.md, 28c), in its own look, the wooden toy (src/app/toy.tsx): the board, the word
 // box, the 26 letters with the player's notes, and the guesses. The server judges each guess and says its total; the page
-// is sent no other letter's value until the run is won. No clock, so the run waits as long as the player likes.
+// is sent a value that isn't given only once a miss reveals it or the run is won. No clock, so the run waits as long as the player likes.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { GuessOutcome, LetterValuesRun } from "@/game/letter-values-state";
