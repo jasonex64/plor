@@ -21,7 +21,7 @@ import { useOpen } from "./open";
 import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
 
-export const TIER_NAMES: Record<Tier, string> = { uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
+const TIER_NAMES: Record<Tier, string> = { uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
 
 // Each rarity's own shape in its own colour, so they are told apart without reading (the human, 2026-12-25: "rarities
 // should be displayed with different color symbols, not just text that's the same color"): a green dot, a blue diamond,
@@ -221,6 +221,7 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
                     {all.length} frames
                     <Coin size={16 /* the rarity's symbol beside it (TierChip) */} />
                     {FRAME_PRICES[tier].toLocaleString("en-US")}
+                    <span className="sr-only"> dabloons each</span>
                   </TierChip>
                 }
               >

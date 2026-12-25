@@ -75,13 +75,16 @@ test("the coin opens today's shop: a frame is bought in two presses and worn at 
   const catalog = shop(page).getByRole("region", { name: "All frames" });
   for (const tier of ["legendary", "epic", "rare", "uncommon"] as const) {
     const all = FRAMES.filter((f) => f.tier === tier);
-    await catalog.getByText(`${all.length} frames${FRAME_PRICES[tier].toLocaleString("en-US")}`).click();
+    await catalog.getByText(`${all.length} frames${FRAME_PRICES[tier].toLocaleString("en-US")} dabloons each`).click();
     await expect(catalog.getByRole("list", { name: new RegExp(`^${tier} frames$`, "i") }).getByRole("listitem")).toHaveCount(all.length);
   }
   await expect(catalog.locator("[data-frame] > span[aria-hidden]:last-child")).toHaveCount(FRAMES.length);
   await noSideScroll(page);
-  await catalog.getByRole("button", { name: `Preview ${FRAMES[0].name}`, exact: true }).click();
-  await expect(page.getByRole("dialog", { name: FRAMES[0].name })).toBeVisible();
+  // Ocean wave's waves reach furthest past a row's sides: the preview cuts them and does not scroll sideways.
+  await catalog.getByRole("button", { name: "Preview Ocean wave", exact: true }).click();
+  const wide = page.getByRole("dialog", { name: "Ocean wave" });
+  await expect(wide.locator("[data-frame=oceanwave] > span[aria-hidden]:last-child")).toHaveCount(2);
+  expect(await wide.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   await page.keyboard.press("Escape");
   await page.goto("/");
   await counter(page, (first.price + second.price).toLocaleString("en-US")).click();

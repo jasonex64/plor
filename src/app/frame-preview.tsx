@@ -20,7 +20,7 @@ const SAMPLE_BOARD = [
   { name: null, points: 150 },
   { name: "Kai", points: 120 },
 ];
-export const SAMPLE_BIO = "Your bio shows here.";
+const SAMPLE_BIO = "Your bio shows here.";
 
 // frame: the one looked at, or none while the dialog is shut.
 export function FramePreview({ frame, name, onClose }: { frame: FrameId | null; name: string; onClose: () => void }) {
@@ -44,26 +44,28 @@ export function FramePreview({ frame, name, onClose }: { frame: FrameId | null; 
               ×
             </button>
           </div>
-          <h3 className={styles.where}>On a leaderboard</h3>
-          <ul className={`${kit.rows} ${styles.board}`} aria-label="Sample leaderboard">
-            {SAMPLE_BOARD.map((row) => (
-              <li key={row.points} {...framed(`${kit.row} ${kit.board}`, row.name ? null : shown.id)}>
-                <Avatar name={row.name ?? name} />
-                <span className={`${kit.grow} ${styles.name}`}>{row.name ?? name}</span>
-                <b>{row.points} points</b>
-                {!row.name && <FrameArt frame={shown.id} />}
-              </li>
-            ))}
-          </ul>
-          <h3 className={styles.where}>On your profile</h3>
-          <div aria-label="Sample profile" role="group" {...framed(`${kit.card} ${styles.profile}`, shown.id)}>
-            <Avatar name={name} large />
-            <div className={styles.who}>
-              <b className={styles.big}>{name}</b>
-              <span className={kit.chip}>12 friends</span>
+          <div className={styles.stage}>
+            <h3 className={styles.where}>On a leaderboard</h3>
+            <ul className={`${kit.rows} ${styles.board}`} aria-label="Sample leaderboard">
+              {SAMPLE_BOARD.map((row) => (
+                <li key={row.points} {...framed(`${kit.row} ${kit.board}`, row.name ? null : shown.id)}>
+                  <Avatar name={row.name ?? name} />
+                  <span className={`${kit.grow} ${styles.name}`}>{row.name ?? name}</span>
+                  <b>{row.points} points</b>
+                  {!row.name && <FrameArt frame={shown.id} />}
+                </li>
+              ))}
+            </ul>
+            <h3 className={styles.where}>On your profile</h3>
+            <div aria-label="Sample profile" role="group" {...framed(`${kit.card} ${styles.profile}`, shown.id)}>
+              <Avatar name={name} large />
+              <div className={styles.who}>
+                <b className={styles.big}>{name}</b>
+                <span className={kit.chip}>12 friends</span>
+              </div>
+              <p className={styles.bio}>{SAMPLE_BIO}</p>
+              <FrameArt frame={shown.id} />
             </div>
-            <p className={styles.bio}>{SAMPLE_BIO}</p>
-            <FrameArt frame={shown.id} />
           </div>
         </>
       )}

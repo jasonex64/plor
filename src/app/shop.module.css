@@ -107,7 +107,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--r-row, 12px);
+  border-radius: var(--r-small);
   background: none;
   cursor: pointer;
 }

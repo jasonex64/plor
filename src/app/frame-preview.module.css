@@ -1,5 +1,5 @@
-/* A frame tried on (docs/milestones/M34-dabloons.md, 34f): How to play's panel (how-to-play.module.css), with room at its
-   sides for what a drawing draws past its row. */
+/* A frame tried on (docs/milestones/M34-dabloons.md, 34f): How to play's panel (how-to-play.module.css), its samples on a
+   stage that cuts what a drawing draws past it, so the panel never scrolls sideways. */
 .dialog {
   box-sizing: border-box;
   width: min(440px, calc(100% - 32px));
@@ -35,6 +35,18 @@
   margin: 14px 0 0;
   font-size: var(--text-body);
   color: var(--muted);
+}
+
+/* The two samples: as wide as the panel, with 20px more at each side than the panel's own padding for a drawing's side
+   pieces (most reach less; the rest are cut here, as a page's column cuts them). */
+.stage {
+  margin-inline: calc(-1 * var(--pad-card));
+  padding-inline: calc(var(--pad-card) + 20px);
+  overflow-x: clip;
+}
+
+.stage > .where {
+  margin-inline: -20px;
 }
 
 .board {

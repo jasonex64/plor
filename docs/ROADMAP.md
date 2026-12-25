@@ -223,6 +223,10 @@ These are non-blocking items found during work or review. Record each one here *
 - *Unverified:* a host whose tab has been hidden for some minutes may be slowed by the browser to one heartbeat a minute, and so lose the host's crown.
 
 **For M34** (34e's review, 2026-12-25)
+- [ ] 34f's review: Back with the frame preview open may leave the page behind it unclickable, as the left page is kept but hidden with its modal dialog open (`src/app/frame-preview.tsx`; `how-to-play.tsx` has the same shape; not reproduced in the app).
+- [ ] 34f's review: the shop's shown odds (`src/app/shop.tsx`, `chances`) repeat the roll in `src/dabloons/rotation.ts`; only the e2e's four numbers tie them. They are a little off for a player who owns a whole rarity.
+- [ ] 34f's review: the contrast e2e skips art of the words' own colour behind a letter (it let Ticket's barcode lie over its points), and `frame-art.test.ts`'s no-move rule reads only a frame's own rule, not `height`, `gap` or `display`; the e2e box check covers the collection only.
+- [ ] 34f's review: `main`'s `overflow-x: clip` also applies to the live games' `main`; on Planted's stage it computes to hidden (not looked at).
 - [ ] A frame's drawing that fails to load (a chunk gone after a deploy) leaves the row plain and says nothing but an unhandled rejection in the console (`src/app/frame.tsx`, `load`).
 - [ ] A shop left open past midnight still lists yesterday's five; buying one answers "That frame isn't in today's shop." until the page is opened again (`src/app/shop.tsx`).
 - [ ] "Your collection" goes to `/me#collection`, but the card is drawn only once Me's stats are read, so a first visit may not scroll to it (unverified).
