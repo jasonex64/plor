@@ -52,8 +52,12 @@ async function join(page: Page, code: string, name: string): Promise<void> {
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const hand = (page: Page) => page.getByRole("group", { name: "Your hand" }).getByRole("button");
-// By its left edge: on a phone the cards of a hand lie over one another.
-const raise = (page: Page, n: number) => hand(page).nth(n).click({ position: { x: 12, y: 40 } });
+// As a finger does it, at the card's left edge: on a phone the cards of a hand lie over one another, a raised one over its
+// neighbour too, and the hand itself works out whose edge was pressed, which a locator's own click would refuse to try.
+async function raise(page: Page, n: number): Promise<void> {
+  const box = (await hand(page).nth(n).boundingBox())!;
+  await page.mouse.click(box.x + 12, box.y + 40);
+}
 const stateOf = async (code: string): Promise<Match> =>
   (await DB.query<{ state: Match }>("select m.state from private.live_match m join private.live_room r on r.id = m.room_id where r.code = $1 and m.ended_at is null", [code])).rows[0].state;
 // The step's time ends this soon, and every page is told to look.

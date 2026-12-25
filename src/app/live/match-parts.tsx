@@ -118,6 +118,7 @@ const SMALLEST = 11;
 // An answer as it is written on a card: never cut. The writing shrinks until all of it fits the room the card leaves it,
 // again whenever that room changes (docs/research/mocks/33a/favorites-scribble.html, fitText). At the smallest size a
 // word too long for the line may break (live.module.css, .cAns), which the mock never let it, and so went smaller.
+// Before that, on a short card, it takes its category's line too (live.module.css, .strip).
 // fit: anything that changes the room without changing the box's size.
 export function Answer({ text, fit }: { text: string; fit?: string | number }) {
   const box = useRef<HTMLSpanElement>(null);
@@ -126,12 +127,18 @@ export function Answer({ text, fit }: { text: string; fit?: string | number }) {
     const shrink = () => {
       const words = el.firstElementChild as HTMLElement;
       if (!el.clientHeight) return;
-      el.style.fontSize = "";
-      delete el.dataset.broke;
-      let px = parseFloat(getComputedStyle(el).fontSize);
       const over = () => words.scrollWidth > words.clientWidth + 0.5 || words.offsetHeight > el.clientHeight + 0.5;
-      while (px > SMALLEST && over()) el.style.fontSize = `${(px = Math.max(SMALLEST, px - 1))}px`;
-      if (over()) el.dataset.broke = "";
+      const tooBig = () => {
+        el.style.fontSize = "";
+        let px = parseFloat(getComputedStyle(el).fontSize);
+        while (px > SMALLEST && over()) el.style.fontSize = `${(px = Math.max(SMALLEST, px - 1))}px`;
+        return over();
+      };
+      delete el.dataset.broke;
+      delete el.dataset.alone;
+      if (!tooBig()) return;
+      el.dataset.alone = "";
+      if (tooBig()) el.dataset.broke = "";
     };
     shrink();
     const observer = new ResizeObserver(shrink);

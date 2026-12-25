@@ -156,7 +156,7 @@ Expected of step 4: eight requests at one deadline close the step once, because 
 | This ticket: 1,000 seeds at each size | run once; the committed test plays 100 at each size | about 24 s against 3 s, on every run |
 | This ticket, as approved: everyone lays at once, face down | in turns, face up | the human's change after playing (above) |
 | This ticket: a player who is removed during a match | the host can end a match, not remove someone in the middle of one; removing is in the lobby | the mock has no place for it; in ROADMAP, For M33 |
-| The mock: a slim card's answer pushes its category off, and answers shrink to 9 px | a card tall enough shows both, and no answer goes under 11 px | the category is part of reading a card |
+| The mock: a slim card's answer pushes its category off, and answers shrink to 9 px | a card tall enough shows both, and no answer goes under 11 px; where both can't fit at that size (Pairs with 8 on a phone, a long answer), the category gives way | the category is part of reading a card |
 | The mock has no writing, waiting or settings screen | drawn from its label, field and seats | the server has the steps |
 | The mock: a pick's clock is 15 s, then the next pick's | 45 s for the three | said in Numbers |
 
@@ -174,7 +174,7 @@ Expected of step 4: eight requests at one deadline close the step once, because 
 33c-2, 2026-12-25:
 - **ROADMAP's six from 33c-1's review:** each fixed with a test. Putting the old lock order back made Postgres answer "deadlock detected"; putting the second read back made the route's test count two.
 - **Reads:** an ask, a move and a start now read the match's state from the database once, not twice (`live.db.test.ts` counts it).
-- **Whole matches:** `e2e/live-match.e2e.ts`, at both sizes: eight players and a watcher from Start to the end and Play again, one dropping and coming back to the same hand, the host leaving and another taking over; and three players of whom nobody clicks. In it no player or place lies over another, no answer is cut off or under 11 px, at 8 and at 3 players. In the cloud container it ran with everyone signed in, as Cloudflare is blocked there; CI runs it as written.
+- **Whole matches:** `e2e/live-match.e2e.ts`, at both sizes: eight players and a watcher from Start to the end and Play again, one dropping and coming back to the same hand, the host leaving and another taking over; and three players of whom nobody clicks. In it no player or place lies over another, no answer is cut off or under 11 px, at 8 and at 3 players. In the cloud container it ran with everyone signed in, as Cloudflare is blocked there; CI runs it as written. It caught a long answer cut off in Pairs with 8 on a phone (a line of 23 px in 17), which is fixed.
 
 ## Review
 - **Of the plan** (the `reviewer` agent, 2026-12-25): six blocking holes, fixed above before asking the human: a second pick was a second move for its step; today's join would seat a newcomer mid-match; nobody said what Play again does with those gone; a match with nobody here would have played itself; a small seed could be guessed from one's own cards; new cards at the end of a hand gave their ranks away.

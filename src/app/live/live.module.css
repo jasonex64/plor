@@ -345,6 +345,9 @@ html:has(.frame) { scrollbar-gutter: auto; }
 .frame .tcard.strip .rslot { grid-area: 1 / 2; align-self: center; }
 .frame .tcard.strip .cCat { grid-area: 2 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .frame .tcard.strip .cBy { grid-area: 2 / 2; justify-self: end; }
+/* an answer too long for that, even at its smallest (Pairs with 8 on a phone), takes the category's line: never cut */
+.frame .tcard.strip:has(.cAns[data-alone]) .cCat { display: none; }
+.frame .tcard.strip .cAns[data-alone] { grid-row: 1 / 3; }
 .frame .tcard.strip .cBy span:not(.av), .frame .tcard.slim .cBy span:not(.av) { display: none; }
 /* a card with room for a line or two (Pairs with a full table on a phone, while the hand is up): the answer whole, then
    as much of the category as fits, the writer's picture, the rank. Not the mock's: the answer may take a second line
