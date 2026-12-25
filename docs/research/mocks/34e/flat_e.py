@@ -112,7 +112,7 @@ def bulbs(up=False):
     for k,c in enumerate(cs): x=12+k*24; b+=rc(x-2,5,4,3.500,'#8a93a0',1)+p(f'M{x-4} 9.500C{x-5} 14 {x-2} 18 {x} 18C{x+2} 18 {x+5} 14 {x+4} 9.500C{x+3} 8 {x-3} 8 {x-4} 9.500Z',c)+el(x-1.500,11.500,1,1.800,'#ffffff80')
     return b
 holly=fl(14,12,-150,13,WR)+fl(14,12,-30,13,'#2f7d5b')+fl(14,12,-90,12,'#3fae74')+ci(12,13,3,'#e2483d')+ci(17,13,3,'#c8342f')+ci(14.500,9.500,3,'#e2483d')
-add('lights','Holiday lights',ring('fe-lights',WR,3)+f'\n.f-fe-lights .bl{{left:20px;right:20px;height:19px;background:{uri(96,19,bulbs())} repeat-x}}',
+add('lights','Holiday lights',ring('fe-lights',WR,3)+f'\n.f-fe-lights .bl{{left:20px;right:20px;height:19px;background:{uri(96,19,bulbs())} round no-repeat}}',
  RG+'<span class="dec bl" style="bottom:-20px"></span><span class="dec bl" style="top:-5px;display:none"></span>'
  +svg('top:-20px;left:-10px',28,22,holly)+svg('top:-20px;right:-10px;transform:scaleX(-1)',28,22,holly)+svg('top:-18px;left:30px',70,14,star(8,7,6,GD,.45,5)+ci(26,7,2,'#fff')+ci(40,5,1.500,'#bfe3fb')+ci(54,8,2,'#fff'))+svg('top:-18px;right:30px',70,14,ci(10,7,2,'#fff')+ci(26,5,1.500,'#bfe3fb')+ci(40,8,2,'#fff')+star(60,7,6,GD,.45,5)))
 # 73 Phoenix
