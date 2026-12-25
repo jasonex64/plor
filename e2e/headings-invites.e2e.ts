@@ -44,7 +44,7 @@ test("from 768px the page's name is its heading, by the tab it's under, and it's
     ["/friends", "Friends"],
     ["/groups", "Groups"],
     ["/me", "Me"],
-    ["/streak", "Me"],
+    ["/streak", "Streak"],
     ["/missions", "Missions"],
     ["/shop", "Shop"],
     ["/admin", "Admin"],

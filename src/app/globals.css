@@ -341,6 +341,10 @@ main {
   max-width: 960px;
   margin: 0 auto;
   padding: 16px;
+
+  /* A frame's drawing may reach past its row's sides: it is cut at the column's edge, so the page never scrolls sideways
+     (docs/milestones/M34-dabloons.md, 34g; MDN overflow, clip). */
+  overflow-x: clip;
 }
 
 h1,

@@ -1,6 +1,6 @@
 # M33 33d — Live games in the admin area
 
-**Status:** in review, in one PR with one migration.
+**Status:** built in one PR with one migration (#387), merged on the human's "Merge when checks pass" (2026-12-25).
 
 Part of [M33](M33-favorites-live-game.md) ("33d, admin") and of [M36](M36-planted-live-game.md) (the admin page 36c left out).
 

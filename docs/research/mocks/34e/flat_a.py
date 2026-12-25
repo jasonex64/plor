@@ -36,12 +36,12 @@ F.append(dict(id='fa-neon',no='4',name='Neon',tier='Epic',
   +svg('bottom:-12px;right:40px',40,8,f'<rect x="0" y="2" width="9" height="4" rx="2" fill="{CY}"/><rect x="14" y="2" width="22" height="4" rx="2" fill="{PK}"/>')))
 # 5 Ticket
 TM='radial-gradient(circle 9px at 0 50%,#0000 96%,#000),radial-gradient(circle 9px at 100% 50%,#0000 96%,#000)'
-bars=''.join(f'<rect x="{x}" y="0" width="{w}" height="30" fill="#2a2206"/>' for x,w in ((0,2),(4,1),(7,3),(12,1),(15,2),(19,1)))
+# No barcode at the stub's end: without room of its own at the row's right it lay over the points (M34 34g; a frame never moves its row's words).
 F.append(dict(id='fa-ticket',no='5',name='Ticket',tier='Uncommon',
  css=(f'.f-fa-ticket{{--surface:#f6c445;--text:#2a2206;border-radius:8px;-webkit-mask:{TM};-webkit-mask-composite:source-in;mask:{TM};mask-composite:intersect;padding:10px 46px 10px 22px}}\n'
   '.f-fa-ticket .pts{align-self:stretch;display:flex;align-items:center;padding-left:12px;margin:-10px 0;border-left:3px dotted #2a2206}\n'
   '.f-fa-ticket .tb{inset:0;border-top:5px solid #e2483d;border-bottom:5px solid #e2483d}'),
- dec='<span class="dec tb"></span>'+svg('right:16px;top:13px',20,30,bars)+svg('left:calc(50% - 8px);top:8px',16,16,star(8,8,7,'#e2483d',.45,5))))
+ dec='<span class="dec tb"></span>'+svg('left:calc(50% - 8px);top:8px',16,16,star(8,8,7,'#e2483d',.45,5))))
 # 6 Taped note
 F.append(dict(id='fa-tape',no='6',name='Taped note',tier='Uncommon',
  css='.f-fa-tape{--surface:#fdf0b3;--text:#2a2206;border-radius:3px}\n.f-fa-tape .ml{left:0;top:0;bottom:0;width:6px;background:#f08f8f;border-radius:3px 0 0 3px}',

@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is merged and live (PR #365). 34e, 125 frames, the daily shop of 5 and the collection, is built overnight on the human's word (2026-12-25: "I give you permission to just do whatever's recommended and I'll review it later"; "You can do whatever you want, including merging."); it needs no database change.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is merged and live (PR #365). 34e, 125 frames, the daily shop of 5 and the collection, is built overnight on the human's word (2026-12-25: "I give you permission to just do whatever's recommended and I'll review it later"; "You can do whatever you want, including merging."); it needs no database change. 34e's review fixes (Mermaid lagoon redrawn, 24 edge strips that ended mid-shape) are merged (PR #381, the human, 2026-12-25: "yes that's fine"). 34g, the human's review of the live shop (no frame moves its row's words, a preview, a catalog, rarity symbols, odds, a Shop tab, its own page heading), is built and merges on the human's word (2026-12-25: "merge"); it needs no database change.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -49,6 +49,7 @@ Claude's calls, for the human to change:
 - **34c, the weekly pay.**
 - **34d, the shop of frames:** the human, 2026-12-24: "think of frames as like whenever on leaderboard or whatever. Like right now, there's no outline that separates between like your little place in the leaderboard ranking", "You can think of some of them as like common, some of them as like legendary." So a frame goes round a player's place on a board. Its design is below.
 - **34e, the 100 frames, the daily shop and the collection:** the human judged 100 frames drawn flat (2026-12-25: "Other than that, I think we're good. We can implement it."), then, going to bed: "not all 100 are going to be available at once to buy. There's going to be a rotating shop every day. Rotating shop should have 5 frames, and it should be pretty much like random, but with odds. [...] And then just a way to equip the frames needs to be built on the site. Should be in the profile area, or like, yeah, where you have like a collection." Its own section is below.
+- **34g, the human's review of the live shop** (2026-12-25). Its own section is below.
 
 ## Source
 - The human's words and answers above.
@@ -105,6 +106,35 @@ Claude's overnight decisions (answers 7 to 15), with what wasn't taken:
 
 Who uses it: every signed-in player with dabloons. What breaks without it: the shop sells eight frames in a style the human moved on from, and a player with more than one frame can only change it on the shop page.
 
+## Design (34g; the human's review of the live shop, 2026-12-25)
+The human's words, 2026-12-25, looking at plor.app:
+> "in the shop, clicking a frame should show examples of how it looks on a mock leaderboard and bio/other places where it can go. also i just realized i dont really want frames to shift the actual text in leaderboards like how this coffee mug is doing that, so please adjust frames so that the text inside isnt shifting"
+
+> "rarities should be displayed with different color symbols, not just text that's the same color. there should also be clear odds displayed in the shop. also the shop and streak fall under the "Me" headline when i think that's not necessarily appropriate for what the pages are."
+
+> "also create a shop tab in the left taskbar with the other stuff (wtih a hover anmiation as well)"
+
+> "u should be able to look at a catelog list of all the possible frames out there grouped by rarity in case someone wants to save up for one specifc one"
+
+These were asks, not questions, so no round was held; where one read more than one way the pick is below as an answer, each easy to change.
+
+- **No frame moves its row.** A framed row is where a plain one is and as wide, with its picture, name and points in the same spots. 34e gave a row room at its sides for what its drawing stuck out by; that room is gone (`sides.json`, `export.py`'s side rule), and a frame's own rule may no longer set a margin or padding at all (Ticket set its own padding). A drawing still reaches past its row's sides; it lies over what is beside the row and is cut at the edge of the page's column (`main`) and of the right column, so no page scrolls sideways. The 22px above and below a framed row stay: the human picked them ("Framed rows get extra room").
+- **The preview.** A press on a frame's picture in the shop, today's five or the catalog, opens a dialog: the frame's name and rarity, "On a leaderboard" (the player's own row in the frame between two made-up plain rows) and "On your profile" (the header card in the frame with a made-up friends count and bio line). Those are the two places a frame shows.
+- **Rarity symbols.** A rarity's chip starts with its own shape in its own colour: a green dot (uncommon), a blue diamond (rare), a purple star (epic), a gold crown (legendary), the same in every theme, in the shop, the preview and the collection. The name stays beside it.
+- **The odds** are under today's five: "Odds for each of the 5 frames", a chip a rarity with the chance a slot holds it, 4%, 11.5%, 25.3% and 59.1%, worked out from `SHOP.odds`.
+- **The catalog.** A second card on `/shop`, "All frames": a heading a rarity, the dearest first, with how many frames it has and their price, shut until pressed; open, every frame of that rarity round the player's own row with its name and "Owned" on those the player has. A press on one opens the preview. This takes back answer 12's "not taken: all greyed out, which gives the shop's surprise away": the human wants a player able to save up for one.
+- **The headings.** `/shop` reads "Shop" and `/streak` reads "Streak" where they read "Me". The shop's "‹ Me" link is gone, as the shop is a tab now; Streak keeps its link.
+- **The Shop tab** is in the sidebar after Live (a bag; under the pointer it fills in, gets a face and a sparkle, as the other tabs' icons change). A phone's tab bar keeps its five: the coin in the top bar opens the shop there.
+
+Answers 16 to 20 are Claude's picks (the human can change any):
+16. **Side art is cut, not shrunk.** Not taken: redrawing every side piece to stay inside its row, which loses the mug, the toucan and the like; keeping side room on boards only.
+17. **The preview shows two places**, a board and the profile card. Not taken: a comment (frames don't show there, answer 6).
+18. **The odds shown are a slot's real chances** (4, 11.5, 25.3, 59.1), not the roll's steps (4, 12, 30), which don't add to 100.
+19. **The Shop tab is the sidebar's only.** Not taken: a sixth tab on a phone, where five already fill the bar.
+20. **The catalog is on `/shop`, shut by rarity**, so the page loads only the drawings looked at. Not taken: a page of its own; all 125 open at once.
+
+Who uses it: every signed-in player. What breaks without it: a framed row's name starts further right than its neighbours'; a player buys a frame without seeing it on a profile, can't tell what else exists to save for, and reads rarity only as a word.
+
 ## Acceptance criteria
 34a:
 - [x] The mock pays each day, the bonus and a Monday as Numbers says, with and without reduced motion, and doesn't scroll sideways at 390, 720 and 1280px: `node docs/research/mocks/34a/check.mjs <folder>` exits 0.
@@ -144,6 +174,13 @@ Who uses it: every signed-in player with dabloons. What breaks without it: the s
 - [x] A friend and a group member see a frame of each way of drawing round the player's row and on their profile (e2e, `@visual`).
 - [x] Every one of the 125 keeps the name and points at 4.5:1 or more over what it draws, in Paper and Night (e2e); the three with a fill of their own, on that fill (`src/app/colors.test.ts`).
 
+34g:
+- [x] No frame's own rule sets a margin, padding, inset, width or transform on its row (`src/app/frame-art.test.ts`), and all 125 rows in a collection start and end where the others do, as do the picture, the name and the points' end (`e2e/shop.e2e.ts`); no page scrolls sideways at 390px.
+- [x] A press on a frame's picture opens the preview with a sample board and a sample profile in that frame; Close shuts it (e2e, `@visual`).
+- [x] The shop lists the four odds, 4%, 11.5%, 25.3%, 59.1% (e2e).
+- [x] The catalog holds every frame under its rarity, shut until pressed, and one is previewed from it (e2e, `@visual`).
+- [x] `/shop` is headed "Shop" and `/streak` "Streak" (`e2e/headings-invites.e2e.ts`); the sidebar lists Shop after Live and a phone's bar does not (`e2e/shell.e2e.ts`).
+
 ## Out of scope
 - Pay for live games: they pay through weekly missions (34f, `M34-34f-missions.md`).
 - Spins, comment frames, emotes, buying with money, trading, gifts.
@@ -162,7 +199,8 @@ Who uses it: every signed-in player with dabloons. What breaks without it: the s
 | 500, 1,250 | an uncommon and an epic frame | 34e, answer 7, Claude's overnight decision |
 | 5 | frames in a player's daily shop | the human, 2026-12-25: "Rotating shop should have 5 frames" |
 | 4%, 12%, 30% | a slot's chance of a legendary, then an epic, then a rare | 34e, answer 8, Claude's overnight decision |
-| 12px | how far a drawing may reach past its row's sides before the row gives it room | Claude's call: Me's header, the tightest place, is 16px from a phone's edge |
+| 180, 150, 120 points; 12 friends | the preview's made-up board and profile (34g) | 150 is the shop sample's (34d's mock); the rest are Claude's, 30 either side and a plausible count |
+| #2e9e5b, #2f7fd6, #8b5bd6, #d6951a | the rarity symbols' green, blue, purple and gold (34g) | Claude's call, by eye on a chip in Paper and Night; the name is beside each |
 | 22px | room above and below a framed row | "about 20px", the human's pick, plus the ring's 2px past it |
 | 2.4 s, 2 s, 4 s | how long the daily, all-three and weekly pop-ups stay | the mock, by eye |
 | 0.5 s | two presses closer than this are one, so a double tap buys nothing | Claude's call; Windows' default double-click time |
@@ -178,7 +216,7 @@ What that comes to: a player who finishes all three games every day makes 245 in
 5. 34d's questions, then its own section.
 
 ## Removes
-34b to 34d: nothing, no code is replaced. 34e removes `src/app/frame-art.tsx` (the eight old drawings and their shared textures, `FrameDefs` in the shell), each old frame's rules in `frame.module.css`, the `common` price, and the shop's card per tier.
+34b to 34d: nothing, no code is replaced. 34e removes `src/app/frame-art.tsx` (the eight old drawings and their shared textures, `FrameDefs` in the shell), each old frame's rules in `frame.module.css`, the `common` price, and the shop's card per tier. 34g removes the side room a framed row kept (`docs/research/mocks/34e/sides.json`, `export.py`'s `SIDES` and its side rule, `measure.mjs`'s side measuring, the side-room test in `frame-art.test.ts`), Ticket's own padding, the shop's "Shop" h2 and its "‹ Me" link.
 
 ---
 
@@ -192,11 +230,16 @@ What that comes to: a player who finishes all three games every day makes 245 in
 | The shop mock: "Buy for 750?" and the rest of its words, a place badge on the sample row | The same words; no badge, and the sample's "150 points" is kept as part of the picture, hidden from screen readers | The player has no place in a shop |
 | The mock's Monday names the group, "3rd in Book club" | "3rd in a group" | A payment holds its player, reason, day and amount; a name would need a column, so a migration, and the group can be renamed or gone by the time it shows |
 | 34e. The drawings: a row 56px tall with its own name, avatar and points classes, Ticket's stub drawn on `.pts` | The app's own row; Ticket's stub is on the row's points (`frame.module.css`) | The app marks its row up itself |
-| The drawings: some frames ask for room at their sides by eye (`margin: 0 Npx`), most for none | Every row's side room is what its drawing measures past the row, less 12px (`sides.json`) | The review: a phone scrolled sideways; and the row keeps its 22px above and below |
+| The drawings: some frames ask for room at their sides by eye (`margin: 0 Npx`), and Ticket for padding | No frame's rule moves or resizes its row; side art lies over what is beside it and is cut at the column's edge | 34g, the human: "i dont really want frames to shift the actual text" |
 | The drawings: Bedtime and Paper cranes tint the row 6% | No tint | Answer 13: a row keeps its theme's fill, so its words keep the theme's contrast |
 | Answer 6: "every frame is in the shop all the time", common 250 | A daily five; no common tier | The human, 2026-12-25, above |
 
 ## Evidence
+34g, 2026-12-25, in a cloud container against the local stack (the CI run and its `e2e-videos` are on the PR):
+- `npx vitest run src/app/frame-art.test.ts src/app/colors.test.ts`: passed.
+- `npx playwright test e2e/shop.e2e.ts e2e/shell.e2e.ts e2e/headings-invites.e2e.ts e2e/bio.e2e.ts`: passed at phone and computer size. The new no-shift check first failed on Ticket (its points' box, not their digits) and on a 13px sideways scroll at 390px, which is why the cut is on the columns.
+- My own renders of the shop, the preview, the catalog and the Shop tab under the pointer were looked at on a computer and a phone size.
+
 34e, 2026-12-25, in a cloud container against the local stack:
 - `npx vitest run src/dabloons/rotation.test.ts src/app/frame-art.test.ts src/app/colors.test.ts`: passed (the rolls over 20,000 slots within a point and a half of the odds).
 - `npx vitest run --no-file-parallelism src/dabloons/shop.plor-app.db.test.ts src/app/api/shop/routes.db.test.ts`: 8 passed, as `plor_app`.
@@ -235,3 +278,5 @@ What that comes to: a player who finishes all three games every day makes 245 in
 34c, the `reviewer` agent, 2026-12-24, on `84ce13a1`: nothing blocking; no way to be paid twice or against the rules. Six smaller findings are in ROADMAP's "Next revision".
 
 34b, the `reviewer` agent, 2026-12-24, on `125152f`: no wrong payout, double payment or security hole; two blocking findings, both fixed. (1) Nothing tested that the pop-up waits under a game or in a tab out of view: now `e2e/dabloons.e2e.ts`, "a payment waits while…", which fails with either guard removed. (2) PR #363's description was still 34a's. Of the rest, a payment was marked seen as its pop-up appeared, so one cut short was lost: fixed, as the same test shows. Left, in ROADMAP's "Next revision": a run that times out with no clock bar, and the last total kept per browser.
+
+34g, 2026-12-25, the `reviewer` agent on the diff. Blocking, both fixed: Ticket's barcode lay over its points once its own padding was gone (the barcode is taken out of the drawing, `flat_a.py`); the preview scrolled sideways for frames with wide side pieces (its samples are on a stage that cuts them, and the e2e opens Ocean wave's). Fixed with them: two needless exports, the catalog's price read without "dabloons", an undefined radius variable. The rest is under ROADMAP's "For M34".
