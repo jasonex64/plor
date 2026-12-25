@@ -133,6 +133,11 @@ CAPS={"ff-robot":18,"ff-skate":18,"ff-bday":17,"ff-wiz":18,"ff-sew":18,"ff-botan
 # of the like shop screen and bleeding into the other one"; 12px is the room the shop's list keeps at its sides,
 # src/app/shop.module.css, .goods). tuck() moves a piece that hangs off a side back to 8px, the ring's own 4 to 6px
 # included in the 12, and seats a tall one on the nearest corner at no more than 30px high.
+# SIDE 8: the 12 less the 4px a ring's own glow or double line can add. TALL 30: a seated piece stands 20px outside the row
+# (the room a framed row gets, frame.module.css) and 10px over its edge, where the ring and the row's padding are, short of
+# the text. ROW 52: the row height the seating was judged against in the before and after the human answered "looks good"
+# to (2026-12-25); the preview row is 56, at which Birthday and Coffee would seat on the other corner. The .3 below: a piece
+# with under a third of its height outside the row is a side piece, not a corner's.
 SIDE=8
 TALL=30
 ROW=52
@@ -149,7 +154,7 @@ def tuck(fr):
         style=style.replace(side.group(0),f'{side.group(1)}:{f(-hold)}px')
         v=_re.search(r'(top|bottom):(-?[\d.]+)px',style)
         k=1
-        # A piece that mostly hangs off the side is seated on the nearest corner; one that is a corner's own only moves in.
+        # A piece that stands mostly beside the row, not above or below it, is seated on the nearest corner; a corner's own only moves in.
         if v and -float(v.group(2))<h*.3:
             edge,off=v.group(1),float(v.group(2))
             k=min(1,tall/h)
@@ -159,9 +164,9 @@ def tuck(fr):
     dec=_re.sub(r'<svg class="dec ([^"]*)" style="([^"]*)" width="([\d.]+)" height="([\d.]+)" viewBox="[^"]*"',one,fr.get('dec',''))
     return dict(fr,dec=dec)
 def fit(fr,cap=None):
+    """Shrink each svg ornament whose top or bottom offset is past -cap px, about the row edge."""
     cap=cap or CAPS.get(fr["id"],20)
     fr=tuck(fr)
-    """Shrink each svg ornament whose top or bottom offset is past -cap px, about the row edge."""
     def one(m):
         style,w,h=m.group(1),float(m.group(2)),float(m.group(3))
         offs=[float(x) for x in _re.findall(r'(?:top|bottom):-([\d.]+)px',style)]
