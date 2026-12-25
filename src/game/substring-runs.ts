@@ -7,6 +7,7 @@ import type { SubstringDay } from "@/content/substrings";
 import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
 import { SUBSTRINGS_ID } from "@/platform/game";
+import { orFilled } from "./fill-today";
 import { standingToday } from "./substring-places";
 import { bonusPoints, scoreRun, wordPoints } from "./substring-scoring";
 import type { PlayedRound, Standing, SubstringRun, TryOutcome } from "./substring-state";
@@ -85,9 +86,9 @@ async function stateOf(db: Db, userId: string, date: string, day: SubstringDay):
   return buildRun(date, day, { status, answered, msLeft }, words.rows, examples?.rows ?? [], finished ? await standingToday(db, userId, date) : null);
 }
 
-// null when nothing is approved for today.
+// Today's run. A day nobody approved is filled in; null when it can't be.
 export async function todaysRun(db: Db, userId: string): Promise<SubstringRun | null> {
-  const today = await todaysDay(db);
+  const today = await orFilled(db, SUBSTRINGS_ID, () => todaysDay(db));
   return today && stateOf(db, userId, today.date, today.day);
 }
 

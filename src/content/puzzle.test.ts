@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixtureClockDay } from "../test/answer-fixture.ts";
-import { checkClockDay, checkClockPuzzle, checkDraftFile, normalize, parseClockDraft, type ClockDraft, type ClockPuzzle, type ClockQuestion } from "./puzzle.ts";
+import { checkClockDay, checkClockPuzzle, normalize, type ClockDraft, type ClockPuzzle, type ClockQuestion } from "./puzzle.ts";
 
 describe("normalize", () => {
   it.each([
@@ -63,8 +63,7 @@ describe("checkClockPuzzle (a day on a clock)", () => {
   });
 });
 
-// A drafted day on a clock (docs/milestones/M23-23e-drafting-and-approving.md, 23e-1): the file the draft writes and the
-// approval page reads, which holds no root and no member_of (approval adds them).
+// A drafted day on a clock (docs/milestones/M23-23e-drafting-and-approving.md, 23e-1), which holds no root and no member_of (approval adds them).
 describe("a drafted day on a clock", () => {
   const ids = (from: number, n: number) => Array.from({ length: n }, (_, i) => id(from + i));
   const question = (n: number, over: Record<string, unknown> = {}) => ({
@@ -76,31 +75,9 @@ describe("a drafted day on a clock", () => {
     ...over,
   });
   const draft = (questions: object[] = [question(0), question(1), question(2)]) => ({ format: 4, game_id: "offbeat", date: "2026-12-01", questions });
-  const text = (day: object) => JSON.stringify(day);
 
-  it("reads a good day", () => {
-    expect(parseClockDraft("offbeat/2026-12-01.json", text(draft())).errors).toEqual([]);
-    expect(parseClockDraft("offbeat/2026-12-01.json", text(draft())).puzzle).toEqual(draft());
-    expect(checkDraftFile("offbeat/2026-12-01.json", text(draft()))).toEqual([]);
-  });
-
-  it("refuses text that is not JSON, any other format, an unknown game and an impossible date", () => {
-    expect(parseClockDraft("f", "{").errors).toEqual([expect.stringMatching(/^f: not valid JSON/)]);
-    expect(parseClockDraft("f", text({ ...draft(), format: 3 })).errors).toEqual(['f: "format" must be 4']);
-    expect(parseClockDraft("f", text({ ...draft(), game_id: "ofbeat", date: "2026-02-30" })).errors).toEqual([
-      'f: "game_id" must be "offbeat"',
-      'f: "date" must be a calendar date YYYY-MM-DD',
-    ]);
-  });
-
-  it("refuses a file with a missing or unknown field, a bad id or a bad tier", () => {
-    const { rare, ...noRare } = question(0);
-    expect(rare).toHaveLength(6);
-    expect(parseClockDraft("f", text(draft([noRare, question(1), question(2)]))).errors).toEqual(['f q1: missing "rare"']);
-    expect(parseClockDraft("f", text(draft([question(0, { root: id(9) }), question(1), question(2)]))).errors).toEqual(['f q1: unknown field "root"']);
-    expect(parseClockDraft("f", text(draft([question(0, { rare: ["cat"] }), question(1), question(2)]))).errors).toEqual(['f q1: "rare" must be a list of thing IDs']);
-    expect(parseClockDraft("f", text(draft([question(0, { levels: { [id(1)]: "rare" } }), question(1), question(2)]))).errors).toEqual(['f q1: "levels" must map thing IDs to "common" or "uncommon"']);
-    expect(parseClockDraft("f", text(draft([question(0, { prompt: " " }), question(1), question(2)]))).errors).toEqual(['f q1: "prompt" must be a non-empty string']);
+  it("passes a good day", () => {
+    expect(checkClockDay("d", draft() as ClockDraft)).toEqual([]);
   });
 
   it("checks the day: three questions, three different lists, a wording that is not empty, and each question's rare and size", () => {
@@ -108,9 +85,5 @@ describe("a drafted day on a clock", () => {
     expect(checkClockDay("d", draft([question(0), question(1), question(1)]) as ClockDraft)).toEqual(['d q3: "thing_b" is asked by q2 too']);
     expect(checkClockDay("d", draft([question(0), question(1, { prompt: "  " }), question(2)]) as ClockDraft)).toEqual(["d q2: the wording is empty"]);
     expect(checkClockDay("d", draft([question(0), question(1, { size: 0 }), question(2)]) as ClockDraft)).toEqual(['d q2: "size" must be a positive integer']);
-  });
-
-  it("holds a file to its path", () => {
-    expect(checkDraftFile("offbeat/2026-12-02.json", text(draft()))).toEqual(["offbeat/2026-12-02.json: path must be offbeat/2026-12-01.json to match its game_id and date"]);
   });
 });

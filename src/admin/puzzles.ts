@@ -1,62 +1,33 @@
-// The admin puzzle page's server work (docs/milestones/M06-puzzle-entry.md). Drafted days are the content files a
-// Claude session committed (DECISIONS.md: Puzzle drafting); approved days are in the database, written only through
-// private.approve_puzzle, which checks the admin itself.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+// The admin puzzle page's server work (docs/milestones/M06-puzzle-entry.md; M40-draft-days-on-the-site.md). A drafted day is held by the
+// page alone; approved days are in the database, written only through private.approve_puzzle, which checks the admin itself.
 import { DatabaseError } from "pg";
-import { checkDraftFile, parseClockDraft, type ClockDraft } from "@/content/puzzle";
+import type { ClockDraft } from "@/content/puzzle";
 import { GAME_ID } from "@/platform/game";
 import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
-import { clockContext, draftSide, liveSide, type ClockSides } from "./clock-days";
+import { liveSide, type ClockQuestionView } from "./clock-days";
 
-// Every drafted day in the deployment, by date. CI validates these files, so one that fails here is a bug: it throws.
-// The folder is written out in full ("content", "offbeat") so the build can see which folder is read; a path built from
-// a variable made it trace the whole project (observed, `next build`, 2026-10-21). next.config.ts includes the folder in
-// the routes that read it.
-export function readDrafts(): Map<string, ClockDraft> {
-  const drafts = new Map<string, ClockDraft>();
-  // No file is committed until a day is drafted, and git holds no empty folder.
-  if (!existsSync(join(process.cwd(), "content", "offbeat"))) return drafts;
-  for (const name of readdirSync(join(process.cwd(), "content", "offbeat")).filter((n) => n.endsWith(".json")).sort()) {
-    const file = `${GAME_ID}/${name}`;
-    const text = readFileSync(join(process.cwd(), "content", "offbeat", name), "utf8");
-    const errors = checkDraftFile(file, text);
-    const { puzzle } = parseClockDraft(file, text);
-    if (errors.length || !puzzle) throw new Error(`drafted day ${file} is invalid:\n${errors.join("\n")}`);
-    drafts.set(puzzle.date, puzzle);
-  }
-  return drafts;
+// What the page shows of a day of any game besides its content. started: players may have started it, so it can't change. filled: no
+// admin approved it; the site made it on the day (src/game/fill-today.ts).
+export type DayState = { date: string; started: boolean; filled: boolean };
+// An approved day of Offbeat.
+export type DayView = DayState & { questions: ClockQuestionView[] };
+
+// Every approved day of a game from today on, oldest first.
+export async function approvedFrom<T>(db: Db, gameId: string): Promise<(DayState & { content: T })[]> {
+  const { rows } = await db.query<DayState & { content: T }>(
+    `select puzzle_date::text as date, puzzle_date <= private.today() as started, content ? 'filled' as filled, content
+     from private.puzzle where game_id = $1 and puzzle_date >= private.today() order by puzzle_date`,
+    [gameId],
+  );
+  return rows;
 }
 
-// What the page shows of a day (docs/milestones/M23-23e-drafting-and-approving.md): the draft as it would be approved now and the
-// day approved (src/admin/clock-days.ts). started: players have started the approved day.
-export type DayView = { date: string; started: boolean; clock: ClockSides };
-
-// Every day from today on that has a draft or an approved puzzle, oldest first. adminId: whose review of the lists a day
-// is built with (src/admin/clock-days.ts).
-export async function listDays(db: Db, drafts: Map<string, ClockDraft>, adminId: string): Promise<{ today: string; days: DayView[] }> {
-  const today = (await db.query<{ today: string }>("select private.today()::text as today")).rows[0].today;
-  const live = await db.query<{ date: string; content: ClockDraft }>(
-    "select puzzle_date::text as date, content from private.puzzle where game_id = $1 and puzzle_date >= private.today()",
-    [GAME_ID],
-  );
-  const approved = new Map(live.rows.map((r) => [r.date, r.content]));
-  const dates = new Set([...approved.keys(), ...[...drafts.keys()].filter((d) => d >= today)]);
-  // What a day is built from is read once, and only when there is one.
-  const context = dates.size > 0 ? await clockContext(db, adminId, drafts) : null;
+export async function listDays(db: Db): Promise<DayView[]> {
   const days: DayView[] = [];
-  for (const date of [...dates].sort()) {
-    const draft = drafts.get(date);
-    const puzzle = approved.get(date);
-    days.push({
-      date,
-      started: puzzle !== undefined && date <= today,
-      clock: { draft: draft ? draftSide(draft, context!) : null, live: puzzle ? await liveSide(db, puzzle) : null },
-    });
-  }
-  return { today, days };
+  for (const { content, ...state } of await approvedFrom<ClockDraft>(db, GAME_ID)) days.push({ ...state, questions: await liveSide(db, content) });
+  return days;
 }
 
 // The SQLSTATEs the two guarded functions raise (supabase/migrations/20261028140000_baseline.sql), as API errors.
@@ -69,21 +40,17 @@ function guarded(err: unknown): never {
   throw err;
 }
 
-// Approves a day, or returns the problems private.approve_puzzle found against the base (OB009), one per question as it
+// Approves a day of any game, or returns the problems private.approve_puzzle found against the base (OB009), one per question as it
 // names them ("question 3: ..."), reworded to the "q3" the page files them under. They come as a JSON list in the
 // error's detail, so a problem whose category name holds "; " stays one (13f-3b-2).
-export async function approvePuzzle(db: Db, userId: string, puzzle: ClockDraft): Promise<string[]> {
+export async function approvePuzzle(db: Db, userId: string, day: { date: string }): Promise<string[]> {
   try {
-    await db.query("select private.approve_puzzle($1, $2)", [userId, puzzle]);
+    await db.query("select private.approve_puzzle($1, $2)", [userId, day]);
     return [];
   } catch (err) {
-    return problemsOf(err, puzzle.date);
+    if (err instanceof DatabaseError && err.code === "OB009") {
+      return (JSON.parse(err.detail!) as string[]).map((p) => p.replace(/^question (\d+):/, `${day.date} q$1:`));
+    }
+    return guarded(err);
   }
-}
-
-export function problemsOf(err: unknown, date: string): string[] {
-  if (err instanceof DatabaseError && err.code === "OB009") {
-    return (JSON.parse(err.detail!) as string[]).map((p) => p.replace(/^question (\d+):/, `${date} q$1:`));
-  }
-  return guarded(err);
 }

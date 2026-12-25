@@ -9,6 +9,7 @@ import { GAME_ID } from "@/platform/game";
 import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
+import { orFilled } from "./fill-today";
 import { dayLookup, resolveTyped } from "./matching";
 import { thingNames } from "./payload";
 import { assertTypedLength, NOT_OPEN, OUT_OF_ORDER, RUN_OVER } from "./run-shared";
@@ -123,9 +124,9 @@ export async function stateOf(db: Db, side: Side, date: string, puzzle: ClockPuz
   return buildClockState(date, puzzle, answers, { status, answered, msLeft: ms_left, msToReset: ms_to_reset, dayOver: day_over }, names);
 }
 
-// The side's run in progress or today's day, not started: null when nothing is approved for it.
+// The side's run in progress or today's day, not started. A day nobody approved is filled in; null when it can't be.
 export async function todaysClockState(db: Db, side: Side): Promise<ClockState | null> {
-  const day = await playedDay(db, side);
+  const day = await orFilled(db, GAME_ID, () => playedDay(db, side));
   return day && stateOf(db, side, day.date, day.puzzle);
 }
 

@@ -1,27 +1,37 @@
+// Which days have which games' puzzles (docs/milestones/M40-draft-days-on-the-site.md), and tomorrow's warning
+// (docs/milestones/M14-14b-6-feel-and-polish.md, 14b-6f; criterion 7).
 import { describe, expect, it } from "vitest";
-import { nextWithout, slotDates } from "./puzzle-dates";
+import { draftDates, listedDates, openDates, readyDates, tomorrowWarning, type PuzzleDays } from "./puzzle-dates";
 
-describe("slotDates", () => {
-  it("lists a date once when several games have it, and each game's own dates, oldest first", () => {
-    expect(slotDates(["2026-11-18", "2026-11-17"], ["2026-11-19", "2026-11-18"], [], [])).toEqual(["2026-11-17", "2026-11-18", "2026-11-19"]);
+const TODAY = "2026-12-30";
+const state = (date: string) => ({ date, started: false, filled: false });
+const puzzles = (offbeat: string[], fragments: string[], tilt: string[]): PuzzleDays => ({
+  today: TODAY,
+  days: offbeat.map((d) => ({ ...state(d), questions: [] })),
+  substringDays: fragments.map((d) => ({ ...state(d), rounds: [], bonusLetter: "f" })),
+  letterValuesDays: tilt.map((d) => ({ ...state(d), clue: "apple", target: 9, given: {} })),
+});
+
+describe("the days the page lists", () => {
+  it("are today and the seven after it, across a year's end, and any later day a game has", () => {
+    const week = ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05", "2027-01-06"];
+    expect(draftDates(TODAY)).toEqual(week);
+    expect(listedDates(puzzles(["2027-02-01", "2026-12-31"], ["2027-02-01"], ["2027-01-20"]))).toEqual([...week, "2027-01-20", "2027-02-01"]);
   });
 
-  it("adds the empty slots among them, and lists a date only Fragments or only Tilt has", () => {
-    expect(slotDates(["2026-11-17"], ["2026-11-20"], ["2026-11-21"], ["2026-11-16"])).toEqual(["2026-11-16", "2026-11-17", "2026-11-20", "2026-11-21"]);
-  });
-
-  it("is empty when no game has a day and there is no empty slot", () => {
-    expect(slotDates([], [], [], [])).toEqual([]);
+  it("count as open while a game is missing, today left out, and as ready once every game is there", () => {
+    const some = puzzles(["2026-12-31", "2027-01-01"], ["2026-12-31"], ["2026-12-31", "2027-01-01"]);
+    expect(openDates(some)).toEqual(["2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05", "2027-01-06"]);
+    expect(readyDates(some)).toEqual(["2026-12-31"]);
   });
 });
 
-describe("nextWithout", () => {
-  it("is tomorrow when tomorrow has none, whatever today has", () => {
-    expect(nextWithout("2026-12-31", [])).toBe("2027-01-01");
-    expect(nextWithout("2026-12-31", ["2026-12-31", "2027-01-02"])).toBe("2027-01-01");
+describe("tomorrowWarning", () => {
+  it("names the games tomorrow lacks, whatever other days hold", () => {
+    expect(tomorrowWarning(puzzles([TODAY, "2027-01-01"], ["2026-12-31"], []))).toEqual({ what: "Tomorrow isn't ready", todo: "No Offbeat, Tilt yet. A missed game picks its own puzzle." });
   });
 
-  it("is the first gap after the days in a row from tomorrow", () => {
-    expect(nextWithout("2026-12-31", ["2027-01-02", "2027-01-01", "2027-01-04"])).toBe("2027-01-03");
+  it("is null when tomorrow has every game", () => {
+    expect(tomorrowWarning(puzzles(["2026-12-31"], ["2026-12-31"], ["2026-12-31"]))).toBeNull();
   });
 });

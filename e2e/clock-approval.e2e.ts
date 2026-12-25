@@ -1,45 +1,32 @@
-// A day on a clock drafted and approved on /admin/puzzles (docs/milestones/M23-23e-drafting-and-approving.md, 23e-1; the human's
-// answers 51, 55 to 57 in M23-offbeat-on-a-clock.md): an admin redrafts it, swaps a question for another list, gives one a wording
-// of its own, moves one, draws another six for one, and approves; the stored day holds what the page showed. A change not approved
-// is warned about on leaving. The drafted day is built from the real lists in content/lists, written to content/offbeat for this file
-// and removed after with the day it approves; the lists the stack lacks are loaded and taken out again.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+// Offbeat's day drafted, changed and approved on /admin/puzzles (docs/milestones/M23-23e-drafting-and-approving.md, 23e-1; the human's
+// answers 51, 55 to 57 in M23-offbeat-on-a-clock.md; M40-draft-days-on-the-site.md): an admin drafts it, drafts it again, swaps a question for
+// another list, gives one a wording of its own, moves one, draws another six for one, and approves; the stored day holds what the page
+// showed. A draft not approved is warned about on leaving, and stays while another day is looked at. The lists the stack lacks are
+// loaded and taken out again.
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { buildClockDay } from "../src/content/clock-day";
-import { parseList } from "../src/content/list";
 import { parseBank } from "../src/content/bank";
 import { ensureResearched, removeResearched } from "../src/test/research-lists";
-import { dayText } from "../src/app/day-text";
+import { dayText, shiftDay } from "../src/app/day-text";
+import { GAME } from "../src/platform/game";
 import { RUN, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
-const DRAFTS = join(process.cwd(), "content", "offbeat");
-const LISTS = ["bread", "soup", "tool", "pasta"];
+const LISTS = ["bread", "soup", "tool", "pasta", "hat", "cake", "bag"];
 const bank = parseBank("bank.json", readFileSync(join("content", "bank.json"), "utf8")).bank!;
 const wordingOf = (category: string) => bank.questions.find((q) => q.category === category)!.prompt;
 let loaded: string[] = [];
 let ahead = "";
-let draftFile = "";
-let createdFolder = false;
 
 test.beforeAll(async () => {
   loaded = await ensureResearched(localStack().databaseUrl, LISTS);
-  ahead = (await DB.query<{ d: string }>("select (private.today() + 460)::text as d")).rows[0].d;
-  createdFolder = !existsSync(DRAFTS);
-  mkdirSync(DRAFTS, { recursive: true });
-  draftFile = join(DRAFTS, `${ahead}.json`);
-  if (existsSync(draftFile)) throw new Error(`${draftFile} exists; this test writes its own draft there`);
-  const lists = ["bread", "soup", "tool"].map((c) => parseList(`lists/${c}.json`, readFileSync(`content/lists/${c}.json`, "utf8"), null).list!);
-  const { day } = buildClockDay(ahead, lists.map((l) => ({ category: l.category, reroll: 0 })), { lists, edits: [], prompts: new Map(bank.questions.map((q) => [q.category, q.prompt])) });
-  writeFileSync(draftFile, JSON.stringify(day));
+  ahead = (await DB.query<{ d: string }>("select (private.today() + 4)::text as d")).rows[0].d;
 });
 
 test.afterAll(async () => {
-  if (draftFile) rmSync(draftFile);
-  if (createdFolder && readdirSync(DRAFTS).length === 0) rmdirSync(DRAFTS);
   await DB.query("delete from private.puzzle where game_id = 'offbeat' and puzzle_date = $1::date", [ahead]);
   await DB.query("delete from auth.users where email like $1", [`${RUN}-%@example.test`]);
   await removeResearched(DB, loaded);
@@ -52,10 +39,13 @@ async function openDay(page: Page, name: string) {
   await DB.query("insert into private.admin (user_id) select id from auth.users where email = $1", [`${RUN}-${name}@example.test`]);
   await page.goto("/admin/puzzles");
   await expect(page.getByRole("heading", { level: 2, name: "Puzzles" })).toBeVisible();
-  const label = dayText(ahead);
-  await page.getByRole("navigation", { name: "Days" }).getByRole("button", { name: new RegExp(`^${label}`) }).click();
-  return page.getByRole("region", { name: label });
+  await choose(page, ahead);
+  const day = page.getByRole("region", { name: `${GAME.name} day` }).getByRole("group", { name: dayText(ahead) });
+  await day.getByRole("button", { name: "Draft", exact: true }).click();
+  await expect(day.getByText("Draft, waiting for approval.")).toBeVisible();
+  return day;
 }
+const choose = (page: Page, date: string) => page.getByRole("navigation", { name: "Days" }).getByRole("button", { name: new RegExp(`^${dayText(date)}`) }).click();
 
 // What a question row shows: its wording, its counts and its six examples.
 const row = (day: ReturnType<Page["getByRole"]>, n: number) => day.getByRole("row", { name: new RegExp(`^Question ${n}:`) });
@@ -64,32 +54,40 @@ const shownRow = async (day: ReturnType<Page["getByRole"]>, n: number) => {
   return { name: await r.getAttribute("aria-label"), counts: await r.getByText(/ common, .* uncommon, .* rare$/).innerText(), examples: await r.getByRole("listitem").allInnerTexts() };
 };
 
-test("an admin redrafts a day on a clock, and the page asks before it is left with changes", { tag: "@visual" }, async ({ page }) => {
+test("an admin drafts Offbeat again, and the page asks before it is left with a draft", { tag: "@visual" }, async ({ page }) => {
   const day = await openDay(page, "cr1");
-  await expect(day.getByText("Draft, waiting for approval. Three questions on a clock.")).toBeVisible();
-  await expect(day.getByText("Changes are kept only when you press Approve. If you leave this page first, they are lost.")).toBeVisible();
-  await expect(row(day, 1)).toHaveAttribute("aria-label", `Question 1: ${wordingOf("bread")}`);
-  await expect(row(day, 3)).toHaveAttribute("aria-label", `Question 3: ${wordingOf("tool")}`);
-  const before = [await shownRow(day, 1), await shownRow(day, 2), await shownRow(day, 3)];
-  expect(before.every((q) => q.examples.length === 6)).toBe(true);
-  await expect(day.getByText("Not approved yet")).toHaveCount(0);
+  // Each question's wording, as the row names it.
+  const wordings = async () => {
+    const names = [(await shownRow(day, 1)).name, (await shownRow(day, 2)).name, (await shownRow(day, 3)).name];
+    return names.map((name) => name!.replace(/^Question \d: /, ""));
+  };
+  const before = await wordings();
+  expect((await shownRow(day, 1)).examples).toHaveLength(6);
+  // No admin has looked through these lists, and each says so.
+  await expect(day.getByText("List not looked through")).toHaveCount(3);
 
-  // Redraft replaces all three, with lists the page has not shown.
-  await day.getByRole("button", { name: "Redraft" }).click();
-  await expect(day.getByText("Not approved yet")).toBeVisible();
-  const after = [await shownRow(day, 1), await shownRow(day, 2), await shownRow(day, 3)];
-  for (const q of after) expect(before.map((b) => b.name)).not.toContain(q.name);
+  // Draft again replaces all three, with lists the page has not shown.
+  await day.getByRole("button", { name: "Draft again" }).click();
+  await expect(row(day, 1)).not.toHaveAttribute("aria-label", `Question 1: ${before[0]}`);
+  const after = await wordings();
+  for (const wording of after) expect(before).not.toContain(wording);
 
-  // Leaving by a link of the app asks first, and staying keeps the changes.
+  // Another day and back: the draft is still there.
+  await choose(page, shiftDay(ahead, 1));
+  await expect(day).toHaveCount(0);
+  await choose(page, ahead);
+  expect(await wordings()).toEqual(after);
+
+  // Leaving by a link of the app asks first, and staying keeps the draft.
   const asked: string[] = [];
   page.once("dialog", (dialog) => {
     asked.push(dialog.message());
     void dialog.dismiss();
   });
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Friends" }).click();
-  expect(asked).toEqual(["This day has changes that are not approved. If you leave, they are lost."]);
+  expect(asked).toEqual(["You have puzzles that are not approved. If you leave, they are lost."]);
   await expect(page).toHaveURL(/\/admin\/puzzles$/);
-  await expect(day.getByText("Not approved yet")).toBeVisible();
+  await expect(day.getByText("Draft, waiting for approval.")).toBeVisible();
   // Leaving the page itself is the browser's own question.
   const unload = page.waitForEvent("dialog");
   void page.goto("/").catch(() => undefined);
@@ -101,6 +99,15 @@ test("an admin redrafts a day on a clock, and the page asks before it is left wi
 
 test("an admin swaps, rewords, moves and re-rolls the questions of a day on a clock, approves it, and the stored day is what the page showed", { tag: "@visual" }, async ({ page }) => {
   const day = await openDay(page, "cr2");
+  // Bread, soup and tool, whatever was drafted: each swapped in where it isn't asked already, then moved up to its place.
+  for (const [i, category] of ["bread", "soup", "tool"].entries()) {
+    const wanted = wordingOf(category);
+    const at = async () => (await Promise.all([1, 2, 3].map(async (n) => (await shownRow(day, n)).name!.endsWith(`: ${wanted}`)))).indexOf(true);
+    if ((await at()) === -1) await day.getByRole("combobox", { name: "Swap question 3 for another list" }).selectOption(category);
+    await expect.poll(at).toBeGreaterThanOrEqual(i);
+    for (let from = await at(); from > i; from--) await day.getByRole("button", { name: `Move question ${from + 1} up` }).click();
+    await expect(row(day, i + 1)).toHaveAttribute("aria-label", `Question ${i + 1}: ${wanted}`);
+  }
   const first = [await shownRow(day, 1), await shownRow(day, 2), await shownRow(day, 3)];
 
   // Re-roll question 1: another six, the same counts; the other questions are as they were.
@@ -139,9 +146,8 @@ test("an admin swaps, rewords, moves and re-rolls the questions of a day on a cl
   expect(moved[2].examples).toEqual(pasta.examples);
 
   // Approve: nothing is kept until now, and afterwards nothing is lost by leaving.
-  await day.getByRole("button", { name: "Approve day" }).click();
-  await expect(day.getByRole("status")).toHaveText(`${dayText(ahead)} is approved. Players get it at midnight Pacific. You can change it until then.`);
-  await expect(day.getByText("Not approved yet")).toHaveCount(0);
+  await day.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(day.getByRole("status")).toHaveText("Approved. Players get it at midnight Pacific.");
   const { rows } = await DB.query<{ content: { format: number; questions: { prompt: string; category: string; root: string; size: number; levels: Record<string, string>; rare: string[] }[] } }>(
     "select content from private.puzzle where game_id = 'offbeat' and puzzle_date = $1::date", [ahead]);
   const stored = rows[0].content;
@@ -157,9 +163,13 @@ test("an admin swaps, rewords, moves and re-rolls the questions of a day on a cl
     expect(names.rows.map((r) => r.name)).toEqual(moved[i].examples);
     expect(moved[i].counts).toBe(`${Object.values(q.levels).filter((t) => t === "common").length} common, ${Object.values(q.levels).filter((t) => t === "uncommon").length} uncommon, ${q.size - Object.keys(q.levels).length} rare`);
   }
-  // The page offers to approve again and shows the approved day beside it; leaving now asks nothing.
-  await expect(day.getByRole("button", { name: "Approve again" })).toBeVisible();
+  // It can be changed, starting from what is approved, with that shown under it; leaving after Discard asks nothing.
+  await day.getByRole("button", { name: "Change", exact: true }).click();
   await expect(day.getByRole("heading", { name: "The approved day" })).toBeVisible();
+  await expect(day.getByRole("button", { name: "Approve again" })).toBeVisible();
+  await expect(row(day, 2)).toHaveCount(2);
+  await day.getByRole("button", { name: "Discard" }).click();
+  await expect(day.getByRole("heading", { name: "The approved day" })).toHaveCount(0);
   page.on("dialog", () => {
     throw new Error("the page asked before leaving, with nothing to lose");
   });

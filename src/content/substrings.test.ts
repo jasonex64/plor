@@ -1,8 +1,7 @@
 // Game 2's day (src/content/substrings.ts): one valid day, then that day with a single rule broken per case.
 import { describe, expect, it } from "vitest";
-import { checkSubstringsFile, setsNear, substringGapProblems, type SubstringDay } from "./substrings.ts";
+import { checkSubstringDay, readSubstringDay, setsNear, type SubstringDay } from "./substrings.ts";
 
-const FILE = "substrings/2026-12-01.json";
 const valid = (): SubstringDay => ({
   format: 1,
   game_id: "substrings",
@@ -10,15 +9,17 @@ const valid = (): SubstringDay => ({
   rounds: ["ou", "lu", "att", "yin", "odo", "hec", "vet"],
   bonus_letter: "f",
 });
-const check = (day: unknown, file = FILE) => checkSubstringsFile(file, JSON.stringify(day));
+const check = (data: unknown) => {
+  const { day, errors } = readSubstringDay("the day", data);
+  return day ? checkSubstringDay("the day", day) : errors;
+};
 
-describe("checkSubstringsFile", () => {
+describe("readSubstringDay and checkSubstringDay", () => {
   it("passes a good day", () => {
     expect(check(valid())).toEqual([]);
   });
 
-  it("refuses text that isn't JSON or isn't an object", () => {
-    expect(checkSubstringsFile(FILE, "{")[0]).toMatch(/not valid JSON/);
+  it("refuses what isn't an object", () => {
     expect(check([])[0]).toMatch(/JSON object/);
   });
 
@@ -60,10 +61,6 @@ describe("checkSubstringsFile", () => {
   it("refuses a bonus letter that's in a round", () => {
     expect(check({ ...valid(), bonus_letter: "y" }).join("\n")).toMatch(/bonus letter "y" is in "yin"/);
   });
-
-  it("refuses a path that doesn't match the day", () => {
-    expect(check(valid(), "substrings/2026-12-02.json").join("\n")).toMatch(/path must be substrings\/2026-12-01\.json/);
-  });
 });
 
 describe("setsNear", () => {
@@ -76,16 +73,5 @@ describe("setsNear", () => {
     expect(sets.has("01")).toBe(false);
     expect(sets.has("30")).toBe(false);
     expect(sets.has("31")).toBe(false);
-  });
-});
-
-describe("substringGapProblems", () => {
-  const day = (date: string, first: string): SubstringDay => ({ ...valid(), date, rounds: [first, ...valid().rounds.slice(1)] });
-  const others = (date: string): SubstringDay => ({ ...valid(), date, rounds: ["ab", "cd", "eff", "ghi", "jkl", "mno", "pqr"] });
-
-  it("refuses a set back within 30 days, and passes one at 30", () => {
-    expect(substringGapProblems([day("2026-12-01", "ou"), others("2026-12-15")])).toEqual([]);
-    expect(substringGapProblems([day("2026-12-01", "ou"), day("2026-12-30", "ou")]).join("\n")).toMatch(/"ou".*2026-12-01.*2026-12-30/);
-    expect(substringGapProblems([day("2026-12-01", "ou"), day("2026-12-31", "ou")]).join("\n")).not.toMatch(/"ou"/);
   });
 });

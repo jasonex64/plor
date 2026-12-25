@@ -31,8 +31,8 @@ export type ClockQuestion = {
 };
 export const CLOCK_FORMAT = 4; // docs/milestones/M23-23c-the-run-on-a-clock.md, Design (a day is on a clock by its format)
 export type ClockPuzzle = { format: typeof CLOCK_FORMAT; game_id: typeof GAME_ID; date: string; questions: ClockQuestion[] };
-// A day as it is drafted (docs/milestones/M23-23e-drafting-and-approving.md, 23e-1), in content/offbeat/<date>.json and in the
-// approve request's building: as the run reads it, but for the root and member_of, which approval adds (private.build_puzzle).
+// A day as it is drafted (docs/milestones/M23-23e-drafting-and-approving.md, 23e-1), as src/content/clock-day.ts
+// builds it: as the run reads it, but for the root and member_of, which approval adds (private.build_puzzle).
 export type ClockDraftQuestion = Omit<ClockQuestion, "root" | "member_of">;
 export type ClockDraft = { format: typeof CLOCK_FORMAT; game_id: typeof GAME_ID; date: string; questions: ClockDraftQuestion[] };
 
@@ -55,7 +55,7 @@ export function normalize(text: string): string {
     .trim();
 }
 
-// --- shape (the file is untrusted input from disk) ---
+// --- shape ---
 
 export function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -111,51 +111,8 @@ export function checkClockPuzzle(where: string, puzzle: Pick<ClockDraft, "questi
   });
 }
 
-// --- a drafted day ---
-
-function checkClockQuestion(errors: string[], where: string, v: unknown) {
-  if (!isObject(v)) {
-    errors.push(`${where}: must be an object`);
-    return;
-  }
-  checkKeys(errors, where, v, ["prompt", "category", "levels", "rare", "size"]);
-  if ("prompt" in v && !isText(v.prompt)) errors.push(`${where}: "prompt" must be a non-empty string`);
-  if ("category" in v && (typeof v.category !== "string" || !CATEGORY_KEY.test(v.category))) {
-    errors.push(`${where}: "category" must be a category key (lower-case letters and _)`);
-  }
-  if ("levels" in v) {
-    const levels = v.levels;
-    if (!isObject(levels) || !Object.entries(levels).every(([id, level]) => UUID.test(id) && (level === "common" || level === "uncommon"))) {
-      errors.push(`${where}: "levels" must map thing IDs to "common" or "uncommon"`);
-    }
-  }
-  if ("rare" in v && !isThingIdList(v.rare)) errors.push(`${where}: "rare" must be a list of thing IDs`);
-}
-
-// Shape only: the rules between fields are checkClockDay's. The file is untrusted input from disk.
-export function parseClockDraft(file: string, text: string): { puzzle: ClockDraft; errors: [] } | { puzzle: null; errors: string[] } {
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch (err) {
-    return { puzzle: null, errors: [`${file}: not valid JSON (${(err as Error).message})`] };
-  }
-  if (!isObject(data)) return { puzzle: null, errors: [`${file}: must be a JSON object`] };
-  const errors: string[] = [];
-  checkKeys(errors, file, data, ["format", "game_id", "date", "questions"]);
-  if ("format" in data && data.format !== CLOCK_FORMAT) errors.push(`${file}: "format" must be ${CLOCK_FORMAT}`);
-  if ("game_id" in data && data.game_id !== GAME_ID) errors.push(`${file}: "game_id" must be "${GAME_ID}"`);
-  if ("date" in data && !isCalendarDate(data.date)) errors.push(`${file}: "date" must be a calendar date YYYY-MM-DD`);
-  if ("questions" in data) {
-    if (!Array.isArray(data.questions)) errors.push(`${file}: "questions" must be a list`);
-    else data.questions.forEach((q, i) => checkClockQuestion(errors, `${file} q${i + 1}`, q));
-  }
-  return errors.length ? { puzzle: null, errors } : { puzzle: data as ClockDraft, errors: [] };
-}
-
-// The rules a drafted day holds, wherever it came from (a file, or the approval page's changes): three
-// questions of three different lists, each with a wording, and checkClockPuzzle's rules. Whether a list is a researched
-// one is the caller's to say, as it knows the lists. `where` prefixes each message.
+// The rules a drafted day holds: three questions of three different lists, each with a wording, and checkClockPuzzle's
+// rules. Whether a list is a researched one is the caller's to say, as it knows the lists. `where` prefixes each message.
 export function checkClockDay(where: string, day: ClockDraft): string[] {
   const out: string[] = [];
   if (day.questions.length !== QUESTIONS_PER_CLOCK_DAY) out.push(`${where}: has ${day.questions.length} questions, expected ${QUESTIONS_PER_CLOCK_DAY}`);
@@ -165,13 +122,4 @@ export function checkClockDay(where: string, day: ClockDraft): string[] {
     if (first !== i) out.push(`${where} q${i + 1}: "${q.category}" is asked by q${first + 1} too`);
   });
   return [...out, ...checkClockPuzzle(where, day)];
-}
-
-// A drafted day's file, checked: `file` is `<game_id>/<date>.json`, the path being the day's identity, so two files can never
-// claim the same day (human, 2026-10-18).
-export function checkDraftFile(file: string, text: string): string[] {
-  const { puzzle, errors } = parseClockDraft(file, text);
-  if (!puzzle) return errors;
-  const expected = `${puzzle.game_id}/${puzzle.date}.json`;
-  return [...(file === expected ? [] : [`${file}: path must be ${expected} to match its game_id and date`]), ...checkClockDay(file, puzzle)];
 }
