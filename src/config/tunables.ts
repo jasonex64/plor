@@ -183,9 +183,10 @@ export const LETTER_VALUES_DAY = { maxValue: 9, given: 3, minLetters: 8, maxLett
 // words or more, so only a missing or tiny word list gets this far (docs/milestones/M28-letter-values.md, Hypothesis).
 export const LETTER_VALUES_DRAW_TRIES = 100;
 
-// Tilt's points for a win: first on the first guess, step less for each one after, never under floor (human, 2026-12-24,
-// docs/milestones/M28-letter-values.md, answer 5 and Numbers).
-export const LETTER_VALUES_POINTS = { first: 1000, step: 50, floor: 250 } as const;
+// Tilt's points for a win: first with freeMisses misses or fewer, step less for each one after, never under floor (human,
+// 2026-12-24 and 25, docs/milestones/M28-letter-values.md, answers 5 and 12, and Numbers). The misses after the free ones
+// each reveal a letter, which the database counts for itself (private.letter_to_reveal).
+export const LETTER_VALUES_POINTS = { first: 1000, freeMisses: 5, step: 50, floor: 250 } as const;
 
 // A game's par, by its permanent ID: the day's points that count as a full 100 on the overall board
 // (docs/milestones/M15-15i-par-scores.md; each game's own board is in points since issue #265; human, 2026-11-15: Offbeat "1,250: perfect plus half the bonus", Fragments

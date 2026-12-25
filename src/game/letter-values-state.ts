@@ -7,13 +7,13 @@ export type LetterValuesRun = {
   clue: string | null;
   target: number | null;
   given: Record<string, number> | null;
-  // Every counted guess, first to last.
-  guesses: { word: string; total: number }[];
+  // Every counted guess, first to last. revealed: the letter a miss after the free ones gave away, null when none.
+  guesses: { word: string; total: number; revealed: { letter: string; value: number } | null }[];
   // What the win earned, or what winning on the next guess would; 0 once the run's day is over.
   points: number;
   // Every letter's value: null until the run is won.
   values: Record<string, number> | null;
 };
 
-// How a guess went. Only "counted" costs points: the rest say why it didn't count.
+// How a guess went. Only "counted" can cost points: the rest say why it didn't count.
 export type GuessOutcome = "counted" | "empty" | "over" | "repeat" | "clue" | "anagram" | "locked" | "not_a_word";
