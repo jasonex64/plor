@@ -76,6 +76,9 @@
   font-weight: 800;
   line-height: 22px;
   text-decoration: none;
+  /* A long number stays whole and on one line (M34 34i: the founder's 9,999,999). */
+  flex: none;
+  white-space: nowrap;
 }
 
 /* The flower's box is the flower's own size, so its middle is the number's and the pill's: as text it sat on the

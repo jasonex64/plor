@@ -129,9 +129,44 @@ return {{}};
 import re as _re
 # ids whose shapes poke past their own svg box or are rotated need a tighter cap to measure <= 20px (node measure.js)
 CAPS={"ff-robot":18,"ff-skate":18,"ff-bday":17,"ff-wiz":18,"ff-sew":18,"ff-botan":17,"ff-crane":15,"fd-film":16,"fe-royal":18,"fe-pharaoh":18,"fd-finish":18,"fb-jungle":17,"fa-vines-line":17,"fb-cherry":18.500,"fb-rose":17,"fb-lavender":18,"fc-wind":18}
+# No frame's art goes more than 12px past its row's sides (the human, 2026-12-25: "I don't want it ever extending the border
+# of the like shop screen and bleeding into the other one"; 12px is the room the shop's list keeps at its sides,
+# src/app/shop.module.css, .goods). tuck() moves a piece that hangs off a side back to 8px, the ring's own 4 to 6px
+# included in the 12, and seats a tall one on the nearest corner at no more than 30px high.
+# SIDE 8: the 12 less the 4px a ring's own glow or double line can add. TALL 30: a seated piece stands 20px outside the row
+# (the room a framed row gets, frame.module.css) and 10px over its edge, where the ring and the row's padding are, short of
+# the text. ROW 52: the row height the seating was judged against in the before and after the human answered "looks good"
+# to (2026-12-25); the preview row is 56, at which Birthday and Coffee would seat on the other corner. The .3 below: a piece
+# with under a third of its height outside the row is a side piece, not a corner's.
+SIDE=8
+TALL=30
+ROW=52
+# A drawing can run past its own piece's box, so a few frames are held further in, seated shorter or seated nearer the
+# row than the rest, by what measure.mjs read of them: (hold, tall, seat).
+TUCKS={'fb-jungle':(-4,TALL,13),'ff-fire':(3,TALL,20),'fb-feather':(4,TALL,20),'fb-lavender':(-2,TALL,20),'ff-dino':(SIDE,20,20),
+ 'fb-coral':(SIDE,TALL,19),'fd-scroll':(SIDE,TALL,18),'ff-west':(SIDE,TALL,19),'ff-tiki':(SIDE,TALL,19),'ff-bday':(0,18,-3)}
+def tuck(fr):
+    hold,tall,seat=TUCKS.get(fr['id'],(SIDE,TALL,20))
+    def one(m):
+        cls,style,w,h=m.group(1),m.group(2),float(m.group(3)),float(m.group(4))
+        side=_re.search(r'(left|right):-([\d.]+)px',style)
+        if not side or float(side.group(2))<=hold: return m.group(0)
+        style=style.replace(side.group(0),f'{side.group(1)}:{f(-hold)}px')
+        v=_re.search(r'(top|bottom):(-?[\d.]+)(?:px)?(?![\d.%])',style)
+        k=1
+        # A piece that stands mostly beside the row, not above or below it, is seated on the nearest corner; a corner's own only moves in.
+        if v and -float(v.group(2))<h*.3:
+            edge,off=v.group(1),float(v.group(2))
+            k=min(1,tall/h)
+            near=off+h/2<ROW/2
+            style=style.replace(v.group(0),f'{edge if near else ("bottom" if edge=="top" else "top")}:{f(-seat)}px')
+        return f'<svg class="dec {cls}" style="{style}" width="{f(w*k)}" height="{f(h*k)}" viewBox="0 0 {m.group(3)} {m.group(4)}"'
+    dec=_re.sub(r'<svg class="dec ([^"]*)" style="([^"]*)" width="([\d.]+)" height="([\d.]+)" viewBox="[^"]*"',one,fr.get('dec',''))
+    return dict(fr,dec=dec)
 def fit(fr,cap=None):
-    cap=cap or CAPS.get(fr["id"],20)
     """Shrink each svg ornament whose top or bottom offset is past -cap px, about the row edge."""
+    cap=cap or CAPS.get(fr["id"],20)
+    fr=tuck(fr)
     def one(m):
         style,w,h=m.group(1),float(m.group(2)),float(m.group(3))
         offs=[float(x) for x in _re.findall(r'(?:top|bottom):-([\d.]+)px',style)]
