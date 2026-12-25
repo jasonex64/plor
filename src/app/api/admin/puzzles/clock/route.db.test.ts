@@ -1,14 +1,13 @@
 // The routes of a day on a clock against the local stack (`npm run test:db`; docs/milestones/M23-23e-drafting-and-approving.md,
 // 23e-1): who may use them, the day built on the server for the approval page's changes (swap, wording, re-roll, redraft), and
 // approving it. The days are built from the real lists in content/lists; the ones the stack lacks are loaded for this file and taken
-// out again, with the drafted day it writes and the days it approves.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// out again, with the days it approves.
+import { existsSync, readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildClockDay } from "@/content/clock-day";
 import { parseList } from "@/content/list";
 import { GAME_ID } from "@/platform/game";
 import { readBank } from "@/admin/lists";
+import { shiftDay } from "@/app/day-text";
 import { getPool } from "@/lib/db";
 import { signIn, useLocalStack, useSession } from "@/test/local-stack";
 import { apiRequest } from "@/test/request-scope";
@@ -22,14 +21,10 @@ vi.mock("next/headers", () => import("@/test/request-scope").then((m) => m.nextH
 vi.mock("next/server", () => import("@/test/request-scope").then((m) => m.nextServer()));
 
 const RUN = Date.now().toString(36);
-const LISTS = ["bread", "soup", "tool", "pasta"];
-const DRAFTS = join(process.cwd(), "content", "offbeat");
+const LISTS = ["bread", "soup", "tool", "pasta", "hat", "cake"];
 const sessions = new Map<string, Map<string, string>>();
 let loaded: string[] = [];
 let ahead = "";
-let draftDate = "";
-let draftFile = "";
-let createdDraftsFolder = false;
 const approved: string[] = [];
 
 async function sessionFor(role: "admin" | "player"): Promise<Map<string, string>> {
@@ -42,14 +37,16 @@ async function sessionFor(role: "admin" | "player"): Promise<Map<string, string>
 
 const list = () => listDays(apiRequest("/api/admin/puzzles", { method: "GET" }));
 const pick = (category: string, extra: object = {}) => ({ category, reroll: 0, ...extra });
-const show = (body: unknown) => preview(apiRequest("/api/admin/puzzles/clock", { method: "POST", body }));
+const show = (body: object) => preview(apiRequest("/api/admin/puzzles/clock", { method: "POST", body: { held: [], ...body } }));
 const approveDay = (body: unknown) => approve(apiRequest("/api/admin/puzzles/clock/approve", { method: "POST", body }));
-type View = { picks: { category: string; wording?: string; reroll: number }[]; questions: { category: string; prompt: string; common: number; uncommon: number; rare: number; examples: string[] }[]; menu: { category: string; prompt: string; when: string }[] };
-const view = async (body: unknown) => {
+type View = { picks: { category: string; wording?: string; reroll: number }[]; questions: { category: string; prompt: string; common: number; uncommon: number; rare: number; examples: string[] }[]; menu: { category: string; prompt: string; when: string }[]; unseen: string[] };
+const view = async (body: object) => {
   const response = await show(body);
   expect(response.status).toBe(200);
   return (await response.json()) as View & { ok: true };
 };
+// The lists this stack has: on CI, the ones this file loads.
+const inDatabase = async () => (await getPool().query<{ lists: string[] }>("select private.loaded_lists() as lists")).rows[0].lists;
 const list1 = (category: string) => parseList(`lists/${category}.json`, readFileSync(`content/lists/${category}.json`, "utf8"), null).list!;
 const stored = async (date: string) => (await getPool().query<{ content: { format: number; questions: { prompt: string; category: string; root: string; member_of: string | null; levels: Record<string, string>; rare: string[]; size: number }[] } }>(
   "select content from private.puzzle where game_id = $1 and puzzle_date = $2::date", [GAME_ID, date])).rows;
@@ -59,22 +56,9 @@ beforeAll(async () => {
   const db = getPool();
   loaded = await ensureResearched(localStack().databaseUrl, LISTS);
   ({ ahead } = (await db.query<{ ahead: string }>("select (private.today() + 520)::text as ahead")).rows[0]);
-  draftDate = (await db.query<{ d: string }>("select (private.today() + 530)::text as d")).rows[0].d;
-  // A drafted day on a clock, as the draft writes it, for the listing and the old approve route.
-  const prompts = new Map(readBank().questions.map((q) => [q.category, q.prompt]));
-  const { day } = buildClockDay(draftDate, ["bread", "soup", "tool"].map((c) => pick(c)), { lists: ["bread", "soup", "tool"].map(list1), edits: [], prompts });
-  createdDraftsFolder = !existsSync(DRAFTS);
-  mkdirSync(DRAFTS, { recursive: true });
-  draftFile = join(DRAFTS, `${draftDate}.json`);
-  if (existsSync(draftFile)) throw new Error(`${draftFile} exists; this test writes its own draft there`);
-  writeFileSync(draftFile, JSON.stringify(day));
 });
 
 afterAll(async () => {
-  if (draftFile) rmSync(draftFile);
-  if (createdDraftsFolder && readdirSync(DRAFTS).length === 0) {
-    rmdirSync(DRAFTS);
-  }
   const db = getPool();
   for (const date of approved) await db.query("delete from private.puzzle where game_id = $1 and puzzle_date = $2::date", [GAME_ID, date]);
   await db.query("delete from auth.users where email like $1", [`${RUN}-%@example.test`]);
@@ -111,7 +95,10 @@ describe("the day the page shows for its changes", () => {
       expect([q.common, q.uncommon, q.rare]).toEqual(["common", "uncommon", "rare"].map((t) => answers.filter((a) => a.tier === t).length));
       expect(q.examples).toHaveLength(6);
     }
-    expect(day.menu).toHaveLength(readdirSync(join(process.cwd(), "content", "lists")).length);
+    // Only lists whose answers are loaded, each marked when no admin has looked through it.
+    expect(day.menu.map((m) => m.category).sort()).toEqual((await inDatabase()).filter((c) => existsSync(`content/lists/${c}.json`)));
+    const { rows } = await getPool().query<{ category: string }>("select category from private.list_seen");
+    expect([...day.unseen].sort()).toEqual(day.menu.map((m) => m.category).filter((c) => list1(c).borderline_seen === null && !rows.some((r) => r.category === c)).sort());
     for (const item of day.menu) expect(item.when).toMatch(/^(never|\d+ days? ago|in \d+ days?)$/);
   });
 
@@ -135,7 +122,7 @@ describe("the day the page shows for its changes", () => {
     expect(day.picks[0]).toEqual({ category: "pasta", wording: "Name any pasta", reroll: 0 });
   });
 
-  const refused = async (body: unknown, problems: string[]) => {
+  const refused = async (body: object, problems: string[]) => {
     const response = await show(body);
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({ ok: false, error: "puzzle_invalid", problems });
@@ -153,7 +140,17 @@ describe("the day the page shows for its changes", () => {
     }
   });
 
-  it("redrafts: three lists the draft would pick next, none that the page has already shown", async () => {
+  it("counts the days the page holds as used: the menu says when, and a redraft leaves their lists for last", async () => {
+    const [first, ...others] = await inDatabase();
+    const held = [{ date: ahead, used: ["tool"] }, { date: shiftDay(ahead, 1), used: [first] }];
+    const day = await view({ date: ahead, questions: three, held });
+    expect(day.menu.find((m) => m.category === first)!.when).toBe("in 1 day");
+    expect(others.length).toBeGreaterThanOrEqual(3);
+    expect((await view({ date: ahead, skip: [], held })).picks.map((p) => p.category)).not.toContain(first);
+    expect((await show({ date: ahead, questions: three, held: [{ date: "soon", used: [] }] })).status).toBe(400);
+  });
+
+  it("redrafts: three lists longest unused, none that the page has already shown", async () => {
     const first = await view({ date: ahead, skip: [] });
     const firstLists = first.picks.map((p) => p.category);
     expect(new Set(firstLists).size).toBe(3);
@@ -165,7 +162,7 @@ describe("the day the page shows for its changes", () => {
   });
 
   it("says so, as 409, when fewer than three lists are left to redraft with", async () => {
-    const all = readdirSync(join(process.cwd(), "content", "lists")).map((f) => f.replace(".json", ""));
+    const all = await inDatabase();
     const response = await show({ date: ahead, skip: all.slice(0, all.length - 2) });
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({ ok: false, error: "no_lists_left" });
@@ -216,14 +213,7 @@ describe("approving a day on a clock", () => {
     }
     // It lists as approved, with the numbers the page shows.
     const day = (await (await list()).json()).days.find((d: { date: string }) => d.date === ahead);
-    expect(day.clock.draft).toBeNull();
-    expect(day.clock.live.map((q: { prompt: string; common: number; examples: string[] }) => [q.prompt, q.common, q.examples])).toEqual(shown.questions.map((q) => [q.prompt, q.common, q.examples]));
-  });
-
-  it("lists a drafted day built again now", async () => {
-    const day = (await (await list()).json()).days.find((d: { date: string }) => d.date === draftDate);
-    expect(day.clock.live).toBeNull();
-    expect(day.clock.draft.picks).toEqual([pick("bread"), pick("soup"), pick("tool")]);
-    expect(day.clock.draft.questions).toHaveLength(3);
+    expect(day).toMatchObject({ started: false, filled: false });
+    expect(day.questions.map((q: { prompt: string; common: number; examples: string[] }) => [q.prompt, q.common, q.examples])).toEqual(shown.questions.map((q) => [q.prompt, q.common, q.examples]));
   });
 });

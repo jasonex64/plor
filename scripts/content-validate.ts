@@ -1,18 +1,16 @@
-// Validates every puzzle file under a content root, and its question bank (bank.json at the root, M13 13d):
+// Validates the researched lists under a content root (lists/, M23 23a), and its question bank (bank.json at the root, M13 13d):
 // `npm run content:validate [-- <root>]` (default `content`). Prints one line per error naming the file, question and
-// entry, and exits 1 on any error, or when no puzzle file is found, so a wrong root can't pass silently (M01 ticket).
-// A researched list under lists/ (M23 23a) is checked too, and counted; the bank's names for its question must be on it (23b).
-// The bank asks only categories listed in the categories file (data/categories.json from the command; a test passes
-// its own, 13e-1 review; 13f-4c), which is checked too (13e).
+// entry, and exits 1 on any error, or when no list is found, so a wrong root can't pass silently (M01 ticket).
+// The bank's names for a list's question must be on it (23b), and the bank and the lists ask only categories listed in the
+// categories file (data/categories.json from the command; a test passes its own, 13e-1 review; 13f-4c), which is checked too (13e).
+// Days aren't files: they are drafted on /admin/puzzles (docs/milestones/M40-draft-days-on-the-site.md).
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseBank } from "../src/content/bank.ts";
 import { CATEGORIES_FILE, parseCategories } from "../src/content/categories.ts";
 import { LISTS_DIR, parseList } from "../src/content/list.ts";
-import { checkDraftFile, normalize } from "../src/content/puzzle.ts";
-import { checkSubstringsFile, parseSubstringDay, substringGapProblems, type SubstringDay } from "../src/content/substrings.ts";
-import { SUBSTRINGS_ID } from "../src/platform/game.ts";
+import { normalize } from "../src/content/puzzle.ts";
 
 // Every file (not directory) under `root`, relative to it, with "/" separators, sorted so output is stable.
 // Throws if `root` is missing.
@@ -25,28 +23,14 @@ function listFiles(root: string): string[] {
 
 const BANK = "bank.json";
 
-// A researched list (M23 23a) is no puzzle: content/lists/<category>.json, checked by src/content/list.ts.
-const isList = (p: string) => p.startsWith(`${LISTS_DIR}/`);
-
-export function listPuzzleFiles(root: string): string[] {
-  return listFiles(root).filter((p) => p.endsWith(".json") && p !== BANK && !isList(p));
-}
+const isList = (p: string) => p.startsWith(`${LISTS_DIR}/`) && p.endsWith(".json");
 
 export function validateRoot(root: string, categoriesFile: string): { files: number; errors: string[] } {
   const all = listFiles(root);
-  const files = listPuzzleFiles(root);
-  const lists = all.filter((p) => p.endsWith(".json") && isList(p));
-  // Anything else under the root is an error, so a mistyped file name can't drop a day while CONTENT OK prints
-  // (M02 2f, B9).
-  const strays = all.filter((p) => !p.endsWith(".json")).map((p) => `${p}: not a .json file; every file under the content root must be a puzzle or the bank`);
-  if (files.length === 0) return { files: 0, errors: [...strays, `${root}: no puzzle files found`] };
-  const allTexts = files.map((file) => ({ file, text: readFileSync(join(root, file), "utf8") }));
-  // Each game's folder holds it to that game's rules. A folder that's neither fails Offbeat's checks, so a typo can't skip
-  // them (M16 16c).
-  const secondGame = allTexts.filter(({ file }) => file.startsWith(`${SUBSTRINGS_ID}/`));
-  const texts = allTexts.filter(({ file }) => !file.startsWith(`${SUBSTRINGS_ID}/`));
-  const errors = [...strays, ...texts.flatMap(({ file, text }) => checkDraftFile(file, text)), ...secondGame.flatMap(({ file, text }) => checkSubstringsFile(file, text))];
-  errors.push(...substringGapProblems(secondGame.flatMap(({ file, text }) => parseSubstringDay(file, text).day ?? []) as SubstringDay[]));
+  const lists = all.filter(isList);
+  // Anything else under the root is an error, so a mistyped file name can't drop a list while CONTENT OK prints (M02 2f, B9).
+  const errors = all.filter((p) => p !== BANK && !isList(p)).map((p) => `${p}: every file under the content root must be the bank or a list (${LISTS_DIR}/<category>.json)`);
+  if (lists.length === 0) return { files: 0, errors: [...errors, `${root}: no lists found`] };
   const { categories, errors: categoryErrors } = parseCategories(categoriesFile, readFileSync(categoriesFile, "utf8"));
   errors.push(...categoryErrors);
   const keys = categories && { file: categoriesFile, keys: new Set(categories.map((c) => c.key)) };
@@ -73,7 +57,7 @@ export function validateRoot(root: string, categoriesFile: string): { files: num
       }
     }
   }
-  return { files: files.length + lists.length, errors };
+  return { files: lists.length, errors };
 }
 
 function main() {

@@ -103,6 +103,7 @@ Status: `planned` → `in progress` → `in review` → `done`. The table is in 
 | M36 | Planted, the code word live game (working name) | 4 to 8 friends in a live room each sneak a secret code word into one sentence of a shared newspaper clipping, then tap the word they think the others planted; a clean player, a hand-picked round and a double plant as twists, in a cut-and-paste newsroom look (human, 2026-12-25: "everyone is given a choice of code words that they kind of have to sneak into like a given passage") | in progress: 36a merged (#372); 36b, the game in real rooms, built in one PR with one migration (`docs/milestones/M36-36b-match.md`); the human plays it with friends next; 36c, 96 clippings and lines for late players, merged (#385, `docs/milestones/M36-36c-more-clippings.md`); its admin page is M33 33d | `docs/milestones/M36-planted-live-game.md` |
 | M37 | Invite players to a group | A member invites a friend, or anyone they look up, to a group with one tap, from the group's page or the player's profile; the player joins or declines on the Groups tab, which counts the invites waiting; the link stays for people not on Plor yet (human, 2026-12-25: "Like you look someone up, click him, invite to group, boom") | built, in review; one migration, `20261225120000`, and a security change (one table); the design's choices are Claude's overnight decisions, for the human to look at | `docs/milestones/M37-group-invites.md` |
 | M39 | Report a profile | A player reports another's profile with one button, and an admin keeps it or clears its display name and bio on the Reports page (human, 2026-12-25: "just add a way to report profile not just bio") | done (2026-12-25, #383); one migration, `20261225190000`, and a security change (two tables, one function) | `docs/milestones/M39-report-a-profile.md` |
+| M40 | Draft days on the site | An admin drafts, changes and approves every game's days up to a week ahead on the Puzzles page, and a day nobody approved fills itself (human, 2026-12-25: "draft days perhaps a week in advance, make changes, and etc. all from the site"; "Build it, and auto-fill missed days") | built, in review; one migration, `20261225220000`, and a security change (the site may publish today's missing puzzle) | `docs/milestones/M40-draft-days-on-the-site.md` |
 
 Tickets get written when their milestone comes up, so they don't go stale.
 
@@ -182,6 +183,15 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] No test shows the database's own `profile_theme` check refusing an unlisted id; only the route's validator is tested (`src/app/api/profile/settings/route.db.test.ts`).
 - [ ] `docs/DESIGN.md` says `--soft-strong` is twice `--soft`; in some borrowed schemes it is from one and a half times.
 - [ ] Slambook's quiet colour on Monkeytype has an alpha (`#1c82adc4`), dropped in `data/colour-schemes.json`; its shown colour is refitted anyway.
+
+**For M40 (drafting on the site)** (2026-12-25)
+- [ ] CLAUDE.md's list of work that needs no ticket still names "drafting a day's puzzle (DECISIONS.md, 'Puzzle drafting')", which no longer happens in the repo.
+- [ ] "Change" on an approved Offbeat day starts from the first six rare examples, not the ones it was approved with, if those were re-rolled (`clock-day.tsx`). Found in M40's review, as are the next five.
+- [ ] `private.fill_puzzle` doesn't refuse a `game_id` that is none of the three games; the app never sends one.
+- [ ] A game opened in the instant the day turns can answer "no puzzle" or an error once; the next read fills it (`src/game/fill-today.ts`).
+- [ ] The start routes don't fill a missed day, only the reads do: a page left open over midnight needs its next read first.
+- [ ] Offbeat's draft and fill take a list struck below six rare answers and fail on it, the fill with a log line alone, when it is among those unasked longest.
+- [ ] While "Draft the week" or "Approve the week" runs, each game's own buttons still work, and a change made in that moment can be lost (`puzzles.tsx`).
 
 **For M37 (group invites)** (2026-12-25)
 - [ ] The groups statechart (`docs/statecharts/`) doesn't show joining by an invite.
@@ -290,7 +300,7 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] 28f's review: a refusal right after a reveal takes the place of "Z is worth 5" under the word box (the key and the list keep it); no test covers it.
 - [ ] 28f's review: the repo is public, so someone who reads the code can work out which letter a word would reveal, though never its value.
 - [ ] 28g's review: typing within 0.6 seconds of a drop doesn't stop the knocks still to come; a recording that fails to load and sound coming back after a phone call have no test; the times of a win's jump are written in both `tilt-sound.ts` and `toy.module.css`, with nothing holding them together.
-- [ ] CI's e2e shard 1 once failed before any test at "Start the local Supabase stack": port 54322 was already in use (#352, 2026-12-24; the re-run passed). A guess, not checked: the step that keeps outgoing connections off the stack's ports runs after checkout and `npm ci`; moving it first in `e2e.yml` and `ci.yml` may end it.
+- [x] (Done 2026-12-25: a connection `npm ci` or the runner has closed can hold the port for a minute; no failing run was caught at it. Forced on GitHub's machines (runs 51841614405 and 51841814844, PR #388), the stack's port was refused 6 times of 6, and taken 6 of 6 once `ss -K` had closed it. Moving the step first wouldn't end it: 10 to 17 connections were there before a job's first step.) CI's e2e shard 1 once failed before any test at "Start the local Supabase stack": port 54322 was already in use (#352, 2026-12-24; the re-run passed). A guess, not checked: the step that keeps outgoing connections off the stack's ports runs after checkout and `npm ci`; moving it first in `e2e.yml` and `ci.yml` may end it.
 
 **For M26** (26a's and 26b's reviews, 2026-12-01)
 - `scripts/research.db.test.ts`: its setup hook timed out at 10 s in CI's `db` check on two docs-only PRs (#338 on 2026-12-01, https://github.com/jasonex64/plor/actions/runs/46608806007, and #344 on 2026-12-02, https://github.com/jasonex64/plor/actions/runs/46847976482), while the same commit's other `db` run passed each time. Find what the hook waits on, or give it the time it needs.

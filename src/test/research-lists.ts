@@ -26,6 +26,8 @@ export async function ensureResearched(databaseUrl: string, categories: string[]
 // Takes out what ensureResearched loaded.
 export async function removeResearched(db: { query: (sql: string, params?: unknown[]) => Promise<unknown> }, loaded: string[]): Promise<void> {
   if (loaded.length === 0) return;
+  // Any page opened meanwhile may have filled today's Offbeat from these lists (src/game/fill-today.ts).
+  await db.query("delete from private.puzzle where game_id = 'offbeat' and content ? 'filled'");
   await db.query("delete from private.category where key = any($1::text[])", [loaded]);
   await db.query("delete from private.thing where id in (select thing_id from private.thing_source where source = 'research' and split_part(source_id, '/', 1) = any($1::text[]))", [loaded]);
   await db.query(

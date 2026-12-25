@@ -7,8 +7,6 @@
 // admin APIs the pages already use, and again whenever a page changes something.
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { DayView } from "@/admin/puzzles";
-import type { SubstringDayView } from "@/admin/substring-sets";
 import type { ReportedComment, ReportedProfile } from "@/admin/reports";
 import { api } from "@/lib/api-client";
 import { ButtonLink } from "../button-link";
@@ -23,21 +21,20 @@ import { Kit } from "./kit/kit";
 import { Lists } from "./lists/lists";
 import { LiveGames } from "./live/live";
 import { Puzzles } from "./puzzles/puzzles";
-import { hasDraft, isApproved } from "./puzzle-dates";
+import { openDates, readyDates, tomorrowWarning, type PuzzleDays } from "./puzzle-dates";
 import { Reports } from "./reports/reports";
 import styles from "./admin.module.css";
 import { Line, Skeleton } from "../skeleton";
-import { warningOf, tomorrowOf, type Tomorrow } from "./tomorrow";
 
 export type AdminPage = "puzzles" | "reports" | "lists" | "live" | "base" | "kit";
 
-// What waits for the admin: drafted days not yet approved (and the first), reported comments and
-// profiles (when each was first reported, the oldest first), the approved days after today (and the last), and whether tomorrow has a puzzle
-// (14b-6f), and the researched lists nobody has looked through (M23 23b-2).
-type Counts = { toApprove: string[]; ahead: string[]; reports: string[]; unseen: number; tomorrow: Tomorrow };
+// What waits for the admin: the days of the coming week that lack a game (and the first), reported comments and
+// profiles (when each was first reported, the oldest first), the days after today that have every game (and the last), the warning when
+// tomorrow lacks one (14b-6f), and the researched lists nobody has looked through (M23 23b-2).
+type Counts = { open: string[]; ahead: string[]; reports: string[]; unseen: number; warning: ReturnType<typeof tomorrowWarning> };
 
 const TO_DO: { page: AdminPage; name: string; count: (c: Counts) => number }[] = [
-  { page: "puzzles", name: "Puzzles", count: (c) => c.toApprove.length },
+  { page: "puzzles", name: "Puzzles", count: (c) => c.open.length },
   { page: "reports", name: "Reports", count: (c) => c.reports.length },
   { page: "lists", name: "Lists", count: (c) => c.unseen },
 ];
@@ -55,19 +52,17 @@ function useCounts(): { counts: Counts | null; error: string | null; refresh: ()
   const [error, setError] = useState<string | null>(null);
   const refresh = useCallback(() => {
     Promise.all([
-      api<{ today: string; days: DayView[]; substringDays: SubstringDayView[] }>("/api/admin/puzzles", { method: "GET" }),
+      api<PuzzleDays>("/api/admin/puzzles", { method: "GET" }),
       api<{ reports: ReportedComment[]; profiles: ReportedProfile[] }>("/api/admin/reports", { method: "GET" }),
       api<{ lists: { seen: string | null }[] }>("/api/admin/lists", { method: "GET" }),
     ]).then(
       ([puzzles, reports, lists]) => {
-        const dates = (keep: (d: DayView) => boolean) => puzzles.days.filter(keep).map((d) => d.date).sort();
         setCounts({
-          // Both games' days, so a drafted game 2 day can't sit unnoticed (M16 16c-2).
-          toApprove: [...dates((d) => hasDraft(d) && !isApproved(d)), ...puzzles.substringDays.filter((d) => d.draft !== null && d.live === null).map((d) => d.date)].sort(),
-          ahead: dates((d) => isApproved(d) && d.date > puzzles.today),
+          open: openDates(puzzles),
+          ahead: readyDates(puzzles),
           reports: [...reports.reports, ...reports.profiles].map((r) => r.firstReportedAt).sort(),
           unseen: lists.lists.filter((l) => !l.seen).length,
-          tomorrow: tomorrowOf(puzzles.today, puzzles.days),
+          warning: tomorrowWarning(puzzles),
         });
         setError(null);
       },
@@ -158,10 +153,10 @@ function PhoneMenu({ page, counts }: { page: AdminPage; counts: Counts | null })
   const button = useRef<HTMLButtonElement>(null);
   useDismiss(open, useCallback(() => setOpen(false), []), nav, button);
   const current = TO_DO.find((t) => t.page === page);
-  const warning = counts && warningOf(counts.tomorrow);
+  const warning = counts?.warning;
   const waiting = counts
     ? [
-        { href: "/admin/puzzles", n: counts.toApprove.length, one: "day", many: "days" },
+        { href: "/admin/puzzles", n: counts.open.length, one: "day", many: "days" },
         { href: "/admin/reports", n: counts.reports.length, one: "report", many: "reports" },
         { href: "/admin/lists", n: counts.unseen, one: "list to read", many: "lists to read" },
       ].filter((w) => w.n > 0)
@@ -202,7 +197,7 @@ function PhoneMenu({ page, counts }: { page: AdminPage; counts: Counts | null })
       {(warning || waiting.length > 0) && (
         <p className={styles.waiting}>
           <span className={styles.muted}>Waiting:</span>
-          {/* Tomorrow first: without its puzzle, the game breaks at midnight Pacific (design 7). */}
+          {/* Tomorrow first: at midnight Pacific a missed game picks a puzzle nobody checked (design 7; M40). */}
           {warning && (
             <ButtonLink href="/admin/puzzles" className={kit.danger}>
               {warning.what}
@@ -239,16 +234,16 @@ function NeedsYouSkeleton() {
 
 function NeedsYou({ counts }: { counts: Counts }) {
   const first = counts.reports[0];
-  const warning = warningOf(counts.tomorrow);
+  const { warning } = counts;
   const rows: { href: string; n: number | null; what: string; more: string; danger?: boolean }[] = [
-    // When tomorrow has no puzzle, the days-ahead row is this warning, at the top in the danger colour (design 7;
+    // When tomorrow lacks a game's puzzle, the days-ahead row is this warning, at the top in the danger colour (design 7;
     // answers 27 and 28), with no number: how many days are ahead says nothing about tomorrow.
     ...(warning ? [{ href: "/admin/puzzles", n: null, what: warning.what, more: warning.todo, danger: true }] : []),
     {
       href: "/admin/puzzles",
-      n: counts.toApprove.length,
-      what: counts.toApprove.length === 1 ? "day to approve" : "days to approve",
-      more: counts.toApprove.length ? `Next: ${dayText(counts.toApprove[0])}` : "None drafted",
+      n: counts.open.length,
+      what: counts.open.length === 1 ? "day to fill" : "days to fill",
+      more: counts.open.length ? `Next: ${dayText(counts.open[0])}` : "The week ahead is ready",
     },
     {
       href: "/admin/reports",
