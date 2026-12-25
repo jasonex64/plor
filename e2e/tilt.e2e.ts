@@ -359,6 +359,13 @@ test("each letter typed taps, a word knocks in one block at a time whatever it w
   await expect(game(page).getByRole("status")).toHaveText("not a word");
   expect(await heard()).toEqual({ knocks: [0], creaks: 0 });
 
+  // The next word typed before the total is told: the board waits under it and doesn't tip, so there is no creak.
+  await guess(page, "zqzqb");
+  await expect(box).toHaveValue("");
+  await box.fill("z");
+  await expect(guesses(page)).toHaveCount(3);
+  expect((await heard()).creaks).toBe(0);
+
   // Off, and still off after a reload.
   await speaker.click();
   await expect(speaker).toHaveAttribute("aria-pressed", "false");
@@ -367,17 +374,15 @@ test("each letter typed taps, a word knocks in one block at a time whatever it w
   await box.click();
   await waited();
   await guess(page, "zan");
-  await expect(guesses(page)).toHaveCount(3);
+  await expect(guesses(page)).toHaveCount(4);
   expect(await heard()).toEqual({ knocks: [], creaks: 0 });
 
   // On again, it answers with one knock; a win knocks for both jumps and doesn't creak, and the result has no speaker.
-  await expect(async () => {
-    await speaker.click();
-    expect((await heard()).knocks).toEqual([0]);
-  }).toPass();
+  await speaker.click();
+  expect(await heard()).toEqual({ knocks: [0], creaks: 0 });
   await waited();
   await guess(page, "zqa");
-  await expect(guesses(page)).toHaveCount(4);
+  await expect(guesses(page)).toHaveCount(5);
   const win = await heard();
   expect(win.creaks).toBe(0);
   expect(win.knocks).toHaveLength(1 + 3 + 2 * 4);

@@ -139,7 +139,7 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - **The blocks land one after another,** drawn and heard at the same moments, the bottom row first. All are down before the board is level, however long the word, so the 1.2 seconds don't change.
 - **It gives nothing away:** a landing depends on how many letters the word has, never on its total, which is a secret until the board tips.
 - **The speaker** beside the points turns it all off and on; the choice stays on the device. The game plays the same without sound.
-- **Reduce motion** has no fall, so the knocks come at once, and no jump, so a win has none of its knocks.
+- **Reduce motion** has no fall and no wait, so the knocks start as the guess counts, and no jump, so a win has none of its knocks.
 - **A browser lets a page make sound only after a tap or a key,** so Start, or the first tap or key in a run opened again, readies it.
 
 ### Security change (approved, answer 8)
@@ -308,7 +308,7 @@ Run 2026-12-25 in the cloud container, on a built app and a local stack with eve
 ### 28g
 Run 2026-12-25 in the cloud container, on a built app and a local stack with every migration:
 - `npm test`: 4306 passed. `npm run lint` and `npx tsc --noEmit`: clean.
-- `e2e/tilt.e2e.ts` without its guest test, at 1280 × 720 and 390 × 844: 15 passed (13 in one run; the new test's two after a mistake in the test itself was fixed, with no change to the app). The guest test can't pass here, where Cloudflare's bot check is blocked; CI runs it.
+- `e2e/tilt.e2e.ts` without its guest test, at 1280 × 720 and 390 × 844: 15 passed, run again after the review's fixes. The guest test can't pass here, where Cloudflare's bot check is blocked; CI runs it.
 - The page the human picked from measured each sound: within 1.5 loudness units of each other, no clipping, a landing's first knock 180 ms after the word lets go. Its sources are in the project's shared folder, not the repo.
 - Looked at mid-landing at both sizes. Not heard: Claude can't. Not tried on a real phone.
 
@@ -335,6 +335,11 @@ Run 2026-12-25 in the cloud container, on a built app and a local stack with eve
 - Blocking findings and how each was fixed: after a refusal, a screen reader heard the guess before's result while the new word landed; the line is now empty until the total is told, with a test seen failing first. The test that a noted number is drawn unlike a given one read the box, not a block; it now reads the word's own blocks.
 - Fixed though not blocking: two class names with no style, the board coming level had no test, and contrast wasn't checked with a word held.
 - Deferred to ROADMAP "Next revision": one item, For M28, 28e.
+
+28g, by the `reviewer` agent, 2026-12-25, on `07ca603`: no defect found that breaks a criterion.
+- Blocking findings and how each was fixed: the PR didn't name the two new sources or say that sound being on at first is Claude's choice; both are in its text now, for the human's word to merge to cover. The CI videos weren't linked: the run hadn't finished.
+- Fixed though not blocking: the creak played when the next word was already typed and the board didn't tip, and when guesses made on another device arrived; turning the speaker on as the first tap gave no knock; a test's retry could hide a silent speaker; two lines of the docs.
+- Deferred to ROADMAP "Next revision": one item, For M28, 28g.
 
 28f, by the `reviewer` agent, 2026-12-25, on `27864471`: no defect found in the code, and no way for another value to reach a page.
 - Blocking findings and how each was fixed: the Source diff had no row for the reveal being only one of the missed word's letters, and none when all are known; added.

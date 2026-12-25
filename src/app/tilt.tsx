@@ -220,6 +220,9 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   const title = useRef<HTMLHeadingElement>(null);
   // One guess at a time: a ref, as two Enters in one tick must see it.
   const trying = useRef(false);
+  // A guess made here counts and its total is still to be told: guesses that arrive any other way, such as from another
+  // device, make no sound.
+  const counted = useRef(false);
   useEffect(() => {
     if (focus) title.current!.focus();
   }, [focus]);
@@ -243,6 +246,7 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   // The word drops and the board trembles before the result shows. Typing the next word cuts it short, and with Reduce motion
   // on there is none.
   function beat(sent: string): Promise<void> {
+    counted.current = true;
     if (box.current?.value !== sent) return Promise.resolve();
     sound(landingHits(tryKey(sent).length, !lessMotion()));
     if (lessMotion()) return Promise.resolve();
@@ -255,21 +259,23 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
     });
   }
 
-  // A guess's total has just been told: the board tips, or the blocks jump for a win. Only one made here: a page opened on a
-  // run says nothing, and neither does one the app kept hidden and brings back.
-  const told = useRef(run.guesses.length);
+  // A guess made here has just had its total told: the board tips, or the blocks jump for a win. While the next word is
+  // already typed the board waits under it (step "held"), so there is nothing to hear.
   const tell = useEffectEvent(() => {
-    if (run.status !== "won") sound(tipping());
-    else if (!lessMotion()) sound(hopping([run.clue!, tryKey(run.guesses.at(-1)!.word)]));
+    if (run.status !== "won") {
+      if (tryKey(text) === "") sound(tipping());
+    } else if (!lessMotion()) sound(hopping([run.clue!, tryKey(run.guesses.at(-1)!.word)]));
   });
   useEffect(() => {
-    if (run.guesses.length > told.current) tell();
-    told.current = run.guesses.length;
+    if (!counted.current) return;
+    counted.current = false;
+    tell();
   }, [run.guesses.length]);
 
   const toggleSound = () => {
     setSoundOn(!soundOn);
     keepSoundOn(!soundOn);
+    wakeSound();
     if (!soundOn) play(typing(1));
   };
 
