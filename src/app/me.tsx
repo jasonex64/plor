@@ -9,6 +9,7 @@ import type { Me } from "@/game/me";
 import type { Stats } from "@/game/offbeat";
 import { api } from "@/lib/api-client";
 import { Avatar } from "./avatar";
+import { Bio, BioForm, EditBio } from "./bio";
 import { Emblem } from "./emblem";
 import { errorText } from "./messages";
 import { FrameArt, framed } from "./frame";
@@ -29,6 +30,8 @@ const dateText = (date: string, options: Intl.DateTimeFormatOptions) =>
 export function MeStats({ timeUps }: { timeUps: number }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The bio's form (docs/milestones/M38-bios.md): not opened yet, open, or closed again.
+  const [form, setForm] = useState<"unopened" | "open" | "closed">("unopened");
   useEffect(() => {
     api<{ me: Me }>("/api/me", { method: "GET" }).then((r) => setMe(r.me), (err) => setError(errorText(err)));
   }, [timeUps]);
@@ -47,13 +50,41 @@ export function MeStats({ timeUps }: { timeUps: number }) {
         </div>
       </Skeleton>
     );
-  return <StatsCards own name={me.username} frame={me.frame} friends={me.friends} since={me.since} totals={me.totals} offbeat={me.offbeat} fragments={me.fragments} tilt={me.tilt} month={me.month} />;
+  return (
+    <StatsCards
+      own
+      name={me.username}
+      frame={me.frame}
+      friends={me.friends}
+      bio={
+        <Bio text={me.bio}>{form !== "open" && <EditBio bio={me.bio} back={form === "closed"} onEdit={() => setForm("open")} />}</Bio>
+      }
+      since={me.since}
+      totals={me.totals}
+      offbeat={me.offbeat}
+      fragments={me.fragments}
+      tilt={me.tilt}
+      month={me.month}
+    >
+      {form === "open" && (
+        <BioForm
+          bio={me.bio}
+          onSaved={(bio) => {
+            setMe((shown) => shown && { ...shown, bio });
+            setForm("closed");
+          }}
+          onClose={() => setForm("closed")}
+        />
+      )}
+    </StatsCards>
+  );
 }
 
 // A player's stats as cards: the Me tab's (own), and another player's profile, which shows what Me shows
 // (docs/milestones/M17-profiles-and-friend-requests.md, 17b, E4). A stranger's profile has no since or month
 // (answer 4, E7); a friend's also has recent, the last days' chart (E3). username: shown when the name is a display
-// name. children: the profile's actions, under the header. Only your own numbers count up and link to the game.
+// name. bio: the header's line under
+// the name (src/app/bio.tsx). children: the profile's actions or the bio's form, under the header. Only your own numbers count up and link to the game.
 // fragments, tilt: those games' cards, which only Me has: they aren't on another player's profile yet (DECISIONS.md, Log
 // 2026-11-12, E4).
 export function StatsCards({
@@ -62,6 +93,7 @@ export function StatsCards({
   username,
   frame,
   friends,
+  bio,
   since,
   totals,
   offbeat,
@@ -71,7 +103,7 @@ export function StatsCards({
   recent,
   children,
 }: Pick<Me, "frame" | "friends" | "totals" | "offbeat"> &
-  Partial<Pick<Me, "since" | "month" | "fragments" | "tilt">> & { own?: boolean; name: string; username?: string; recent?: Stats["days"]; children?: ReactNode }) {
+  Partial<Pick<Me, "since" | "month" | "fragments" | "tilt">> & { own?: boolean; name: string; bio: ReactNode; username?: string; recent?: Stats["days"]; children?: ReactNode }) {
   const count = (key: string, value: number) => (own ? <CountUp name={key} value={value} /> : value.toLocaleString("en-US"));
   const me = { totals, offbeat };
   return (
@@ -86,6 +118,7 @@ export function StatsCards({
           <span className={kit.chip}>{friends === 1 ? "1 friend" : `${friends.toLocaleString("en-US")} friends`}</span>
           {since && <span className={kit.chip}>Playing since {dateText(since, { day: "numeric", month: "short", year: "numeric" })}</span>}
         </div>
+        {bio}
         <FrameArt frame={frame} />
       </div>
       {children}

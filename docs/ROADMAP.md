@@ -99,6 +99,7 @@ Status: `planned` → `in progress` → `in review` → `done`. The table is in 
 | M32 | The logo: three petals in a square | The logo becomes a rounded square with three white petals beside the word in Outfit, in place of the peeking o and the hand-drawn word (human, 2026-12-24: "he looks a little derpy", "we can do the petals but i think the actual icon should be like a square with that shillouette in there", "b") | done: approved 2026-12-24 ("yeah build m32"); no migration, no security change; built in one PR (#360), merged on green checks and the human's "merge it" (2026-12-24): the logo in the top bar and sidebar, the tab, home-screen and manifest icons, the peeking o removed | `docs/milestones/M32-logo.md` |
 | M33 | Favorites, the first live room game (working name) | Up to 8 friends join by room code, rank their favorites in categories they wrote for each other, and win tricks with each other's answers, in a hand-drawn scribble look (human, 2026-12-24: "live style games where you can play with your friends at real time") | in progress: rules reworked after the human played two mocks (2026-12-24), 33a's third mock made; the human said to build the rooms; 33b, the rooms, is on plor.app (linked from nowhere yet); 33c, the match: 33c-1, its rules and server, is built; 33c-2, its screens, is next | `docs/milestones/M33-favorites-live-game.md` |
 | M34 | Dabloons | A currency earned by playing: a daily amount that grows with the streak, a little for all three games, and weekly pay from the friends and group boards that more groups can't farm; a coin counter beside the streak, a pop-up each time some are earned, then a small shop of profile frames (human, 2026-12-24: "it's time to introduce the currency") | approved 2026-12-24 (security change: two new tables); 34a done, 34b (earning, the counter and the pop-up) merged in PR #363; 34c, the weekly pay, merged in PR #364; 34d, the shop of frames, approved (security change: a purchases table and `profile.frame`) and built in PR #365, merging once the `migrate` job works on main | `docs/milestones/M34-dabloons.md` |
+| M38 | Bios on profiles | A player writes a little about themself on Me, up to 160 characters, and whoever opens their profile reads it (human, 2026-12-25: "you should be able to have a bio where you write a little bit about yourself") | done (2026-12-25), its choices made by Claude overnight for the human to review; one migration, `20261225113000`, with a security change | `docs/milestones/M38-bios.md` |
 
 Tickets get written when their milestone comes up, so they don't go stale.
 
@@ -211,6 +212,10 @@ These are non-blocking items found during work or review. Record each one here *
 - `src/app/live/pad.tsx`: Done with nothing drawn saves an empty drawing.
 - `src/app/live/entry.tsx`: a name the server refuses is still what the next room's field starts from.
 - *Unverified:* a host whose tab has been hidden for some minutes may be slowed by the browser to one heartbeat a minute, and so lose the host's crown.
+
+**For M38** (its build, 2026-12-25)
+- [ ] A bio can't be reported, as a comment can: a rude one that passes the bad-word list is only hidden by blocking its writer, and no admin page lists or clears it.
+- [ ] On the Molten frame the bio reads over the lava's bright lines, busier than a name does (`src/app/bio.module.css`, `frame-art.tsx`).
 
 **For M34** (34b's review, 2026-12-24)
 - [ ] A run that times out while the player is elsewhere with no clock bar, such as Fragments left on its last round, is paid and shown at the next game's end or the next opening, not at once (`src/app/dabloons.tsx`, `useDabloons`).

@@ -2,6 +2,7 @@
 // network call. The signed-in paths are in route.db.test.ts.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiRequest, cookieJar } from "@/test/request-scope";
+import { POST as setBio } from "./bio/route";
 import { POST as setDisplayName } from "./display-name/route";
 import { POST as setSettings } from "./settings/route";
 import { POST as changeUsername } from "./username/route";
@@ -27,6 +28,12 @@ describe("/api/profile", () => {
 
   it("refuses a signed-out display name change with 401 not_signed_in (M07 7a)", async () => {
     const response = await setDisplayName(apiRequest("/api/profile/display-name", { method: "POST", body: { displayName: "Zoë" } }));
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ ok: false, error: "not_signed_in" });
+  });
+
+  it("refuses a signed-out bio change with 401 not_signed_in (M38)", async () => {
+    const response = await setBio(apiRequest("/api/profile/bio", { method: "POST", body: { bio: "Hi" } }));
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ ok: false, error: "not_signed_in" });
   });

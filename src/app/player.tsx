@@ -7,6 +7,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { PlayerProfile } from "@/friends/players";
 import { api, ApiError } from "@/lib/api-client";
+import { Bio } from "./bio";
 import { ButtonLink } from "./button-link";
 import { blockQuestion } from "./friends-list";
 import kit from "./kit.module.css";
@@ -119,6 +120,7 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
       username={player.username}
       frame={player.frame}
       friends={player.friends}
+      bio={<Bio text={player.bio} />}
       since={player.since}
       totals={player.totals}
       offbeat={player.offbeat}

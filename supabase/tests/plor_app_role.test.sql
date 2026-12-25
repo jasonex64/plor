@@ -174,9 +174,9 @@ select is(pg_temp.grants('plor_app'), array[
   'private.points_ledger insert', 'private.points_ledger select',
   'private.profile select',
   -- The display name (M07 7a), the username (M12 12b, A2: once every 30 days, a trigger's rule), the setting
-  -- (M14 14a-3b), the theme (14b-1) and the frame worn (M34 34d) are the columns a player changes; a profile is created naming only its user ID
+  -- (M14 14a-3b), the theme (14b-1), the frame worn (M34 34d) and the bio (M38) are the columns a player changes; a profile is created naming only its user ID
   -- and username (M12 12c, A10).
-  'private.profile.display_name update', 'private.profile.frame update',
+  'private.profile.bio update', 'private.profile.display_name update', 'private.profile.frame update',
   'private.profile.skip_game_screen update', 'private.profile.theme update', 'private.profile.user_id insert',
   'private.profile.username insert',
   'private.profile.username update',
