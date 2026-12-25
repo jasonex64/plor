@@ -1,6 +1,6 @@
 # M21 — Faster e2e
 
-**Status:** done, 2026-12-24 UTC. Approved 2026-11-16 ("Approve, start with the upgrade (Recommended)"). The Next.js 16.4.5 upgrade (#235), 21a, the built app (#238), and 21c, four CI machines (#350, merge commit `c4b6b64`, on green checks and the human's "yes"), are merged: the e2e check takes about 8 minutes on CI, down from a median 24.8. 21b, the sign-in shortcut, is not built (answer 18).
+**Status:** 21d, in pull request #404: waits on the human's word to merge. Done before it, 2026-12-24 UTC: the Next.js 16.4.5 upgrade (#235), 21a, the built app (#238), and 21c, four CI machines (#350). 21b, the sign-in shortcut, is not built (answer 18).
 
 ## Goal
 Make the e2e check, which every pull request waits on, take far less time, in three measured steps: run the tests on a built app, give the tests that don't test sign-in a quicker signed-in player, then split the suite across several CI machines (four, answer 15).
@@ -47,6 +47,10 @@ During 21a (2026-11-16): the full suite on a built app, locally, failed `guest-p
 17. *Claude's call, told to the human.* No full local e2e run before a PR: run the tests of what changed, and CI runs the whole suite.
 18. *Claude's call, told to the human.* 21b is skipped for now: split over four machines it would save about a minute a run (an estimate from PR #237's sign-in times, not measured), for a change to most of the 52 e2e files and tests holding the local stack's admin key.
 
+21d (2026-12-25; the human: "focus on how adding new stuff, doing all the checks can also be optimized as well. Let's try to shoot for like at least a 20% increase in efficiency")
+19. *Claude's call, told to the human.* Six machines, evened out by time: eight would be about a minute quicker on a quiet day, but each machine costs about 2.5 minutes of setup, and with many pull requests open the wait is for a free machine.
+20. *Claude's call, told to the human.* `check` and `db` run once per commit, as e2e does (answer of 2026-11-06, "Yes, once per commit"), and a newer push to a pull request stops the runs it replaces. The secret scan still runs on every push and pull request.
+
 ## What was measured (PR #237, 2026-11-16, closed unmerged)
 The whole suite twice at once on CI, once on `next dev` and once on `next build` + `next start`, with every sign-in timed as steps (`signInAndPick`, `e2e/players.ts`).
 
@@ -85,6 +89,15 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
    → verify: a pull request shows `e2e` green only when every shard passes; a shard made to fail by a commit that is then reverted turns `e2e` red.
 3. If the shards' times differ widely (uneven files), report it to the human before moving files around.
 
+**21d, the checks at least 20% faster** (answers 19 and 20). Who uses it: every session and the human, on each pull request and each merge. Without it: a pull request waits a median 15.0 minutes for e2e (28 green runs, 2026-12-25), plor.app switches 13.0 to 16.4 minutes after a merge (14 merges), and a queue builds when several sessions push at once.
+1. CI's log prints each test's time (`reporter: "list"`). Hypothesis: a few files hold most of the extra time; wrong if it is spread evenly.
+   → verify: `npm run e2e:split -- times <the shards' logs>` lists 102 parts.
+2. `scripts/e2e-split.ts` gives each machine its share by time, from `e2e/times.json`, as a Playwright `--test-list` (documented at `https://playwright.dev/docs/test-cli`). It reads the suite from Playwright's own JSON list, so a new file is always in a share, timed or not.
+   → verify: the shares of all machines together are the whole list, each part once (`scripts/e2e-split.test.ts`); on CI the shards' passed tests add up to `playwright test --list`'s total.
+3. `ci.yml` on pull requests and `main` only; the secret scan in its own `secrets.yml`, unchanged; superseded pull request runs stop.
+   → verify: one `check` and one `db` per commit, two `secrets`; an older run ends `cancelled`; a run on `main` never does.
+4. Refresh `e2e/times.json` with step 1's command when the shards drift apart. A stale time only makes them uneven.
+
 ## Acceptance criteria
 - [x] The Next.js upgrade is merged and local e2e starts its server (answer 7).
 - [x] `boards.e2e.ts:223` and `play.e2e.ts:232` pass on a built app, each with its cause recorded (answer 2).
@@ -93,6 +106,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 - [ ] *Dropped with 21b (answer 18):* only the five sign-in files use the real sign-in; the admin key never appears in a file, a commit or CI's log (answer 5).
 - [x] e2e runs on four machines and the required `e2e` check passes only when all do (answers 6 and 15).
 - [x] `main` still runs the full suite after each merge (answer 4): run 51497057007 started all four shards on #350's merge commit.
+- [ ] 21d: e2e on a pull request at least 20% under the 15.0 minutes it took, with every test still run and `check`, `db`, `e2e` and `secrets` all reporting.
 - [x] Evidence records the e2e job's time before (the #237 table) and after each sub-ticket.
 
 ## Out of scope
@@ -105,6 +119,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 | Value | Used for | Origin |
 |---|---|---|
 | 4 machines | 21c's shards | Claude, 2026-12-23, told to the human (answer 15); the human's first pick was 2 (answer 6) |
+| 6 machines | 21d's shards | Claude, 2026-12-25, told to the human (answer 19) |
 | The five sign-in files | 21b's real-sign-in files | `grep -l "Email me a sign-in code\|emailedCode" e2e/*.e2e.ts`, 2026-11-16 |
 | The #237 times | Evidence's before | PR #237's two runs, 2026-11-16 |
 | 3 minutes | The web server's `timeout` for the build and start, 21a step 2 | The human, 2026-11-16 (answer 11); #237's built run took about 1.4 min on CI |
@@ -113,6 +128,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 ## Removes
 - The `npm run dev` web server in `playwright.config.ts` (21a), and ROADMAP's Next revision item "Run e2e on a production build", which 21a does.
 - The single `e2e` job's test step, replaced by four shards and the joining `e2e` job (21c).
+- Playwright's `--shard` on CI, and `check` and `db` on a push to a branch with no pull request (21d).
 
 ---
 *Fill in the sections below at the end.*
@@ -122,6 +138,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 |---|---|---|
 | Next.js deploying, "Node.js server": `npm run build` then `npm run start` | `npm run build && npm run start -- -p <slot port>` | The slot's own port (PROCESS-parallel-sessions); `next start` takes `-p` |
 | Playwright webServer: `reuseExistingServer` commonly `!process.env.CI` | `false` everywhere | Answer 3: one way, the built app; a reused server could be a running `next dev` |
+| Playwright sharding: `--shard` divides by test count | Shares by measured time, through `--test-list` | By count, shards 2 and 4 took 14 minutes and 1 and 3 took 9 |
 | Playwright sharding: merge the shards' blob reports into one HTML report | Each shard's log and one joined `e2e-videos` artifact | Nothing here reads an HTML report; the log and the videos are what sessions use |
 
 ## Evidence
@@ -136,6 +153,8 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 **21c, four machines (2026-12-24 UTC).** Before: the last 46 green e2e runs took a median 24.8 minutes, 32.4 at most; the newest, run 49912657670, spent 22.6 of its 25 in 285 tests on one worker. After, run 51493019178 at `c4389d5`: 71, 71, 73 and 70 tests, 285 in all, every one passed on its first try; the shards took 7.1, 7.7, 6.9 and 6.2 minutes, and `e2e` was green 8.0 minutes after the first shard started. Hypothesis (8 to 10 minutes; wrong if a shard took over 11 or a test needed another file to have run first) held. The joined `e2e-videos` artifact is 47,052,586 bytes, kept until 2027-01-07.
 A failed shard: with a test that fails on purpose (`1214fcb`, reverted in the next commit), run 51494444056 had shards 1 to 3 green and shard 4 red, the `e2e` job logged `shards: failure` and failed, and the joined videos were still made.
 
+@@EV@@
+
 ## Evidence, earlier
 **The Next.js upgrade (answer 7).** `main` has `"next": "16.4.5"` (#235, merge commit `0f577d9`). In slot 3 on this branch, 2026-11-16, after `npm ci`: `npx next --version` → `Next.js v16.4.5`; `npx playwright test --project=chromium e2e/admin-area.e2e.ts` → `4 passed (45.3s)`. On 16.4.2 the same command ended `Error: Process from config.webServer was not able to start. Exit code: 1` at the upgrade notice (2026-11-16, slot 2). Hypothesis held: the notice was the cause.
 
@@ -147,3 +166,9 @@ A failed shard: with a test that fails on purpose (`1214fcb`, reverted in the ne
 21c, by the `reviewer` agent (2026-12-24, fresh context):
 - Blocking findings and how each was fixed: (1) re-running one failed shard would have joined only that shard's videos, as the first join deleted the others: the shards' artifacts now stay 14 days, and the join takes the newest of each name (`merge-artifacts.ts`, `latest: true`; read, not run). (2) The handoff's M21 paragraph and this ticket's Goal still said two machines: corrected.
 - Deferred: none.
+
+21d, by the `reviewer` agent (2026-12-25, fresh context, at `cbd7204`):
+- Blocking finding and how it was fixed: a test file or project whose name the split's pattern didn't match (a second dot, a subfolder, a hyphen) ran on no machine with `e2e` green. The split now reads Playwright's JSON list, with a test for those names; with a file `e2e/sub/b.v2.e2e.ts` added by hand, the shares held it (342 tests of 342).
+- Fixed too: `scripts/migrations.ts`'s comment on when CI runs it; the look audit's repeated `reporter`.
+- Deferred to ROADMAP "Next revision": `times` from only some shards' logs overwrites the rest; nothing reports a part with no time.
+- Its open question, whether moving `secrets` to its own workflow could stop Vercel's Deployment Checks from matching: "GitHub uses the names of jobs to identify which checks are the same across instances" (vercel.com/docs/deployment-checks, last updated 2026-12-08), and the job's name is unchanged.
