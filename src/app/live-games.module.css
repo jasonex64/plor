@@ -137,6 +137,42 @@
   color: #5c5047;
 }
 
+/* Planted's look (src/app/live/planted/planted.module.css, .mat; docs/research/mocks/36a/index.html): the cutting mat
+   and its grid in every theme, the name in cut-out letters, the words in the typewriter's on white. */
+.cell .newsroom {
+  color-scheme: light;
+  background-color: #1f6a59;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: #fff;
+  /* What the cut-out letters read from the mat (planted.module.css, .mat). */
+  --paper: #efe7d3;
+  --ink: #1c1a16;
+  --red: #d3202f;
+  --marker: #ffe14d;
+  --head: var(--font-planted-head), Georgia, serif;
+  --body: var(--font-planted-body), Rockwell, serif;
+  --type: var(--font-planted-type), "Courier New", monospace;
+  --block: var(--font-planted-block), Impact, sans-serif;
+}
+
+.newsroom :focus-visible {
+  outline-color: #ffe14d;
+}
+
+.newsroom > h2 {
+  font-size: var(--text-display);
+}
+
+.newsroom .line {
+  font-family: var(--font-planted-type), "Courier New", monospace;
+  font-weight: 400;
+}
+
+.newsroom .players {
+  color: #d8e8e2;
+}
+
 /* The join card: its heading, then the code and Join in one row, ending level (kit.module.css, form.chips). The field is
    as wide as a code needs, not the card. */
 .form {

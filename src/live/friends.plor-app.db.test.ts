@@ -43,7 +43,7 @@ let hers: Seat;
 beforeEach(async () => {
   [ann, bo, cy] = await Promise.all(["ann", "bo", "cy"].map(person));
   await befriend(ann, bo);
-  code = await makeRoom(app, ann, "Ann");
+  code = await makeRoom(app, ann, "Ann", "favorites");
   codes.push(code);
   hers = await requireSeat(app, ann.hash, code);
 });

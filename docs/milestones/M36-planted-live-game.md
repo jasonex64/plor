@@ -1,6 +1,6 @@
 # M36 — Planted, the code word live game (working name)
 
-**Status:** planned. Two rounds of questions are answered (2026-12-25) and a mock against scripted players is built (36a); the human played it three times and the mock was reworked from their notes each time, the same day. The human gave the word to build (2026-12-25, below). 36b waits on M33's 33c, the match in real rooms, being merged; then its migration is said in plain words before the merge. Nothing in the app has changed.
+**Status:** 36a (rules and mock) is merged (#372). 36b, the game in real rooms, is built in one PR with one migration, on the human's word to build and to merge overnight (2026-12-25): [M36-36b-match.md](M36-36b-match.md). Waits on the human: playing it with friends. 36c, more clippings and words with an admin page, is not started.
 
 ## Goal
 4 to 8 friends in a live room each sneak a secret code word into one sentence of a shared newspaper clipping, then tap the word they think the others planted.
@@ -101,16 +101,16 @@ Made-up players, not real people, and the chance of a catch is a guess (25%, 45%
 
 ## Parts, one PR each
 - **36a, the rules and the look:** this ticket and a mock against scripted players (`docs/research/mocks/36a/`). Nothing in the app changes.
-- **36b, the match:** the game on M33's rooms, behind the lobby's choice of game. Needs M33 33c's match plumbing first.
+- **36b, the match:** the game on M33's rooms ([M36-36b-match.md](M36-36b-match.md)). The game is chosen on the Live tab, before the room is made.
 - **36c, clippings and words:** enough clippings and words that a group doesn't see repeats in an evening, with an admin page to add them.
 
 ## Acceptance criteria
 36a:
 - [x] The rules are one file with no page in it, and tests cover grouping at 4 to 8 players, the hand-picked giver, the clean pick, a sentence's checks, and each scoring rule (`npx vitest run docs/research/mocks/36a`).
 - [x] A whole match can be played by clicks at 390 × 844 and 1280 × 800 with no console error.
-- [ ] The human has played the mock and said what to change.
+- [x] The human has played the mock and said what to change (four times, 2026-12-25).
 
-36b and 36c (written in full when 36a is approved):
+36b: see [M36-36b-match.md](M36-36b-match.md). As first written:
 - [ ] 8 browsers finish a match on a running server; no message to a player holds another's code word, the clean player, or a guess before the reveal.
 - [ ] The same seed and moves give the same groups, words and scores.
 - [ ] When a timer runs out the server writes or guesses for whoever hasn't.

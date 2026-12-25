@@ -7,7 +7,6 @@ import {
   GROUPS_PER_PLAYER,
   FAVORITES_TEXT_MAX_LENGTH,
   LIVE_CHAT_MAX_LENGTH,
-  LIVE_MIN_PLAYERS,
   LIVE_NAME_MAX_LENGTH,
   USERNAME_CHANGE_DAYS,
   USERNAME_MAX_LENGTH,
@@ -117,10 +116,14 @@ const MESSAGES: Record<string, string> = {
   // Asking friends into a room (docs/milestones/M33-33f-friends-in-live.md).
   seat_not_yours: "You joined this room signed out. Leave it and join again to invite friends.",
   // The Favorites match (docs/milestones/M33-33c-match.md).
-  too_few_players: `It takes ${LIVE_MIN_PLAYERS} players to start.`,
+  // The room's game says how many (src/live/games.ts, MIN_PLAYERS), and its lobby says the number.
+  too_few_players: "There aren't enough players here to start.",
   match_running: "The match has already started.",
   category_not_allowed: "One of those categories isn't allowed. Change it.",
   match_text_invalid: `Keep each one to ${FAVORITES_TEXT_MAX_LENGTH} characters.`,
+  // The Planted match (docs/milestones/M36-36b-match.md, "What players write").
+  sentence_not_allowed: "That sentence isn't allowed. Change it.",
+  word_not_allowed: "That word isn't allowed. Pick another.",
 };
 
 // The live pages' own words for a code they share with sign-in, whose message is about sign-in codes: the rooms' limits on

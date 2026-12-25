@@ -1,6 +1,7 @@
 // What the live routes and the room's page say to each other (docs/milestones/M33-33b-rooms.md). No server imports, so
 // both sides use it.
 import type { MatchView, Settings } from "./favorites/state";
+import type { PlantedView, Settings as PlantedSettings } from "./planted/state";
 
 // A drawing: strokes, each a list of [x, y] points, whole numbers from 0 to LIVE_DRAWING_SIZE.
 export type Drawing = [number, number][][];
@@ -21,19 +22,22 @@ export type LivePlayer = {
 // A message keeps its sender's name after they leave.
 export type LiveMessage = { id: number; playerId: number; name: string; colour: number | null; text: string };
 
+// A match of either game as a seat may see it; Planted's says so (`game`), Biggest Fan's, the first, says nothing.
+export type LiveMatch = MatchView | PlantedView;
+
+// The game a room was made for (docs/milestones/M36-36b-match.md, "One room, one game"), what its host has chosen for the
+// next match, and the match being played, or null in the lobby (docs/milestones/M33-33c-match.md).
+type Playing = { game: "favorites"; settings: Settings; match: MatchView | null } | { game: "planted"; settings: PlantedSettings; match: PlantedView | null };
+
 // players: seats first, in the order they came, then the watchers. Nobody who left or was removed is in it.
-export type LiveRoom = {
+export type LiveRoom = Playing & {
   code: string;
   me: number;
   hostId: number | null;
-  // What the host has chosen for the next match.
-  settings: Settings;
   players: LivePlayer[];
   chat: LiveMessage[];
   // Where the page listens for "something changed": the project's address and public key, and the room's own topic.
   listen: { url: string; publishableKey: string; topic: string };
-  // The match being played, or null in the lobby (docs/milestones/M33-33c-match.md).
-  match: MatchView | null;
 };
 
 // The drawings in a room by player ID, each with the `art` it is.

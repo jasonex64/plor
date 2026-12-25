@@ -236,6 +236,13 @@ Game 3, at `/play3`. Its look is the approved mock's (`docs/research/mocks/m28/b
 - Sizes come from the room there is (`match-layout.ts`); an answer shrinks to fit its card, never under 11px (`match-parts.tsx`, `SMALLEST`).
 - **The host's settings** (`settings.tsx`): five dropdowns in the lobby with a line saying what the last change does; everyone else reads them in one line.
 
+## Planted, the newsroom (`src/app/live/planted/`)
+- Full-window pages outside the shell, the same in every theme: a green cutting mat (`planted.module.css`, `.mat`), cream clippings, white typewriter strips held by tape, red pencil. The look is the mock the human played, `docs/research/mocks/36a/index.html`; sizes and colours are its own. Every rule is under `.mat`, which resets buttons and fields first.
+- Five fonts (`look.tsx`): Abril Fatface for headlines, Anton for buttons, stamps and scores, Bitter for a clipping's text, Special Elite for strips and small print, Permanent Marker for pencil notes. The title is cut-out letters (`Ransom`), also on the Live tab's tile.
+- A player's picture is one of eight desk tools with eyes (`Face`), by seat colour.
+- A match (`match.tsx`): the header holds the round, the clock and everyone's score; under it one step at a time. A review plays by itself: a circled word lights, the faces of who circled it land one by one, then it is struck out or turns red, then tally marks and the points. Strips sway slowly; under reduced motion nothing moves.
+- The lobby (`room.tsx`) has the code with a button that copies its link, how to play, and the host's two clocks.
+
 ## Reactions
 - A comment shows only the reactions used, in the set's order, as 13px text on the row's second line, each with its count; nothing when there are none (`src/app/reactions.tsx:15-47`, `src/app/reactions.module.css:6-17`). The player's own takes the soft tint and an accent edge, and is read as ", yours" (`reactions.module.css:19-22`, `reactions.tsx:39`).
 - **Who reacted** (M20 20j, inbox #249; answers 28 and 51 to 53): each reaction used names who used it in the kit's names box under its line, "You" first, then the others A to Z by the name the app shows (a display name, else the username). Only people the viewer can already see are counted or named (`src/reactions/reactions.ts`, `NAMES_SQL`, from the same rows as the counts). It shows while the pointer is on the reaction or the box, while the reaction has the keyboard's focus (`:focus-visible`; each reaction is a tab stop, its names its description, and a tap that focuses it shows nothing), and on a phone once a finger has held it 500ms (`LONG_PRESS_MS`); Escape or a press elsewhere hides it, and a finger that starts to scroll cancels the hold (`src/app/reactions.tsx`, `Used`).

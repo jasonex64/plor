@@ -9,13 +9,13 @@ import { newGuestToken } from "@/lib/guest-token";
 import { AppError } from "@/lib/http";
 import { log } from "@/lib/log";
 import { STATUS } from "@/lib/status";
-import { DEFAULT_SETTINGS, type Settings } from "./favorites/state";
+import { DEFAULTS, type AnySettings, type Game } from "./games";
 import type { Drawing, LiveDrawings, LiveMessage, LivePlayer, LiveRoom } from "./state";
 
 // Who is asking: the seat token's hash, and the signed-in player's user ID, if any.
 export type Visitor = { hash: string; userId: string | null };
-// A seat found: the room's ID and the player's in it.
-export type Seat = { roomId: number; playerId: number };
+// A seat found: the room's ID and game, and the player's ID in it.
+export type Seat = { roomId: number; playerId: number; game: Game };
 
 export const nudge = (db: Db, roomId: number) => db.query("select private.nudge_live_room($1)", [roomId]);
 
@@ -44,16 +44,16 @@ export async function inTransaction<T>(pool: Pool, fn: (client: PoolClient) => P
 
 const newCode = () => Array.from({ length: LIVE_CODE_LENGTH }, () => LIVE_CODE_LETTERS[randomInt(LIVE_CODE_LETTERS.length)]).join("");
 
-// Makes a room with its maker seated and host, and answers its code. A code in use is drawn again: with few rooms open at a
+// Makes a room for a game with its maker seated and host, and answers its code. A code in use is drawn again: with few rooms open at a
 // time among 160,000 codes, a second draw is rare.
-export function makeRoom(pool: Pool, visitor: Visitor, name: string): Promise<string> {
+export function makeRoom(pool: Pool, visitor: Visitor, name: string, game: Game): Promise<string> {
   return inTransaction(pool, async (client) => {
     await client.query("select private.purge_live_rooms()");
     let made: { id: string; code: string } | undefined;
     while (!made) {
       const { rows } = await client.query<{ id: string; code: string }>(
-        "insert into private.live_room (code, topic) values ($1, $2) on conflict (code) do nothing returning id, code",
-        [newCode(), `room:${newGuestToken()}`],
+        "insert into private.live_room (code, topic, game) values ($1, $2, $3) on conflict (code) do nothing returning id, code",
+        [newCode(), `room:${newGuestToken()}`, game],
       );
       made = rows[0];
     }
@@ -70,7 +70,7 @@ export function makeRoom(pool: Pool, visitor: Visitor, name: string): Promise<st
 // (docs/milestones/M33-33c-match.md, Seats). The room's row is locked, so two joining at once never get one colour.
 export function joinRoom(pool: Pool, visitor: Visitor, code: string, name: string): Promise<Seat> {
   return inTransaction(pool, async (client) => {
-    const { rows } = await client.query<{ id: string }>("select id from private.live_room where code = $1 for update", [code]);
+    const { rows } = await client.query<{ id: string; game: Game }>("select id, game from private.live_room where code = $1 for update", [code]);
     if (!rows[0]) throw new AppError("room_not_found", STATUS.notFound);
     const roomId = Number(rows[0].id);
     const players = await matchPlayers(client, roomId);
@@ -85,7 +85,7 @@ export function joinRoom(pool: Pool, visitor: Visitor, code: string, name: strin
     await client.query("delete from private.live_invite where room_id = $1 and user_id = $2", [roomId, visitor.userId]);
     await settleHost(client, roomId);
     await nudge(client, roomId);
-    return { roomId, playerId };
+    return { roomId, playerId, game: rows[0].game };
   });
 }
 
@@ -160,14 +160,14 @@ export async function settleHost(db: Db, roomId: number): Promise<boolean> {
 // The seat this browser holds in a room, or an error: no_seat when it has none, whether or not the room exists, so asking
 // tells nothing about a code; removed when the host took it away.
 export async function requireSeat(db: Db, hash: string, code: string): Promise<Seat> {
-  const { rows } = await db.query<{ roomId: string; playerId: string; gone: string | null }>(
-    `select p.room_id as "roomId", p.id as "playerId", p.gone from private.live_player p
+  const { rows } = await db.query<{ roomId: string; playerId: string; gone: string | null; game: Game }>(
+    `select p.room_id as "roomId", p.id as "playerId", p.gone, r.game from private.live_player p
      join private.live_room r on r.id = p.room_id where r.code = $1 and p.token_hash = $2`,
     [code, hash],
   );
   if (rows[0]?.gone === "removed") throw new AppError("removed", STATUS.forbidden);
   if (!rows[0] || rows[0].gone) throw new AppError("no_seat", STATUS.notFound);
-  return { roomId: Number(rows[0].roomId), playerId: Number(rows[0].playerId) };
+  return { roomId: Number(rows[0].roomId), playerId: Number(rows[0].playerId), game: rows[0].game };
 }
 
 // The page says it is still here, which is also when a host who has been gone too long is replaced: there is no scheduler,
@@ -178,9 +178,9 @@ export async function stillHere(db: Db, seat: Seat): Promise<void> {
 }
 
 // The room as this seat may see it, but for its match (src/live/matches.ts, matchFor). Someone the host removed takes their messages and drawing with them.
-export async function roomFor(db: Db, seat: Seat, listen: { url: string; publishableKey: string }): Promise<Omit<LiveRoom, "match">> {
-  const { rows } = await db.query<{ code: string; topic: string; hostId: number | null; settings: Settings | null; players: LivePlayer[]; chat: LiveMessage[] }>(
-    `select r.code, r.topic, r.host_id::int as "hostId", r.settings,
+export async function roomFor(db: Db, seat: Seat, listen: { url: string; publishableKey: string }): Promise<Omit<LiveRoom, "match" | "game" | "settings"> & { game: Game; settings: AnySettings }> {
+  const { rows } = await db.query<{ code: string; topic: string; hostId: number | null; game: Game; settings: AnySettings | null; players: LivePlayer[]; chat: LiveMessage[] }>(
+    `select r.code, r.topic, r.host_id::int as "hostId", r.game, r.settings,
        (select coalesce(json_agg(json_build_object('id', p.id, 'name', p.name, 'username', f.username, 'colour', p.colour,
                  'art', p.art, 'away', ${AWAY}) order by p.colour is null, p.joined_at, p.id), '[]')
         from private.live_player p left join private.profile f on f.user_id = p.user_id
@@ -192,8 +192,8 @@ export async function roomFor(db: Db, seat: Seat, listen: { url: string; publish
      from private.live_room r where r.id = $1`,
     [seat.roomId, LIVE_GONE_SECONDS, LIVE_CHAT_SHOWN],
   );
-  const { code, topic, hostId, settings, players, chat } = rows[0];
-  return { code, me: seat.playerId, hostId, settings: settings ?? DEFAULT_SETTINGS, players, chat, listen: { ...listen, topic } };
+  const { code, topic, hostId, game, settings, players, chat } = rows[0];
+  return { code, me: seat.playerId, hostId, game, settings: settings ?? DEFAULTS[game], players, chat, listen: { ...listen, topic } };
 }
 
 // Everyone's drawing, those who left included, as their messages stay.

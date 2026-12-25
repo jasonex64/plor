@@ -5,7 +5,7 @@
 // room's own page takes over, which reads the room with the seat the make or the join gave this browser.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Decor, Icon, Outline } from "./crayon";
+import { Decor, Icon, Outline, Paper } from "./crayon";
 import { Entry } from "./entry";
 import { GAME_NAME } from "./name";
 import styles from "./live.module.css";
@@ -32,15 +32,17 @@ export function Landing({ siteKey }: { siteKey: string }) {
   const router = useRouter();
   const open = (code: string) => router.push(`/live/${code}`);
   return (
-    <main className={styles.game}>
-      <Decor />
-      <header className={styles.ghead}>
-        <Wordmark />
-        <WayOut />
-      </header>
-      <section className={styles.screen}>
-        <Entry siteKey={siteKey} onMade={open} onJoined={(room) => open(room.code)} />
-      </section>
-    </main>
+    <Paper>
+      <main className={styles.game}>
+        <Decor />
+        <header className={styles.ghead}>
+          <Wordmark />
+          <WayOut />
+        </header>
+        <section className={styles.screen}>
+          <Entry siteKey={siteKey} onMade={open} onJoined={(room) => open(room.code)} />
+        </section>
+      </main>
+    </Paper>
   );
 }

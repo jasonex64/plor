@@ -1,0 +1,1163 @@
+/* Planted's look (docs/milestones/M36-36b-match.md, "The look"; every value from docs/research/mocks/36a/index.html
+   unless it says otherwise): one world, a cutting mat with newspaper clippings, typewriter strips taped in and red
+   grease pencil for guesses. Everything paper jitters a little, like stop-motion. The same in every theme: the mat is
+   drawn art's own, as the crayon sheet is (docs/DECISIONS.md, 2026-12-24). */
+.mat {
+  color-scheme: light;
+  --mat: #1f6a59;
+  --mat-line: rgba(255, 255, 255, 0.1);
+  --mat-deep: #164d41;
+  --paper: #efe7d3;
+  --strip: #fffdf6;
+  --ink: #1c1a16;
+  --faded: #5c564a;
+  --red: #d3202f;
+  --tape: rgba(255, 233, 140, 0.82);
+  --marker: #ffe14d;
+  --head: var(--font-planted-head), Georgia, serif;
+  --body: var(--font-planted-body), Rockwell, "Roboto Slab", serif;
+  --type: var(--font-planted-type), "Courier New", monospace;
+  --pen: var(--font-planted-pen), "Comic Sans MS", cursive;
+  --block: var(--font-planted-block), Impact, sans-serif;
+  /* Window to window, as the crayon sheet is (src/app/live/live.module.css, .frame). */
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  font: 400 16px/1.5 var(--body);
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(var(--mat-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.08) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 2px, transparent 2px);
+  background-size:
+    24px 24px,
+    24px 24px,
+    120px 120px,
+    120px 120px;
+}
+.mat *,
+.mat *::before,
+.mat *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.mat [hidden] {
+  display: none !important;
+}
+/* The app's own buttons, fields, labels and paragraphs (src/app/globals.css) are undone here, as the crayon rooms undo
+   them (src/app/live/live.module.css, .frame button); every rule below is under .mat, so it wins over this. */
+.mat button {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: none;
+  -webkit-tap-highlight-color: transparent;
+}
+:root .mat button:disabled {
+  background: none;
+  border-color: transparent;
+  color: inherit;
+  cursor: not-allowed;
+}
+.mat input,
+.mat textarea {
+  display: inline-block;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.mat label {
+  display: block;
+}
+.mat a {
+  color: inherit;
+}
+.mat :is(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  font-weight: 400;
+}
+.mat li {
+  list-style: none;
+}
+.mat :focus-visible {
+  outline: 3px solid var(--marker);
+  outline-offset: 2px;
+}
+.mat svg {
+  display: block;
+}
+.mat .vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ransom letters: under their own class, not the mat's, as the Live tab's tile draws them too (src/app/live-games.tsx) */
+.ransom.ransom {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.06em;
+  line-height: 1;
+  font-weight: 400;
+}
+.ransom .rl {
+  display: inline-block;
+  padding: 0.1em 0.2em 0.06em;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+  text-transform: uppercase;
+  transform: rotate(calc(var(--r) * 1deg)) translateY(calc(var(--y) * 1px));
+}
+.ransom .gap {
+  width: 0.3em;
+}
+.ransom .k0 {
+  font-family: var(--head);
+  background: var(--paper);
+  color: var(--ink);
+}
+.ransom .k1 {
+  font-family: var(--block);
+  background: var(--ink);
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+.ransom .k2 {
+  font-family: var(--type);
+  background: #fff;
+  color: var(--ink);
+  text-transform: lowercase;
+}
+.ransom .k3 {
+  font-family: var(--block);
+  background: var(--red);
+  color: #fff;
+}
+.ransom .k4 {
+  font-family: var(--body);
+  font-style: italic;
+  font-weight: 800;
+  background: var(--marker);
+  color: var(--ink);
+  text-transform: none;
+}
+.ransom .k5 {
+  font-family: var(--head);
+  background: #bfe0ee;
+  color: #12324a;
+}
+
+.mat .top {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  background: var(--mat-deep);
+  border-bottom: 2px solid rgba(0, 0, 0, 0.25);
+  position: relative;
+  z-index: 3;
+}
+.mat .top .ransom {
+  font-size: 22px;
+}
+.mat .where {
+  font: 400 15px/1 var(--pen);
+  color: #fff;
+}
+.mat .clock {
+  font: 400 20px/1 var(--block);
+  color: var(--ink);
+  background: var(--marker);
+  padding: 6px 10px 4px;
+  transform: rotate(-2deg);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+.mat.low .clock {
+  background: var(--red);
+  color: #fff;
+  font-size: 26px;
+}
+.mat .scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mat .tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Not in the mock, which had no room: the room's code, and its small buttons, as typewriter labels on the bar. */
+.mat .roomcode {
+  font: 400 15px/1 var(--type);
+  letter-spacing: 0.14em;
+  color: #fff;
+}
+.mat .tool {
+  font: 400 13px/1 var(--type);
+  background: var(--strip);
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  padding: 8px 9px 6px;
+  min-height: 32px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+  position: relative;
+}
+.mat .unread {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  font: 400 12px/1 var(--block);
+  background: var(--red);
+  color: #fff;
+  padding: 3px 5px 2px;
+}
+.mat .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--strip);
+  padding: 2px 8px 2px 3px;
+  font: 400 13px/1 var(--type);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+.mat .chip b {
+  font: 400 16px/1 var(--block);
+  font-variant-numeric: tabular-nums;
+}
+.mat .chip.gone,
+.mat .gone {
+  opacity: 0.55;
+}
+.mat .face {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  background: #fffdf6;
+  padding: 2px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  transform: rotate(var(--ft, -3deg));
+}
+
+.mat .stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 16px 40px;
+  position: relative;
+}
+.mat .stage::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0 rgba(211, 32, 47, 0);
+  z-index: 2;
+}
+.mat.low .stage::after {
+  box-shadow: inset 0 0 60px 6px rgba(211, 32, 47, 0.55);
+}
+.mat .col {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* a clipping */
+.mat .clipwrap {
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.28));
+}
+.mat .clip {
+  background: var(--paper);
+  padding: 20px 22px 22px;
+  clip-path: polygon(
+    0 0.6%,
+    6% 0,
+    31% 0.5%,
+    62% 0,
+    100% 0.6%,
+    99.3% 34%,
+    100% 71%,
+    99.2% 100%,
+    70% 99.5%,
+    38% 100%,
+    8% 99.5%,
+    0.5% 100%,
+    0 64%,
+    0.8% 30%
+  );
+  transform: rotate(-0.4deg);
+}
+.mat .mast {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font: 400 11px/1.2 var(--type);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--faded);
+  border-bottom: 3px double var(--ink);
+  padding-bottom: 5px;
+  margin-bottom: 9px;
+}
+.mat .clip h2 {
+  font: 400 clamp(24px, 6vw, 34px)/1.05 var(--head);
+  text-wrap: balance;
+  margin-bottom: 10px;
+}
+.mat .text {
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+.mat .torn h2 {
+  font-size: clamp(18px, 4.5vw, 24px);
+}
+
+/* a pasted strip */
+.mat .strip {
+  display: block;
+  position: relative;
+  background: var(--strip);
+  font: 400 17px/1.9 var(--type);
+  padding: 7px 12px 4px 16px;
+  margin: 14px -8px 18px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  border-left: 12px solid var(--hue, #ccc);
+  transform: rotate(var(--tilt, 0.35deg));
+  overflow-wrap: anywhere;
+}
+.mat .strip::before,
+.mat .strip::after {
+  content: "";
+  position: absolute;
+  width: 46px;
+  height: 16px;
+  background: var(--tape);
+  top: -8px;
+}
+.mat .strip::before {
+  left: 18px;
+  transform: rotate(-5deg);
+}
+.mat .strip::after {
+  right: 14px;
+  transform: rotate(4deg);
+}
+.mat .who {
+  position: absolute;
+  right: 8px;
+  bottom: -13px;
+  font: 400 13px/1 var(--pen);
+  background: var(--hue);
+  padding: 3px 7px 2px 3px;
+  transform: rotate(-2deg);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mat .empty {
+  color: var(--faded);
+  border-left-style: dashed;
+  background: repeating-linear-gradient(
+    -45deg,
+    #fffdf6,
+    #fffdf6 10px,
+    #f3eee0 10px,
+    #f3eee0 20px
+  );
+  font-size: 15px;
+}
+.mat .live {
+  min-height: 46px;
+}
+.mat .live mark {
+  background: var(--marker);
+  padding: 2px 1px;
+  color: inherit;
+}
+.mat .caret {
+  display: inline-block;
+  width: 9px;
+  height: 1.1em;
+  background: var(--ink);
+  vertical-align: -3px;
+  margin-left: 2px;
+}
+.mat .big {
+  font-size: clamp(18px, 4.6vw, 22px);
+  line-height: 3.1;
+  padding: 12px 14px 12px 18px;
+  margin: 18px -6px 22px;
+}
+.mat .w {
+  background: none;
+  border: 2.5px solid transparent;
+  border-radius: 50%;
+  padding: 1px 3px;
+  margin: 0 -3px;
+  line-height: 1.2;
+  position: relative;
+}
+.mat button.w:not(:disabled):hover {
+  background: var(--marker);
+  border-radius: 3px;
+}
+.mat .w.on {
+  border-color: var(--red);
+  transform: rotate(-2deg);
+  background: none;
+}
+.mat .w.miss::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 52%;
+  height: 2.5px;
+  background: var(--red);
+  rotate: -3deg;
+  transform-origin: left;
+}
+.mat .w.code {
+  background: var(--red);
+  color: #fff;
+  border-radius: 0;
+  font-family: var(--block);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 6px 0;
+  margin: 0 1px;
+  transform: rotate(-2deg);
+  display: inline-block;
+  line-height: 1.25;
+}
+.mat .gs {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 1px);
+  transform: translateX(-50%) rotate(-5deg);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  background: var(--strip);
+  border: 2px solid var(--ink);
+  padding: 2px 4px 2px 2px;
+  font: 400 12px/1 var(--block);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-transform: uppercase;
+  z-index: 1;
+}
+.mat .gs.right {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.mat .gs .face {
+  padding: 1px;
+  box-shadow: none;
+}
+.mat .bigstamp {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  font: 400 clamp(22px, 6vw, 34px)/1 var(--block);
+  letter-spacing: 0.08em;
+  color: var(--red);
+  border: 4px solid var(--red);
+  padding: 6px 12px 3px;
+  transform: translateY(-50%) rotate(-9deg);
+  background: rgba(255, 253, 246, 0.88);
+  text-transform: uppercase;
+  z-index: 2;
+}
+/* a pencil line through every line of a thrown-out sentence */
+.mat .struck {
+  background: linear-gradient(var(--red), var(--red)) no-repeat 0 54% / 100% 3px;
+}
+
+.mat .w.hl {
+  background: var(--marker);
+  border-radius: 3px;
+}
+.mat .w.hit {
+  display: inline-block;
+}
+.mat .callers {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 13px/1.2 var(--type);
+  color: var(--red);
+}
+.mat .callers b {
+  font: 400 15px/1 var(--block);
+}
+.mat .callrow {
+  display: block;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.mat .scribble {
+  display: inline-block;
+  vertical-align: middle;
+}
+.mat .scribble path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.mat .reader {
+  display: inline-grid;
+  justify-items: center;
+  gap: 4px;
+  font: 400 13px/1 var(--pen);
+  min-width: 78px;
+}
+.mat .typed {
+  font: 400 18px/1 var(--type);
+  border: 2px dashed var(--ink);
+  background: #fff;
+  padding: 10px 12px 7px;
+  min-height: 44px;
+  width: min(100%, 220px);
+}
+.mat .typed.on {
+  border-style: solid;
+  background: var(--marker);
+}
+.mat .feat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 15px/1.3 var(--pen);
+  color: var(--red);
+  margin: -6px 0 14px;
+}
+.mat .calls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+.mat .call {
+  font: 400 14px/1 var(--type);
+  background: var(--paper);
+  border: 2px dashed var(--ink);
+  padding: 8px 10px 6px;
+  min-height: 36px;
+}
+.mat .call.on {
+  background: var(--red);
+  color: #fff;
+  border-style: solid;
+  border-color: var(--red);
+}
+.mat .kudo {
+  border-style: solid;
+  background: var(--strip);
+}
+.mat .kudo.on {
+  background: var(--marker);
+  color: var(--ink);
+  border-color: var(--ink);
+  rotate: -2deg;
+}
+
+/* notes, cards and buttons */
+.mat .note {
+  background: var(--strip);
+  padding: 14px 16px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+  transform: rotate(0.3deg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mat .note h3 {
+  font: 400 22px/1.1 var(--head);
+  text-wrap: balance;
+}
+.mat .note p {
+  max-width: 62ch;
+}
+.mat .pen {
+  font-family: var(--pen);
+  color: var(--red);
+}
+.mat .btn {
+  align-self: flex-start;
+  font: 400 19px/1 var(--block);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: #fff;
+  border: 0;
+  padding: 12px 18px 10px;
+  min-height: 44px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  transform: rotate(-1deg);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.mat .btn.go {
+  background: var(--red);
+}
+.mat .btn.quiet {
+  background: none;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-size: 15px;
+  padding: 9px 12px 7px;
+}
+:root .mat .btn:disabled {
+  background: #8d887b;
+  color: #fff;
+  box-shadow: none;
+}
+.mat .btn:not(:disabled):active {
+  transform: rotate(-1deg) translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.mat .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.mat .wordchip {
+  font: 400 18px/1 var(--type);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  padding: 10px 12px 7px;
+  min-height: 44px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.mat .wordchip i {
+  font: 400 13px/1 var(--block);
+  font-style: normal;
+  background: var(--ink);
+  color: #fff;
+  padding: 3px 5px 2px;
+}
+.mat .wordchip.on {
+  background: var(--marker);
+  transform: rotate(-1.5deg);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+.mat .seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mat .seg button {
+  font: 400 15px/1 var(--type);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  padding: 8px 10px 6px;
+  min-height: 38px;
+}
+.mat .seg button.on {
+  background: var(--ink);
+  color: #fff;
+}
+.mat .set {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  font: 400 14px/1.3 var(--type);
+}
+@media (max-width: 520px) {
+  .set {
+    grid-template-columns: 1fr;
+  }
+}
+.mat textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  border: 0;
+  border-left: 12px solid var(--hue);
+  background: #fff;
+  font: 400 17px/1.5 var(--type);
+  padding: 10px 12px;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.mat.low textarea {
+  box-shadow: inset 0 0 0 3px var(--red);
+}
+.mat .small {
+  font: 400 14px/1.4 var(--type);
+  color: var(--faded);
+}
+.mat .bad {
+  color: var(--red);
+}
+/* Not in the mock: a typewriter field for a name, a code or a chat line, drawn as its typed word is. */
+.mat .field {
+  font: 400 18px/1 var(--type);
+  border: 2px solid var(--ink);
+  background: #fff;
+  padding: 10px 12px 7px;
+  min-height: 44px;
+  width: min(100%, 240px);
+}
+.mat .codefield {
+  width: 7.5em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.mat .joinrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.mat .label {
+  display: grid;
+  gap: 4px;
+  font: 400 14px/1.3 var(--type);
+  color: var(--faded);
+}
+.mat .alert {
+  font: 400 15px/1.4 var(--type);
+  color: var(--red);
+  background: var(--strip);
+  padding: 8px 12px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+}
+
+.mat .hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+}
+.mat .hero .ransom {
+  font-size: clamp(32px, 10.5vw, 84px);
+  gap: 0.08em;
+  flex-wrap: nowrap;
+}
+.mat .wins {
+  font-size: clamp(30px, 8vw, 52px);
+}
+.mat .how li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 8px;
+  align-items: baseline;
+  margin-top: 6px;
+}
+.mat .how li b {
+  font: 400 20px/1 var(--block);
+  background: var(--ink);
+  color: #fff;
+  text-align: center;
+  padding: 4px 0 2px;
+}
+.mat .cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.mat .cast li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font: 400 13px/1 var(--pen);
+  color: #fff;
+  position: relative;
+}
+.mat .cast .tag {
+  font: 400 11px/1 var(--block);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--marker);
+  color: var(--ink);
+  padding: 2px 4px 1px;
+}
+.mat .cast .seatless {
+  width: 50px;
+  height: 55px;
+  border: 2px dashed rgba(255, 255, 255, 0.45);
+}
+.mat .kick {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  font: 400 12px/1 var(--block);
+  background: var(--red);
+  color: #fff;
+  border: 0;
+  width: 22px;
+  height: 22px;
+}
+/* The room's code, as cut-out letters. */
+.mat .codeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.mat .codeline .ransom {
+  font-size: clamp(34px, 9vw, 54px);
+}
+
+/* the reveal's caption and tally */
+.mat .cap {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--strip);
+  padding: 14px 16px;
+  box-shadow:
+    0 -3px 0 rgba(0, 0, 0, 0.2),
+    0 3px 0 rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 120px;
+}
+.mat .say {
+  font: 700 clamp(17px, 4.4vw, 21px)/1.3 var(--body);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.mat .stamp {
+  display: inline-block;
+  font: 400 17px/1 var(--block);
+  letter-spacing: 0.08em;
+  color: var(--red);
+  border: 3px solid var(--red);
+  padding: 5px 8px 2px;
+  transform: rotate(-4deg);
+  text-transform: uppercase;
+}
+.mat .stamp.good {
+  background: var(--red);
+  color: #fff;
+}
+.mat .trow {
+  display: grid;
+  grid-template-columns: 96px auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font: 400 14px/1.2 var(--type);
+  padding: 4px 0;
+  border-bottom: 1px dashed #b9b2a0;
+}
+.mat .faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mat .tally {
+  color: var(--red);
+}
+.mat .tally path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.mat .got {
+  font: 400 clamp(24px, 6vw, 32px)/1 var(--pen);
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mat .board li {
+  display: grid;
+  grid-template-columns: 26px 40px 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--faded);
+  font-family: var(--type);
+}
+.mat .board li b {
+  font: 400 24px/1 var(--block);
+  font-variant-numeric: tabular-nums;
+}
+.mat .gain {
+  font-family: var(--pen);
+  color: var(--red);
+}
+.mat .rank {
+  font: 400 18px/1 var(--head);
+  color: var(--faded);
+}
+
+/* Not in the mock: the room's chat, a strip of typewriter lines down the side of a wide window, up from the foot of a phone. */
+.mat .chat {
+  position: fixed;
+  z-index: 4;
+  right: 0;
+  bottom: 0;
+  width: min(100%, 340px);
+  max-height: min(70%, 520px);
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--strip);
+  padding: 12px 14px;
+  box-shadow:
+    0 -3px 0 rgba(0, 0, 0, 0.28),
+    -3px 0 0 rgba(0, 0, 0, 0.2);
+}
+.mat .chat.open {
+  display: flex;
+}
+.mat .chat ol {
+  flex: 1;
+  min-height: 60px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 400 15px/1.35 var(--type);
+}
+.mat .chat li b {
+  font: 400 13px/1 var(--pen);
+  background: var(--hue, var(--paper));
+  padding: 2px 5px 1px;
+  margin-right: 6px;
+}
+.mat .chat form {
+  display: flex;
+  gap: 8px;
+}
+.mat .chat .field {
+  flex: 1;
+  width: auto;
+}
+/* Not in the mock: the host's question before ending a match early, a note pinned under the bar. */
+.mat .confirm {
+  position: fixed;
+  z-index: 5;
+  top: 64px;
+  left: 50%;
+  translate: -50% 0;
+  width: min(92%, 420px);
+  background: var(--strip);
+  padding: 14px 16px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mat .confirm h3 {
+  font: 400 20px/1.1 var(--head);
+}
+.mat .chathead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mat .chathead h3 {
+  font: 400 20px/1 var(--head);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ransom .rl {
+    animation: jit 1.3s steps(1) infinite;
+    animation-delay: calc(var(--i) * -0.21s);
+  }
+  @keyframes jit {
+    50% {
+      transform: rotate(calc(var(--r) * 1deg + 3deg))
+        translateY(calc(var(--y) * 1px - 1.5px));
+    }
+  }
+  .mat .face {
+    animation: nod 1.9s steps(1) infinite;
+    animation-delay: calc(var(--fi, 0) * -0.37s);
+  }
+  @keyframes nod {
+    50% {
+      transform: rotate(calc(var(--ft, -3deg) + 5deg));
+    }
+  }
+  .mat .strip {
+    animation: sway 5s ease-in-out infinite alternate;
+  }
+  .mat .strip:nth-of-type(even) {
+    animation-duration: 6.3s;
+    animation-direction: alternate-reverse;
+  }
+  @keyframes sway {
+    from {
+      transform: rotate(calc(var(--tilt, 0.35deg) - 0.45deg));
+    }
+    to {
+      transform: rotate(calc(var(--tilt, 0.35deg) + 0.45deg));
+    }
+  }
+  .mat .clip {
+    animation: drift 9s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    to {
+      transform: rotate(0.35deg) translateY(-2px);
+    }
+  }
+  .mat .caret {
+    animation: blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .mat .tick {
+    animation: tick 0.09s linear;
+  }
+  @keyframes tick {
+    50% {
+      translate: 0 2px;
+    }
+  }
+  .mat .w.on,
+  .mat .wordchip.on {
+    transition: transform 0.12s;
+  }
+  .mat .pop {
+    animation: pop 0.3s ease-out;
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.94) rotate(-2deg);
+      opacity: 0.4;
+    }
+  }
+  .mat .slam {
+    animation: slam 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  @keyframes slam {
+    from {
+      scale: 2.3;
+      opacity: 0;
+      rotate: 9deg;
+    }
+    60% {
+      scale: 0.92;
+      opacity: 1;
+    }
+  }
+  .mat .w.hl {
+    animation: glow 0.42s ease-out;
+  }
+  @keyframes glow {
+    from {
+      background: #fff;
+      scale: 1.35;
+    }
+  }
+  .mat .w.miss.hit::after {
+    animation: strike 0.28s ease-out;
+  }
+  @keyframes strike {
+    from {
+      scale: 0 1;
+    }
+  }
+  .mat .w.code.hit {
+    animation: paste 0.34s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  @keyframes paste {
+    from {
+      transform: perspective(300px) rotateX(-90deg) rotate(-2deg);
+      background: var(--marker);
+      color: var(--ink);
+    }
+  }
+  .mat .scribble path {
+    animation: scrib 2.2s ease-in-out infinite;
+  }
+  @keyframes scrib {
+    0% {
+      stroke-dashoffset: 1;
+    }
+    45%,
+    60% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: -1;
+    }
+  }
+  .mat .torn,
+  .mat .torn .strip {
+    animation: none;
+  }
+  .mat .struck.fresh {
+    animation: strikeout 0.7s ease-out both;
+  }
+  @keyframes strikeout {
+    from {
+      background-size: 0 3px;
+    }
+  }
+  .mat.low .clock {
+    animation: alarm 0.5s steps(2) infinite;
+  }
+  @keyframes alarm {
+    50% {
+      transform: rotate(3deg) scale(1.12);
+    }
+  }
+  .mat.low .stage::after {
+    animation: pulse 1s ease-in-out infinite;
+  }
+  .mat.low5 .stage::after {
+    animation-duration: 0.45s;
+  }
+  @keyframes pulse {
+    50% {
+      box-shadow: inset 0 0 20px 0 rgba(211, 32, 47, 0.2);
+    }
+  }
+}
