@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Offbeat and Fragments, big screens</title>
-<meta name="claude:search" content="A playable mock of two daily word game screens, Offbeat and Fragments, each drawn more than one way to fill the window. Offbeat as an open sticker album, an ocean and a sky that runs up to space, where rarer answers turn up deeper or further out; Fragments as marker on squared paper, with and without jigsaw pieces that build a little picture. Switch games with the tabs at the top and setups with the A, B and C buttons beside them, then type answers to see each one react.">
+<title>Speed Dial and Fragments, big screens</title>
+<meta name="claude:search" content="A playable mock of two daily word game screens, Speed Dial (was Offbeat) and Fragments, each drawn more than one way to fill the window. Speed Dial as an open sticker album, a night drive with a lane for each tier of answer, and a radio with a lit band for each tier; Fragments as marker on squared paper and as cut paper, where every letter is an odd-shaped piece that lands as you type and snaps together on Enter. Switch games with the tabs at the top and setups with the A, B and C buttons beside them, then type answers to see each one react.">
 <style>
 /* M43 43a, mock. Layout idea: each game is one big thing that reacts to play, the controls on one side and what you've
    collected on the other; two columns from 760px, one below. Three setups a game, picked by data-setup. */
@@ -13,7 +13,6 @@
 @font-face { font-family: "Caveat Brush"; src: url("../../../../src/app/fonts/CaveatBrush-latin.woff2") format("woff2"); }
 @font-face { font-family: "Lilita One"; src: url("../../../../src/app/fonts/LilitaOne-latin.woff2") format("woff2"); }
 @font-face { font-family: "Anton"; src: url("../../../../src/app/fonts/Anton-latin.woff2") format("woff2"); }
-@font-face { font-family: "Special Elite"; src: url("../../../../src/app/fonts/SpecialElite-latin.woff2") format("woff2"); }
 :root {
   color-scheme: light dark;
   --body: "Baloo 2", system-ui, sans-serif;
@@ -143,39 +142,45 @@ button { cursor: pointer; }
 [data-setup="b"] .question, [data-setup="c"] .question { color: var(--ink); }
 [data-setup="b"] .oval, [data-setup="c"] .oval { display: inline-block; padding: 0 14px; border-radius: 99px; background: var(--pen); color: var(--on-pen); }
 
-/* B, the ocean: shallows, twilight, the abyss. */
+/* B, the night drive: three lanes, an answer is a car in the lane of its tier. */
 #offbeat[data-setup="b"] {
-  --bg: linear-gradient(#c9f3ee, #8fd6e6); --on-bg: #0b2a4a; --card: #f6fffd; --ink: #0b2a4a; --faint: #3f6787;
-  --pen: #0f6fa3; --on-pen: #fff; --red: #c22f4a; --track: #0b2a4a26; --button: #ff7a3d; --soft: #0b2a4a1f; --hand: "Lilita One", var(--body);
+  color-scheme: dark; --bg: linear-gradient(#1b1f3a, #3a2a52 70%, #6b3a55); --on-bg: #f2f4ff; --card: #1b2030; --ink: #f2f4ff; --faint: #aab2cf;
+  --pen: #ffcf4a; --on-pen: #1b1400; --red: #ff8f85; --track: #ffffff26; --button: #ff5a5f; --soft: #ffffff1f; --hand: "Anton", var(--body);
 }
-.ocean { background: linear-gradient(#8fe9e2 0, #2fb9cc 20%, #1878ad 46%, #0e3d74 70%, #070f2b 100%); }
-.ocean::before { content: ""; position: absolute; inset: 0 0 auto; height: 55%; background: repeating-linear-gradient(104deg, #ffffff00 0 60px, #ffffff1f 60px 96px, #ffffff00 96px 150px); -webkit-mask: linear-gradient(#000, #0000); mask: linear-gradient(#000, #0000); }
-.ocean::after { content: ""; position: absolute; inset: 0 0 auto; height: 10px; background: radial-gradient(circle at 12px -4px, #0000 11px, #f6fffd 12px) 0 0 / 24px 10px; transform: scaleY(-1); opacity: 0.9; }
-/* A fish facing left: a body, a tail and an eye. */
-.ocean .crit { margin-right: 14px; padding: 4px 14px 2px 22px; border-radius: 60% 40% 40% 60% / 50%; background: var(--c); color: #3a1c05; }
-.ocean .crit::after { content: ""; position: absolute; right: -12px; top: 50%; translate: 0 -50%; border: 11px solid #0000; border-right: 15px solid var(--c); border-left: 0; }
-.ocean .crit::before { content: ""; position: absolute; left: 9px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.ocean [data-tier="common"] .crit { --c: #ffb347; }
-.ocean [data-tier="uncommon"] .crit { --c: #ff8fc0; color: #4a0f2c; }
-.ocean [data-tier="rare"] .crit { --c: #101f4d; color: #8ffcff; text-shadow: 0 0 8px #3fe9ff; box-shadow: 0 0 0 2px #5ff2ff, 0 0 18px #19d3ff; }
-.ocean .crit.new { animation: swim 0.6s cubic-bezier(0.2, 1.2, 0.4, 1), bob 3.2s ease-in-out 0.6s infinite alternate; }
-@keyframes swim { 0% { opacity: 0; transform: translateX(160px); } }
+#offbeat[data-setup="b"] .top h1 { font-style: italic; letter-spacing: 0.03em; text-transform: uppercase; }
+[data-setup="b"] .question { letter-spacing: 0.01em; }
+.road { background: #2a2d38; border-block: 5px solid #f2f4ffcc; }
+.road .zone { justify-content: center; }
+.road .zone + .zone { background: repeating-linear-gradient(90deg, #f2f4ffb0 0 34px, #0000 34px 70px) 0 0 / 100% 4px no-repeat; }
+.road .zone h3 { opacity: 0.55; }
+.road .zone ul { gap: 14px 10px; }
+/* A car driving right: a body, two wheels and a headlight beam. */
+.road .crit { margin-right: 26px; padding: 3px 20px 3px 14px; border-radius: 12px 26px 10px 8px / 12px 22px 8px 8px; background: var(--c); color: #14161c; animation: none; }
+.road .crit::after { content: ""; position: absolute; inset: auto 0 -6px; height: 12px; background: radial-gradient(circle at 16px 6px, #0c0d12 5px, #0000 5.5px), radial-gradient(circle at calc(100% - 18px) 6px, #0c0d12 5px, #0000 5.5px); }
+.road .crit::before { content: ""; position: absolute; left: 100%; top: 50%; width: 30px; height: 22px; translate: -2px -30%; background: linear-gradient(90deg, #fff3b0b0, #fff3b000); clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 65%); }
+.road [data-tier="common"] .crit { --c: #8fd3ff; }
+.road [data-tier="uncommon"] .crit { --c: #ff9a62; }
+.road [data-tier="rare"] .crit { --c: #ffd84d; box-shadow: 0 0 0 3px #ffd84d40, 0 0 22px #ffd84d99; }
+.road .crit.new { animation: drive 0.55s cubic-bezier(0.2, 1, 0.3, 1); }
+@keyframes drive { 0% { opacity: 0; transform: translateX(-260px); } }
 
-/* C, sky to space: clouds, orbit, deep space, the rare ones furthest out. */
+/* C, the radio: three lit bands, an answer is a station on the band of its tier. */
 #offbeat[data-setup="c"] {
-  color-scheme: dark; --bg: radial-gradient(circle at 80% 0, #2c2470, #120f2e 60%); --on-bg: #f3ecff; --card: #1f1a47; --ink: #f3ecff; --faint: #b5a9e0;
-  --pen: #ffd36b; --on-pen: #2b1d00; --red: #ff8fa3; --track: #ffffff26; --button: #7c5cff; --soft: #ffffff1f; --hand: var(--body);
+  color-scheme: light; --bg: repeating-linear-gradient(92deg, #0000 0 22px, #00000012 22px 24px, #0000 24px 61px, #ffffff0a 61px 63px), linear-gradient(#7a4a2b, #55301a); --on-bg: #fbeed3; --card: #f6ecd6; --ink: #2b1a10; --faint: #6b5444;
+  --pen: #d9480f; --on-pen: #fff; --red: #b3200b; --track: #2b1a1026; --button: #2b1a10; --soft: #ffffff1f; --hand: "Lilita One", var(--body);
 }
-[data-setup="c"] .question, [data-setup="c"] .oclock b, #offbeat[data-setup="c"] .top h1, [data-setup="c"] .oval { font-weight: 800; }
-.space { flex-direction: column-reverse; background: linear-gradient(#04061a 0, #17124a 32%, #55388c 56%, #e97f6f 80%, #ffd9a0 100%); }
-.space::before { content: ""; position: absolute; inset: 0 0 45%; background: radial-gradient(circle, #fff 1px, #0000 1.6px) 0 0 / 46px 38px, radial-gradient(circle, #fff 1.4px, #0000 2px) 17px 23px / 71px 59px, radial-gradient(circle, #ffe9a8 1px, #0000 1.6px) 31px 9px / 97px 83px; -webkit-mask: linear-gradient(#000 60%, #0000); mask: linear-gradient(#000 60%, #0000); }
-.space .crit { padding: 4px 16px 2px; border-radius: 99px; }
-.space [data-tier="common"] h3 { color: #5b2b3f; }
-.space [data-tier="common"] .crit { margin: 6px 12px 0; background: #fff; color: #3a2a55; box-shadow: -16px 5px 0 -7px #fff, 16px 5px 0 -7px #fff, 0 -9px 0 -5px #fff; }
-.space [data-tier="uncommon"] .crit { background: radial-gradient(circle at 22% 40%, #b9aede 0 5px, #0000 6px), radial-gradient(circle at 80% 65%, #b9aede 0 4px, #0000 5px), #e6dffa; color: #2a1f52; box-shadow: inset -5px -4px 0 #0000001f; }
-.space [data-tier="rare"] .crit { background: linear-gradient(120deg, #fff3a6, #ffc93d); color: #3b2600; box-shadow: 0 0 0 4px #ffd84d40, 0 0 24px #ffd84d; }
-.space .crit.new { animation: rise 0.6s cubic-bezier(0.2, 1.2, 0.4, 1), bob 3.2s ease-in-out 0.6s infinite alternate; }
-@keyframes rise { 0% { opacity: 0; transform: translateY(140px); } }
+.radio { gap: 10px; padding: 14px; background: #1d1410; box-shadow: inset 0 0 0 4px #c9a66b; }
+.radio::after { content: ""; position: absolute; inset: 8px auto 8px 88%; width: 3px; border-radius: 2px; background: #ff3b1f; box-shadow: 0 0 10px #ff3b1f; pointer-events: none; }
+.radio .zone { border-radius: 12px; background: linear-gradient(var(--lit), var(--lit2)); box-shadow: inset 0 0 26px #0000004d, 0 0 18px color-mix(in srgb, var(--lit2) 45%, #0000); }
+.radio .zone::after { content: ""; position: absolute; inset: auto 12px 7px; height: 9px; background: repeating-linear-gradient(90deg, #2b1a10 0 2px, #0000 2px 13px); opacity: 0.55; }
+.radio .zone h3 { color: #2b1a10; opacity: 0.75; }
+.radio [data-tier="common"] { --lit: #ffe0a0; --lit2: #ffb54d; }
+.radio [data-tier="uncommon"] { --lit: #c8f5e6; --lit2: #63cdb6; }
+.radio [data-tier="rare"] { --lit: #ffb199; --lit2: #ff5c3c; }
+.radio .crit { padding: 2px 11px 0; border-radius: 6px; background: #2b1a10; color: #ffe9bf; animation: none; }
+.radio [data-tier="rare"] .crit { background: #fff6e0; color: #8f1a06; }
+.radio .crit.new { animation: tune 0.5s ease-out; }
+@keyframes tune { 0% { opacity: 0; filter: blur(7px); transform: translateX(-34px); } 60% { filter: blur(1.5px); } }
 @container (min-width: 760px) {
   .zone { padding: 16px 20px; gap: 12px; }
   .crit { font-size: 1.1875rem; }
@@ -265,37 +270,44 @@ button { cursor: pointer; }
 [data-setup="a"] .rounds .wait .chip { background: none; color: var(--clock); }
 [data-setup="a"] .rounds .now { background: var(--soft); border-radius: 8px; }
 
-/* B, the same paper with jigsaw pieces: the round's letters are pieces, the player's letters click on to them, and
-   every round played puts a piece in the day's picture. */
-[data-pieces] .slip { border: 0; background: none; transform: none; height: 170px; }
-[data-pieces] .slip::before { display: none; }
-[data-pieces] .word { width: 100%; height: 100%; font-size: 1rem; }
-.word svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.pc path { fill: var(--card); stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
-.pc.has path { fill: var(--hl); }
-.pc text { font-family: var(--hand); font-size: 58px; fill: var(--ink); text-anchor: middle; text-transform: uppercase; }
-.pc.has text { fill: var(--on-hl); }
-.missing .pc path { stroke: var(--clock); stroke-dasharray: 7 6; }
-.missing .pc text { fill: var(--clock); }
-.pc.on { animation: click 0.22s cubic-bezier(0.2, 1.6, 0.4, 1); transform-box: fill-box; transform-origin: 0 50%; }
-@keyframes click { 0% { transform: translateX(22px) rotate(8deg); opacity: 0; } }
-[data-pieces] .bonus { right: 0; top: -22px; }
-[data-pieces] .need { left: 0; top: -14px; }
-[data-pieces] .pts { right: 0; bottom: -18px; }
-.pic { display: none; margin: 0; }
-[data-pieces] .pic { display: block; }
-.pic svg { display: block; width: 100%; max-width: 340px; margin: 0 auto; overflow: visible; }
-.pic .hole { fill: none; stroke: var(--clock); stroke-width: 2; stroke-dasharray: 6 5; opacity: 0.7; }
-.pic .edge { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
-.pic .fresh { animation: pop 0.4s ease-out; transform-box: fill-box; transform-origin: center; }
-.pic figcaption { margin-top: 4px; font-weight: 700; font-size: 0.875rem; text-align: center; color: var(--faint); }
-@container (min-width: 760px) {
-  [data-pieces] .slip { height: 250px; }
-  [data-pieces] .abc { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; }
-  [data-pieces] .abc li { height: 36px; font-size: 1.5rem; }
-  [data-pieces] .rounds li { height: 34px; }
-  [data-pieces] .right { gap: 10px; }
+/* B, cut paper: every letter is an odd-shaped piece of coloured paper. The round's letters come joined; each letter
+   typed lands as a loose piece, a deleted one drops off, and Enter snaps the lot together. */
+#fragments[data-setup="b"] {
+  color-scheme: light; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); --bg: var(--grain), #3b6a8f; --ink: #fff4dc; --edge: #0000; --card: #fbf1dc; --faint: #d5e3ee;
+  --hl: #ffc93c; --on-hl: #2c2a35; --clock: #fff4dc; --red: #ffb9ad; --rule: #d9ccb0; --soft: #ffffff24; --r: 8px; --hand: "Lilita One", var(--body);
 }
+[data-setup="b"] .word:has(svg) { width: 100%; height: 100%; }
+.word svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pc { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 3px 0 #0000003d); }
+.pc path { fill: var(--c); stroke: #ffffff38; stroke-width: 1.5; stroke-linejoin: round; }
+.pc text { font-family: var(--hand); font-size: 50px; fill: #fff; text-anchor: middle; text-transform: uppercase; }
+.pc.has text { fill: var(--on-hl); }
+.pc.loose { transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) rotate(var(--rot)); }
+.pc.on { animation: land 0.26s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes land { 0% { opacity: 0; transform: translate(calc(var(--dx) * 1px + 46px), -34px) rotate(26deg) scale(0.5); } }
+.pc.off { animation: drop 0.22s ease-in forwards; }
+@keyframes drop { 100% { opacity: 0; transform: translate(calc(var(--dx) * 1px + 8px), 46px) rotate(24deg) scale(0.6); } }
+.pc.snap { animation: snap 0.4s cubic-bezier(0.3, 1.9, 0.5, 1) calc(var(--k) * 28ms) both; }
+@keyframes snap { 0% { transform: translate(calc(var(--dx) * 1.6px), calc(var(--dy) * 2px)) rotate(var(--rot)); } }
+[data-setup="b"] .slip.done .word { animation: pop 0.3s ease-out 0.42s; }
+[data-setup="b"] .fscore { padding: 4px 14px 2px; border-radius: 7px; background: #f26b5b; color: #fff; transform: rotate(3deg); box-shadow: 0 3px 0 #0000003d; }
+[data-setup="b"] .bonus { right: 0; top: -12px; border-radius: 50%; background: #f59ac0; color: #2c2a35; transform: rotate(8deg); box-shadow: 0 3px 0 #0000003d; }
+[data-setup="b"] .need { left: 0; top: -8px; padding: 4px 10px 2px; border-radius: 6px; background: var(--hl); color: var(--on-hl); font-size: 1.25rem; transform: rotate(-3deg); box-shadow: 0 3px 0 #0000003d; }
+[data-setup="b"] .pts { right: 0; bottom: -12px; }
+[data-setup="b"] .line::before, [data-setup="b"] .line i { top: 7px; height: 12px; border-radius: 3px; }
+[data-setup="b"] .fform input { border: 0; background: var(--grain), var(--card); color: #2c2a35; box-shadow: 0 3px 0 #0000003d; }
+[data-setup="b"] .fform input::placeholder { color: #8a8290; }
+[data-setup="b"] .fmain { border: 0; transform: rotate(1.5deg); box-shadow: 0 4px 0 #0000003d; }
+[data-setup="b"] .fmain:active { transform: translateY(3px) rotate(1.5deg); box-shadow: 0 1px 0 #0000003d; }
+[data-setup="b"] .right { --ink: #2c2a35; --faint: #6a6570; --clock: #b3a892; padding: 14px 20px; border-radius: 5px; background: var(--grain), #fbf1dc; color: var(--ink); transform: rotate(0.7deg); box-shadow: 0 4px 0 #0000003d, 0 12px 22px #00000033; }
+[data-setup="b"] .abc li { border: 0; border-radius: 5px; color: var(--clock); }
+[data-setup="b"] .abc .used { background: #35a79c; color: #fff; box-shadow: 0 2px 0 #00000033; rotate: -3deg; }
+[data-setup="b"] .abc .used:nth-child(odd) { rotate: 3deg; }
+[data-setup="b"] .abc .star { background: #f59ac0; color: #2c2a35; }
+[data-setup="b"] .abc .star.used { box-shadow: 0 0 0 3px var(--hl), 0 2px 0 #00000033; }
+[data-setup="b"] .rounds .chip { padding: 2px 9px 0; border-radius: 5px; background: var(--hl); color: var(--on-hl); font-size: 1.125rem; transform: rotate(-2deg); box-shadow: 0 2px 0 #00000033; }
+[data-setup="b"] .rounds .wait .chip { background: #e6dcc6; color: #a39a88; box-shadow: none; }
+[data-setup="b"] .rounds .now { background: #2c2a3512; border-radius: 6px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
@@ -303,7 +315,7 @@ button { cursor: pointer; }
 <body>
 <div class="mockbar">
   <div role="tablist" aria-label="Game">
-    <button role="tab" id="tab-offbeat" aria-controls="offbeat" aria-selected="true">Offbeat</button>
+    <button role="tab" id="tab-offbeat" aria-controls="offbeat" aria-selected="true">Speed Dial</button>
     <button role="tab" id="tab-fragments" aria-controls="fragments" aria-selected="false">Fragments</button>
   </div>
   <div role="group" aria-label="Setup" id="setups">
@@ -318,7 +330,7 @@ button { cursor: pointer; }
 <section class="game" id="offbeat" role="tabpanel" aria-labelledby="tab-offbeat" data-setup="a">
   <div class="col">
     <div class="top">
-      <h1 id="o-title">Offbeat</h1>
+      <h1>Speed Dial</h1>
       <span class="grow"></span>
       <button class="flat" type="button">How to play</button>
       <button class="x" type="button" aria-label="Back to Today">×</button>
@@ -379,7 +391,6 @@ button { cursor: pointer; }
       <div class="right">
         <p class="count" id="f-count">Letters used: 0 of 26</p>
         <ul class="abc" id="f-abc" aria-hidden="true"></ul>
-        <figure class="pic" id="f-pic"></figure>
         <ol class="rounds" id="f-rounds" aria-label="Your rounds"></ol>
       </div>
     </div>
@@ -394,20 +405,16 @@ const replay = (node, cls) => { node.classList.remove(cls); void node.offsetWidt
 
 // The game on show and each game's setup, kept in the hash as #offbeat-b.
 const SETUPS = {
-  offbeat: { a: "A · Sticker album", b: "B · Ocean", c: "C · Sky to space" },
-  fragments: { a: "A · Marker paper", b: "B · Puzzle pieces" },
+  offbeat: { a: "A · Sticker album", b: "B · Night drive", c: "C · Radio" },
+  fragments: { a: "A · Marker paper", b: "B · Cut paper" },
 };
-// A name to try on with each Offbeat setup, as the old one no longer fits how it plays.
-const O_NAMES = { a: "Offbeat", b: "Fathom", c: "Far Out" };
 const view = { game: "offbeat", setup: { offbeat: "a", fragments: "a" } };
 function show() {
   const { game } = view, setup = view.setup[game];
   for (const g of Object.keys(SETUPS)) { $(g).hidden = g !== game; $("tab-" + g).setAttribute("aria-selected", String(g === game)); }
   $("offbeat").dataset.setup = view.setup.offbeat;
-  // The puzzle pieces are the marker paper with one thing more, so they wear its setup.
-  $("fragments").toggleAttribute("data-pieces", view.setup.fragments === "b");
+  $("fragments").dataset.setup = view.setup.fragments;
   for (const b of $("setups").children) { b.hidden = !SETUPS[game][b.dataset.setup]; b.textContent = SETUPS[game][b.dataset.setup] ?? ""; b.setAttribute("aria-pressed", String(b.dataset.setup === setup)); }
-  $("o-title").textContent = O_NAMES[view.setup.offbeat];
   try { history.replaceState(null, "", `#${game}-${setup}`); } catch {}
   drawOffbeat();
   drawFragments();
@@ -449,8 +456,8 @@ const COLLECT = {
     }
     return [list];
   },
-  b: (stuck, fresh) => place("ocean", { common: "Shallows", uncommon: "Twilight", rare: "The abyss" }, stuck, fresh),
-  c: (stuck, fresh) => place("space", { common: "Clouds", uncommon: "Orbit", rare: "Deep space" }, stuck, fresh),
+  b: (stuck, fresh) => place("road", { common: "Slow lane", uncommon: "Fast lane", rare: "Express" }, stuck, fresh),
+  c: (stuck, fresh) => place("radio", { common: "Top of the dial", uncommon: "Late night", rare: "Pirate radio" }, stuck, fresh),
 };
 // A scene in three parts, one a tier, each holding the answers of its tier.
 function place(scene, names, stuck, fresh) {
@@ -537,66 +544,46 @@ function marked(word, frag, into, from = word.length) {
   return at >= 0;
 }
 const SVG = (tag, attrs = {}, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
-// From where the path stands to (x2, y2), with a knob in the middle that sticks out toward (nx, ny); flat with no side.
-function edge(x1, y1, x2, y2, nx = 0, ny = 0) {
-  if (!nx && !ny) return `L${x2} ${y2}`;
+// A number from 0 to 1 that is always the same for the same piece and use, so a piece keeps its shape as the word grows.
+const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+// From where the path stands to (x2, y2), with a knob sticking out to the side (1 right, -1 left), its middle c of the way along.
+function knob(x1, y1, x2, y2, side, c) {
+  if (!side) return `L${x2} ${y2}`;
   const len = Math.hypot(x2 - x1, y2 - y1);
-  const P = (t, d) => `${(x1 + (x2 - x1) * t + nx * d * len).toFixed(1)} ${(y1 + (y2 - y1) * t + ny * d * len).toFixed(1)}`;
-  return `L${P(0.38, 0)}C${P(0.46, 0.03)} ${P(0.29, 0.25)} ${P(0.5, 0.25)}C${P(0.71, 0.25)} ${P(0.54, 0.03)} ${P(0.62, 0)}L${x2} ${y2}`;
+  const P = (t, d) => `${(x1 + (x2 - x1) * t + side * d * len).toFixed(1)} ${(y1 + (y2 - y1) * t).toFixed(1)}`;
+  return `L${P(c - 0.13, 0)}C${P(c - 0.05, 0.03)} ${P(c - 0.2, 0.22)} ${P(c, 0.22)}C${P(c + 0.2, 0.22)} ${P(c + 0.05, 0.03)} ${P(c + 0.13, 0)}L${x2} ${y2}`;
 }
-const PW = 64, PH = 84;
-// The word as pieces in a row, each one's knob in the next one's side. Its two ends are open until the word counts.
-function pieces(word, frag, into, from, open) {
-  const n = word.length, at = word.indexOf(frag);
-  const svg = SVG("svg", { viewBox: `-24 -6 ${n * PW + 48} ${PH + 12}`, role: "img", "aria-label": word });
-  [...word].forEach((c, i) => {
-    const x = i * PW, has = at >= 0 && i >= at && i < at + frag.length;
-    const right = open || i < n - 1 ? 1 : 0, left = open || i > 0 ? 1 : 0;
-    const g = SVG("g", { class: ["pc", has && "has", i >= from && "on"].filter(Boolean).join(" ") });
-    g.append(SVG("path", { d: `M${x} 0L${x + PW} 0${edge(x + PW, 0, x + PW, PH, right)}L${x} ${PH}${edge(x, PH, x, 0, left)}Z` }), SVG("text", { x: x + PW / 2 + 9, y: 62 }, c));
+const PH = 84, PAPER = ["#f26b5b", "#35a79c", "#a98ae0", "#6fae4c", "#f59ac0", "#5c93f0"];
+// The word as cut paper pieces in a row, no two the same shape, each one's knob in its neighbour's side. Until the word
+// counts (open) its ends have knobs too and the typed pieces lie loose; gone: letters just deleted, which drop off.
+function pieces(word, frag, into, from, open, gone = "") {
+  const n = word.length, all = n + gone.length, at = word.indexOf(frag);
+  const inFrag = (i) => at >= 0 && i >= at && i < at + frag.length;
+  const joint = [];
+  for (let j = 0, x = 0; j <= all; x += 56 + rnd(j, 7) * 42, j++) {
+    joint.push({ x, tx: x + (rnd(j, 1) - 0.5) * 24, ty: (rnd(j, 2) - 0.5) * 30, bx: x + (rnd(j, 3) - 0.5) * 24, by: PH + (rnd(j, 4) - 0.5) * 30, side: rnd(j, 5) < 0.5 ? -1 : 1, c: 0.36 + rnd(j, 6) * 0.28 });
+  }
+  // Loose pieces sit a gap apart; the round's own letters stay joined.
+  const off = [0];
+  for (let i = 1; i < all; i++) off.push(off[i - 1] + (!open || (inFrag(i - 1) && inFrag(i)) ? 0 : 9));
+  const spread = off[Math.max(0, n - 1)];
+  const svg = SVG("svg", { viewBox: `${-30 - spread / 2} -30 ${joint[n].x + 60 + spread} ${PH + 60}`, role: "img", "aria-label": word });
+  [...word + gone].forEach((c, i) => {
+    const L = joint[i], R = joint[i + 1], has = i < n && inFrag(i);
+    const ls = open || i > 0 ? L.side : 0, rs = open || i < n - 1 ? R.side : 0;
+    const mid = (L.x + R.x) / 2;
+    const g = SVG("g", { class: ["pc", has && "has", open && "loose", i >= n ? "off" : i >= from && "on", !open && "snap"].filter(Boolean).join(" ") });
+    g.style.cssText = `--c:${has ? "var(--hl)" : PAPER[i % PAPER.length]};--dx:${off[i] - spread / 2};--dy:${has ? 0 : (rnd(i, 9) - 0.5) * 12};--rot:${has ? 0 : (rnd(i, 10) - 0.5) * 9}deg;--k:${Math.abs(i - (n - 1) / 2)}`;
+    g.append(
+      SVG("path", { d: `M${L.tx} ${L.ty}Q${mid} ${(L.ty + R.ty) / 2 + (rnd(i, 8) - 0.5) * 16} ${R.tx} ${R.ty}${knob(R.tx, R.ty, R.bx, R.by, rs, R.c)}Q${mid} ${(L.by + R.by) / 2 + (rnd(i, 11) - 0.5) * 16} ${L.bx} ${L.by}${knob(L.bx, L.by, L.tx, L.ty, ls, 1 - L.c)}Z` }),
+      SVG("text", { x: mid + 7 * ((ls > 0) - (rs < 0)), y: 17 + (L.ty + R.ty + L.by + R.by) / 4 }, c),
+    );
+    if (i >= n) g.addEventListener("animationend", () => g.remove());
     svg.append(g);
   });
   into.replaceChildren(svg);
   return at >= 0;
 }
-// The day's picture, four pieces by two: one for each round played, the last for a word with the bonus letter in it.
-const PIC = { w: 80, h: 80, across: [[1, -1, 1], [-1, 1, -1]], down: [1, -1, -1, 1] };
-function picPath(i) {
-  const c = i % 4, r = i >> 2, { w, h } = PIC, x = c * w, y = r * h;
-  return `M${x} ${y}${edge(x, y, x + w, y, 0, r ? PIC.down[c] : 0)}${edge(x + w, y, x + w, y + h, c < 3 ? PIC.across[r][c] : 0)}${edge(x + w, y + h, x, y + h, 0, r ? 0 : PIC.down[c])}${edge(x, y + h, x, y, c ? PIC.across[r][c - 1] : 0)}Z`;
-}
-const SCENE = `<rect width="320" height="160" fill="var(--card)"/>
-<circle cx="262" cy="40" r="22" fill="var(--hl)" stroke="var(--ink)" stroke-width="3"/>
-<path d="M262 8v-6M262 78v-6M230 40h-6M300 40h-6M239 17l-5-5M285 63l5 5M285 17l5-5M239 63l-5 5" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
-<path d="M-4 164V118C40 84 86 88 128 116S214 150 324 104V164Z" fill="var(--pink)" stroke="var(--ink)" stroke-width="3"/>
-<path d="M-4 164V140C60 120 120 150 190 138S290 128 324 140V164Z" fill="var(--swipe)" stroke="var(--ink)" stroke-width="3"/>
-<path d="M150 112V74l26-22 26 22v38Z" fill="var(--card)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
-<path d="M144 78l32-28 32 28M170 112V92h12v20M190 70V56h8v20" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M60 118V84" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
-<circle cx="60" cy="68" r="20" fill="var(--swipe)" stroke="var(--ink)" stroke-width="3"/>
-<path d="M30 34c0-10 14-12 18-4 8-8 22-2 20 8 8 2 6 12-2 12H32c-10 0-10-14-2-16Z" fill="var(--card)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
-<path d="M104 40l7-6 7 6M124 26l6-5 6 5" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-function drawPic(fresh) {
-  const got = ROUNDS.map((_, i) => !!f.played[i]?.word).concat(f.played.some((p) => p.word?.includes(BONUS)));
-  const svg = SVG("svg", { viewBox: "-4 -4 328 168", role: "img", "aria-label": `Today's picture, ${got.filter(Boolean).length} of 8 pieces` });
-  const defs = SVG("defs"), scene = SVG("g", { id: "pic-scene" });
-  scene.innerHTML = SCENE;
-  defs.append(scene);
-  svg.append(defs);
-  got.forEach((have, i) => {
-    const d = picPath(i);
-    if (!have) return svg.append(SVG("path", { class: "hole", d }));
-    const clip = SVG("clipPath", { id: "pic-" + i }), g = SVG("g", { class: fresh.includes(i) ? "fresh" : "" }), part = SVG("g", { "clip-path": `url(#pic-${i})` });
-    clip.append(SVG("path", { d }));
-    defs.append(clip);
-    part.append(SVG("use", { href: "#pic-scene" }));
-    g.append(part, SVG("path", { class: "edge", d }));
-    svg.append(g);
-  });
-  $("f-pic").replaceChildren(svg, el("figcaption", null, "A piece for each round you get, one more for the bonus letter"));
-  return got;
-}
-let hadPieces = [];
 function drawSlip() {
   const frag = letters(), typed = $("f-input").value.toLowerCase().replace(/[^a-z]/g, "");
   const word = $("f-word"), need = $("f-need"), out = !!f.done && !f.done.word;
@@ -604,7 +591,8 @@ function drawSlip() {
   let same = 0;
   while (same < shown.length && shown[same] === f.shown[same]) same++;
   const from = typed && !f.done ? same : shown.length;
-  const has = $("fragments").hasAttribute("data-pieces") && !out ? pieces(shown, frag, word, from, !f.done) : marked(shown.replace(" ", "\u00a0"), out ? "\u0000" : frag, word, from);
+  const gone = typed && !f.done && f.shown.length > shown.length && f.shown.startsWith(shown) ? f.shown.slice(shown.length) : "";
+  const has = view.setup.fragments === "b" && !out ? pieces(shown, frag, word, from, !f.done, gone) : marked(shown.replace(" ", "\u00a0"), out ? "\u0000" : frag, word, from);
   f.shown = typed && !f.done ? shown : "";
   word.style.setProperty("--n", Math.max(3, shown.length));
   word.classList.toggle("missing", !f.done && typed !== "" && !has);
@@ -630,8 +618,6 @@ function drawFragments(freshLetters) {
     else li.append(el("b"), el("i"));
     return li;
   }));
-  const got = drawPic(freshLetters ? [...Array(8).keys()].filter((i) => !hadPieces[i]) : []);
-  hadPieces = got;
   $("f-input").hidden = !!f.done;
   $("f-try").textContent = f.done ? (n === total ? "See results" : "Next") : "Try";
   $("f-try").classList.toggle("wide", !!f.done);
