@@ -7,7 +7,7 @@ import {chromium} from 'playwright';
 const TALL=20,SIDE=12,M=120;
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900},deviceScaleFactor:1});
 let bad=0;
-for(const s of process.argv.slice(2)){await p.goto('file://'+import.meta.dirname+'/preview_'+s+'.html');await p.waitForTimeout(300);
+for(const s of process.argv.slice(2)){await p.goto('file://'+import.meta.dirname+'/preview_'+s+'.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
 const ids=await p.evaluate(()=>{const L=document.querySelector('.lt');for(const e of L.querySelectorAll('*'))if(!e.closest('.row')&&!e.querySelector('.row'))e.style.visibility='hidden';
  return [...L.querySelectorAll('.row')].map(r=>[...r.classList].find(c=>c.startsWith('f-')))});
 const show=i=>p.evaluate(i=>document.querySelectorAll('.lt .row').forEach((r,k)=>r.style.visibility=k===i?'':'hidden'),i);

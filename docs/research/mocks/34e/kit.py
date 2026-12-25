@@ -152,7 +152,7 @@ def tuck(fr):
         side=_re.search(r'(left|right):-([\d.]+)px',style)
         if not side or float(side.group(2))<=hold: return m.group(0)
         style=style.replace(side.group(0),f'{side.group(1)}:{f(-hold)}px')
-        v=_re.search(r'(top|bottom):(-?[\d.]+)px',style)
+        v=_re.search(r'(top|bottom):(-?[\d.]+)(?:px)?(?![\d.%])',style)
         k=1
         # A piece that stands mostly beside the row, not above or below it, is seated on the nearest corner; a corner's own only moves in.
         if v and -float(v.group(2))<h*.3:
