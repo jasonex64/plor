@@ -19,7 +19,7 @@ LINKV=f'<rect x="1.500" y="3.500" width="9" height="17" rx="4.500" fill="none" s
 plate=rc(0,0,20,20,S2,5)+rc(2,2,16,16,S1,4)+ci(10,10,3.500,S3)+ci(10,10,1.500,S2)
 lock=rc(3,11,20,15,YL,3)+rc(3,21,20,5,'#e0a417',0)+f'<path d="M8 12V8A5 5 0 0 1 18 8V12" fill="none" stroke="{S3}" stroke-width="3.200"/>'+ci(13,17,2.400,'#7a5233')+rc(12,17,2,5,'#7a5233')
 key=donut(7,7,6.500,3,YL)+rc(12,5.500,20,3,YL,1)+rc(25,8,3,5,YL)+rc(30,8,2.500,4,YL)
-add('chain','Chains',f'.f-fd-chain{{border-radius:6px}}\n.f-fd-chain .ch{{background-repeat:repeat-x;background-image:{uri(24,12,LINKH)};left:6px;right:6px;height:12px}}\n.f-fd-chain .cv{{background-repeat:repeat-y;background-image:{uri(12,24,LINKV)};top:6px;bottom:6px;width:12px}}',
+add('chain','Chains',f'.f-fd-chain{{border-radius:6px}}\n.f-fd-chain .ch{{background-repeat:round no-repeat;background-image:{uri(24,12,LINKH)};left:6px;right:6px;height:12px}}\n.f-fd-chain .cv{{background-repeat:repeat-y;background-image:{uri(12,24,LINKV)};top:6px;bottom:6px;width:12px}}',
  '<span class="dec ch" style="top:-12px"></span><span class="dec ch" style="bottom:-12px"></span><span class="dec cv" style="left:-12px"></span><span class="dec cv" style="right:-12px"></span>'
  +svg('top:-16px;left:-16px',20,20,plate)+svg('top:-16px;right:-16px',20,20,plate)+svg('bottom:-16px;left:-16px',20,20,plate)+svg('bottom:-16px;right:-16px',20,20,plate)
  +svg('bottom:-20px;right:30px',26,28,lock)+svg('top:-20px;left:30px;transform:rotate(-8deg)',34,14,key))
@@ -39,7 +39,7 @@ HOLE=f'<rect x="3" y="0" width="6" height="4" rx="1" fill="{FL}"/>'
 clap=rc(1,9,28,15,FK,2)+g(1,8,-12,rc(0,-6,28,6,FK,1)+''.join(f'<path d="M{3+k*7} -6H{7+k*7}L{4+k*7} 0H{k*7}Z" fill="{FL}"/>' for k in range(4)))+rc(4,13,22,1.500,FL)+rc(4,17,14,1.500,FL)
 reel=ci(13,13,12.500,FK)+ci(13,13,10.500,'#8a8fa3')+''.join(ci(13+math.cos(a*1.2566)*6,13+math.sin(a*1.2566)*6,2.600,FL) for a in range(5))+ci(13,13,1.800,FK)
 tick=rc(0,0,30,14,'#e2483d',2)+ci(0,7,2.500,FL)+ci(30,7,2.500,FL)+rc(8,3,1,8,'#ffffff90')+star(18,7,4,YL,.45,5)
-add('film','Film reel',ring('fd-film',FK,9,'border-radius:8px')+f'\n.f-fd-film{{border-radius:2px}}\n.f-fd-film .hl{{left:2px;right:2px;height:4px;background:{uri(12,4,HOLE)} repeat-x}}',
+add('film','Film reel',ring('fd-film',FK,9,'border-radius:8px')+f'\n.f-fd-film{{border-radius:2px}}\n.f-fd-film .hl{{left:2px;right:2px;height:4px;background:{uri(12,4,HOLE)} round no-repeat}}',
  RG+'<span class="dec hl" style="top:-6px"></span><span class="dec hl" style="bottom:-6px"></span>'
  +svg('top:-20px;left:-10px',30,26,clap)+svg('bottom:-20px;right:-12px',26,26,reel)+svg('top:-19px;right:14px;transform:rotate(6deg)',30,14,tick)
  +svg('bottom:-18px;left:16px',60,12,star(8,6,5,YL,.45,5)+star(26,6,3.500,YL,.45,5)+star(42,6,5,YL,.45,5)))
@@ -64,7 +64,7 @@ add('donut','Donut',ring('fd-donut',D1,6)+f'\n.f-fd-donut .fr{{inset:-6px;border
 BC=['#e2483d','#3f8fd0','#f6c445','#49b369']
 def brick(x,y,w,c,h=9): return rc(x,y,w,h,c,1.500)+''.join(rc(x+3+k*10,y-4,6,5,c,1.500) for k in range(int(w//10)))
 STUD=f'<rect x="4" y="0" width="12" height="8" rx="2" fill="{BC[0]}"/><rect x="4" y="0" width="12" height="2.500" rx="1.200" fill="#f0776d"/>'
-add('bricks','Toy bricks',ring('fd-bricks',BC[0],7,'border-radius:5px')+f'\n.f-fd-bricks{{border-radius:2px;margin:0 10px}}\n.f-fd-bricks .sd{{left:-2px;right:-2px;top:-13px;height:8px;background:{uri(20,8,STUD)} repeat-x}}\n.f-fd-bricks .hl{{left:-4px;right:-4px;top:-5.500px;height:2px;background:#f0776d;border-radius:1px}}',
+add('bricks','Toy bricks',ring('fd-bricks',BC[0],7,'border-radius:5px')+f'\n.f-fd-bricks{{border-radius:2px;margin:0 10px}}\n.f-fd-bricks .sd{{left:-2px;right:-2px;top:-13px;height:8px;background:{uri(20,8,STUD)} round no-repeat}}\n.f-fd-bricks .hl{{left:-4px;right:-4px;top:-5.500px;height:2px;background:#f0776d;border-radius:1px}}',
  svg('bottom:-18px;left:-12px',70,13,brick(0,4,70,BC[1]))+svg('bottom:-18px;right:-12px',50,13,brick(0,4,50,BC[2]))+svg('bottom:-18px;right:42px',40,13,brick(0,4,40,BC[3]))
  +'<span class="dec sd"></span>'+RG+'<span class="dec hl"></span>'
  +svg('left:-24px;bottom:-7px',20,30,brick(0,21,20,BC[2])+brick(0,8,20,BC[3]))+svg('right:-24px;top:8px',20,30,brick(0,21,20,BC[1])+brick(0,8,20,BC[2])))

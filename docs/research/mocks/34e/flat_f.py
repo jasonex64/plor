@@ -58,7 +58,7 @@ PG,PB='#2f8f6b','#3f8fd0'
 def paddle(c,c2): return g(0,0,0,rc(0,5,12,5,'#55556a',2)+''.join(rc(2+k*3,5,1,5,'#8a93a0') for k in range(3))+rc(10,0,26,15,c2,6)+rc(11.500,1.500,23,12,c,5))
 ball=ci(8,8,7.500,'#e9dd3a')+''.join(ci(8+dx,8+dy,1.100,'#a89c1c') for dx,dy in ((0,0),(-4,-2),(4,-2),(-4,3),(4,3),(0,-5),(0,5)))
 NET='<rect x="0" y="0" width="8" height="2.500" fill="#f2efe6"/><path d="M0 2.500V12M4 2.500V12M0 6H8M0 10H8" stroke="#8a93a0" stroke-width="1" fill="none"/>'
-add('pickle','Pickleball','Uncommon',ring('ff-pickle',PG,6)+f'\n.f-ff-pickle .gl{{inset:-3px;border:1.500px solid #f2efe6;border-radius:14px}}\n.f-ff-pickle .nt{{left:50%;width:96px;margin-left:-48px;bottom:-17px;height:12px;background:{uri(8,12,NET)} repeat-x}}',
+add('pickle','Pickleball','Uncommon',ring('ff-pickle',PG,6)+f'\n.f-ff-pickle .gl{{inset:-3px;border:1.500px solid #f2efe6;border-radius:14px}}\n.f-ff-pickle .nt{{left:50%;width:96px;margin-left:-48px;bottom:-17px;height:12px;background:{uri(8,12,NET)} round no-repeat}}',
  RG+'<span class="dec gl"></span><span class="dec nt"></span>'+svg('top:-19px;left:-4px',38,16,paddle('#e2483d','#a32a22'))+svg('bottom:-19px;right:-4px;transform:scaleX(-1)',38,16,paddle(PB,'#2a4fa3'))
  +svg('top:-18px;left:40px',16,16,ball)+svg('bottom:-18px;right:42px',16,16,ball)+svg('top:-17px;right:10px',60,14,ball.replace('r="7.500"','r="5.500"').join(['<g transform="translate(0 1) scale(.8)">','</g>'])+st('M18 9C28 0 40 0 56 8','#8a93a0',1.400)+ci(58,9,1.500,'#e9dd3a')))
 # 81 Cat (doodle)
