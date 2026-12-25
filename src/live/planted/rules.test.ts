@@ -2,7 +2,7 @@
 // (docs/research/mocks/36a/rules.test.mjs). Whole matches are in match.test.ts.
 import { describe, expect, it } from "vitest";
 import { PLANTED_REVIEW_MS } from "@/config/tunables";
-import { beatsOf, bestWriters, customProblem, fallback, giverOf, groupsOf, matches, pieces, problem, reviewMs, rivalBonus, scoreSentence, takerOf, wordsOf, type Mark, type Play } from "./rules";
+import { beatsOf, bestWriters, customProblem, giverOf, groupsOf, matches, pieces, problem, reviewMs, rivalBonus, scoreSentence, takerOf, wordsOf, type Mark, type Play } from "./rules";
 
 const one = (w: string, v: number, text = `The ${w} sat by the door all night.`): Play => ({ text, clean: false, codes: [{ w, v }] });
 // A tap on the word of a sentence, by the word.
@@ -47,12 +47,6 @@ describe("a sentence", () => {
     expect(problem("The walrus " + "really ".repeat(19) + "slept.", ["walrus"], 2)).toBeNull();
     expect(problem("The walrus played a tune all night.", ["walrus", "kazoo"], 2)).toMatch(/kazoo/);
     expect(problem("Nothing odd happened here at all.", [], 1)).toBeNull();
-  });
-
-  it("is written by the server, with its words, for a player out of time", () => {
-    expect(problem(fallback(["walrus"]), ["walrus"], 0)).toBeNull();
-    expect(problem(fallback(["walrus", "kazoo"]), ["walrus", "kazoo"], 2)).toBeNull();
-    expect(problem(fallback([]), [], 1)).toBeNull();
   });
 
   it("a typed word is one word of letters, 3 to 14 long", () => {

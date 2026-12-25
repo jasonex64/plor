@@ -61,7 +61,7 @@ test("the coin opens today's shop: a frame is bought in two presses and worn at 
   const [first, second, third] = await offers(name);
   await give(name, first.price + second.price);
   await page.reload();
-  // The Shop is a page of its own, named so, with the odds of each rarity said (M34 34f).
+  // The Shop is a page of its own, named so, with the odds of each rarity said (M34 34g).
   await page.goto("/shop");
   await expect(shop(page).getByRole("list", { name: "Odds" }).getByRole("listitem")).toHaveText(["Legendary4%", "Epic11.5%", "Rare25.3%", "Uncommon59.1%"]);
   // A press on a frame's picture tries it on: a sample board and a sample profile, and the page behind is as it was.

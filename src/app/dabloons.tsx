@@ -6,12 +6,14 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DABLOONS } from "@/config/tunables";
 import type { Dabloons, Payment } from "@/dabloons/dabloons";
+import type { MissionId } from "@/dabloons/missions";
 import { api } from "@/lib/api-client";
 import { GAMES } from "@/platform/game";
 import { useFlagged } from "./body-flag";
 import styles from "./dabloons.module.css";
 import { GameIcon } from "./game-icons";
 import { errorText } from "./messages";
+import { MISSION_NAMES } from "./mission-names";
 import { ordinal } from "./ordinal";
 import { lessMotion } from "./shown";
 
@@ -39,14 +41,18 @@ const watchTab = (onChange: () => void) => {
   document.addEventListener("visibilitychange", onChange);
   return () => document.removeEventListener("visibilitychange", onChange);
 };
-const isWeekly = (payment: Payment) => payment.reason === "weekly_friends" || payment.reason === "weekly_group";
+// A payment's kind of pop-up. A week's two board payments share one, and so do the missions paid for one week.
+type Kind = "daily" | "all_games" | "weekly" | "missions";
+const missionOf = ({ reason }: Payment) => (reason.startsWith("mission_") ? (reason.slice("mission_".length) as MissionId) : null);
+const kindOf = (payment: Payment): Kind =>
+  payment.reason === "daily" || payment.reason === "all_games" ? payment.reason : missionOf(payment) ? "missions" : "weekly";
 const useTabInView = () => useSyncExternalStore(watchTab, () => document.visibilityState === "visible", () => false);
 
 // Asks for what is due on opening, each time a game leaves the screen, and each time changes counts one more: a run that ended
 // away from its page, a frame bought.
 // total: what has landed, so a payment still to be shown isn't in it (never under 0, when one
 // not shown yet is already spent); null until the first reply. payments: what to show now, one
-// payment or a week's two together, none while a game covers the shell or the tab is out of view, where the player would miss it.
+// payment or a week's of one kind together, none while a game covers the shell or the tab is out of view, where the player would miss it.
 export function useDabloons(changes: number) {
   const inPlay = useFlagged("game");
   const inView = useTabInView();
@@ -66,8 +72,9 @@ export function useDabloons(changes: number) {
     }, failed);
   }, [inPlay, changes, failed]);
   const waiting = read?.unseen.filter((payment) => payment.id > lastLanded) ?? [];
-  const [next, after] = waiting;
-  const shown = next && after && isWeekly(next) && isWeekly(after) && next.day === after.day ? [next, after] : waiting.slice(0, 1);
+  // A day has one daily payment and one for every game, so only a week's payments ever show together.
+  const other = waiting.findIndex((payment) => kindOf(payment) !== kindOf(waiting[0]) || payment.day !== waiting[0].day);
+  const shown = other === -1 ? waiting : waiting.slice(0, other);
   return {
     total: read && Math.max(0, read.balance - waiting.reduce((sum, payment) => sum + payment.amount, 0)),
     payments: inPlay || !inView ? [] : shown,
@@ -87,8 +94,8 @@ export function DabloonPopup({ payments, onLanded, onError }: { payments: Paymen
 }
 
 // How long each pop-up stays, how many coins fly from it, and their flight (docs/milestones/M34-dabloons.md, Numbers).
-const STAY_MS = { daily: 2400, all_games: 2000, weekly_friends: 4000, weekly_group: 4000 };
-const COINS = { daily: 6, all_games: 4, weekly_friends: 10, weekly_group: 10 }; // docs/milestones/M34-dabloons.md, Numbers
+const STAY_MS: Record<Kind, number> = { daily: 2400, all_games: 2000, weekly: 4000, missions: 4000 };
+const COINS: Record<Kind, number> = { daily: 6, all_games: 4, weekly: 10, missions: 10 }; // docs/milestones/M34-dabloons.md, Numbers
 const FLIGHT_MS = 620; // docs/milestones/M34-dabloons.md, Numbers
 const APART_MS = 45; // docs/milestones/M34-dabloons.md, Numbers
 
@@ -98,8 +105,14 @@ function weeklyText({ reason, amount }: Payment): string {
   return `${i === DABLOONS.weekly.length - 1 ? "Played" : ordinal(i + 1)} ${reason === "weekly_friends" ? "with friends" : "in a group"}`;
 }
 
+// A payment's line in a pop-up that holds a week's.
+const lineOf = (payment: Payment) => {
+  const mission = missionOf(payment);
+  return mission ? MISSION_NAMES[mission] : weeklyText(payment);
+};
+
 function Shown({ payments, onLanded, onError }: { payments: Payment[]; onLanded: (id: number) => void; onError: (err: unknown) => void }) {
-  const { reason } = payments[0];
+  const kind = kindOf(payments[0]);
   const { id } = payments[payments.length - 1];
   const amount = payments.reduce((sum, payment) => sum + payment.amount, 0);
   const [leaving, setLeaving] = useState(false);
@@ -111,9 +124,9 @@ function Shown({ payments, onLanded, onError }: { payments: Payment[]; onLanded:
   }, [leaving, id, onError]);
   useEffect(() => {
     if (leaving) return;
-    const timer = setTimeout(() => setLeaving(true), STAY_MS[reason]);
+    const timer = setTimeout(() => setLeaving(true), STAY_MS[kind]);
     return () => clearTimeout(timer);
-  }, [leaving, reason]);
+  }, [leaving, kind]);
   useEffect(() => {
     if (!leaving) return;
     // The counter that shows: the phone's or the sidebar's.
@@ -129,11 +142,13 @@ function Shown({ payments, onLanded, onError }: { payments: Payment[]; onLanded:
   }, [leaving, id, onLanded]);
   const step = DABLOONS.daily.findIndex((daily) => daily === amount);
   const why =
-    reason === "daily"
+    kind === "daily"
       ? `day ${step + 1}${step + 1 === DABLOONS.daily.length ? " or more" : ""} in a row`
-      : reason === "all_games"
+      : kind === "all_games"
         ? "every game done"
-        : `${payments.map(weeklyText).join(" and ").toLowerCase()} last week`;
+        : kind === "missions"
+          ? `${payments.length === 1 ? "mission" : "missions"} done, ${payments.map(lineOf).join(" and ")}`
+          : `${payments.map(weeklyText).join(" and ").toLowerCase()} last week`;
   return (
     <>
       {/* A tap only sends it on sooner, so it is no control. */}
@@ -147,7 +162,7 @@ function Shown({ payments, onLanded, onError }: { payments: Payment[]; onLanded:
         <span aria-hidden="true" className={styles.sum}>
           +{amount}
         </span>
-        {reason === "daily" && (
+        {kind === "daily" && (
           <span aria-hidden="true" className={styles.steps}>
             {DABLOONS.daily.map((daily, i) => (
               <span key={daily} className={i === step ? styles.now : i < step ? styles.got : undefined}>
@@ -156,18 +171,18 @@ function Shown({ payments, onLanded, onError }: { payments: Payment[]; onLanded:
             ))}
           </span>
         )}
-        {reason === "all_games" && (
+        {kind === "all_games" && (
           <span className={styles.games}>
             {GAMES.map((game) => (
               <GameIcon key={game.id} game={game.id} />
             ))}
           </span>
         )}
-        {isWeekly(payments[0]) && (
+        {(kind === "weekly" || kind === "missions") && (
           <span aria-hidden="true" className={styles.places}>
             {payments.map((payment) => (
               <span key={payment.id}>
-                {weeklyText(payment)} <b>+{payment.amount}</b>
+                {lineOf(payment)} <b>+{payment.amount}</b>
               </span>
             ))}
           </span>
@@ -176,7 +191,7 @@ function Shown({ payments, onLanded, onError }: { payments: Payment[]; onLanded:
       <div ref={air} aria-hidden="true">
         {leaving &&
           !lessMotion() &&
-          Array.from({ length: COINS[reason] }, (_, i) => (
+          Array.from({ length: COINS[kind] }, (_, i) => (
             <span key={i} data-coin-in-air className={styles.flying}>
               <Coin />
             </span>

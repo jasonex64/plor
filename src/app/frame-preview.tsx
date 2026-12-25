@@ -1,6 +1,6 @@
 "use client";
 
-// A frame tried on before it is bought (docs/milestones/M34-dabloons.md, 34f; the human, 2026-12-25: "clicking a frame should
+// A frame tried on before it is bought (docs/milestones/M34-dabloons.md, 34g; the human, 2026-12-25: "clicking a frame should
 // show examples of how it looks on a mock leaderboard and bio/other places where it can go"): a modal <dialog> (MDN <dialog>,
 // SOURCES.md) with the two places a frame shows, a board and the card that heads a profile, both made up but for the name.
 import { useEffect, useId, useRef } from "react";
@@ -13,9 +13,9 @@ import kit from "./kit.module.css";
 import { TierChip } from "./shop";
 
 // The made-up players a sample board has above and below the player's own row, and its points: the shop's sample row has
-// 150 (docs/research/mocks/34d/index.html), the others 30 either side of it (docs/milestones/M34-dabloons.md, 34f, Numbers).
+// 150 (docs/research/mocks/34d/index.html), the others 30 either side of it (docs/milestones/M34-dabloons.md, 34g, Numbers).
 const SAMPLE_BOARD = [
-  // docs/milestones/M34-dabloons.md, 34f, Numbers, for all three.
+  // docs/milestones/M34-dabloons.md, 34g, Numbers, for all three.
   { name: "Ana", points: 180 },
   { name: null, points: 150 },
   { name: "Kai", points: 120 },

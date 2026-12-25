@@ -80,6 +80,14 @@ test("a desktop tab changes to its solid icon on hover and holds it, in the tab'
   await expect.poll(turn).toBe("none");
   await page.mouse.move(900, 450);
 
+  // Missions' flag goes up its pole the same way (docs/milestones/M34-34f-missions.md).
+  const missions = nav.getByRole("link", { name: "Missions" });
+  const flag = () => missions.evaluate((a) => getComputedStyle(a.querySelectorAll("svg")[1].querySelector("g > path")!).transform);
+  expect(await flag()).not.toBe("none");
+  await missions.hover();
+  await expect.poll(flag).toBe("none");
+  await page.mouse.move(900, 450);
+
   // The waves in Live's disc go out from its dot: drawn in at rest, full size under the pointer, in again after.
   const live = nav.getByRole("link", { name: "Live" });
   const waves = () => live.evaluate((a) => getComputedStyle(a.querySelectorAll("svg")[1].querySelector("path")!).transform);
@@ -95,7 +103,7 @@ test("a desktop tab changes to its solid icon on hover and holds it, in the tab'
     await DB.query("update private.profile set theme = $1 where user_id = (select id from auth.users where email = $2)", [theme, `${RUN}-va@example.test`]);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    for (const tab of [today, live, friends, groups, nav.getByRole("link", { name: "Me" })]) expect((await icon(tab)).ownColour, theme).toBe(true);
+    for (const tab of [today, live, missions, friends, groups, nav.getByRole("link", { name: "Me" })]) expect((await icon(tab)).ownColour, theme).toBe(true);
   }
 
   // Live as the current tab, away from the pointer: the disc with its waves out.

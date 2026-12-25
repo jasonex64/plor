@@ -6,7 +6,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(16);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000034a1', 'd1@example.test'),
@@ -25,6 +25,15 @@ select throws_ok($$insert into private.dabloon_ledger (user_id, reason, day, amo
   values ('00000000-0000-0000-0000-0000000034a2', 'gift', '2000-01-03', 10)$$, '23514', null, 'only the known reasons pay');
 select throws_ok($$insert into private.dabloon_ledger (user_id, reason, day, amount)
   values ('00000000-0000-0000-0000-0000000034a2', 'weekly_group', '2000-01-04', 10)$$, '23514', null, 'a week''s payment is dated its Monday');
+-- Missions (docs/milestones/M34-34f-missions.md).
+select lives_ok($$insert into private.dabloon_ledger (user_id, reason, day, amount)
+  values ('00000000-0000-0000-0000-0000000034a1', 'mission_win', '2000-01-03', 50)$$, 'a mission pays, by its name');
+select throws_ok($$insert into private.dabloon_ledger (user_id, reason, day, amount)
+  values ('00000000-0000-0000-0000-0000000034a1', 'mission_win', '2000-01-03', 50)$$, '23505', null, 'once a week');
+select throws_ok($$insert into private.dabloon_ledger (user_id, reason, day, amount)
+  values ('00000000-0000-0000-0000-0000000034a2', 'mission_win', '2000-01-04', 50)$$, '23514', null, 'dated its week''s Monday');
+select throws_ok($$insert into private.dabloon_ledger (user_id, reason, day, amount)
+  values ('00000000-0000-0000-0000-0000000034a2', 'mission_', '2000-01-03', 50)$$, '23514', null, 'and never without a name');
 
 -- What plor_app may do.
 select ok(has_table_privilege('plor_app', 'private.dabloon_ledger', 'select, insert'), 'plor_app can read and add payments');

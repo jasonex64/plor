@@ -44,8 +44,8 @@ const icon = (children: ReactNode) => (
 // fill is cut by cut (the negative); extra is drawn on top, uncut. turn: the switch turns it 60° about its middle.
 type TabArt = { outline: ReactNode; fill: ReactNode; cut?: ReactNode; extra?: ReactNode; turn?: boolean };
 
-// wide: in the sidebar only, as a phone's tab bar has room for five (the Shop there is the coin in the top bar).
-const TABS: { href: string; label: string; art: TabArt; wide?: boolean }[] = [
+// wide: only in the sidebar, as a phone's bar has room for no more; the page is reached another way there.
+const TABS: { href: string; label: string; art: TabArt; wide?: true }[] = [
   {
     href: "/",
     label: "Today",
@@ -96,10 +96,26 @@ const TABS: { href: string; label: string; art: TabArt; wide?: boolean }[] = [
     },
   },
   {
+    href: "/missions",
+    label: "Missions",
+    // On phones, from the Live tab and the shop (docs/milestones/M34-34f-missions.md).
+    wide: true,
+    // The flag goes up its pole.
+    art: {
+      outline: <path d="M6 21V4M6 4.5h11.5l-2.8 4 2.8 4H6" />,
+      fill: (
+        <>
+          <rect x="4.4" y="2.5" width="3" height="19.5" rx="1.5" />
+          <path className={styles.flag} d="M7.4 3.5h12.2a.9.9 0 0 1 .7 1.4L17.6 9l2.7 4.1a.9.9 0 0 1-.7 1.4H7.4z" />
+        </>
+      ),
+    },
+  },
+  {
     href: "/shop",
     label: "Shop",
     wide: true,
-    // A shopping bag that fills and smiles, a sparkle beside it (docs/milestones/M34-dabloons.md, 34f; the human,
+    // A shopping bag that fills and smiles, a sparkle beside it (docs/milestones/M34-dabloons.md, 34g; the human,
     // 2026-12-25: "create a shop tab in the left taskbar with the other stuff (wtih a hover anmiation as well)").
     art: {
       outline: (
@@ -242,6 +258,8 @@ function current(path: string, href: string, sidebar: boolean): "page" | "true" 
   // Admin (round 10).
   if (href === "/me" && !sidebar && (path === "/admin" || path.startsWith("/admin/"))) return "true";
   if (href !== "/" && path.startsWith(`${href}/`)) return "true";
+  // On phones, which have no tab for them, the missions are opened from the Live tab (docs/milestones/M34-34f-missions.md).
+  if (href === "/live" && !sidebar && path === "/missions") return "true";
   // A player's profile is opened from the Friends tab (docs/milestones/M17-profiles-and-friend-requests.md, 17b, E6).
   if (href === "/friends" && path.startsWith("/u/")) return "true";
 }
@@ -347,10 +365,10 @@ export function Shell({ lost, admin, profile, streak, requests, groupInvites, ro
           <DabloonPill total={dabloons.total} />
         </div>
         <ul className={styles.tabs}>
-          {TABS.filter((tab) => sidebar || !tab.wide).map((tab) => {
+          {TABS.map((tab) => {
             const here = lost ? undefined : current(path, tab.href, sidebar);
             return (
-              <li key={tab.href}>
+              <li key={tab.href} className={tab.wide && styles.wide}>
                 <Link href={tab.href} aria-current={here} className={here ? `${styles.tab} ${kit.hover} ${styles.on}` : `${styles.tab} ${kit.hover}`}>
                   <TabIcon art={tab.art} />
                   {/* One part, so on a phone, where the icon is above, the count stays on the name's line. */}

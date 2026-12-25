@@ -1,7 +1,7 @@
 "use client";
 
 // /shop, opened from the coin (docs/milestones/M34-dabloons.md, 34d and 34e): today's few frames round the player's own row,
-// a press on one tries it on (frame-preview.tsx), under them every frame there is by rarity (34f), and
+// a press on one tries it on (frame-preview.tsx), under them every frame there is by rarity (34g), and
 // one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off. What the player
 // has bought is worn from the collection on Me (collection.tsx).
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -17,6 +17,7 @@ import { FrameArt, framed } from "./frame";
 import { FramePreview } from "./frame-preview";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
+import { CoinTabs } from "./missions";
 import { useOpen } from "./open";
 import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
@@ -162,6 +163,7 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
 
   return (
     <section aria-label="Shop" className={styles.shop}>
+      <CoinTabs here="/shop" />
       {error && <p role="alert">{error}</p>}
       {!shop && !error && (
         <Skeleton label="Loading the shop">

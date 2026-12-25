@@ -36,7 +36,7 @@ F.append(dict(id='fa-neon',no='4',name='Neon',tier='Epic',
   +svg('bottom:-12px;right:40px',40,8,f'<rect x="0" y="2" width="9" height="4" rx="2" fill="{CY}"/><rect x="14" y="2" width="22" height="4" rx="2" fill="{PK}"/>')))
 # 5 Ticket
 TM='radial-gradient(circle 9px at 0 50%,#0000 96%,#000),radial-gradient(circle 9px at 100% 50%,#0000 96%,#000)'
-# No barcode at the stub's end: without room of its own at the row's right it lay over the points (M34 34f; a frame never moves its row's words).
+# No barcode at the stub's end: without room of its own at the row's right it lay over the points (M34 34g; a frame never moves its row's words).
 F.append(dict(id='fa-ticket',no='5',name='Ticket',tier='Uncommon',
  css=(f'.f-fa-ticket{{--surface:#f6c445;--text:#2a2206;border-radius:8px;-webkit-mask:{TM};-webkit-mask-composite:source-in;mask:{TM};mask-composite:intersect;padding:10px 46px 10px 22px}}\n'
   '.f-fa-ticket .pts{align-self:stretch;display:flex;align-items:center;padding-left:12px;margin:-10px 0;border-left:3px dotted #2a2206}\n'

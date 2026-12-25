@@ -5,12 +5,11 @@ import { LIVE_MIN_PLAYERS, PLANTED_MIN_PLAYERS } from "@/config/tunables";
 import * as favorites from "./favorites/match";
 import { DEFAULT_SETTINGS as FAVORITES_DEFAULTS, SETTINGS as FAVORITES_SETTINGS, type Move as FavoritesMove, type Settings as FavoritesSettings } from "./favorites/state";
 import { viewFor as favoritesView, type StateView as FavoritesStateView } from "./favorites/view";
+import type { Game } from "./game-ids";
 import * as planted from "./planted/match";
 import { DEFAULT_SETTINGS as PLANTED_DEFAULTS, SETTINGS as PLANTED_SETTINGS, type Move as PlantedMove, type Settings as PlantedSettings } from "./planted/state";
 import { viewFor as plantedView, type StateView as PlantedStateView } from "./planted/view";
 
-export const GAMES = ["favorites", "planted"] as const;
-export type Game = (typeof GAMES)[number];
 export type AnyMatch = favorites.Match | planted.Match;
 export type AnyMove = FavoritesMove | PlantedMove;
 export type AnySettings = FavoritesSettings | PlantedSettings;
