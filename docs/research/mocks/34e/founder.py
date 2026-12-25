@@ -172,8 +172,66 @@ inkframe('both','I  Dusk, blossoms and maple, a key','#5b5fc7','#8fb6e8','#c9b8f
 inkframe('lotus','J  Brushstroke, lotus on water, brush and seal','#4f6f8f','#8fc4c0','#f6a8bd','#fbd3de','#d2463c','#f4f1ea',21,True,kind='lotus',mark='brush',c3='#7fb89a',c4='#a9d1b4',to=IW2)
 I2FRAMES=[fit(x) for x in IW2]
 
+# Round three (2026-12-25: "go brushstroke style, with the plor logo being on the corner bottom left and a bit bigger. experiement with a few
+# other motifs to complete the look kind of like a nice water temple/shrine the paintbrush is cool it can be kinda diagonal along the vertical edge").
+IW3=[]
+def torii(k,red,ink):
+    # a shrine gate standing in water: 22 by 18
+    return (f'<g filter="url(#fo-{k}-ink)"><path d="M0 3.200C7 4.800 15 4.800 22 3.200L21.200 .800C14.500 2.600 7.500 2.600 .800 .800Z" fill="{ink}"/><path d="M1.500 4.200C8 5.400 14 5.400 20.500 4.200V5.600C14 6.700 8 6.700 1.500 5.600Z" fill="{red}"/>'
+            f'<rect x="3" y="8" width="16" height="1.700" fill="{red}"/><rect x="10.200" y="5.800" width="1.600" height="2.400" fill="{red}"/>'
+            f'<path d="M5.200 5.600H7.200L6.800 17H4.600Z" fill="{red}"/><path d="M14.800 5.600H16.800L17.400 17H15.200Z" fill="{red}"/></g>')
+def ripples(k,c,w=40): return f'<g fill="none" stroke="{c}" stroke-linecap="round" stroke-width="1"><path d="M1 2.500C{w*.25} 1 {w*.45} 4 {w*.7} 2.500S{w-4} 2 {w-1} 3" opacity=".9"/><path d="M{w*.2} 5.500C{w*.4} 4.500 {w*.55} 6.500 {w*.8} 5.500" opacity=".6"/></g>'
+def lantern(k,ink,glowc):
+    # a stone lantern: 16 by 18
+    return (f'<g filter="url(#fo-{k}-ink)" fill="{ink}"><circle cx="8" cy="1.600" r="1.300"/><path d="M0 6.500C3 6 6 4.500 8 2.500C10 4.500 13 6 16 6.500L15 7.600H1Z"/><rect x="4.200" y="7.600" width="7.600" height="4.600"/>'
+            f'<path d="M3 12.200H13L12 13.600H4Z"/><rect x="6.600" y="13.600" width="2.800" height="2.800"/><path d="M3.500 18L4.500 16.200H11.500L12.500 18Z"/></g><rect x="6" y="8.500" width="4" height="2.900" rx=".600" fill="{glowc}"/>')
+def koi(x,y,s,c,c2,rot=0,flip=False):
+    return (f'<g transform="translate({x} {y}) rotate({rot}) scale({-s if flip else s} {s})"><path d="M0 4C3 .500 9 .500 12.500 3L16 .800C15.600 2.800 15.600 5.200 16 7.200L12.500 5C9 7.500 3 7.500 0 4Z" fill="{c}"/>'
+            f'<path d="M3 2.600C5 1.800 7 2 8 3.200C6.500 4.400 4.500 4.400 3 2.600Z" fill="{c2}"/><path d="M9.500 4.200C10.500 3.600 11.500 3.800 12.200 4.600C11.200 5.400 10.200 5.200 9.500 4.200Z" fill="{c2}"/><circle cx="1.800" cy="3.600" r=".500" fill="#2b2b3a"/></g>')
+def shime(k,rope,paper,ink,w=110):
+    # a sacred rope with folded paper streamers, hung under the row: w by 17
+    sh=lambda x: f'<path d="M{x} 3.500h3v4h2v4h2v4.500h-3.200v-4h-2v-4h-1.800z" fill="{paper}" stroke="{ink}" stroke-width=".500" stroke-linejoin="round"/>'
+    return (f'<g filter="url(#fo-{k}-ink)"><path d="M1 2C{w*.3} 5.500 {w*.7} 5.500 {w-1} 2" fill="none" stroke="{rope}" stroke-width="3" stroke-linecap="round"/>'
+            f'<path d="M1 2C{w*.3} 5.500 {w*.7} 5.500 {w-1} 2" fill="none" stroke="{ink}" stroke-width="3" stroke-dasharray=".700 3.300" opacity=".45"/></g>'+sh(w*.2)+sh(w*.5-3.500)+sh(w*.8-7))
+def bigseal(k,red): return f'<g filter="url(#fo-{k}-ink)"><rect x="1" y="1" width="24" height="24" rx="3.500" fill="{red}"/><rect x="3.200" y="3.200" width="19.600" height="19.600" rx="2" fill="none" stroke="#fff7ee" stroke-width=".700" opacity=".7"/></g><g transform="translate(13.300 13.200)">{petals("#fff7ee",.300)}</g>'
+def vbrush(k,ink,wood,band,right=False):
+    # the brush leaning along a vertical edge, wet tip down and outward: 18 by 60
+    b=f'<g transform="translate(12 1) rotate(96) scale(1.220)">{brush(k,ink,wood,band)}</g>'
+    return f'<g transform="translate(18 0) scale(-1 1)">{b}</g>' if right else b
+def shrine(k,name,ink,wash,red,pk,pk2,gr,gr2,eye,seed,v):
+    css=(f'.f-fo-{k} .rg{{inset:-2px;border:1.500px solid {ink};border-radius:13px;opacity:.7}}'
+         f'\n.f-fo-{k} .gl{{inset:-5px;border:7px solid {ink};border-radius:16px;filter:url(#fo-{k}-ring);clip-path:polygon(0 0,62% 0,56% 50%,0 50%,0 100%,38% 100%,44% 50%,100% 50%,100% 100%,38% 100%,0 100%)}}'
+         f'\n.f-fo-{k} .g2{{inset:-8px;border:11px solid {wash};border-radius:19px;opacity:.4;filter:url(#fo-{k}-wash)}}')
+    lot=lambda: flora('lotus',k,ink,pk,pk2,gr,gr2)
+    dec='<span class="dec g2"></span><span class="dec gl"></span>'+RG
+    dec+=svg('top:-20px;right:10px',76,20,at(2,0,1,imanta(k,ink,eye)))
+    dec+=svg('top:-17px;right:92px',40,16,at(4,1,.72,piece(wash,.85),8)+f'<g filter="url(#fo-{k}-bleed)">{dot(30,6,2.200,wash,.6)}{dot(36,11,1.300,ink,.4)}</g>')
+    if v==0:   # gate top left in the water with lotus; lantern and lotus bottom right; brush on the left edge
+        dec+=svg('top:-20px;left:14px',70,20,at(0,14,1,ripples(k,wash,70))+at(4,0,1,torii(k,red,ink))+lotus(40,17,.800,pk,pk2,ink)+pad(50,17.500,.900,gr)+lotus(62,17.500,.600,pk2,pk,ink))
+        dec+=svg('bottom:-19px;right:10px',110,18,at(14,0,1,f'<g transform="translate(96 0) scale(-1 1)">{lot()}</g>')+at(0,0,1,lantern(k,ink,'#f6d27a')))
+        dec+=svg('bottom:-18px;left:calc(50% - 60px)',32,16,at(0,0,.9,joined(ink,wash,.8)))
+        dec+=svg('top:calc(50% - 30px);left:-8px',18,60,vbrush(k,ink,'#b9895a',red))
+    elif v==1: # koi top left; rope and streamers under the row; gate bottom right; brush on the right edge
+        dec+=svg('top:-19px;left:14px',80,18,at(0,11,1,ripples(k,wash,80))+koi(6,2,1,'#f08a4a','#fff7ee',8)+koi(52,9,.850,'#fff7ee','#e2483d',-10,True)+pad(60,15,.800,gr)+lotus(74,15.500,.650,pk,pk2,ink))
+        dec+=svg('bottom:-17px;left:calc(50% - 55px)',110,17,shime(k,'#c9a36a','#fff7ee',ink))
+        dec+=svg('bottom:-20px;right:14px',60,20,at(0,14,1,ripples(k,wash,60))+at(34,0,1,torii(k,red,ink))+lotus(16,17,.750,pk,pk2,ink)+pad(26,17.500,.800,gr))
+        dec+=svg('top:-16px;left:104px',32,16,at(0,0,.85,joined(wash,ink,.8)))
+        dec+=svg('top:calc(50% - 30px);right:-8px',18,60,vbrush(k,ink,'#b9895a',red,True))
+    else:      # gate under a moon top left, mist; glowing lantern and koi bottom right; brush on the left edge
+        dec+=svg('top:-20px;left:14px',84,20,f'<g filter="url(#fo-{k}-bleed)">{dot(40,7,6.500,"#f6e7b0",.55)}</g>'+dot(40,7,4.200,'#fbf3d0')+at(0,14,1,ripples(k,wash,84))+at(4,0,1,torii(k,red,ink))+maple(60,8,.900,red,ink,30)+maple(74,12,.650,'#f0a04a',ink,-40))
+        dec+=svg('bottom:-19px;right:10px',96,18,f'<g filter="url(#fo-{k}-bleed)">{dot(8,10,7,"#f6d27a",.5)}</g>'+lantern(k,ink,'#ffe9a0')+at(22,11,1,ripples(k,wash,70))+koi(30,3,.900,'#f08a4a','#fff7ee',6)+lotus(70,16,.750,pk,pk2,ink)+pad(82,16.500,.850,gr))
+        dec+=svg('bottom:-18px;left:calc(50% - 60px)',32,16,at(0,0,.9,joined(ink,wash,.8)))
+        dec+=svg('top:calc(50% - 30px);left:-8px',18,60,vbrush(k,ink,'#b9895a',red))
+    dec+=svg('bottom:-15px;left:-5px',26,26,bigseal(k,red))
+    IW3.append(dict(id='fo-'+k,no='F'+'KLM'[len(IW3)],name=name,tier='Legendary',css=css,dec=dec,defs=inkdefs(k,seed)+wingfade(k,ink)))
+shrine('gate','K  Shrine gate and lantern','#4f6f8f','#8fc4c0','#d2463c','#f6a8bd','#fbd3de','#7fb89a','#a9d1b4','#f4f1ea',23,0)
+shrine('koi','L  Koi, sacred rope, gate','#4f6f8f','#8fc4c0','#d2463c','#f6a8bd','#fbd3de','#7fb89a','#a9d1b4','#f4f1ea',27,1)
+shrine('moon','M  Moonlit shrine (indigo)','#565fb0','#9fb4ea','#d2463c','#f6a8bd','#fbd3de','#7fb89a','#a9d1b4','#f1efff',31,2)
+I3FRAMES=[fit(x) for x in IW3]
+
 FRAMES=[fit(x) for x in FO]
 if __name__=='__main__':
     build('F8',1,FRAMES,'Founder frame: four ways','One frame, drawn four ways. Light on top, dark below.')
     build('F9',1,IFRAMES,'Founder frame: ink wash','Manta, blossom branches and puzzle pieces in ink wash, three takes on the border.')
     build('F10',1,I2FRAMES,'Founder frame: ink wash, round two','Maple leaves, both, and lotus. Bottom left: a brush with a maker\'s seal of the Plor petals, or a key.')
+    build('F11',1,I3FRAMES,'Founder frame: water shrine','Brushstroke border, the Plor seal on the bottom left corner, a brush along one side, and shrine motifs.')
