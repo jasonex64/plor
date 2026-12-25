@@ -1,6 +1,6 @@
 # M33 33c — The match
 
-**Status:** planned, waiting on the human's yes (the security changes below). Nothing is built.
+**Status:** in progress. Approved with its security changes by the human, 2026-12-25, on the card "Build the Favorites match, including three new private database tables?": "Yes, build the match". 33c-1, the engine, is built and in review; before its merge the human runs `npx supabase db push` (`20261225080000_live_match.sql`). 33c-2, the screens, is next.
 
 Part of [M33](M33-favorites-live-game.md), whose "The match" and "Rules of the cards" are the rules; this file says how they run on the rooms of [33b](M33-33b-rooms.md). The human, 2026-12-24, on the rules' open points: "everything else can be your recommendations is fine".
 
@@ -49,7 +49,7 @@ At the end everyone's real lists are shown to the room.
 
    | Table | Holds | `plor_app` may |
    |---|---|---|
-   | `live_match` | a room's match: seed, state, step, deadline, when it ended | read, add, change the state, step, deadline and end |
+   | `live_match` | a room's match: seed, state (its step in it), deadline, when it ended | read, add, change the state, deadline and end |
    | `live_move` | each move, in order | add |
    | `live_category` | the database categories | read |
 
@@ -120,8 +120,19 @@ Expected of step 4: eight requests at one deadline close the step once, because 
 ## Source diff
 | Source says | We built | Why different |
 |---|---|---|
+| This ticket, as approved: `live_match` has a step column `plor_app` may change | the step is in the state only | one place for it, and one grant fewer |
+| This ticket: 1,000 seeds at each size | run once; the committed test plays 100 at each size | about 24 s against 3 s, on every run |
+| The mock: a pick's clock is 15 s, then the next pick's | 45 s for the three | said in Numbers |
 
 ## Evidence
+33c-1, 2026-12-25, on the local stack:
+- **Rules, deal, offers:** `npx vitest run src/live/favorites`: every rule by hand, and whole matches of random legal moves, one move in seven missed: 100 seeds at each size from 3 to 8 as committed. Run once with `SEEDS = 1000`: 6,000 matches, 39 of 39 tests passed in 23.7 s.
+- **Replay:** 50 random matches there, and one played through the database (`src/live/matches.plor-app.db.test.ts`): the seed and the logged moves give the stored state exactly.
+- **What a page is told:** every state of 60 random matches as every seat and a watcher sees it, over 5,000 views. Sending a hand with its ranks made the test fail ("a rank before its flip, in deal"), so it does look.
+- **Same moment, deadlines, seats:** `matches.plor-app.db.test.ts`, as `plor_app`: four moves at once all count; eight asks at one deadline close the step once; a watcher's closes nothing; a gone player isn't waited for; one alone has the whole clock; a player who left comes back to the same hand and colour while a newcomer watches.
+- **Routes:** `live.db.test.ts`: only the host starts and ends; a seat that has used up its chat still moves.
+- **Tables:** `supabase/tests/live_match.test.sql` and `plor_app_role.test.sql`.
 
 ## Review
 - **Of the plan** (the `reviewer` agent, 2026-12-25): six blocking holes, fixed above before asking the human: a second pick was a second move for its step; today's join would seat a newcomer mid-match; nobody said what Play again does with those gone; a match with nobody here would have played itself; a small seed could be guessed from one's own cards; new cards at the end of a hand gave their ranks away.
+- **33c-1, built** (the `reviewer` agent, 2026-12-25): nothing blocking. Six smaller findings are in ROADMAP, For M33, for 33c-2.

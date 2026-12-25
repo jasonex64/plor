@@ -4,7 +4,9 @@ import {
   GROUP_MAX_MEMBERS,
   GROUP_NAME_MAX_LENGTH,
   GROUPS_PER_PLAYER,
+  FAVORITES_TEXT_MAX_LENGTH,
   LIVE_CHAT_MAX_LENGTH,
+  LIVE_MIN_PLAYERS,
   LIVE_NAME_MAX_LENGTH,
   USERNAME_CHANGE_DAYS,
   USERNAME_MAX_LENGTH,
@@ -100,6 +102,11 @@ const MESSAGES: Record<string, string> = {
   drawing_invalid: "That drawing couldn't be saved. Clear it and draw again.",
   chat_invalid: `Messages are 1 to ${LIVE_CHAT_MAX_LENGTH} characters.`,
   not_host: "Only the host can do that.",
+  // The Favorites match (docs/milestones/M33-33c-match.md).
+  too_few_players: `It takes ${LIVE_MIN_PLAYERS} players to start.`,
+  match_running: "The match has already started.",
+  category_not_allowed: "One of those categories isn't allowed. Change it.",
+  match_text_invalid: `Keep each one to ${FAVORITES_TEXT_MAX_LENGTH} characters.`,
 };
 
 // The live pages' own words for a code they share with sign-in, whose message is about sign-in codes: the rooms' limits on

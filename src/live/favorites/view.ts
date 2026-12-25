@@ -1,0 +1,40 @@
+// The match as one seat may see it (docs/milestones/M33-33c-match.md, "What a page is never told"): built up from what may
+// be shown, never the state with things taken out, so a new field stays hidden until someone adds it here.
+import { isIn, kindOf, movesOf, playerOf, type Match } from "./match";
+import type { HandCard, MatchView, ShownCard } from "./state";
+
+const hidden = ({ id, writer, category, text }: ShownCard): HandCard => ({ id, writer, category, text });
+
+// What the state alone tells: the names, who is here and the clock are the room's (src/live/matches.ts).
+export type StateView = Omit<MatchView, "left" | "players"> & { players: { id: number; score: number; in: boolean }[] };
+
+// viewer: a player's ID, or anyone else's for someone watching.
+export function viewFor(match: Match, viewer: number): StateView {
+  const me = playerOf(match, viewer);
+  return {
+    step: match.step,
+    phase: match.phase,
+    players: match.players.map(({ id, score }) => ({ id, score, in: isIn(match, id) })),
+    round: match.round,
+    trick: match.trick,
+    kind: kindOf(match),
+    objective: match.phase === "objective" ? { picker: match.picker!, offer: match.offer! } : null,
+    shown: match.shown,
+    mine: me
+      ? {
+          hand: me.hand.map(hidden),
+          canDouble: !me.doubled[match.round],
+          offers: match.phase === "pick" ? me.offers : null,
+          categories: match.phase === "answer" ? me.picked : null,
+          moves: movesOf(match, viewer),
+        }
+      : null,
+    end: match.phase === "end" ? { lists: match.players.map(({ id, lists }) => ({ player: id, lists })), best: bestRead(match) } : null,
+  };
+}
+
+// Who won most with one other player's cards.
+function bestRead(match: Match): NonNullable<MatchView["end"]>["best"] {
+  const reads = match.players.flatMap((p) => Object.entries(p.reads).map(([writer, won]) => ({ reader: p.id, writer: Number(writer), won })));
+  return reads.reduce<(typeof reads)[number] | null>((best, read) => (best && best.won >= read.won ? best : read), null);
+}

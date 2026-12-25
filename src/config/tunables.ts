@@ -98,6 +98,9 @@ export const AUTH_LIMITS = {
   live_make: { limit: 10, windowSeconds: 60 * 60 },
   live_try: { limit: 30, windowSeconds: 5 * 60 },
   live_write: { limit: 60, windowSeconds: 60 },
+  // A seat's moves in a match, apart from its chat (docs/milestones/M33-33c-match.md, Numbers; approved by the human,
+  // 2026-12-25, "Yes, build the match").
+  live_move: { limit: 60, windowSeconds: 60 },
 } as const;
 
 // Live rooms (docs/milestones/M33-33b-rooms.md, Numbers). The database's checks hold the same lengths and seats.
@@ -115,6 +118,37 @@ export const LIVE_COOKIE_SECONDS = 24 * 60 * 60; // docs/milestones/M33-33b-room
 export const LIVE_DRAWING_MAX_STROKES = 60; // docs/milestones/M33-33b-rooms.md, Numbers
 export const LIVE_DRAWING_MAX_POINTS = 3_000; // docs/milestones/M33-33b-rooms.md, Numbers
 export const LIVE_DRAWING_SIZE = 100; // docs/milestones/M33-33b-rooms.md, "A drawing is lines": whole numbers from 0 to 100
+
+// The Favorites match (docs/milestones/M33-favorites-live-game.md, Numbers; docs/milestones/M33-33c-match.md, Numbers).
+export const FAVORITES_LISTS = 3; // docs/milestones/M33-favorites-live-game.md, Numbers: X, categories written, picked and answered
+export const FAVORITES_TEXT_MAX_LENGTH = 24; // docs/milestones/M33-33c-match.md, Numbers: a category, an answer
+export const FAVORITES_SWAP_MAX = 2;
+export const FAVORITES_STACK_MIN = 2;
+export const FAVORITES_HAND = [9, 7, 6] as const; // docs/milestones/M33-favorites-live-game.md, Numbers: rounds 1 and 2, the final
+export const FAVORITES_TRICKS = 4; // docs/milestones/M33-favorites-live-game.md, Numbers: tricks a round
+export const FAVORITES_STACK_PAY = [2, 4, 7, 11, 16] as const; // docs/milestones/M33-favorites-live-game.md, Numbers: 2 to 6 cards
+// The even deal (docs/milestones/M33-favorites-live-game.md, The match, 5): 6 is the hated card.
+export const FAVORITES_OPENING = [1, 1, 2, 2, 3, 3, 4, 5, 6] as const; // docs/milestones/M33-favorites-live-game.md, Numbers
+export const FAVORITES_ROUND_2_DRAW = [1, 3] as const; // docs/milestones/M33-favorites-live-game.md, Numbers
+export const FAVORITES_REST = [2, 4, 4, 5, 5, 6, 6] as const; // docs/milestones/M33-favorites-live-game.md: what is left of three of each rank
+// How long each step's clock runs, and what the server adds before it closes a step a player acts in
+// (docs/milestones/M33-33c-match.md, "How it runs", 6).
+export const FAVORITES_STEP_MS = {
+  write: 60_000, // docs/milestones/M33-favorites-live-game.md, Numbers
+  pick: 45_000, // docs/milestones/M33-33c-match.md, Numbers: all three
+  answer: 200_000, // docs/milestones/M33-favorites-live-game.md, Numbers
+  deal: 4_000, // docs/milestones/M33-33c-match.md, Numbers: round 1's opening card
+  trick: 20_000, // docs/milestones/M33-favorites-live-game.md, Numbers
+  reveal: 10_000, // docs/milestones/M33-33c-match.md, Numbers: a trick's reveal
+  objective: 15_000, // docs/milestones/M33-favorites-live-game.md, Numbers
+  landing: 2_600, // docs/milestones/M33-33c-match.md, Numbers
+  swap: 20_000, // docs/milestones/M33-favorites-live-game.md, Numbers
+  stack: 45_000, // docs/milestones/M33-favorites-live-game.md, Numbers
+} as const;
+export const FAVORITES_GRACE_MS = 2_000; // docs/milestones/M33-33c-match.md, Numbers
+// The Stack's reveal, by the mock's pauses (docs/research/mocks/33a/favorites-scribble.html, stackPhase): before the first
+// card; each card's wait, longer by `more` each time; the turn itself; a pause when a stack falls or stands; the end.
+export const FAVORITES_STACK_REVEAL_MS = { before: 2_200, card: 900, more: 260, turn: 650, settle: 1_300, after: 4_200 } as const; // docs/research/mocks/33a/favorites-scribble.html
 
 
 // Offbeat's game screen (docs/milestones/M14-14a-2b-game-screen.md, Numbers): the chart of points covers

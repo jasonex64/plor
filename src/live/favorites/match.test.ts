@@ -1,0 +1,245 @@
+// Whole matches of the Favorites engine (docs/milestones/M33-33c-match.md, Acceptance criteria): the deal, who is shown
+// what, replay, and that no seat's view holds what it may not. The card rules alone are in rules.test.ts.
+import { createHash } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { FAVORITES_LISTS, FAVORITES_OPENING, FAVORITES_REST, FAVORITES_ROUND_2_DRAW, LIVE_MIN_PLAYERS, LIVE_SEATS } from "@/config/tunables";
+import { close, isIn, move, movesOf, RAN_OUT, startMatch, stepMs, type Match } from "./match";
+import { roundPlan } from "./rules";
+import type { Move, Phase, ShownCard } from "./state";
+import { viewFor, type StateView } from "./view";
+
+// The 1,000 of the ticket were run once (docs/milestones/M33-33c-match.md, Evidence); every run plays a hundred, for speed.
+const SEEDS = 100;
+const WATCHER = 999;
+const seedOf = (n: number) => createHash("sha256").update(`match ${n}`).digest("hex");
+const CATEGORIES = Array.from({ length: 120 }, (_, i) => `Database ${i}`);
+const idsOf = (size: number) => Array.from({ length: size }, (_, i) => 11 + i * 7);
+const sizes = Array.from({ length: LIVE_SEATS - LIVE_MIN_PLAYERS + 1 }, (_, i) => LIVE_MIN_PLAYERS + i);
+
+// A small generator of its own, so the players' choices don't lean on the engine's chance.
+function dice(seed: number) {
+  let a = seed * 2654435761;
+  return (n: number) => {
+    a = (Math.imul(a ^ (a >>> 15), 2246822519) + 0x6d2b79f5) >>> 0;
+    return (a >>> 8) % n;
+  };
+}
+
+const ranksOf = (cards: ShownCard[]) => cards.map((c) => c.rank);
+const sorted = (ranks: readonly number[]) => [...ranks].sort();
+
+// A legal move of a player who picks at random, or null when the step asks nothing of them.
+function anyMove(match: Match, id: number, roll: (n: number) => number): Move | null {
+  const { hand, doubled } = match.players.find((p) => p.id === id)!;
+  const cards = (n: number) => {
+    const from = hand.map((c) => c.id);
+    return Array.from({ length: n }, () => from.splice(roll(from.length), 1)[0]);
+  };
+  switch (match.phase) {
+    case "write":
+      return { do: "write", categories: Array.from({ length: FAVORITES_LISTS }, (_, n) => (roll(6) ? `By ${id} ${n}` : "")) };
+    case "pick":
+      return { do: "pick", n: movesOf(match, id).length, which: roll(2) as 0 | 1 };
+    case "answer":
+      return { do: "answer", lists: Array.from({ length: FAVORITES_LISTS }, (_, n) => Array.from({ length: 6 }, (_, i) => (roll(9) ? `${id}/${n}/${i + 1}` : ""))) };
+    case "trick":
+      return { do: "play", cards: cards(roundPlan(match.round, match.round ? match.objective! : "best").need), double: !doubled[match.round] && roll(3) === 0 };
+    case "objective":
+      return match.picker === id ? { do: "objective", which: roll(2) as 0 | 1 } : null;
+    case "swap":
+      return { do: "swap", cards: cards(roll(3)) };
+    case "stack":
+      return { do: "stack", cards: cards(2 + roll(5)) };
+    case "end":
+      return null;
+    default:
+      return { do: "next" };
+  }
+}
+
+type Log = ({ player: number; move: Move } | "close")[];
+
+// Plays a match to its end, everyone moving at random and one in seven missing a step. seen: called with every state.
+function playOut(n: number, size: number, seen: (match: Match) => void = () => {}) {
+  const roll = dice(n * 10 + size);
+  const ids = idsOf(size);
+  const log: Log = [];
+  const phases: Phase[] = [];
+  let match = startMatch(seedOf(n), ids, CATEGORIES, []);
+  seen(match);
+  while (match.phase !== "end") {
+    phases.push(match.phase);
+    for (const id of ids) {
+      while (!isIn(match, id) && roll(7)) {
+        const made = anyMove(match, id, roll)!;
+        match = move(match, id, made)!;
+        log.push({ player: id, move: made });
+        seen(match);
+      }
+    }
+    match = close(seedOf(n), match);
+    log.push("close");
+    seen(match);
+  }
+  return { match, log, phases, ids };
+}
+
+const ROUND = (tricks: number) => Array.from({ length: tricks }, (): Phase[] => ["trick", "reveal"]).flat();
+const steps = (round2: number): Phase[] => ["write", "pick", "answer", "deal", ...ROUND(4), "objective", "landing", "swap", ...ROUND(round2), "swap", "landing", "stack", "stackReveal"];
+
+describe.each(sizes)("a match of %i", (size) => {
+  it(`deals evenly, shows nobody their own, and ends, for ${SEEDS} seeds`, () => {
+    for (let n = 0; n < SEEDS; n++) {
+      const problems: string[] = [];
+      const check = (ok: boolean, what: string) => ok || problems.push(`${what}, seed ${n}`);
+      let round2 = 4;
+      const rests = new Set<string>();
+      const { match, phases } = playOut(n, size, (m) => {
+        if (m.phase === "pick" && !Object.keys(m.moves).length) {
+          const offers = m.players.flatMap((p) => p.offers.flat().map((o) => ({ ...o, to: p.id })));
+          const theirs = offers.filter((o) => o.text.startsWith("By "));
+          check(theirs.every((o) => !o.text.startsWith(`By ${o.to} `)), "nobody is offered their own category");
+          check(sorted(theirs.map((o) => o.text as never)).join() === sorted(m.players.flatMap((p) => p.written.filter(Boolean)) as never[]).join(), "each written category is offered once");
+          const plors = offers.filter((o) => o.text.startsWith("Database")).map((o) => o.text);
+          check(new Set(plors).size === plors.length && plors.length + theirs.length === size * FAVORITES_LISTS * 2, "database offers don't repeat");
+        }
+        if (m.phase === "deal" && !Object.keys(m.moves).length) {
+          for (const p of m.players) {
+            check(sorted(ranksOf(p.hand)).join() === sorted(FAVORITES_OPENING).join(), "the opening hand's ranks");
+            check(ranksOf(p.draw).join() === FAVORITES_ROUND_2_DRAW.join(), "the draw before round 2");
+            check(sorted(ranksOf(p.rest)).join() === sorted(FAVORITES_REST).join(), "the rest's ranks");
+            rests.add(ranksOf(p.rest).join());
+            check([...p.hand, ...p.draw, ...p.rest].every((c) => c.writer !== p.id), "nobody is dealt their own card");
+          }
+          const all = m.players.flatMap((p) => [...p.hand, ...p.draw, ...p.rest]);
+          check(new Set(all.map((c) => c.id)).size === size * 18, "every card is dealt once");
+          check(all.every((c) => c.text === RAN_OUT || c.text.endsWith(`/${c.rank}`)), "a card's rank is its place in the list");
+        }
+        if (m.phase === "landing" && m.objective) round2 = m.objective === "pairs" ? 2 : 4;
+      });
+      check(rests.size === 1, "everyone shares the order of the rest");
+      check(phases.join() === steps(round2).join(), "the steps");
+      check(match.players.every((p) => p.rest.length <= 4 && p.draw.length === 0), "the piles");
+      expect(problems).toEqual([]);
+    }
+  });
+});
+
+describe("a match", () => {
+  it("replays from its seed and moves to the very same state", () => {
+    for (let n = 0; n < 50; n++) {
+      const { match, log, ids } = playOut(n, sizes[n % sizes.length]);
+      // As the database keeps them: through JSON.
+      const again = (JSON.parse(JSON.stringify(log)) as Log).reduce<Match>(
+        (m, entry) => (entry === "close" ? close(seedOf(n), m) : move(m, entry.player, entry.move)!),
+        startMatch(seedOf(n), ids, CATEGORIES, []),
+      );
+      expect(JSON.stringify(again)).toBe(JSON.stringify(match));
+    }
+  });
+
+  it("goes on from JSON as from memory", () => {
+    const { match } = playOut(1, 4);
+    expect(JSON.parse(JSON.stringify(match))).toEqual(match);
+  });
+
+  it("ends when nobody does anything, on cards that say so", () => {
+    let match = startMatch(seedOf(1), idsOf(5), CATEGORIES, []);
+    while (match.phase !== "end") {
+      expect(stepMs(match)!.ms).toBeGreaterThan(0);
+      match = close(seedOf(1), match);
+    }
+    expect(stepMs(match)).toBeNull();
+    expect(match.players.every((p) => p.lists.length === FAVORITES_LISTS && p.lists.every((l) => l.items.every((t) => t === RAN_OUT)))).toBe(true);
+  });
+
+  it("offers a room's seen categories only once the fresh ones run out, and never one a player wrote", () => {
+    const start = startMatch(seedOf(2), idsOf(3), CATEGORIES.slice(0, 9), CATEGORIES.slice(9));
+    const written = move(start, idsOf(3)[0], { do: "write", categories: ["database 0", "x", "y"] })!;
+    const others = idsOf(3).slice(1).reduce((m, id) => move(m, id, { do: "write", categories: ["a", "b", "c"] })!, written);
+    const { offered } = close(seedOf(2), others);
+    expect(offered).toHaveLength(9);
+    expect(offered).not.toContain("Database 0");
+    expect(offered.filter((c) => CATEGORIES.indexOf(c) >= 9)).toHaveLength(1);
+  });
+
+  it("refuses a move twice, out of its step, by a watcher, or with cards that aren't theirs", () => {
+    const [a, b] = idsOf(3);
+    let match = startMatch(seedOf(3), idsOf(3), CATEGORIES, []);
+    const write: Move = { do: "write", categories: ["x", "y", "z"] };
+    expect(move(match, WATCHER, write)).toBeNull();
+    expect(move(match, a, { do: "next" })).toBeNull();
+    match = move(match, a, write)!;
+    expect(move(match, a, write)).toBeNull();
+    match = close(seedOf(3), match);
+    match = move(match, a, { do: "pick", n: 1, which: 1 })!;
+    expect(move(match, a, { do: "pick", n: 1, which: 0 })).toBeNull();
+    expect(move(match, a, { do: "pick", n: 0, which: 0 })).not.toBeNull();
+    while (match.phase !== "trick") match = close(seedOf(3), match);
+    const [mine, second] = match.players[0].hand.map((c) => c.id);
+    const theirs = match.players[1].hand[0].id;
+    const bad = expect.objectContaining({ code: "bad_request" });
+    expect(() => move(match, a, { do: "play", cards: [theirs], double: false })).toThrow(bad);
+    expect(() => move(match, a, { do: "play", cards: [mine, second], double: false })).toThrow(bad);
+    expect(() => move(match, b, { do: "play", cards: [], double: false })).toThrow(bad);
+    match = close(seedOf(3), move(match, a, { do: "play", cards: [mine], double: true })!);
+    match = close(seedOf(3), match);
+    expect(() => move(match, a, { do: "play", cards: [second], double: true })).toThrow(bad);
+    while (match.phase !== "swap") match = close(seedOf(3), match);
+    const hand = match.players[0].hand.map((c) => c.id);
+    expect(() => move(match, a, { do: "swap", cards: hand.slice(0, 3) })).toThrow(bad);
+    expect(() => move(match, a, { do: "swap", cards: [hand[0], hand[0]] })).toThrow(bad);
+    while (match.phase !== "stack") match = close(seedOf(3), match);
+    expect(() => move(match, a, { do: "stack", cards: [match.players[0].hand[0].id] })).toThrow(bad);
+  });
+});
+
+// Every string anywhere in a view, and every object that carries a rank.
+function walk(value: unknown, visit: (v: unknown) => void): void {
+  visit(value);
+  if (value && typeof value === "object") Object.values(value).forEach((v) => walk(v, visit));
+}
+
+describe("what a seat is told", () => {
+  it("holds no rank before its flip, no other hand, laid card or answer, and no pile, for a player or a watcher", () => {
+    let views = 0;
+    for (let n = 0; n < 60; n++) {
+      playOut(n, sizes[n % sizes.length], (match) => {
+        for (const viewer of [...match.players.map((p) => p.id), WATCHER]) {
+          const view: StateView = viewFor(match, viewer);
+          views++;
+          const shown = new Set((match.shown ?? []).flatMap((s) => s.cards.map((c) => c.id)));
+          const own = new Set(match.players.find((p) => p.id === viewer)?.hand.map((c) => c.id));
+          const elsewhere = new Set(match.players.flatMap((p) => [...p.hand, ...p.draw, ...p.rest]).map((c) => c.id).filter((id) => !own.has(id)));
+          walk(view, (v) => {
+            if (typeof v === "string" && elsewhere.has(v)) throw new Error(`a card that isn't theirs to see, in ${match.phase}`);
+            if (v && typeof v === "object" && "rank" in v && !shown.has((v as ShownCard).id)) throw new Error(`a rank before its flip, in ${match.phase}`);
+          });
+          if (match.phase !== "end") expect(view.end).toBeNull();
+          // Another player's move shows only in that they are in; their categories and lists not at all.
+          const text = JSON.stringify(view);
+          for (const p of match.players) {
+            if (p.id === viewer) continue;
+            for (const m of movesOf(match, p.id)) if (m.do === "write" || m.do === "answer") expect(text).not.toContain(m.do === "write" ? `By ${p.id} ` : `"${p.id}/`);
+          }
+          expect(Object.keys(view).sort()).toEqual(["end", "kind", "mine", "objective", "phase", "players", "round", "shown", "step", "trick"]);
+          expect(view.players.every((p) => Object.keys(p).sort().join() === "id,in,score")).toBe(true);
+          if (viewer === WATCHER) expect(view.mine).toBeNull();
+        }
+      });
+    }
+    expect(views).toBeGreaterThan(5000);
+  });
+
+  it("puts new cards anywhere in the hand, so their place doesn't tell them from the old", () => {
+    const places = new Set<number>();
+    for (let n = 0; n < 200; n++) {
+      let match = startMatch(seedOf(n), idsOf(3), CATEGORIES, []);
+      while (match.phase !== "swap") match = close(seedOf(n), match);
+      const one = match.players[0].draw[0].id;
+      match = close(seedOf(n), match);
+      places.add(match.players[0].hand.findIndex((c) => c.id === one));
+    }
+    expect([...places].sort()).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+});

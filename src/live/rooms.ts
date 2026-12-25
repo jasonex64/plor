@@ -16,9 +16,9 @@ export type Visitor = { hash: string; userId: string | null };
 // A seat found: the room's ID and the player's in it.
 export type Seat = { roomId: number; playerId: number };
 
-const nudge = (db: Db, roomId: number) => db.query("select private.nudge_live_room($1)", [roomId]);
+export const nudge = (db: Db, roomId: number) => db.query("select private.nudge_live_room($1)", [roomId]);
 
-async function inTransaction<T>(pool: Pool, fn: (client: PoolClient) => Promise<T>): Promise<T> {
+export async function inTransaction<T>(pool: Pool, fn: (client: PoolClient) => Promise<T>): Promise<T> {
   const client = await pool.connect();
   let broken = false;
   try {
@@ -56,7 +56,7 @@ export function makeRoom(pool: Pool, visitor: Visitor, name: string): Promise<st
       );
       made = rows[0];
     }
-    await sit(client, Number(made.id), visitor, name);
+    await sit(client, Number(made.id), visitor, name, null);
     await settleHost(client, Number(made.id));
     return made.code;
   });
@@ -64,37 +64,70 @@ export function makeRoom(pool: Pool, visitor: Visitor, name: string): Promise<st
 
 // Joins a room by its code: a seat in the first free colour, or, with every seat taken, a place to watch. Someone who
 // already holds a seat keeps it, someone who left or watches gets a free one, and someone the host removed, by this
-// browser or this account, is refused. The room's row is locked, so two joining at once never get one colour.
+// browser or this account, is refused. With all of them held, the one whose player has been gone longest is freed, if any
+// is gone. During a match no seat changes hands: a player of it comes back to their own, and anyone else watches
+// (docs/milestones/M33-33c-match.md, Seats). The room's row is locked, so two joining at once never get one colour.
 export function joinRoom(pool: Pool, visitor: Visitor, code: string, name: string): Promise<Seat> {
   return inTransaction(pool, async (client) => {
     const { rows } = await client.query<{ id: string }>("select id from private.live_room where code = $1 for update", [code]);
     if (!rows[0]) throw new AppError("room_not_found", STATUS.notFound);
     const roomId = Number(rows[0].id);
+    const players = await matchPlayers(client, roomId);
     const { rowCount: removed } = await client.query(
       "select from private.live_player where room_id = $1 and gone = 'removed' and (token_hash = $2 or user_id = $3)",
       [roomId, visitor.hash, visitor.userId],
     );
     if (removed) throw new AppError("removed", STATUS.forbidden);
-    const playerId = await sit(client, roomId, visitor, name);
+    if (!players) await freeSeat(client, roomId, visitor);
+    const playerId = await sit(client, roomId, visitor, name, players);
     await settleHost(client, roomId);
     await nudge(client, roomId);
     return { roomId, playerId };
   });
 }
 
-async function sit(client: PoolClient, roomId: number, visitor: Visitor, name: string): Promise<number> {
+// The room's row held, so that nobody joins or starts meanwhile, and its host's ID.
+export async function lockRoom(client: PoolClient, roomId: number): Promise<number | null> {
+  const { rows } = await client.query<{ hostId: number | null }>("select host_id::int as \"hostId\" from private.live_room where id = $1 for update", [roomId]);
+  return rows[0].hostId;
+}
+
+// The player IDs of the room's match, or null in the lobby.
+async function matchPlayers(client: PoolClient, roomId: number): Promise<number[] | null> {
+  const { rows } = await client.query<{ ids: number[] }>(
+    `select array(select (p->>'id')::int from jsonb_array_elements(state->'players') as p) as ids
+     from private.live_match where room_id = $1 and ended_at is null`,
+    [roomId],
+  );
+  return rows[0]?.ids ?? null;
+}
+
+// With every seat held, takes back the one whose player has been gone longest, unless the visitor already holds one.
+async function freeSeat(client: PoolClient, roomId: number, visitor: Visitor): Promise<void> {
+  await client.query(
+    `update private.live_player set colour = null where id = (
+       select p.id from private.live_player p where p.room_id = $1 and p.gone is null and p.colour is not null and ${AWAY}
+       order by p.seen_at, p.id limit 1)
+     and (select count(*) from private.live_player t where t.room_id = $1 and t.gone is null and t.colour is not null) = $3
+     and not exists (select from private.live_player t where t.room_id = $1 and t.token_hash = $4 and t.gone is null and t.colour is not null)`,
+    [roomId, LIVE_GONE_SECONDS, LIVE_SEATS, visitor.hash],
+  );
+}
+
+// players: the room's match's, or null in the lobby.
+async function sit(client: PoolClient, roomId: number, visitor: Visitor, name: string, players: number[] | null): Promise<number> {
   const { rows } = await client.query<{ id: string }>(
     `insert into private.live_player as p (room_id, token_hash, user_id, name, colour)
      values ($1, $2, $3, $4, (
        select min(c) from generate_series(0, $5::int - 1) as c
-       where not exists (select from private.live_player t where t.room_id = $1 and t.gone is null and t.colour = c)))
+       where $6::int[] is null and not exists (select from private.live_player t where t.room_id = $1 and t.gone is null and t.colour = c)))
      on conflict (room_id, token_hash) do update set
        user_id = excluded.user_id, name = excluded.name, seen_at = statement_timestamp(), gone = null,
-       colour = case when p.gone is null and p.colour is not null then p.colour else excluded.colour end,
+       colour = case when p.id = any($6) or p.gone is null and p.colour is not null then p.colour else excluded.colour end,
        joined_at = case when p.gone is null and p.colour is not null then p.joined_at else statement_timestamp() end
      where p.gone is distinct from 'removed'
      returning id`,
-    [roomId, visitor.hash, visitor.userId, name, LIVE_SEATS],
+    [roomId, visitor.hash, visitor.userId, name, LIVE_SEATS, players],
   );
   // The host removed them since the join's own check: the removal stands.
   if (!rows[0]) throw new AppError("removed", STATUS.forbidden);
@@ -102,7 +135,7 @@ async function sit(client: PoolClient, roomId: number, visitor: Visitor, name: s
 }
 
 // Someone in the room but unheard of for LIVE_GONE_SECONDS ($2 in both queries below).
-const AWAY = "p.seen_at < statement_timestamp() - make_interval(secs => $2)";
+export const AWAY = "p.seen_at < statement_timestamp() - make_interval(secs => $2)";
 
 // When the room has no host, or its host left, was removed or has been gone too long, the player there longest takes over.
 // With nobody to take over, it stays as it is. Answers whether it changed. One statement, so two pages asking at once
@@ -141,8 +174,8 @@ export async function stillHere(db: Db, seat: Seat): Promise<void> {
   if (await settleHost(db, seat.roomId)) await nudge(db, seat.roomId);
 }
 
-// The room as this seat may see it. Someone the host removed takes their messages and drawing with them.
-export async function roomFor(db: Db, seat: Seat, listen: { url: string; publishableKey: string }): Promise<LiveRoom> {
+// The room as this seat may see it, but for its match (src/live/matches.ts, matchFor). Someone the host removed takes their messages and drawing with them.
+export async function roomFor(db: Db, seat: Seat, listen: { url: string; publishableKey: string }): Promise<Omit<LiveRoom, "match">> {
   const { rows } = await db.query<{ code: string; topic: string; hostId: number | null; players: LivePlayer[]; chat: LiveMessage[] }>(
     `select r.code, r.topic, r.host_id::int as "hostId",
        (select coalesce(json_agg(json_build_object('id', p.id, 'name', p.name, 'username', f.username, 'colour', p.colour,

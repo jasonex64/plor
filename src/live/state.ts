@@ -1,5 +1,6 @@
 // What the live routes and the room's page say to each other (docs/milestones/M33-33b-rooms.md). No server imports, so
 // both sides use it.
+import type { MatchView } from "./favorites/state";
 
 // A drawing: strokes, each a list of [x, y] points, whole numbers from 0 to LIVE_DRAWING_SIZE.
 export type Drawing = [number, number][][];
@@ -29,6 +30,8 @@ export type LiveRoom = {
   chat: LiveMessage[];
   // Where the page listens for "something changed": the project's address and public key, and the room's own topic.
   listen: { url: string; publishableKey: string; topic: string };
+  // The match being played, or null in the lobby (docs/milestones/M33-33c-match.md).
+  match: MatchView | null;
 };
 
 // The drawings in a room by player ID, each with the `art` it is.
