@@ -52,7 +52,7 @@ rocket=g(4,10,-20,rc(0,-3,18,6,'#e2483d',2)+p('M18 -3L25 0L18 3Z',YL)+p('M0 -3L-
 add('fire','Fireworks','Legendary',ring('ff-fire',NV,6)+f'\n.f-ff-fire .gl{{inset:-2.500px;border:1.500px solid {YL};border-radius:13.500px}}\n.f-ff-fire .dt{{inset:-8.500px;border:2px dotted {YL};border-radius:19.500px}}',
  RG+'<span class="dec gl"></span><span class="dec dt"></span>'+svg('top:-20px;left:-12px',26,26,burst(13,13,11,'#e2483d',10,YL))+svg('top:-20px;right:-12px',26,26,burst(13,13,11,'#3f8fd0',10,'#bfe3fb'))
  +svg('top:-20px;left:24px',60,20,burst(10,10,8,YL,8)+burst(32,9,6,'#f08fb5',8)+burst(50,11,7,'#49b369',8))+svg('top:-20px;right:24px',60,20,burst(10,11,7,'#8b5bd6',8)+burst(30,9,6,YL,8)+burst(50,10,8,'#f08a24',8))
- +svg('bottom:-20px;right:-8px',42,20,sparkler)+svg('bottom:-20px;left:0',34,20,rocket)+svg('bottom:-19px;left:50px',40,18,burst(9,9,7,'#3f8fd0',8)+burst(29,9,6,'#e2483d',8))+svg('bottom:-19px;right:50px',40,18,burst(9,9,6,'#49b369',8)+burst(29,9,7,YL,8)))
+ +svg('bottom:-20px;right:-8px',42,20,sparkler)+svg('bottom:-20px;left:14px',34,20,rocket)+svg('bottom:-19px;left:50px',40,18,burst(9,9,7,'#3f8fd0',8)+burst(29,9,6,'#e2483d',8))+svg('bottom:-19px;right:50px',40,18,burst(9,9,6,'#49b369',8)+burst(29,9,7,YL,8)))
 # 80 Pickleball (flat)
 PG,PB='#2f8f6b','#3f8fd0'
 def paddle(c,c2): return g(0,0,0,rc(0,5,12,5,'#55556a',2)+''.join(rc(2+k*3,5,1,5,'#8a93a0') for k in range(3))+rc(10,0,26,15,c2,6)+rc(11.500,1.500,23,12,c,5))

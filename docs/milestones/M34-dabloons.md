@@ -52,6 +52,7 @@ Claude's calls, for the human to change:
 - **34g, the human's review of the live shop** (2026-12-25). Its own section is below.
 - **34h, the founder's frame** (2026-12-25). Its own section is below.
 - **34i, frames on comments and on the week's board** (2026-12-25). Its own section is below.
+- **34j, frame art kept inside 12px at a row's sides** (2026-12-25, on 34i's PR 394, because the session's commit hook wants nothing left uncommitted). The human, 2026-12-25: "I don't want it ever extending the border of the like shop screen and bleeding into the other one. So like make sure you take an audit on all the frames that could bleed outside it and just make sure it doesn't bleed outside it". Who uses this: every player who sees a framed row or the shop. What breaks without it: 56 of the 126 frames painted more than 12px past a side (Ocean wave 56px), over the shop card's edge. 12 is the shop list's side padding (`src/app/shop.module.css`, `.goods`). `kit.py`'s `tuck()` moves side pieces in and seats tall ones on a corner; `measure.mjs` now fails a frame over 12px at a side as well as 20px above or below. Evidence: `node measure.mjs F1 F2 F3 F4 F5 F6 F7 F12` exits 1 with "56" on the old drawings and 0 on the new; `npx vitest run src/app/frame-art.test.ts src/app/colors.test.ts`, 2,901 passed. Removes: nothing, the height-only measurement became the two-way one. Not reviewed by the `reviewer` agent yet; the human has not judged the new look.
 
 ## Source
 - The human's words and answers above.
