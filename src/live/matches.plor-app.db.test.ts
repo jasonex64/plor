@@ -1,7 +1,7 @@
 // The Favorites match as plor_app really plays it (docs/milestones/M33-33c-match.md): deadlines, who is waited for, seats,
 // and eight players at the same moment. Locally the routes connect as postgres (ROADMAP), so this file's pool switches each
 // connection to plor_app. The rules are src/live/favorites/'s tests'. The rooms made here are removed at the end.
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { FAVORITES_GRACE_MS, FAVORITES_STEP_MS, FAVORITES_TIMER, LIVE_SEATS } from "@/config/tunables";
@@ -9,14 +9,17 @@ import { hashKey } from "@/lib/auth-limits";
 import { close, move, startMatch, type Match } from "./favorites/match";
 import { DEFAULT_SETTINGS, type Move, type Settings } from "./favorites/state";
 import { advance, matchFor, playMove, setSettings, start, toLobby } from "./matches";
+import { liveRecord } from "./results";
 import { joinRoom, leave, makeRoom, removePlayer, requireSeat, roomFor, type Seat, type Visitor } from "./rooms";
 import { localStack } from "../../scripts/slot.ts";
 
 const admin = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 2 });
 const app = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 10, options: "-c role=plor_app" });
 const made: string[] = [];
+const users: string[] = [];
 afterAll(async () => {
   await admin.query("delete from private.live_room where code = any($1)", [made]);
+  await admin.query("delete from auth.users where id = any($1)", [users]);
   await admin.end();
   await app.end();
 });
@@ -325,6 +328,46 @@ describe("seats", () => {
     // Someone who holds a seat and joins again takes nobody's.
     await join("Ann", friends[0].visitor);
     expect(await colourOf(friends[1].seat)).not.toBeNull();
+  });
+});
+
+describe("a match's result", () => {
+  // Accounts for Ann and Bo, whose seats are guests' until then.
+  const accounts = async () => {
+    const ids = [randomUUID(), randomUUID()];
+    users.push(...ids);
+    for (const [i, id] of ids.entries()) {
+      await admin.query("insert into auth.users (id, email) values ($1, $2)", [id, `${id}@example.test`]);
+      await admin.query("update private.live_player set user_id = $2 where id = $1", [friends[i].seat.playerId, id]);
+    }
+    return ids;
+  };
+  const scores = (all: number[]) =>
+    admin.query("update private.live_match set state = jsonb_set(state, '{players}', (select jsonb_agg(p.v || jsonb_build_object('score', ($2::int[])[p.n]) order by p.n) from jsonb_array_elements(state->'players') with ordinality as p (v, n))) where room_id = $1 and ended_at is null", [host.roomId, all]);
+  it("is kept once for each account still there, by place, first shared by a tie", async () => {
+    const [ann, bo] = await accounts();
+    await setSettings(app, host, { ...DEFAULT_SETTINGS, final: "off" });
+    await start(app, host);
+    while ((await stored()).state.phase !== "end") {
+      await scores([1, 90, 90, 95]);
+      await leave(app, friends[2].seat);
+      await timeUp();
+      await advance(app, host);
+    }
+    await advance(app, host);
+    const { rows } = await admin.query("select user_id, game, place, players from private.live_result where user_id = any($1) order by place", [[ann, bo]]);
+    expect(rows).toHaveLength(2);
+    // Cy, who left, was first: Ann and Bo are second, and neither has won.
+    expect(rows.map((r) => [r.game, r.place, r.players])).toEqual([["favorites", 2, 4], ["favorites", 2, 4]]);
+    expect(await liveRecord(app, ann)).toEqual({ played: 1, won: 0 });
+  });
+
+  it("isn't kept for a match the host ended early", async () => {
+    const [ann] = await accounts();
+    await start(app, host);
+    await until("trick");
+    await toLobby(app, host);
+    expect(await liveRecord(app, ann)).toEqual({ played: 0, won: 0 });
   });
 });
 

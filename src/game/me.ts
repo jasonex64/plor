@@ -9,12 +9,13 @@ import { settleLetterValuesRuns } from "./letter-values-places";
 import { readStats, type Stats } from "./offbeat";
 import { settleSubstringRuns } from "./substring-places";
 import { playedDays } from "./streak";
+import { liveRecord, type LiveRecord } from "@/live/results";
 
 // frame: the shop's frame the player wears, or none (docs/milestones/M34-dabloons.md, 34d). friends: how many friends the player has (docs/milestones/M29-declutter.md). bio: what they wrote about themself, or none (docs/milestones/M38-bios.md). since: the day the profile was made, by the Pacific day boundary. month: every day of today's month, oldest first,
 // whether the player started a run in any game that day (human, 2026-11-13: "Played or not") and the points of
 // their Offbeat day from the ledger, or null while it has none, for the calendar's text alternative (days after today included, so the
 // calendar can draw them). fragments: Fragments' card, its best and average score from its ledger rows
-// (a day's score is in once the day is closed, as Offbeat's best) and the days it was started; tilt: Tilt's, the same.
+// (a day's score is in once the day is closed, as Offbeat's best) and the days it was started; tilt: Tilt's, the same. live: the live matches played and won (docs/milestones/M33-33f-friends-in-live.md).
 export type Me = {
   username: string;
   frame: FrameId | null;
@@ -26,6 +27,7 @@ export type Me = {
   offbeat: { best: number | null; average: number | null };
   fragments: LedgerCard;
   tilt: LedgerCard;
+  live: LiveRecord;
 };
 type LedgerCard = { best: number | null; average: number | null; daysPlayed: number };
 
@@ -89,6 +91,7 @@ export async function getPlayerStats(db: Db, userId: string): Promise<{ me: Me; 
     offbeat: { best: stats.best, average: stats.average },
     fragments: fragments.card,
     tilt: tilt.card,
+    live: await liveRecord(db, userId),
   };
   return { me, recent: stats.days };
 }

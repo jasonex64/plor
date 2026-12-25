@@ -11,6 +11,7 @@ import { STATUS } from "@/lib/status";
 import { close, isIn, MATCH_VERSION, move, playerOf, startMatch, stepMs, type Match } from "./favorites/match";
 import { DEFAULT_SETTINGS, type MatchPlayer, type MatchView, type Move, type Settings } from "./favorites/state";
 import { viewFor } from "./favorites/view";
+import { keepResult } from "./results";
 import { AWAY, inTransaction, lockRoom, nudge, settleHost, type Seat } from "./rooms";
 
 const SEED_BYTES = 32; // docs/milestones/M33-33c-match.md, "How it runs", 1: 256 random bits
@@ -69,6 +70,7 @@ async function settle(client: PoolClient, roomId: number, row: Row): Promise<boo
     JSON.stringify(row.state),
     row.left,
   ]);
+  if (row.state.phase === "end") await keepResult(client, row.id, "favorites", row.state.players);
   return true;
 }
 

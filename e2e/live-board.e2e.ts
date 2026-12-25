@@ -217,6 +217,9 @@ test("Today opens one Realtime socket from 1200px", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await page.goto("/");
   await signInAndPick(page, "rs");
+  // Left before counting: the page signed in on may open its own socket only now, which isn't the one asked about (seen on
+  // main after #377, 2026-12-25; openBoard leaves for the same reason, 30 to 70 ms too late for this count).
+  await page.goto("about:blank");
   const sockets: string[] = [];
   page.on("websocket", (ws) => void (ws.url().includes("/realtime/v1") && sockets.push(ws.url())));
   await openBoard(page, "/");

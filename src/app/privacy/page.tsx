@@ -57,6 +57,13 @@ export default function Privacy() {
           a day, it is deleted with everything in it, the next time anyone makes a room. We also count recent rooms made and
           codes tried by a scrambled form of your IP address, never the address itself.
         </li>
+        {/* docs/milestones/M33-33f-friends-in-live.md, acceptance criterion 7. */}
+        <li>
+          <strong>Live rooms and your friends:</strong> with an account, your friends can see when you are in a live room and
+          can join it, and people in a room can invite their friends and the members of their groups. An invite is deleted with its room. We
+          keep how each match you play to the end went: your place, how many played and when. You and your friends see how many you
+          have played and won, and it goes when your account does.
+        </li>
         <li>
           <strong>Your friends:</strong> who you are friends with. Your friends can see your username and your display
           name if you set one.

@@ -23,6 +23,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { LIVE_GONE_SECONDS } from "@/config/tunables";
 import { INVITE_CODE } from "@/friends/invite-code";
 import { api } from "@/lib/api-client";
 import type { ClockState } from "@/game/clock-state";
@@ -56,6 +57,8 @@ import { ClockBar, MeAdminLink, Shell } from "./shell";
 import { ShopScreen } from "./shop";
 import styles from "./today.module.css";
 import { UndoProvider } from "./undo";
+import { LiveFriends } from "./live-friends";
+import { useWhileVisible } from "./while-visible";
 import { BACK } from "./slide";
 import { PAGE_BACK } from "./page-back";
 import kit from "./kit.module.css";
@@ -91,6 +94,10 @@ function feedBeside(path: string, lost: boolean): boolean {
 const PENDING_INVITE = "plor.pendingInvite";
 const INVITE_PATH = /^\/g\/(.+)$/;
 
+// How often a page that can be seen asks how many live rooms the player is asked into: whoever sent an invite counts as
+// gone after as long (docs/milestones/M33-33f-friends-in-live.md, Numbers).
+const INVITES_MS = LIVE_GONE_SECONDS * 1000;
+
 // What the frame shares with the page inside it: the profile, null until it loads (or when loading it failed, loadError).
 // requestsChanged: a friend request or a group invite was answered on the page, so the Friends and Groups tabs' counts are
 // read again (M17 17a, D6; M37).
@@ -103,6 +110,8 @@ type FrameState = {
   requestsChanged: () => void;
   // A frame was bought on the page, so the shell reads the dabloons again (docs/milestones/M34-dabloons.md, 34d).
   dabloonsSpent: () => void;
+  // An invite to a live room was ignored on the page, so the Live tab's number is read again (M33 33f).
+  invitesChanged: () => void;
 };
 const FrameContext = createContext<FrameState | null>(null);
 
@@ -113,10 +122,10 @@ function useFrame(): FrameState {
 }
 
 // For the sections inside Signed, which renders them only for a player with a username.
-function usePlayer(): { player: Player; timeUps: number; reloadStreak: () => void; requestsChanged: () => void; dabloonsSpent: () => void } {
-  const { me, timeUps, reloadStreak, requestsChanged, dabloonsSpent } = useFrame();
+function usePlayer(): { player: Player; timeUps: number; reloadStreak: () => void; requestsChanged: () => void; dabloonsSpent: () => void; invitesChanged: () => void } {
+  const { me, timeUps, reloadStreak, requestsChanged, dabloonsSpent, invitesChanged } = useFrame();
   if (!me?.signedIn || me.username === null) throw new Error("a player section rendered outside Signed");
-  return { player: me, timeUps, reloadStreak, requestsChanged, dabloonsSpent };
+  return { player: me, timeUps, reloadStreak, requestsChanged, dabloonsSpent, invitesChanged };
 }
 
 // The frame reads no address-bar hooks itself, so the page inside it is in the served HTML (Google's brand check, M02
@@ -155,6 +164,8 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
   const requestsChanged = useCallback(() => setRequestsVersion((n) => n + 1), []);
   const [purchases, setPurchases] = useState(0);
   const dabloonsSpent = useCallback(() => setPurchases((n) => n + 1), []);
+  const [invitesVersion, setInvitesVersion] = useState(0);
+  const invitesChanged = useCallback(() => setInvitesVersion((n) => n + 1), []);
   const reloadStreak = useCallback(() => {
     setStreakError(null);
     api<Me>("/api/profile", { method: "GET" }).then(read, (err) => setStreakError(errorText(err)));
@@ -181,7 +192,7 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
 
   const player = me?.signedIn && me.username !== null ? me : null;
   return (
-    <FrameContext value={{ me, loadError, loadMe, timeUps, reloadStreak, requestsChanged, dabloonsSpent }}>
+    <FrameContext value={{ me, loadError, loadMe, timeUps, reloadStreak, requestsChanged, dabloonsSpent, invitesChanged }}>
       {/* The page's one "Loading", for every skeleton in it (src/app/skeleton.tsx). */}
       <LoadingStatus>
         {/* Around the feed's column too, which holds comments (14b-6b). */}
@@ -195,11 +206,13 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
               timeUps={timeUps}
               streakError={streakError}
               requestsVersion={requestsVersion}
-              shell={({ requests, groupInvites }) =>
+              invitesVersion={invitesVersion}
+              shell={({ requests, groupInvites, roomInvites }) =>
                 player && (
                   <Shell
                     requests={requests}
                     groupInvites={groupInvites}
+                    roomInvites={roomInvites}
                     dabloonChanges={timeUps + purchases}
                     lost={lost}
                     admin={player.admin}
@@ -223,9 +236,9 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
 }
 
 // The frame's parts that read the address: the shell (its current tab), the clock bar away from the game screen, the
-// friends feed's column, the invite remembered across a Google sign-in, and the counts on the Friends and Groups tabs,
+// friends feed's column, the invite remembered across a Google sign-in, and the counts on the Friends, Groups and Live tabs,
 // read on each page (docs/milestones/M17-profiles-and-friend-requests.md, 17a; answer 14, D6).
-function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requestsVersion, shell }: {
+function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requestsVersion, invitesVersion, shell }: {
   lost: boolean;
   signedIn: boolean;
   player: Player | null;
@@ -233,7 +246,8 @@ function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requ
   timeUps: number;
   streakError: string | null;
   requestsVersion: number;
-  shell: (waiting: { requests: number; groupInvites: number }) => ReactNode;
+  invitesVersion: number;
+  shell: (waiting: { requests: number; groupInvites: number; roomInvites: number }) => ReactNode;
 }) {
   const path = usePathname();
   const router = useRouter();
@@ -271,12 +285,29 @@ function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requ
       (err) => setRequestsError(errorText(err)),
     );
   }, [playing, path, requestsVersion]);
+  // The Live tab's: again on each page and after one is ignored, and while the page can be seen, as an invite is only
+  // worth something now.
+  const [roomInvites, setRoomInvites] = useState(0);
+  const [invitesError, setInvitesError] = useState<string | null>(null);
+  const readInvites = useCallback(() => {
+    void path;
+    void invitesVersion;
+    api<{ count: number }>("/api/live/invites/count", { method: "GET" }).then(
+      (r) => {
+        setRoomInvites(r.count);
+        setInvitesError(null);
+      },
+      (err) => setInvitesError(errorText(err)),
+    );
+  }, [path, invitesVersion]);
+  useWhileVisible(readInvites, INVITES_MS, playing);
 
   if (!player) return null;
   return (
     <>
-      {shell(waiting)}
+      {shell({ ...waiting, roomInvites })}
       {requestsError && <p role="alert">{requestsError}</p>}
+      {invitesError && <p role="alert">{invitesError}</p>}
       {/* Away from the game screen, a question left in play keeps its clock in view (M14 L18). */}
       {path !== GAME.path && <ClockBar onTimeUp={timeUp} />}
       {streakError && <p role="alert">{streakError}</p>}
@@ -361,6 +392,12 @@ export function TodayTab() {
 export function FriendsTab() {
   const { requestsChanged } = usePlayer();
   return <Friends onRequestsChanged={requestsChanged} />;
+}
+
+// The Live tab's part for a player signed in: the friends in a room now (docs/milestones/M33-33f-friends-in-live.md).
+export function FriendsInRooms() {
+  const { invitesChanged } = usePlayer();
+  return <LiveFriends onInvitesChanged={invitesChanged} />;
 }
 
 export function MeTab() {
