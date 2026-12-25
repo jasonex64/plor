@@ -1,15 +1,15 @@
 // The Planted match as one seat may see it (docs/milestones/M36-36b-match.md, "What a page is never told"): built up from
 // what may be shown, never the state with things taken out, so a new field stays hidden until someone adds it here.
 import { PLANTED_FEATURED, PLANTED_MAX_CHARS } from "@/config/tunables";
-import { PASSAGES } from "./content";
+import type { Clippings } from "./clippings";
 import { beatsNow, canKudos, givenTo, groupNow, groupOf, isIn, marksOn, needOf, playerOf, readersNow, tapsOf, type Match } from "./match";
 import { bestWriters, giverOf, rivalBonus, takerOf } from "./rules";
 import type { Clipping, Featured, Part, PlantedView } from "./state";
 
 // A group's clipping: its story with a gap for each of its players in turn, and no gap for a third who isn't there.
 // text: what to show in a player's gap.
-export function clippingOf(match: Match, group: number[], text: (writer: number) => string | null): Clipping {
-  const { head, body } = PASSAGES[match.r.passages[match.r.groups.indexOf(group)]];
+export function clippingOf(match: Match, clippings: Clippings, group: number[], text: (writer: number) => string | null): Clipping {
+  const { head, body } = clippings.get(match.r.passages[match.r.groups.indexOf(group)])!;
   const parts: Part[] = [];
   body.split(/\s*\{([ABC])\}\s*/).forEach((piece, i) => {
     if (i % 2 === 0) {
@@ -36,12 +36,12 @@ function featured(match: Match): Featured[] {
     .slice(0, PLANTED_FEATURED);
 }
 
-// viewer: a player's ID, or anyone else's for someone watching.
-export function viewFor(match: Match, viewer: number): StateView {
+// viewer: a player's ID, or anyone else's for someone watching. clippings: the round's.
+export function viewFor(match: Match, viewer: number, clippings: Clippings): StateView {
   const { r, phase } = match;
   const me = playerOf(match, viewer);
   const reading = phase === "guess" || phase === "review";
-  const pasted = (group: number[]) => clippingOf(match, group, (writer) => r.plays[writer].text);
+  const pasted = (group: number[]) => clippingOf(match, clippings, group, (writer) => r.plays[writer].text);
   const writer = phase === "review" ? groupNow(match)[r.sentence] : null;
   const mine = (): NonNullable<StateView["mine"]> => {
     const group = groupOf(match, viewer);
@@ -53,7 +53,7 @@ export function viewFor(match: Match, viewer: number): StateView {
       write:
         phase === "write"
           ? {
-              clipping: clippingOf(match, group, () => null),
+              clipping: clippingOf(match, clippings, group, () => null),
               clean,
               offer: clean ? [] : given ? [given] : r.offers[viewer],
               need: needOf(match, viewer),

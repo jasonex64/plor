@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { LIVE_SEATS, PLANTED_CUSTOM_LETTERS, PLANTED_CUSTOM_VALUE, PLANTED_MIN_PLAYERS, PLANTED_PAY, PLANTED_VALUES } from "@/config/tunables";
 import { normalize } from "@/content/puzzle";
 import { isListed } from "@/game/misses";
-import { BANK, CLEAN_FILLS, fill, FILLS, PASSAGES } from "./content";
+import type { Clippings } from "./clippings";
+import { BANK, CLEAN_FILLS, fill, FILLS } from "./content";
 import { close, givenTo, groupNow, groupOf, isIn, move, needOf, readersNow, startMatch, stepMs, tapsOf, type Match } from "./match";
 import { customProblem, giverOf, matches, problem, wordsOf, type Mark } from "./rules";
 import { DEFAULT_SETTINGS, type Move } from "./state";
@@ -15,6 +16,11 @@ const SEEDS = 60;
 const WATCHER = 999;
 const seedOf = (n: number) => createHash("sha256").update(`planted ${n}`).digest("hex");
 const idsOf = (size: number) => Array.from({ length: size }, (_, i) => 11 + i * 7);
+// Stand-ins for the database's clippings (src/live/planted/clippings.ts): eight matches of eight players' worth.
+const CLIPPINGS: Clippings = new Map(Array.from({ length: 96 }, (_, i) => [i, { head: `Story ${i}`, body: `Story ${i} begins. {A} It goes on. {B} It slows. {C} It ends.` }]));
+const ALL = [...CLIPPINGS.keys()];
+const begin = (seed: string, ids: number[], seen: number[] = []) => startMatch(seed, ids, ALL.filter((i) => !seen.includes(i)), seen, DEFAULT_SETTINGS);
+const view = (match: Match, viewer: number) => viewFor(match, viewer, CLIPPINGS);
 const sizes = Array.from({ length: LIVE_SEATS - PLANTED_MIN_PLAYERS + 1 }, (_, i) => PLANTED_MIN_PLAYERS + i);
 
 // A small generator of its own, so the players' choices don't lean on the engine's chance.
@@ -59,7 +65,7 @@ function anyMove(match: Match, id: number, roll: (n: number) => number): Move | 
 function play(size: number, n: number, each: (match: Match) => void = () => {}): Match {
   const seed = seedOf(n);
   const roll = dice(n + size * 1000);
-  let match = startMatch(seed, idsOf(size), DEFAULT_SETTINGS);
+  let match = begin(seed, idsOf(size));
   for (let steps = 0; match.phase !== "end"; steps++) {
     if (steps > 200) throw new Error("the match doesn't end");
     each(match);
@@ -79,14 +85,6 @@ function play(size: number, n: number, each: (match: Match) => void = () => {}):
 }
 
 describe("content", () => {
-  it("every clipping has its three gaps once each, in order, and reads whole without the third", () => {
-    for (const { head, body } of PASSAGES) {
-      expect(body.match(/\{[A-Z]\}/g), head).toEqual(["{A}", "{B}", "{C}"]);
-      expect(body.replace(/\s*\{C\}\s*/, " "), head).not.toMatch(/\s{2}|^\s|\s$/);
-    }
-    expect(new Set(PASSAGES.map((p) => p.head)).size).toBe(PASSAGES.length);
-  });
-
   it("every word is one plain word, on no list, and no word is another with an ending", () => {
     const all = BANK.flat();
     expect(BANK).toHaveLength(PLANTED_VALUES.length);
@@ -99,7 +97,6 @@ describe("content", () => {
     }
     // Enough for 8 players in a round without a repeat.
     for (const tier of BANK) expect(tier.length).toBeGreaterThanOrEqual(LIVE_SEATS);
-    expect(PASSAGES.length).toBeGreaterThanOrEqual((LIVE_SEATS / 2) * 3);
   });
 
   it("every line the server writes for a late player is a sentence the rules take, with any words it may have to hold", () => {
@@ -126,7 +123,7 @@ describe("a match", () => {
   it("ends at every size, with random players and with nobody playing at all", { timeout: 60_000 }, () => {
     for (const size of sizes) {
       for (let n = 0; n < SEEDS; n++) expect(play(size, n).phase).toBe("end");
-      let idle = startMatch(seedOf(size), idsOf(size), DEFAULT_SETTINGS);
+      let idle = begin(seedOf(size), idsOf(size));
       while (idle.phase !== "end") idle = close(seedOf(size), idle);
       // A sentence the server wrote pays its writer nothing, and nobody guessed: everyone ends on nothing.
       expect(idle.players.every((p) => p.score === 0)).toBe(true);
@@ -136,25 +133,24 @@ describe("a match", () => {
   });
 
   it("starts with the clippings its room hasn't read, and takes the read ones only when the others run out", () => {
-    const all = PASSAGES.map((_, i) => i);
     let shown: number[] = [];
     // Eight matches of eight players are 96 clippings: each once.
     for (let n = 0; n < 8; n++) {
-      let match = startMatch(seedOf(n), idsOf(8), DEFAULT_SETTINGS, shown);
+      let match = begin(seedOf(n), idsOf(8), shown);
       while (match.phase !== "end") match = close(seedOf(n), match);
       expect(match.used).toHaveLength(12);
       expect(match.used!.filter((i) => shown.includes(i))).toEqual([]);
       shown = [...shown, ...match.used!];
     }
-    expect([...shown].sort((a, b) => a - b)).toEqual(all);
+    expect([...shown].sort((a, b) => a - b)).toEqual(ALL);
     // With one left unread, a match takes it first and then starts over.
-    const last = startMatch(seedOf(9), idsOf(4), DEFAULT_SETTINGS, all.slice(1));
+    const last = begin(seedOf(9), idsOf(4), ALL.slice(1));
     expect(last.used![0]).toBe(0);
     expect(last.used).toHaveLength(2);
     // The lines for late players vary with the seed.
     const lines = new Set<string>();
     for (let n = 0; n < 6; n++) {
-      const idle = close(seedOf(n), startMatch(seedOf(n), idsOf(4), DEFAULT_SETTINGS));
+      const idle = close(seedOf(n), begin(seedOf(n), idsOf(4)));
       for (const play of Object.values(idle.r.plays)) lines.add(play.text.replace(/ \S+ /g, " "));
     }
     expect(lines.size).toBeGreaterThan(1);
@@ -222,7 +218,7 @@ describe("a match", () => {
   it("a second move, one out of turn and one for another step change nothing; one no page would send is refused", () => {
     const seed = seedOf(1);
     const ids = idsOf(4);
-    let match = startMatch(seed, ids, DEFAULT_SETTINGS);
+    let match = begin(seed, ids);
     const [a] = ids;
     const word = match.r.offers[a][2].w;
     const write: Move = { do: "write", words: [2], text: `The ${word} sat by the door all night.` };
@@ -266,7 +262,7 @@ describe("a match", () => {
 
   it("the hand-picked round: a typed word pays 4, a picked one its own value, and the clean player's is ignored", () => {
     const seed = seedOf(5);
-    let match = startMatch(seed, idsOf(5), DEFAULT_SETTINGS);
+    let match = begin(seed, idsOf(5));
     while (match.phase !== "give") match = close(seed, match);
     const [typer, picker] = match.players.map((p) => p.id).filter((id) => giverOf(groupOf(match, match.r.clean!), match.r.clean!) !== id);
     expect(() => move(match, typer, { do: "give", word: "two words" })).toThrow();
@@ -284,7 +280,7 @@ describe("a match", () => {
 
   it("a guess step asks only the readers, and closes on a clock that grows with the group", () => {
     const seed = seedOf(2);
-    let match = startMatch(seed, idsOf(5), DEFAULT_SETTINGS);
+    let match = begin(seed, idsOf(5));
     expect(stepMs(match)!.ms).toBe(DEFAULT_SETTINGS.write * 1000);
     match = close(seed, match);
     for (let i = 0; i < match.r.groups.length; i++) {
@@ -313,13 +309,13 @@ describe("what a page is told", () => {
         const { r, phase } = match;
         if (phase === "review" || phase === "board" || phase === "end") return;
         for (const viewer of [...match.players.map((p) => p.id), WATCHER]) {
-          const view = viewFor(match, viewer);
-          const text = told(view);
+          const seen = view(match, viewer);
+          const text = told(seen);
           expect(text).not.toContain('"codes"');
-          expect(view.review).toBeNull();
-          expect(view.end).toBeNull();
+          expect(seen.review).toBeNull();
+          expect(seen.end).toBeNull();
           // Only their own words, or in the hand-picked round the three of the player they give to.
-          const mine = view.mine;
+          const mine = seen.mine;
           const allowed = new Set(mine?.give ? r.offers[mine.give.to].map((o) => o.w) : mine?.write ? mine.write.offer.map((o) => o.w) : []);
           const sentences = Object.values(r.plays).map((p) => p.text).join(" ");
           for (const [id, offer] of Object.entries(r.offers)) {
@@ -338,14 +334,14 @@ describe("what a page is told", () => {
             for (const [reader, marks] of Object.entries(r.marks)) {
               for (const [writer, mark] of Object.entries(marks)) {
                 if (Number(reader) === viewer && groupNow(match).includes(Number(writer))) expect(mine!.marks[writer]).toEqual(mark);
-                else if (mark.type !== "nonsense") expect(view.guess!.calling[writer] ?? []).not.toContain(Number(reader));
+                else if (mark.type !== "nonsense") expect(seen.guess!.calling[writer] ?? []).not.toContain(Number(reader));
               }
             }
             expect(Object.keys(mine?.marks ?? {}).every((w) => groupNow(match).includes(Number(w)))).toBe(true);
           }
           // Kudos stay secret until the end.
-          if (Object.keys(r.kudos).length) expect(view.mine?.kudos ?? null).toBe(r.kudos[viewer] ?? null);
-          if (viewer === WATCHER) expect(view.mine).toBeNull();
+          if (Object.keys(r.kudos).length) expect(seen.mine?.kudos ?? null).toBe(r.kudos[viewer] ?? null);
+          if (viewer === WATCHER) expect(seen.mine).toBeNull();
         }
       });
     }
@@ -353,13 +349,13 @@ describe("what a page is told", () => {
 
   it("the clipping with its sentences pasted in, a pair's without a third gap", () => {
     const seed = seedOf(9);
-    let match = startMatch(seed, idsOf(5), DEFAULT_SETTINGS);
-    const writing = viewFor(match, match.r.groups[0][0]).mine!.write!;
+    let match = begin(seed, idsOf(5));
+    const writing = view(match, match.r.groups[0][0]).mine!.write!;
     expect(writing.clipping.parts.filter((p) => "writer" in p).map((p) => ("writer" in p ? [p.writer, p.text] : null))).toEqual(match.r.groups[0].map((id) => [id, null]));
     match = close(seed, match);
     while (match.phase !== "end") {
       if (match.phase === "guess") {
-        const { clipping, readers } = viewFor(match, WATCHER).guess!;
+        const { clipping, readers } = view(match, WATCHER).guess!;
         const gaps = clipping.parts.flatMap((p) => ("writer" in p ? [p] : []));
         expect(gaps.map((g) => g.writer)).toEqual(groupNow(match));
         expect(gaps.map((g) => g.text)).toEqual(groupNow(match).map((id) => match.r.plays[id].text));
@@ -373,14 +369,14 @@ describe("what a page is told", () => {
   it("a review tells everything about its sentence, and the end the kudos and the sentences that fooled the most", () => {
     const final = play(6, 12, (match) => {
       if (match.phase !== "review") return;
-      const { review } = viewFor(match, WATCHER);
+      const { review } = view(match, WATCHER);
       const writer = groupNow(match)[match.r.sentence];
       expect(review).toMatchObject({ writer, text: match.r.plays[writer].text, codes: match.r.plays[writer].codes, sentence: match.r.sentence });
       expect(Object.keys(review!.from).map(Number)).toEqual(readersNow(match));
       expect(review!.rival === null).toBe(match.r.sentence < groupNow(match).length - 1);
       expect(review!.beats.at(-1)).toEqual({ k: "tally" });
     });
-    const { end, players } = viewFor(final, WATCHER);
+    const { end, players } = view(final, WATCHER);
     expect(Object.values(end!.kudos).reduce((a, b) => a + b, 0)).toBe(final.players.reduce((sum, p) => sum + p.kudos, 0));
     expect(end!.featured.length).toBeLessThanOrEqual(2);
     const shares = final.featured.map((f) => f.fooled / f.readers).sort((a, b) => b - a);

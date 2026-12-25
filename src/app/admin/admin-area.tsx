@@ -21,6 +21,7 @@ import { AnswerBase } from "./base/base";
 import { dayText, whenText } from "../day-text";
 import { Kit } from "./kit/kit";
 import { Lists } from "./lists/lists";
+import { LiveGames } from "./live/live";
 import { Puzzles } from "./puzzles/puzzles";
 import { hasDraft, isApproved } from "./puzzle-dates";
 import { Reports } from "./reports/reports";
@@ -28,7 +29,7 @@ import styles from "./admin.module.css";
 import { Line, Skeleton } from "../skeleton";
 import { warningOf, tomorrowOf, type Tomorrow } from "./tomorrow";
 
-export type AdminPage = "puzzles" | "reports" | "lists" | "base" | "kit";
+export type AdminPage = "puzzles" | "reports" | "lists" | "live" | "base" | "kit";
 
 // What waits for the admin: drafted days not yet approved (and the first), reported comments and
 // profiles (when each was first reported, the oldest first), the approved days after today (and the last), and whether tomorrow has a puzzle
@@ -41,6 +42,8 @@ const TO_DO: { page: AdminPage; name: string; count: (c: Counts) => number }[] =
   { page: "lists", name: "Lists", count: (c) => c.unseen },
 ];
 const LOOK_UP: { page: AdminPage; name: string }[] = [
+  // What players wrote waits here without a count: a full room writes up to 24 a match (docs/milestones/M33-33d-live-games-admin.md).
+  { page: "live", name: "Live games" },
   { page: "base", name: "Database" },
   // The kit's sample page (docs/milestones/M20-design-rules-and-clean-up.md, 20a).
   { page: "kit", name: "Kit" },
@@ -108,6 +111,8 @@ function Page({ page, onChanged }: { page: AdminPage; onChanged: () => void }) {
       return <Reports onChanged={onChanged} />;
     case "lists":
       return <Lists onChanged={onChanged} />;
+    case "live":
+      return <LiveGames />;
     case "base":
       return <AnswerBase />;
     case "kit":

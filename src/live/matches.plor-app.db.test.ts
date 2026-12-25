@@ -17,7 +17,10 @@ const admin = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 2
 const app = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 10, options: "-c role=plor_app" });
 const made: string[] = [];
 const users: string[] = [];
+const began = new Date();
 afterAll(async () => {
+  // What these matches' players wrote, kept though the rooms go.
+  await admin.query("delete from private.live_suggestion where last_at >= $1", [began]);
   await admin.query("delete from private.live_room where code = any($1)", [made]);
   await admin.query("delete from auth.users where id = any($1)", [users]);
   await admin.end();
@@ -168,6 +171,41 @@ describe("a move", () => {
     const { state } = await stored();
     expect(state).toMatchObject({ step: 2, moves: {} });
     expect(state.players.map((p) => p.written)).toEqual([["a", "b", "c"], ["", "", ""], ["", "", ""], ["", "", ""]]);
+  });
+});
+
+// docs/milestones/M33-33d-live-games-admin.md, Acceptance criteria.
+describe("the categories players write", () => {
+  it("are counted once, as the picks close, without who wrote them, and outlive the room", async () => {
+    const mine = `Zz ${randomBytes(6).toString("hex")}`;
+    const kept = async () => (await admin.query("select text, written, picked, decided_at from private.live_suggestion where key = lower($1)", [mine])).rows;
+    try {
+      await start(app, host);
+      await playMove(app, host, 1, { do: "write", categories: [mine, "", "pizza TOPPINGS"] });
+      await playMove(app, friends[0].seat, 1, { do: "write", categories: [mine.toUpperCase(), "", ""] });
+      await timeUp();
+      await advance(app, host);
+      expect((await stored()).state.phase).toBe("pick");
+      expect(await kept()).toEqual([]);
+      // One player picks it; the server picks for the others, which counts for nothing.
+      const { step, players } = (await stored()).state;
+      const offered = [host, ...friends.map((f) => f.seat)].flatMap((seat) => players.find((p) => p.id === seat.playerId)!.offers.flatMap((o, n) => o.flatMap((c, which) => (c.text.toLowerCase() === mine.toLowerCase() ? [{ seat, n, which: which as 0 | 1 }] : []))))[0];
+      await playMove(app, offered.seat, step, { do: "pick", n: offered.n, which: offered.which });
+      await timeUp();
+      await advance(app, host);
+      expect((await stored()).state.phase).toBe("answer");
+      const row = { text: expect.stringMatching(new RegExp(mine, "i")), written: 2, picked: 1, decided_at: null };
+      expect(await kept()).toEqual([row]);
+      await timeUp();
+      await advance(app, host);
+      await admin.query("delete from private.live_room where id = $1", [host.roomId]);
+      expect(await kept()).toEqual([row]);
+      // One of the game's own is no suggestion, whatever its case.
+      expect((await admin.query("select from private.live_suggestion where key in ('pizza toppings', '')")).rowCount).toBe(0);
+      await expect(app.query("select from private.live_suggestion")).rejects.toMatchObject({ code: "42501" });
+    } finally {
+      await admin.query("delete from private.live_suggestion where key = lower($1)", [mine]);
+    }
   });
 });
 

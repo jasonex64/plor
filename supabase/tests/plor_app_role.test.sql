@@ -141,7 +141,7 @@ select is(pg_temp.grants('plor_app'), array[
   'private.judge_letter_guess(uuid,date,text,text,text) execute',
   'private.judge_test_word(uuid,text,text,text,text[]) execute',
   'private.judge_word(uuid,date,text,text,text) execute',
-  'private.keep_reported_comment(uuid,bigint) execute',
+  'private.keep_live_suggestions(text[],text[]) execute', 'private.keep_reported_comment(uuid,bigint) execute',
   'private.letter_guess select',
   'private.letter_values_answer(uuid,date) execute',
   -- Misses are read by the app; one is logged only through private.record_miss (M13 13b).
@@ -157,8 +157,12 @@ select is(pg_temp.grants('plor_app'), array[
   -- player or host sets, and no row is deleted by a grant: a quiet room goes through one function (the purge), and the
   -- nudge is the one way to send to a room's topic.
   -- Its match (33c): the state moves on and a match ends; the log of moves is only written, the categories only read.
+  -- What an admin changes in the live games goes through guarded functions, and so does counting what players wrote (33d).
   'private.live_category select',
+  'private.live_category_add(uuid,text,text) execute', 'private.live_category_edit(uuid,bigint,text) execute',
+  'private.live_category_remove(uuid,bigint) execute',
   'private.live_chat insert', 'private.live_chat select',
+  'private.live_content(uuid) execute',
   -- An invite is sent, sent again by another, and used or ignored; a match's result is only added (33f).
   'private.live_invite delete', 'private.live_invite insert', 'private.live_invite select',
   'private.live_invite.at update', 'private.live_invite.sent_by update',
@@ -172,9 +176,12 @@ select is(pg_temp.grants('plor_app'), array[
   'private.live_result insert', 'private.live_result select',
   'private.live_room insert', 'private.live_room select', 'private.live_room.host_id update',
   'private.live_room.settings update',
+  'private.live_suggestion_dismiss(uuid,text) execute',
   'private.missed_answer select',
   -- The reset countdown (M04 13c-4), and a live room's nudge (above).
   'private.next_reset() execute', 'private.nudge_live_room(bigint) execute',
+  'private.planted_clipping select', 'private.planted_clipping_remove(uuid,integer) execute',
+  'private.planted_clipping_save(uuid,integer,text,text) execute',
   -- A group is created, read and deleted; its creator renames it and resets its link (M10 10b, G10).
   'private.player_group delete', 'private.player_group insert', 'private.player_group select',
   'private.player_group.invite_code update', 'private.player_group.name update',

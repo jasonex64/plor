@@ -11,7 +11,8 @@ import { STATUS } from "@/lib/status";
 import { startMatch as startFavorites } from "./favorites/match";
 import type { Settings as FavoritesSettings } from "./favorites/state";
 import type { Game } from "./game-ids";
-import { close, DEFAULTS, gameOf, isCurrent, isIn, MIN_PLAYERS, move, plays, stepMs, viewFor, type AnyMatch as Match, type AnyMove, type AnySettings } from "./games";
+import { clippingsIn, close, DEFAULTS, gameOf, isCurrent, isIn, MIN_PLAYERS, move, plays, stepMs, suggestionsAt, viewFor, type AnyMatch as Match, type AnyMove, type AnySettings } from "./games";
+import { clippingsOf } from "./planted/clippings";
 import { startMatch as startPlanted } from "./planted/match";
 import type { Settings as PlantedSettings } from "./planted/state";
 import { keepResult } from "./results";
@@ -67,6 +68,8 @@ const isOver = (row: Row, here: number[]) => row.state.phase !== "end" && (isLat
 async function settle(client: PoolClient, roomId: number, row: Row): Promise<boolean> {
   if (!isOver(row, await whoIsHere(client, roomId, row.state))) return false;
   await record(client, row.id, null, { do: "close", step: row.state.step });
+  const suggested = suggestionsAt(row.state);
+  if (suggested) await client.query("select private.keep_live_suggestions($1, $2)", [suggested.written, suggested.picked]);
   row.state = close(row.seed, row.state);
   row.left = stepLength(row.state);
   await client.query("update private.live_match set state = $2, deadline = clock_timestamp() + make_interval(secs => $3::float8 / 1000) where id = $1", [
@@ -162,14 +165,15 @@ export function start(pool: Pool, seat: Seat): Promise<Row> {
     let state: Match;
     let dealt: object;
     if (game === "planted") {
-      // The clippings this room has read, so Play again brings new ones (docs/milestones/M36-36c-more-clippings.md, 4).
-      const { rows: read } = await client.query<{ i: number }>(
-        "select distinct u.i::int as i from private.live_match m, jsonb_array_elements_text(coalesce(m.state->'used', '[]')) as u (i) where m.room_id = $1 order by i",
+      // Those the room has read come last, so Play again brings new ones (docs/milestones/M36-36c-more-clippings.md, 3).
+      const { rows: clippings } = await client.query<{ id: number; seen: boolean }>(
+        `select c.id, exists (select from private.live_match m where m.room_id = $1 and m.state->'used' @> to_jsonb(c.id)) as seen
+         from private.planted_clipping c where c.retired_at is null order by c.id`,
         [seat.roomId],
       );
-      const shown = read.map((r) => r.i);
-      state = startPlanted(seed, players, settings as PlantedSettings, shown);
-      dealt = { shown };
+      const [fresh, seen] = [false, true].map((was) => clippings.filter((c) => c.seen === was).map((c) => c.id));
+      state = startPlanted(seed, players, fresh, seen, settings as PlantedSettings);
+      dealt = { fresh, seen };
     } else {
       const { rows: categories } = await client.query<{ text: string; seen: boolean }>(
         `select c.text, exists (select from private.live_match m where m.room_id = $1 and m.state->'offered' ? c.text) as seen
@@ -234,7 +238,7 @@ async function seatWatchers(client: PoolClient, roomId: number): Promise<void> {
 export async function matchFor(db: Db, seat: Seat, held?: Row | null): Promise<LiveMatch | null> {
   const row = held === undefined ? await current(db, seat.roomId, "") : held;
   if (!row) return null;
-  const view = viewFor(row.state, seat.playerId);
+  const view = viewFor(row.state, seat.playerId, await clippingsOf(db, clippingsIn(row.state)));
   const { rows } = await db.query<{ id: number; name: string; colour: number | null; away: boolean }>(
     `select p.id::int as id, p.name, p.colour, (p.gone is not null or ${AWAY}) as away
      from private.live_player p where p.room_id = $1 and p.id = any($3)`,

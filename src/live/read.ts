@@ -41,10 +41,10 @@ export function readName(input: unknown): string {
 
 // One line: runs of spaces and line breaks become one space. Null for anything but text
 // the database can hold: no NUL, no half of an emoji.
-const oneLine = (input: unknown): string | null =>
+export const oneLine = (input: unknown): string | null =>
   typeof input === "string" && !input.includes("\0") && input.isWellFormed() ? input.normalize("NFC").replace(/\s+/g, " ").trim() : null;
 // Characters as the database counts them, not UTF-16 units.
-const longerThan = (text: string, max: number) => [...text].length > max;
+export const longerThan = (text: string, max: number) => [...text].length > max;
 
 export function readChat(input: unknown): string {
   const text = oneLine(input);

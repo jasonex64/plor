@@ -13,7 +13,7 @@ import {
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
 import { Chance } from "../favorites/chance";
-import { BANK, fill, FILLS, PASSAGES } from "./content";
+import { BANK, fill, FILLS } from "./content";
 import {
   beatsOf,
   customProblem,
@@ -42,7 +42,7 @@ type Given = { which: number } | { word: string };
 // One round. Everything keyed by a player is keyed by their ID.
 type RoundState = {
   groups: number[][];
-  // Each group's clipping, by its place in PASSAGES.
+  // Each group's clipping, by its ID (src/live/planted/clippings.ts).
   passages: number[];
   clean: number | null;
   offers: Record<string, Word[]>;
@@ -86,8 +86,9 @@ export type Match = {
 
 const refuse = (detail: string) => new AppError("bad_request", STATUS.badRequest, detail);
 
-// shown: the clippings this room's earlier matches have shown. They come round again only when the others run out.
-export function startMatch(seed: string, ids: number[], settings: Settings, shown: number[] = []): Match {
+// fresh, seen: the clippings this room hasn't read yet, and those it has, which are used last. Together they are enough
+// for a match (private.planted_clipping_remove).
+export function startMatch(seed: string, ids: number[], fresh: number[], seen: number[], settings: Settings): Match {
   const chance = new Chance(seed, 0);
   const match: Match = {
     game: "planted",
@@ -101,11 +102,10 @@ export function startMatch(seed: string, ids: number[], settings: Settings, show
     cleans: [],
     featured: [],
     bank: BANK.map(() => []),
-    passages: [],
+    passages: [...chance.shuffle(fresh), ...chance.shuffle(seen)],
     used: [],
     drawn: 0,
   };
-  match.passages = chance.shuffle(PASSAGES.map((_, i) => i).filter((i) => !shown.includes(i)));
   openRound(match, chance, 0);
   match.drawn = chance.drawn;
   return match;
@@ -114,14 +114,14 @@ export function startMatch(seed: string, ids: number[], settings: Settings, show
 const emptyRound = (): RoundState => ({ groups: [], passages: [], clean: null, offers: {}, gave: {}, plays: {}, at: 0, sentence: 0, marks: {}, locked: [], kudos: {}, scored: {}, gain: {} });
 
 // A new round: everyone is shuffled into groups, each group gets a clipping and each player three words, and from the
-// second round on one player who hasn't been is clean. Words and clippings come round again only when all are used.
+// second round on one player who hasn't been is clean. Words come round again only when all are used.
 function openRound(match: Match, chance: Chance, round: Round): void {
   const ids = match.players.map((p) => p.id);
   const r = emptyRound();
   r.groups = groupsOf(chance.shuffle(ids));
   r.passages = r.groups.map(() => {
-    if (match.passages.length === 0) match.passages = chance.shuffle(PASSAGES.map((_, i) => i));
-    const next = match.passages.shift()!;
+    const next = match.passages.shift();
+    if (next === undefined) throw new Error("out of clippings");
     (match.used ??= []).push(next);
     return next;
   });

@@ -149,8 +149,30 @@ describe("a Planted room", () => {
     // The room's next match starts with clippings it hasn't read (docs/milestones/M36-36c-more-clippings.md, 4).
     const next = await stored();
     expect(next.state.used!.filter((i) => first.includes(i))).toEqual([]);
-    const begun = await admin.query<{ move: { shown: number[] } }>("select move from private.live_move where match_id = $1 order by id limit 1", [next.id]);
-    expect(begun.rows[0].move.shown).toEqual([...first].sort((a, b) => a - b));
+    const begun = await admin.query<{ move: { fresh: number[]; seen: number[] } }>("select move from private.live_move where match_id = $1 order by id limit 1", [next.id]);
+    expect(begun.rows[0].move.seen).toEqual([...first].sort((a, b) => a - b));
+    expect(begun.rows[0].move.fresh.some((i) => first.includes(i))).toBe(false);
+  });
+
+  // docs/milestones/M33-33d-live-games-admin.md, Acceptance criteria.
+  it("tells its clippings from the database, and keeps one an admin takes out while it is played", async () => {
+    seats.push(await join("Cy"));
+    await start(app, host);
+    const { r } = (await stored()).state;
+    const id = r.passages[r.groups.findIndex((g) => g.includes(host.playerId))];
+    const { rows } = await admin.query<{ head: string }>("select head from private.planted_clipping where id = $1", [id]);
+    await admin.query("update private.planted_clipping set retired_at = now() where id = $1", [id]);
+    try {
+      expect((await view(host)).mine!.write!.clipping.head).toBe(rows[0].head);
+      await admin.query("update private.live_match set ended_at = now() where room_id = $1", [host.roomId]);
+      await start(app, host);
+      expect((await stored()).state.used).not.toContain(id);
+      expect((await stored()).state.passages).not.toContain(id);
+    } finally {
+      await admin.query("update private.planted_clipping set retired_at = null where id = $1", [id]);
+    }
+    // The app reads them and changes none.
+    await expect(app.query("update private.planted_clipping set head = 'x'")).rejects.toMatchObject({ code: "42501" });
   });
 
   it("a step a player acts in is closed the grace after the clock they see; a review runs its own time", async () => {
