@@ -2,7 +2,7 @@
 // what, replay, and that no seat's view holds what it may not. The card rules alone are in rules.test.ts.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { FAVORITES_LISTS, FAVORITES_OPENING, FAVORITES_REST, FAVORITES_ROUND_2_DRAW, LIVE_MIN_PLAYERS, LIVE_SEATS } from "@/config/tunables";
+import { FAVORITES_LISTS, FAVORITES_OPENING, FAVORITES_REST, FAVORITES_ROUND_2_DRAW, FAVORITES_STACK_PAY, LIVE_MIN_PLAYERS, LIVE_SEATS } from "@/config/tunables";
 import { close, isIn, move, movesOf, RAN_OUT, startMatch, stepMs, type Match } from "./match";
 import { roundPlan } from "./rules";
 import { DEFAULT_SETTINGS, SETTINGS, type Move, type Phase, type Settings, type ShownCard } from "./state";
@@ -202,19 +202,28 @@ describe("the host's settings", () => {
 
   it("each play a whole match with the steps and points they say, in every mix of them", () => {
     expect(all).toHaveLength(3 * 2 * 6 * 3 * 2);
+    const drawn = new Set<string>();
+    let stood = 0;
     all.forEach((settings, n) => {
       const kinds = new Set<string>();
       const { match, phases } = playOut(n, sizes[n % sizes.length], (m) => {
         if (m.objective) kinds.add(m.objective);
         for (const s of m.shown ?? []) if (settings.double === "off") expect(s.double).toBe(false);
+        for (const s of m.phase === "stackReveal" && settings.final !== "off" ? m.shown! : []) {
+          expect(s.points).toBe(s.won ? FAVORITES_STACK_PAY[settings.final as "big" | "small"][s.cards.length - 2] : 0);
+          if (s.won && settings.final === "small") stood++;
+        }
       }, settings);
       const expected = steps(match.objective === "pairs" ? 2 : 4)
         .filter((phase) => (phase !== "write" || settings.categories === "mix") && (phase !== "objective" || settings.round2 === "last"));
       expect(phases).toEqual(settings.final === "off" ? expected.slice(0, -4) : expected);
       expect(kinds.size).toBe(1);
+      if (settings.round2 === "random") drawn.add(match.objective!);
       if (settings.round2 !== "last" && settings.round2 !== "random") expect(match.objective).toBe(settings.round2);
       if (settings.categories === "plor") expect(new Set(match.offered).size).toBe(match.players.length * FAVORITES_LISTS * 2);
     });
+    expect(stood).toBeGreaterThan(0);
+    expect(drawn.size).toBe(4);
   });
 
   it("stretch the clock of what players do, not of what they watch", () => {
