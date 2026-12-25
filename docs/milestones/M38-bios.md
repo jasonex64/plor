@@ -68,3 +68,7 @@ Cloud container, local stack, 2026-12-25:
 - Me was looked at on a phone and a desktop, and on a phone in each of the eight frames. The form is a card outside the header, because a frame's colours aren't meant for a field (white text on a white field in Neon).
 
 ## Review
+The `reviewer` agent, 2026-12-25, on the diff.
+- Blocking: merge conflict markers left in `docs/HANDOFF.md`; removed.
+- Fixed though not blocking, as answer 6 promises it: a listed word touching an emoji or joined by punctuation was accepted (`shit😂`); the new cases in `src/lib/profile.test.ts` failed first.
+- Deferred to ROADMAP "For M38": the same gap in live rooms' filter, a bio of invisible characters, the count and double spaces.

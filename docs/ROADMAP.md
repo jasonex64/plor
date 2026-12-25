@@ -216,6 +216,9 @@ These are non-blocking items found during work or review. Record each one here *
 
 **For M38** (its build, 2026-12-25)
 - [ ] A bio can't be reported, as a comment can: a rude one that passes the bad-word list is only hidden by blocking its writer, and no admin page lists or clears it.
+- [ ] Live room names and categories pass a listed word that touches an emoji or is joined by punctuation ("maps.word"), which a bio no longer does (`src/live/read.ts`; `readBio` in `src/lib/profile.ts`). Found in M38's review, as are the next two.
+- [ ] A bio of invisible characters only is saved, and shows as an empty line on its writer's own profile.
+- [ ] The bio's count takes runs of spaces as typed, but they are saved as one, so a bio at the limit with a double space reads "1 too many" and still saves (`src/app/bio.tsx`).
 - [ ] On the Molten frame the bio reads over the lava's bright lines, busier than a name does (`src/app/bio.module.css`, `frame-art.tsx`).
 
 **For M34** (34b's review, 2026-12-24)

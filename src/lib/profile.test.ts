@@ -37,7 +37,7 @@ describe("readBio (M38)", () => {
   });
 
   it("refuses a listed word, also in capitals or split over two lines, with 400 bio_not_allowed", () => {
-    for (const input of ["What the FUCK", "blow\njob"]) {
+    for (const input of ["What the FUCK", "blow\njob", "g-spot", "shit😂", "maps.Fuck off", "fuck/this"]) {
       expect(() => readBio(input)).toThrow(expect.objectContaining({ code: "bio_not_allowed", status: 400 }));
     }
   });

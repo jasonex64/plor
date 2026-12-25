@@ -95,7 +95,9 @@ export async function setDisplayName(db: Db, userId: string, displayName: string
 export function readBio(input: unknown): string | null {
   if (typeof input !== "string" || input.includes("\0")) throw new AppError("bio_invalid", STATUS.badRequest);
   const bio = input.normalize("NFC").replace(/\s+/g, " ").trim();
-  if (isListed(normalize(bio))) throw new AppError("bio_not_allowed", STATUS.badRequest);
+  // Also with every symbol read as a space: normalize joins "maps.word" into one word and keeps an emoji on the word it follows.
+  const apart = bio.replace(/[^\p{L}\p{M}\p{N}]+/gu, " ");
+  if (isListed(normalize(bio)) || isListed(normalize(apart))) throw new AppError("bio_not_allowed", STATUS.badRequest);
   return bio || null;
 }
 
