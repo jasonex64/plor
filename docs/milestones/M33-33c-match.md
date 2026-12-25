@@ -1,6 +1,6 @@
 # M33 33c — The match
 
-**Status:** in progress. Approved with its security changes by the human, 2026-12-25, on the card "Build the Favorites match, including three new private database tables?": "Yes, build the match". 33c-1, the engine, is built and reviewed; its merge applies `20261225080000_live_match.sql` to the live database. 33c-2, the screens, is next.
+**Status:** in progress. Approved with its security changes by the human, 2026-12-25, on the card "Build the Favorites match, including three new private database tables?": "Yes, build the match". 33c-1, the engine, is merged (#369) and on plor.app, its tables on the live database. 33c-2, the screens, is built and reviewed; no migration. With its merge Start opens a real match.
 
 Part of [M33](M33-favorites-live-game.md), whose "The match" and "Rules of the cards" are the rules; this file says how they run on the rooms of [33b](M33-33b-rooms.md). The human, 2026-12-24, on the rules' open points: "everything else can be your recommendations is fine".
 
@@ -104,6 +104,8 @@ M33's Numbers hold the players, cards, points and timers. New here:
 | × 1.5; × 0.7 | the slow and the fast timer | Claude's proposal: answering is 5 minutes or 2 min 20 s |
 | 1, 2, 4, 6, 8 | a small final's Stack of 2 to 6 cards | half of M33's 2, 4, 7, 11, 16, rounded up |
 | up to 28 s | the Stack's reveal, by its longest stack | the mock's pauses, added up |
+| 60 ms, 0.3 s, 1 s; 4 ms | the page's own timers: how long after a clock's end, or after the grace, it asks the server again; how far past a reveal's beat it reads the time | Claude's proposal: long enough that the server has got there, and its 10 s poll is behind them |
+| 11 px | the smallest an answer is written on the table | the mock's smallest line, a card's category; it wrote answers down to 9 |
 | 120 | database categories to start with | Claude's proposal: 8 players see 24 a match, so five matches without a repeat (48, so two, with Plor's only) |
 
 ## Assumptions
@@ -112,26 +114,26 @@ M33's Numbers hold the players, cards, points and timers. New here:
 
 ## Acceptance criteria
 33c-1:
-- [ ] Every card rule in M33 has a unit test: ties, the hated card against a #1, a right and a wrong Double, each objective, swaps, the Stack.
-- [ ] For 1,000 seeds at each size from 3 to 8, whole matches of random legal moves end; everyone is dealt three of each rank in M33's order, none their own; every written category is offered once, never to its writer.
-- [ ] Replaying a match's logged moves from its seed gives the stored state exactly.
-- [ ] A test reads every answer to every seat and a watcher through a full match: no unflipped rank, no other hand, no Stack laid but not flipped, no seed.
-- [ ] A trick goes round the seats, starting one further on each time; a card out of turn changes nothing; what is laid is read by all, its rank by nobody until the last is laid.
-- [ ] Two moves at the same moment both count; a second move for one step, or one for a closed step, changes nothing.
-- [ ] Past the deadline any one request moves the match on, once, even if eight arrive together.
-- [ ] A player who is gone isn't waited for, and has the same hand, colour and score on return, also when someone joined meanwhile. With one player here the clock runs in full; with only a watcher here the match stands still.
-- [ ] Someone who joins during a match of four watches. At Start and Play again those gone 30 seconds are left out and watchers fill the seats; with fewer than 3 here both are refused; in a full lobby a newcomer gets the seat of whoever has been gone longest, and none if all are here.
-- [ ] Only the host starts, plays again, returns to the lobby or ends early.
-- [ ] A category with a bad word is refused; a blank one is replaced from the database.
-- [ ] The three tables' grants, and the one new column's, are exactly the ones above.
-- [ ] Every mix of the five settings plays a whole match by what it says; only the host changes them, everyone sees them, and a match being played keeps its own.
+- [x] Every card rule in M33 has a unit test: ties, the hated card against a #1, a right and a wrong Double, each objective, swaps, the Stack.
+- [x] For 1,000 seeds at each size from 3 to 8, whole matches of random legal moves end; everyone is dealt three of each rank in M33's order, none their own; every written category is offered once, never to its writer.
+- [x] Replaying a match's logged moves from its seed gives the stored state exactly.
+- [x] A test reads every answer to every seat and a watcher through a full match: no unflipped rank, no other hand, no Stack laid but not flipped, no seed.
+- [x] A trick goes round the seats, starting one further on each time; a card out of turn changes nothing; what is laid is read by all, its rank by nobody until the last is laid.
+- [x] Two moves at the same moment both count; a second move for one step, or one for a closed step, changes nothing.
+- [x] Past the deadline any one request moves the match on, once, even if eight arrive together.
+- [x] A player who is gone isn't waited for, and has the same hand, colour and score on return, also when someone joined meanwhile. With one player here the clock runs in full; with only a watcher here the match stands still.
+- [x] Someone who joins during a match of four watches. At Start and Play again those gone 30 seconds are left out and watchers fill the seats; with fewer than 3 here both are refused; in a full lobby a newcomer gets the seat of whoever has been gone longest, and none if all are here.
+- [x] Only the host starts, plays again, returns to the lobby or ends early.
+- [x] A category with a bad word is refused; a blank one is replaced from the database.
+- [x] The three tables' grants, and the one new column's, are exactly the ones above.
+- [x] Every mix of the five settings plays a whole match by what it says; only the host changes them, everyone sees them, and a match being played keeps its own.
 
 33c-2:
-- [ ] The host sets the five in the lobby and everyone else sees them change.
-- [ ] Eight browsers, some signed in, play a whole match on a running server, with a ninth watching; one drops and returns; the host leaves and another takes over.
-- [ ] A match where nobody clicks anything reaches the end.
-- [ ] Answers half typed when the clock ends are in the match.
-- [ ] At 390 × 844 and 1280 × 720 with 3 and 8 players no card or player overlaps another and no answer is cut off (measured in the e2e test); under reduced motion the wiggle stops.
+- [x] The host sets the five in the lobby and everyone else sees them change.
+- [x] Eight browsers, some signed in, play a whole match on a running server, with a ninth watching; one drops and returns; the host leaves and another takes over.
+- [x] A match where nobody clicks anything reaches the end.
+- [x] Answers half typed when the clock ends are in the match.
+- [x] At 390 × 844 and 1280 × 720 with 3 and 8 players no card or player overlaps another and no answer is cut off (measured in the e2e test); under reduced motion the wiggle stops.
 
 ## Plan
 1. The rules → verify: `npm test -- src/live/favorites`, the first three criteria.
@@ -143,7 +145,7 @@ M33's Numbers hold the players, cards, points and timers. New here:
 Expected of step 4: eight requests at one deadline close the step once, because each locks the row and sees the new deadline. It would be wrong if the log ever held two closings of one step.
 
 ## Removes
-33c-1: nothing, as nothing it adds replaces anything. 33c-2: Start's "the game comes next" message.
+33c-1: nothing, as nothing it adds replaces anything. 33c-2: Start's "the game comes next" message, and the second read of the match in every reply.
 
 ---
 
@@ -153,6 +155,9 @@ Expected of step 4: eight requests at one deadline close the step once, because 
 | This ticket, as approved: `live_match` has a step column `plor_app` may change | the step is in the state only | one place for it, and one grant fewer |
 | This ticket: 1,000 seeds at each size | run once; the committed test plays 100 at each size | about 24 s against 3 s, on every run |
 | This ticket, as approved: everyone lays at once, face down | in turns, face up | the human's change after playing (above) |
+| This ticket: a player who is removed during a match | the host can end a match, not remove someone in the middle of one; removing is in the lobby | the mock has no place for it; in ROADMAP, For M33 |
+| The mock: a slim card's answer pushes its category off, and answers shrink to 9 px | a card tall enough shows both, and no answer goes under 11 px; where both can't fit at that size (Pairs with 8 on a phone, a long answer), the category gives way | the category is part of reading a card |
+| The mock has no writing, waiting or settings screen | drawn from its label, field and seats | the server has the steps |
 | The mock: a pick's clock is 15 s, then the next pick's | 45 s for the three | said in Numbers |
 
 ## Evidence
@@ -166,8 +171,14 @@ Expected of step 4: eight requests at one deadline close the step once, because 
 - **Host settings:** all 216 mixes play a whole match with the steps they say (`match.test.ts`); who may change them and when they count, as `plor_app` (`matches.plor-app.db.test.ts`) and through the route (`live.db.test.ts`).
 - **Tables:** `supabase/tests/live_match.test.sql` and `plor_app_role.test.sql`.
 
+33c-2, 2026-12-25:
+- **ROADMAP's six from 33c-1's review:** each fixed with a test. Putting the old lock order back made Postgres answer "deadlock detected"; putting the second read back made the route's test count two.
+- **Reads:** an ask, a move and a start now read the match's state from the database once, not twice (`live.db.test.ts` counts it).
+- **Whole matches:** `e2e/live-match.e2e.ts`, at both sizes: eight players and a watcher from Start to the end and Play again, one dropping and coming back to the same hand, the host leaving and another taking over; and three players of whom nobody clicks. In it no player or place lies over another, no answer is cut off or under 11 px, at 8 and at 3 players. In the cloud container it ran with everyone signed in, as Cloudflare is blocked there; CI runs it as written. It caught a long answer cut off in Pairs with 8 on a phone (a line of 23 px in 17), which is fixed.
+
 ## Review
 - **Of the plan** (the `reviewer` agent, 2026-12-25): six blocking holes, fixed above before asking the human: a second pick was a second move for its step; today's join would seat a newcomer mid-match; nobody said what Play again does with those gone; a match with nobody here would have played itself; a small seed could be guessed from one's own cards; new cards at the end of a hand gave their ranks away.
 - **33c-1, built** (the `reviewer` agent, 2026-12-25): nothing blocking. Six smaller findings are in ROADMAP, For M33, for 33c-2.
 - **The host's settings** (the same, 2026-12-25): one blocking, no test showed that a match pays by the final's setting; now one does, and fails when the setting is ignored.
 - **Turns** (the same, 2026-12-25): nothing blocking; its small findings are fixed. One for the human: a card's writer knows its rank, so once it lies face up they know more than the others.
+- **33c-2** (the same, 2026-12-25): three blocking, all fixed: Enter in a category field sent all three; the layout wasn't measured with 3 players; two numbers had no origin. Of its smaller ones, a reveal could step back a beat, a late move could flash the lobby, and an open question to end the match outlived it: fixed. The rest are in ROADMAP, For M33.

@@ -10,6 +10,7 @@ import type { Drawing } from "@/live/state";
 import {
   DOODLES,
   INK,
+  OBJ_PICS,
   OUTLINE_PAD,
   SHEET,
   SQUIGGLE,
@@ -24,6 +25,7 @@ import {
   seedOf,
   sketchLines,
   type DoodleName,
+  type ObjName,
   type Stroke,
 } from "./crayon-lines";
 import styles from "./live.module.css";
@@ -120,6 +122,7 @@ export function Outline({
   r = 13, // docs/research/mocks/33a/favorites-scribble.html, drawRough: data-r's default
   dash,
   still = false,
+  ph,
 }: {
   shape?: "rect" | "circle" | "line";
   fill?: string;
@@ -128,6 +131,8 @@ export function Outline({
   r?: number;
   dash?: string;
   still?: boolean;
+  // Its place in the slow sway, when what it outlines sways with it and so gives the place itself.
+  ph?: string;
 }) {
   const svg = useRef<SVGSVGElement>(null);
   const seed = seedOf(useId());
@@ -154,7 +159,7 @@ export function Outline({
       width={box.w + 2 * OUTLINE_PAD}
       height={box.h + 2 * OUTLINE_PAD}
       viewBox={`${-OUTLINE_PAD} ${-OUTLINE_PAD} ${box.w + 2 * OUTLINE_PAD} ${box.h + 2 * OUTLINE_PAD}`}
-      style={{ "--ph": phase(seed, 1.37) } as CSSProperties} // docs/research/mocks/33a/favorites-scribble.html, drawRough
+      style={{ "--ph": ph ?? phase(seed, 1.37) } as CSSProperties} // docs/research/mocks/33a/favorites-scribble.html, drawRough
     >
       {paths && (
         <>
@@ -182,6 +187,7 @@ function Sketch({
   gap = 0,
   seed,
   still = false,
+  size = 100,
   className,
   style,
 }: {
@@ -191,12 +197,14 @@ function Sketch({
   gap?: number;
   seed: number;
   still?: boolean;
+  // The side of the square it is drawn in.
+  size?: number;
   className: string;
   style?: CSSProperties;
 }) {
   const lines = useMemo(() => sketchLines(strokes, { jit, amp, gap, seed, still }), [strokes, jit, amp, gap, seed, still]);
   return (
-    <svg aria-hidden="true" viewBox="0 0 100 100" className={`${className} ${styles.wax}`} style={style}>
+    <svg aria-hidden="true" viewBox={`0 0 ${size} ${size}`} className={`${className} ${styles.wax}`} style={style}>
       <Steps count={still ? 1 : VARS}>
         {(k) => lines.map((line, i) => <path key={i} d={line.moves[k]} stroke={line.stroke} strokeWidth={line.width} opacity={line.opacity} />)}
       </Steps>
@@ -225,9 +233,15 @@ export function PadInk({ drawing, colour }: { drawing: Drawing; colour: number |
   return <Sketch strokes={strokes} jit={0} amp={0} seed={1} still className={styles.ink} style={{ stroke: crayonEdge(colour) }} />;
 }
 
-function Doodle({ name, seed, className = "" }: { name: DoodleName; seed: number; className?: string }) {
+export function Doodle({ name, seed, className = "", style }: { name: DoodleName; seed: number; className?: string; style?: CSSProperties }) {
   // docs/research/mocks/33a/favorites-scribble.html, doodle: jit 1, amp 1.7, gap 8, and its place in the sway.
-  return <Sketch strokes={DOODLES[name]} jit={1} amp={1.7} gap={8} seed={seed} className={`${styles.dd} ${className}`} style={{ "--ph": phase(seed, 2.3) } as CSSProperties} />;
+  return <Sketch strokes={DOODLES[name]} jit={1} amp={1.7} gap={8} seed={seed} className={`${styles.dd} ${className}`} style={{ "--ph": phase(seed, 2.3), ...style } as CSSProperties} />;
+}
+
+// An objective's picture (docs/research/mocks/33a/favorites-scribble.html, objPic).
+export function ObjPic({ name }: { name: ObjName }) {
+  // docs/research/mocks/33a/favorites-scribble.html, objPic: a 48 square, jit 0.5, amp 0.9, gap 4, and its seed.
+  return <Sketch strokes={OBJ_PICS[name]} jit={0.5} amp={0.9} gap={4} size={48} seed={40 + name.length * 7 + name.charCodeAt(0)} className={styles.opic} />;
 }
 
 // The room's decor, behind everything and for the eye only: a column of doodles down each side where the window is wide
@@ -260,8 +274,8 @@ export function Decor() {
   );
 }
 
-// The mock's icons, drawn in its hand (docs/research/mocks/33a/favorites-scribble.html, ICONS): only the ones a room uses,
-// and a door for Leave, drawn for this page in the same 24 by 24 box and line.
+// The mock's icons, drawn in its hand (docs/research/mocks/33a/favorites-scribble.html, ICONS), and a door for Leave and a
+// flag for ending a match, drawn for this page in the same 24 by 24 box and line.
 const ICONS = {
   chat: "M4 5.5h16v10.5h-9l-4.5 3.5v-3.5H4z",
   x: "M6 6l12 12M18 6L6 18",
@@ -270,7 +284,20 @@ const ICONS = {
   send: "M4 12l16-7-6 15-2.5-6z",
   eye: "M3 12c3-4.6 6-6.5 9-6.5s6 1.9 9 6.5c-3 4.6-6 6.5-9 6.5S6 16.6 3 12zM12 9.6a2.4 2.4 0 1 0 .01 0z",
   leave: "M13.5 4.5h-8v15h8M10 12h10.5M17 8.5l3.5 3.5-3.5 3.5",
+  up: "M6 14.5l6-6 6 6",
+  down: "M6 9.5l6 6 6-6",
+  left: "M14.5 6l-6 6 6 6",
+  right: "M9.5 6l6 6-6 6",
+  grip: "M5 8.5h14M5 12.5h14M5 16.5h14",
+  hate: "M12 20C3 13.5 3.5 5.5 8 5.5c2.2 0 3.6 1.6 4 3 .4-1.4 1.8-3 4-3 4.5 0 5 8-4 14.5zM12 8.5l-1.8 3.2 3 1.8-1.7 3.2",
+  clock: "M12 4.5a7.5 7.5 0 1 0 .01 0zM12 8v4.5l3 2",
+  check: "M5 12.5l4.5 4.5L19 7",
+  plor: "M6 5.5h12a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 17V7A1.5 1.5 0 0 1 6 5.5zM9.5 15.5V9h3a2 2 0 0 1 0 4h-3",
+  scribble: "M3.5 15c2-7 4-7 5-1s3 4 4-2 3-6 4 0 2 3 4 0",
+  // Ending a match early, drawn for this page like the door: a flag down.
+  stop: "M6.5 20V4.5M6.5 5.5h11l-2.5 4 2.5 4h-11",
 };
+export const CROWN = ICONS.crown;
 
 export function Icon({ name }: { name: keyof typeof ICONS }) {
   return (

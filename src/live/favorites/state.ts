@@ -42,7 +42,9 @@ export type ShownCard = HandCard & { rank: Rank };
 export type Offer = { text: string; from: "plor" | "player" };
 // What a player has laid in a trick still going on: everyone reads the cards, nobody their ranks.
 export type Laid = { player: number; cards: HandCard[]; double: boolean };
-export type Shown = { player: number; cards: ShownCard[]; double: boolean; won: boolean; points: number };
+// points are in the players' scores from the start of the reveal. A stack's cards after the one that makes it fall are
+// never turned: their rank is null.
+export type Shown = { player: number; cards: (HandCard & { rank: Rank | null })[]; double: boolean; won: boolean; points: number };
 export type List = { category: string; items: string[] };
 
 export type MatchPlayer = {

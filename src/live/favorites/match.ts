@@ -40,6 +40,9 @@ type Player = {
   lists: List[];
 };
 
+// A play with its result, every rank known.
+type Played = Omit<Shown, "cards"> & { cards: ShownCard[] };
+
 export type Match = {
   version: number;
   settings: Settings;
@@ -54,7 +57,7 @@ export type Match = {
   // Which seat lays first in a trick, one further on each trick, and what is laid in it so far.
   starts: number;
   laid: { player: number; cards: ShownCard[]; double: boolean }[];
-  shown: Shown[] | null;
+  shown: Played[] | null;
   // This step's moves by player ID.
   moves: Record<string, Move[]>;
   // The database categories not offered yet, in the order they will be, and those offered.

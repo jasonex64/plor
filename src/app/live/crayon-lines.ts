@@ -22,6 +22,8 @@ const CRAYONS = [
   { wax: "#c9976b", edge: "#8a5a33" },
 ];
 export const crayonEdge = (colour: number | null): string => (colour === null ? PENCIL : CRAYONS[colour].edge);
+const PENCIL_WAX = "#ddd6ca"; // docs/research/mocks/33a/favorites-scribble.html, CRAYONS: pencil
+export const crayonWax = (colour: number | null): string => (colour === null ? PENCIL_WAX : CRAYONS[colour].wax);
 
 // The mock's "drawings of one line: 24 steps there and back, about 2 s" (docs/research/mocks/33a/favorites-scribble.html).
 export const VARS = 13;
@@ -148,8 +150,9 @@ export function outlinePaths(w: number, h: number, look: OutlineLook): { first: 
 }
 
 // One stroke of a drawing: its points, its colour and width when they aren't the drawing's own, the wax it is coloured
-// in with, and bare for wax with no outline (docs/research/mocks/33a/favorites-scribble.html, sketch).
-export type Stroke = { p: Point[]; c?: string; w?: number; wax?: string; bare?: boolean };
+// in with (dense: closer and solid), and bare for wax with no outline (docs/research/mocks/33a/favorites-scribble.html,
+// sketch).
+export type Stroke = { p: Point[]; c?: string; w?: number; wax?: string; dense?: boolean; bare?: boolean };
 
 // docs/research/mocks/33a/favorites-scribble.html, hatch: one zigzag of wax back and forth inside a shape.
 export function hatch(poly: Point[], gap: number, deg: number): Point[] {
@@ -187,8 +190,9 @@ export function sketchLines(strokes: Stroke[], look: SketchLook): SketchLine[] {
   const lines: SketchLine[] = [];
   for (const s of strokes) {
     if (s.wax) {
-      const zig = hatch(s.p, look.gap, -32);
-      if (zig.length > 1) lines.push({ moves: drift(loose(zig), rand, look.amp, count).map(smoothOpen), stroke: s.wax, width: look.gap * 1.02, opacity: 0.62 });
+      const gap = s.dense ? look.gap * 0.62 : look.gap;
+      const zig = hatch(s.p, gap, -32);
+      if (zig.length > 1) lines.push({ moves: drift(loose(zig), rand, look.amp, count).map(smoothOpen), stroke: s.wax, width: gap * (s.dense ? 1.5 : 1.02), opacity: s.dense ? 1 : 0.62 });
     }
     if (!s.bare) lines.push({ moves: drift(loose(s.p), rand, look.amp, count).map(smoothOpen), stroke: s.c, width: s.w });
   }
@@ -291,3 +295,29 @@ export const DOODLES = {
   ],
 } satisfies Record<string, Stroke[]>;
 export type DoodleName = keyof typeof DOODLES;
+
+// The objectives' pictures, crayon in ink, in a 48 by 48 square (docs/research/mocks/33a/favorites-scribble.html, OBJ_PICS).
+export const OBJ_PICS = {
+  best: [{ p: arc(24, 29, 13, 13, 0, 360, 12) }, { p: [[16, 18], [12, 4], [36, 4], [32, 18]] }, { p: [[20, 28], [25, 23], [25, 37]] }],
+  middle: [{ p: arc(8, 22, 4, 4, 0, 360, 8) }, { p: arc(24, 22, 9, 9, 0, 360, 12), wax: INK, dense: true }, { p: arc(40, 22, 4, 4, 0, 360, 8) }, { p: [[5, 41], [43, 41]] }],
+  worst: [{ p: [[24, 5], [24, 35]] }, { p: [[12, 24], [24, 37], [36, 24]] }, { p: [[9, 44], [39, 44]] }],
+  odd: [
+    { p: arc(13, 13, 7, 7, 0, 360, 10) },
+    { p: arc(35, 13, 7, 7, 0, 360, 10) },
+    { p: arc(13, 35, 7, 7, 0, 360, 10) },
+    { p: [[35, 25], [45, 35], [35, 45], [25, 35], [35, 25]], wax: INK, dense: true },
+  ],
+  pairs: [
+    { p: firm([[5, 12], [20, 9], [23, 38], [8, 41], [5, 12]]) },
+    { p: firm([[27, 10], [42, 13], [39, 42], [24, 39], [27, 10]]) },
+    { p: [[14, 24], [14.5, 26]], w: 6 },
+    { p: [[33, 25], [33.5, 27]], w: 6 },
+  ],
+  stack: [
+    { p: [[9, 41], [39, 41]], w: 6.5 },
+    { p: [[12, 30], [42, 30]], w: 6.5 },
+    { p: [[7, 19], [37, 19]], w: 6.5 },
+    { p: [[13, 8], [38, 8]], w: 6.5 },
+  ],
+} satisfies Record<string, Stroke[]>;
+export type ObjName = keyof typeof OBJ_PICS;

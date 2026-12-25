@@ -1,9 +1,16 @@
 // The match as one seat may see it (docs/milestones/M33-33c-match.md, "What a page is never told"): built up from what may
 // be shown, never the state with things taken out, so a new field stays hidden until someone adds it here.
 import { isIn, kindOf, movesOf, orderOf, playerOf, turnOf, type Match } from "./match";
-import type { HandCard, MatchView, ShownCard } from "./state";
+import { stackFall } from "./rules";
+import type { HandCard, MatchView, Shown, ShownCard } from "./state";
 
 const hidden = ({ id, writer, category, text }: ShownCard): HandCard => ({ id, writer, category, text });
+
+// A stack's cards as its reveal turns them: none after the one that makes it fall.
+function turned(cards: ShownCard[]): Shown["cards"] {
+  const fall = stackFall(cards.map((c) => c.rank));
+  return cards.map((c, i) => (fall !== null && i > fall ? { ...c, rank: null } : c));
+}
 
 // What the state alone tells: the names, who is here and the clock are the room's (src/live/matches.ts).
 export type StateView = Omit<MatchView, "left" | "players"> & { players: { id: number; score: number; in: boolean }[] };
@@ -24,7 +31,7 @@ export function viewFor(match: Match, viewer: number): StateView {
       match.phase === "trick"
         ? { order: orderOf(match), turn: turnOf(match), laid: match.laid.map(({ player, cards, double }) => ({ player, cards: cards.map(hidden), double })) }
         : null,
-    shown: match.shown,
+    shown: match.phase === "stackReveal" ? match.shown!.map((s) => ({ ...s, cards: turned(s.cards) })) : match.shown,
     mine: me
       ? {
           hand: me.hand.map(hidden),
