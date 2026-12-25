@@ -1,6 +1,6 @@
 // 14b-10a, the still look (docs/milestones/M14-14b-10-calm-and-alive.md): only what can be pressed has a shadow, in
-// each theme; every button, field and select is 44px tall (the reactions too, since 14b-13 put them behind a ⋯), so
-// Rename lines up with the group's name; the streak pill is fully round; card headings 24px and the stat numbers 40px; your own row on a
+// each theme; every button and field is 44px tall (the reactions too, since 14b-13 put them behind a ⋯);
+// the streak pill is fully round; card headings 24px and the stat numbers 40px; your own row on a
 // board, the streak pill and Me's "All games" card (since 14b-15) take the soft tint; a stat's number shrinks to fit a phone (answer 23).
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
@@ -55,7 +55,7 @@ const shadowed = (page: Page) =>
 // counting a raised button's edge below its face: a 40px face on a 4px edge is 44px in all (M20 answer 11).
 const short = (page: Page) =>
   page.evaluate(() => {
-    const controls = [...document.querySelectorAll("button, a, input, select")].filter((el) => {
+    const controls = [...document.querySelectorAll("button, a, input")].filter((el) => {
       if (el.getClientRects().length === 0) return false;
       if (el.tagName === "A") return /button|primary/.test(String(el.className));
       if (el.tagName === "INPUT") return !["checkbox", "radio", "hidden"].includes((el as HTMLInputElement).type);
@@ -74,11 +74,11 @@ const short = (page: Page) =>
 
 // Controls each page must show before it's measured: the small kinds that were under 44px before 14b-10a.
 // A comment's Report and Delete are behind its ⋯ since 14b-13; the ⋯ itself is measured.
-const SHOWN: Record<string, (string | RegExp)[]> = { "/": ["Post", /^Actions for /], "/friends": [/^Actions for /], "/groups": ["Rename"] };
+const SHOWN: Record<string, (string | RegExp)[]> = { "/": ["Post", /^Actions for /], "/friends": [/^Actions for /], "/groups": ["Invite", "Group options"] };
 
 test("only what can be pressed has a shadow, and every control is 44px tall", async ({ browser }) => {
   // Two players who are friends, share a group, and have both played and commented, so the friends list's ⋯ (Remove and Block are behind it since M20 20n-3), the
-  // group's Rename, a comment's Report and Delete, and the feed's Post are all on screen. Two sign-ins, two runs and 23
+  // group's Invite and ⋯, a comment's Report and Delete, and the feed's Post are all on screen. Two sign-ins, two runs and 23
   // pages measured took 96s on the Windows PC (2026-10-30), past test.slow()'s 90s.
   test.setTimeout(3 * 60_000);
   const friend = await (await browser.newContext({ viewport: PHONE, permissions: ["clipboard-read", "clipboard-write"] })).newPage();
@@ -112,9 +112,9 @@ test("only what can be pressed has a shadow, and every control is 44px tall", as
       await expect(page.locator("[data-loading]")).toHaveCount(0);
       // The Friends tab's lists are closed headings (M25 25c): opened, so their controls are measured too.
       if (path === "/friends") for (const card of ["Find a player", "Your friends"]) await openCard(page, card);
-      // So are a group's details, thread and members (25d); the Groups tab opens the player's group.
-      if (path === "/groups" || path === group) for (const card of ["Group", "Comments", "Members"]) await openCard(page, card);
-      for (const name of SHOWN[path] ?? (path === group ? ["Rename"] : [])) await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();
+      // So are a group's thread and members (25d); the Groups tab opens the player's group.
+      if (path === "/groups" || path === group) for (const card of ["Comments", "Members"]) await openCard(page, card);
+      for (const name of SHOWN[path] ?? (path === group ? SHOWN["/groups"] : [])) await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();
       const where = `${path} at ${viewport.width}px`;
       const shadows = await shadowed(page);
       expect(shadows.stray, where).toEqual([]);
@@ -124,15 +124,6 @@ test("only what can be pressed has a shadow, and every control is 44px tall", as
       expect(heights.measured, where).toBeGreaterThan(0);
     }
   }
-
-  // The group's name and Rename line up, top and bottom.
-  await page.goto(group);
-  await openCard(page, "Group");
-  const name = page.getByLabel("Group name");
-  const rename = page.getByRole("button", { name: "Rename" });
-  const [a, b] = [(await name.boundingBox())!, (await rename.boundingBox())!];
-  expect(Math.abs(a.y - b.y)).toBeLessThan(0.5);
-  expect(Math.abs(a.y + a.height - (b.y + b.height))).toBeLessThan(0.5);
 
   // Your own row takes the soft tint: on the leaderboard ("(you)").
   // On a tablet's width: phones have no leaderboard card on Today (M16 16f-5, answer 19).

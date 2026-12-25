@@ -15,6 +15,7 @@ import { api } from "@/lib/api-client";
 import { errorText } from "../../messages";
 import admin from "../admin.module.css";
 import { Table } from "../table";
+import { Dropdown } from "../../dropdown";
 import kit from "../../kit.module.css";
 import { Line, Skeleton } from "../../skeleton";
 
@@ -298,16 +299,15 @@ function AnswerRow({ answer: a, busy, change }: { answer: AnswerView; busy: bool
           )}
           {a.struck && !a.struck.undoUntil && <span className={admin.muted}>Not an answer now</span>}
           {!a.struck && !a.added && (
-            <label className={kit.select}>
-              <span className="sr-only">Tier of {a.name}</span>
-              <select value={a.tier} disabled={busy} onChange={(e) => void change({ action: "tier", name: a.name, tier: e.target.value as ListTier })}>
-                {TIER_NAMES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Dropdown
+              label={`Tier of ${a.name}`}
+              value={a.tier}
+              disabled={busy}
+              choices={TIER_NAMES.map((t) => ({ value: t, name: t }))}
+              onPick={(tier) => {
+                if (tier !== a.tier) void change({ action: "tier", name: a.name, tier });
+              }}
+            />
           )}
           {a.tierWas && (
             <button type="button" className={admin.button} disabled={busy} onClick={() => void change({ action: "untier", name: a.name })}>

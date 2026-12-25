@@ -3,10 +3,11 @@
 // The kit's sample page (docs/milestones/M20-design-rules-and-clean-up.md, 20a; answer 2: "Also a live sample page"):
 // every piece docs/DESIGN.md's Rules name, at rest and disabled, live under the pointer, the press and the keyboard, in
 // the current theme. Nothing here is data: it is the kit drawn as the screens draw it.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import admin from "../admin.module.css";
 import kit from "../../kit.module.css";
 import { ButtonLink } from "../../button-link";
+import { Dropdown } from "../../dropdown";
 import { Fold } from "../../fold";
 import { FRAMES } from "@/dabloons/frames";
 import { FrameArt, framed } from "../../frame";
@@ -15,6 +16,23 @@ import { Reactions } from "../../reactions";
 import type { Reactions as ReactionsData } from "@/reactions/reactions";
 import { Looks } from "./looks";
 import styles from "./kit.module.css";
+
+const SAMPLES = [
+  { value: "first", name: "First" },
+  { value: "second", name: "Second", note: "With a line under it" },
+  { value: "third", name: "Third" },
+  { value: "new", name: "New one", apart: true },
+] as const;
+
+function SampleDropdown() {
+  const [picked, setPicked] = useState<(typeof SAMPLES)[number]["value"]>("first");
+  return (
+    <>
+      <Dropdown label="Pick one" value={picked} choices={SAMPLES} onPick={setPicked} />
+      <Dropdown label="Disabled dropdown" value={null} empty="Disabled" choices={SAMPLES} onPick={setPicked} disabled />
+    </>
+  );
+}
 
 // Each section is named as DESIGN.md's Rules name the piece, which the e2e reads.
 function Piece({ name, when, children }: { name: string; when: string; children: ReactNode }) {
@@ -86,14 +104,8 @@ export function Kit() {
         <input id="kit-field" placeholder="Type here" />
         <input aria-label="Disabled field" placeholder="Disabled" disabled />
       </Piece>
-      <Piece name="Dropdown" when="A choice among many, with the kit's own arrow; a choice of two or three is the Game switch.">
-        <label className={kit.select}>
-          <span className="sr-only">A choice</span>
-          <select defaultValue="Friends">
-            <option>Friends</option>
-            <option>Book Club</option>
-          </select>
-        </label>
+      <Piece name="Dropdown" when="A choice among many: a field with the kit's arrow, and the site's own list under it. A choice of two or three is the Game switch.">
+        <SampleDropdown />
       </Piece>
       <Piece name="Card" when="A section of a page. The soft card is the one tinted card on a screen.">
         <div className={`${kit.card} ${kit.soft}`}>

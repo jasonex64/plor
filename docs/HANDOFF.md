@@ -2,7 +2,7 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
-**2026-12-25, the menus session (cloud, `claude/project-thread-o1ax3v`). M42 (`docs/milestones/M42-menus-and-group-page.md`): one drop-down of Plor's own for the whole site, and a tidier group page. Only the ticket and a working mock (`docs/research/mocks/42a/`) are made, no app code. Waits on the human: layout A or B, which is the word to build. Next: 42b, the drop-down. Nothing left running.**
+**2026-12-25, the menus session (cloud, `claude/project-thread-o1ax3v`). M42 (`docs/milestones/M42-menus-and-group-page.md`): one drop-down of Plor's own for the whole site (`src/app/dropdown.tsx`, held by `local/no-native-select`), and the group page as layout A. All built, in PR #396. Waits on the human: the word to merge. No migration. Nothing left running.**
 
 **2026-12-25, the database-space session (cloud, `claude/project-thread-79ukam`). M41 (`docs/milestones/M41-clear-old-answers.md`): one migration (`20261225235500_clear_old_answers.sql`) that deletes the old WordNet and Wikidata answers from the live database, about 300 MB, and keeps every researched list. Waits on the human: the word to merge, which is the word to delete. After the merge, read the live counts and size through the connector and tick the ticket's last criterion. Nothing left running.**
 

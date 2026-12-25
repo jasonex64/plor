@@ -103,7 +103,10 @@ test("an admin swaps, rewords, moves and re-rolls the questions of a day on a cl
   for (const [i, category] of ["bread", "soup", "tool"].entries()) {
     const wanted = wordingOf(category);
     const at = async () => (await Promise.all([1, 2, 3].map(async (n) => (await shownRow(day, n)).name!.endsWith(`: ${wanted}`)))).indexOf(true);
-    if ((await at()) === -1) await day.getByRole("combobox", { name: "Swap question 3 for another list" }).selectOption(category);
+    if ((await at()) === -1) {
+      await day.getByRole("combobox", { name: "Swap question 3 for another list" }).click();
+      await day.locator(`[role="option"][data-value="${category}"]`).click();
+    }
     await expect.poll(at).toBeGreaterThanOrEqual(i);
     for (let from = await at(); from > i; from--) await day.getByRole("button", { name: `Move question ${from + 1} up` }).click();
     await expect(row(day, i + 1)).toHaveAttribute("aria-label", `Question ${i + 1}: ${wanted}`);
@@ -120,10 +123,11 @@ test("an admin swaps, rewords, moves and re-rolls the questions of a day on a cl
 
   // Swap question 2 (soup) for pasta, from the menu, which lists the lists the day does not hold, each with when it last appeared.
   const menu = day.getByRole("combobox", { name: "Swap question 2 for another list" });
-  const options = await menu.locator("option").allInnerTexts();
-  expect(options.some((t) => t.startsWith(`${wordingOf("soup")}, `))).toBe(false);
-  expect(options.filter((t) => t.startsWith(`${wordingOf("pasta")}, `))).toHaveLength(1);
-  await menu.selectOption((await menu.locator("option", { hasText: `${wordingOf("pasta")}, ` }).getAttribute("value"))!);
+  await menu.click();
+  const lists = day.getByRole("listbox", { name: "Swap question 2 for another list" });
+  await expect(lists.locator('[data-value="soup"]')).toHaveCount(0);
+  await expect(lists.locator('[data-value="pasta"]')).toHaveText(new RegExp(`^${wordingOf("pasta")} .+`));
+  await lists.locator('[data-value="pasta"]').click();
   await expect(row(day, 2)).toHaveAttribute("aria-label", `Question 2: ${wordingOf("pasta")}`);
   const pasta = await shownRow(day, 2);
 

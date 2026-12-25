@@ -13,6 +13,7 @@ import type { ClockPick } from "@/content/clock-day";
 import { api } from "@/lib/api-client";
 import { GAME } from "@/platform/game";
 import admin from "../admin.module.css";
+import { Dropdown } from "../../dropdown";
 import kit from "../../kit.module.css";
 import type { ClockDraftDay } from "./drafts";
 import { GameDay, useSending, type GameDayProps } from "./game-day";
@@ -66,23 +67,16 @@ export function ClockDay(props: GameDayProps<DayView, ClockDraftDay>) {
           unseen={draft.unseen}
           actions={(q, i) => (
             <div className={admin.actions}>
-              <label className={kit.select}>
-                <span className="sr-only">Swap question {i + 1} for another list</span>
-                <select
-                  value=""
-                  disabled={sending.busy}
-                  onChange={(e) => change({ questions: draft.picks.map((p, j) => (j === i ? { category: e.target.value, reroll: 0 } : p)) })}
-                >
-                  <option value="">Swap</option>
-                  {draft.menu
-                    .filter((m) => !draft.picks.some((p) => p.category === m.category))
-                    .map((m) => (
-                      <option key={m.category} value={m.category}>
-                        {m.prompt}, {m.when}{draft.unseen.includes(m.category) ? ", not looked through" : ""}
-                      </option>
-                    ))}
-                </select>
-              </label>
+              <Dropdown
+                label={`Swap question ${i + 1} for another list`}
+                value={null}
+                empty="Swap"
+                disabled={sending.busy}
+                choices={draft.menu
+                  .filter((m) => !draft.picks.some((p) => p.category === m.category))
+                  .map((m) => ({ value: m.category, name: m.prompt, note: `${m.when}${draft.unseen.includes(m.category) ? ", not looked through" : ""}` }))}
+                onPick={(category) => change({ questions: draft.picks.map((p, j) => (j === i ? { category, reroll: 0 } : p)) })}
+              />
               <button
                 type="button"
                 className={admin.button}

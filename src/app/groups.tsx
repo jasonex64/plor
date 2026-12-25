@@ -5,31 +5,47 @@
 // handling). The look is M14's.
 import { ButtonLink } from "./button-link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import type { Friend } from "@/friends/friends";
 import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
 import { LiveStatus } from "./live-status";
 import { PlayerAvatar, PlayerName } from "./player-link";
+import { Box } from "./box";
 import { Comments } from "./comments";
-import { Fold, Folded } from "./fold";
+import { Dropdown } from "./dropdown";
+import { Fold } from "./fold";
 import { GroupInvites, InvitePlayers } from "./group-invites";
+import styles from "./groups.module.css";
 import kit from "./kit.module.css";
 import { Leaderboard } from "./leaderboard";
 import { errorText } from "./messages";
+import { ReactMenu } from "./reactions";
 import { CopyField, shareLink, type Shared } from "./share";
 import { Line, Skeleton } from "./skeleton";
 import { FORWARD } from "./slide";
 
 type GroupSummary = { id: string; name: string };
-// A group in the player's own list: starred is their one default, which the Groups tab opens (M24, answers 9 and 11).
-type ListedGroup = GroupSummary & { starred: boolean };
+// A group in the player's own list: starred is their one default, which the Groups tab opens (M24, answers 9 and 11);
+// members is how many are in it.
+type ListedGroup = GroupSummary & { starred: boolean; members: number };
 type GroupList = { groups: ListedGroup[]; defaultId: string | null };
-// The dropdown's last line (M24, answer 14); no group has this ID.
+// The drop-down's last line (M24, answer 14); no group has this ID.
 const NEW_GROUP = "new";
+// How many members' avatars the group's card draws (docs/milestones/M42-menus-and-group-page.md, Numbers).
+const FACES = 5;
 type Member = { userId: string; username: string; name: string; creator: boolean };
 type Group = GroupSummary & { inviteCode: string; creator: boolean; startedOn: string; members: Member[] };
+
+const members = (n: number) => (n === 1 ? "1 member" : `${n} members`);
+
+// Beside a name in the list of groups: its first letter, or a "+".
+const Tile = ({ letter }: { letter: string }) => (
+  <span aria-hidden="true" className={styles.tile}>
+    {letter}
+  </span>
+);
 
 // Runs one action at a time with its error shown, as the Friends section does.
 function useAction() {
@@ -49,9 +65,9 @@ function useAction() {
   return { busy, error, setError, run };
 }
 
-// The name box and Create group: all the Groups tab shows a player in no group, and what "New group…" opens on a
-// group's page (M24, answer 14). A new group opens on its own page.
-function CreateGroup() {
+// The name box and Create group: all the Groups tab shows a player in no group, and what "New group" opens in a box on a
+// group's page (M42; field: where that box's focus starts). A new group opens on its own page.
+function CreateGroup({ field }: { field?: RefObject<HTMLInputElement | null> }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const { busy, error, run } = useAction();
@@ -67,7 +83,7 @@ function CreateGroup() {
       <form onSubmit={create} className={kit.chips}>
         <label className={kit.grow}>
           New group&apos;s name
-          <input value={name} onChange={(e) => setName(e.target.value)} />
+          <input ref={field} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <button type="submit" className={kit.primary} disabled={busy}>
           Create group
@@ -120,20 +136,89 @@ export function Groups({ onInvitesAnswered, ...player }: { username: string; nam
   );
 }
 
-// A group's page: members, the invite link every member can share, the creator's powers (G1, G6), the group's weekly
-// leaderboard (10c) and its thread, live (10d; G4, G5). username is the signed-in player's. The group's name is a
-// dropdown of the player's groups, with this group's star beside it (M24 24b); listed is that list when the Groups tab
-// has already loaded it.
+// What opens over a group's page (M42; the human, 2026-12-25, picked "A. Name is the drop-down"): a new group, this group's
+// name, inviting to it.
+type Open = "new" | "rename" | "invite";
+
+function NewGroupBox({ onClose }: { onClose: () => void }) {
+  const field = useRef<HTMLInputElement>(null);
+  return (
+    <Box title="New group" onClose={onClose} first={field}>
+      <CreateGroup field={field} />
+    </Box>
+  );
+}
+
+// The creator's: the group's new name, which the page takes once it is saved.
+function RenameBox({ id, name, onRenamed, onClose }: { id: string; name: string; onRenamed: (name: string) => void; onClose: () => void }) {
+  const field = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState(name);
+  const { busy, error, run } = useAction();
+  const rename = (event: FormEvent) => {
+    event.preventDefault();
+    void run(async () => {
+      const r = await api<{ name: string }>("/api/groups/rename", { method: "POST", body: { id, name: draft } });
+      onRenamed(r.name);
+      onClose();
+    });
+  };
+  return (
+    <Box title="Rename group" onClose={onClose} first={field}>
+      <form onSubmit={rename} className={kit.chips}>
+        <label className={kit.grow}>
+          Group name
+          <input ref={field} value={draft} onChange={(e) => setDraft(e.target.value)} />
+        </label>
+        <button type="submit" className={kit.primary} disabled={busy}>
+          Rename
+        </button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+    </Box>
+  );
+}
+
+function InviteBox({ group, invited, onInvited, onClose }: { group: Group; invited: Friend[]; onInvited: (invited: Friend[]) => void; onClose: () => void }) {
+  const link = `${window.location.origin}/g/${group.inviteCode}`;
+  const [shared, setShared] = useState<Shared | null>(null);
+  const { busy, error, run } = useAction();
+  const share = () => {
+    setShared(null);
+    void run(async () => setShared(await shareLink(`Join ${group.name} on Plor`, link)));
+  };
+  return (
+    <Box title="Invite players" onClose={onClose}>
+      <InvitePlayers group={group.id} members={group.members} invited={invited} onInvited={onInvited} />
+      <h3>Not on Plor yet?</h3>
+      <p className={kit.chips}>
+        {/* For someone with no account yet, the group's link (M37). Shared from a button
+            (docs/milestones/M14-14b-3-invite-button.md, answer 9): the share sheet, or the clipboard where there's
+            none; shown only when the clipboard refuses it (14b-18, answer 9). */}
+        <button type="button" disabled={busy} onClick={share}>
+          Share group link
+        </button>
+        {shared === "copied" && " Copied."}
+      </p>
+      {shared === "refused" && <CopyField value={link} />}
+      {error && <p role="alert">{error}</p>}
+    </Box>
+  );
+}
+
+// A group's page (G1, G6; M42, layout A): its card, the group's weekly leaderboard (10c), its thread, live (10d; G4, G5), and
+// its members. username is the signed-in player's. On the card the group's name is the drop-down of the player's groups (M24
+// 24b), a ⋯ holds what the player may do with the group, and Invite is the page's main button; listed is that list when the
+// Groups tab has already loaded it.
 export function GroupPage({ id, username, name, timeUps, listed }: { id: string; username: string; name: string; timeUps: number; listed?: ListedGroup[] }) {
   const router = useRouter();
   const [group, setGroup] = useState<Group | null>(null);
   const [groups, setGroups] = useState<ListedGroup[] | null>(listed ?? null);
-  // "New group…" is chosen in the dropdown: the name box shows under it.
-  const [creating, setCreating] = useState(false);
-  const [draft, setDraft] = useState("");
+  const [open, setOpen] = useState<Open | null>(null);
+  const close = () => setOpen(null);
   // The player's own invites to this group that wait for an answer (M37).
   const [invited, setInvited] = useState<Friend[]>([]);
-  const [shared, setShared] = useState<Shared | null>(null);
+  // What the ⋯ last did, where the page wouldn't show it.
+  const [said, setSaid] = useState<string | null>(null);
   const { busy, error, setError, run } = useAction();
   // Counts nudges that this group's thread changed; the page has no game, so the thread opens once loaded after the
   // player's run is over.
@@ -159,7 +244,6 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
       api<{ group: Group; invited: Friend[]; msToReset: number }>(`/api/groups/detail?id=${encodeURIComponent(id)}`, { method: "GET" }),
       (r) => {
         setGroup(r.group);
-        setDraft(r.group.name);
         setInvited(r.invited);
         setReset({ ms: r.msToReset });
       },
@@ -181,40 +265,34 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
   }, [reset]);
 
   const act = (action: () => Promise<void>) => {
-    setShared(null);
-    setLinkReset(false);
+    setSaid(null);
     void run(action);
   };
-  const rename = (event: FormEvent) => {
-    event.preventDefault();
-    act(async () => {
-      const r = await api<{ name: string }>("/api/groups/rename", { method: "POST", body: { id, name: draft } });
-      setGroup((g) => g && { ...g, name: r.name });
-      setGroups((all) => all && all.map((g) => (g.id === id ? { ...g, name: r.name } : g)));
-    });
+  const renamed = (to: string) => {
+    setGroup((g) => g && { ...g, name: to });
+    setGroups((all) => all && all.map((g) => (g.id === id ? { ...g, name: to } : g)));
   };
-  // Choosing a group goes to its page, which stays a link of its own (answer 10); the last line opens the name box.
+  // Choosing a group goes to its page, which stays a link of its own (M24, answer 10); the last line opens the name box.
   const switchTo = (value: string) => {
-    setCreating(value === NEW_GROUP);
-    if (value !== NEW_GROUP && value !== id) router.push(`/groups/${value}`, { transitionTypes: FORWARD });
+    if (value === NEW_GROUP) setOpen("new");
+    else if (value !== id) router.push(`/groups/${value}`, { transitionTypes: FORWARD });
   };
-  // The player's one star (answers 11 and 15): starring this group takes it from any other, and tapping a filled star
-  // clears it (answer 17).
+  // The player's one star (M24, answers 11 and 15): starring this group takes it from any other, and doing it again clears
+  // it (answer 17).
   const starred = groups?.some((g) => g.id === id && g.starred) ?? false;
   const toggleStar = () =>
     act(async () => {
       await api("/api/groups/star", { method: "POST", body: { id, starred: !starred } });
       setGroups((all) => all && all.map((g) => ({ ...g, starred: g.id === id && !starred })));
+      setSaid(starred ? "This group no longer opens first." : "The Groups tab opens this group first now.");
     });
-  const starLabel = starred ? "Opens first" : "Open this group first";
   // The link isn't shown (docs/milestones/M14-14b-3-invite-button.md), so a reset says it happened, as the friend
   // link's does.
-  const [linkReset, setLinkReset] = useState(false);
   const resetLink = () =>
     act(async () => {
       const { inviteCode } = await api<{ inviteCode: string }>("/api/groups/invite", { method: "POST", body: { id } });
       setGroup((g) => g && { ...g, inviteCode });
-      setLinkReset(true);
+      setSaid("New link made. The old one no longer works.");
     });
   // Leaving or removing deletes that member's comments in the group (G6), so both ask first, like Delete
   // (docs/milestones/M12-12f-review-fixes.md, F3).
@@ -240,7 +318,6 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
     });
   };
 
-  const link = group ? `${window.location.origin}/g/${group.inviteCode}` : null;
   const goToday = (
     <p>
       <ButtonLink href="/">Go to today&apos;s puzzle</ButtonLink>
@@ -248,50 +325,68 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
   );
   return (
     <>
-      {/* By analogy with mockup 3's Friends: a card, the members as rows, Share the main button and the rest flat, those that can't be undone in the danger colour. */}
       <section aria-label="Group" className={kit.card}>
         <LiveStatus channel={channel} />
-        {group && link && (
+        {group && (
           <>
-            {/* The name is the dropdown (answer 10), so the heading is for screen readers and the page's outline. */}
+            {/* The name is the drop-down (M24, answer 10), so the heading is for screen readers and the page's outline. */}
             <h2 className="sr-only">{group.name}</h2>
-            <div className={kit.chips}>
-              <label className={`${kit.select} ${kit.grow}`}>
-                <span className="sr-only">Group</span>
-                <select value={creating ? NEW_GROUP : id} onChange={(e) => switchTo(e.target.value)}>
-                  {(groups ?? [{ id, name: group.name, starred: false }]).map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.starred ? `${g.name} ★` : g.name}
-                    </option>
-                  ))}
-                  <option value={NEW_GROUP}>New group…</option>
-                </select>
-              </label>
-              {/* Filled or outlined, not only coloured (WCAG 1.4.1); the words are answer 18's. */}
-              <button type="button" aria-label={starLabel} title={starLabel} disabled={busy || !groups} onClick={toggleStar}>
-                {starred ? "★" : "☆"}
+            <div className={styles.top}>
+              <Dropdown
+                title
+                label="Group"
+                value={id}
+                onPick={switchTo}
+                choices={[
+                  ...(groups ?? [{ id, name: group.name, starred: false, members: 0 }]).map((g) => ({
+                    value: g.id,
+                    name: g.name,
+                    note: members(g.id === id ? group.members.length : g.members),
+                    lead: <Tile letter={[...g.name][0].toUpperCase()} />,
+                    // Said, not only drawn: the group that opens first (M24, answer 18).
+                    mark: g.starred && (
+                      <span>
+                        <span aria-hidden="true">★</span>
+                        <span className="sr-only">Opens first</span>
+                      </span>
+                    ),
+                  })),
+                  { value: NEW_GROUP, name: "New group", lead: <Tile letter="+" />, apart: true },
+                ]}
+              />
+              {/* The creator's powers are only in the creator's menu (G6). */}
+              <ReactMenu
+                shown
+                label="Group options"
+                actions={[
+                  ...(groups ? [{ name: starred ? "Don't open this first" : "Open this group first", run: toggleStar }] : []),
+                  ...(group.creator
+                    ? [
+                        { name: "Rename group", run: () => setOpen("rename") },
+                        { name: "Reset invite link", run: resetLink },
+                      ]
+                    : []),
+                  { name: "Leave group", run: leave, danger: true },
+                  ...(group.creator ? [{ name: "Delete group", run: deleteGroup, danger: true }] : []),
+                ]}
+              />
+            </div>
+            <div className={styles.about}>
+              <div className={styles.faces}>
+                {group.members.slice(0, FACES).map((m) => (
+                  <PlayerAvatar key={m.username} name={m.name} username={m.username} me={m.username === username} />
+                ))}
+              </div>
+              {/* How old the group is (inbox #233): the day is already Pacific text, so it's read in UTC and can't shift a day. */}
+              <p>
+                {members(group.members.length)}, started{" "}
+                {new Date(`${group.startedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
+              </p>
+              <button type="button" className={kit.primary} onClick={() => setOpen("invite")}>
+                Invite
               </button>
             </div>
-            {creating && <CreateGroup />}
-            {/* Behind "Group details" until tapped (M25 25d, answer 10). How old the group is (inbox #233; the human
-                2026-11-16: "Started Nov 2"): the day is already Pacific text, so it's read in UTC and can't shift a
-                day. */}
-            <Folded title="Group details" inCard>
-              <p>
-                Started {new Date(`${group.startedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
-              </p>
-              {group.creator && (
-                <form onSubmit={rename} className={kit.chips}>
-                  <label className={kit.grow}>
-                    Group name
-                    <input value={draft} onChange={(e) => setDraft(e.target.value)} />
-                  </label>
-                  <button type="submit" disabled={busy}>
-                    Rename
-                  </button>
-                </form>
-              )}
-            </Folded>
+            {said && <p role="status">{said}</p>}
           </>
         )}
         {!group && !error && (
@@ -313,38 +408,10 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
       )}
       {/* Loaded again when the clock bar's time runs out: the box opens once the run is over (the frame's timeUps). */}
       {group && <Comments key={`${day}-${timeUps}`} username={username} name={name} runOver={false} nudge={threadNudge} group={id} />}
-      {group && link && (
-        <Fold label="Invite players" title="Invite players">
-          <InvitePlayers group={id} members={group.members} invited={invited} onInvited={setInvited} />
-          <h3>Not on Plor yet?</h3>
-          <p className={kit.chips}>
-            {/* For someone with no account yet, the group's link (M37). Shared from a button
-                (docs/milestones/M14-14b-3-invite-button.md, answer 9): the share sheet, or the clipboard where there's
-                none; shown only when the clipboard refuses it (14b-18, answer 9). */}
-            <button
-              type="button"
-              className={kit.link}
-              disabled={busy}
-              onClick={() =>
-                act(async () => {
-                  setShared(await shareLink(`Join ${group.name} on Plor`, link));
-                })
-              }
-            >
-              Share group link
-            </button>
-            {group.creator && (
-              <button type="button" className={`${kit.link} ${kit.danger}`} disabled={busy} onClick={resetLink}>
-                Reset link
-              </button>
-            )}
-            {shared === "copied" && " Copied."}
-            {linkReset && " New link made. The old one no longer works."}
-          </p>
-          {shared === "refused" && <CopyField value={link} />}
-        </Fold>
-      )}
-      {group && link && (
+      {group && open === "new" && <NewGroupBox onClose={close} />}
+      {group && open === "rename" && <RenameBox id={id} name={group.name} onRenamed={renamed} onClose={close} />}
+      {group && open === "invite" && <InviteBox group={group} invited={invited} onInvited={setInvited} onClose={close} />}
+      {group && (
         <Fold
           label="Members"
           title="Members"
@@ -373,16 +440,6 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
               </li>
             ))}
           </ul>
-          <p className={kit.chips}>
-            <button type="button" className={kit.link} disabled={busy} onClick={leave}>
-              Leave group
-            </button>
-            {group.creator && (
-              <button type="button" className={`${kit.link} ${kit.danger}`} disabled={busy} onClick={deleteGroup}>
-                Delete group
-              </button>
-            )}
-          </p>
           {goToday}
         </Fold>
       )}
