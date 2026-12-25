@@ -293,11 +293,13 @@ test("a whole day: a word, each reason, a lockout, a timeout, Next, round 7's se
 
   const results = page.getByRole("list", { name: "Your rounds" });
   await expect(results.getByRole("listitem")).toHaveCount(7);
-  await expect(results.getByRole("listitem").first()).toContainText("aqkqmb, 40 points");
-  await expect(results.getByRole("listitem").nth(1)).toContainText("aqmjb, 30 points, and 120 for the bonus letter");
+  await expect(results.getByRole("listitem").first()).toContainText("aqkqmb +40");
+  await expect(results.getByRole("listitem").nth(1)).toContainText("aqmjb +150");
   await expect(results.getByRole("listitem").last()).toContainText("aqyzb, aqyzc, aqyzd");
-  // The score: two words, one with the bonus letter, and six different letters cashed in.
-  await expect(page.getByRole("definition")).toHaveText(["70", "120", "65", "255"]);
+  await expect(results.getByRole("listitem").nth(1)).toContainText("30 and 120 for the bonus letter");
+  // The score: two words, one with the bonus letter, and six different letters cashed in, under the total they make.
+  await expect(game(page).getByText("255 points", { exact: true })).toBeVisible();
+  await expect(page.getByRole("definition")).toHaveText(["70", "120", "65"]);
   await expect(page.getByText("Bonus letter j, in 1 word")).toBeVisible();
   await expect(page.getByText("Different letters, 6 of 26")).toBeVisible();
 
