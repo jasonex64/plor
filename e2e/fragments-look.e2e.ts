@@ -167,6 +167,22 @@ test("Fragments' start card, play screen and result wear the doodle, light and d
   await expectUncovered(look(page), [heading, game(page).getByText(/^\d+ points$/), game(page).getByRole("definition").last(), game(page).getByRole("list", { name: "Your rounds" })]);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
+  // The rounds' words start at one edge and their points end at one, at every size; the score and the rounds are side by
+  // side once the card is wide, and one under the other before that (the human, 2026-12-25: "the unused space").
+  const rounds = game(page).getByRole("list", { name: "Your rounds" });
+  const points = rounds.getByRole("img", { name: /^\d+ points$/ });
+  const size = page.viewportSize()!;
+  for (const [width, beside] of [[size.width, false], [1920, true]] as const) {
+    await page.setViewportSize({ width, height: size.height });
+    await expect(points).toHaveCount(2);
+    const ends = await points.evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().right)));
+    const starts = await rounds.locator("b").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
+    expect([new Set(ends).size, new Set(starts).size]).toEqual([1, 1]);
+    const [score, list] = [(await game(page).getByRole("definition").last().boundingBox())!, (await rounds.boundingBox())!];
+    expect(list.x > score.x + score.width).toBe(beside);
+  }
+  await page.setViewportSize(size);
+
   // Every font came from the app's own host, and Fragments' screens asked for one more than Today had: the look's.
   const host = new URL(localStack().appUrl).host;
   expect([...fonts].map((url) => new URL(url).host).filter((from) => from !== host)).toEqual([]);
