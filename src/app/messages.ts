@@ -50,6 +50,7 @@ const MESSAGES: Record<string, string> = {
   // The shop (docs/milestones/M34-dabloons.md, 34d).
   not_enough_dabloons: "You don't have enough dabloons for that frame.",
   frame_owned: "You already have that frame.",
+  frame_not_offered: "That frame isn't in today's shop.",
   // Friend requests and blocks (docs/milestones/M17-profiles-and-friend-requests.md, 17a): the ones its screens can meet.
   request_not_found: "That friend request is already gone.",
   player_not_found: "There's no player with that username.",

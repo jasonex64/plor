@@ -25,7 +25,6 @@ import { RankFlower, rankFor } from "./ranks";
 import { SettingsSheet } from "./settings";
 import { CountUp } from "./count-up";
 import { Coin, DabloonPopup, useDabloons } from "./dabloons";
-import { FrameDefs } from "./frame-art";
 import { useNew } from "./shown";
 import kit from "./kit.module.css";
 import styles from "./shell.module.css";
@@ -309,7 +308,6 @@ export function Shell({ lost, admin, profile, streak, requests, dabloonChanges, 
         </button>
       </nav>
       <SettingsSheet dialog={dialog} opens={opens} profile={profile} onChanged={onChanged} onSettings={onSettings} onSignedOut={onSignedOut} />
-      <FrameDefs />
       <DabloonPopup payments={dabloons.payments} onLanded={dabloons.landed} onError={dabloons.failed} />
     </>,
     document.body,

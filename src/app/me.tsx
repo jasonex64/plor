@@ -11,6 +11,7 @@ import { api } from "@/lib/api-client";
 import { Avatar } from "./avatar";
 import { Emblem } from "./emblem";
 import { errorText } from "./messages";
+import { Collection } from "./collection";
 import { FrameArt, framed } from "./frame";
 import kit from "./kit.module.css";
 import { CountUp } from "./count-up";
@@ -29,6 +30,8 @@ const dateText = (date: string, options: Intl.DateTimeFormatOptions) =>
 export function MeStats({ timeUps }: { timeUps: number }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The frame put on or taken off in the collection since the stats were read (M34 34e).
+  const [worn, setWorn] = useState<Me["frame"] | undefined>(undefined);
   useEffect(() => {
     api<{ me: Me }>("/api/me", { method: "GET" }).then((r) => setMe(r.me), (err) => setError(errorText(err)));
   }, [timeUps]);
@@ -47,7 +50,11 @@ export function MeStats({ timeUps }: { timeUps: number }) {
         </div>
       </Skeleton>
     );
-  return <StatsCards own name={me.username} frame={me.frame} friends={me.friends} since={me.since} totals={me.totals} offbeat={me.offbeat} fragments={me.fragments} tilt={me.tilt} month={me.month} />;
+  return (
+    <StatsCards own name={me.username} frame={worn === undefined ? me.frame : worn} friends={me.friends} since={me.since} totals={me.totals} offbeat={me.offbeat} fragments={me.fragments} tilt={me.tilt} month={me.month}>
+      <Collection name={me.username} onWorn={setWorn} />
+    </StatsCards>
+  );
 }
 
 // A player's stats as cards: the Me tab's (own), and another player's profile, which shows what Me shows

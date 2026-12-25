@@ -1,10 +1,12 @@
-// The shop of frames as a player meets it (docs/milestones/M34-dabloons.md, 34d): opened from the coin, a frame bought in two
-// presses, worn at once, changed and taken off, and seen by a friend and a group member round the player's row and on their
-// profile. What buying refuses is src/dabloons/shop.plor-app.db.test.ts's.
+// The shop of frames as a player meets it (docs/milestones/M34-dabloons.md, 34d and 34e): opened from the coin, one of today's
+// frames bought in two presses, worn at once, changed and taken off from the collection on Me, and seen by a friend and a
+// group member round the player's row and on their profile. What buying refuses is src/dabloons/shop.plor-app.db.test.ts's.
 import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
+import { FRAME_PRICES, SHOP } from "../src/config/tunables";
 import { FRAMES } from "../src/dabloons/frames";
+import { todaysFrames } from "../src/dabloons/rotation";
 import { RUN, openBoard, playToEnd, signInAndPick } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
@@ -35,56 +37,71 @@ async function give(name: string, amount: number): Promise<string> {
   return id;
 }
 // The second press, once it is more than half a second after the first (src/app/shop.tsx, ONE_PRESS_MS).
-async function confirm(page: Page, frame: string): Promise<void> {
+async function confirm(page: Page, frame: Offer): Promise<void> {
   await page.waitForTimeout(600);
-  await shop(page).getByRole("button", { name: `Buy for 250? dabloons, ${frame}` }).click();
+  await shop(page).getByRole("button", { name: `Buy for ${frame.cost}? dabloons, ${frame.name}` }).click();
 }
+// What the shop offers this player today, cheapest first (src/dabloons/rotation.ts).
+type Offer = { id: string; name: string; price: number; cost: string };
+async function offers(name: string): Promise<Offer[]> {
+  const { rows } = await DB.query<{ day: string }>("select private.today()::text as day");
+  const today = todaysFrames(await idOf(name), rows[0].day, []);
+  return FRAMES.filter((f) => today.includes(f.id))
+    .map((f) => ({ id: f.id, name: f.name, price: FRAME_PRICES[f.tier], cost: FRAME_PRICES[f.tier].toLocaleString("en-US") }))
+    .toSorted((a, b) => a.price - b.price);
+}
+const WORN = ["ticket", "tape", "neon", "vines", "dragon", "bedtime", "arcade", "botanical"];
 const noSideScroll = (page: Page) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
-test("the coin opens the shop: a frame is bought in two presses, worn at once, changed and taken off", { tag: "@visual" }, async ({ page }, { project }) => {
+test("the coin opens today's shop: a frame is bought in two presses and worn at once, then changed and taken off in the collection", { tag: "@visual" }, async ({ page }, { project }) => {
   const name = `sh${project.name[0]}`;
   await page.goto("/");
   await signInAndPick(page, name);
   await expect(counter(page, "0")).toBeVisible();
-  await give(name, 600);
+  const [first, second, third] = await offers(name);
+  await give(name, first.price + second.price);
   await page.reload();
-  await counter(page, "600").click();
+  await counter(page, (first.price + second.price).toLocaleString("en-US")).click();
   await expect(page).toHaveURL("/shop");
   const row = page.locator("[data-frame]").filter({ visible: true });
-  await expect(row).toHaveCount(FRAMES.length);
+  await expect(row).toHaveCount(SHOP.slots);
   await noSideScroll(page);
-
-  // One it can't pay for says how far off it is.
-  await expect(shop(page).getByRole("button", { name: "750 dabloons, Circuit" })).toBeDisabled();
-  await expect(shop(page).getByText("150 to go").first()).toBeVisible();
 
   // The first press only asks; asking for another takes the question back.
   // So does a double tap.
-  await shop(page).getByRole("button", { name: "250 dabloons, Ticket" }).dblclick();
-  await expect(shop(page).getByRole("button", { name: "Buy for 250? dabloons, Ticket" })).toBeVisible();
-  await shop(page).getByRole("button", { name: "250 dabloons, Taped note" }).click();
+  await shop(page).getByRole("button", { name: `${first.cost} dabloons, ${first.name}` }).dblclick();
+  await expect(shop(page).getByRole("button", { name: `Buy for ${first.cost}? dabloons, ${first.name}` })).toBeVisible();
+  await shop(page).getByRole("button", { name: `${second.cost} dabloons, ${second.name}` }).click();
   await expect(shop(page).getByRole("button", { name: /^Buy for/ })).toHaveCount(1);
-  await expect(counter(page, "600")).toBeVisible();
-  await confirm(page, "Taped note");
-  await expect(shop(page).getByRole("button", { name: "Wearing Taped note, take it off" })).toBeVisible();
-  await expect(counter(page, "350")).toBeVisible();
+  await confirm(page, second);
+  await expect(shop(page).getByRole("button", { name: `Wearing ${second.name}, take it off` })).toBeVisible();
+  await expect(counter(page, first.cost)).toBeVisible();
 
-  await shop(page).getByRole("button", { name: "250 dabloons, Ticket" }).click();
-  await confirm(page, "Ticket");
-  await expect(counter(page, "100")).toBeVisible();
-  await shop(page).getByRole("button", { name: "Wear Taped note" }).click();
-  await expect(shop(page).getByRole("button", { name: "Wearing Taped note, take it off" })).toBeVisible();
-  await expect(shop(page).getByRole("button", { name: "Wear Ticket" })).toBeVisible();
+  await shop(page).getByRole("button", { name: `${first.cost} dabloons, ${first.name}` }).click();
+  await confirm(page, first);
+  await expect(counter(page, "0")).toBeVisible();
+  await expect(shop(page).getByRole("button", { name: `Wearing ${first.name}, take it off` })).toBeVisible();
+  // Bought today, both stay in today's shop; one it can't pay for says how far off it is.
+  await expect(row).toHaveCount(SHOP.slots);
+  await expect(shop(page).getByRole("button", { name: `${third.cost} dabloons, ${third.name}` })).toBeDisabled();
+  await expect(shop(page).getByText(`${third.cost} to go`).first()).toBeVisible();
 
-  // On Me it's round the player's card; taken off, it's gone.
-  await page.getByRole("link", { name: "Me", exact: true }).filter({ visible: true }).last().click();
-  await expect(page.locator("[data-frame=tape]").filter({ visible: true }).getByRole("heading", { name: `${name}${RUN}` })).toBeVisible();
-  await counter(page, "100").click();
-  await shop(page).getByRole("button", { name: "Wearing Taped note, take it off" }).click();
-  await expect(shop(page).getByRole("button", { name: /^Wearing/ })).toHaveCount(0);
-  await page.goto("/me");
+  // On Me it's round the player's card, and the collection changes it and takes it off.
+  await shop(page).getByRole("link", { name: "Your collection" }).click();
+  const card = page.locator("[data-frame]").filter({ has: page.getByRole("heading", { name: `${name}${RUN}` }) }).filter({ visible: true });
+  await expect(card).toHaveAttribute("data-frame", first.id);
+  const collection = page.getByRole("region", { name: "Collection" }).filter({ visible: true });
+  await expect(collection.getByText(`2 of ${FRAMES.length} frames`)).toBeVisible();
+  await collection.getByRole("button", { name: `Wear ${second.name}` }).click();
+  await expect(card).toHaveAttribute("data-frame", second.id);
+  await expect(collection.getByRole("button", { name: `Wear ${first.name}` })).toBeVisible();
+  await collection.getByRole("button", { name: `Wearing ${second.name}, take it off` }).click();
+  await expect(collection.getByRole("button", { name: /^Wearing/ })).toHaveCount(0);
+  await expect(card).toHaveCount(0);
+  await noSideScroll(page);
+  await page.reload();
   await expect(page.getByRole("heading", { name: `${name}${RUN}` })).toBeVisible();
-  await expect(page.locator("[data-frame]")).toHaveCount(0);
+  await expect(card).toHaveCount(0);
 });
 
 test("a friend and a group member see the frame round the player's row and on their profile", { tag: "@visual" }, async ({ page }, { project }) => {
@@ -95,13 +112,14 @@ test("a friend and a group member see the frame round the player's row and on th
   const viewer = await idOf(name);
   // Played, so today's boards are open to them (docs/milestones/M22-todays-board.md, answer 1).
   await playToEnd(page);
-  // Eight players with a frame each, friends of the viewer and in a group with them.
+  // Eight players with a frame each, friends of the viewer and in a group with them: the three that fill their row, and
+  // one of each way of drawing (flat, doodle, paper, pixel, line art).
   const group = (await DB.query<{ id: string }>(
     "with g as (insert into private.player_group (name, creator_id, invite_code) values ('Frames', $1, $2) returning id), m as (insert into private.group_member (group_id, user_id) select id, $1 from g) select id from g",
     [viewer, randomUUID().replaceAll("-", "").slice(0, 10)],
   )).rows[0].id;
   const called = (frame: string) => `${frame}${project.name[0]}${RUN}`.slice(0, 20);
-  for (const { id: frame } of FRAMES) {
+  for (const frame of WORN) {
     const id = randomUUID();
     extra.push(id);
     await DB.query("insert into auth.users (id, email) values ($1, $2)", [id, `${id}@example.test`]);
@@ -116,7 +134,7 @@ test("a friend and a group member see the frame round the player's row and on th
     for (const period of ["Today", "This week"]) {
       await page.getByRole("region", { name: /leaderboard/i }).filter({ visible: true }).getByText(period, { exact: true }).first().click();
       const list = page.getByRole("region", { name: period, exact: true }).filter({ visible: true });
-      for (const { id: frame } of FRAMES) await expect(list.locator(`li[data-frame=${frame}]`).filter({ hasText: called(frame) })).toHaveCount(1);
+      for (const frame of WORN) await expect(list.locator(`li[data-frame=${frame}]`).filter({ hasText: called(frame) })).toHaveCount(1);
     }
     await expect(page.getByRole("listitem").filter({ hasText: "(you)" }).filter({ visible: true })).not.toHaveAttribute("data-frame");
     await noSideScroll(page);
@@ -165,13 +183,20 @@ async function contrast(page: Page, row: Locator): Promise<number> {
 }
 
 test("every frame keeps its row's words at 4.5:1 over what it draws, in a light and a dark theme", async ({ page }) => {
+  // Every frame draws its row, so this one may take three times as long (https://playwright.dev/docs/api/class-test#test-slow).
+  test.slow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await signInAndPick(page, "sq");
-  await page.goto("/shop");
-  await page.addStyleTag({ content: "[data-clear] :is(b, span) { color: transparent !important }" });
+  // A player with every frame sees them all in their collection.
+  await DB.query("insert into private.dabloon_purchase (user_id, frame, price) select $1, frame, 1 from unnest($2::text[]) frame", [await idOf("sq"), FRAMES.map((f) => f.id)]);
+  await page.goto("/me");
+  const rows = page.getByRole("region", { name: "Collection" }).locator("[data-frame]");
+  await expect(rows).toHaveCount(FRAMES.length);
+  await expect(rows.locator("> span[aria-hidden]:last-child")).toHaveCount(FRAMES.length);
+  await page.addStyleTag({ content: "[data-clear] > :is(b, span):not(:last-child) { color: transparent !important }" });
   for (const theme of ["paper", "night"]) {
     await page.evaluate((to) => (document.documentElement.dataset.theme = to), theme);
-    for (const { id } of FRAMES) expect.soft(await contrast(page, page.locator(`[data-frame=${id}]`)), `${id} in ${theme}`).toBeGreaterThanOrEqual(4.5);
+    for (const { id } of FRAMES) expect.soft(await contrast(page, rows.and(page.locator(`[data-frame=${id}]`))), `${id} in ${theme}`).toBeGreaterThanOrEqual(4.5);
   }
 });

@@ -1,21 +1,41 @@
-// The art names its textures and shades by id, and the first of two with one name would be used for both: Frost's icicles
-// lost their fill that way (docs/milestones/M34-dabloons.md, Review, 34d).
-import { readFileSync } from "node:fs";
+// Each frame's drawing file (src/app/frame-art/, written by docs/research/mocks/34e/export.py; docs/milestones/M34-dabloons.md,
+// 34e). The drawings of every frame on a page share one document, so a rule or a named shade of one must not reach another:
+// Frost's icicles once lost their fill to a second shade of the same name (Review, 34d).
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { FRAMES } from "@/dabloons/frames";
 
-const art = readFileSync(new URL("./frame-art.tsx", import.meta.url), "utf8");
-const css = readFileSync(new URL("./frame.module.css", import.meta.url), "utf8");
-const ids = [...art.matchAll(/<(\w+) id="([\w-]+)"/g)].map(([, element, id]) => ({ id, element }));
+const dir = new URL("./frame-art/", import.meta.url);
+const art = Object.fromEntries(FRAMES.map((f) => [f.id, JSON.parse(readFileSync(new URL(`${f.id}.json`, dir), "utf8")) as { css: string; html: string }]));
 
-it("every texture and shade has a name of its own", () => {
-  expect(ids.map((i) => i.id).toSorted()).toEqual([...new Set(ids.map((i) => i.id))].toSorted());
+it("every frame has a drawing, and every drawing a frame", () => {
+  expect(readdirSync(dir).toSorted()).toEqual(FRAMES.map((f) => `${f.id}.json`).toSorted());
+  for (const { id } of FRAMES) expect(art[id].html.length, id).toBeGreaterThan(0);
 });
 
-it("every fill and stroke names a shade, and every filter a texture", () => {
-  const named = (element: string) => ids.filter((i) => i.element === element).map((i) => i.id);
-  const fills = [...art.matchAll(/(?:fill|stroke)="url\(#([\w-]+)\)"/g)].map((m) => m[1]);
-  const filters = [...css.matchAll(/url\("#([\w-]+)"\)/g)].map((m) => m[1]);
-  expect(fills.length * filters.length).toBeGreaterThan(0);
-  expect(fills.filter((id) => !/Gradient$/.test(ids.find((i) => i.id === id)?.element ?? ""))).toEqual([]);
-  expect(filters.filter((id) => !named("filter").includes(id))).toEqual([]);
+it("a frame's name fits what a purchase stores, and is its own", () => {
+  for (const { id } of FRAMES) expect(id).toMatch(/^[a-z]{1,20}$/);
+  expect(new Set(FRAMES.map((f) => f.id)).size).toBe(FRAMES.length);
+  expect(new Set(FRAMES.map((f) => f.name)).size).toBe(FRAMES.length);
+});
+
+it("every rule of a frame's is under its own name, and none restyles the row's fill, words or room above and below", () => {
+  for (const { id } of FRAMES) {
+    const rules = art[id].css.replaceAll(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, "");
+    for (const selector of rules.matchAll(/(?:^|\})\s*([^{}]+)\{/g))
+      for (const one of selector[1].split(",")) expect(one.trim(), id).toMatch(new RegExp(`^:root \\.f-${id}(?![\\w-])`));
+    for (const own of rules.matchAll(new RegExp(`:root \\.f-${id}\\{([^}]*)\\}`, "g"))) expect(own[1], id).not.toMatch(/(^|;)(margin|background|color|--text|--surface):/);
+  }
+});
+
+it("every shade and texture a drawing names is its own, with a name no other frame uses", () => {
+  // A piece drawn twice in one frame repeats its definition, the same both times.
+  const defined = (id: string) => [...new Set([...art[id].html.matchAll(/<(\w+) id="([\w-]+)"[\s\S]*?<\/\1>/g)].map((m) => `${m[2]} ${m[0]}`))];
+  const names = FRAMES.flatMap((f) => defined(f.id).map((d) => d.split(" ")[0]));
+  expect(names.toSorted()).toEqual([...new Set(names)].toSorted());
+  for (const { id } of FRAMES) {
+    const own = defined(id).map((d) => d.split(" ")[0]);
+    const used = [...(art[id].html + art[id].css).matchAll(/url\(["']?#([\w-]+)["']?\)|href="#([\w-]+)"/g)].map((m) => m[1] ?? m[2]);
+    expect(used.filter((name) => !own.includes(name)), id).toEqual([]);
+  }
 });

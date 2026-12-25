@@ -1,0 +1,80 @@
+"use client";
+
+// The player's collection, on Me (docs/milestones/M34-dabloons.md, 34e; human, 2026-12-25: "a way to equip the frames needs
+// to be built on the site. Should be in the profile area, or like, yeah, where you have like a collection."): every frame
+// they've bought round their own row, dearest tier first, each worn or taken off with one button.
+import { useEffect, useState } from "react";
+import { FRAME_PRICES } from "@/config/tunables";
+import { FRAMES, type FrameId } from "@/dabloons/frames";
+import type { Shop } from "@/dabloons/shop";
+import { api } from "@/lib/api-client";
+import { ButtonLink } from "./button-link";
+import kit from "./kit.module.css";
+import { errorText } from "./messages";
+import { FrameSample, TIER_NAMES } from "./shop";
+import styles from "./shop.module.css";
+import { Line, Skeleton } from "./skeleton";
+
+// onWorn: Me's header takes the frame on or off at once.
+export function Collection({ name, onWorn }: { name: string; onWorn: (frame: FrameId | null) => void }) {
+  const [shop, setShop] = useState<Shop | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api<{ shop: Shop }>("/api/shop", { method: "GET" }).then((r) => (setShop(r.shop), setError(null)), (err) => setError(errorText(err)));
+  }, []);
+
+  async function wear(frame: FrameId | null) {
+    setBusy(true);
+    try {
+      setShop((await api<{ shop: Shop }>("/api/shop/wear", { method: "POST", body: { frame } })).shop);
+      setError(null);
+      onWorn(frame);
+    } catch (err) {
+      setError(errorText(err));
+    }
+    setBusy(false);
+  }
+
+  const owned = shop ? FRAMES.filter((f) => shop.owned.includes(f.id)).toSorted((a, b) => FRAME_PRICES[b.tier] - FRAME_PRICES[a.tier]) : [];
+  return (
+    <section id="collection" aria-label="Collection" className={kit.card}>
+      <h2>Collection</h2>
+      {error && <p role="alert">{error}</p>}
+      {!shop && !error && (
+        <Skeleton label="Loading your collection">
+          <Line />
+        </Skeleton>
+      )}
+      {shop && (
+        <p className={styles.note}>
+          {owned.length === 0 ? "No frames yet. A frame goes round your row on every leaderboard." : `${owned.length} of ${FRAMES.length} frames`}
+        </p>
+      )}
+      {owned.length > 0 && (
+        <ul className={styles.goods}>
+          {owned.map((f) => (
+            <li key={f.id}>
+              <FrameSample frame={f.id} name={name} />
+              <div className={styles.act}>
+                <b>{f.name}</b>
+                <span className={`${kit.chip} ${styles.tier}`}>{TIER_NAMES[f.tier]}</span>
+                {/* The words a button shows come first in its name, so a voice command finds it (WCAG 2.2 2.5.3). */}
+                {shop!.worn === f.id ? (
+                  <button type="button" disabled={busy} onClick={() => void wear(null)}>
+                    Wearing<span className="sr-only"> {f.name}, take it off</span>
+                  </button>
+                ) : (
+                  <button type="button" disabled={busy} onClick={() => void wear(f.id)}>
+                    Wear<span className="sr-only"> {f.name}</span>
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ButtonLink href="/shop">Shop</ButtonLink>
+    </section>
+  );
+}

@@ -288,5 +288,12 @@ export const ALBUM_STEP_POINTS = [100, 175, 250] as const;
 // weeklyPlayers players who scored. from: the launch day, the day M34 was approved; earlier days pay nothing.
 export const DABLOONS = { from: "2026-12-24", daily: [10, 15, 20, 25, 30, 35, 40], allGames: 10, weekly: [100, 60, 40, 10], weeklyPlayers: 3 } as const;
 
-// What a frame costs in the shop, by its tier (docs/milestones/M34-dabloons.md, 34d; human, 2026-12-24: "All recommendations.").
-export const FRAME_PRICES = { common: 250, rare: 750, legendary: 2000 } as const;
+// What a frame costs in the shop, by its tier, cheapest first (docs/milestones/M34-dabloons.md, 34d and 34e; human, 2026-12-24:
+// "All recommendations." for 250, 750 and 2,000; uncommon and epic are 34e's answer 1).
+export const FRAME_PRICES = { uncommon: 500, rare: 750, epic: 1250, legendary: 2000 } as const;
+
+// The daily shop (34e; human, 2026-12-25: "Rotating shop should have 5 frames"; "you start by calculating, oh, is there going
+// to be a legendary? If not, okay, is it going to be an epic?"). slots: how many frames a player is offered a day. odds: for
+// each slot, the chance it is a legendary; if it isn't, the chance it is an epic; if not that, a rare; otherwise an uncommon
+// (34e's answer 2). They don't depend on how many frames a tier has.
+export const SHOP = { slots: 5, odds: { legendary: 0.04, epic: 0.12, rare: 0.3 } } as const;
