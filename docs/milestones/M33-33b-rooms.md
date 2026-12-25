@@ -1,6 +1,6 @@
 # M33 33b — Rooms for the live game
 
-**Status:** built 2026-12-24, in review. Designed the same day and approved with its security changes by the human, on the card "Let people without an account into live rooms this way?": "Yes, build the rooms". The migration (`20261225020000_live_rooms.sql`) is on the hosted database: the human pushed it ("its done", 2026-12-25), read back through the connector (tables, grants, policies, functions). It must not change now.
+**Status:** done: built 2026-12-24, merged (#366) and on plor.app 2026-12-25. Designed the same day and approved with its security changes by the human, on the card "Let people without an account into live rooms this way?": "Yes, build the rooms". The migration (`20261225020000_live_rooms.sql`) is on the hosted database: the human pushed it ("its done", 2026-12-25), read back through the connector (tables, grants, policies, functions). It must not change now.
 
 Part of [M33](M33-favorites-live-game.md). The human, 2026-12-24, on whether to start building the real rooms from the third mock: "ok sure we can do that one for now", then "i like the real rooms".
 

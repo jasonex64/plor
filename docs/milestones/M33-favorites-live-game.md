@@ -1,6 +1,6 @@
 # M33 — Favorites, the first live room game (working name)
 
-**Status:** planned. The three questions are answered and the rules reworked after the human played two mocks (2026-12-24); the human said to build the real rooms ("i like the real rooms", 2026-12-24). 33b, the rooms, is approved with its security changes and built (`M33-33b-rooms.md`); 33c, the match, is next.
+**Status:** planned. The three questions are answered and the rules reworked after the human played two mocks (2026-12-24); the human said to build the real rooms ("i like the real rooms", 2026-12-24). 33b, the rooms, is approved with its security changes and on plor.app (`M33-33b-rooms.md`, #366); 33c, the match, is planned and waits on the human's yes (`M33-33c-match.md`).
 
 ## Goal
 Up to 8 friends join a room by code and play one match: they rank their favorites, the answers are shuffled and dealt, and they win tricks by knowing each other.
@@ -111,7 +111,7 @@ Made-up players, not real people: one reads the others well, the rest guess roug
 ## Parts, one PR each
 - **33a, the look:** private mock pages of the lobby with drawing, the answer screen, a trick and the end screen, in the scribble style, made by a Fable subagent (CLAUDE.md, Agent setup). Nothing in the app changes. Source: `docs/research/mocks/33a/favorites-scribble.html`.
 - **33b, rooms** (`M33-33b-rooms.md`): make, join, names, pictures, host, chat, leaving and coming back.
-- **33c, the match:** write, pick, answer, play, end.
+- **33c, the match** (`M33-33c-match.md`): write, pick, answer, play, end.
 - **33d, admin:** the player-written categories, how often each was picked, and Add to the database.
 
 ## Acceptance criteria
