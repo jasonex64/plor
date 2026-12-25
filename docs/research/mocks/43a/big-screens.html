@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offbeat and Fragments, big screens</title>
+<meta name="claude:search" content="A playable mock of two daily word game screens, Offbeat and Fragments, redrawn to fill the window. Offbeat is an open sticker album where each answer typed becomes a sticker on the right-hand page. Fragments is squared notebook paper where the word is written in marker on a big slip with the round's letters highlighted. Switch games with the two tabs at the top.">
+<style>
+/* M43 43a, mock. Layout idea: each game is one big thing that reacts (Offbeat's open album, Fragments' slip) with the
+   controls on one side and what you've collected on the other; two columns from 760px, one below. */
+@font-face { font-family: "Baloo 2"; src: url("../../../../src/app/fonts/Baloo2-latin.woff2") format("woff2"); font-weight: 400 800; }
+@font-face { font-family: "Gochi Hand"; src: url("../../../../src/app/fonts/GochiHand-latin.woff2") format("woff2"); }
+@font-face { font-family: "Caveat Brush"; src: url("../../../../src/app/fonts/CaveatBrush-latin.woff2") format("woff2"); }
+:root {
+  color-scheme: light dark;
+  --body: "Baloo 2", system-ui, sans-serif;
+  --bar: light-dark(#14161c, #0b0c10);
+  --bar-ink: #f4f1e8;
+  --bar-dim: #b9bfd0;
+  --bar-on: #ffd84d;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--bar); font-family: var(--body); font-size: 17px; line-height: 1.3; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.mockbar { flex: none; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; padding: 8px 16px; color: var(--bar-ink); }
+.mockbar [role="tablist"] { display: flex; gap: 6px; }
+.mockbar [role="tab"] { padding: 4px 16px; border: 2px solid var(--bar-dim); border-radius: 999px; background: none; color: var(--bar-ink); font-weight: 700; }
+.mockbar [role="tab"][aria-selected="true"] { border-color: var(--bar-on); background: var(--bar-on); color: #14161c; }
+.mockbar p { margin: 0; color: var(--bar-dim); font-size: 0.875rem; }
+
+.stage { flex: 1; min-height: 0; position: relative; }
+.game { position: absolute; inset: 0; overflow-y: auto; container-type: inline-size; }
+.game[hidden] { display: none; }
+.col { max-width: 1040px; min-height: 100%; margin: 0 auto; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.top { display: flex; align-items: center; gap: 12px; }
+.top h1 { margin: 0; font-weight: 400; line-height: 1; }
+.top .grow { flex: 1; }
+.flat { height: 44px; padding: 0 14px; border: 0; background: none; font-weight: 700; border-radius: 12px; }
+.x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 1.75rem; line-height: 1; }
+@media (hover: hover) { .flat:hover, .x:hover { background: var(--soft); } }
+
+/* ───────── Offbeat, the sticker album ───────── */
+#offbeat {
+  --cover: light-dark(#2f3d5c, #1c2540);
+  --page: light-dark(#f8f3e4, #15161b);
+  --card: light-dark(#fffdf6, #20222a);
+  --ink: light-dark(#212b43, #eef0f6);
+  --faint: light-dark(#4d5670, #b9bfd0);
+  --pen: light-dark(#2a4192, #a9c1ff);
+  --red: light-dark(#b3261e, #ff8f85);
+  --rule: light-dark(#d9d2bd, #33363f);
+  --button: light-dark(#2f3d5c, #34446b);
+  --soft: #ffffff24;
+  --hand: "Gochi Hand", cursive;
+  background:
+    repeating-linear-gradient(45deg, #ffffff0b 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, #0000001c 0 2px, transparent 2px 9px),
+    var(--cover);
+  color: #f4f1e8;
+}
+#offbeat .top h1 { font-family: var(--hand); font-size: 2.125rem; }
+.book { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 8px 12px 9px 13px; box-shadow: 0 3px 0 #0003, 5px 6px 0 -1px light-dark(#e9e2cd, #0b0c10), 6px 7px 0 -1px light-dark(#8d8672, #000); background: var(--page); color: var(--ink); }
+.leaf { position: relative; min-width: 0; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.place { display: flex; align-items: center; justify-content: space-between; margin: 0; font-weight: 700; font-size: 0.9375rem; }
+.oval { padding: 2px 16px 0; border: 2.5px solid var(--pen); border-radius: 50%; outline: 1.5px solid var(--pen); outline-offset: 2px; transform: rotate(-2deg); font-family: var(--hand); font-size: 1.5rem; color: var(--pen); }
+.oval + small { margin-left: 8px; font-size: inherit; }
+.question { margin: 4px 0 0; font-family: var(--hand); font-weight: 400; font-size: 2.125rem; line-height: 1.05; color: var(--pen); text-align: center; text-wrap: balance; transform: rotate(-1.2deg); }
+.question::after { content: ""; display: block; height: 9px; margin: 6px 8% 0; border-top: 2.5px solid var(--pen); border-bottom: 1.5px solid var(--pen); border-radius: 50%; transform: rotate(0.6deg); opacity: 0.85; }
+.oclock { display: flex; align-items: center; gap: 14px; }
+.oclock b { font-family: var(--hand); font-weight: 400; font-size: 2.75rem; line-height: 1; min-width: 2.6ch; font-variant-numeric: tabular-nums; }
+.oclock[data-low] b { color: var(--red); }
+.oclock svg { flex: 1; min-width: 0; height: 34px; }
+.oclock .on { stroke: var(--pen); }
+.oclock[data-low] .on { stroke: var(--red); }
+.oclock .off { stroke: var(--pen); opacity: 0.2; }
+.gain { font-family: var(--hand); font-size: 1.375rem; color: var(--pen); opacity: 0; }
+.gain.go { animation: gain 1s ease-out; }
+@keyframes gain { 0% { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+.entry { position: relative; }
+.entry input { width: 100%; height: 60px; padding: 0 16px; border: 2.5px solid var(--pen); border-radius: 9px 6px 10px 5px / 5px 10px 6px 9px; background: var(--card); font-size: 1.5rem; box-shadow: 5px 5px 0 -2px light-dark(#2a419233, #a9c1ff33); }
+.entry input::placeholder { color: var(--faint); opacity: 1; }
+.said { min-height: 28px; margin: 0; font-weight: 700; color: var(--red); text-align: center; }
+.said.shake { animation: shake 0.34s; }
+@keyframes shake { 25% { transform: translateX(-5px) rotate(-1deg); } 75% { transform: translateX(5px) rotate(1deg); } }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+.foot p { margin: 0; font-weight: 700; }
+.main { min-width: 150px; height: 50px; padding: 0 20px; border: 0; border-radius: 9px 12px 8px 13px / 12px 8px 13px 9px; background: var(--button); color: #fff; font-weight: 800; font-size: 1.125rem; box-shadow: 0 4px 0 #0005; }
+.main:active { transform: translateY(3px); box-shadow: 0 1px 0 #0005; }
+
+/* The sticker page: empty places drawn in pen, a sticker stuck on each as an answer lands. */
+.stickers { flex: 1; align-content: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 4px; list-style: none; overflow-y: auto; height: 150px; }
+.stickers li { min-width: 0; height: 64px; }
+.slot { border: 2px dashed var(--pen); border-radius: 9px 6px 10px 5px / 5px 10px 6px 9px; opacity: 0.28; }
+.stk { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 3px 10px; border: 3px solid #fff; border-radius: 10px; background: #fff; color: #212b43; outline: 1px solid #2f3d5c55; box-shadow: 0 2px 3px #0003, inset 0 0 0 3px #2f3d5c; transform: rotate(var(--tilt)); line-height: 1.1; }
+.stk b { font-size: 1.1875rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stk span { font-size: 0.8125rem; font-weight: 700; color: #4d5670; }
+.stk[data-tier="uncommon"] { box-shadow: 0 2px 3px #0003, inset 0 0 0 3px transparent; background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(135deg, #2f3d5c 0 6px, #a9bde8 6px 12px) border-box; border: 6px solid transparent; outline-offset: 0; padding: 0 7px; }
+.stk[data-tier="rare"] { box-shadow: 0 2px 4px #0004; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from 40deg at 28% 35%, #ffd84d, #ffb3dc, #9fdcff, #b9f7be, #ffe95c, #cdb8ff, #ffbe94, #ffd84d) border-box; border: 6px solid transparent; padding: 0 7px; }
+.stk[data-tier="rare"]::after { content: ""; position: absolute; right: -9px; top: -11px; width: 24px; height: 24px; background: conic-gradient(#fff3a6 0 36deg, #f5b93a 0 72deg, #ffe26a 0 108deg, #ffd0e6 0 144deg, #fff6c4 0 180deg, #f1ad2e 0 216deg, #ffe680 0 252deg, #c9ecff 0 288deg, #fff0a0 0 324deg, #f7c248 0); clip-path: polygon(50% 0%, 62.8% 32.4%, 97.6% 34.5%, 70.7% 56.7%, 79.4% 90.5%, 50% 71.8%, 20.6% 90.5%, 29.3% 56.7%, 2.4% 34.5%, 37.2% 32.4%); }
+.stk.new { animation: stick 0.36s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.stk.new[data-tier="rare"] { animation-duration: 0.52s; }
+@keyframes stick { 0% { opacity: 0; transform: translateY(-26px) scale(1.5) rotate(calc(var(--tilt) - 8deg)); } 60% { opacity: 1; } }
+.turn { animation: turn 0.4s ease-in; }
+@keyframes turn { 50% { opacity: 0; transform: translateX(-18px) skewY(-2deg); } }
+
+@container (min-width: 760px) {
+  #offbeat .top h1 { font-size: 2.75rem; }
+  .book { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 500px; }
+  .leaf { padding: 26px 34px 24px; gap: 16px; }
+  /* The fold between the two pages. */
+  .leaf + .leaf { background: linear-gradient(90deg, #0000002e, #0000000d 18px, transparent 46px); border-left: 1px solid var(--rule); }
+  .leaf:first-child { background: linear-gradient(270deg, #00000017, transparent 34px); }
+  .question { font-size: 3.5rem; margin-block: auto; }
+  .said { min-height: 0; }
+  .said:empty { display: none; }
+  .oclock b { font-size: 3.5rem; }
+  .oclock svg { height: 44px; }
+  .entry input { height: 68px; font-size: 1.75rem; }
+  .stickers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; height: auto; padding: 8px 6px; }
+  .stickers li { height: 78px; }
+  .stk b { font-size: 1.3125rem; }
+  .stk span { font-size: 0.875rem; }
+}
+
+/* ───────── Fragments, the marker doodle ───────── */
+#fragments {
+  --paper: light-dark(#f8f6ee, #1f1724);
+  --card: light-dark(#fffdf6, #2b2031);
+  --grid: light-dark(#c3d5ef, #3b2e45);
+  --margin: light-dark(#f0a3ad, #6e3346);
+  --ink: light-dark(#3f1d44, #f4e9f6);
+  --faint: light-dark(#543f59, #cbbcd2);
+  --hl: #ffe14a;
+  --on-hl: light-dark(#3f1d44, #2a1230);
+  --swipe: light-dark(#ffe14a, #7d5f00);
+  --pink: light-dark(#ffa9cd, #7a2f55);
+  --pencil: light-dark(#5e5a55, #b9b0a8);
+  --red: light-dark(#c3251c, #ff8a7a);
+  --soft: light-dark(#3f1d441a, #f4e9f61a);
+  --wob: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --wob2: 15px 225px 15px 255px / 255px 15px 225px 15px;
+  --hand: "Caveat Brush", cursive;
+  background:
+    linear-gradient(90deg, transparent 9px, var(--margin) 9px 11px, transparent 11px),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 18px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 18px 100%,
+    var(--paper);
+  color: var(--ink);
+}
+#fragments .col { padding-left: 24px; }
+#fragments .top h1 { font-family: var(--hand); font-size: 2.25rem; }
+.fscore { margin: 0; font-family: var(--hand); font-size: 2rem; line-height: 1; padding: 0 8px; background: linear-gradient(transparent 38%, var(--swipe) 38% 92%, transparent 92%); border-radius: 3px 8px 4px 9px; }
+.fround { margin: 0; font-weight: 700; font-size: 0.9375rem; white-space: nowrap; }
+.cols { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.left, .right { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+
+/* The slip: the round's letters, then the word as it is written, the letters under the highlighter where they sit. */
+.slip { position: relative; container-type: inline-size; display: grid; place-items: center; height: 150px; border: 4px solid var(--ink); border-radius: var(--wob); background: var(--card); transform: rotate(-1.2deg); }
+.slip::before { content: ""; position: absolute; inset: -7px -5px -5px -8px; border: 3px solid var(--ink); border-radius: var(--wob2); transform: rotate(1.4deg); pointer-events: none; }
+.word { margin: 0; font-family: var(--hand); line-height: 1; white-space: nowrap; font-size: min(var(--max, 6rem), calc(165cqw / var(--n, 3))); letter-spacing: 0.04em; }
+.word .has { background: linear-gradient(transparent 22%, var(--swipe) 22% 88%, transparent 88%); border-radius: 3px 8px 4px 9px; padding: 0 0.06em; }
+.word .lead { color: var(--pencil); }
+.word.missing { color: var(--pencil); }
+.need { position: absolute; left: 14px; top: 8px; margin: 0; font-family: var(--hand); font-size: 1.5rem; line-height: 1; opacity: 0; }
+.need.show { opacity: 1; }
+.need b { font-weight: 400; background: linear-gradient(transparent 22%, var(--swipe) 22% 88%, transparent 88%); padding: 0 4px; }
+.bonus { position: absolute; right: -6px; top: -14px; z-index: 1; display: grid; place-items: center; width: 62px; height: 62px; margin: 0; border: 3px solid var(--ink); border-radius: 50% 46% 52% 44% / 48% 54% 44% 52%; background: var(--pink); transform: rotate(8deg); line-height: 0.9; text-align: center; font-size: 0.6875rem; font-weight: 800; text-transform: uppercase; }
+.bonus b { display: block; font-family: var(--hand); font-weight: 400; font-size: 1.875rem; text-transform: uppercase; }
+.pts { position: absolute; right: 14px; bottom: 6px; margin: 0; font-family: var(--hand); font-size: 2rem; line-height: 1; }
+.pts.pop, .slip.done .word { animation: pop 0.3s ease-out; }
+@keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.08); } }
+.slip.out .word { color: var(--red); }
+
+.fclock { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.fclock b { font-family: var(--hand); font-weight: 400; font-size: 2.75rem; line-height: 1; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.fclock[data-low] b { color: var(--red); }
+.line { position: relative; flex: 1; height: 26px; }
+.line::before, .line i { content: ""; position: absolute; left: 0; top: 9px; height: 8px; border-radius: 5px 9px 6px 10px; background: var(--pencil); }
+.line::before { right: 0; opacity: 0.16; }
+.line i { width: calc(var(--left) * 100%); }
+.fclock[data-low] .line i { background: var(--red); }
+.line u { position: absolute; left: calc(var(--left) * (100% - 24px)); top: 3px; width: 26px; height: 15px; border: 2.5px solid var(--ink); border-radius: 4px; background: #f39bb0; transform: rotate(-24deg); }
+
+.fform { display: flex; gap: 8px; }
+.fform input { flex: 1; min-width: 0; height: 60px; padding: 0 16px; border: 2.5px solid var(--ink); border-radius: var(--wob2); background: var(--card); font-size: 1.5rem; font-weight: 700; }
+.fform input::placeholder { color: var(--faint); opacity: 1; font-weight: 500; }
+.fmain { min-width: 96px; height: 56px; border: 2.5px solid var(--ink); border-radius: var(--wob2); background: var(--hl); color: var(--on-hl); font-weight: 800; font-size: 1.25rem; box-shadow: 0 4px 0 var(--ink); }
+.fmain:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.fmain.wide { flex: 1; }
+.why { min-height: 26px; margin: 0; font-weight: 700; color: var(--red); }
+.why.shake { animation: shake 0.34s; }
+
+.abc { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.abc li { display: grid; place-items: center; height: 34px; border-radius: 12px 5px 11px 6px / 6px 11px 5px 12px; font-family: var(--hand); font-size: 1.375rem; line-height: 1; text-transform: uppercase; color: var(--pencil); border: 2px solid transparent; }
+.abc .used { background: var(--swipe); color: var(--ink); }
+.abc .star { border: 2px dashed var(--ink); background: var(--pink); color: var(--ink); }
+.abc .star.used { border-style: solid; }
+.abc .fresh { animation: pop 0.4s ease-out; }
+.count { margin: 0; font-weight: 700; font-size: 0.9375rem; }
+.rounds { margin: 0; padding: 0; list-style: none; }
+.rounds li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 36px; border-bottom: 1.5px solid var(--grid); font-size: 1.0625rem; }
+.rounds .chip { justify-self: start; padding: 0 9px; font-family: var(--hand); font-size: 1.25rem; line-height: 1.25; background: var(--swipe); border-radius: 3px 8px 4px 9px; transform: rotate(-2deg); }
+.rounds .wait .chip { background: none; color: var(--pencil); }
+.rounds b { overflow: hidden; text-overflow: ellipsis; }
+.rounds em { font-style: normal; color: var(--faint); }
+.rounds i { font-family: var(--hand); font-style: normal; font-size: 1.375rem; }
+.rounds .now { background: var(--soft); border-radius: 8px; }
+
+@container (min-width: 760px) {
+  #fragments .col { padding: 18px 28px 22px 36px; gap: 18px; }
+  #fragments .top h1 { font-size: 3rem; }
+  .fscore { font-size: 2.5rem; }
+  .cols { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .left { gap: 16px; }
+  .slip { height: 250px; }
+  .word { --max: 9.5rem; }
+  .bonus { width: 78px; height: 78px; font-size: 0.75rem; }
+  .bonus b { font-size: 2.5rem; }
+  .fclock b { font-size: 3.5rem; }
+  .abc { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .abc li { height: 46px; font-size: 1.875rem; }
+  .rounds li { height: 40px; font-size: 1.1875rem; }
+  .right { gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="mockbar">
+  <div role="tablist" aria-label="Game">
+    <button role="tab" id="tab-offbeat" aria-controls="offbeat" aria-selected="true">Offbeat</button>
+    <button role="tab" id="tab-fragments" aria-controls="fragments" aria-selected="false">Fragments</button>
+  </div>
+  <p>Mock, playable. Same themes as now, rebuilt to fill the screen. Points and seconds here are made up.</p>
+</div>
+<div class="stage">
+
+<section class="game" id="offbeat" role="tabpanel" aria-labelledby="tab-offbeat">
+  <div class="col">
+    <div class="top">
+      <h1>Offbeat</h1>
+      <span class="grow"></span>
+      <button class="flat" type="button">How to play</button>
+      <button class="x" type="button" aria-label="Back to Today">×</button>
+    </div>
+    <div class="book">
+      <div class="leaf">
+        <p class="place"><span id="o-place">Question 1 of 3</span><span><span class="oval" id="o-points">35</span><small>points</small></span></p>
+        <h2 class="question" id="o-question">Name a kind of cheese</h2>
+        <div class="oclock" id="o-clock" role="timer">
+          <b id="o-time">2:41</b>
+          <svg id="o-tally" viewBox="0 0 300 40" preserveAspectRatio="xMinYMid meet" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round"></svg>
+          <span class="gain" id="o-gain" aria-hidden="true">+4s</span>
+        </div>
+        <form class="entry" id="o-form">
+          <label class="sr" for="o-answer">Your answer</label>
+          <input id="o-answer" placeholder="Your answer" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send">
+        </form>
+        <p class="said" id="o-said" role="status"></p>
+        <div class="foot">
+          <p id="o-count">2 answers</p>
+          <button class="main" type="button" id="o-next">Next question</button>
+        </div>
+      </div>
+      <div class="leaf">
+        <ul class="stickers" id="o-stickers" aria-label="Your answers"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="game" id="fragments" role="tabpanel" aria-labelledby="tab-fragments" hidden>
+  <div class="col">
+    <div class="top">
+      <h1>Fragments</h1>
+      <p class="fround" id="f-round">Round 3 of 7</p>
+      <span class="grow"></span>
+      <p class="fscore"><span class="sr">Score </span><span id="f-score">120</span></p>
+      <button class="x" type="button" aria-label="Back to Today">×</button>
+    </div>
+    <div class="cols">
+      <div class="left">
+        <div class="slip" id="f-slip">
+          <p class="bonus">bonus<b id="f-bonus">j</b></p>
+          <p class="need" id="f-need">needs <b></b></p>
+          <p class="word" id="f-word"></p>
+          <p class="pts" id="f-pts"></p>
+        </div>
+        <div class="fclock" id="f-clock" role="timer">
+          <b id="f-time">20</b>
+          <div class="line" aria-hidden="true"><i></i><u></u></div>
+        </div>
+        <form class="fform" id="f-form">
+          <label class="sr" for="f-input">Your word</label>
+          <input id="f-input" placeholder="Your word" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          <button class="fmain" type="submit" id="f-try">Try</button>
+        </form>
+        <p class="why" id="f-why" role="status"></p>
+      </div>
+      <div class="right">
+        <p class="count" id="f-count">Letters used: 0 of 26</p>
+        <ul class="abc" id="f-abc" aria-hidden="true"></ul>
+        <ol class="rounds" id="f-rounds" aria-label="Your rounds"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const replay = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
+
+// Tabs, kept in the hash.
+const tabs = ["offbeat", "fragments"];
+function show(name) {
+  for (const t of tabs) { $(t).hidden = t !== name; $("tab-" + t).setAttribute("aria-selected", String(t === name)); }
+  try { history.replaceState(null, "", "#" + name); } catch {}
+  $(name === "offbeat" ? "o-answer" : "f-input").focus({ preventScroll: true });
+}
+for (const t of tabs) $("tab-" + t).addEventListener("click", () => show(t));
+
+// ── Offbeat ──
+const TIER = { common: { word: "Common", points: 10, secs: 2 }, uncommon: { word: "Uncommon", points: 25, secs: 4 }, rare: { word: "Rare", points: 50, secs: 6 } };
+const QUESTIONS = [
+  { prompt: "Name a kind of cheese", common: "cheddar mozzarella parmesan swiss brie cream cheese", uncommon: "gouda feta provolone ricotta camembert gruyere halloumi blue cheese goat cheese", rare: "manchego roquefort burrata paneer havarti emmental stilton gorgonzola mascarpone" },
+  { prompt: "Name something in a toolbox", common: "hammer screwdriver wrench pliers nails screws", uncommon: "tape measure level drill saw chisel", rare: "allen key spanner awl plane file rasp" },
+  { prompt: "Name a board game", common: "monopoly chess scrabble checkers clue", uncommon: "risk catan sorry life battleship", rare: "carcassonne pandemic azul go backgammon" },
+];
+const MULTI = ["cream cheese", "blue cheese", "goat cheese", "tape measure", "allen key"];
+function listOf(text) {
+  let rest = " " + text + " ";
+  const out = [];
+  for (const m of MULTI) if (rest.includes(" " + m + " ")) { out.push(m); rest = rest.replace(" " + m + " ", " "); }
+  return out.concat(rest.trim().split(/\s+/));
+}
+const o = { index: 0, points: 35, secs: 161, stuck: [[{ name: "cheddar", tier: "common" }, { name: "halloumi", tier: "uncommon" }], [], []] };
+const SLOTS = 12;
+function tierOf(q, name) { for (const t of Object.keys(TIER)) if (listOf(q[t]).includes(name)) return t; return null; }
+function drawTally() {
+  // Thirty marks in six bundles of five, six seconds a mark: a bundle is half a minute.
+  const left = Math.min(30, Math.ceil(o.secs / 6));
+  let d = "";
+  for (let i = 0; i < 30; i++) {
+    const g = Math.floor(i / 5), k = i % 5, x = 6 + g * 50, on = i < left ? "on" : "off";
+    d += k < 4 ? `<path class="${on}" d="M${x + k * 9} ${5 + (k % 2)} l${-1.5 + k} 30"/>` : `<path class="${on}" d="M${x - 5} 28 L${x + 33} 10"/>`;
+  }
+  $("o-tally").innerHTML = d;
+}
+function drawOffbeat(fresh) {
+  const q = QUESTIONS[o.index], stuck = o.stuck[o.index];
+  $("o-place").textContent = `Question ${o.index + 1} of ${QUESTIONS.length}`;
+  $("o-points").textContent = o.points;
+  $("o-question").textContent = q.prompt;
+  $("o-count").textContent = stuck.length === 1 ? "1 answer" : stuck.length + " answers";
+  $("o-next").textContent = o.index === QUESTIONS.length - 1 ? "Finish" : "Next question";
+  const list = $("o-stickers");
+  list.textContent = "";
+  for (let i = 0; i < Math.max(SLOTS, stuck.length); i++) {
+    const a = stuck[i];
+    if (!a) { list.append(el("li", "slot")); continue; }
+    const li = el("li", "stk" + (a === fresh ? " new" : ""));
+    li.dataset.tier = a.tier;
+    li.style.setProperty("--tilt", ((i * 37) % 7) - 3 + "deg");
+    li.append(el("b", null, a.name), el("span", null, `${TIER[a.tier].word} · +${TIER[a.tier].points}`));
+    list.append(li);
+  }
+  if (fresh) list.querySelector(".new").scrollIntoView({ block: "nearest" });
+  drawClock();
+}
+function drawClock() {
+  $("o-time").textContent = Math.floor(o.secs / 60) + ":" + String(o.secs % 60).padStart(2, "0");
+  $("o-clock").toggleAttribute("data-low", o.secs <= 10);
+  drawTally();
+}
+$("o-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const box = $("o-answer"), text = box.value.trim().toLowerCase().replace(/\s+/g, " ");
+  if (!text) return;
+  const q = QUESTIONS[o.index], stuck = o.stuck[o.index], tier = tierOf(q, text);
+  box.value = "";
+  if (stuck.some((a) => a.name === text)) { $("o-said").textContent = "Already said"; replay($("o-said"), "shake"); return; }
+  if (!tier) { $("o-said").textContent = "Not on the list"; replay($("o-said"), "shake"); return; }
+  $("o-said").textContent = "";
+  const a = { name: text, tier };
+  stuck.push(a);
+  o.points += TIER[tier].points;
+  o.secs += TIER[tier].secs;
+  $("o-gain").textContent = `+${TIER[tier].secs}s`;
+  replay($("o-gain"), "go");
+  drawOffbeat(a);
+});
+$("o-next").addEventListener("click", () => {
+  if (o.index === QUESTIONS.length - 1) Object.assign(o, { index: 0, points: 0, secs: 180, stuck: [[], [], []] });
+  else o.index++;
+  $("o-said").textContent = "";
+  replay($("o-stickers"), "turn");
+  drawOffbeat();
+  $("o-answer").focus({ preventScroll: true });
+});
+setInterval(() => { if (!$("offbeat").hidden && o.secs > 0) { o.secs--; drawClock(); } }, 1000);
+
+// ── Fragments ──
+const ROUNDS = ["nk", "thr", "ock", "ea", "mp", "qu", "ing"];
+const BONUS = "j", ROUND_SECS = 20;
+const f = { played: [{ word: "blanket", points: 70 }, { word: "throw", points: 50 }], secs: ROUND_SECS, done: null };
+// The round on the slip: the one just played until Next, as the next one's letters stay hidden till then.
+const letters = () => ROUNDS[f.played.length - (f.done ? 1 : 0)];
+const usedLetters = () => new Set(f.played.flatMap((p) => (p.word ? [...p.word] : [])));
+function marked(word, frag, into) {
+  into.textContent = "";
+  const at = word.indexOf(frag);
+  if (at < 0) { into.textContent = word; return false; }
+  into.append(word.slice(0, at), el("span", "has", frag), word.slice(at + frag.length));
+  return true;
+}
+function drawSlip() {
+  const frag = letters(), typed = $("f-input").value.toLowerCase().replace(/[^a-z]/g, "");
+  const word = $("f-word"), need = $("f-need");
+  const shown = f.done ? f.done.word ?? "Time's up" : typed || frag;
+  const has = f.done && !f.done.word ? false : marked(shown, frag, word);
+  if (f.done && !f.done.word) word.textContent = shown;
+  word.style.setProperty("--n", Math.max(3, shown.length));
+  word.classList.toggle("missing", !f.done && typed !== "" && !has);
+  // The letters stay in view, small, while what's typed doesn't hold them yet.
+  need.classList.toggle("show", !f.done && typed !== "" && !has);
+  need.querySelector("b").textContent = frag;
+  $("f-slip").classList.toggle("out", !!f.done && !f.done.word);
+  $("f-slip").classList.toggle("done", !!f.done);
+  $("f-pts").textContent = f.done?.word ? "+" + f.done.points : "";
+}
+function drawFragments(freshLetters) {
+  const n = f.played.length, total = ROUNDS.length, used = usedLetters();
+  $("f-round").textContent = `Round ${Math.min(n + (f.done ? 0 : 1), total)} of ${total}`;
+  $("f-score").textContent = f.played.reduce((s, p) => s + p.points, 0);
+  $("f-bonus").textContent = BONUS;
+  $("f-count").textContent = `Letters used: ${used.size} of 26`;
+  const abc = $("f-abc");
+  abc.textContent = "";
+  for (const c of "abcdefghijklmnopqrstuvwxyz") {
+    const li = el("li", [used.has(c) && "used", c === BONUS && "star", freshLetters?.has(c) && "fresh"].filter(Boolean).join(" "), c);
+    abc.append(li);
+  }
+  const rounds = $("f-rounds");
+  rounds.textContent = "";
+  ROUNDS.forEach((frag, i) => {
+    const p = f.played[i], li = el("li", p ? "" : i === n && !f.done ? "now" : "wait");
+    li.append(el("span", "chip", i < n || (i === n && !f.done) ? frag : "?"));
+    if (p?.word) { const b = el("b"); marked(p.word, frag, b); li.append(b, el("i", null, "+" + p.points)); }
+    else if (p) li.append(el("em", null, "Missed"), el("i"));
+    else li.append(el("b"), el("i"));
+    rounds.append(li);
+  });
+  const form = $("f-form");
+  $("f-input").hidden = !!f.done;
+  $("f-try").textContent = f.done ? (n === total ? "See results" : "Next") : "Try";
+  $("f-try").classList.toggle("wide", !!f.done);
+  $("f-clock").style.visibility = f.done ? "hidden" : "";
+  drawSlip();
+  drawFClock();
+  if (f.done) $("f-try").focus({ preventScroll: true });
+}
+function drawFClock() {
+  $("f-time").textContent = f.secs;
+  $("f-clock").style.setProperty("--left", f.secs / ROUND_SECS);
+  $("f-clock").toggleAttribute("data-low", f.secs <= 5);
+}
+function endRound(result) {
+  const before = usedLetters();
+  f.played.push(result);
+  f.done = result;
+  $("f-input").value = "";
+  $("f-why").textContent = "";
+  const fresh = new Set([...usedLetters()].filter((c) => !before.has(c)));
+  drawFragments(fresh);
+  if (result.word) replay($("f-pts"), "pop");
+}
+$("f-input").addEventListener("input", drawSlip);
+$("f-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (f.done) {
+    if (f.played.length === ROUNDS.length) f.played = [];
+    f.done = null;
+    f.secs = ROUND_SECS;
+    drawFragments();
+    $("f-input").focus({ preventScroll: true });
+    return;
+  }
+  const frag = letters(), text = $("f-input").value.toLowerCase().replace(/[^a-z]/g, "");
+  if (!text) return;
+  const why = !text.includes(frag) ? `Needs the letters ${frag}.` : text.length < frag.length + 2 ? "Not in the dictionary." : f.played.some((p) => p.word === text) ? "Already used." : null;
+  if (why) { $("f-why").textContent = why; replay($("f-why"), "shake"); $("f-input").value = ""; drawSlip(); return; }
+  endRound({ word: text, points: text.length * 10 + (text.includes(BONUS) ? 50 : 0) });
+});
+setInterval(() => {
+  if ($("fragments").hidden || f.done) return;
+  f.secs--;
+  if (f.secs <= 0) endRound({ word: null, points: 0 });
+  else drawFClock();
+}, 1000);
+
+drawOffbeat();
+drawFragments();
+show(location.hash === "#fragments" ? "fragments" : "offbeat");
+</script>
+</body>
+</html>

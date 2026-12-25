@@ -2,6 +2,8 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
+**2026-12-25, the game-screens session (cloud, `claude/project-thread-k6lf87`). M43 (`docs/milestones/M43-bigger-game-screens.md`): Offbeat's and Fragments' play screens rebuilt to fill the window. Only 43a exists, a playable mock of both (`docs/research/mocks/43a/big-screens.html`), shown to the human. Waits on the human: what they think of it, then the ticket's questions; nothing in `src/` is changed. The timer session made Offbeat's clock 180 seconds, so its clock reads as minutes and seconds in the mock. Nothing left running.**
+
 **2026-12-25, the database-space session (cloud, `claude/project-thread-79ukam`). M41 (`docs/milestones/M41-clear-old-answers.md`): one migration (`20261225235500_clear_old_answers.sql`) that deletes the old WordNet and Wikidata answers from the live database, about 300 MB, and keeps every researched list. Waits on the human: the word to merge, which is the word to delete. After the merge, read the live counts and size through the connector and tick the ticket's last criterion. Nothing left running.**
 
 **2026-12-25, the more-questions session (cloud, `claude/project-thread-qx4o4d`). M23 23g (`docs/milestones/M23-23g-more-lists.md`): 21 more researched Offbeat lists, 42 in all, in one PR with no migration. Waits on the human: the word to merge, then `npm run base -- hosted load lists` by hand from an up-to-date main; until that load the site leaves the new lists out by itself. The databases are then at about 486 of 500 MB, so no more lists before room is made. Nothing left running.**
