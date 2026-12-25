@@ -1,4 +1,4 @@
-// Dabloons as a player meets them (docs/milestones/M34-dabloons.md, 34b): the counter beside the streak, and the pop-up that
+// Dabloons as a player meets them (docs/milestones/M34-dabloons.md, 34b and 34c): the counter beside the streak, and the pop-up that
 // shows by itself after a finished game. What is paid, and when, is src/dabloons/dabloons.db.test.ts's.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
@@ -77,6 +77,31 @@ test("payments not shown yet are shown on opening, one after the other, and a ta
   await expect(counter(page, 25)).toBeVisible();
   await expect(counter(page, 35)).toBeVisible();
   await expect(popup(page)).toHaveCount(0);
+});
+
+test("a closed week's two payments show together, with the place on each board", { tag: "@visual" }, async ({ page }, { project }) => {
+  await watchCoins(page);
+  await page.goto("/");
+  const name = `dm${project.name[0]}`;
+  await signInAndPick(page, name);
+  await expect(counter(page, 0)).toBeVisible();
+  await DB.query(
+    `insert into private.dabloon_ledger (user_id, reason, day, amount)
+     select u.id, p.reason, date_trunc('week', private.today()::timestamp)::date - 7, p.amount
+     from auth.users u, (values (1, 'weekly_friends', 100), (2, 'weekly_group', 10)) p(n, reason, amount) where u.email = $1 order by p.n`,
+    [`${RUN}-${name}@example.test`],
+  );
+  await page.reload();
+  await expect(popup(page)).toContainText("You got 110 dabloons: 1st with friends and played in a group last week.");
+  await expect(page.getByText("+110", { exact: true })).toBeInViewport({ ratio: 1 });
+  // It stays 4 s and its last coin lands about 1 s later (docs/milestones/M34-dabloons.md, Numbers).
+  await expect(popup(page)).toHaveCount(0, { timeout: 10_000 });
+  await expect(counter(page, 110)).toBeVisible();
+  expect(await coinsSeen(page)).toBe(10);
+  // Both are marked seen.
+  const collected = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/dabloons");
+  await page.reload();
+  expect(await (await collected).json()).toMatchObject({ balance: 110, unseen: [] });
 });
 
 // It waits for the player: not in a tab out of view, nor under a game, which covers the counter. One cut short comes back.

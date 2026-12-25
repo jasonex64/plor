@@ -111,6 +111,20 @@
   gap: 6px;
 }
 
+/* A closed week's pay, a line a board. */
+.places {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  font-size: var(--text-note);
+}
+
+.places > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .flying {
   position: fixed;
   top: 0;
