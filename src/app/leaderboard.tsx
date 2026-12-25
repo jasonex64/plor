@@ -335,7 +335,7 @@ function TodayStandings({ board, game, average }: { board: TodayBoard; game: Cho
                 {r.you && " (you)"}
               </PlayerName>
               <span className="sr-only">: </span>
-              <span>{r.state === "playing" ? "playing" : "not played yet"}</span>
+              <span className={styles.state}>{r.state === "playing" ? "playing" : "not played yet"}</span>
               <FrameArt frame={r.frame} />
             </li>
           ))}

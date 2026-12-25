@@ -219,6 +219,25 @@ test("today's board opens once the viewer has finished, on Today's card and the 
   await expect(card.getByRole("region", { name: "Today", exact: true }).getByRole("listitem")).toHaveText(rows);
   await openBoard(page);
   await expect(page.getByRole("region", { name: "Friends leaderboard" }).getByRole("region", { name: "Today", exact: true }).getByRole("listitem")).toHaveText(rows);
+
+  // Beside a long name "not played yet" stays on one line, on the Friends tab from the narrowest phone to a computer
+  // and on Today's card, which only a wide window shows (human, 2026-12-25: "the not played yet shouldnt ever bleed into
+  // another line").
+  await DB.query("update private.profile set display_name = $2 where username = $1", [friend.username, "W".repeat(24)]);
+  for (const [path, title, widths] of [["/", "Leaderboard", [1280, 1920]], ["/friends", "Friends leaderboard", [320, 390, 1280, 1920]]] as const) {
+    await page.goto(path);
+    const state = page.getByRole("region", { name: title, exact: true }).getByText("not played yet", { exact: true });
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(state).toBeVisible();
+      const lines = await state.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length;
+      });
+      expect(lines, `lines of "not played yet" on ${path} at ${width}px`).toBe(1);
+    }
+  }
 });
 
 // Inbox #250 (human, 2026-11-17, M20 answers 5 and 9): a long name is cut on one line, and each friend's icons sit in their
