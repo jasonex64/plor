@@ -12,6 +12,7 @@ import {
   FAVORITES_STEP_MS,
   FAVORITES_SWAP_MAX,
   FAVORITES_TIMER,
+  FAVORITES_TRICK_REVEAL_MS,
 } from "@/config/tunables";
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
@@ -50,6 +51,9 @@ export type Match = {
   objective: Objective | null;
   offer: Objective[] | null;
   picker: number | null;
+  // Which seat lays first in a trick, one further on each trick, and what is laid in it so far.
+  starts: number;
+  laid: { player: number; cards: ShownCard[]; double: boolean }[];
   shown: Shown[] | null;
   // This step's moves by player ID.
   moves: Record<string, Move[]>;
@@ -78,6 +82,8 @@ export function startMatch(seed: string, ids: number[], fresh: string[], seen: s
     objective: null,
     offer: null,
     picker: null,
+    starts: 0,
+    laid: [],
     shown: null,
     moves: {},
     categories,
@@ -95,12 +101,17 @@ export const kindOf = (match: Match): TrickKind | null => (match.round === 0 ? "
 const planOf = (match: Match) => roundPlan(match.round, kindOf(match)!);
 
 export const playerOf = (match: Match, id: number): Player | undefined => match.players.find((p) => p.id === id);
+// The players in the order they lay in this trick, round the ring, and the one whose turn it is.
+export const orderOf = ({ players, starts }: Match): number[] => players.map((_, i) => players[(starts + i) % players.length].id);
+export const turnOf = (match: Match): number => orderOf(match)[match.laid.length];
+// Whether a step is one player's, and someone else's: a pick of the objective, a turn.
+const isAnothers = (match: Match, id: number): boolean =>
+  (match.phase === "objective" && match.picker !== id) || (match.phase === "trick" && turnOf(match) !== id);
 export const movesOf = (match: Match, id: number): Move[] => match.moves[id] ?? [];
 
 // Whether a player has nothing left to do in this step.
 export function isIn(match: Match, id: number): boolean {
-  if (match.phase === "end") return true;
-  if (match.phase === "objective" && match.picker !== id) return true;
+  if (match.phase === "end" || isAnothers(match, id)) return true;
   return movesOf(match, id).length === (match.phase === "pick" ? FAVORITES_LISTS : 1);
 }
 
@@ -108,7 +119,11 @@ export function isIn(match: Match, id: number): boolean {
 export function stepMs(match: Match): { ms: number; grace: number } | null {
   if (match.phase === "end") return null;
   if (match.phase === "stackReveal") return { ms: stackRevealMs(match.shown!.map((s) => s.cards.map((c) => c.rank))), grace: 0 };
-  const watched = match.phase === "deal" || match.phase === "reveal" || match.phase === "landing";
+  if (match.phase === "reveal") {
+    const { before, card, after } = FAVORITES_TRICK_REVEAL_MS;
+    return { ms: before + match.players.length * card + after, grace: 0 };
+  }
+  const watched = match.phase === "deal" || match.phase === "landing";
   const ms = FAVORITES_STEP_MS[match.phase];
   return watched ? { ms, grace: 0 } : { ms: Math.round(ms * FAVORITES_TIMER[match.settings.timer]), grace: FAVORITES_GRACE_MS };
 }
@@ -133,7 +148,7 @@ const DOES: Record<Phase, Move["do"] | null> = {
 export function move(match: Match, id: number, made: Move): Match | null {
   const player = playerOf(match, id);
   if (!player || DOES[match.phase] !== made.do) return null;
-  if (match.phase === "objective" && match.picker !== id) return null;
+  if (isAnothers(match, id)) return null;
   const before = movesOf(match, id);
   if (made.do === "pick" ? before.some((m) => m.do === "pick" && m.n === made.n) : before.length > 0) return null;
   if ("cards" in made) {
@@ -175,6 +190,7 @@ function deal(chance: Chance, player: Player, cards: ShownCard[]): void {
 
 function toTrick(match: Match): void {
   match.phase = "trick";
+  match.laid = [];
   match.shown = null;
 }
 
@@ -239,22 +255,26 @@ const CLOSES: Record<Phase, (match: Match, chance: Chance) => void> = {
       p.draw = take(FAVORITES_ROUND_2_DRAW);
       p.rest = take(order);
     });
+    match.starts = chance.below(players.length);
     match.phase = "deal";
   },
 
   deal: toTrick,
 
+  // One player's turn; after the last one's, every rank turns up.
   trick(match, chance) {
     const { need, value } = planOf(match);
-    const plays = match.players.map((p) => {
-      const laid = only(match, p, "play")[0] ?? { cards: some(chance, p.hand, need), double: false };
-      const cards = laid.cards.map((id) => p.hand.find((c) => c.id === id)!);
-      p.hand = p.hand.filter((c) => !cards.includes(c));
-      if (laid.double) p.doubled[match.round] = true;
-      return { player: p.id, cards, double: laid.double };
-    });
-    const results = scoreTrick(plays.map(({ cards, double }) => ({ ranks: cards.map((c) => c.rank), double })), kindOf(match)!, value);
-    match.shown = plays.map((play, i) => ({ ...play, ...results[i] }));
+    const p = playerOf(match, turnOf(match))!;
+    const { cards: ids, double } = only(match, p, "play")[0] ?? { cards: some(chance, p.hand, need), double: false };
+    const cards = ids.map((id) => p.hand.find((c) => c.id === id)!);
+    p.hand = p.hand.filter((c) => !cards.includes(c));
+    if (double) p.doubled[match.round] = true;
+    match.laid.push({ player: p.id, cards, double });
+    if (match.laid.length < match.players.length) return;
+    const results = scoreTrick(match.laid.map((l) => ({ ranks: l.cards.map((c) => c.rank), double: l.double })), kindOf(match)!, value);
+    match.shown = match.laid.map((laid, i) => ({ ...laid, ...results[i] }));
+    match.laid = [];
+    match.starts = (match.starts + 1) % match.players.length;
     score(match);
     match.phase = "reveal";
   },

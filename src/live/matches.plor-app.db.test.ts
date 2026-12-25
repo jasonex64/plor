@@ -193,6 +193,23 @@ describe("a step's end", () => {
     expect((await stored()).state.step).toBe(step);
   });
 
+  it("is a turn's end in a trick: a card out of turn changes nothing, and a gone player's turn is over at the next ask", async () => {
+    await start(app, host);
+    const lay = async (seat: Seat) => {
+      const { step, players } = (await stored()).state;
+      await playMove(app, seat, step, { do: "play", cards: [players.find((p) => p.id === seat.playerId)!.hand[0].id], double: false });
+    };
+    const { starts } = await until("trick");
+    const [now, next, third] = [0, 1, 2].map((i) => everyone()[(starts + i) % 4]);
+    await lay(next);
+    expect((await stored()).state.laid).toEqual([]);
+    await quiet(next);
+    await lay(now);
+    expect((await matchFor(app, third))!.laying).toMatchObject({ turn: next.playerId, laid: [{ player: now.playerId }] });
+    await advance(app, third);
+    expect((await matchFor(app, third))!.laying).toMatchObject({ turn: third.playerId, laid: [{ player: now.playerId }, { player: next.playerId }] });
+  });
+
   it("comes at the next ask once the only player missing has left or been removed", async () => {
     await start(app, host);
     for (const seat of everyone().slice(0, 3)) await playMove(app, seat, 1, WRITE);

@@ -144,14 +144,16 @@ export const FAVORITES_STEP_MS = {
   pick: 45_000, // docs/milestones/M33-33c-match.md, Numbers: all three
   answer: 200_000, // docs/milestones/M33-favorites-live-game.md, Numbers
   deal: 4_000, // docs/milestones/M33-33c-match.md, Numbers: round 1's opening card
-  trick: 20_000, // docs/milestones/M33-favorites-live-game.md, Numbers
-  reveal: 10_000, // docs/milestones/M33-33c-match.md, Numbers: a trick's reveal
+  trick: 12_000, // docs/milestones/M33-33c-match.md, Numbers: one player's turn
   objective: 15_000, // docs/milestones/M33-favorites-live-game.md, Numbers
   landing: 2_600, // docs/milestones/M33-33c-match.md, Numbers
   swap: 20_000, // docs/milestones/M33-favorites-live-game.md, Numbers
   stack: 45_000, // docs/milestones/M33-favorites-live-game.md, Numbers
 } as const;
 export const FAVORITES_GRACE_MS = 2_000; // docs/milestones/M33-33c-match.md, Numbers
+// A trick's reveal, by the mock's beats (revealTrick): all in; each player's rank; then the winner, the points and a wrong
+// Double's, and time to read it.
+export const FAVORITES_TRICK_REVEAL_MS = { before: 1_500, card: 600, after: 13_400 } as const; // docs/research/mocks/33a/favorites-scribble.html
 // The Stack's reveal, by the mock's pauses (docs/research/mocks/33a/favorites-scribble.html, stackPhase): before the first
 // card; each card's wait, longer by `more` each time; the turn itself; a pause when a stack falls or stands; the end.
 export const FAVORITES_STACK_REVEAL_MS = { before: 2_200, card: 900, more: 260, turn: 650, settle: 1_300, after: 4_200 } as const; // docs/research/mocks/33a/favorites-scribble.html

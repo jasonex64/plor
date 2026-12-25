@@ -82,6 +82,6 @@ insert into private.live_category (text) values
   ('Street foods'), ('Snack brands'), ('Food pairings'), ('Foods that start with C'), ('Foods that start with P'),
   ('Last meals'), ('Pokemon'), ('Mascots'), ('Pop culture icons'), ('Fictional crushes'), ('Celebrity crushes'),
   ('Cartoon characters'), ('Video game characters'), ('Disney characters'), ('Anime'), ('Famous duos'), ('Sidekicks'),
-  ('Fictional pets'), ('Fictional places'), ('Movie quotes'), ('Comedians'), ('Actors'), ('Athletes'), ('YouTubers'),
+  ('Fictional pets'), ('Fictional places'), ('Ways to annoy someone'), ('Comedians'), ('Actors'), ('Athletes'), ('YouTubers'),
   ('Memes'), ('Slang words'), ('Clothing brands'), ('Conspiracy theories'), ('Dream cars'),
   ('Things to be famous for'), ('Guilty pleasures'), ('Ways to spend a million');

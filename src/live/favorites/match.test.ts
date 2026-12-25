@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { FAVORITES_LISTS, FAVORITES_OPENING, FAVORITES_REST, FAVORITES_ROUND_2_DRAW, FAVORITES_STACK_PAY, LIVE_MIN_PLAYERS, LIVE_SEATS } from "@/config/tunables";
-import { close, isIn, move, movesOf, RAN_OUT, startMatch, stepMs, type Match } from "./match";
+import { close, isIn, move, movesOf, RAN_OUT, startMatch, stepMs, turnOf, type Match } from "./match";
 import { roundPlan } from "./rules";
 import { DEFAULT_SETTINGS, SETTINGS, type Move, type Phase, type Settings, type ShownCard } from "./state";
 import { viewFor, type StateView } from "./view";
@@ -84,8 +84,9 @@ function playOut(n: number, size: number, seen: (match: Match) => void = () => {
   return { match, log, phases, ids };
 }
 
-const ROUND = (tricks: number) => Array.from({ length: tricks }, (): Phase[] => ["trick", "reveal"]).flat();
-const steps = (round2: number): Phase[] => ["write", "pick", "answer", "deal", ...ROUND(4), "objective", "landing", "swap", ...ROUND(round2), "swap", "landing", "stack", "stackReveal"];
+// A trick is a step for each player's turn, then its reveal.
+const ROUND = (tricks: number, size: number) => Array.from({ length: tricks }, (): Phase[] => [...Array<Phase>(size).fill("trick"), "reveal"]).flat();
+const steps = (round2: number, size: number): Phase[] => ["write", "pick", "answer", "deal", ...ROUND(4, size), "objective", "landing", "swap", ...ROUND(round2, size), "swap", "landing", "stack", "stackReveal"];
 
 describe.each(sizes)("a match of %i", (size) => {
   it(`deals evenly, shows nobody their own, and ends, for ${SEEDS} seeds`, () => {
@@ -118,7 +119,7 @@ describe.each(sizes)("a match of %i", (size) => {
         if (m.phase === "landing" && m.objective) round2 = m.objective === "pairs" ? 2 : 4;
       });
       check(rests.size === 1, "everyone shares the order of the rest");
-      check(phases.join() === steps(round2).join(), "the steps");
+      check(phases.join() === steps(round2, size).join(), "the steps");
       check(match.players.every((p) => p.rest.length <= 4 && p.draw.length === 0), "the piles");
       expect(problems).toEqual([]);
     }
@@ -175,15 +176,17 @@ describe("a match", () => {
     match = move(match, a, { do: "pick", n: 1, which: 1 })!;
     expect(move(match, a, { do: "pick", n: 1, which: 0 })).toBeNull();
     expect(move(match, a, { do: "pick", n: 0, which: 0 })).not.toBeNull();
-    while (match.phase !== "trick") match = close(seedOf(3), match);
+    while (match.phase !== "trick" || turnOf(match) !== a) match = close(seedOf(3), match);
     const [mine, second] = match.players[0].hand.map((c) => c.id);
     const theirs = match.players[1].hand[0].id;
+    expect(isIn(match, b)).toBe(true);
+    expect(move(match, b, { do: "play", cards: [theirs], double: false })).toBeNull();
     const bad = expect.objectContaining({ code: "bad_request" });
     expect(() => move(match, a, { do: "play", cards: [theirs], double: false })).toThrow(bad);
     expect(() => move(match, a, { do: "play", cards: [mine, second], double: false })).toThrow(bad);
-    expect(() => move(match, b, { do: "play", cards: [], double: false })).toThrow(bad);
+    expect(() => move(match, a, { do: "play", cards: [], double: false })).toThrow(bad);
     match = close(seedOf(3), move(match, a, { do: "play", cards: [mine], double: true })!);
-    match = close(seedOf(3), match);
+    while (match.phase !== "trick" || turnOf(match) !== a) match = close(seedOf(3), match);
     expect(() => move(match, a, { do: "play", cards: [second], double: true })).toThrow(bad);
     while (match.phase !== "swap") match = close(seedOf(3), match);
     const hand = match.players[0].hand.map((c) => c.id);
@@ -191,6 +194,53 @@ describe("a match", () => {
     expect(() => move(match, a, { do: "swap", cards: [hand[0], hand[0]] })).toThrow(bad);
     while (match.phase !== "stack") match = close(seedOf(3), match);
     expect(() => move(match, a, { do: "stack", cards: [match.players[0].hand[0].id] })).toThrow(bad);
+  });
+});
+
+describe("a trick", () => {
+  it("goes round the ring from a seat that moves on one each trick, each card read by all as it is laid, no rank until the last", () => {
+    for (const size of sizes) {
+      const firsts: number[] = [];
+      const ids = idsOf(size);
+      let match = startMatch(seedOf(size), ids, CATEGORIES, [], { ...DEFAULT_SETTINGS, round2: "middle" });
+      while (match.phase !== "end") {
+        if (match.phase !== "trick") {
+          match = close(seedOf(size), match);
+          continue;
+        }
+        const order: number[] = [];
+        while (match.phase === "trick") {
+          const { laying, shown } = viewFor(match, WATCHER);
+          expect(shown).toBeNull();
+          expect(laying!.laid.map((l) => l.player)).toEqual(order);
+          expect(laying!.laid.every((l) => l.cards.every((c) => c.text && c.category && !("rank" in c)))).toBe(true);
+          order.push(laying!.turn);
+          const { hand } = match.players.find((p) => p.id === laying!.turn)!;
+          match = close(seedOf(size), move(match, laying!.turn, { do: "play", cards: [hand[0].id], double: false })!);
+        }
+        expect(order).toEqual(ids.map((_, i) => ids[(ids.indexOf(order[0]) + i) % size]));
+        expect(match.shown!.map((s) => s.player)).toEqual(order);
+        expect(viewFor(match, WATCHER).laying).toBeNull();
+        firsts.push(ids.indexOf(order[0]));
+      }
+      expect(firsts).toEqual(Array.from({ length: 8 }, (_, i) => (firsts[0] + i) % size));
+    }
+  });
+
+  it("starts at any seat, and is revealed for longer the more there are to turn up", () => {
+    const starts = new Set<number>();
+    for (let n = 0; n < 60; n++) {
+      let match = startMatch(seedOf(n), idsOf(4), CATEGORIES, [], DEFAULT_SETTINGS);
+      while (match.phase !== "trick") match = close(seedOf(n), match);
+      starts.add(match.starts);
+    }
+    expect(starts.size).toBe(4);
+    const reveal = (size: number) => {
+      let match = startMatch(seedOf(1), idsOf(size), CATEGORIES, [], DEFAULT_SETTINGS);
+      while (match.phase !== "reveal") match = close(seedOf(1), match);
+      return stepMs(match)!.ms;
+    };
+    expect([reveal(3), reveal(8)]).toEqual([16_700, 19_700]);
   });
 });
 
@@ -214,7 +264,7 @@ describe("the host's settings", () => {
           if (s.won && settings.final === "small") stood++;
         }
       }, settings);
-      const expected = steps(match.objective === "pairs" ? 2 : 4)
+      const expected = steps(match.objective === "pairs" ? 2 : 4, match.players.length)
         .filter((phase) => (phase !== "write" || settings.categories === "mix") && (phase !== "objective" || settings.round2 === "last"));
       expect(phases).toEqual(settings.final === "off" ? expected.slice(0, -4) : expected);
       expect(kinds.size).toBe(1);
@@ -244,9 +294,9 @@ describe("the host's settings", () => {
   it("refuse a Double once it is off, and say there is none to call", () => {
     let match = startMatch(seedOf(1), idsOf(3), CATEGORIES, [], { ...DEFAULT_SETTINGS, double: "off" });
     while (match.phase !== "trick") match = close(seedOf(1), match);
-    const [id] = idsOf(3);
+    const id = turnOf(match);
     expect(viewFor(match, id).mine!.canDouble).toBe(false);
-    expect(() => move(match, id, { do: "play", cards: [match.players[0].hand[0].id], double: true })).toThrow(expect.objectContaining({ code: "bad_request" }));
+    expect(() => move(match, id, { do: "play", cards: [match.players.find((p) => p.id === id)!.hand[0].id], double: true })).toThrow(expect.objectContaining({ code: "bad_request" }));
   });
 });
 
@@ -282,7 +332,7 @@ describe("what a seat is told", () => {
             if (p.id === viewer) continue;
             for (const m of movesOf(match, p.id)) if (m.do === "write" || m.do === "answer") must(!text.includes(m.do === "write" ? `By ${p.id} ` : `"${p.id}/`), "what another player wrote");
           }
-          must(Object.keys(view).sort().join() === "end,kind,mine,objective,phase,players,round,settings,shown,step,trick", "a field not listed here");
+          must(Object.keys(view).sort().join() === "end,kind,laying,mine,objective,phase,players,round,settings,shown,step,trick", "a field not listed here");
           must(view.players.every((p) => Object.keys(p).sort().join() === "id,in,score"), "a player's field not listed here");
           must(viewer !== WATCHER || view.mine === null, "a hand for someone watching");
         }

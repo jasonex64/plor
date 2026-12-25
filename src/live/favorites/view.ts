@@ -1,6 +1,6 @@
 // The match as one seat may see it (docs/milestones/M33-33c-match.md, "What a page is never told"): built up from what may
 // be shown, never the state with things taken out, so a new field stays hidden until someone adds it here.
-import { isIn, kindOf, movesOf, playerOf, type Match } from "./match";
+import { isIn, kindOf, movesOf, orderOf, playerOf, turnOf, type Match } from "./match";
 import type { HandCard, MatchView, ShownCard } from "./state";
 
 const hidden = ({ id, writer, category, text }: ShownCard): HandCard => ({ id, writer, category, text });
@@ -20,6 +20,10 @@ export function viewFor(match: Match, viewer: number): StateView {
     trick: match.trick,
     kind: kindOf(match),
     objective: match.phase === "objective" ? { picker: match.picker!, offer: match.offer! } : null,
+    laying:
+      match.phase === "trick"
+        ? { order: orderOf(match), turn: turnOf(match), laid: match.laid.map(({ player, cards, double }) => ({ player, cards: cards.map(hidden), double })) }
+        : null,
     shown: match.shown,
     mine: me
       ? {

@@ -29,7 +29,8 @@ export type Move =
   | { do: "stack"; cards: string[] }
   | { do: "next" };
 
-// The steps, in order: write, pick, answer, deal (round 1's opening card), four tricks each with its reveal, the
+// The steps, in order: write, pick, answer, deal (round 1's opening card), four tricks, each a step for every
+// player's turn and one for the reveal, the
 // objective, its landing, a swap, round 2's tricks, a swap, the final's landing, the stack, its reveal, the end. The host's
 // settings can leave out write, objective, and everything from round 2's last reveal to the end.
 export type Phase = "write" | "pick" | "answer" | "deal" | "trick" | "reveal" | "objective" | "landing" | "swap" | "stack" | "stackReveal" | "end";
@@ -39,6 +40,8 @@ export type HandCard = { id: string; writer: number; category: string; text: str
 export type ShownCard = HandCard & { rank: Rank };
 
 export type Offer = { text: string; from: "plor" | "player" };
+// What a player has laid in a trick still going on: everyone reads the cards, nobody their ranks.
+export type Laid = { player: number; cards: HandCard[]; double: boolean };
 export type Shown = { player: number; cards: ShownCard[]; double: boolean; won: boolean; points: number };
 export type List = { category: string; items: string[] };
 
@@ -67,7 +70,9 @@ export type MatchView = {
   kind: TrickKind | null;
   // The two objectives and who picks, while they do.
   objective: { picker: number; offer: Objective[] } | null;
-  // The last trick's plays, or the stacks, from their flip until the next step.
+  // The trick going on: the players in the order of their turns, whose turn it is, and what is laid; null in other steps.
+  laying: { order: number[]; turn: number; laid: Laid[] } | null;
+  // The last trick's plays in the order they were laid, or the stacks, from their flip until the next step.
   shown: Shown[] | null;
   // A player's own side; null for someone watching.
   mine: {
