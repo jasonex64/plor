@@ -1,7 +1,7 @@
 // What Tilt's screen works out on the device (docs/milestones/M28-letter-values.md, "A run"): the notes and their saved copy, what a
 // letter shows, the typed word's running total, and how far the board tips.
 import { describe, expect, it } from "vitest";
-import { boardAngle, landsAt, letterValue, listed, noted, readNotes, runningTotal, savedNotes, tileRows, toggleNote } from "./tilt-notes";
+import { boardAngle, landsAt, letterValue, listed, noted, readNotes, runningTotal, savedNotes, tileRows, toggleNote, toldValues } from "./tilt-notes";
 
 const DAY = "2026-12-24";
 
@@ -31,23 +31,51 @@ describe("notes", () => {
   });
 });
 
+describe("toldValues", () => {
+  const guess = (word: string, total: number, revealed: { letter: string; value: number } | null = null) => ({ word, total, revealed });
+  const run = { clue: "orange", target: 30, given: { u: 3, n: 5 }, values: null };
+  it("works out the one letter of a guess that isn't known, however often it is in the word", () => {
+    expect(toldValues({ ...run, guesses: [guess("gun", 15)] })).toEqual({ g: 7 });
+    expect(toldValues({ ...run, guesses: [guess("nugg'n", 27)] })).toEqual({ g: 7 });
+  });
+  it("says nothing of a guess with two letters unknown", () => {
+    expect(toldValues({ ...run, guesses: [guess("dug", 12)] })).toEqual({});
+  });
+  it("goes on with what it worked out, in guesses made before and after", () => {
+    expect(toldValues({ ...run, guesses: [guess("dug", 12), guess("gun", 15), guess("end", 13)] })).toEqual({ g: 7, d: 2, e: 6 });
+  });
+  it("takes in a letter a miss revealed", () => {
+    expect(toldValues({ ...run, guesses: [guess("dug", 12, { letter: "d", value: 2 })] })).toEqual({ d: 2, g: 7 });
+  });
+  it("takes one word from another when only one letter tells them apart, though none of the rest is known", () => {
+    const bare = { ...run, given: { x: 1 } };
+    expect(toldValues({ ...bare, guesses: [guess("guns", 19), guess("gun", 15)] })).toEqual({ s: 4 });
+    expect(toldValues({ ...bare, guesses: [guess("gun", 15), guess("snugs", 23)] })).toEqual({ s: 4 });
+    expect(toldValues({ ...bare, guesses: [guess("oranges", 34)] })).toEqual({ s: 4 });
+    // The same letters another way round, and two letters apart, tell nothing.
+    expect(toldValues({ ...bare, guesses: [guess("dog", 15), guess("god", 15), guess("dug", 12)] })).toEqual({});
+  });
+  it("works out the day's word's last letter too", () => {
+    expect(toldValues({ ...run, clue: "gun", target: 15, guesses: [] })).toEqual({ g: 7 });
+  });
+  it("is every value once the run is won", () => {
+    expect(toldValues({ ...run, values: { a: 4, e: 7 }, guesses: [guess("gun", 15)] })).toEqual({ a: 4, e: 7 });
+  });
+});
+
 describe("letterValue", () => {
-  const run = { given: { a: 4 }, values: null, guesses: [] };
+  const given = { a: 4 };
   it("is a given letter's value, or a letter's only note, which is a guess", () => {
-    expect(letterValue("a", run, { a: [9] })).toEqual({ value: 4, from: "given" });
-    expect(letterValue("e", run, { e: [2] })).toEqual({ value: 2, from: "note" });
-    expect(letterValue("e", run, { e: [2, 3] })).toBeNull();
-    expect(letterValue("e", run, {})).toBeNull();
+    expect(letterValue("a", given, {}, { a: [9] })).toEqual({ value: 4, from: "given" });
+    expect(letterValue("e", given, {}, { e: [2] })).toEqual({ value: 2, from: "note" });
+    expect(letterValue("e", given, {}, { e: [2, 3] })).toBeNull();
+    expect(letterValue("e", given, {}, {})).toBeNull();
   });
-  it("is the real value once the run is won, whatever was noted, and a given letter's is still a given one", () => {
-    const won = { given: { a: 4 }, values: { a: 4, e: 7 }, guesses: [] };
-    expect(letterValue("e", won, { e: [2] })).toEqual({ value: 7, from: "told" });
-    expect(letterValue("a", won, {})).toEqual({ value: 4, from: "given" });
-  });
-  it("is the real value of a letter a miss revealed, whatever was noted", () => {
-    const missed = { ...run, guesses: [{ revealed: null }, { revealed: { letter: "e", value: 7 } }] };
-    expect(letterValue("e", missed, { e: [2] })).toEqual({ value: 7, from: "told" });
-    expect(letterValue("t", missed, {})).toBeNull();
+  it("is the real value once it is told, whatever was noted, and a given letter's is still a given one", () => {
+    const told = { a: 4, e: 7 };
+    expect(letterValue("e", given, told, { e: [2] })).toEqual({ value: 7, from: "told" });
+    expect(letterValue("a", given, told, {})).toEqual({ value: 4, from: "given" });
+    expect(letterValue("t", given, told, {})).toBeNull();
   });
 });
 

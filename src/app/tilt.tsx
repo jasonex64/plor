@@ -2,9 +2,9 @@
 
 // Tilt's screen (docs/milestones/M28-letter-values.md, 28c), in its own look, the wooden toy (src/app/toy.tsx): the board, the word
 // box, the 26 letters with the player's notes, and the guesses. The server judges each guess and says its total; the page
-// is sent a value that isn't given only once a miss reveals it or the run is won. No clock, so the run waits as long as the player likes.
+// is sent a value that isn't given only once a miss reveals it or the run is won, and works out what the totals already tell. No clock, so the run waits as long as the player likes.
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useEffectEvent, useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import type { GuessOutcome, LetterValuesRun } from "@/game/letter-values-state";
 import { freeMissesLeft } from "@/game/letter-values-scoring";
 import { letterValuesShareText } from "@/game/share";
@@ -28,7 +28,7 @@ import { SideColumn } from "./side-column";
 import { lessMotion } from "./shown";
 import { LoadingStatus } from "./skeleton";
 import { BACK } from "./slide";
-import { ALPHABET, VALUES, keepNotes, letterValue, listed, loadNotes, noted, runningTotal, toggleNote, type GuessOrder, type Notes } from "./tilt-notes";
+import { ALPHABET, VALUES, keepNotes, letterValue, listed, loadNotes, noted, runningTotal, toggleNote, toldValues, type GuessOrder, type Notes } from "./tilt-notes";
 import { hopping, keepSoundOn, landing as landingHits, loadSoundOn, play, tipping, typing, wakeSound, type Hit } from "./tilt-sound";
 import styles from "./tilt.module.css";
 import { Balance, StartBalance, Toy, Way, type Step } from "./toy";
@@ -286,7 +286,13 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   };
 
   const won = run.status === "won";
-  const known = (letter: string) => letterValue(letter, run, notes);
+  const told = useMemo(() => toldValues(run), [run]);
+  const known = (letter: string) => letterValue(letter, run.given!, told, notes);
+  // The letters the last guess told, by a reveal or by its total; a win tells them all at once, so it has none to point out.
+  const fresh = useMemo(() => {
+    const before = toldValues({ ...run, guesses: run.guesses.slice(0, -1) });
+    return Object.keys(told).filter((letter) => before[letter] === undefined);
+  }, [run, told]);
   const target = run.target!;
   const last = run.guesses.at(-1);
   // None to speak of once won, or once the day is over and a win earns nothing.
@@ -353,18 +359,14 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
               </button>
             </form>
           )}
-          {/* Why a guess didn't count is shown, and the letter a miss revealed; how a counted one went is on the board and in the
+          {/* Why a guess didn't count is shown, and the letters the last guess told; how a counted one went is on the board and in the
               list, so it is only read out. All of it once it is told: while a word lands the line is empty. */}
           <p role="status" className={styles.why}>
             {why ??
               (landing === null && (
                 <>
                   <span className="sr-only">{lastSaid}</span>{" "}
-                  {last?.revealed && (
-                    <span className={styles.worth}>
-                      {last.revealed.letter.toUpperCase()} is worth {last.revealed.value}
-                    </span>
-                  )}
+                  {fresh.length > 0 && <span className={styles.worth}>{fresh.map((letter) => `${letter.toUpperCase()} is worth ${told[letter]}`).join(", ")}</span>}
                 </>
               ))}
           </p>
@@ -378,7 +380,7 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
           {won && !onDone && share && <ShareResult text={letterValuesShareText(run)} />}
         </div>
         <div>
-          <Letters run={run} notes={notes} onMark={mark} />
+          <Letters given={run.given!} told={told} fresh={fresh} notes={notes} onMark={mark} />
           {/* Nothing to sort with one guess. */}
           {run.guesses.length > 1 && (
             <div role="radiogroup" aria-label="Sort guesses" className={`${switches.switch} ${styles.sort}`}>
@@ -410,12 +412,11 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   );
 }
 
-// The 26 letters: one given, or revealed by a miss, shows its value, any other its notes, and a tap on it opens 1 to 9 to
-// note. Once the run is won all show their values and none can be noted. The letter just revealed pops.
-function Letters({ run, notes, onMark }: { run: LetterValuesRun; notes: Notes; onMark: (letter: string, value: number) => void }) {
+// The 26 letters: one given, or told by the game, shows its value, any other its notes, and a tap on it opens 1 to 9 to
+// note. Once the run is won all show their values and none can be noted. The letters just told pop.
+function Letters({ given, told, fresh, notes, onMark }: { given: Record<string, number>; told: Record<string, number>; fresh: string[]; notes: Notes; onMark: (letter: string, value: number) => void }) {
   const [open, setOpen] = useState<string | null>(null);
-  const real = (letter: string) => letterValue(letter, run, {});
-  const fresh = run.guesses.at(-1)?.revealed?.letter;
+  const real = (letter: string) => letterValue(letter, given, told, {});
   return (
     <>
       <div role="group" aria-label="Letters" className={styles.letters}>
@@ -423,7 +424,7 @@ function Letters({ run, notes, onMark }: { run: LetterValuesRun; notes: Notes; o
           const value = real(letter);
           const marks = notes[letter] ?? [];
           if (value !== null) {
-            const kind = value.from === "given" ? styles.given : letter === fresh ? styles.fresh : "";
+            const kind = value.from === "given" ? styles.given : fresh.includes(letter) ? styles.fresh : "";
             return (
               <p key={letter} className={`${styles.key} ${kind}`}>
                 <span>{letter.toUpperCase()}</span> <b className={styles.told}>{value.value}</b>
