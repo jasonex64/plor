@@ -75,8 +75,9 @@ addo('spirit','D  Spirit (pixel art)',f'.f-fo-spirit .rg{{inset:-4px;border:4px 
 
 # Ink wash (2026-12-25: "some floral elements to it as well, and a puzzle motif. maybe in a inkwash style if u can have the border like that").
 # Three takes on the border: a full brushed ring, the same in indigo, and two sweeping strokes. Mid-tone inks, so they show on light and dark.
-IW=[]
-def addi(i,name,css,dec,defs=''): IW.append(dict(id='fo-'+i,no='F'+'EFG'[len(IW)],name=name,tier='Legendary',css=css,dec=dec,defs=defs))
+IW=[]; IW2=[]
+def addi(i,name,css,dec,defs='',to=None):
+    L=IW if to is None else to; L.append(dict(id='fo-'+i,no='F'+('EFG' if to is None else 'HIJ')[len(L)],name=name,tier='Legendary',css=css,dec=dec,defs=defs))
 def inkdefs(k,seed):
     return (f'<filter id="fo-{k}-ring" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".03 .09" numOctaves="2" seed="{seed}" result="n"/>'
             f'<feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".09 .16" numOctaves="2" seed="{seed+5}" result="s"/>'
@@ -99,11 +100,52 @@ def branch(k,ink,c,c2,w=96):
     twig=(f'<g filter="url(#fo-{k}-ink)" fill="none" stroke="{ink}" stroke-linecap="round"><path d="M1 14C14 12 24 8.500 38 9.500S62 7 {w-14} 5" stroke-width="2.200"/><path d="M24 10C30 6 34 5 40 3" stroke-width="1.400"/>'
           f'<path d="M56 8.500C62 11 66 12.500 72 13" stroke-width="1.300"/><path d="M{w-14} 5L{w-4} 3.500" stroke-width="1"/></g>')
     return twig+blossom(16,9.500,1.050,c,c2,ink,10)+blossom(42,5.500,.850,c2,c,ink,40)+blossom(64,10,.950,c,c2,ink,-15)+bud(74,12.500,c,ink)+bud(w-12,4,c2,ink)+bud(32,4.500,c,ink)
+import math
+def maple(x,y,s,c,ink,rot=0):
+    # a Japanese maple leaf: seven narrow pointed lobes and a stem
+    lobes=((-90,6.400),(-48,5.600),(48,5.600),(-10,4.400),(190,4.400),(32,2.600),(148,2.600))
+    pts=[]
+    for a,L in sorted(lobes):
+        r=math.radians(a); pts.append((a-17,1.500)); pts.append((a,L)); 
+    pts.append((sorted(lobes)[-1][0]+17,1.500))
+    xy=lambda a,L: (round(L*math.cos(math.radians(a)),2),round(L*math.sin(math.radians(a)),2))
+    d='M'+'L'.join(f'{xy(a,L)[0]} {xy(a,L)[1]}' for a,L in pts)+'Z'
+    veins=''.join(f'M0 0L{xy(a,L*.7)[0]} {xy(a,L*.7)[1]}' for a,L in lobes)
+    return (f'<g transform="translate({x} {y}) rotate({rot}) scale({s})"><path d="M0 0L0 4.200" stroke="{ink}" stroke-width=".700" fill="none" stroke-linecap="round"/>'
+            f'<path d="{d}" fill="{c}" stroke="{c}" stroke-width=".600" stroke-linejoin="round"/><path d="{veins}" stroke="{ink}" stroke-width=".350" fill="none" opacity=".55"/></g>')
+def lotus(x,y,s,c,c2,ink):
+    pet=lambda a,L,col: f'<path d="M0 0C-2.600 -{L*.45} -1.800 -{L*.85} 0 -{L}C1.800 -{L*.85} 2.600 -{L*.45} 0 0Z" fill="{col}" transform="rotate({a})"/>'
+    return (f'<g transform="translate({x} {y}) scale({s})">'+pet(-68,6.500,c)+pet(68,6.500,c)+pet(-36,8,c2)+pet(36,8,c2)+pet(0,9,c)
+            +f'<path d="M-3 -.300Q0 1.600 3 -.300" stroke="{ink}" stroke-width=".700" fill="none"/></g>')
+def pad(x,y,s,c): return f'<g transform="translate({x} {y}) scale({s})"><path d="M0 0L6.500 -1.600A7 2.800 0 1 1 5.600 -2.600Z" fill="{c}"/></g>'
+def twig(k,ink,w=96):
+    return (f'<g filter="url(#fo-{k}-ink)" fill="none" stroke="{ink}" stroke-linecap="round"><path d="M1 14C14 12 24 8.500 38 9.500S62 7 {w-14} 5" stroke-width="2.200"/><path d="M24 10C30 6 34 5 40 3" stroke-width="1.400"/>'
+            f'<path d="M56 8.500C62 11 66 12.500 72 13" stroke-width="1.300"/><path d="M{w-14} 5L{w-4} 3.500" stroke-width="1"/></g>')
+def flora(kind,k,ink,c,c2,c3,c4):
+    if kind=='blossom': return branch(k,ink,c,c2)
+    if kind=='maple': return twig(k,ink)+maple(14,8.500,1.200,c3,ink,-20)+maple(41,7,1,c4,ink,25)+maple(65,8.500,1.100,c3,ink,160)+maple(86,6.500,.800,c4,ink,-50)+maple(28,12.500,.600,c4,ink,100)
+    if kind=='both': return twig(k,ink)+blossom(16,9.500,1.050,c,c2,ink,10)+maple(41,7,1.050,c3,ink,25)+blossom(64,10,.950,c2,c,ink,-15)+maple(85,6.500,.850,c4,ink,-50)+bud(32,4.500,c,ink)+bud(74,12.500,c2,ink)
+    if kind=='lotus':  # water flowers: no branch, a line of water with lotus and pads
+        water=f'<g filter="url(#fo-{k}-ink)" fill="none" stroke="{ink}" stroke-linecap="round" opacity=".7"><path d="M2 14.500C16 13 28 15.500 44 14.500S76 13 94 14.500" stroke-width="1.200"/></g>'
+        return water+pad(26,14.500,1,c3)+pad(56,14.800,.800,c4)+pad(80,14.500,.650,c3)+lotus(14,14,1.050,c,c2,ink)+lotus(46,14.200,.800,c2,c,ink)+lotus(72,14.200,.620,c,c2,ink)
+LOGO='M32 34C27 22 31 8 41 5C51 2 56 12 52 21C48 29 40 33 32 34Z'  # src/app/logo-shape.ts, PETAL, turned 0, 120 and 240 about 32 34
+def petals(c,s): return f'<g transform="scale({s}) translate(-32 -33)">'+''.join(f'<path d="{LOGO}" fill="{c}" transform="rotate({t} 32 34)"/>' for t in (0,120,240))+'</g>'
+def makerseal(k,red): return f'<g filter="url(#fo-{k}-ink)"><rect x="0" y="0" width="17" height="17" rx="2.500" fill="{red}"/></g><g transform="translate(8.700 8.600)">{petals("#fff7ee",.210)}</g>'
+def brush(k,ink,wood,band):
+    # a calligraphy brush lying down, its wet tip to the right: 46 by 10
+    return (f'<rect x="1" y="3.600" width="27" height="2.800" rx="1.400" fill="{wood}"/><rect x="26" y="3" width="5" height="4" rx="1" fill="{band}"/>'
+            f'<path d="M1 5L-1.500 5" stroke="{band}" stroke-width="1" stroke-linecap="round"/><g filter="url(#fo-{k}-ink)"><path d="M31 3C36 2.200 41 3.400 45.500 5.600C41 6.800 36 7.600 31 7Z" fill="{ink}"/></g>')
+def key(k,ink,c):
+    # a key whose bow is the three petals: 34 by 14
+    return f'<g filter="url(#fo-{k}-ink)"><path d="M13 7H31M27 7V11M23 7V10" stroke="{ink}" stroke-width="1.800" fill="none" stroke-linecap="round"/><circle cx="7" cy="7" r="6.500" fill="{ink}"/></g><g transform="translate(7.100 7.200)">{petals(c,.170)}</g>'
+def joined(c,c2,o=1):
+    # two pieces of a puzzle, locked together: 31 by 16
+    return f'<g opacity="{o}"><path d="M13 5H16.500C16.500 5 15.500 3.600 15.800 2.600C16.100 1.500 17.100 1 18 1S19.900 1.500 20.200 2.600C20.500 3.600 19.500 5 19.500 5H23V15H13Z" fill="{c2}"/>{piece(c)}</g>'
 def imanta(k,ink,eye):
     return (f'<g filter="url(#fo-{k}-bleed)" opacity=".45"><path d="{MANTA}" fill="{ink}"/></g><g filter="url(#fo-{k}-ink)"><path d="{TAIL}" fill="none" stroke="{ink}" stroke-width="1.300" stroke-linecap="round"/>'
             f'<path d="{MANTA}" fill="url(#fo-{k}-wing)"/></g><circle cx="36" cy="10" r="1" fill="{eye}" opacity=".8"/><circle cx="27" cy="9" r=".700" fill="{eye}" opacity=".7"/><circle cx="45" cy="9" r=".700" fill="{eye}" opacity=".7"/><circle cx="17" cy="10" r=".600" fill="{eye}" opacity=".6"/><circle cx="55" cy="10" r=".600" fill="{eye}" opacity=".6"/>')
 def seal(k,red): return f'<g filter="url(#fo-{k}-ink)"><rect x="0" y="0" width="20" height="18" rx="2.500" fill="{red}"/></g><g transform="translate(.500 1)">{piece("#fff7ee")}</g>'
-def inkframe(k,name,ink,wash,pk,pk2,red,eye,seed,strokes=False):
+def inkframe(k,name,ink,wash,pk,pk2,red,eye,seed,strokes=False,kind='blossom',mark='seal',c3='#d9573f',c4='#f0a04a',to=None):
     if strokes:
         css=(f'.f-fo-{k} .rg{{inset:-2px;border:1.500px solid {ink};border-radius:13px;opacity:.7}}'
              f'\n.f-fo-{k} .gl{{inset:-5px;border:7px solid {ink};border-radius:16px;filter:url(#fo-{k}-ring);clip-path:polygon(0 0,62% 0,56% 50%,0 50%,0 100%,38% 100%,44% 50%,100% 50%,100% 100%,38% 100%,0 100%)}}'
@@ -113,18 +155,25 @@ def inkframe(k,name,ink,wash,pk,pk2,red,eye,seed,strokes=False):
              f'\n.f-fo-{k} .gl{{inset:-8px;border:10px solid {wash};border-radius:20px;opacity:.38;filter:url(#fo-{k}-wash)}}\n.f-fo-{k} .g2{{inset:1px;border:1px solid {ink};border-radius:11px;opacity:.35}}')
     dec=('<span class="dec g2"></span><span class="dec gl"></span>'+RG if strokes else '<span class="dec gl"></span>'+RG+'<span class="dec g2"></span>')
     dec+=(svg('top:-20px;right:10px',76,20,at(2,0,1,imanta(k,ink,eye)))
-          +svg('top:-18px;left:8px',96,16,branch(k,ink,pk,pk2))
-          +svg('bottom:-18px;right:8px',96,16,f'<g transform="translate(96 16) rotate(180)">{branch(k,ink,pk,pk2)}</g>')
-          +svg('bottom:-19px;left:10px',22,18,at(1,0,1,seal(k,red)))
-          +svg('bottom:-18px;left:38px',44,17,at(0,0,.8,piece(ink,.55),-12)+at(22,3,.62,piece(wash,.8),14))
+          +svg('top:-18px;left:8px',96,16,flora(kind,k,ink,pk,pk2,c3,c4))
+          +(svg('bottom:-18px;right:8px',96,16,f'<g transform="translate(96 0) scale(-1 1)">{flora(kind,k,ink,pk,pk2,c3,c4)}</g>') if kind=='lotus' else svg('bottom:-18px;right:8px',96,16,f'<g transform="translate(96 16) rotate(180)">{flora(kind,k,ink,pk,pk2,c3,c4)}</g>'))
+          +(svg('bottom:-19px;left:10px',22,18,at(1,0,1,seal(k,red)))+svg('bottom:-18px;left:38px',44,17,at(0,0,.8,piece(ink,.55),-12)+at(22,3,.62,piece(wash,.8),14)) if mark=='seal' else
+            svg('bottom:-16px;left:12px',48,11,brush(k,ink,'#b9895a',red))+svg('bottom:-19px;left:64px',18,18,makerseal(k,red))+svg('bottom:-18px;left:90px',32,16,at(0,0,.95,joined(ink,wash,.8))) if mark=='brush' else
+            svg('bottom:-18px;left:12px',34,14,key(k,ink,'#fff7ee'))+svg('bottom:-18px;left:54px',32,16,at(0,0,.95,joined(wash,ink,.85))))
           +svg('top:-17px;right:92px',40,16,at(4,1,.72,piece(wash,.85),8)+f'<g filter="url(#fo-{k}-bleed)">{dot(30,6,2.200,wash,.6)}{dot(36,11,1.300,ink,.4)}</g>'))
-    addi(k,name,css,dec,inkdefs(k,seed)+wingfade(k,ink))
+    addi(k,name,css,dec,inkdefs(k,seed)+wingfade(k,ink),to)
 inkframe('sumi','E  Sumi (ink wash, grey ink)','#5d6378','#9aa0b4','#f2a7b8','#f7c9d2','#d2463c','#f4f1ea',3)
 inkframe('dusk','F  Dusk (ink wash, indigo)','#5b5fc7','#8fb6e8','#c9b8ff','#ece4ff','#e0607a','#f1efff',11)
 inkframe('stroke','G  Brushstroke (two sweeps of ink)','#4f6f8f','#8fc4c0','#f6b48f','#fbd9c2','#d2463c','#f4f1ea',19,True)
 IFRAMES=[fit(x) for x in IW]
+# Round two (2026-12-25: "the bottom left piece kind of looks odd [...] a motif to say im the creator [...] japanese maple leaves instead of flowers (or both) or diff flowers").
+inkframe('maple','H  Sumi, maple leaves, brush and maker\'s seal','#5d6378','#9aa0b4','#f2a7b8','#f7c9d2','#d2463c','#f4f1ea',5,kind='maple',mark='brush',to=IW2)
+inkframe('both','I  Dusk, blossoms and maple, a key','#5b5fc7','#8fb6e8','#c9b8ff','#ece4ff','#e0607a','#f1efff',13,kind='both',mark='key',c3='#e0607a',c4='#f29a6b',to=IW2)
+inkframe('lotus','J  Brushstroke, lotus on water, brush and seal','#4f6f8f','#8fc4c0','#f6a8bd','#fbd3de','#d2463c','#f4f1ea',21,True,kind='lotus',mark='brush',c3='#7fb89a',c4='#a9d1b4',to=IW2)
+I2FRAMES=[fit(x) for x in IW2]
 
 FRAMES=[fit(x) for x in FO]
 if __name__=='__main__':
     build('F8',1,FRAMES,'Founder frame: four ways','One frame, drawn four ways. Light on top, dark below.')
     build('F9',1,IFRAMES,'Founder frame: ink wash','Manta, blossom branches and puzzle pieces in ink wash, three takes on the border.')
+    build('F10',1,I2FRAMES,'Founder frame: ink wash, round two','Maple leaves, both, and lotus. Bottom left: a brush with a maker\'s seal of the Plor petals, or a key.')
