@@ -43,7 +43,7 @@ Give it only the prompt, the rules above, the file, and the refused texts from s
 
 ## 4. After both (main session)
 - `npm run content:validate`.
-- In `data/categories.json` the category becomes `"source": "research", "root": "<key>"`.
+- `data/categories.json` gets the category if it isn't there: `{ "key": "<key>", "name": "<name>", "source": "research", "root": "<key>" }`.
 - Every name in the bank question's `host_bank` and `uncommon` is on the list (the validator checks).
 - Locally: `npm run base -- load all`, then `npx vitest run scripts/research.db.test.ts --no-file-parallelism` with the key added to its `KEYS`.
 - The human reviews the borderline answers and brands (on `/admin/lists` once 23b-2 exists; in chat until then) before the question may be used in a day.
