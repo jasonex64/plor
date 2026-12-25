@@ -146,45 +146,58 @@ test("a friend and a group member see the frame round the player's row and on th
 
 // Each of a row's words against what is really drawn behind it, textures and shadows too: the row's picture with its words
 // clear is read where the words are (WCAG 2.2 1.4.3). src/app/colors.test.ts holds the plain fills to it in every theme.
-async function contrast(page: Page, row: Locator): Promise<number> {
-  const words = await row.screenshot();
-  await row.evaluate((el) => el.setAttribute("data-clear", ""));
-  const behind = await row.screenshot();
-  await row.evaluate((el) => el.removeAttribute("data-clear"));
-  const text = await row.locator("b").first().evaluate((el) => getComputedStyle(el).color);
+// The whole collection is pictured twice a theme, with and without its words, and each row is read out of the two pictures:
+// a picture a row took CI past the test's time once there were 125 frames.
+async function contrast(page: Page, region: Locator): Promise<Record<string, number>> {
+  const rows = region.locator("[data-frame]");
+  const words = await region.screenshot({ scale: "css" });
+  await rows.evaluateAll((all) => all.forEach((el) => el.setAttribute("data-clear", "")));
+  const behind = await region.screenshot({ scale: "css" });
+  await rows.evaluateAll((all) => all.forEach((el) => el.removeAttribute("data-clear")));
+  const boxes = await region.evaluate((el) => {
+    const origin = el.getBoundingClientRect();
+    return [...el.querySelectorAll("[data-frame]")].map((row) => {
+      const box = row.getBoundingClientRect();
+      const corner = [box.left - origin.left, box.top - origin.top, box.width, box.height].map(Math.round);
+      return { id: row.getAttribute("data-frame")!, box: corner, colour: getComputedStyle(row.querySelector("b")!).color };
+    });
+  });
   return page.evaluate(
-    async ([a, b, colour]) => {
+    async ([a, b, all]) => {
       const read = async (png: string) => {
         const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
         const ctx = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
         ctx.drawImage(image, 0, 0);
-        return ctx.getImageData(0, 0, image.width, image.height).data;
+        return ctx;
       };
       const luminance = (r: number, g: number, bl: number) => {
         const [x, y, z] = [r, g, bl].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
         return 0.2126 * x + 0.7152 * y + 0.0722 * z;
       };
-      const [shown, clear] = [await read(a), await read(b)];
-      const ink = colour.match(/[\d.]+/g)!.slice(0, 3).map(Number);
-      const front = luminance(ink[0], ink[1], ink[2]);
-      let [worst, count] = [Infinity, 0];
-      for (let i = 0; i < shown.length; i += 4) {
-        // A pixel well inside a letter: fully the text's colour, and changed by the words.
-        const isInk = [0, 1, 2].every((c) => Math.abs(shown[i + c] - ink[c]) < 12) && [0, 1, 2].some((c) => Math.abs(shown[i + c] - clear[i + c]) > 12);
-        if (!isInk) continue;
-        count++;
-        const back = luminance(clear[i], clear[i + 1], clear[i + 2]);
-        worst = Math.min(worst, (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05));
+      const [shownAll, clearAll] = [await read(a), await read(b)];
+      const found: Record<string, number> = {};
+      for (const { id, box, colour } of all) {
+        const [shown, clear] = [shownAll, clearAll].map((ctx) => ctx.getImageData(box[0], box[1], box[2], box[3]).data);
+        const ink = colour.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+        const front = luminance(ink[0], ink[1], ink[2]);
+        let [worst, count] = [Infinity, 0];
+        for (let i = 0; i < shown.length; i += 4) {
+          // A pixel well inside a letter: fully the text's colour, and changed by the words.
+          const isInk = [0, 1, 2].every((c) => Math.abs(shown[i + c] - ink[c]) < 12) && [0, 1, 2].some((c) => Math.abs(shown[i + c] - clear[i + c]) > 12);
+          if (!isInk) continue;
+          count++;
+          const back = luminance(clear[i], clear[i + 1], clear[i + 2]);
+          worst = Math.min(worst, (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05));
+        }
+        found[id] = count > 50 ? worst : 0;
       }
-      return count > 50 ? worst : 0;
+      return found;
     },
-    [words.toString("base64"), behind.toString("base64"), text] as const,
+    [words.toString("base64"), behind.toString("base64"), boxes] as const,
   );
 }
 
 test("every frame keeps its row's words at 4.5:1 over what it draws, in a light and a dark theme", async ({ page }) => {
-  // Every frame draws its row, so this one may take three times as long (https://playwright.dev/docs/api/class-test#test-slow).
-  test.slow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await signInAndPick(page, "sq");
@@ -193,13 +206,15 @@ test("every frame keeps its row's words at 4.5:1 over what it draws, in a light 
   // Marquee's lights reach furthest past a row's sides (docs/research/mocks/34e/sides.json), here round the header too.
   await DB.query("update private.profile set frame = 'marquee' where user_id = $1", [await idOf("sq")]);
   await page.goto("/me");
-  const rows = page.getByRole("region", { name: "Collection" }).locator("[data-frame]");
+  const collection = page.getByRole("region", { name: "Collection" });
+  const rows = collection.locator("[data-frame]");
   await expect(rows).toHaveCount(FRAMES.length);
   await expect(rows.locator("> span[aria-hidden]:last-child")).toHaveCount(FRAMES.length);
   await page.addStyleTag({ content: "[data-clear] > :is(b, span):not(:last-child) { color: transparent !important }" });
   for (const theme of ["paper", "night"]) {
     await page.evaluate((to) => (document.documentElement.dataset.theme = to), theme);
-    for (const { id } of FRAMES) expect.soft(await contrast(page, rows.and(page.locator(`[data-frame=${id}]`))), `${id} in ${theme}`).toBeGreaterThanOrEqual(4.5);
+    const found = await contrast(page, collection);
+    for (const { id } of FRAMES) expect.soft(found[id], `${id} in ${theme}`).toBeGreaterThanOrEqual(4.5);
   }
   // What the drawings name is on the page once, and on a phone no drawing makes the page scroll sideways.
   expect(await page.evaluate(() => [...document.querySelectorAll("svg [id]")].map((el) => el.id).filter((id, i, all) => all.indexOf(id) !== i))).toEqual([]);
