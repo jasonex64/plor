@@ -1,18 +1,23 @@
 # The e2e job, on its own so it runs once per commit (human, 2026-11-06: "Yes, once per commit"): on a pull request, and on
-# main. ci.yml stays on every push for its secret scan (DECISIONS.md: Secret scanning). A skipped job in ci.yml would not
-# do: a skipped check can count as passing the ruleset's required `e2e`, and a commit could merge untested.
+# main. No job here is skipped by a condition: a skipped check can count as passing the ruleset's required `e2e`, and a commit
+# could merge untested.
 name: e2e
 on:
   push:
     branches: [main]
   pull_request:
 
+# A newer push to a pull request stops the run it replaces. A run on main has a group of its own, so it always finishes.
+concurrency:
+  group: e2e-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
-  # Two real browsers against the local stack and the built app (M07 D7: Playwright; M21 21a), the suite split over four
-  # machines, each with its own stack (M21 21c). Playwright gives whole files to a shard, as some files' tests rely on the one before.
+  # Two real browsers against the local stack and the built app (M07 D7: Playwright; M21 21a), the suite split over eight
+  # machines, each with its own stack (M21 21c, 21d), evenly by time (scripts/e2e-split.ts).
   shard:
     name: e2e shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
@@ -20,7 +25,7 @@ jobs:
       # One shard's failure leaves the others running, so a run lists every failed test.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -37,8 +42,13 @@ jobs:
           sysctl net.ipv4.ip_local_port_range
           sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
           sudo ss -tan -K 'sport >= :54320 and sport <= :54329'
-      - name: Start the local Supabase stack
-        run: npx supabase start -x storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor,postgrest > /dev/null
+      # Side by side, as both mostly wait on downloads. Either one failing fails the step.
+      - name: Start the local Supabase stack and install the browser
+        run: |
+          npx playwright install --with-deps chromium &
+          browser=$!
+          npx supabase start -x storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor,postgrest > /dev/null
+          wait "$browser"
       # The build and the app read .env.local. The publishable key comes from the running stack and is masked, never
       # printed; the other values are the local stack's documented defaults and Cloudflare's published always-pass Turnstile test keys
       # (developers.cloudflare.com/turnstile/troubleshooting/testing/), not secrets.
@@ -48,8 +58,11 @@ jobs:
           test -n "$key"
           echo "::add-mask::$key"
           printf 'DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres\nSUPABASE_URL=http://127.0.0.1:54321\nSUPABASE_PUBLISHABLE_KEY=%s\nTURNSTILE_SITE_KEY=1x00000000000000000000AA\nTURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA\nTURNSTILE_ALLOWED_HOSTNAMES=example.com\n' "$key" > .env.local
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - name: This machine's share of the suite
+        run: |
+          npm run -s e2e:split -- ${{ matrix.shard }}/${{ strategy.job-total }} > e2e-share.txt
+          cat e2e-share.txt
+      - run: npm run test:e2e -- --test-list e2e-share.txt
       # What a failed test's page showed, as text. A trace holds the stack's publishable key, so none leaves the runner on
       # this public repo; this snapshot holds the page, not requests.
       - name: Show the page each failed test ended on
@@ -59,7 +72,7 @@ jobs:
       # the proof a visible change links to (docs/milestones/PROCESS-lint-rules.md, answers 3, 8 and 33). Only the .webm
       # files are uploaded, no trace or network data (the human, docs/milestones/M16-16g-3-village-e2e-on-ci.md, answer 2;
       # DECISIONS.md). The e2e job below joins the shards' videos into one artifact. These
-      # stay as long as it does: re-running one failed shard uploads only its own, and the join needs the other three again.
+      # stay as long as it does: re-running one failed shard uploads only its own, and the join needs the others again.
       - name: Keep every test's video
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
