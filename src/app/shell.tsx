@@ -77,7 +77,8 @@ const TABS: { href: string; label: string; art: TabArt; wide?: true }[] = [
   {
     href: "/live",
     label: "Live",
-    // A signal going out, stronger once it is on (docs/milestones/M33-33e-live-tab.md).
+    // The outer waves close into a disc, and the inner ones go out from the dot in it (docs/milestones/M33-33e-live-tab.md;
+    // the human, 2026-12-25: "live needs a hover state change like the other tabs slight animation").
     art: {
       outline: (
         <>
@@ -85,10 +86,11 @@ const TABS: { href: string; label: string; art: TabArt; wide?: true }[] = [
           <path d="M8.3 15.7a5.2 5.2 0 0 1 0-7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.3 18.7a9.5 9.5 0 0 1 0-13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4" />
         </>
       ),
-      fill: (
+      fill: <circle cx="12" cy="12" r="9.5" />,
+      cut: (
         <>
-          <circle cx="12" cy="12" r="3.4" />
-          <path d="M7.6 16.4a6.2 6.2 0 0 1 0-8.8M16.4 7.6a6.2 6.2 0 0 1 0 8.8M4.6 19.4a10.4 10.4 0 0 1 0-14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+          <circle cx="12" cy="12" r="1.9" />
+          <path className={styles.waves} d="M8.3 15.7a5.2 5.2 0 0 1 0-7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4" fill="none" stroke="#000" strokeWidth="1.8" strokeLinecap="round" />
         </>
       ),
     },

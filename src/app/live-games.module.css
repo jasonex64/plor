@@ -88,9 +88,55 @@
   font-size: var(--text-note);
 }
 
-/* The way in keeps the main button's own 4px below (kit.module.css, .primary) inside the card's padding. */
-.foot > a {
+/* The way in, drawn by each game's look below as that game's own main button is; here what they share: one size, so they
+   match across a row (the rooms' 48px, src/app/live/live.module.css, .btn; 96px, M33-33e-live-tab.md, Numbers), and the site's lift of 2px under the
+   pointer (kit.module.css, .primary). */
+.play {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 96px;
+  height: 48px;
   margin-bottom: 4px;
+  border-radius: 6px;
+  text-decoration: none;
+  --lean: 0deg;
+  --lift: 0px;
+  --press: 1px;
+  transform: translateY(var(--lift)) rotate(var(--lean));
+  transition:
+    transform var(--quick) var(--ease),
+    box-shadow var(--quick) var(--ease);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@media (hover: hover) {
+  .play:hover {
+    --lift: -2px;
+  }
+}
+
+.play:active {
+  --lift: var(--press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play,
+  .play:is(:hover, :active) {
+    --lift: 0px;
+    transition: none;
+  }
 }
 
 /* A wide tile, one game beside the join card: the words at the left, the picture at the right, the mock's 150px taller
@@ -116,7 +162,8 @@
 }
 
 /* Biggest Fan's look (src/app/live/live.module.css, .frame; docs/research/mocks/33a/favorites-scribble.html): the rooms'
-   cream paper and ink in every theme, the name in the rooms' display hand. The button is the kit's own main button. */
+   cream paper and ink in every theme, the name in the rooms' display hand, and Play as their main button: solid ink in crayon, the word in the
+   same hand (live.module.css, .btn and .pri). */
 .cell .crayon {
   color-scheme: light;
   background: #f6efe0;
@@ -135,6 +182,11 @@
 
 .crayon .players {
   color: #5c5047;
+}
+
+.crayon .play {
+  color: #fffaf0;
+  font: 400 22px/1 var(--font-live-tile), "Comic Sans MS", "Chalkboard SE", cursive;
 }
 
 /* Planted's look (src/app/live/planted/planted.module.css, .mat; docs/research/mocks/36a/index.html): the cutting mat
@@ -171,6 +223,21 @@
 
 .newsroom .players {
   color: #d8e8e2;
+}
+
+/* Its Play is Planted's own main button (planted.module.css, .btn.go): a red block-letter cutting, stuck on a little
+   askew. The word sits 2px low in it, as there. */
+.newsroom .play {
+  --lean: -1deg;
+  --press: 2px;
+  border-radius: 0;
+  padding-top: 2px;
+  background: #d3202f;
+  box-shadow: 0 calc(3px - var(--lift)) 0 rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font: 400 19px/1 var(--font-planted-block), Impact, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 /* The join card: its heading, then the code and Join in one row, ending level (kit.module.css, form.chips). The field is

@@ -1,5 +1,5 @@
 // 14b-10b, alive on touch (docs/milestones/M14-14b-10-calm-and-alive.md): a hovered desktop tab takes the soft tint and
-// its icon's solid version until the pointer leaves, the current tab shows its solid version, Groups turns, and both
+// its icon's solid version until the pointer leaves, the current tab shows its solid version, Groups turns, Live's waves go out, and both
 // versions are in the tab's own text colour in every theme; a hovered button lifts 2px and rows take the tint, still
 // under reduced motion; a number counts up from what the browser last showed within 600ms; a reaction you add and a
 // comment that arrives pop in.
@@ -88,13 +88,28 @@ test("a desktop tab changes to its solid icon on hover and holds it, in the tab'
   await expect.poll(flag).toBe("none");
   await page.mouse.move(900, 450);
 
+  // The waves in Live's disc go out from its dot: drawn in at rest, full size under the pointer, in again after.
+  const live = nav.getByRole("link", { name: "Live" });
+  const waves = () => live.evaluate((a) => getComputedStyle(a.querySelectorAll("svg")[1].querySelector("path")!).transform);
+  expect(await waves()).toBe("matrix(0.3, 0, 0, 0.3, 0, 0)");
+  await live.hover();
+  await expect.poll(() => icon(live)).toEqual({ outline: "0", solid: "1", ownColour: true });
+  await expect.poll(waves).toBe("none");
+  await page.mouse.move(900, 450);
+  await expect.poll(waves).toBe("matrix(0.3, 0, 0, 0.3, 0, 0)");
+
   // Every theme: both versions in the tab's own colour, for the current tab and the rest.
   for (const theme of ["paper", "night", "sky", "moonlit", "ink"]) {
     await DB.query("update private.profile set theme = $1 where user_id = (select id from auth.users where email = $2)", [theme, `${RUN}-va@example.test`]);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    for (const tab of [today, missions, friends, groups, nav.getByRole("link", { name: "Me" })]) expect((await icon(tab)).ownColour, theme).toBe(true);
+    for (const tab of [today, live, missions, friends, groups, nav.getByRole("link", { name: "Me" })]) expect((await icon(tab)).ownColour, theme).toBe(true);
   }
+
+  // Live as the current tab, away from the pointer: the disc with its waves out.
+  await page.goto("/live");
+  await expect.poll(() => icon(live)).toEqual({ outline: "0", solid: "1", ownColour: true });
+  await expect.poll(waves).toBe("none");
 });
 
 test("a hovered button lifts 2px, and stays put under reduced motion", async ({ browser }) => {
