@@ -20,6 +20,7 @@ import { CommentContent, PENDING, useArrived } from "./comments";
 import commentStyles from "./comments.module.css";
 import { dateLine, instant, mergeFirstPage, neighbourComment } from "./feed-logic";
 import styles from "./feed.module.css";
+import { FrameArt, framed } from "./frame";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
 import { reactionText } from "./reactions";
@@ -166,6 +167,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
       at: new Date().toISOString(),
       username,
       name,
+      frame: null,
       mine: true,
       id: `${PENDING}-${posted.current++}`,
       body,
@@ -305,7 +307,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
               >
                 {line && <p className={styles.date}>{line}</p>}
                 {/* A comment is the plain row (docs/milestones/M30-filled-kit.md). */}
-                <div className={`${kit.row} ${commentStyles.comment}`}>
+                <div {...framed(`${kit.row} ${commentStyles.comment}`, item.frame)}>
                   <CommentContent
                     comment={{ ...item, createdAt: instant(item.at) }}
                     group={item.group?.name}
@@ -316,6 +318,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
                     onReport={() => reportComment(item, i)}
                     onReact={today && joined ? (emoji) => reactComment(item, emoji) : undefined}
                   />
+                  <FrameArt frame={item.frame} />
                 </div>
               </article>
             );

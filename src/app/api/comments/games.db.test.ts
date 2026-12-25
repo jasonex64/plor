@@ -148,7 +148,7 @@ describe("comments and reactions across the games", () => {
     expect(await bodies(`?group=${club}`)).toEqual(["b in club"]);
     expect(await played("b in club", `?group=${club}`)).toEqual([GAME_ID, SUBSTRINGS_ID]);
     // Never a score: a comment's fields are these alone.
-    expect(Object.keys((await thread()).comments[0]).sort()).toEqual(["body", "createdAt", "id", "name", "played", "reactions", "username"]);
+    expect(Object.keys((await thread()).comments[0]).sort()).toEqual(["body", "createdAt", "frame", "id", "name", "played", "reactions", "username"]);
   });
 
   it("shows a stranger only their own", async () => {
