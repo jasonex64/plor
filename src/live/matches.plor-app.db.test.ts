@@ -139,6 +139,18 @@ describe("a move", () => {
     expect((await stored()).state).toEqual(before.state);
   });
 
+  it("too late, as the host plays again, leaves both answered", async () => {
+    await start(app, host);
+    for (let n = 0; n < 10; n++) {
+      await until("end");
+      const { step } = (await stored()).state;
+      const [, ...late] = await Promise.all([start(app, host), ...Array.from({ length: 4 }, () => playMove(app, host, step, WRITE))]);
+      // Never told that there is no match.
+      for (const row of late) expect(await matchFor(app, host, row)).not.toBeNull();
+      expect((await stored()).state.phase).toBe("write");
+    }
+  });
+
   it("is taken in the grace after the shown clock ends, and not after", async () => {
     await start(app, host);
     const left = (ms: number) => admin.query("update private.live_match set deadline = clock_timestamp() + make_interval(secs => $2::float8 / 1000) where room_id = $1", [host.roomId, ms]);
@@ -235,6 +247,52 @@ describe("seats", () => {
     expect(back.seat).toEqual(friends[0].seat);
     expect(await colourOf(back.seat)).toBe(colour);
     expect((await matchFor(app, back.seat))!.mine).toEqual(before!.mine);
+  });
+
+  it("a player gone over 30 seconds comes back to their hand, and to their score", async () => {
+    await start(app, host);
+    await until("trick");
+    const [ann] = friends;
+    await quiet(ann.seat, 600);
+    await until("swap");
+    await admin.query("update private.live_match set state = jsonb_set(state, '{players,1,score}', '7') where room_id = $1", [host.roomId]);
+    const { players } = (await stored()).state;
+    const held = players.find((p) => p.id === ann.seat.playerId)!;
+    await join("Ann", ann.visitor);
+    const back = (await matchFor(app, ann.seat))!;
+    expect(back.players.find((p) => p.id === ann.seat.playerId)).toMatchObject({ score: 7, away: false, colour: 1 });
+    expect(back.mine!.hand.map((c) => c.id)).toEqual(held.hand.map((c) => c.id));
+  });
+
+  it("no seat is lost or shared when people join, leave, start and move at once", async () => {
+    for (let n = 0; n < 5; n++) {
+      const newcomers = [visitor(), visitor()];
+      const [gone] = friends;
+      await Promise.all([start(app, host), leave(app, gone.seat), ...newcomers.map((who, i) => join(`New${i}`, who)), playMove(app, host, 1, WRITE), advance(app, friends[1].seat)]);
+      const { state } = await stored();
+      const { rows } = await admin.query<{ id: number; colour: number }>("select id::int as id, colour from private.live_player where room_id = $1 and gone is null and colour is not null", [host.roomId]);
+      expect(new Set(rows.map((r) => r.colour)).size).toBe(rows.length);
+      // Everyone seated is in the match; the one who left may be, if the start came first.
+      expect(state.players.map((p) => p.id).filter((id) => id !== gone.seat.playerId).sort()).toEqual(rows.map((r) => r.id).filter((id) => id !== gone.seat.playerId).sort());
+      await toLobby(app, host);
+      await join("Ann", gone.visitor);
+    }
+  });
+
+  it("a match all of whose players have left is over, and those watching get the seats and a host", async () => {
+    await start(app, host);
+    const late = await join("Late");
+    const later = await join("Later");
+    for (const seat of everyone().slice(0, 3)) await leave(app, seat);
+    // One is only quiet: the match waits for them.
+    await quiet(friends[2].seat, 600);
+    expect(await advance(app, late.seat)).not.toBeNull();
+    await leave(app, friends[2].seat);
+    expect(await advance(app, late.seat)).toBeNull();
+    expect((await stored()).ended).toBe(true);
+    const room = await roomFor(app, late.seat, { url: "", publishableKey: "" });
+    expect(room.hostId).toBe(late.seat.playerId);
+    expect([await colourOf(late.seat), await colourOf(later.seat)]).toEqual([0, 1]);
   });
 
   it("after the match those watching take the free seats, on Play again as in the lobby", async () => {

@@ -227,6 +227,9 @@ Game 3, at `/play3`. Its look is the approved mock's (`docs/research/mocks/m28/b
 - Every line (buttons, fields, portraits, decor) is drawn by `Outline`, `Portrait` and `Decor` (`crayon.tsx`, `crayon-lines.ts`): wobbly wax with a paper grain, drifting slowly through 13 drawings, still under reduced motion. Eight crayons, one a player.
 - Gochi Hand for names, headings and buttons; Patrick Hand for everything else.
 - Chat is a sheet from the foot of a phone and a 340px panel on the right from 900px; from 1100px the room makes room for it.
+- **A match** (M33 33c-2; `match.tsx`) takes the lobby's place in the same page. Writing, picking and answering are a column each (`match-before.tsx`). The table (`match-table.tsx`) has the players around its edge, what is played in the middle, the hand along the bottom and the viewer's own row under it, with the page's header in that row from 1180px. A played card is its writer's colour under a tag of who played it; the reveal turns the ranks in order, names who takes it and sends the points to their seat (`match-spots.tsx`). The Stack is built in a row and revealed as towers, or as rows on a phone (`match-stack.tsx`). The end has the scores, everyone's real lists and, for the host, Play again and Return to lobby (`match-end.tsx`).
+- Sizes come from the room there is (`match-layout.ts`); an answer shrinks to fit its card, never under 11px (`match-parts.tsx`, `SMALLEST`).
+- **The host's settings** (`settings.tsx`): five dropdowns in the lobby with a line saying what the last change does; everyone else reads them in one line.
 
 ## Reactions
 - A comment shows only the reactions used, in the set's order, as 13px text on the row's second line, each with its count; nothing when there are none (`src/app/reactions.tsx:15-47`, `src/app/reactions.module.css:6-17`). The player's own takes the soft tint and an accent edge, and is read as ", yours" (`reactions.module.css:19-22`, `reactions.tsx:39`).

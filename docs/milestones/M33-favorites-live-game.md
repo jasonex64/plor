@@ -1,6 +1,6 @@
-# M33 — Favorites, the first live room game (working name)
+# M33 — Biggest Fan, the first live room game (built as Favorites)
 
-**Status:** planned. The three questions are answered and the rules reworked after the human played two mocks (2026-12-24); the human said to build the real rooms ("i like the real rooms", 2026-12-24). 33b, the rooms, is approved with its security changes and on plor.app (`M33-33b-rooms.md`, #366); 33c, the match, has its rules and server built (`M33-33c-match.md`); its screens are next.
+**Status:** in progress. The three questions are answered and the rules reworked after the human played two mocks (2026-12-24); the human said to build the real rooms ("i like the real rooms", 2026-12-24). 33b, the rooms, is approved with its security changes and on plor.app (`M33-33b-rooms.md`, #366); 33c, the match (`M33-33c-match.md`), is built: rules, server and screens. 33d, the admin page for categories, is next.
 
 ## Goal
 Up to 8 friends join a room by code and play one match: they rank their favorites, the answers are shuffled and dealt, and they win tricks by knowing each other.
@@ -34,6 +34,7 @@ Up to 8 friends join a room by code and play one match: they rank their favorite
   - Look: "the drawings that appear on the screen don't have the same look and texture as the profile drawn ones, so that needs to change"; "I still want a little bit of wiggle and shake and animation wise. Just wanted it to be more smooth and less intense."
   - Luck: "you just might have a really unlucky hand, and there's nothing you can do about it. Same thing if you have just like closest to 3. If you just are dealt a hand that is all really far away from 3, then you're just never going to win, right? So we got to find a way to make it either more balanced skill-wise or come up with a way to mitigate that problem."
 
+- **The name** (2026-12-25): "favorites low-key of terrible game names, so we might have to redo the name on that". Picked on a card, 2026-12-25, over Love to Hate, Soft Spot and Know It All: "Biggest Fan". Tables, code and these files still say favorites. The one place it is written for players is `src/app/live/name.ts`.
 - **After playing the third mock** (2026-12-25): cards laid in turns, face up, and a reveal that says plainly who takes the points; quoted in `M33-33c-match.md`, Turns and the reveal, with the host's settings.
 
 ## Answers

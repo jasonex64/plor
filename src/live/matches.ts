@@ -11,12 +11,12 @@ import { STATUS } from "@/lib/status";
 import { close, isIn, MATCH_VERSION, move, playerOf, startMatch, stepMs, type Match } from "./favorites/match";
 import { DEFAULT_SETTINGS, type MatchPlayer, type MatchView, type Move, type Settings } from "./favorites/state";
 import { viewFor } from "./favorites/view";
-import { AWAY, inTransaction, lockRoom, nudge, type Seat } from "./rooms";
+import { AWAY, inTransaction, lockRoom, nudge, settleHost, type Seat } from "./rooms";
 
 const SEED_BYTES = 32; // docs/milestones/M33-33c-match.md, "How it runs", 1: 256 random bits
 
 // left: milliseconds until the server closes the step, null at the end, which it never does.
-type Row = { id: string; seed: string; state: Match; left: number | null };
+export type Row = { id: string; seed: string; state: Match; left: number | null };
 
 const CURRENT = `select id, seed, state, (extract(epoch from deadline - clock_timestamp()) * 1000)::int as left
   from private.live_match where room_id = $1 and ended_at is null`;
@@ -73,22 +73,52 @@ async function settle(client: PoolClient, roomId: number, row: Row): Promise<boo
 }
 
 // A player of the match asked for the room: closes the step if it is over. Looks before it locks, as every page asks after
-// every change. Someone watching moves nothing on.
-export async function advance(pool: Pool, seat: Seat): Promise<void> {
+// every change. Someone watching moves nothing on, but a match all of whose players have left the room is over. Answers
+// with the match as it now is, as playMove and start do, so the reply doesn't read it from the database again;
+// undefined, that the reply must.
+export async function advance(pool: Pool, seat: Seat): Promise<Row | null | undefined> {
   const seen = await current(pool, seat.roomId, "");
-  if (!seen || !playerOf(seen.state, seat.playerId) || !isOver(seen, await whoIsHere(pool, seat.roomId, seen.state))) return;
-  await inTransaction(pool, async (client) => {
+  if (!seen) return null;
+  if (!playerOf(seen.state, seat.playerId)) return (await allLeft(pool, seen.state)) ? abandon(pool, seat.roomId) : seen;
+  if (!isOver(seen, await whoIsHere(pool, seat.roomId, seen.state))) return seen;
+  return inTransaction(pool, async (client) => {
     const row = await current(client, seat.roomId, " for update");
     if (row && (await settle(client, seat.roomId, row))) await nudge(client, seat.roomId);
+    // None: it ended while its row was waited for, as in playMove.
+    return row ?? undefined;
+  });
+}
+
+// Whether every player of the match has left the room or been removed; one whose page is only quiet may be back.
+async function allLeft(db: Db, match: Match): Promise<boolean> {
+  const { rowCount } = await db.query("select from private.live_player where id = any($1) and gone is null", [match.players.map((p) => p.id)]);
+  return rowCount === 0;
+}
+
+// Ends a match nobody is left to play: the room is back in its lobby, and those watching get its seats and a host.
+function abandon(pool: Pool, roomId: number): Promise<Row | null> {
+  return inTransaction(pool, async (client) => {
+    await lockRoom(client, roomId);
+    const row = await current(client, roomId, " for update");
+    // A player may have come back while the lock was waited for.
+    if (!row || !(await allLeft(client, row.state))) return row;
+    await end(client, roomId);
+    await seatWatchers(client, roomId);
+    await settleHost(client, roomId);
+    await nudge(client, roomId);
+    return null;
   });
 }
 
 // A player's move in the step they saw. One that comes too late, or again, changes nothing: the page gets the room as it is.
-export function playMove(pool: Pool, seat: Seat, step: number, made: Move): Promise<void> {
+export function playMove(pool: Pool, seat: Seat, step: number, made: Move): Promise<Row | undefined> {
   return inTransaction(pool, async (client) => {
-    await client.query("update private.live_player set seen_at = statement_timestamp() where id = $1", [seat.playerId]);
     const row = await current(client, seat.roomId, " for update");
-    if (!row || !playerOf(row.state, seat.playerId)) return;
+    // After the match's row, as start takes them, so a late move and Play again never wait on each other.
+    await client.query("update private.live_player set seen_at = statement_timestamp() where id = $1", [seat.playerId]);
+    // The match ended while its row was waited for, and another may have begun: the reply looks for itself.
+    if (!row) return undefined;
+    if (!playerOf(row.state, seat.playerId)) return row;
     let changed = isLate(row) && (await settle(client, seat.roomId, row));
     const next = row.state.step === step ? move(row.state, seat.playerId, made) : null;
     if (next) {
@@ -98,12 +128,13 @@ export function playMove(pool: Pool, seat: Seat, step: number, made: Move): Prom
       if (!(await settle(client, seat.roomId, row))) await client.query("update private.live_match set state = $2 where id = $1", [row.id, JSON.stringify(next)]);
     }
     if (changed) await nudge(client, seat.roomId);
+    return row;
   });
 }
 
 // Start, and Play again from the end screen: the host's. Those not heard from give up their seats, those watching take
 // the free ones in the order they came, and everyone seated is dealt in.
-export function start(pool: Pool, seat: Seat): Promise<void> {
+export function start(pool: Pool, seat: Seat): Promise<Row> {
   return inTransaction(pool, async (client) => {
     await lockForHost(client, seat);
     const running = await current(client, seat.roomId, " for update");
@@ -128,13 +159,15 @@ export function start(pool: Pool, seat: Seat): Promise<void> {
     const { rows: rooms } = await client.query<{ settings: Settings | null }>("select settings from private.live_room where id = $1", [seat.roomId]);
     const settings = rooms[0].settings ?? DEFAULT_SETTINGS;
     const state = startMatch(seed, players, fresh, seen, settings);
+    const left = stepLength(state);
     const { rows } = await client.query<{ id: string }>(
       `insert into private.live_match (room_id, seed, state, deadline)
        values ($1, $2, $3, clock_timestamp() + make_interval(secs => $4::float8 / 1000)) returning id`,
-      [seat.roomId, seed, JSON.stringify(state), stepLength(state)],
+      [seat.roomId, seed, JSON.stringify(state), left],
     );
     await record(client, rows[0].id, null, { do: "start", players, fresh, seen, settings });
     await nudge(client, seat.roomId);
+    return { id: rows[0].id, seed, state, left };
   });
 }
 
@@ -176,8 +209,9 @@ async function seatWatchers(client: PoolClient, roomId: number): Promise<void> {
 }
 
 // The match as this seat may see it, or null in the lobby. A player who left or was removed is still in it, by name.
-export async function matchFor(db: Db, seat: Seat): Promise<MatchView | null> {
-  const row = await current(db, seat.roomId, "");
+// held: the match, where the request has just read or changed it.
+export async function matchFor(db: Db, seat: Seat, held?: Row | null): Promise<MatchView | null> {
+  const row = held === undefined ? await current(db, seat.roomId, "") : held;
   if (!row) return null;
   const view = viewFor(row.state, seat.playerId);
   const { rows } = await db.query<Pick<MatchPlayer, "id" | "name" | "colour" | "away">>(

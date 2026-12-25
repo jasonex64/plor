@@ -5,7 +5,7 @@ import { hashKey, takeAttempt } from "@/lib/auth-limits";
 import { getPool } from "@/lib/db";
 import { checkProtocol, readJsonObject } from "@/lib/http";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { matchFor } from "./matches";
+import { matchFor, type Row } from "./matches";
 import { readCode } from "./read";
 import { requireSeat, roomFor, type Seat, type Visitor } from "./rooms";
 import { requireSeatHash, seatToken } from "./seat-token";
@@ -37,8 +37,10 @@ export async function writeFromSeat(request: Request): Promise<{ body: Record<st
   return from;
 }
 
-export async function roomReply(seat: Seat): Promise<Response> {
+// The room as this seat may see it. held: its match, where the request has just read or changed it: a match's state is most
+// of what a reply reads from the database, and every page asks again at every change.
+export async function roomReply(seat: Seat, held?: Row | null): Promise<Response> {
   const { url, publishableKey } = readServerEnv().supabase;
-  const [room, match] = await Promise.all([roomFor(getPool(), seat, { url, publishableKey }), matchFor(getPool(), seat)]);
+  const [room, match] = await Promise.all([roomFor(getPool(), seat, { url, publishableKey }), matchFor(getPool(), seat, held)]);
   return Response.json({ ok: true, room: { ...room, match } });
 }
