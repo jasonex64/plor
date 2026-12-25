@@ -161,8 +161,14 @@ export function start(pool: Pool, seat: Seat): Promise<Row> {
     let state: Match;
     let dealt: object;
     if (game === "planted") {
-      state = startPlanted(seed, players, settings as PlantedSettings);
-      dealt = {};
+      // The clippings this room has read, so Play again brings new ones (docs/milestones/M36-36c-more-clippings.md, 4).
+      const { rows: read } = await client.query<{ i: number }>(
+        "select distinct u.i::int as i from private.live_match m, jsonb_array_elements_text(coalesce(m.state->'used', '[]')) as u (i) where m.room_id = $1 order by i",
+        [seat.roomId],
+      );
+      const shown = read.map((r) => r.i);
+      state = startPlanted(seed, players, settings as PlantedSettings, shown);
+      dealt = { shown };
     } else {
       const { rows: categories } = await client.query<{ text: string; seen: boolean }>(
         `select c.text, exists (select from private.live_match m where m.room_id = $1 and m.state->'offered' ? c.text) as seen

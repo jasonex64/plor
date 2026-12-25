@@ -875,7 +875,7 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] A guest's Start once showed "The check isn't working on our side right now…" in a local e2e run (the tester's, 2026-11-12) and passed in the others: Start pressed before Cloudflare's script was ready, or a slow load, *unverified*. Found in M18 18e (e2e, 2026-11-12).
 - [ ] Planted: a link to `/live/<CODE>` for a Planted room shows the crayon join form, since the server says a room's game only to someone seated; the room's own copy-link button gives `/live/planted/<CODE>`. Found in M36 36b (2026-12-25).
 - [ ] Planted's browser test plays with 4 signed-in players; a guest in a Planted room, and 8 pages at once, are covered only by 33b's e2e and the engine's tests. Found in M36 36b (2026-12-25).
-- [ ] Planted: nothing remembers which clippings a room has been shown, so a second match in a room can repeat one of the first's by chance (96 clippings since 36c). Found in M36 36b (2026-12-25).
+- [ ] Planted: a word typed for a rival that is also in a late player's line ("sign", "note") is in that sentence twice, and two late players in one clipping can get the same line. Neither changes a score. Found in M36 36c (review, 2026-12-25).
 - [ ] `src/app/live/planted/planted.module.css` is laid out one declaration a line, unlike the other modules. Found in M36 36b (2026-12-25).
 - [ ] Planted's lobby has no Invite friends button (M33 33f's is in the crayon lobby only). Found in M36 36b (2026-12-25).
 - [ ] Planted: "gently" for the code word "gentle" (and "simply" for "simple") is refused, though the message says -ly is fine; the mock's rule does the same. Found in M36 36b (review, 2026-12-25).

@@ -114,6 +114,8 @@ describe("content", () => {
       expect(problem(fill([a, b], n), [a, b], 2), fill([a, b], n)).toBeNull();
     }
     for (let n = 0; n < CLEAN_FILLS.length; n++) for (const round of [1, 2] as const) expect(problem(fill([], n), [], round), CLEAN_FILLS[n]).toBeNull();
+    // Two words read as well as one.
+    expect(fill(["walrus", "kazoo"], 0)).toBe("Nobody said walrus and kazoo out loud, not even once.");
     // The same number gives the same line: a match replays from its seed.
     expect(fill(["kazoo"], 3)).toBe(fill(["kazoo"], 3 + FILLS.length));
   });
@@ -131,6 +133,31 @@ describe("a match", () => {
       expect(idle.featured).toEqual([]);
       expect(Object.values(idle.r.plays).every((p) => p.auto)).toBe(true);
     }
+  });
+
+  it("starts with the clippings its room hasn't read, and takes the read ones only when the others run out", () => {
+    const all = PASSAGES.map((_, i) => i);
+    let shown: number[] = [];
+    // Eight matches of eight players are 96 clippings: each once.
+    for (let n = 0; n < 8; n++) {
+      let match = startMatch(seedOf(n), idsOf(8), DEFAULT_SETTINGS, shown);
+      while (match.phase !== "end") match = close(seedOf(n), match);
+      expect(match.used).toHaveLength(12);
+      expect(match.used!.filter((i) => shown.includes(i))).toEqual([]);
+      shown = [...shown, ...match.used!];
+    }
+    expect([...shown].sort((a, b) => a - b)).toEqual(all);
+    // With one left unread, a match takes it first and then starts over.
+    const last = startMatch(seedOf(9), idsOf(4), DEFAULT_SETTINGS, all.slice(1));
+    expect(last.used![0]).toBe(0);
+    expect(last.used).toHaveLength(2);
+    // The lines for late players vary with the seed.
+    const lines = new Set<string>();
+    for (let n = 0; n < 6; n++) {
+      const idle = close(seedOf(n), startMatch(seedOf(n), idsOf(4), DEFAULT_SETTINGS));
+      for (const play of Object.values(idle.r.plays)) lines.add(play.text.replace(/ \S+ /g, " "));
+    }
+    expect(lines.size).toBeGreaterThan(1);
   });
 
   it("plays again exactly from its seed and moves", () => {

@@ -225,7 +225,7 @@ export const PASSAGES: readonly Passage[] = [
   },
   {
     head: "Street piano tuned by mystery visitor",
-    body: "The battered piano outside the railway arches has been out of tune for as long as anyone remembers. On Wednesday morning it was suddenly perfect. {A} A cleaner says she saw someone with a small bag of tools working under the lid before dawn but did not think to ask. Players have been queuing to try it. {B} A thank-you note has been taped to the lid. {C} The arches traders hope the visitor will come back for the pedals.",
+    body: "The battered piano outside the railway arches has been out of tune for as long as anyone remembers. On Wednesday morning it was suddenly perfect. {A} A cleaner says she saw someone with a small bag of tools working under the lid before dawn but did not think to ask. Players have been queuing to try it. {B} A thank-you note has been taped to the lid. {C} The traders at the arches hope the visitor will come back for the pedals.",
   },
   {
     head: "Hot air balloon lands in supermarket car park",
@@ -289,7 +289,7 @@ export const PASSAGES: readonly Passage[] = [
   },
   {
     head: "Boy finds fossil on school trip",
-    body: "A nine-year-old on a class visit to the coast has found a fossil that experts call unusually complete. He spotted it while looking for somewhere to eat his sandwich. {A} The rock, about the size of a dinner plate, holds the curled shell of a sea creature that lived long before the dinosaurs. It took two teachers to carry it. {B} The museum will display it with his name beside it. {C} He says he would still like his sandwich back.",
+    body: "A nine-year-old on a class visit to the coast has found a fossil that experts call unusually complete. He spotted it while looking for somewhere to eat his sandwich. {A} The rock, about the size of a dinner plate, holds the curled shell of a sea creature that lived long before the dinosaurs. It took two teachers to carry it. {B} The museum will display it with his name beside it. {C} He says he never did finish the sandwich.",
   },
   {
     head: "Traffic lights stuck on green all night",
@@ -345,7 +345,7 @@ export const PASSAGES: readonly Passage[] = [
   },
   {
     head: "Bridge closed while ducklings cross",
-    body: "Traffic on the stone bridge at Wetherby stopped for a quarter of an hour on Tuesday so that a duck and nine ducklings could walk across. A lorry driver saw them first. {A} He climbed down and stood in the road with his arms out while the family took its time. Nobody sounded a horn. {B} The birds went down the bank on the far side and into the river. {C} The driver says he was late, and did not mind.",
+    body: "Traffic on the stone bridge at Lower Marsh stopped for a quarter of an hour on Tuesday so that a duck and nine ducklings could walk across. A lorry driver saw them first. {A} He climbed down and stood in the road with his arms out while the family took its time. Nobody sounded a horn. {B} The birds went down the bank on the far side and into the river. {C} The driver says he was late, and did not mind.",
   },
   {
     head: "Tailor finds note in jacket from 1950s",
@@ -381,7 +381,7 @@ export const PASSAGES: readonly Passage[] = [
   },
   {
     head: "Lost balloon returns with a reply",
-    body: "A boy who tied a message to a balloon at his birthday party has had an answer from the other side of the sea. The balloon came down in a field of cabbages. {A} The farmer who found it wrote back in careful English, enclosing a postcard of her village and a pressed flower. The letter took a week to arrive. {B} The two families now plan to meet. {C} He has asked for another balloon next year.",
+    body: "A boy who tied a message to a balloon at his birthday party has had an answer from the other side of the sea. The balloon came down in a field of cabbages. {A} The farmer who found it wrote back in careful English, enclosing a postcard of her village and a pressed flower. The letter took a week to arrive. {B} The two families now plan to meet. {C} The boy has asked for another balloon next year.",
   },
   {
     head: "Hotel guest sleeps through fire drill, twice",
@@ -417,14 +417,14 @@ export const PASSAGES: readonly Passage[] = [
 // it runs", 4): one of these, with the player's words where {w} stands, so it holds them whatever kind of word they
 // are. It pays its writer nothing, so it needn't hide them. A clean player has no word, and gets a line without one.
 export const FILLS: readonly string[] = [
-  "Nobody mentioned the word {w} at all.",
-  "For some reason the word {w} came up twice.",
-  "A sign nearby just said {w} in big letters.",
+  "Nobody said {w} out loud, not even once.",
+  "For some reason somebody had chalked {w} on the pavement.",
+  "A sign nearby just said {w} in fresh paint.",
   "Someone at the back kept shouting {w} until they were asked to stop.",
   "Witnesses could only remember somebody saying {w}.",
   "The reporter wrote {w} in the margin and moved on.",
   "A small child pointed and said {w} very loudly.",
-  "Nobody could explain why {w} was written on the wall.",
+  "Nobody could explain the note that said only {w}.",
 ];
 export const CLEAN_FILLS: readonly string[] = [
   "Nobody mentioned anything else at all.",

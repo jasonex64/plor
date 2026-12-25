@@ -142,8 +142,15 @@ describe("a Planted room", () => {
     expect(moves.rows[0].move).toMatchObject({ do: "start", settings: DEFAULT_SETTINGS });
     expect(moves.rows.slice(1).every((r) => r.move.do === "close")).toBe(true);
     // Play again starts a new one in the same room.
+    const first = (await stored()).state.used!;
+    expect(first).toHaveLength((LIVE_SEATS / 2) * 3);
     await start(app, host);
     expect(await view(host)).toMatchObject({ phase: "write", round: 0 });
+    // The room's next match starts with clippings it hasn't read (docs/milestones/M36-36c-more-clippings.md, 4).
+    const next = await stored();
+    expect(next.state.used!.filter((i) => first.includes(i))).toEqual([]);
+    const begun = await admin.query<{ move: { shown: number[] } }>("select move from private.live_move where match_id = $1 order by id limit 1", [next.id]);
+    expect(begun.rows[0].move.shown).toEqual([...first].sort((a, b) => a - b));
   });
 
   it("a step a player acts in is closed the grace after the clock they see; a review runs its own time", async () => {
