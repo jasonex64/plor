@@ -101,8 +101,8 @@ describe("yesterday's standings for each game", () => {
     const { status, body } = await call("/api/leaderboard/yesterday?game=substrings");
     expect(status).toBe(200);
     expect(body.day.date).toBe(yesterday);
-    // Nothing in a row but who and their points: B's 125 and A's 65.
-    for (const e of body.day.entries) expect(Object.keys(e).sort()).toEqual(["name", "points", "username", "you"]);
+    // Nothing in a row but who, the frame they wear and their points: B's 125 and A's 65.
+    for (const e of body.day.entries) expect(Object.keys(e).sort()).toEqual(["frame", "name", "points", "username", "you"]);
     expect(await standings("/api/leaderboard/yesterday?game=substrings")).toEqual([
       [B.username, 125, false],
       [A.username, 65, true],

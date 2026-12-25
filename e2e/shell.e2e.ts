@@ -277,7 +277,9 @@ test("every tab shows the focus ring from the keyboard", async ({ browser }) => 
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     // From 768px the sidebar opens with the streak's pill (docs/milestones/M14-14b-2a-streak-ranks.md), a new player's Seed.
     const wide = viewport.width >= 768;
-    const expected = (wide ? ["0 day streak, Seed"] : []).concat(TABS.map((t) => t.name), wide ? ["Admin", "Settings"] : []);
+    // Beside it the dabloons' (docs/milestones/M34-dabloons.md, 34d), which takes no focus until the total has been read.
+    if (wide) await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "0 dabloons" })).toBeVisible();
+    const expected = (wide ? ["0 day streak, Seed", "0 dabloons"] : []).concat(TABS.map((t) => t.name), wide ? ["Admin", "Settings"] : []);
     const accent = await page.evaluate(() => {
       const probe = document.createElement("span");
       probe.style.color = "var(--accent)";
