@@ -38,6 +38,8 @@
   - Kudos: "i also dont see how to give kudos (should be done simultaenously as you are int he middle of guessing which words are planted, reveal comes at the end)". The kudos button sits beside each sentence while you read; the separate kudos step is gone.
   - The planted word's reveal, a few minutes later: "the caught one kinda echoes a bit and it looks a bit sloppy, like the red rectangle keeps rigning/extending it looks unnatural". The ring and the strip's lift are gone: the word flips to red once.
   - The typed word, confirming Claude's reading: "a typed word pays 4 to the person who uses it".
+  - The thrown-out sentence, with a screenshot of the stretched cross: "the nonsense part does look a bit weird like these lines make no sense conceptually". The cross is gone: a red pencil line is drawn through each line of the sentence, under the Thrown out stamp.
+  - Waiting on each other: "how do we make sure theres no bottlenecks i.e. everyone has to click "next clipping" a lot and it could slow down the game". Claude's answer, for 36b: nobody clicks to move on. The server's clock moves the room, a step ends early when everyone is done, the review plays by itself, and a player who is late scores nothing for that step. The mock keeps its buttons because one person plays it. The human: "no its ifne i think we have most of the game down."
   - Word forms: "we should have a semantic rule of the word itself being used: for example, light should also allow lights, bright should allow brightly, eat should allow eating, etc. is that too flexible?" Claude's answer: not too flexible if it is only an ending added to the given word, which a program can check the same way every time (Match, step 3).
 
 ## Answers

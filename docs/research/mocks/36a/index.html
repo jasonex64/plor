@@ -84,8 +84,7 @@ button.w:hover { background: var(--marker); border-radius: 3px; }
 .gs.right { background: var(--red); border-color: var(--red); color: #fff; }
 .gs .face { padding: 1px; box-shadow: none; }
 .bigstamp { position: absolute; right: 10px; top: 50%; font: 400 clamp(22px, 6vw, 34px)/1 var(--block); letter-spacing: .08em; color: var(--red); border: 4px solid var(--red); padding: 6px 12px 3px; transform: translateY(-50%) rotate(-9deg); background: rgba(255, 253, 246, .88); text-transform: uppercase; z-index: 2; }
-.xout { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-.xout path { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.struck { background: linear-gradient(var(--red), var(--red)) no-repeat 0 54% / 100% 3px; }   /* a pencil line through every line of a thrown-out sentence */
 
 .w.hl { background: var(--marker); border-radius: 3px; }
 .w.hit { display: inline-block; }
@@ -172,8 +171,7 @@ textarea { width: 100%; min-height: 84px; resize: vertical; border: 0; border-le
   @keyframes paste { from { transform: perspective(300px) rotateX(-90deg) rotate(-2deg); background: var(--marker); color: var(--ink); } }
   .scribble path { animation: scrib 2.2s ease-in-out infinite; } @keyframes scrib { 0% { stroke-dashoffset: 1; } 45%, 60% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
   .torn, .torn .strip { animation: none; }
-  .xout path { animation: draw .5s ease-out both; } .xout path + path { animation-delay: .35s; }
-  @keyframes draw { from { stroke-dashoffset: 1; } }
+  .struck.fresh { animation: strikeout .7s ease-out both; } @keyframes strikeout { from { background-size: 0 3px; } }
   .low #clock { animation: alarm .5s steps(2) infinite; } @keyframes alarm { 50% { transform: rotate(3deg) scale(1.12); } }
   .low #stage::after { animation: pulse 1s ease-in-out infinite; } .low5 #stage::after { animation-duration: .45s; }
   @keyframes pulse { 50% { box-shadow: inset 0 0 20px 0 rgba(211, 32, 47, .2); } }
@@ -532,12 +530,12 @@ const VIEWS = {
   reveal() {
     const rv = S.rev, p = rv.list[rv.k], d = S.result.by[p], play = S.plays[p], ps = R.pieces(play.text);
     const done = rv.beats.slice(0, rv.n), cur = done[done.length - 1], last = done.length - 1;
-    const marks = {}; let over = "";
+    const marks = {}; let over = "", struck = "";
     done.forEach((b, k) => {
       const m = marks[b.i] = marks[b.i] || { faces: [], verdict: null, fresh: false };
       if (b.k === "face") m.faces.push(face(b.q, 17, k === last ? "slam" : ""));
       if (b.k === "verdict") { m.verdict = b.verdict; m.fresh = k === last && rv.shown !== k; }
-      if (b.k === "thrown") over = `<svg class="xout" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M2 22L98 78"/><path pathLength="1" d="M2 78L98 22"/></svg><span class="bigstamp${k === last ? " slam" : ""}">Thrown out</span>`;
+      if (b.k === "thrown") { struck = k === last && rv.shown !== k ? " struck fresh" : " struck"; over = `<span class="bigstamp${k === last ? " slam" : ""}">Thrown out</span>`; }
       if (b.k === "clean") over = `<span class="bigstamp${k === last ? " slam" : ""}">Clean</span>`;
     });
     rv.shown = last;   // a verdict animates on its first paint only, not on a repaint of the same beat
@@ -575,7 +573,7 @@ const VIEWS = {
     }
     const skip = cur && cur.k === "tally" ? "" : '<button class="btn quiet" data-act="skip">Skip ahead</button>';
     return `<div class="clipwrap"><article class="clip torn"><div class="mast"><span>Clipping ${S.gi + 1} of ${S.order.length}</span><span>Sentence ${rv.k + 1} of ${rv.list.length}</span></div><h2>${esc(S.passages[groupOf(p)].head)}</h2>
-      <div class="text">${strip(p, words + over, "big")}</div></article></div>
+      <div class="text">${strip(p, (struck ? `<span class="${struck.trim()}">${words}</span>` : words) + over, "big")}</div></article></div>
       <div class="cap"><p class="say">${say}</p>${body}${skip}</div>`;
   },
   board() {
