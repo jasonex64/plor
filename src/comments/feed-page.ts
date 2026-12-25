@@ -3,6 +3,7 @@
 // (the reports filter, seesCommentSql), newest first, a page at a time from today back through earlier days, each with the
 // games its author finished that day. Never a score. Today's feed screen reads it (src/app/feed.tsx).
 import { FEED_PAGE_SIZE } from "@/config/tunables";
+import type { FrameId } from "@/dabloons/frames";
 import { seesCommentSql } from "@/friends/circle";
 import type { BoardGame } from "@/friends/leaderboard";
 import { FINISHED } from "@/game/status";
@@ -19,6 +20,8 @@ export type FeedItem = {
   at: string;
   username: string;
   name: string;
+  // The shop's frame the author wears, round the comment (M34 34i).
+  frame: FrameId | null;
   mine: boolean;
   body: string;
   // The games the author finished that day.
@@ -71,7 +74,7 @@ type Row = Omit<FeedItem, "group" | "reactions"> & { group_id: string | null; gr
 const PAGE_SQL = `
   select c.id::text as id, c.puzzle_date::text as date,
          to_char(c.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as at,
-         p.username::text as username, coalesce(p.display_name, p.username::text) as name, c.user_id = $1::uuid as mine,
+         p.username::text as username, coalesce(p.display_name, p.username::text) as name, p.frame, c.user_id = $1::uuid as mine,
          c.body, ${playedSql("c.user_id", "c.puzzle_date", "$2")} as played, g.id::text as group_id, g.name as group_name
   from (
     select c.* from private.comment c

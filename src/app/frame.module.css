@@ -21,6 +21,14 @@
   margin-block: 22px;
 }
 
+/* A framed row with its menu open, or under the pointer or the keyboard, lies over the framed rows after it: each row is
+   its own layer, so a comment's menu or a reaction's names would otherwise be painted under the next row (M34 34i). */
+.framed:has([aria-expanded="true"]),
+.framed:hover,
+.framed:focus-within {
+  z-index: 2;
+}
+
 /* The row's own parts lie over the art. */
 .framed > :not(.art, :global(.sr-only)) {
   position: relative;
