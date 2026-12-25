@@ -235,7 +235,7 @@ describe("reporting comments, and the admins' list", () => {
     expect(await bodies()).toEqual(["hello from a"]);
   });
 
-  it("lets A report a comment on a past day A can read (D6 makes it read-only, not unreportable)", async () => {
+  it("lets A report a comment on a past day A can read (D6 closes it to new comments, not to reports)", async () => {
     // B played yesterday and commented then; written directly, since yesterday can't be played now.
     await getPool().query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [players.b.userId, GAME_ID, yesterday]);
     const { rows } = await getPool().query<{ id: string }>(
