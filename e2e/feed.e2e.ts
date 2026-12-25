@@ -1,6 +1,6 @@
 // The feed on Today (docs/milestones/M16-16f-the-shared-pieces.md, 16f-5; the human's answers 9, 12, 14, 19, 22, 23, 26, 27,
 // 29, 46 to 54): endless scrolling, the games a comment's author finished as icons (docs/milestones/M29-declutter.md), reactions on
-// today's comments, date lines, the comment box, no leaderboard card on phones, and the APG Feed's keys. Friends'
+// comments of any day, date lines, the comment box, no leaderboard card on phones, and the APG Feed's keys. Friends'
 // runs and comments are written in the database with the rules off (as today-games.e2e.ts writes Fragments runs), so
 // each item's time and day are chosen; the viewer is a real signed-in player who plays Offbeat for real where a test
 // needs a finished run of it. Fragments' day and words are this file's own, as play2.e2e.ts's are.
@@ -162,7 +162,10 @@ test("Post opens a writing box over a faded screen, which posts at once and keep
   expect((await box.getByRole("button", { name: "Close", exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
   // The box's Post is the kit's main button: a 40px face on its 4px edge (kit.module.css, .primary).
   expect((await box.getByRole("button", { name: "Post", exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(40);
-  expect((await text.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // 560px wide where the screen has room, else the screen less 16px each side; the text box 160px (the human,
+  // 2026-12-25: "the window should be a little bit bigger").
+  expect(Math.round(frame.width)).toBe(Math.min(560, view.width - 32));
+  expect((await text.boundingBox())!.height).toBeGreaterThanOrEqual(160);
 
   // Closed by the ×, by Escape and by a tap on the faded screen, the text is kept and focus is back on the card's Post.
   await text.fill("kept words");
@@ -373,13 +376,13 @@ test("a comment shows an icon for every game its author finished that day, to a 
   await expect(item).toContainText("😂 1");
 });
 
-test("a date line begins each earlier day, inside its first article and outside its name; earlier days take no new reaction", async ({ browser }) => {
+test("a date line begins each earlier day, inside its first article and outside its name; an earlier day takes a reaction once a game is finished", async ({ browser }) => {
   const page = await viewer(browser, "fg");
   const friend = await friendOf("fh", "fg");
   await comment(friend, `today ${RUN}`, 5);
   await comment(friend, `yesterday ${RUN}`, 60 * 24);
   await comment(friend, `older ${RUN}`, 60 * 24 * 3);
-  // A reaction already on yesterday's comment, to be shown without a menu to add one.
+  // A reaction already on yesterday's comment, shown before the viewer may add one.
   await seed(async (q) => {
     await q(
       "insert into private.reaction (user_id, game_id, puzzle_date, comment_id, emoji) select c.user_id, c.game_id, c.puzzle_date, c.id, '😂' from private.comment c where c.body = $1",
@@ -399,9 +402,30 @@ test("a date line begins each earlier day, inside its first article and outside 
   await expect(yesterday).not.toHaveAccessibleName(/Yesterday/);
   await expect(yesterday).toContainText("😂 1");
   await yesterday.getByRole("button", { name: /^Actions for / }).click();
-  // The menu opens with its action and none of the emoji to pick.
+  // Nothing finished today: the menu opens with its action and none of the emoji to pick.
   await expect(yesterday.getByRole("button", { name: "Report" })).toBeVisible();
   await expect(yesterday.getByRole("button", { name: "👍" })).toHaveCount(0);
+
+  // A game finished today opens reacting on every day's comments (the human, 2026-12-25).
+  await fragmentsDone(await idOf("fg"));
+  await page.reload();
+  await older.getByRole("button", { name: /^Actions for / }).click();
+  await older.getByRole("button", { name: "👍" }).click();
+  await expect(older).toContainText("👍 1");
+  await sent(page, "/api/reactions");
+  await page.reload();
+  await expect(older).toContainText("👍 1");
+
+  // So does an earlier day's thread, which still takes no new comment.
+  await page.goto(SUBSTRINGS.path);
+  const thread = page.getByRole("region", { name: "Comments", exact: true });
+  await thread.getByRole("button", { name: "Earlier day" }).click();
+  const there = thread.getByRole("listitem").filter({ hasText: `yesterday ${RUN}` });
+  await there.getByRole("button", { name: /^Actions for / }).click();
+  await there.getByRole("button", { name: "👍" }).click();
+  await expect(there).toContainText("👍 1");
+  await expect(thread.getByRole("button", { name: "Post", exact: true })).toHaveCount(0);
+  await sent(page, "/api/reactions");
 });
 
 test("the comment box waits for a finished game, any one of the day's, and has no game to choose", async ({ browser }) => {
