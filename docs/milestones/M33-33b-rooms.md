@@ -1,6 +1,6 @@
 # M33 33b — Rooms for the live game
 
-**Status:** designed 2026-12-24; waits on the human's yes to the security changes below. No app code or migration before it.
+**Status:** designed 2026-12-24; approved with its security changes by the human the same day, on the card "Let people without an account into live rooms this way?": "Yes, build the rooms". Not built yet.
 
 Part of [M33](M33-favorites-live-game.md). The human, 2026-12-24, on whether to start building the real rooms from the third mock: "ok sure we can do that one for now", then "i like the real rooms".
 
@@ -21,7 +21,7 @@ Up to 8 friends get into one room by code or link, signed in or not, with a name
 
 The pages are not linked from anywhere on Plor until 33c makes them a game.
 
-## How a player without an account is let in (security changes proposed)
+## How a player without an account is let in (security changes, approved)
 1. **A seat is a random token.** Joining gives the browser a cookie with 160 random bits, made as guest play's is (`src/lib/guest-token.ts`): `httpOnly`, `secure`, `sameSite: "lax"`, sent only to `/api/live`, gone after a day. Only its hash is stored. Signed-in players get one too, so there is one way to hold a seat. It gives nothing but that seat. This changes two standing rules (DECISIONS.md, Guest play and Player identity): a guest may have a name, in a room only; and the live routes read both this cookie and the Supabase session, the session only to show the username.
 2. **The bot check** (Cloudflare Turnstile, as in guest play) runs before a signed-out person makes or joins a room, and fails closed.
 3. **Limits per IP, hashed as the sign-in limits are:** 10 rooms made an hour, 30 tries at a code in 5 minutes. A four-letter code is one of 160,000 (20 letters, no vowels or Y), so it can be guessed only by luck, and the host sees who comes in and can remove them.
@@ -70,7 +70,7 @@ Written first: a signed-out browser is refused without the rule; with it, it joi
 - [ ] A room quiet for a day is gone with everything in it, and the privacy page says so.
 
 ## Plan
-Written once the security changes are approved.
+Written in the PR that builds it, before its first line of code.
 
 ## Removes
 Nothing: new pages, routes and tables.

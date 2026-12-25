@@ -1,6 +1,6 @@
 # M33 — Favorites, the first live room game (working name)
 
-**Status:** planned. The three questions are answered and the rules reworked after the human played two mocks (2026-12-24); the human said to build the real rooms ("i like the real rooms", 2026-12-24). 33b is designed in `M33-33b-rooms.md` and waits on their yes to its security changes.
+**Status:** planned. The three questions are answered and the rules reworked after the human played two mocks (2026-12-24); the human said to build the real rooms ("i like the real rooms", 2026-12-24). 33b is designed in `M33-33b-rooms.md` and approved, its security changes included; it is built next.
 
 ## Goal
 Up to 8 friends join a room by code and play one match: they rank their favorites, the answers are shuffled and dealt, and they win tricks by knowing each other.
