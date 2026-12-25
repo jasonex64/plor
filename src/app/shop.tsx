@@ -121,7 +121,7 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
         <section aria-label="Today's frames" className={kit.card}>
           <h3>Today&apos;s frames</h3>
           <p className={styles.note}>
-            {shop.today.length > 0 ? "Five frames you don't have yet, new every day." : "You have every frame."}
+            {shop.today.length > 0 ? "New frames every day." : "You have every frame."}
           </p>
           <ul className={styles.goods}>
             {FRAMES.filter((f) => shop.today.includes(f.id)).map((f) => (

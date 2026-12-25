@@ -30,10 +30,10 @@ const dateText = (date: string, options: Intl.DateTimeFormatOptions) =>
 export function MeStats({ timeUps }: { timeUps: number }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // The frame put on or taken off in the collection since the stats were read (M34 34e).
+  // The frame put on or taken off in the collection since the stats were read (M34 34e); stats read again are newer.
   const [worn, setWorn] = useState<Me["frame"] | undefined>(undefined);
   useEffect(() => {
-    api<{ me: Me }>("/api/me", { method: "GET" }).then((r) => setMe(r.me), (err) => setError(errorText(err)));
+    api<{ me: Me }>("/api/me", { method: "GET" }).then((r) => (setMe(r.me), setWorn(undefined)), (err) => setError(errorText(err)));
   }, [timeUps]);
   if (error) return <p role="alert">{error}</p>;
   if (!me)

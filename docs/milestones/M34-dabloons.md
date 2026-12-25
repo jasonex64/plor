@@ -136,7 +136,7 @@ Who uses it: every signed-in player with dabloons. What breaks without it: the s
 34e:
 - [x] The human judged the 100 frames and said to build them: "We can implement it."
 - [x] Every frame has a drawing whose rules reach no other frame or the row's fill and words, and whose named shades are its own (`src/app/frame-art.test.ts`).
-- [x] No frame draws more than 20px above or below its row (`node docs/research/mocks/34e/measure.mjs F1 F2 F3 F4 F5 F6`, after each `flat_*.py` has written its preview).
+- [x] No frame draws more than 20px above or below its row (`node docs/research/mocks/34e/measure.mjs F1 F2 F3 F4 F5 F6`, after each `flat_*.py` has written its preview), and none scrolls a phone sideways: a row keeps room at its sides for all but 12px of what its drawing sticks out by (`frame-art.test.ts`; e2e on Me with all 100).
 - [x] The same player gets the same five different frames all day and others the next; never one they had before the day; each slot's tier follows the odds from legendary down; an empty tier's slot goes to the next (`src/dabloons/rotation.test.ts`).
 - [x] The server sells only a frame in the player's shop today, and offers nothing owned before today (db test).
 - [x] A player buys one of today's five in two presses, wears it at once, and changes it and takes it off in the collection on Me, on a phone and a computer (e2e, `@visual`).
@@ -161,6 +161,7 @@ Who uses it: every signed-in player with dabloons. What breaks without it: the s
 | 500, 1,250 | an uncommon and an epic frame | 34e, answer 7, Claude's overnight decision |
 | 5 | frames in a player's daily shop | the human, 2026-12-25: "Rotating shop should have 5 frames" |
 | 4%, 12%, 30% | a slot's chance of a legendary, then an epic, then a rare | 34e, answer 8, Claude's overnight decision |
+| 12px | how far a drawing may reach past its row's sides before the row gives it room | Claude's call: Me's header, the tightest place, is 16px from a phone's edge |
 | 22px | room above and below a framed row | "about 20px", the human's pick, plus the ring's 2px past it |
 | 2.4 s, 2 s, 4 s | how long the daily, all-three and weekly pop-ups stay | the mock, by eye |
 | 0.5 s | two presses closer than this are one, so a double tap buys nothing | Claude's call; Windows' default double-click time |
@@ -190,7 +191,7 @@ What that comes to: a player who finishes all three games every day makes 245 in
 | The shop mock: "Buy for 750?" and the rest of its words, a place badge on the sample row | The same words; no badge, and the sample's "150 points" is kept as part of the picture, hidden from screen readers | The player has no place in a shop |
 | The mock's Monday names the group, "3rd in Book club" | "3rd in a group" | A payment holds its player, reason, day and amount; a name would need a column, so a migration, and the group can be renamed or gone by the time it shows |
 | 34e. The drawings: a row 56px tall with its own name, avatar and points classes, Ticket's stub drawn on `.pts` | The app's own row; Ticket's stub is on the row's points (`frame.module.css`) | The app marks its row up itself |
-| The drawings: a frame asks for room at its sides with `margin: 0 Npx` | `margin-inline` (or left and right) | The row keeps its 22px above and below |
+| The drawings: some frames ask for room at their sides by eye (`margin: 0 Npx`), most for none | Every row's side room is what its drawing measures past the row, less 12px (`sides.json`) | The review: a phone scrolled sideways; and the row keeps its 22px above and below |
 | The drawings: Bedtime and Paper cranes tint the row 6% | No tint | Answer 13: a row keeps its theme's fill, so its words keep the theme's contrast |
 | Answer 6: "every frame is in the shop all the time", common 250 | A daily five; no common tier | The human, 2026-12-25, above |
 
@@ -225,6 +226,8 @@ What that comes to: a player who finishes all three games every day makes 245 in
 34a, https://claude.ai/artifact/9aLsPNDhMeS5m4kSGbc7Ah (private): `node docs/research/mocks/34a/check.mjs <folder>`, 2026-12-24: every line "ok", exit 0.
 
 ## Review
+
+34e, the `reviewer` agent, 2026-12-25, on `8a5ba66`: no way found to buy a frame outside today's shop, buy twice, pay the wrong price or wear one not owned; the day boundary and the rolls hold. Three blocking findings, all fixed. (1) Me's header kept the frame last chosen in the collection after a purchase in the shop changed it: stats read again now win (`src/app/me.tsx`). (2) What a drawing names (Dragon's and Cat's crayon cut-outs, the paper frames' shadow) was repeated in every row, and a copy in a page left by a link, kept but hidden, took the name from the visible rows: the names are lifted out of the pieces and put on the page once a frame (`export.py`, `src/app/frame.tsx`; `frame-art.test.ts` and the e2e hold it). (3) Many drawings stick out past their row's sides, 56px at most, and scrolled a phone sideways: `measure.mjs` now measures the sides too (`sides.json`), and each row keeps room for all but 12px of it; the e2e checks Me on a phone with all 100 and the widest worn. Also fixed: a row that could stay without its art after its page was hidden mid-load, and two wrong answer numbers in `tunables.ts`. Four smaller findings are in ROADMAP's "Next revision".
 
 34d, the `reviewer` agent, 2026-12-25, on `b646098c`: no way found to spend or wear something not paid for. Two blocking findings, both fixed. (1) Frost's icicles had lost their fill, as a texture and a shade shared a name: each has its own, and `src/app/frame-art.test.ts` fails if two share one. (2) No test saw a frame on today's board: now `src/app/api/leaderboard/today/route.db.test.ts` and `e2e/shop.e2e.ts`. Also fixed, as buying can't be undone: a double tap counted as both presses. The rest are in ROADMAP's "Next revision".
 

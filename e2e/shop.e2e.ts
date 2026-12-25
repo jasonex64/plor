@@ -190,6 +190,8 @@ test("every frame keeps its row's words at 4.5:1 over what it draws, in a light 
   await signInAndPick(page, "sq");
   // A player with every frame sees them all in their collection.
   await DB.query("insert into private.dabloon_purchase (user_id, frame, price) select $1, frame, 1 from unnest($2::text[]) frame", [await idOf("sq"), FRAMES.map((f) => f.id)]);
+  // Marquee's lights reach furthest past a row's sides (docs/research/mocks/34e/sides.json), here round the header too.
+  await DB.query("update private.profile set frame = 'marquee' where user_id = $1", [await idOf("sq")]);
   await page.goto("/me");
   const rows = page.getByRole("region", { name: "Collection" }).locator("[data-frame]");
   await expect(rows).toHaveCount(FRAMES.length);
@@ -199,4 +201,8 @@ test("every frame keeps its row's words at 4.5:1 over what it draws, in a light 
     await page.evaluate((to) => (document.documentElement.dataset.theme = to), theme);
     for (const { id } of FRAMES) expect.soft(await contrast(page, rows.and(page.locator(`[data-frame=${id}]`))), `${id} in ${theme}`).toBeGreaterThanOrEqual(4.5);
   }
+  // What the drawings name is on the page once, and on a phone no drawing makes the page scroll sideways.
+  expect(await page.evaluate(() => [...document.querySelectorAll("svg [id]")].map((el) => el.id).filter((id, i, all) => all.indexOf(id) !== i))).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await noSideScroll(page);
 });

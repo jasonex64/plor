@@ -1,10 +1,11 @@
 """python3 export.py <repo root>: writes the 100 frames into the app, src/dabloons/frames.ts (id, name, tier, in the shop's order)
-and src/app/frame-art/<id>.json (each frame's CSS and the HTML laid over its row). Run it from this folder after changing a frame.
+and src/app/frame-art/<id>.json (each frame's CSS, the HTML laid over its row, and what that names). Run it from this folder after changing a frame.
 The eight frames the first shop sold keep their ids, so what a player bought stays theirs."""
 import json, re, sys, os
 import flat_a, flat_b, flat_c, flat_d, flat_e, flat_g
 
 OLD = {'Vines': 'vines', 'Frost': 'frost', 'Gilded': 'gilded', 'Neon': 'neon', 'Ticket': 'ticket', 'Taped note': 'tape', 'Molten': 'molten', 'Circuit': 'circuit'}
+SIDES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sides.json')))
 ORDER = ['uncommon', 'rare', 'epic', 'legendary']
 frames = [x for x in flat_a.FRAMES + flat_b.FRAMES + flat_c.FRAMES + flat_d.FRAMES + flat_e.FRAMES + flat_g.FRAMES if x['no'] != '1b']
 assert len(frames) == 100
@@ -13,17 +14,30 @@ for x in frames:
     aid = OLD.get(x['name']) or re.sub('[^a-z]', '', x['name'].lower())[:20]
     assert re.fullmatch('[a-z]{1,20}', aid) and aid not in art, aid
     css, html = x['css'].strip(), x['dec']
-    if x.get('defs'): html = f'<svg class="dec" width="0" height="0" aria-hidden="true"><defs>{x["defs"]}</defs></svg>' + html
+    # What a drawing names (a texture, a cut-out, a shade) is kept apart from its pieces: the app puts it on the page once
+    # for a frame, where no hidden copy of a row can take the name (src/app/frame.tsx).
+    named = []
+    def lift(m):
+        if m.group(0) not in named: named.append(m.group(0))
+        return ''
+    html = re.sub(r'<(clipPath|filter|linearGradient|radialGradient|pattern|mask|symbol) id="[^"]+"[\s\S]*?</\1>', lift, html)
+    html = re.sub(r'<defs>\s*</defs>', '', html)
+    assert ' id="' not in html, aid
+    defs = x.get('defs', '') + ''.join(named)
     old = re.escape('f-' + x['id']) + r'(?![\w-])'
     html = re.sub(old, 'f-' + aid, html)
     # Over the kit's own row rules, whatever order the two style sheets load in.
     css = re.sub(r'\.' + old, ':root .f-' + aid, css)
-    # The row keeps the room frame.module.css gives it above and below; a frame only asks for room at its sides.
-    css = re.sub(r'margin:0 ([\d.]+px) 0 ([\d.]+px)', r'margin-right:\1;margin-left:\2', css)
-    css = re.sub(r'margin:0 ([\d.]+px)', r'margin-inline:\1', css)
+    # The row keeps the room frame.module.css gives it above and below. At its sides it keeps what its art sticks out by
+    # (sides.json, from measure.mjs), less the 12px every place a row is shown has clear beside it, so no page scrolls sideways.
+    css = re.sub(r'(:root \.f-%s\{)([^}]*)\}' % aid, lambda m: m.group(1) + re.sub(r'margin(-right|-left)?:[^;}]*;?', '', m.group(2)) + '}', css)
+    css = re.sub(r':root \.f-%s\{\}\n?' % aid, '', css)
+    left, right = (max(0, v - 12) for v in SIDES[x['id']])
+    room = ''.join(f'margin-{side}:{v}px;' for side, v in (('left', left), ('right', right)) if v)
+    if room: css = (css + '\n' if css else '') + ':root .f-%s{%s}' % (aid, room)
     # Ticket's dotted stub is drawn on the row's points, which the app marks up itself (frame.module.css).
     css = re.sub(r':root \.f-%s \.pts\{[^}]*\}\n?' % aid, '', css)
-    assert not re.search(r'margin:|\.(pts|nm|av|bd)\b', css), (aid, css)
+    assert not re.search(r'\.(pts|nm|av|bd)\b', css), (aid, css)
     # A paper frame's faint tint of the row is left out: a row keeps its theme's fill, so its words keep the theme's contrast.
     css = re.sub(r':root \.f-%s\{background:color-mix\([^}]*\}\n?' % aid, '', css)
     # Neon, Ticket and Taped note fill their row: frame.module.css holds those three fills, where colors.test.ts reads them.
@@ -31,7 +45,7 @@ for x in frames:
     css = css.replace(':root .f-%s{}\n' % aid, '').replace(':root .f-%s{}' % aid, '')
     assert '--surface:' not in css and '--text:' not in css, aid
     assert 'background' not in ''.join(re.findall(r':root \.f-%s\{[^}]*\}' % aid, css)), aid
-    art[aid] = {'css': css, 'html': html}
+    art[aid] = {'css': css, 'html': html, 'defs': defs}
     rows.append((ORDER.index(x['tier'].lower()), len(rows), aid, x['name'], x['tier'].lower()))
 root = sys.argv[1]
 out = os.path.join(root, 'src/app/frame-art')

@@ -38,6 +38,13 @@
   pointer-events: none;
 }
 
+/* What the drawings name, kept on the page but taking no room (frame.tsx). */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
 /* The three frames that fill their row, the same in every theme: the row's words on each are held to 4.5:1 by
    src/app/colors.test.ts. --surface is what the art draws its cut-outs in. */
 :root .framed[data-frame="ticket"] {

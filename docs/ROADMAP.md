@@ -213,6 +213,12 @@ These are non-blocking items found during work or review. Record each one here *
 - `src/app/live/entry.tsx`: a name the server refuses is still what the next room's field starts from.
 - *Unverified:* a host whose tab has been hidden for some minutes may be slowed by the browser to one heartbeat a minute, and so lose the host's crown.
 
+**For M34** (34e's review, 2026-12-25)
+- A frame's drawing that fails to load (a chunk gone after a deploy) leaves the row plain and says nothing but an unhandled rejection in the console (`src/app/frame.tsx`, `load`).
+- A shop left open past midnight still lists yesterday's five; buying one answers "That frame isn't in today's shop." until the page is opened again (`src/app/shop.tsx`).
+- "Your collection" goes to `/me#collection`, but the card is drawn only once Me's stats are read, so a first visit may not scroll to it (unverified).
+- `src/app/frame-art.test.ts` checks that each of a frame's rules starts with its own name; a sibling combinator would pass (none of the 100 has one).
+
 **For M34** (34b's review, 2026-12-24)
 - [ ] A run that times out while the player is elsewhere with no clock bar, such as Fragments left on its last round, is paid and shown at the next game's end or the next opening, not at once (`src/app/dabloons.tsx`, `useDabloons`).
 - [ ] The last total shown is kept per browser, not per account, so a second account on the same browser counts up from the first one's number (`src/app/shell.tsx`, `DabloonPill`; `src/app/shown.ts`).
