@@ -66,20 +66,20 @@
       "prompt": "Name a dog breed",
       "category": "dog_breed",
       "host_bank": [
-        "#64c8bcd2-660f-5a8e-b36f-aa03b8a0ca64",
-        "#a914a081-7485-5df2-8d21-611dc50f56d4",
-        "#adce6a9d-9994-537c-9fe4-502935e05cf4",
-        "#1e589dce-ade6-58f4-8860-d4bf4e7b1960",
-        "#8d65a3e2-7c5c-547d-9715-8e460b4fc681",
-        "#540419fe-af28-5e20-b106-4a9316e0df4a"
+        "Labrador Retriever",
+        "German Shepherd",
+        "Golden Retriever",
+        "French Bulldog",
+        "Poodle",
+        "Bulldog"
       ],
       "uncommon": [
-        "Dachshund",
-        "Chihuahua",
-        "Boxer",
-        "Pug",
-        "Rottweiler",
-        "Shiba Inu"
+        "Pembroke Welsh Corgi",
+        "Cardigan Welsh Corgi",
+        "Weimaraner",
+        "Great Pyrenees",
+        "Belgian Malinois",
+        "Cane Corso"
       ]
     },
     {
@@ -228,17 +228,19 @@
       "category": "sauce",
       "host_bank": [
         "ketchup",
+        "mayonnaise",
         "mustard",
         "barbecue sauce",
-        "gravy",
-        "salsa"
+        "ranch dressing",
+        "hot sauce"
       ],
       "uncommon": [
-        "hollandaise",
-        "aioli",
-        "tartar sauce",
-        "bechamel",
-        "pesto"
+        "Big Mac sauce",
+        "Raising Cane's sauce",
+        "French dressing",
+        "Russian dressing",
+        "balsamic vinaigrette",
+        "vinaigrette"
       ]
     },
     {
@@ -444,14 +446,16 @@
         "tulip",
         "daisy",
         "sunflower",
-        "lily"
+        "lily",
+        "orchid"
       ],
       "uncommon": [
-        "orchid",
-        "daffodil",
-        "carnation",
-        "peony",
-        "lavender"
+        "orange blossom",
+        "anemone",
+        "alstroemeria",
+        "anthurium",
+        "amaranth",
+        "alyssum"
       ]
     },
     {
@@ -480,18 +484,19 @@
       "category": "furniture",
       "host_bank": [
         "chair",
+        "table",
         "bed",
         "sofa",
-        "stool",
-        "bookcase",
-        "#69217843-eb7e-5fe7-bf7d-7d0654ab2bd1"
+        "desk",
+        "dresser"
       ],
       "uncommon": [
-        "#924ff62e-8704-5d5e-8d66-c90b1db1d1f2",
-        "wardrobe",
-        "futon",
-        "chest of drawers",
-        "cabinet"
+        "footstool",
+        "hutch",
+        "china cabinet",
+        "sideboard",
+        "buffet",
+        "credenza"
       ]
     },
     {
@@ -559,18 +564,19 @@
       "category": "clothing",
       "host_bank": [
         "shirt",
-        "#7fe33b80-372c-5d4a-9ae4-f74e6dc56e86",
-        "#3d0779fe-c9a7-5242-b3d5-ddc69ba665a5",
-        "jacket",
-        "sock",
-        "skirt"
+        "pants",
+        "dress",
+        "jeans",
+        "socks",
+        "T-shirt"
       ],
       "uncommon": [
-        "scarf",
-        "sweater",
-        "#f3eef2d4-dfee-5438-9bf2-c7f29b47d6da",
-        "kimono",
-        "poncho"
+        "button-up shirt",
+        "dress shirt",
+        "flannel shirt",
+        "long-sleeve shirt",
+        "short-sleeve shirt",
+        "sleeveless shirt"
       ]
     },
     {
@@ -1679,20 +1685,20 @@
       "prompt": "Name a board or card game",
       "category": "tabletop_game",
       "host_bank": [
+        "chess",
+        "checkers",
+        "poker",
+        "solitaire",
         "Monopoly",
-        "#8dbcd088-1940-5d9a-8b77-0dd7efb4062a",
-        "Scrabble",
-        "Uno",
-        "Catan",
-        "Cluedo"
+        "Scrabble"
       ],
       "uncommon": [
-        "Ticket to Ride",
-        "Pandemic",
-        "Battleship",
-        "Codenames",
-        "Dominion",
-        "Risk"
+        "euchre",
+        "cribbage",
+        "pinochle",
+        "canasta",
+        "Speed",
+        "Slapjack"
       ]
     },
     {
@@ -2138,23 +2144,23 @@
     },
     {
       "id": "name-a-breakfast-food",
-      "prompt": "Name a breakfast cereal or porridge",
+      "prompt": "Name a breakfast food",
       "category": "breakfast_food",
       "host_bank": [
-        "granola",
-        "muesli",
-        "corn flake",
-        "raisin bran",
-        "grits",
-        "puffed rice"
+        "pancakes",
+        "eggs",
+        "bacon",
+        "cereal",
+        "waffles",
+        "french toast"
       ],
       "uncommon": [
-        "kasha",
-        "bran flake",
-        "puffed wheat",
-        "polenta",
-        "hasty pudding",
-        "atole"
+        "hard-boiled eggs",
+        "soft-boiled eggs",
+        "poached eggs",
+        "sunny-side up eggs",
+        "over easy eggs",
+        "over medium eggs"
       ]
     },
     {
@@ -2449,20 +2455,20 @@
       "prompt": "Name a cocktail",
       "category": "cocktail",
       "host_bank": [
-        "martini",
         "margarita",
-        "daiquiri",
-        "Bloody Mary",
-        "manhattan",
-        "old fashioned"
+        "martini",
+        "mojito",
+        "old fashioned",
+        "piña colada",
+        "daiquiri"
       ],
       "uncommon": [
-        "White Russian",
-        "screwdriver",
-        "gimlet",
-        "sidecar",
-        "whiskey sour",
-        "Rob Roy"
+        "caipirinha",
+        "sazerac",
+        "boulevardier",
+        "aviation",
+        "amaretto sour",
+        "singapore sling"
       ]
     },
     {
@@ -4589,20 +4595,20 @@
       "prompt": "Name a toy",
       "category": "toy",
       "host_bank": [
+        "ball",
         "doll",
-        "kite",
+        "teddy bear",
+        "Lego",
         "yo-yo",
-        "teddy",
-        "Frisbee",
-        "Lego"
+        "Barbie"
       ],
       "uncommon": [
-        "jack-in-the-box",
-        "pogo stick",
-        "slingshot",
-        "kaleidoscope",
-        "hula-hoop",
-        "pinwheel"
+        "sandbox",
+        "slide",
+        "swing",
+        "seesaw",
+        "trampoline",
+        "bouncy ball"
       ]
     },
     {
@@ -4687,6 +4693,258 @@
         "appendix",
         "duodenum",
         "small intestine"
+      ]
+    },
+    {
+      "id": "name-a-pizza-topping",
+      "prompt": "Name a pizza topping",
+      "category": "pizza_topping",
+      "host_bank": [
+        "pepperoni",
+        "mushrooms",
+        "sausage",
+        "cheese",
+        "mozzarella",
+        "onions"
+      ],
+      "uncommon": [
+        "provolone",
+        "cheddar",
+        "goat cheese",
+        "blue cheese",
+        "gorgonzola",
+        "burrata"
+      ]
+    },
+    {
+      "id": "name-an-ice-cream-flavor",
+      "prompt": "Name an ice cream flavor",
+      "category": "ice_cream_flavor",
+      "host_bank": [
+        "vanilla",
+        "chocolate",
+        "strawberry",
+        "mint chocolate chip",
+        "cookies and cream",
+        "chocolate chip cookie dough"
+      ],
+      "uncommon": [
+        "chocolate peanut butter",
+        "peanut butter ripple",
+        "caramel swirl",
+        "chocolate marshmallow",
+        "chocolate almond",
+        "double chocolate"
+      ]
+    },
+    {
+      "id": "name-a-fast-food-chain",
+      "prompt": "Name a fast food chain",
+      "category": "fast_food_chain",
+      "host_bank": [
+        "McDonald's",
+        "Burger King",
+        "Wendy's",
+        "Taco Bell",
+        "KFC",
+        "Subway"
+      ],
+      "uncommon": [
+        "A&W",
+        "Checkers",
+        "Rally's",
+        "Krystal",
+        "Steak 'n Shake",
+        "Freddy's"
+      ]
+    },
+    {
+      "id": "name-a-sea-creature",
+      "prompt": "Name a sea creature",
+      "category": "sea_creature",
+      "host_bank": [
+        "shark",
+        "whale",
+        "dolphin",
+        "octopus",
+        "fish",
+        "crab"
+      ],
+      "uncommon": [
+        "giant squid",
+        "giant pacific octopus",
+        "blue-ringed octopus",
+        "colossal squid",
+        "vampire squid",
+        "dumbo octopus"
+      ]
+    },
+    {
+      "id": "name-something-in-a-bathroom",
+      "prompt": "Name something in a bathroom",
+      "category": "bathroom_item",
+      "host_bank": [
+        "toilet",
+        "sink",
+        "shower",
+        "bathtub",
+        "toilet paper",
+        "toothbrush"
+      ],
+      "uncommon": [
+        "bathroom cabinet",
+        "vanity",
+        "countertop",
+        "drain",
+        "tile",
+        "window"
+      ]
+    },
+    {
+      "id": "name-something-you-pack-for-a-trip",
+      "prompt": "Name something you pack for a trip",
+      "category": "packing_item",
+      "host_bank": [
+        "toothbrush",
+        "toothpaste",
+        "underwear",
+        "socks",
+        "phone charger",
+        "passport"
+      ],
+      "uncommon": [
+        "tickets",
+        "plane ticket",
+        "boarding pass",
+        "driver's license",
+        "debit card",
+        "visa"
+      ]
+    },
+    {
+      "id": "name-a-job",
+      "prompt": "Name a job",
+      "category": "job",
+      "host_bank": [
+        "doctor",
+        "teacher",
+        "nurse",
+        "police officer",
+        "firefighter",
+        "lawyer"
+      ],
+      "uncommon": [
+        "salesperson",
+        "manager",
+        "tailor",
+        "florist",
+        "nanny",
+        "therapist"
+      ]
+    },
+    {
+      "id": "name-a-hobby",
+      "prompt": "Name a hobby",
+      "category": "hobby",
+      "host_bank": [
+        "reading",
+        "gardening",
+        "cooking",
+        "baking",
+        "painting",
+        "drawing"
+      ],
+      "uncommon": [
+        "thrifting",
+        "antiquing",
+        "walking",
+        "jogging",
+        "weightlifting",
+        "working out"
+      ]
+    },
+    {
+      "id": "name-a-halloween-costume",
+      "prompt": "Name a Halloween costume",
+      "category": "halloween_costume",
+      "host_bank": [
+        "witch",
+        "vampire",
+        "ghost",
+        "zombie",
+        "pirate",
+        "skeleton"
+      ],
+      "uncommon": [
+        "Chucky",
+        "Beetlejuice",
+        "Wednesday Addams",
+        "Morticia Addams",
+        "Gomez Addams",
+        "Uncle Fester"
+      ]
+    },
+    {
+      "id": "name-a-phobia",
+      "prompt": "Name a phobia",
+      "category": "phobia",
+      "host_bank": [
+        "arachnophobia",
+        "acrophobia",
+        "claustrophobia",
+        "ophidiophobia",
+        "agoraphobia",
+        "glossophobia"
+      ],
+      "uncommon": [
+        "zoophobia",
+        "ailurophobia",
+        "equinophobia",
+        "batrachophobia",
+        "ranidaphobia",
+        "herpetophobia"
+      ]
+    },
+    {
+      "id": "name-a-cartoon-character",
+      "prompt": "Name a cartoon character",
+      "category": "cartoon_character",
+      "host_bank": [
+        "Mickey Mouse",
+        "Bugs Bunny",
+        "SpongeBob SquarePants",
+        "Homer Simpson",
+        "Tom Cat",
+        "Jerry Mouse"
+      ],
+      "uncommon": [
+        "Daisy Duck",
+        "Scrooge McDuck",
+        "Huey Duck",
+        "Dewey Duck",
+        "Louie Duck",
+        "Chip"
+      ]
+    },
+    {
+      "id": "name-a-mascot",
+      "prompt": "Name a mascot",
+      "category": "mascot",
+      "host_bank": [
+        "Tony the Tiger",
+        "Ronald McDonald",
+        "Pillsbury Doughboy",
+        "Mr. Peanut",
+        "Colonel Sanders",
+        "Geico Gecko"
+      ],
+      "uncommon": [
+        "Snap, Crackle and Pop",
+        "Sonny the Cuckoo Bird",
+        "Count Chocula",
+        "Franken Berry",
+        "Boo Berry",
+        "Sugar Bear"
       ]
     }
   ]
