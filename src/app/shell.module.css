@@ -296,14 +296,16 @@
 }
 
 /* A tab under the pointer takes the kit's hover rule (kit.hover, M20 20a) and, from 768px, its icon's solid version,
-   held while the pointer stays (14b-10, answers 8 and 30); so does the sidebar's Settings (M20, answers 37 and 48). */
+   held while the pointer stays (14b-10, answers 8 and 30); so do the sidebar's Settings (M20, answers 37 and 48) and Admin (M43). */
 @media (min-width: 768px) and (hover: hover) {
   .tab:hover .solid,
+  .admin:hover .solid,
   .settings:hover .solid {
     opacity: 1;
   }
 
   .tab:hover .outline,
+  .admin:hover .outline,
   .settings:hover .outline {
     opacity: 0;
   }
@@ -344,6 +346,7 @@
   .admin {
     display: flex;
     align-items: center;
+    gap: 8px;
     min-height: 46px;
     padding: 0 12px;
     border-top: 1px solid var(--line);

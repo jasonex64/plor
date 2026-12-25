@@ -1,8 +1,8 @@
-/* Puzzles (round 10, board 1): the days as a row of buttons, the chosen one marked; in the new look (M14 14b-8d) the days are flat
-   buttons, the chosen one in the soft fill as the sidebar's current item is. */
+/* Puzzles: the days as flat buttons, the chosen one in the soft fill as the sidebar's current item is (M14 14b-8d); today and the seven
+   after it are two full rows of four, or four of two on phones (docs/milestones/M43-faster-admin.md). */
 .days {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -20,6 +20,12 @@
 .days .chosen {
   background: var(--soft);
   font-weight: 800;
+}
+
+@media (max-width: 767px) {
+  .days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* A game's state on a day: its icon, then the word. */
@@ -58,9 +64,14 @@
   /* Its button at the row's right edge, even as a <p>, not a paragraph held to 55ch (14b-17 review). */
   max-width: none;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
+}
+
+/* The words beside a set of buttons take the room, and break before the buttons drop under them. */
+.about {
+  flex: 1 1 240px;
 }
 
 /* The day's description beside it takes the room, so the button's label would otherwise break in two (14b-8d). */
@@ -104,8 +115,39 @@
   list-style: none;
 }
 
-/* A day on a clock (M23 23e-1): its six rare examples as the kit's chips, wrapping; Up and Down, and a wording's Save and
-   Cancel, side by side in the action column's width; the wording's form under its question. */
+/* A day on a clock (M23 23e-1; M43): a question a block, its number beside it; under its words its six rare examples as the kit's
+   chips, then what can be done to it, wrapping; the wording's form under that. */
+.questions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.changes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.swap {
+  width: 110px;
+}
+
+/* A button that is its icon alone, as wide as it is tall. */
+.changes .square {
+  width: 44px;
+  padding: 0;
+}
+
 .examples {
   display: flex;
   flex-wrap: wrap;
@@ -132,6 +174,7 @@
 }
 
 .clockQuestion {
+  flex: 1;
   min-width: 0;
 }
 

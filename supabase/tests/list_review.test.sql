@@ -6,7 +6,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(35);
+select plan(40);
 
 -- A researched list of four hats, and a category that isn't researched.
 select private.import_source('research', 'lr-test', '[
@@ -39,16 +39,20 @@ select throws_ok(format('select private.list_unstrike(%L, ''lr_hat'', ''lr beani
 select throws_ok(format('select private.list_add(%L, ''lr_hat'', ''Lr Cap'', ''lr cap'')', pg_temp.u(2)), 'OB007', null, 'nor add an answer');
 select throws_ok(format('select private.list_mark_seen(%L, ''lr_hat'')', pg_temp.u(2)), 'OB007', null, 'nor mark a list seen');
 select throws_ok(format('select private.list_edits(%L)', pg_temp.u(2)), 'OB007', null, 'nor read the edits');
+select throws_ok(format('select * from private.list_try(%L, ''lr_hat'', array[''lr fez''])', pg_temp.u(2)), 'OB007', null, 'nor try a text on a list');
 select is((select count(*) from private.list_edit) + (select count(*) from private.list_seen), 0::bigint, 'and nothing was written');
 select ok(pg_temp.counts('lr beanie', pg_temp.tomorrow()), 'the refused strike ended nothing');
 
 -- ---- Only researched lists ----
 select throws_ok(format('select private.list_strike(%L, ''lr_animal'', ''lr bear'')', pg_temp.u(1)), 'OB012', null, 'no strike in a category that is not a researched list');
 select throws_ok(format('select private.list_add(%L, ''lr_animal'', ''Lr Wolf'', ''lr wolf'')', pg_temp.u(1)), 'OB012', null, 'no add there either');
+select throws_ok(format('select * from private.list_try(%L, ''lr_animal'', array[''lr bear''])', pg_temp.u(1)), 'OB012', null, 'nor a text tried there');
+select is((select array_agg(alias order by alias) from private.list_try(pg_temp.u(1), 'lr_hat', array['lr fez', 'lr beanie', 'lr bear'])), array['lr beanie', 'lr fez'], 'an admin tries texts, and gets the ones the list has');
 
 -- ---- A strike, and its undo ----
 select lives_ok(format('select private.list_strike(%L, ''lr_hat'', ''lr beanie'')', pg_temp.u(1)), 'an admin strikes an answer');
 select ok(pg_temp.counts('lr beanie', now()), 'it is still an answer today');
+select is_empty(format('select * from private.list_try(%L, ''lr_hat'', array[''lr beanie''])', pg_temp.u(1)), 'a text tried is judged as from the next midnight');
 select ok(not pg_temp.counts('lr beanie', pg_temp.tomorrow()), 'and not from the next midnight');
 select is((select kind || ' ' || name from private.list_edit where category = 'lr_hat'), 'strike lr beanie', 'the strike is recorded');
 select throws_ok(format('select private.list_strike(%L, ''lr_hat'', ''lr beanie'')', pg_temp.u(1)), 'OB012', null, 'an answer is not struck twice');
@@ -67,6 +71,7 @@ select throws_ok(format('select private.list_unstrike(%L, ''lr_hat'', ''lr fez''
 -- ---- An add ----
 select lives_ok(format('select private.list_add(%L, ''lr_hat'', '' Lr Party Hat '', ''lr party hat'')', pg_temp.u(1)), 'an admin adds an answer');
 select ok(pg_temp.counts('lr party hat', now()), 'it is an answer at once');
+select isnt_empty(format('select * from private.list_try(%L, ''lr_hat'', array[''lr party hat''])', pg_temp.u(1)), 'and a text tried finds it');
 select is((select kind || ' ' || name from private.list_edit where category = 'lr_hat' and kind = 'add'), 'add Lr Party Hat', 'the add is recorded with the name as written');
 select throws_ok(format('select private.list_add(%L, ''lr_hat'', ''Lr Party Hat'', ''lr party hat'')', pg_temp.u(1)), 'OB012', null, 'an answer is not added twice');
 select throws_ok(format('select private.list_add(%L, ''lr_hat'', ''Lr Beret'', ''lr beret'')', pg_temp.u(1)), 'OB012', null, 'nor one the list already has');

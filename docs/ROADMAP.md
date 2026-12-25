@@ -105,6 +105,7 @@ Status: `planned` → `in progress` → `in review` → `done`. The table is in 
 | M39 | Report a profile | A player reports another's profile with one button, and an admin keeps it or clears its display name and bio on the Reports page (human, 2026-12-25: "just add a way to report profile not just bio") | done (2026-12-25, #383); one migration, `20261225190000`, and a security change (two tables, one function) | `docs/milestones/M39-report-a-profile.md` |
 | M40 | Draft days on the site | An admin drafts, changes and approves every game's days up to a week ahead on the Puzzles page, and a day nobody approved fills itself (human, 2026-12-25: "draft days perhaps a week in advance, make changes, and etc. all from the site"; "Build it, and auto-fill missed days") | built, in review; one migration, `20261225220000`, and a security change (the site may publish today's missing puzzle) | `docs/milestones/M40-draft-days-on-the-site.md` |
 | M41 | Clear the old imported answers | The live database drops the WordNet and Wikidata answers no game reads, about 300 MB of the 500 plor shares with riftmate (human, 2026-12-25: "yes", to looking into it) | built, waits on the human's word to merge, which deletes the live rows; one migration, `20261225235500` | `docs/milestones/M41-clear-old-answers.md` |
+| M43 | A faster admin area | An admin approves several Offbeat lists at once without opening them, opens a day's list from the day, and tries an answer by the game's own rule (human, 2026-12-25: "I should be able to just click approve without having to open the list") | built, waits on the human's word to merge; one migration, `20261226010000`, and a security change (one read-only function) | `docs/milestones/M43-faster-admin.md` |
 
 Tickets get written when their milestone comes up, so they don't go stale.
 
@@ -184,6 +185,10 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] No test shows the database's own `profile_theme` check refusing an unlisted id; only the route's validator is tested (`src/app/api/profile/settings/route.db.test.ts`).
 - [ ] `docs/DESIGN.md` says `--soft-strong` is twice `--soft`; in some borrowed schemes it is from one and a half times.
 - [ ] Slambook's quiet colour on Monkeytype has an alpha (`#1c82adc4`), dropped in `data/colour-schemes.json`; its shown colour is refitted anyway.
+
+**For M43** (2026-12-25)
+- [ ] `/admin/lists` offers lists that are in the repo but not yet loaded into the database, and one of them ticked refuses the whole approval without naming it (`listRows`, `src/admin/lists.ts`). All 42 are loaded today; it shows between merging a new batch and its load.
+- [ ] Opening a list while "Edit wording" is open on the day loses the words typed there (`puzzles.tsx`).
 
 **For M41** (2026-12-25)
 - [ ] Once the live rows are gone, what only they needed can go too: the old sets in `scripts/base.ts` with their fetching and joining, `data/manifests/`, `data/links.json`, `data/sameness.json`, the 197 categories and 191 bank questions with no researched list, `private.category_pool` (nothing calls it) and `scripts/clear-old-answers.db.test.ts`. The dictionary and the lists stay.
