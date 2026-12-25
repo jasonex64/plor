@@ -11,7 +11,7 @@ import { api } from "@/lib/api-client";
 import { ButtonLink } from "./button-link";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
-import { FrameSample, TIER_NAMES } from "./shop";
+import { FrameSample, TierChip } from "./shop";
 import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
 
@@ -58,7 +58,7 @@ export function Collection({ name, onWorn }: { name: string; onWorn: (frame: Fra
               <FrameSample frame={f.id} name={name} />
               <div className={styles.act}>
                 <b>{f.name}</b>
-                <span className={`${kit.chip} ${styles.tier}`}>{TIER_NAMES[f.tier]}</span>
+                <TierChip tier={f.tier} />
                 {/* The words a button shows come first in its name, so a voice command finds it (WCAG 2.2 2.5.3). */}
                 {shop!.worn === f.id ? (
                   <button type="button" disabled={busy} onClick={() => void wear(null)}>

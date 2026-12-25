@@ -29,12 +29,14 @@ const TABS = [
   { name: "Today", path: "/", sections: [GAME.name, "Leaderboard", "Feed"] },
   { name: "Live", path: "/live", sections: ["Biggest Fan", "Planted", "Join a room"] },
   { name: "Missions", path: "/missions", sections: ["Missions"], wide: true },
+  // In the sidebar only: a phone's bar holds five, and the coin by the logo opens the shop there (M34 34g, answer 19).
+  { name: "Shop", path: "/shop", sections: ["Shop"], wide: true },
   { name: "Friends", path: "/friends", sections: ["Friends today", "Friends leaderboard", "Find a player", "Your friends"] },
   { name: "Groups", path: "/groups", sections: ["Groups"] },
   { name: "Me", path: "/me", sections: ["Collection", "All games", "Calendar", GAME.name, SUBSTRINGS.name, LETTER_VALUES.name] },
 ];
 
-// The tabs a phone's bar has: Missions is only in the sidebar (docs/milestones/M34-34f-missions.md).
+// The tabs a phone's bar has: Missions and Shop are only in the sidebar (docs/milestones/M34-34f-missions.md; M34-dabloons.md, 34g).
 const PHONE_TABS = TABS.filter((t) => !t.wide);
 
 // A signed-in player in a fresh browser of the given size, with every request recorded.

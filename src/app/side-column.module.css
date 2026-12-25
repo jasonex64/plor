@@ -10,6 +10,8 @@
   width: 360px;
   padding: 28px 24px;
   overflow-y: auto;
+  /* A frame's drawing that reaches past its row is cut at the column's edge (docs/milestones/M34-dabloons.md, 34g). */
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 16px;
