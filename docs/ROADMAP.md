@@ -307,6 +307,11 @@ These are non-blocking items found during work or review. Record each one here *
 - `npm run base -- review bed` reports "1 thing under the root with no English name": likely the list's own root; not looked into.
 - `checkWithin` is skipped when either category is researched, so "bed within furniture" and "cookie within cake" rest on `categories.json` alone.
 
+**For PROCESS-database-on-merge** (its review, 2026-12-25)
+- [ ] The `migrate` job passes no `--include-roles`, so a later change to `supabase/roles.sql` would reach CI's stacks and never the live database. Nothing changes that file today.
+- [ ] The `migrate` job has no time limit of its own: a migration waiting on a lock would hold plor.app on the old version until GitHub's own limit ends the job. A limit needs a number from the human.
+- [ ] `npm run migrations -- check` doesn't see a removal made by a function that the file defines and then calls, or one after a string with a backslash escape (`E'it\'s'`); it asks for a `-- removes:` line for a `begin atomic` function that deletes, which removes nothing. No migration has any of these.
+
 **For PROCESS-lint-rules**
 - [ ] `local/no-service-role` matches `service_role` only, as the ticket asked: not `serviceRoleKey`, `service-role` or `SUPABASE_SERVICE_KEY` (`/service[_-]?role/i` would cost nothing today, 0 hits); not regex literals, JSX text or split strings; it would flag a harmless `service_roles`; it covers `src/` only, not `scripts/` or `e2e/` (none use the key today). Found in rule 5 (review).
 - [ ] `local/no-skipped-tests` misses `it.each(...).skip` and `test.describe(...).only` (it stops at a call), `test["skip"]`, and an aliased `import { it as t }`; nothing in the repo uses them. Its test could also hold `test.describe.configure` and `test.use` as valid and `test.describe.parallel.only` as invalid. Found in rule 4 (review).

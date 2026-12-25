@@ -20,6 +20,7 @@
     "base": "node --max-old-space-size=4096 --env-file-if-exists=.env.local scripts/base.ts",
     "draft": "node --env-file-if-exists=.env.local scripts/draft.ts",
     "lists": "node --env-file-if-exists=.env.local scripts/lists.ts",
+    "migrations": "node scripts/migrations.ts",
     "schemes": "node scripts/schemes.ts",
     "substrings": "node scripts/substrings.ts",
     "verify": "node scripts/verify.ts",

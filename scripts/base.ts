@@ -1246,9 +1246,9 @@ export function listsRefusal(host: string, state: Pick<HostedState, "things" | "
 }
 
 // Why a hosted command stops before it reads anything: the database lacks the tables the lists' migrations make (M23
-// 23a and 23b-2), which the human's own push puts there.
+// 23a and 23b-2), which a merge to main puts there.
 export function migrationsRefusal(host: string, ready: boolean): string | null {
-  return ready ? null : `${host} lacks the researched lists' tables: run \`npx supabase db push\` first; nothing was written`;
+  return ready ? null : `${host} lacks the researched lists' tables: the \`migrate\` job on main puts them there, so see why it hasn't; nothing was written`;
 }
 
 // The categories the lists-only load defines: each loaded list's own question, and the subsets of one (tool_w of
