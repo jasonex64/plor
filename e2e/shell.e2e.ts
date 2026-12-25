@@ -1,4 +1,4 @@
-// The shell (docs/milestones/M14-14a-1-shell.md): four tabs as a bottom tab bar on phones and a sidebar from 768px,
+// The shell (docs/milestones/M14-14a-1-shell.md): the tabs as a bottom tab bar on phones and a sidebar from 768px,
 // each with its sections; no sideways scroll at 320px; a question in play survives a visit to another tab; Paper or
 // Night following the device; fonts served by Plor, not Google; and the focus ring on the tabs.
 import { expect, test, type Browser, type Page } from "@playwright/test";
@@ -27,6 +27,7 @@ test.afterAll(async () => {
 // Friends' boards, and Me's stats alone, the account being in the settings sheet (docs/milestones/M14-14a-3b-settings.md).
 const TABS = [
   { name: "Today", path: "/", sections: [GAME.name, "Leaderboard", "Feed"] },
+  { name: "Live", path: "/live", sections: ["Biggest Fan", "Join a room"] },
   { name: "Friends", path: "/friends", sections: ["Friends today", "Friends leaderboard", "Find a player", "Your friends"] },
   { name: "Groups", path: "/groups", sections: ["Groups"] },
   { name: "Me", path: "/me", sections: ["All games", "Calendar", GAME.name, SUBSTRINGS.name, LETTER_VALUES.name] },
@@ -363,7 +364,7 @@ test("the sidebar is 280px, the right column holds the feed from 1200px, and no 
   await expect(page.getByRole("complementary", { name: "Friends feed" })).toHaveCount(0);
 });
 
-// No control drawn as a text link beyond the four tabs either (14b-2c-4, item 48): the settings sheet, the clock bar,
+// No control drawn as a text link beyond the tabs either (14b-2c-4, item 48): the settings sheet, the clock bar,
 // /streak and a group's page (How to play is a panel of buttons now, 14c-6d). A link drawn as text stays only inside the
 // About and privacy pages' prose.
 test("the settings sheet, the clock bar, /streak and a group's page have no text-link controls", async ({ browser }) => {

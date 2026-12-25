@@ -1,0 +1,163 @@
+/* The Live tab's page (docs/milestones/M33-33e-live-tab.md): a tile for each live game and the card to join a room, in
+   one grid, so every box lines up with the others (the human, 2026-12-24: "the boxes aren't aligned at all and it
+   bothers me"). Its columns follow its own width, not the window's, as the front page's do (front-page.module.css). */
+.live {
+  container-type: inline-size;
+}
+
+/* One to a row on a phone, 16px apart as cards are everywhere (docs/DESIGN.md, Gaps). From 640px, two columns, and from
+   900px three (the front page's own widths, front-page.module.css, .tiles): the join card takes the place beside the
+   games when there is one, and its own row when there isn't. One game is twice the join card's width, as the front
+   page's friends card is the countdown's (front-page.module.css, .under). */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@container (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid[data-count="1"] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .grid[data-count="2"] > .join {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 900px) {
+  .grid:is([data-count="2"], [data-count="3"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid[data-count="2"] > .join {
+    grid-column: auto;
+  }
+
+  .grid[data-count="3"] > .join {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Boxes in a row are one height, as the front page's tiles are. A tile lays itself out by its own width. */
+.cell {
+  container-type: inline-size;
+  display: flex;
+  min-width: 0;
+}
+
+/* A tile is the kit's card: its name, its picture, then its line, who it is for and the way in at its foot, level across
+   a row. */
+.cell .tile {
+  flex: 1;
+  min-width: 0;
+}
+
+.tile > h2 {
+  font-size: var(--text-display);
+  line-height: 1.1;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.foot > p {
+  margin: 0;
+}
+
+.line {
+  font-weight: 700;
+}
+
+.players {
+  font-size: var(--text-note);
+}
+
+/* The way in keeps the main button's own 4px below (kit.module.css, .primary) inside the card's padding. */
+.foot > a {
+  margin-bottom: 4px;
+}
+
+/* A wide tile, one game beside the join card: the words at the left, the picture at the right, the mock's 150px taller
+   by half as it has the tile's whole height. 480px is the phone tile's widest (docs/DESIGN.md: the shell's 480px page). */
+@container (min-width: 480px) {
+  .cell .tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 16px;
+  }
+
+  .tile > .art {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    max-height: 225px;
+  }
+
+  .tile > .foot {
+    grid-column: 1;
+  }
+}
+
+/* Biggest Fan's look (src/app/live/live.module.css, .frame; docs/research/mocks/33a/favorites-scribble.html): the rooms'
+   cream paper and ink in every theme, the name in the rooms' display hand. The button is the kit's own main button. */
+.cell .crayon {
+  color-scheme: light;
+  background: #f6efe0;
+  color: #2a211c;
+}
+
+/* The focus ring in the tile's ink, as in the rooms: a theme's accent can vanish on the cream. */
+.crayon :focus-visible {
+  outline-color: #2a211c;
+}
+
+.crayon > h2 {
+  font-family: var(--font-live-tile), "Comic Sans MS", "Chalkboard SE", cursive;
+  font-weight: 400;
+}
+
+.crayon .players {
+  color: #5c5047;
+}
+
+/* The join card: its heading, then the code and Join in one row, ending level (kit.module.css, form.chips). The field is
+   as wide as a code needs, not the card. */
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 10px;
+}
+
+.label {
+  flex: 1;
+  min-width: 7rem;
+  max-width: 12rem;
+  color: var(--muted);
+  font-size: var(--text-note);
+  font-weight: 700;
+}
+
+/* A code reads as a code: capitals, spaced out (src/app/live/live.module.css, .codefield). */
+.code {
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
