@@ -164,7 +164,7 @@ describe("a guest run, step by step", () => {
   it("ends a run whose clock ran out when it is next read, and keeps its rows for the day", async () => {
     await start();
     const hash = tokenHash();
-    await getPool().query("update private.guest_run set started_at = started_at - interval '21 seconds' where token_hash = $1", [hash]);
+    await getPool().query("update private.guest_run set started_at = started_at - interval '181 seconds' where token_hash = $1", [hash]);
     expect((await state()).body.run).toMatchObject({ status: "over", question: null });
     expect(await rowsWith(hash)).toBe(1);
     expect(await answerText(0, "dog")).toMatchObject({ status: 200, body: { run: { status: "over" } } });
@@ -209,7 +209,7 @@ describe("a finished guest run", () => {
 
     cookieJar.clear();
     await start();
-    await getPool().query("update private.guest_run set started_at = started_at - interval '21 seconds' where token_hash = $1", [tokenHash()]);
+    await getPool().query("update private.guest_run set started_at = started_at - interval '181 seconds' where token_hash = $1", [tokenHash()]);
     expect((await state()).body.run).toMatchObject({ status: "over", question: null });
     expect((await state()).body.run).toMatchObject({ status: "over", question: null });
   });
