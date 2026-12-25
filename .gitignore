@@ -26,5 +26,5 @@ playwright-report/
 .DS_Store
 Thumbs.db
 
-# Answer database snapshots (M13 13a): raw source pulls, rebuilt with `npm run base -- fetch`; their manifests are committed
+# The dictionary's snapshot, rebuilt with `npm run base -- fetch dictionary`; its manifest is committed
 data/snapshots/

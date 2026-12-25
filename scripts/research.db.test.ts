@@ -1,8 +1,7 @@
 // A researched list's way into the answer database (docs/milestones/M23-23a-researched-lists.md, criteria 2 to 4), against
 // the local stack (run with `npm run test:db`). The first two describes read the base `npm run base -- load all` left
-// there; where no base is loaded (CI's fresh stack) they load the lists themselves and take them out again, so there
-// "refuses" only shows a name absent from the list isn't judged in: the old WordNet members it refuses are in a loaded
-// base alone. The third makes its own small category and takes it out again.
+// there; where no base is loaded (CI's fresh stack) they load the lists themselves and take them out again, as
+// they were. "refuses" shows that a name absent from the list isn't judged in. The third makes its own small category and takes it out again.
 import { readFileSync } from "node:fs";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

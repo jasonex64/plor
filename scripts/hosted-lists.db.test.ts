@@ -117,8 +117,8 @@ describe("the lists-only hosted load", () => {
     const log = logged();
     try {
       const before = await everything();
-      const broken: CategoryDef[] = [CATEGORIES[0], { key: SUBSET, name: "broken", of: KEY, fact: { trait: "genre", values: ["hl-nothing"] } }];
-      await expect(hostedLoadLists(db, HOST, yes, [list("apple")], broken)).rejects.toThrow(/define_subset/);
+      const broken: CategoryDef[] = [CATEGORIES[0], { key: SUBSET, name: "broken", of: KEY, starts_with: "AA" }];
+      await expect(hostedLoadLists(db, HOST, yes, [list("apple")], broken)).rejects.toThrow(/relation "category" violates check constraint/);
       expect(await everything()).toEqual(before);
       expect(await members(KEY)).toEqual(["ant", "old bee"]);
     } finally {

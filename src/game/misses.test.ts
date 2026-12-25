@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalize } from "../content/puzzle";
 import { LDNOOBW_EN } from "./ldnoobw-en";
-import { isListed, isListedWord, isPlorListed } from "./misses";
+import { isListed, isListedWord } from "./misses";
 import { PLOR_LISTED } from "./plor-listed";
 
 // The held-word check (human, 2026-10-24: "Hold listed words (Recommended)") matches whole words of the normalized
@@ -23,13 +23,6 @@ describe("isListed", () => {
   it("holds Plor's list beside LDNOOBW's", () => {
     for (const text of ["kaffir lime", "cape kafferboom", "kafirs", "caffer cat", "ambulance chaser", "old squaw", "hottentots bread vine", "gypsy cab", "whorehouse", "shrink"]) expect(isListed(text)).toBe(true);
     for (const text of ["syncerus caffer", "cossypha caffra", "kaffiyeh", "kaffrine", "squaw lake", "hottentot teal", "shrink-wrap"]) expect(isListed(text)).toBe(false);
-  });
-});
-
-describe("isPlorListed", () => {
-  it("holds Plor's words and not LDNOOBW's", () => {
-    expect(isPlorListed("kaffir pox")).toBe(true);
-    expect(isPlorListed("butt")).toBe(false);
   });
 });
 
