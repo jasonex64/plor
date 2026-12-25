@@ -113,6 +113,8 @@ select is(pg_temp.grants('plor_app'), array[
   -- A player's favourite friends (M24 24a): each side sets its own flag on the pair's row, and no other column.
   'private.friendship.favourite_of_a update', 'private.friendship.favourite_of_b update',
   'private.give_back_auth_attempt(text,text) execute',
+  -- Group invites (M37): read, sent, and deleted by a join, a decline or a cancel.
+  'private.group_invite delete', 'private.group_invite insert', 'private.group_invite select',
   -- Groups (M10 10b, G10): members join, leave and are removed; the handover trigger, not plor_app, sets the creator.
   'private.group_member delete', 'private.group_member insert', 'private.group_member select',
   -- A player's one starred group, their default (M24 24a): the star alone, never the membership.

@@ -66,7 +66,8 @@ JoinReads(p, g) ==
   /\ UNCHANGED <<exists, members, creator, gone, del, wrongActor>>
 
 \* joinGroup, its insert: the guard locks the group and the player's profile and counts both caps. A group deleted
-\* since the read fails the foreign key (23503); a deleted account fails the one to auth.users.
+\* since the read fails the foreign key (23503); a deleted account fails the one to auth.users. acceptInvite
+\* (src/groups/invites.ts) is this step too: it locks the group itself first, then the same insert and guard.
 JoinWrites(p) ==
   /\ req[p].kind = "join"
   /\ LET g == req[p].g IN

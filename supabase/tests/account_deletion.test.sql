@@ -60,6 +60,12 @@ insert into g values
 set constraints all immediate;
 set constraints all deferred;
 
+-- Group invites (M37): 1 has sent one, to 4, and been sent one, by 2 to a group of 2's that 1 isn't in; 2's to 4 stays.
+insert into g values ('others', pg_temp.make_group('Others', pg_temp.u(2), array[]::uuid[], lpad('4', 10, 'g')));
+insert into private.group_invite (group_id, inviter, invitee) values
+  ((select id from g where name = 'mine'), pg_temp.u(1), pg_temp.u(4)), ((select id from g where name = 'others'), pg_temp.u(2), pg_temp.u(1)),
+  ((select id from g where name = 'others'), pg_temp.u(2), pg_temp.u(4));
+
 -- Rows tied to player 1, and to players 2 to 4, across every table A5 names.
 create function pg_temp.rows_of(who uuid[]) returns int language sql return (
   (select count(*) from auth.users where id = any(who)) + (select count(*) from private.profile where user_id = any(who))
@@ -69,6 +75,7 @@ create function pg_temp.rows_of(who uuid[]) returns int language sql return (
   + (select count(*) from private.friendship where user_a = any(who) or user_b = any(who))
   + (select count(*) from private.friend_request where sender = any(who) or receiver = any(who))
   + (select count(*) from private.block where blocker = any(who) or blocked = any(who))
+  + (select count(*) from private.group_invite where inviter = any(who) or invitee = any(who))
   + (select count(*) from private.held_username where user_id = any(who))
   + (select count(*) from private.group_member where user_id = any(who)))::int;
 
@@ -85,11 +92,11 @@ select ok(not has_function_privilege('anon', 'private.delete_account(uuid,text)'
 
 -- A wrong username deletes nothing.
 -- 1 user, profile, admin row, run and comment; 2 reactions and 1 report by them; 2 friendships, 2 requests, 2 blocks,
--- 1 held name, 3 memberships.
-select is(pg_temp.rows_of(array[pg_temp.u(1)]), 18, 'player 1 has rows in every table before');
+-- 2 group invites, 1 held name, 3 memberships.
+select is(pg_temp.rows_of(array[pg_temp.u(1)]), 20, 'player 1 has rows in every table before');
 select is(private.delete_account(pg_temp.u(1), 'del2'), false, 'another player''s username is refused');
 select is(private.delete_account(pg_temp.u(1), 'DEL1'), false, 'the username must match exactly');
-select is(pg_temp.rows_of(array[pg_temp.u(1)]), 18, 'and nothing is deleted');
+select is(pg_temp.rows_of(array[pg_temp.u(1)]), 20, 'and nothing is deleted');
 
 -- The right username deletes everything (A5).
 select is(private.delete_account(pg_temp.u(1), 'del1'), true, 'the player''s own username deletes the account');
@@ -111,8 +118,8 @@ select is((select creator_id from private.player_group where id = (select id fro
 select lives_ok('set constraints all immediate', 'every group''s creator is still a member');
 
 -- Everyone else keeps their rows: 3 users and profiles, 2's run and comment, the 2-3 friendship, 2's request
--- to 3 and 3 memberships. 2's reaction and report on 1's comment and run went with them.
-select is(pg_temp.rows_of(array[pg_temp.u(2), pg_temp.u(3), pg_temp.u(4)]), 13, 'other players keep their own rows');
+-- to 3, 2's invite to 4 and 4 memberships. 2's reaction and report on 1's comment and run went with them.
+select is(pg_temp.rows_of(array[pg_temp.u(2), pg_temp.u(3), pg_temp.u(4)]), 15, 'other players keep their own rows');
 select is((select count(*)::int from private.comment where id = -2), 1, 'another player''s comment stays');
 
 -- The cascade's lookups by run key (ROADMAP "Next revision", For M12).

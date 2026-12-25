@@ -101,6 +101,7 @@ Status: `planned` → `in progress` → `in review` → `done`. The table is in 
 | M34 | Dabloons | A currency earned by playing: a daily amount that grows with the streak, a little for all three games, and weekly pay from the friends and group boards that more groups can't farm; a coin counter beside the streak, a pop-up each time some are earned, then a small shop of profile frames (human, 2026-12-24: "it's time to introduce the currency") | approved 2026-12-24 (security change: two new tables); 34a done, 34b (earning, the counter and the pop-up) merged in PR #363; 34c, the weekly pay, merged in PR #364; 34d, the shop of frames, merged in PR #365 (security change: a purchases table and `profile.frame`); 34e, 125 frames, a daily shop of 5 and the collection on Me, built overnight on the human's word (2026-12-25), no database change | `docs/milestones/M34-dabloons.md` |
 | M38 | Bios on profiles | A player writes a little about themself on Me, up to 160 characters, and whoever opens their profile reads it (human, 2026-12-25: "you should be able to have a bio where you write a little bit about yourself") | done (2026-12-25), its choices made by Claude overnight for the human to review; one migration, `20261225113000`, with a security change | `docs/milestones/M38-bios.md` |
 | M36 | Planted, the code word live game (working name) | 4 to 8 friends in a live room each sneak a secret code word into one sentence of a shared newspaper clipping, then tap the word they think the others planted; a clean player, a hand-picked round and a double plant as twists, in a cut-and-paste newsroom look (human, 2026-12-25: "everyone is given a choice of code words that they kind of have to sneak into like a given passage") | planned: rules and a mock against scripted players built (36a) and played four times; the human said to build (2026-12-25); 36b waits on M33's 33c | `docs/milestones/M36-planted-live-game.md` |
+| M37 | Invite players to a group | A member invites a friend, or anyone they look up, to a group with one tap, from the group's page or the player's profile; the player joins or declines on the Groups tab, which counts the invites waiting; the link stays for people not on Plor yet (human, 2026-12-25: "Like you look someone up, click him, invite to group, boom") | built, in review; one migration, `20261225120000`, and a security change (one table); the design's choices are Claude's overnight decisions, for the human to look at | `docs/milestones/M37-group-invites.md` |
 
 Tickets get written when their milestone comes up, so they don't go stale.
 
@@ -180,6 +181,10 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] No test shows the database's own `profile_theme` check refusing an unlisted id; only the route's validator is tested (`src/app/api/profile/settings/route.db.test.ts`).
 - [ ] `docs/DESIGN.md` says `--soft-strong` is twice `--soft`; in some borrowed schemes it is from one and a half times.
 - [ ] Slambook's quiet colour on Monkeytype has an alpha (`#1c82adc4`), dropped in `data/colour-schemes.json`; its shown colour is refitted anyway.
+
+**For M37 (group invites)** (2026-12-25)
+- [ ] The groups statechart (`docs/statecharts/`) doesn't show joining by an invite.
+- [ ] The e2e check that "Groups (1)" stays on one line in the phone's tab bar was not seen failing without the fix.
 
 **For quick fixes** (reviews of #293, #294 and #295, 2026-11-23)
 - [ ] The feed's reserved 24px status row (`src/app/feed.tsx:374`, `feed.module.css:28`) is dropped when the last page lands, with the card's 10px gap, so the Feed card shrinks about 34px at the end of the list, on Today and in the right column. Either reserve the row only while a page loads or keep it. Found in #293's review.

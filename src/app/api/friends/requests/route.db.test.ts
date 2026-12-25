@@ -80,7 +80,7 @@ describe("friend requests", () => {
       status: 200,
       body: { ok: true, friends: [], requests: [], sent: [] },
     });
-    expect(await call(count, "/api/friends/requests/count", "GET")).toEqual({ status: 200, body: { ok: true, count: 0 } });
+    expect(await call(count, "/api/friends/requests/count", "GET")).toEqual({ status: 200, body: { ok: true, count: 0, groupInvites: 0 } });
   });
 
   it("sends a pending request the receiver sees, once however often it is sent (5)", async () => {
