@@ -14,6 +14,7 @@ import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { GAME, GAMES, OVERALL } from "@/platform/game";
 import { PlaceBadge } from "./place-badge";
+import { FrameArt, framed } from "./frame";
 import { PlayerAvatar, PlayerName } from "./player-link";
 import kit from "./kit.module.css";
 import { GameIcon } from "./game-icons";
@@ -327,7 +328,7 @@ function TodayStandings({ board, game, average }: { board: TodayBoard; game: Cho
       {board.rest.length > 0 && (
         <ul className={kit.rows}>
           {board.rest.map((r) => (
-            <li key={r.username} className={r.you ? `${kit.row} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.board} ${styles.entry}`}>
+            <li key={r.username} {...framed(r.you ? `${kit.row} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.board} ${styles.entry}`, r.frame)}>
               <PlayerAvatar name={r.name} username={r.username} me={r.you} />
               <PlayerName username={r.username} me={r.you} className={`${kit.grow} ${styles.name}`}>
                 {r.name}
@@ -335,6 +336,7 @@ function TodayStandings({ board, game, average }: { board: TodayBoard; game: Cho
               </PlayerName>
               <span className="sr-only">: </span>
               <span>{r.state === "playing" ? "playing" : "not played yet"}</span>
+              <FrameArt frame={r.frame} />
             </li>
           ))}
         </ul>
@@ -390,12 +392,12 @@ function OverallStandings({ label, week, average }: { label: string; week: Overa
 // Mockup 3's rows: the place as a badge (place-badge.tsx: the first in the accent under a crown, the second and third with ribbon tails), the avatar, the name, the points. The list's own order
 // is the place for screen readers, so the badge's number is drawn by CSS (kit.module.css's [data-place]) and isn't in
 // the row's text; a hidden ": " keeps the row read as "name: 3 points". The overall board's number is its par scores
-// added up, the plain total the note explains (M16 16e, answer 24; M15 15i).
+// added up, the plain total the note explains (M16 16e, answer 24; M15 15i). Round a row is the frame its player wears (M34 34d).
 function Entries({ entries, places = false }: { entries: LeaderboardEntry[]; places?: boolean }) {
   return (
     <ol className={kit.rows}>
       {entries.map((e, i) => (
-        <li key={e.username} className={e.you ? `${kit.row} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.board} ${styles.entry}`}>
+        <li key={e.username} {...framed(e.you ? `${kit.row} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.board} ${styles.entry}`, e.frame)}>
           <PlaceBadge place={i + 1} />
           <PlayerAvatar name={e.name} username={e.username} me={e.you} />
           <PlayerName username={e.username} me={e.you} className={`${kit.grow} ${styles.name}`}>
@@ -404,6 +406,7 @@ function Entries({ entries, places = false }: { entries: LeaderboardEntry[]; pla
           </PlayerName>
           <span className="sr-only">: </span>
           <b>{places ? e.points : e.points === 1 ? "1 point" : `${e.points} points`}</b>
+          <FrameArt frame={e.frame} />
         </li>
       ))}
     </ol>

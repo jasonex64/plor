@@ -1,5 +1,5 @@
 // Dabloons, Plor's currency (docs/milestones/M34-dabloons.md): what a player is due, written once into
-// private.dabloon_ledger, whose sum is their balance. The server alone decides what is paid, from the runs; nothing
+// private.dabloon_ledger, whose sum, less what they have spent (shop.ts), is their balance. The server alone decides what is paid, from the runs; nothing
 // schedules it, as nothing schedules the points ledger (DECISIONS.md, Points ledger): the app asks on opening and after a game.
 import { DABLOONS } from "@/config/tunables";
 import { circleSql, memberSql } from "@/friends/circle";
@@ -10,6 +10,7 @@ import { FINISHED } from "@/game/status";
 import { settleSubstringRuns } from "@/game/substring-places";
 import type { Db } from "@/lib/db";
 import { GAMES } from "@/platform/game";
+import { balanceSql } from "./shop";
 
 export type PaymentReason = "daily" | "all_games" | WeeklyReason;
 type WeeklyReason = "weekly_friends" | "weekly_group";
@@ -50,7 +51,7 @@ export async function collectDabloons(db: Db, userId: string, from: string = DAB
     );
   }
   const { rows } = await db.query<Dabloons>(
-    `select coalesce(sum(l.amount), 0)::int as balance,
+    `select ${balanceSql("$1")} as balance,
             coalesce(jsonb_agg(jsonb_build_object('id', l.id, 'reason', l.reason, 'day', l.day, 'amount', l.amount) order by l.id)
               filter (where l.id > coalesce((select payment_id from private.dabloon_seen where user_id = $1), 0)), '[]') as unseen
      from private.dabloon_ledger l where l.user_id = $1`,

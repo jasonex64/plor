@@ -118,8 +118,8 @@ describe("a group's leaderboard", () => {
     const over = await overThisWeek(monday);
     expect(r.body.thisWeek.days).toBe(over);
     expect(r.body.thisWeek.entries).toEqual([
-      { username: B.username, name: B.username, points: 1000, you: false, daily: thisWeekDays(over, 1000) },
-      { username: A.username, name: A.username, points: 0, you: true, daily: thisWeekDays(over, 0) },
+      { username: B.username, name: B.username, points: 1000, you: false, frame: null, daily: thisWeekDays(over, 1000) },
+      { username: A.username, name: A.username, points: 0, you: true, frame: null, daily: thisWeekDays(over, 0) },
     ]);
     expect(totals(r.body).lastWeek).toEqual([
       [A.username, 0],
@@ -133,8 +133,8 @@ describe("a group's leaderboard", () => {
     const week = (await call(groupBoard, `/api/groups/leaderboard?id=${club}&game=offbeat`, "GET")).body.thisWeek;
     const over = await overThisWeek(monday);
     expect(week.entries).toEqual([
-      { username: A.username, name: A.username, points: 0, you: false, daily: thisWeekDays(over, 0) },
-      { username: B.username, name: B.username, points: 0, you: true, daily: thisWeekDays(over, 0) },
+      { username: A.username, name: A.username, points: 0, you: false, frame: null, daily: thisWeekDays(over, 0) },
+      { username: B.username, name: B.username, points: 0, you: true, frame: null, daily: thisWeekDays(over, 0) },
     ]);
     // Monday is marked as the day B is still playing, once it's over (14b-14, answer 28).
     expect(week.hidden).toEqual(over > 0 ? [0] : []);

@@ -86,9 +86,9 @@ describe("game 2's boards", () => {
 
   it("adds up points, showing only the viewer's circle", async () => {
     const { body } = await call(friendsBoard, "/api/leaderboard?game=substrings");
-    // Only the circle's rows, and nothing in them but the points, the days they came from, and who.
+    // Only the circle's rows, and nothing in them but the points, the days they came from, who, and the frame they wear.
     expect(Object.keys(body).sort()).toEqual(["lastWeek", "ok", "thisWeek"]);
-    for (const e of body[week].entries) expect(Object.keys(e).sort()).toEqual(["daily", "name", "points", "username", "you"]);
+    for (const e of body[week].entries) expect(Object.keys(e).sort()).toEqual(["daily", "frame", "name", "points", "username", "you"]);
     // B's 125 and A's 65, whoever else played.
     expect(standings(body)).toEqual([
       [B.username, 125],

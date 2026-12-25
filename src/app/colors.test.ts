@@ -4,9 +4,12 @@
 // slots are read from globals.css and schemes.css, so a changed colour is checked where it's defined.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { FRAMES } from "@/dabloons/frames";
 import { SCHEMES } from "@/lib/schemes";
 
 const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8") + readFileSync(new URL("./schemes.css", import.meta.url), "utf8");
+
+const frames = readFileSync(new URL("./frame.module.css", import.meta.url), "utf8");
 
 // The custom properties declared in the first block after `marker`, a slot named as another (`var(--text)`) read as
 // that slot's colour in the same block.
@@ -19,6 +22,8 @@ function slots(marker: string): Record<string, string> {
 
 type Rgb = [number, number, number];
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
+
+const hex = (c: Rgb) => `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 
 // A colour with alpha (#rrggbbaa) laid over an opaque one.
 function over(hex: string, under: string): Rgb {
@@ -163,8 +168,25 @@ describe.each(Object.entries(themes))("%s", (_, t) => {
   // pointer, and over the background for the soft card, whose tint replaces the card's own fill
   // (docs/milestones/M20-design-rules-and-clean-up.md, 20n-9, answer 108 and the review).
   it.each(["surface", "bg"])("text on the stronger tint over the soft tint over the %s is at least 4.5:1", (base) => {
-    const tinted = `#${over(t.soft, t[base]).map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+    const tinted = hex(over(t.soft, t[base]));
     expect(ratio(rgb(t.text), over(t["soft-strong"], tinted))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // A shop frame's fill (docs/milestones/M34-dabloons.md, 34d): a row's words on it, and a chip's and an avatar's on their
+  // fill over it. The fills are read from frame.module.css; circuit's own colour is checked as both of its two. What
+  // is drawn over a fill is e2e/shop.e2e.ts's.
+  it.each(FRAMES.map((f) => f.id))("text on the %s frame, and on a chip there, is at least 4.5:1", (frame) => {
+    const block = frames.slice(frames.indexOf(`:root .framed[data-frame="${frame}"]`)).split("}")[0];
+    const fill = block.match(/--frame-fill: (.+);/)![1];
+    const text = block.match(/--text: (#[0-9a-f]+);/)?.[1].replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3") ?? t.text;
+    const mix = fill.match(/color-mix\(in srgb, (.+) (\d+)%, var\(--surface\)\)/);
+    const colours = mix?.[1] === "var(--circ)" ? block.match(/light-dark\((#\w+), (#\w+)\)/)!.slice(1) : [mix?.[1] ?? fill];
+    const chip = block.match(/--chip-fill: (#[0-9a-f]+);/)?.[1] ?? t.surface;
+    for (const colour of colours) {
+      const under = mix ? hex(over(`${colour}${Math.round(Number(mix[2]) * 2.55).toString(16).padStart(2, "0")}`, t.surface)) : colour;
+      expect(ratio(rgb(text), rgb(under))).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(rgb(text), over(chip, under))).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   // The streak's number on its soft pill, which sits on the phone's top bar (the background) as well as the sidebar

@@ -127,10 +127,10 @@ describe("the friends leaderboard", () => {
     expect(r.body.ok).toBe(true);
     const [b, a, e] = [75, 25, 25];
     expect(r.body[yWeek].entries).toEqual([
-      { username: players.b.username, name: players.b.username, points: b, you: false, daily: daily(yWeek, b) },
+      { username: players.b.username, name: players.b.username, points: b, you: false, frame: null, daily: daily(yWeek, b) },
       // A and E tie, with the same answers: by name, and "la…" comes before "le…".
-      { username: players.a.username, name: players.a.username, points: a, you: true, daily: daily(yWeek, a) },
-      { username: players.e.username, name: players.e.username, points: e, you: false, daily: daily(yWeek, e) },
+      { username: players.a.username, name: players.a.username, points: a, you: true, frame: null, daily: daily(yWeek, a) },
+      { username: players.e.username, name: players.e.username, points: e, you: false, frame: null, daily: daily(yWeek, e) },
     ]);
     // How many of each week's days are over, and none that A is still playing.
     expect([r.body.thisWeek.days, r.body.lastWeek.days]).toEqual([over("thisWeek"), 7]);
@@ -155,9 +155,9 @@ describe("the friends leaderboard", () => {
     useSession(players.b.session);
     const [b, a] = [75, 25];
     expect(await standings()).toEqual([
-      { username: players.b.username, name: players.b.username, points: b, you: true, daily: daily(yWeek, b) },
-      { username: players.a.username, name: players.a.username, points: a, you: false, daily: daily(yWeek, a) },
-      { username: players.d.username, name: players.d.username, points: 0, you: false, daily: daily(yWeek, 0) },
+      { username: players.b.username, name: players.b.username, points: b, you: true, frame: null, daily: daily(yWeek, b) },
+      { username: players.a.username, name: players.a.username, points: a, you: false, frame: null, daily: daily(yWeek, a) },
+      { username: players.d.username, name: players.d.username, points: 0, you: false, frame: null, daily: daily(yWeek, 0) },
     ]);
   });
 

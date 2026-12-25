@@ -25,6 +25,7 @@ import { RankFlower, rankFor } from "./ranks";
 import { SettingsSheet } from "./settings";
 import { CountUp } from "./count-up";
 import { Coin, DabloonPopup, useDabloons } from "./dabloons";
+import { FrameDefs } from "./frame-art";
 import { useNew } from "./shown";
 import kit from "./kit.module.css";
 import styles from "./shell.module.css";
@@ -182,11 +183,11 @@ function current(path: string, href: string, sidebar: boolean): "page" | "true" 
 
 // The page's name in its "Plor" heading (docs/milestones/M14-14b-18-headings-today-invites-words.md, answers 5 and 17
 // to 19): the tab it's under, as the tab bar marks it from 768px, so the game screen is Today's;
-// /streak is Me's and the admin pages Admin's; a group's invite and the 404 have none. Shown with the shell from 768px and read
+// /streak and /shop are Me's and the admin pages Admin's; a group's invite and the 404 have none. Shown with the shell from 768px and read
 // on phones, where the heading is hidden for the top bar's wordmark (globals.css, .page-name).
 export function pageName(path: string, lost: boolean): string | null {
   if (lost) return null;
-  if (path === "/streak") return "Me";
+  if (path === "/streak" || path === "/shop") return "Me";
   if (path === "/admin" || path.startsWith("/admin/")) return "Admin";
   return TABS.find((tab) => current(path, tab.href, true))?.label ?? null;
 }
@@ -222,7 +223,7 @@ const GEAR = icon(GEAR_ART.outline);
 // review). The frame (Frame, src/app/home.tsx), which renders it, runs only on the client (it reads the address bar
 // behind Suspense). On phones the top bar's wordmark stands for the page's own "Plor" heading, which is then read but
 // not shown twice.
-export function Shell({ lost, admin, profile, streak, requests, timeUps, onChanged, onSettings, onSignedOut }: {
+export function Shell({ lost, admin, profile, streak, requests, dabloonChanges, onChanged, onSettings, onSignedOut }: {
   // On the 404 page no tab is current (docs/milestones/M14-14b-16-not-found.md).
   lost: boolean;
   admin: boolean;
@@ -230,8 +231,9 @@ export function Shell({ lost, admin, profile, streak, requests, timeUps, onChang
   streak: number;
   // Friend requests waiting for the player's answer, shown on the Friends tab (M17 17a; answer 14).
   requests: number;
-  // Counts the runs that ended away from their own page, each of which may have paid (src/app/home.tsx).
-  timeUps: number;
+  // Counts what may have changed the player's dabloons: the runs that ended away from their own page, and the frames bought
+  // (src/app/home.tsx).
+  dabloonChanges: number;
   onChanged: () => void;
   onSettings: (settings: Settings) => void;
   onSignedOut: () => void;
@@ -241,7 +243,7 @@ export function Shell({ lost, admin, profile, streak, requests, timeUps, onChang
   useBodyFlag("shell", true);
   const nav = useRef<HTMLElement>(null);
   useSlideTaps(nav);
-  const dabloons = useDabloons(timeUps);
+  const dabloons = useDabloons(dabloonChanges);
   const dialog = useRef<HTMLDialogElement>(null);
   // Counts the times the sheet opened: its blocked list is read then, not on every page (M17 17a).
   const [opens, setOpens] = useState(0);
@@ -307,6 +309,7 @@ export function Shell({ lost, admin, profile, streak, requests, timeUps, onChang
         </button>
       </nav>
       <SettingsSheet dialog={dialog} opens={opens} profile={profile} onChanged={onChanged} onSettings={onSettings} onSignedOut={onSignedOut} />
+      <FrameDefs />
       <DabloonPopup payments={dabloons.payments} onLanded={dabloons.landed} onError={dabloons.failed} />
     </>,
     document.body,
@@ -365,16 +368,16 @@ function StreakPill({ days }: { days: number }) {
 }
 
 // The player's dabloons beside the streak, and nowhere else (docs/milestones/M34-dabloons.md): the coin and the total, on the
-// streak's pill. No link: there is nothing to open yet. Its room is kept until the total is read.
+// streak's pill, opening the shop. Its room is kept until the total is read.
 function DabloonPill({ total }: { total: number | null }) {
   return (
-    <span data-purse className={total === null ? `${styles.streak} ${styles.unread}` : styles.streak}>
+    <Link href="/shop" transitionTypes={FORWARD} data-purse className={total === null ? `${styles.streak} ${styles.unread}` : styles.streak}>
       <span className={styles.flower}>
         <Coin size={22} />
       </span>
       {total === null ? 0 : <CountUp name="dabloons.total" value={total} />}
       <span className="sr-only"> dabloons</span>
-    </span>
+    </Link>
   );
 }
 
