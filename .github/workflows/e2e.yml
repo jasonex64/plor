@@ -28,13 +28,15 @@ jobs:
           node-version-file: package.json
           cache: npm
       - run: npm ci
-      # Linux gives outgoing connections ports from a range that holds the stack's (printed below), so an image pull could
-      # take one and the stack's start fail "address already in use" (PR #155: 54322, 54324). These are the ports in
-      # supabase/config.toml, 54320 to 54329.
+      # Linux gives outgoing connections ports from a range that holds the stack's (printed below), and one there makes the
+      # stack's start fail "address already in use" (PRs #155, #379, #387). These are the ports in supabase/config.toml,
+      # 54320 to 54329. Reserving them stops new connections; ss then closes, and prints, any opened before, by npm ci or
+      # the runner itself: even one that is over holds its port for a minute (TIME-WAIT).
       - name: Keep outgoing connections off the stack's ports
         run: |
           sysctl net.ipv4.ip_local_port_range
           sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+          sudo ss -tan -K 'sport >= :54320 and sport <= :54329'
       - name: Start the local Supabase stack
         run: npx supabase start -x storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor,postgrest > /dev/null
       # The build and the app read .env.local. The publishable key comes from the running stack and is masked, never
