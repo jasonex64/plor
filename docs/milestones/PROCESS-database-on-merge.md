@@ -1,6 +1,6 @@
 # Process: a merge updates the live database, then the site
 
-**Status:** in review (2026-12-25). Built; off until the human has done "Turning it on" below and merged it.
+**Status:** done, 2026-12-25 (PR #368). On, and used by its first migration, the shop's (#365).
 
 ## Goal
 The human oks a merge, and nothing else: the merge applies its migrations to the live database, and plor.app moves to the new version only once they are in.
@@ -37,19 +37,19 @@ SOURCES.md: Supabase migrations; Supabase access tokens; Supabase managing envir
 - [x] The connection refuses a server whose certificate isn't signed by Supabase's CA.
 - [x] A database error's detail doesn't reach the log.
 - [x] With either secret missing, the job fails and says which it needs.
-- [ ] On `main`, the job signs in with the scoped token and reports the database up to date. *After the merge.*
-- [ ] Vercel holds plor.app on the old version until `migrate` passes. *After the merge, on the next one.*
+- [x] On `main`, the job signs in with the scoped token and reports the database up to date.
+- [x] Vercel holds plor.app on the old version until `migrate` passes.
 
 ## Turning it on
 In this order. #366 (live rooms), whose migration was live before `main` had its file, is merged.
 1. **Supabase**, Account, Access Tokens: a new token, only the project `plor-staging`, with Database **read and write** and Connection pooling **read only**.
 2. **GitHub**, the repo's Settings, Environments: a new environment `production-database`; under deployment branches, only `main`; two environment secrets, `SUPABASE_ACCESS_TOKEN` (the token) and `SUPABASE_PROJECT_REF` (the project's ID, in Supabase's Project Settings).
 3. **Merge this.** Its own run has nothing to apply.
-4. **Vercel**, the project's Settings, Build and Deployment, Deployment Checks: add GitHub's `migrate`. Only after step 3, when GitHub knows the check.
+4. **Vercel**, the project's Settings, Build and Deployment, Deployment Checks: add GitHub's `migrate`. Only after step 3, when GitHub knows the check. It is listed only with "Show All Checks" on. Every other check added there is waited for too (Evidence).
 
 Until step 4 the job runs but the site doesn't wait for it, so no pull request with a migration merges between steps 3 and 4.
 
-**When it fails:** plor.app stays on the old version. The broken file is undone whole; files before it in the same merge stay. Fix it in a new pull request, or press "Re-run failed jobs" on the newest run when the cause was outside the repo (an older run lacks files that are live, and refuses). **To turn it off:** remove the Vercel check first (or no deployment goes live), then revoke the token.
+**When it fails:** plor.app stays on the old version. The broken file is undone whole; files before it in the same merge stay. Fix it in a new pull request, or press "Re-run failed jobs" on the newest run when the cause was outside the repo (an older run lacks files that are live, and refuses). "IPv6 is not supported on your current network" can mean that the token lacks Connection pooling: the CLI hides the refusal behind that message. **To turn it off:** remove the Vercel check first (or no deployment goes live), then revoke the token.
 
 ## Out of scope
 - **The old site on the new database.** It runs there for the minute or so before the switch, so a migration that removes something the old code reads goes in a later merge than the code that stops reading it. A rule in CLAUDE.md; no check can tell.
@@ -74,10 +74,15 @@ The human's `npx supabase db push` as the way to the live database, from CLAUDE.
 2026-12-25, in the cloud container, CLI 2.121.0.
 - **Older number:** on a local stack holding `main`'s migrations and live rooms', #365's `20261224235000_frame_shop.sql` was refused by a plain push ("Found local migration files to be inserted before the last migration on remote database") and applied with `--include-all`.
 - **Broken file:** of two new files, the second failing at its second statement, the first stayed and the second left nothing behind. **Same number twice:** fails on `schema_migrations_pkey`. **A live migration whose file is missing:** refused, nothing changed.
-- **What the token is used for:** against a stand-in for Supabase's API, the push made two calls before connecting, `GET …/config/database/pooler` and `POST …/cli/login-role`. Supabase's permission table puts them under Connection pooling (read only) and Database (read and write). *That a token with only these works on the real project is unverified until the first run.*
+- **What the token is used for:** against a stand-in for Supabase's API, the push made two calls before connecting, `GET …/config/database/pooler` and `POST …/cli/login-role`. Supabase's permission table puts them under Connection pooling (read only) and Database (read and write). The first runs on `main` agreed (below).
 - **Certificate:** against a stand-in server with a self-signed certificate, the CLI went on to send its startup message. With `PGSSLMODE=verify-full` and `PGSSLROOTCERT` set to Supabase's CA it closed the connection; with the stand-in's own certificate as the CA it connected.
 - **The log:** a real unique-index failure over two rows holding `ann@example.com` had the address in the CLI's output, in both its text and JSON forms, and not in `forPublicLog`'s.
 - **The check:** `npm run migrations -- check` prints `MIGRATIONS OK: 32 files`; without its list of older files it names exactly the five that remove something. `npx vitest run scripts/migrations.test.ts`: 49 passed.
+
+2026-12-25, on `main`, times in UTC.
+- **Signing in** (run 51750421463, five attempts): without the project's ID it stopped and named both secrets; a token without Database write got a 403 naming `database_write`; two attempts gave the "IPv6" message; the fifth, 07:55:57, printed "Remote database is up to date". None of the first four changed anything.
+- **The first migration** (#365, merge `543a5c2`): the job printed "Applying migration 20261225070000_frame_shop.sql..." and passed at 08:05:30; the live database's list then ended with `20261225070000`.
+- **The site waited:** Vercel's status on that commit went to "Waiting for checks to complete" at 08:05:22, before `migrate` had passed, and to "Deployment has completed" at 08:14:53. That is 2 seconds after `e2e`, the last of `main`'s checks, so at that merge it waited for more than `migrate`. The setting itself was not seen; this is from the times.
 
 ## Review
 By the `reviewer` agent, 2026-12-25, on `82539d9`.
