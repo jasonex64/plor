@@ -1,6 +1,6 @@
 # M43 — A faster admin area
 
-**Status:** built 2026-12-25, in one PR with one migration; waits on the human's word to merge.
+**Status:** done 2026-12-25 (#407), with one migration; merged on the human's word ("okay looks good merge when ready").
 
 ## Goal
 The human approves Offbeat's lists several at a time without reading them, opens a day's list from the day, tries an answer without playing, and finds their way by icons.
