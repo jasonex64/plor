@@ -4,7 +4,7 @@
 // the theme's color-scheme; inside it the kit's pieces draw in the look's colours, as in the other two looks.
 import localFont from "next/font/local";
 import type { CSSProperties, ReactNode } from "react";
-import { boardAngle, tileRows, type LetterValue } from "./tilt-notes";
+import { boardAngle, landsAt, tileRows, type LetterValue } from "./tilt-notes";
 import styles from "./toy.module.css";
 
 // The look's display font, Lilita One (SOURCES.md, Google Fonts), a file in the repo with its OFL licence beside it, and
@@ -57,8 +57,10 @@ function Tiles({ word, centre, paint, known, hop = false }: { word: string; cent
           const y = (r - rows.length) * TILE.row;
           const middle = x + TILE.width / 2;
           const value = known(letter);
+          // Its turn to land: the bottom row's blocks first, each row from the left (28g).
+          const lands = landsAt(rows.slice(r + 1).join("").length + i, word.length);
           return (
-            <g key={`${r}-${i}`} className={hop ? styles.hop : styles.tile} style={hop ? ({ "--turn": i } as CSSProperties) : undefined}>
+            <g key={`${r}-${i}`} className={hop ? styles.hop : styles.tile} style={hop ? ({ "--turn": i } as CSSProperties) : ({ "--lands": `${lands}s` } as CSSProperties)}>
               <rect className={styles.base} x={x} y={y} width={TILE.width} height={TILE.base} rx="6" />
               <rect className={styles.face} x={x} y={y} width={TILE.width} height={TILE.face} rx="6" />
               <rect className={value === null ? styles.hollow : styles[PLATE[value.from]]} x={x + TILE.plateIn} y={y + TILE.plateAt} width="27" height="17" rx="4" />
@@ -177,8 +179,8 @@ export function Balance({
           <rect className={styles.plankBase} x="0" y={SCENE.boardTop} width="360" height="16" rx="8" />
           <rect className={styles.plank} x="0" y={SCENE.boardTop} width="360" height="11" rx="5.5" />
           <Tiles word={clue} centre={SCENE.left} paint="clue" known={known} hop={cheer} />
-          {/* Held, the word is upright over the tipped board. */}
-          <g className={styles.lift} style={step === "held" ? { transform: `translateY(${-LIFT}px) rotate(${-angle}deg)` } : undefined}>
+          {/* Held, the word is upright over the tipped board, and each block is up in the air (toy.module.css). */}
+          <g className={styles.lift} style={step === "held" ? ({ transform: `rotate(${-angle}deg)`, "--up": `${-LIFT}px` } as CSSProperties) : undefined}>
             <g className={styles.weight}>
               <Tiles word={guess.word} centre={SCENE.right} paint="guess" known={known} hop={cheer} />
             </g>

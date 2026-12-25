@@ -139,15 +139,16 @@
 }
 
 /* A guess's drop (docs/milestones/M28-letter-values.md, 28e). Held, the word floats over its side; landing, it falls in
-   0.18 seconds, thumps, and the board comes level and trembles until the total is told, 1.2 seconds in all (src/app/tilt.tsx,
+   0.18 seconds, a block at a time from the bottom row (28g; --lands, toy.tsx), each thumps, and the board comes level and trembles until the total is told, 1.2 seconds in all (src/app/tilt.tsx,
    BEAT_MS). The floating stops by itself inside 5 seconds (WCAG 2.2 2.2.2). */
 .lift {
   transform-origin: 271px 190px;
   transition: transform 0.25s ease-out;
 }
 
-.weight {
-  transform-origin: 271px 190px;
+/* How high the block is over the board; its own property, so it adds to what the animations do to transform. */
+.guess .tile {
+  transition: translate 0.25s ease-out;
 }
 
 .held .weight {
@@ -155,6 +156,7 @@
 }
 
 .held .guess .tile {
+  translate: 0 var(--up);
   transform-box: fill-box;
   transform-origin: 50% 50%;
   animation: pop 0.16s ease-out;
@@ -164,8 +166,11 @@
   transition: transform 0.18s cubic-bezier(0.6, 0, 1, 0.7);
 }
 
-.landing .weight {
-  animation: thump 0.32s 0.18s ease-out;
+.landing .guess .tile {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: translate 0.18s var(--lands) cubic-bezier(0.6, 0, 1, 0.7);
+  animation: thump 0.32s calc(0.18s + var(--lands)) ease-out;
 }
 
 .landing .board {
@@ -224,7 +229,8 @@
 @media (prefers-reduced-motion: reduce) {
   .board,
   .eyes,
-  .lift {
+  .lift,
+  .guess .tile {
     transition: none;
   }
 
