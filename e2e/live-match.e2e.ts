@@ -43,7 +43,7 @@ async function enter(page: Page, name: string, go: string): Promise<void> {
   await page.getByRole("button", { name: go }).click();
 }
 async function makeRoom(page: Page, name: string): Promise<string> {
-  await page.goto("/live");
+  await page.goto("/live/biggest-fan");
   await enter(page, name, "Make a room");
   await expect(page).toHaveURL(/\/live\/[A-Z]{4}$/);
   const code = page.url().slice(-4);

@@ -41,6 +41,7 @@ html:has(.frame) { scrollbar-gutter: auto; }
 .frame .game { flex: 1; min-width: 0; max-width: 1600px; margin: 0 auto; padding: 0; display: flex; flex-direction: column; position: relative; }
 .frame .ghead { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 16px 0; position: relative; z-index: 2; }
 .frame .wordmark { font: 30px/1 var(--disp); white-space: nowrap; padding: 0 2px 6px; margin-right: auto; }
+.frame a { color: inherit; }
 .frame .iconbtn { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
 .frame .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .frame .unread {

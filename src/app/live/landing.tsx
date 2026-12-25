@@ -1,9 +1,11 @@
 "use client";
 
-// /live: make a room, or join one by its code (docs/milestones/M33-33b-rooms.md, "What a player can do"). Either way the
+// /live/biggest-fan: make a room, or join one by its code (docs/milestones/M33-33b-rooms.md, "What a player can do"),
+// opened from the Live tab, which the way out goes back to (docs/milestones/M33-33e-live-tab.md). Either way the
 // room's own page takes over, which reads the room with the seat the make or the join gave this browser.
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Decor, Outline } from "./crayon";
+import { Decor, Icon, Outline } from "./crayon";
 import { Entry } from "./entry";
 import { GAME_NAME } from "./name";
 import styles from "./live.module.css";
@@ -17,6 +19,15 @@ export function Wordmark() {
   );
 }
 
+// Back to the Live tab, from every page here with no seat to give up.
+export function WayOut() {
+  return (
+    <Link href="/live" className={styles.iconbtn} aria-label="Back to Live">
+      <Icon name="leave" />
+    </Link>
+  );
+}
+
 export function Landing({ siteKey }: { siteKey: string }) {
   const router = useRouter();
   const open = (code: string) => router.push(`/live/${code}`);
@@ -25,6 +36,7 @@ export function Landing({ siteKey }: { siteKey: string }) {
       <Decor />
       <header className={styles.ghead}>
         <Wordmark />
+        <WayOut />
       </header>
       <section className={styles.screen}>
         <Entry siteKey={siteKey} onMade={open} onJoined={(room) => open(room.code)} />

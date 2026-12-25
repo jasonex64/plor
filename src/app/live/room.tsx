@@ -15,7 +15,7 @@ import { Chat } from "./chat";
 import { Decor, Icon, Outline, Portrait } from "./crayon";
 import { PENCIL, SHEET } from "./crayon-lines";
 import { Entry, useVisitor } from "./entry";
-import { Wordmark } from "./landing";
+import { WayOut, Wordmark } from "./landing";
 import { Match, atTable } from "./match";
 import { useMedia } from "./match-parts";
 import { Pad } from "./pad";
@@ -35,6 +35,7 @@ export function RoomScreen({ code, siteKey }: { code: string; siteKey: string })
       <Decor />
       <header className={styles.ghead}>
         <Wordmark />
+        <WayOut />
       </header>
       <section className={styles.screen}>
         {state.at === "join" && (
