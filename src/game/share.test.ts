@@ -93,7 +93,7 @@ describe("letterValuesShareText", () => {
     clue: "triangle",
     target: 16,
     given: { a: 2, n: 2, t: 2 },
-    guesses: totals.map((total, i) => ({ word: `spoiler${i}`, total })),
+    guesses: totals.map((total, i) => ({ word: `spoiler${i}`, total, revealed: { letter: "s", value: 9 } })),
     points,
     values: { a: 2 },
   });

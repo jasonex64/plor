@@ -1,11 +1,11 @@
 -- Tilt's judge (docs/milestones/M28-letter-values.md, 28b), for a player and a guest: a counted guess's total, each refusal, the
--- wait between guesses, the win, and that a day's values are given back only once its run is won.
+-- wait between guesses, the win, the letter each miss after the fifth reveals (28f), and that a day's values are given back only once its run is won.
 begin;
 -- Same preamble as plor_app_role.test.sql: remote runs log in as cli_login_postgres.
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(57);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000e283', 'm28-runs-admin@example.test'),
@@ -21,6 +21,8 @@ select private.approve_puzzle('00000000-0000-0000-0000-00000000e283', jsonb_buil
 insert into private.dictionary_word (word_key, spelling, plain) values
   ('triangle', 'triangle', 'triangle'), ('integral', 'integral', 'integral'), ('zqa', 'zqa', 'zqa'), ('bcd', 'bcd', 'bcd'), ('zqb', 'zqb', 'zqb'),
   ('zzzz', 'zzzz', 'zzzz'), ('bcdfghjk', 'bcdfghjk', 'bcdfghjk'),
+  ('bb', 'bb', 'bb'), ('bbb', 'bbb', 'bbb'), ('bbbb', 'bbbb', 'bbbb'), ('bbbbb', 'bbbbb', 'bbbbb'), ('bbbbbb', 'bbbbbb', 'bbbbbb'),
+  ('zzq', 'zzq', 'zzq'), ('qqz', 'qqz', 'qqz'), ('zq', 'zq', 'zq'), ('cz', 'cz', 'cz'),
   ('zqzqe', 'zqzqé', 'zqzqe') on conflict do nothing;
 
 -- The two judges are one set of rules, so one script runs against both.
@@ -42,6 +44,13 @@ $$;
 create function pg_temp.wait_over() returns void language sql as $$
   update private.letter_guess set created_at = created_at - interval '0.6 seconds';
   update private.guest_letter_guess set created_at = created_at - interval '0.6 seconds';
+$$;
+
+-- What each guess revealed, first to last.
+create function pg_temp.revealed(side text) returns text[] language sql as $$
+  select array_agg(revealed || revealed_value order by guess_no) from (
+    select guess_no, revealed, revealed_value from private.letter_guess where side = 'player' and user_id = (select u from who)
+    union all select guess_no, revealed, revealed_value from private.guest_letter_guess where side = 'guest' and token_hash = (select t from who)) g
 $$;
 
 create function pg_temp.script(side text) returns setof text language plpgsql as $$
@@ -77,14 +86,42 @@ begin
   return next is(pg_temp.kept(side), '1:bcd:6 2:zzzz:20 3:zqzqe:30 4:bcdfghjk:16', side || ': another word of the day''s worth');
   return next is(pg_temp.answer(side) - 'z' - 'q', (select jsonb_object_agg(chr(l), 2) from generate_series(97, 121) l where l <> 113), side || ': wins, and all the values open');
 end $$;
+create function pg_temp.reveals(side text) returns setof text language plpgsql as $$
+declare
+  w text;
+  told text[];
+begin
+  if side = 'player' then delete from private.letter_guess where user_id = (select u from who);
+  else delete from private.guest_letter_guess where token_hash = (select t from who); end if;
+  foreach w in array array['bb', 'bbb', 'bbbb', 'bbbbb', 'bbbbbb'] loop
+    perform pg_temp.guess(side, w);
+    perform pg_temp.wait_over();
+  end loop;
+  return next is(pg_temp.revealed(side), array[null, null, null, null, null]::text[], side || ': the first five misses reveal nothing');
+  foreach w in array array['zzq', 'qqz', 'zq', 'cz', 'zqa'] loop
+    perform pg_temp.guess(side, w);
+    perform pg_temp.wait_over();
+  end loop;
+  told := pg_temp.revealed(side);
+  return next ok(told[6] in ('z5', 'q9'), side || ': the sixth reveals one of its letters, with its value');
+  return next is((select array_agg(l order by l) from unnest(told[6:7]) l), array['q9', 'z5'], side || ': the seventh its other letter, as none is revealed twice');
+  return next is(told[8], null, side || ': a miss whose letters are all known reveals nothing');
+  return next is(told[9], 'c2', side || ': the next new letter is revealed');
+  return next is(told[10], null, side || ': the win reveals none, as it opens them all');
+end $$;
 select pg_temp.script('player');
 select pg_temp.script('guest');
+select pg_temp.reveals('player');
+select pg_temp.reveals('guest');
+select is(pg_temp.revealed('player'), pg_temp.revealed('guest'), 'the same guesses on the same day reveal the same letters to everyone');
+select is((select count(distinct (private.letter_to_reveal(repeat('zq', n), day, 6, '{}')).letter)::int from d, generate_series(1, 20) n), 2, 'which letter it is differs from word to word');
 
 select ok(private.letter_values_answer('00000000-0000-0000-0000-00000000e285', (select day from d)) is null, 'another player''s win opens nothing for you');
 delete from private.guest_run where token_hash = (select t from who);
 select is(pg_temp.kept('guest'), '', 'a deleted guest run takes its guesses with it');
 select ok(not has_table_privilege('plor_app', 'private.letter_guess', 'insert, update, delete')
   and not has_table_privilege('plor_app', 'private.guest_letter_guess', 'insert, update, delete'), 'plor_app writes no guess itself');
+select ok(not has_function_privilege('plor_app', 'private.letter_to_reveal(text,date,int,text[])', 'execute'), 'nor asks for a letter''s value');
 select ok(not has_function_privilege('plor_app', 'private.letter_guess_outcome(text,date,boolean,boolean,timestamptz)', 'execute'), 'nor runs the shared rules, which would tell any word''s total');
 
 select * from finish();

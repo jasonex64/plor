@@ -46,6 +46,13 @@
   line-height: 1;
 }
 
+/* Beside the points it protects, so nothing moves when the last one is used. */
+.free {
+  margin: 0 0 0 auto;
+  color: var(--toy-dim);
+  font-weight: 700;
+}
+
 .form {
   display: flex;
   gap: 8px;
@@ -89,6 +96,11 @@
   color: var(--toy-pencil);
   font-weight: 700;
   text-align: center;
+}
+
+/* A real value, so in ink: the line's pencil is for what the player did. */
+.worth {
+  color: var(--toy-ink);
 }
 
 .done {
@@ -157,9 +169,25 @@
   color: #fff;
 }
 
-/* A real value, given or shown by a win, is in the key's own ink; only a note is pencilled. */
+/* A real value, given, revealed or shown by a win, is in the key's own ink; only a note is pencilled. */
 .key > .told {
   color: inherit;
+}
+
+.fresh {
+  animation: pop 0.4s ease-out;
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fresh {
+    animation: none;
+  }
 }
 
 .key[aria-expanded="true"] {
@@ -221,6 +249,17 @@
   min-width: 1.4em;
   color: var(--toy-dim);
   font-size: 1rem;
+  font-weight: 700;
+}
+
+/* The letter a miss revealed, in ink with the key's outline, as its key shows it. */
+.guesses i {
+  padding: 0 8px;
+  border: 2px solid var(--toy-line);
+  border-radius: 8px;
+  background: var(--toy-card);
+  font-size: 1rem;
+  font-style: normal;
   font-weight: 700;
 }
 

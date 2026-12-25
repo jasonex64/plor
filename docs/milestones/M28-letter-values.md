@@ -1,6 +1,6 @@
 # M28 — Game 3: Tilt, the letter-values game
 
-**Status:** done. 28e, the screen's polish (answers 10 and 11), the last part, merges with #357 (the human, 2026-12-24, asked to merge once checks pass: "yes"). Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else) is merged (#356, 2026-12-24; the human, on a card: "Yes, merge after my db push", live board included), with its three migrations on the hosted database first. The game shows on each day an admin draws and approves.
+**Status:** done with 28f, five free misses and then a letter revealed by each (answer 12), built 2026-12-25; its migration goes to the hosted database before its PR merges. 28e, the screen's polish (answers 10 and 11), is merged (#357; the human, 2026-12-24: "yes"). Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else) is merged (#356, 2026-12-24; the human, on a card: "Yes, merge after my db push", live board included), with its three migrations on the hosted database first. The game shows on each day an admin draws and approves.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -61,6 +61,11 @@ Round 7 (2026-12-24), after playing it on plor.app, among notes on other pages:
 Round 8 (2026-12-24), after seeing 28e: the human asked "should we have the givens be a diff color? or no". Told that teal stood for both today's word and the givens, and offered purple for the givens on the box, the keys and a block's number plate:
 11. "ok sure".
 
+Round 9 (2026-12-25), after friends played it: "i hear complaints tilt is too hard or at least too time consuming to think about if u want a good score", "they feel frustrqted like u have to “sacrifice” guesses to get letter valuds". Offered a reveal on each miss with 3 free misses, either alone, or no change:
+12. "5 free misses and then after each guess reveals a random letter", then, to whether reveals start with the first miss, "yes only after the first 5 do u get reveals".
+
+**What round 9 settles (Claude's reading):** 28f. Misses 1 to 5 cost nothing and reveal nothing; from the 6th on each costs 50 and reveals a letter. Which letters it may be was told to the human without comment: one of the missed word's, not given and not revealed before.
+
 ## The mocks
 Private playable pages with one made-up day (applesauce is 35), each with start, mid game and won, at phone and desktop size, light and dark.
 - **The balance** (now): https://claude.ai/artifact/P3AB6ZazmVmLHF8EtFhfsu, source `docs/research/mocks/m28/balance.html`. A wooden toy: letters are painted blocks on a red board, held up by a wooden bird that looks at the heavier side. The board tilts by how far off the guess was and levels out on a win.
@@ -116,6 +121,11 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - **The player's own values:** a dashed paper slip with a red-brown slanted number on the board, and the running total in the same pencil. A given value is white on a purple plate, one told by a win is on plain paper, and an unknown one is an empty hollow.
 - **The drop:** the typed word floats over its raised side, the bird looking up at it. When the guess counts, it falls and thumps, and the board comes level and trembles the same way whatever the word weighs. Then the total, the arrow, the points and the list show together and the board tips. A win makes the blocks jump. Typing the next word skips the wait; Reduce motion has none of it.
 
+### Free misses and reveals (28f; Claude's design for answer 12)
+- **The pick** is made by the database when it judges the miss, by a hash of the day, the word and the letter: it looks random, and the same guesses on the same day reveal the same letters to everyone. A miss whose letters are all known reveals none, and neither does a win.
+- **Changing the rule** (from which miss, or which letters) is one function, `private.letter_to_reveal`; the free misses are also in `LETTER_VALUES_POINTS`, and a test holds the two together.
+- **On the screen:** "5 free misses" counts down beside the points and goes when they are used. A reveal shows with the miss's total, not before: "D is worth 4" under the word box, a small "D 4" on the guess's line, and the value on the letter's key and blocks, in ink on paper as a win's are. That letter can't be noted any more.
+
 ### Security change (approved, answer 8)
 One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values.
 
@@ -125,7 +135,10 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 
 **As built in 28b:** `plor_app` reads both tables and adds nothing: only the judge writes a guess. Two judges (a player's, a guest's), and two functions that give a run its 26 values once it is won, and nothing before.
 
+**Added in 28f (asked for by answer 12):** from a run's sixth miss, one letter's value leaves the secret table before a win, stored by the judge with the guess, where `plor_app` can read it. No new grant.
+
 ## Acceptance criteria
+- [x] 28f: five misses cost nothing and reveal nothing; each after them costs 50 and reveals one new letter of its word, the same for a player and a guest; no other value shows before a win (SQL, db and e2e tests).
 - [x] The same seed draws the same day, and 1,000 seeds all pass the day's rules (unit test).
 - [x] A guess's total, high or low, opening, and each refusal are right, for a player and a guest (db test).
 - [x] Two guesses sent at once are judged one after the other, and a retry is not counted twice (db test).
@@ -152,6 +165,8 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 | 1.2 s | From a word's fall to its total (28e): 0.18 to fall, level by 0.6, the rest the held breath | Claude, by eye on the film; the human can change it |
 | 16 up; signs 108 × 38; the box 190 × 36 with 54 × 26 blocks | The drawing's new parts, in its 360-wide units (28e) | Claude, to the mock's scale: 16 is the most that keeps a three-row word clear of its sign |
 | 1,000, −50, floor 250 | Points | Claude's proposal, taken by the human "for now", 2026-12-24, answer 5 |
+| 5 | Misses that cost and reveal nothing | human, 2026-12-25, answer 12 |
+| 0.4 s, 1.18 times | A revealed letter's key pops | Claude, by eye |
 
 ## Plan
 One PR each:
@@ -161,6 +176,8 @@ One PR each:
 4. **28d, everywhere else:** guests, Today, the points ledger, boards, feed, share, comments, Me → verify: e2e and db tests.
 
 5. **28e, the screen's polish** (answer 10) → verify: `tilt-notes.test.ts` and `e2e/tilt.e2e.ts` at phone and desktop size, and a film the human sees.
+
+6. **28f, free misses and reveals** (answer 12) → verify: `letter_values_runs.test.sql`, the db tests and `e2e/tilt.e2e.ts`.
 
 The game stays hidden from players until 28d is merged and a day is approved.
 
@@ -172,6 +189,8 @@ The game stays hidden from players until 28d is merged and a day is approved.
 28d: `BOTH_GAMES` (now `ALL_GAMES`), the board's own list of game names, and the streak's rule that left Tilt's days out.
 
 28e: the "?" before a guess and in the running total, the two-column newest-first list, and `knownValue` (now `letterValue`, which says whose number it is).
+
+28f: nothing; the points' rule and the two judges are replaced in place.
 
 28c: nothing. `e2e/looks.ts`'s check that nothing is raised but what can be pressed is its own function, `expectFlat`, so a look with no free-standing drawings can use it.
 
@@ -199,6 +218,7 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | The mock's given letters are teal, as today's word is | Purple (28e) | Answer 11 |
 | The mock's two bare totals over the board | Two signs with "=" or the way to go between them (28e) | Answer 10 |
 | Typed letters land on the board as blocks (the mock) | They float over it, and land when the guess counts (28e) | Answer 10 |
+| "The client never receives a value that isn't given until the run is won" (A run) | From the sixth miss, one letter's value a miss (28f) | Answer 12 |
 | Me shows each game's chart and rarest answers | Best, average, days played and a link, as Fragments' (28d) | A Tilt run has nothing else kept that adds up over days |
 
 ## Evidence
@@ -237,6 +257,24 @@ Run 2026-12-24 in the cloud container, on a built app and a local stack.
 - `e2e/tilt.e2e.ts` at 1280 × 720 and 390 × 844: 11 passed. New in it: the goal and the given letters in the drawing, a noted number drawn unlike a given one, the list's order and sort, and, with the page's clock held, that nothing tells the total before the 1.2 seconds are up, that typing cuts them short, and that Reduce motion has no wait. Its 2 guest tests fail in the container, where Cloudflare's bot check is blocked; CI runs them.
 - The purple (answer 11): `letterValue`'s cases failed first; `e2e/tilt.e2e.ts` holds the box, the keys and the plates to one colour and today's word to another, and the contrast check covers it in light and dark; 933 unit tests and the same 11 passed again. Looked at in both versions and after a win.
 - A film of a whole run at both sizes was looked at frame by frame and sent to the human. Found that way and fixed: a three-row word touched its sign, and a win's true values were in the notes' pencil on the letter keys.
+
+### 28f
+Before building, 2026-12-25:
+- Real runs on the hosted database, read only: one day, 5 runs, won in 1, 2, 7, 8 and 25 guesses, the 8 over 65 minutes. Too few to conclude from.
+- Simulated, 500 days each, as `guess-sim.py`, by a "careful" bot that does all the arithmetic and a "casual" one that does none: 5 or 7 letters given barely helped the casual one (middle 14 guesses to 12 and 10; slowest tenth 46 to 43 and 38). The rule as built, against 28e's:
+
+| | Middle guesses | 90% within | Average points |
+|---|---|---|---|
+| careful, before | 7 | 13 | 693 |
+| careful, 28f | 7 | 10 | 918 |
+| casual, before | 14 | 46 | 501 |
+| casual, 28f | 12 | 21 | 675 |
+
+Run 2026-12-25 in the cloud container, on a built app and a local stack with every migration:
+- `npm test`: 3461 passed. `npm run lint` and `npx tsc --noEmit`: clean. The points, `letterValue` and SQL cases failed first without the code.
+- `npm run test:sql`: 47 files; `letter_values_runs.test.sql`, 57 tests, for a player and a guest. The Tilt, dabloons and streak db tests: 88 passed.
+- `e2e/tilt.e2e.ts` at 1280 × 720 and 390 × 844: 13 passed; the new test and the changed one failed first without the screen. Its 2 guest tests fail in the container, where Cloudflare's bot check is blocked; CI runs them.
+- Looked at in light and dark, at both sizes.
 
 ## Review
 28a, by the `reviewer` agent, 2026-12-24, on `fa68205d`: no defect found in the code.
