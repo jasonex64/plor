@@ -4,6 +4,8 @@
 .dialog {
   box-sizing: border-box;
   width: min(560px, calc(100% - 32px));
+  /* The browser's own cap on a dialog, the window less 38px, would keep it narrower than that on a phone. */
+  max-width: none;
   margin: auto;
   padding: var(--pad-card);
   border: var(--line-card);

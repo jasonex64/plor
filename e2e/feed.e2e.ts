@@ -164,7 +164,8 @@ test("Post opens a writing box over a faded screen, which posts at once and keep
   expect((await box.getByRole("button", { name: "Post", exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(40);
   // 560px wide where the screen has room, else the screen less 16px each side; the text box 160px (the human,
   // 2026-12-25: "the window should be a little bit bigger").
-  expect(Math.round(frame.width)).toBe(Math.min(560, view.width - 32));
+  if (size === "d") expect(Math.round(frame.width)).toBe(560);
+  else expect(Math.round(frame.x)).toBe(16);
   expect((await text.boundingBox())!.height).toBeGreaterThanOrEqual(160);
 
   // Closed by the ×, by Escape and by a tap on the faded screen, the text is kept and focus is back on the card's Post.
