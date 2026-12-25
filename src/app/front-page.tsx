@@ -1,21 +1,30 @@
 "use client";
 
 // The signed-out front page's own part (docs/milestones/M27-front-page.md, 27b; the mock the human said "Yes, you can build
-// it" to, docs/research/mocks/27a/d-tidied.html): the day, once; a tile for each game with a day, the game's colour all over,
-// its name across the top, a picture, one line and the way in; then what an account adds and when the next puzzles start.
+// it" to, docs/research/mocks/27a/d-tidied.html): a tile for each game with a day, the game's colour all over, its name
+// across the top, a picture, one line and the way in. Since 27c (the human, 2026-12-25, of docs/research/mocks/27c:
+// "looks good") the page reads as a landing page: Sign in beside the logo, the day and the time to the next puzzles as
+// two chips over the tiles, then what an account adds, shown as a board with frames on it, and the live games.
 // The tiles read the visitor's own guest runs, as Today's cards read a player's (src/app/today-cards.tsx).
-import { useEffect, useId } from "react";
-import { GAME, GAMES, LETTER_VALUES, SUBSTRINGS, type GameRecord } from "@/platform/game";
+import { useEffect, useId, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import type { FrameId } from "@/dabloons/frames";
+import { GAME, LETTER_VALUES, SUBSTRINGS, type GameRecord } from "@/platform/game";
+import { Avatar } from "./avatar";
 import { ButtonLink } from "./button-link";
 import { useCountdown } from "./countdown";
+import { dayText } from "./day-text";
 import { FrontArt } from "./front-art";
 import { TILE_BUTTON, frontTiles, type Tile } from "./front-tiles";
 import { Emblem } from "./emblem";
+import { FrameArt, framed } from "./frame";
 import { BannerSkeleton, BigScore, NoPuzzleBanner, longDate } from "./game";
 import { gameColour } from "./game-colour";
-import { GameIcon } from "./game-icons";
 import { CLOCK_STEPS, GAME_2_STEPS, HowToPlay, TILT_STEPS } from "./how-to-play";
 import kit from "./kit.module.css";
+import { LiveGames } from "./live-games";
+import { PAGE_BACK } from "./page-back";
+import { PlaceBadge } from "./place-badge";
 import { SIGN_IN_HREF } from "./sign-in-open";
 import { FORWARD } from "./slide";
 import { markToPlay } from "./to-play";
@@ -49,8 +58,15 @@ export function FrontPage({ signInOpen, day, onDayOver }: { signInOpen: boolean;
   const { tiles, front, date } = frontTiles(days);
   return (
     <div className={styles.front}>
-      {/* The day, once for the page (the human, 2026-12-24: "it should be somewhere on the screen that shows one time"). */}
-      {date && <p className={`${kit.chip} ${styles.date}`}>{longDate(date)}</p>}
+      {!signInOpen && <TopSignIn />}
+      {/* The day, once for the page (the human, 2026-12-24: "it should be somewhere on the screen that shows one time"),
+          and beside it when the next puzzles start. */}
+      {date && (
+        <p className={styles.when}>
+          <span className={kit.chip}>{longDate(date)}</span>
+          {tiles.length > 0 && <NextPuzzles key={msToReset} msToReset={msToReset!} />}
+        </p>
+      )}
       {tiles.length === 0 ? (
         // Offbeat's place says so, as Today's does (src/app/today-cards.tsx).
         <section id="offbeat" aria-label={GAME.name}>
@@ -63,12 +79,19 @@ export function FrontPage({ signInOpen, day, onDayOver }: { signInOpen: boolean;
           ))}
         </div>
       )}
-      <div className={styles.under}>
-        <Friends signInOpen={signInOpen} />
-        {tiles.length > 0 && <NextPuzzles key={msToReset} msToReset={msToReset!} />}
-      </div>
+      <Friends signInOpen={signInOpen} date={date} />
+      <Live />
     </div>
   );
+}
+
+// Sign in, at the right end of the logo's line: in the shell's place beside the heading, where a detail page's Back goes
+// (src/app/shell-page.tsx; globals.css, .page-back). The front page has no Back.
+const NO_CHANGES = () => () => {};
+function TopSignIn() {
+  // The place is in the served page, so it is there once this runs in the browser; the server draws nothing.
+  const place = useSyncExternalStore(NO_CHANGES, () => document.getElementById(PAGE_BACK), () => null);
+  return place && createPortal(<ButtonLink href={SIGN_IN_HREF}>Sign in</ButtonLink>, place);
 }
 
 // main: this tile's way in is the page's one raised button.
@@ -103,31 +126,63 @@ function GameTile({ tile: { game, state, points }, main }: { tile: Tile; main: b
   );
 }
 
-// What an account adds, shown: friends' rows as Friends today draws them, a face and the games played, with no names and no
-// points (docs/milestones/M29-declutter.md). A drawing, so it is for the eye only; the heading and the link say it.
-function Friends({ signInOpen }: { signInOpen: boolean }) {
+// What an account adds, shown: a board as the Leaderboard draws it (src/app/leaderboard.tsx, Entries), a place, a face,
+// a name and points, two rows in frames from the shop. A drawing, so it is for the eye only; the heading, the line and
+// the link say it. The names and points are the mock's (docs/research/mocks/27c/build.mjs), nobody's: no player had
+// one of the names on 2026-12-25 (the M27 ticket, 27c, Evidence). The frames are two whose art keeps to the row's own
+// width: Botanical (the mock's first) and Ticket (the human, 2026-12-24: "the ticket and taped note can stay").
+const BOARD: readonly { name: string; points: string; frame: FrameId | null }[] = [
+  { name: "mossy", points: "412", frame: "botanical" },
+  { name: "quietfox", points: "388", frame: null },
+  { name: "dee", points: "351", frame: "ticket" },
+  { name: "you?", points: "", frame: null },
+];
+
+function Friends({ signInOpen, date }: { signInOpen: boolean; date: string | null }) {
   const heading = useId();
   return (
-    <section aria-labelledby={heading} className={`${kit.card} ${styles.friends}`}>
-      <h2 id={heading}>Better with friends</h2>
-      <ul aria-hidden="true" className={styles.rows}>
-        {[GAMES, [GAME, SUBSTRINGS]].map((played, i) => (
-          <li key={i}>
-            <span className={styles.face} />
-            <span className={styles.name} />
-            <span className={styles.icons}>
-              {played.map((game) => (
-                <GameIcon key={game.id} game={game.id} />
-              ))}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {!signInOpen && (
-        <p className={styles.signIn}>
-          <ButtonLink href={SIGN_IN_HREF}>Sign in to see how your friends did</ButtonLink>
-        </p>
-      )}
+    <section aria-labelledby={heading} className={styles.band}>
+      <div className={styles.say}>
+        <h2 id={heading}>Better with friends</h2>
+        <p>Add your friends and see who won the day. Keep a streak, earn dabloons, and spend them on a frame for your name.</p>
+        {!signInOpen && (
+          <p>
+            <ButtonLink href={SIGN_IN_HREF}>Sign in to see how your friends did</ButtonLink>
+          </p>
+        )}
+      </div>
+      <div aria-hidden="true" className={`${kit.card} ${styles.show}`}>
+        <div className={kit.head}>
+          <p className={styles.title}>Leaderboard</p>
+          {date && <span className={kit.chip}>{dayText(date)}</span>}
+        </div>
+        <ol className={`${kit.rows} ${styles.rows}`}>
+          {BOARD.map((row, i) => (
+            <li key={row.name} {...framed(`${kit.row} ${kit.board}`, row.frame)}>
+              <PlaceBadge place={i + 1} />
+              <Avatar name={row.name} />
+              <span className={`${kit.grow} ${styles.name}`}>{row.name}</span>
+              <b>{row.points}</b>
+              <FrameArt frame={row.frame} />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+// The live games, which need no account (the human, 2026-12-24: "You don't need to sign in, but you could"): the Live
+// tab's own tiles and its card to join a room (src/app/live-games.tsx), under a heading and one line.
+function Live() {
+  const heading = useId();
+  return (
+    <section aria-labelledby={heading} className={styles.liveBand}>
+      <div className={styles.say}>
+        <h2 id={heading}>Friends over? Play live</h2>
+        <p>Make a room, share the code, and play together on your phones.</p>
+      </div>
+      <LiveGames />
     </section>
   );
 }
@@ -135,18 +190,14 @@ function Friends({ signInOpen }: { signInOpen: boolean }) {
 // Nothing to do at zero: the page's own timer moves it to the new day.
 const NOTHING = () => {};
 
-// When every game's next puzzle starts, once for the page, as the tiles carry no countdown of their own.
+// When every game's next puzzle starts, once for the page, as the tiles carry no countdown of their own: a chip beside
+// the day's.
 function NextPuzzles({ msToReset }: { msToReset: number }) {
-  const heading = useId();
   const total = Math.ceil(useCountdown(msToReset, NOTHING) / 1000);
   const two = (n: number) => String(n).padStart(2, "0");
   return (
-    <section aria-labelledby={heading} className={kit.card}>
-      <h2 id={heading}>Next puzzles in</h2>
-      <p role="timer" className={styles.clock}>
-        {Math.floor(total / (60 * 60))}:{two(Math.floor(total / 60) % 60)}:{two(total % 60)}
-      </p>
-      <p className={styles.note}>Midnight Pacific, every day.</p>
-    </section>
+    <span role="timer" className={kit.chip}>
+      Next puzzles in {Math.floor(total / (60 * 60))}:{two(Math.floor(total / 60) % 60)}:{two(total % 60)}
+    </span>
   );
 }

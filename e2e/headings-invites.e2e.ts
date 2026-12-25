@@ -24,7 +24,7 @@ test.afterAll(async () => {
   await DB.end();
 });
 
-const INTRO = "Plor is a small site with three daily word games.";
+const INTRO = "Everyone gets the same puzzles. Play right now, no account needed.";
 
 // What the browser says when the page may not write to the clipboard (MDN, Clipboard.writeText: NotAllowedError).
 const refuseClipboard = (page: Page) =>

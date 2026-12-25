@@ -8,9 +8,12 @@
   gap: 16px;
 }
 
-/* The day, once, at the page's right. */
-.date {
-  align-self: flex-end;
+/* The day, once, and the time to the next puzzles: two chips under the headline (docs/research/mocks/27c/lp.css,
+   .lp-when). */
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
 }
 
@@ -162,67 +165,57 @@
   }
 }
 
-/* Under the tiles: the friends card twice the countdown's width, side by side from 640px, as the tiles. */
-.under {
+/* Under the tiles, two bands with room above them (docs/research/mocks/27c/lp.css, .lp-band, .lp-live: 28px, and 44px
+   from 700px, less the page's own 16px gap). What an account adds: the words, and beside them from 700px the board. */
+.band,
+.liveBand {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: center;
   gap: 16px;
+  margin-top: 12px;
 }
 
-@container (min-width: 640px) {
-  .under {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+@container (min-width: 700px) {
+  .band,
+  .liveBand {
+    margin-top: 28px;
+  }
+
+  .band {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 32px;
   }
 }
 
+.say > h2 {
+  margin: 0 0 6px;
+  font-size: var(--text-display);
+  line-height: 1.15;
+}
+
+.say > p {
+  max-width: 36ch;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.say > p > a {
+  margin: 0;
+}
+
+/* The board's name, as a card's heading is drawn (kit.module.css); a paragraph, as the whole card is for the eye. */
+.title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 800;
+}
+
 .rows {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   margin: 0;
   padding: 0;
-  list-style: none;
-}
-
-.rows > li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-/* A face and a name, drawn blank: nobody's. */
-.face {
-  flex: none;
-  width: 1.875rem;
-  height: 1.875rem;
-  border-radius: 50%;
-  background: var(--soft-strong);
 }
 
 .name {
-  width: 5.5rem;
-  height: 0.625rem;
-  border-radius: 0.3125rem;
-  background: var(--line);
-}
-
-.icons {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-
-.signIn {
-  margin-top: auto;
-}
-
-.clock {
-  font-size: var(--text-display);
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.note {
-  color: var(--muted);
-  font-size: var(--text-note);
+  font-weight: 700;
 }
