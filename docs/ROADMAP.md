@@ -232,6 +232,11 @@ These are non-blocking items found during work or review. Record each one here *
 - `src/app/live/entry.tsx`: a name the server refuses is still what the next room's field starts from.
 - *Unverified:* a host whose tab has been hidden for some minutes may be slowed by the browser to one heartbeat a minute, and so lose the host's crown.
 
+**For M34** (34i's review, 2026-12-25)
+- `PaymentReason` (`src/dabloons/dabloons.ts`) has no `founder`; the pop-up never gets that row, which the migration marks as shown.
+- A player's own comment is plain until the thread is read again after Undo's time, then gains its frame and the frame's 22px of room (answer 24).
+- A sighted player has no text of a week's points day by day since Show standings replaced Show table; the table is read by screen readers alone.
+
 **For M34** (34h's review, 2026-12-25)
 - The founder's migration writes no row, and never runs again, if no profile is named `jasonex64` on the day it runs; after the merge the row is read back through the connector.
 - `shop.plor-app.db.test.ts`, "is never sold", would nearly always pass without the rotation's filter; `rotation.test.ts` is the real guard.

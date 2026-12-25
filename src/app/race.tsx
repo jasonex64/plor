@@ -1,12 +1,13 @@
 "use client";
 
-// A week's race on the leaderboard's Graph view, and its table (docs/milestones/M14-14b-14-leaderboard-graph.md):
+// A week's race on the leaderboard's Graph view, and its numbers as a table (docs/milestones/M14-14b-14-leaderboard-graph.md):
 // every player's running total on each day that's over. The graph is drawn at the width it shows at, so its 12px text
 // stays 12px; a tap or click anywhere picks the nearest line on that day (answer 24). The table is the graph's long
-// description, open to everyone (WAI Complex Images, "Long descriptions"; answer 17).
+// description (WAI Complex Images, "Long descriptions"; answer 17), kept for screen readers alone since Show standings
+// took its place on the page (M34 34i).
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Week } from "@/friends/leaderboard";
-import { layout, summary, type RacePlayer } from "./race-layout";
+import { layout, running, summary, type RacePlayer } from "./race-layout";
 import { useMinWidth } from "./min-width";
 import styles from "./race.module.css";
 
@@ -93,6 +94,37 @@ export function Race({ label, week, picked, onPick }: { label: string; week: Wee
         </svg>
       )}
     </div>
+  );
+}
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+// The running totals by place, a dash on a day the viewer is still playing (answer 28): what the graph draws, as text.
+export function RaceTable({ label, week }: { label: string; week: Week }) {
+  return (
+    <table className="sr-only">
+      <caption>{label}, running totals by day</caption>
+      <thead>
+        <tr>
+          <th scope="col">Player</th>
+          {DAYS.slice(0, week.days).map((d) => (
+            <th key={d} scope="col">
+              {d}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {week.entries.map((e) => (
+          <tr key={e.username}>
+            <th scope="row">{e.you ? "You" : e.name}</th>
+            {running(e.daily).map((sum, i) => (
+              <td key={i}>{week.hidden.includes(i) ? "–" : sum}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

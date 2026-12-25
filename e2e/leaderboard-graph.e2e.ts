@@ -232,6 +232,12 @@ test("the Friends leaderboard switches to each week's race; a tap or Find picks 
   await expect(week(page, "Last week").getByRole("listitem")).toHaveCount(0);
   await show.click();
   await expect(week(page, "Last week").getByRole("button", { name: "Hide standings" })).toHaveAttribute("aria-expanded", "true");
+  // The graph's numbers stay as a table for screen readers (WAI Complex Images, "Long descriptions"), off the page.
+  const table = week(page, "Last week").getByRole("table");
+  await expect(table.getByRole("columnheader")).toHaveText(["Player", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+  await expect(table.getByRole("row").nth(1)).toHaveText(["Ana", "5", "11", "14", "18", "24", "31", "36"].join(""));
+  await expect(table.getByRole("row").nth(2)).toHaveText(["You", "4", "7", "13", "18", "22", "28", "35"].join(""));
+  expect((await table.boundingBox())!.width).toBeLessThanOrEqual(1);
   const rows = week(page, "Last week").getByRole("listitem");
   await expect(rows.nth(0)).toContainText("Ana");
   await expect(rows.nth(0)).toContainText("36");
@@ -274,7 +280,7 @@ test("a name typed in full that starts others picks it and still lists them all"
   await expect.poll(() => texts(last)).toContain("Bea 12");
 });
 
-test("a day the viewer is still playing is flat, struck through and noted, and left out of the standings (answer 28)", async ({ browser }) => {
+test("a day the viewer is still playing is flat, struck through and noted, and '–' in the table (answer 28)", async ({ browser }) => {
   test.slow();
   const page = await (await browser.newContext({ viewport: PHONE })).newPage();
   const viewer = await withFriends(page, "gh");
@@ -307,4 +313,5 @@ test("a day the viewer is still playing is flat, struck through and noted, and l
   await expect(week(page, "Last week")).toContainText("Wednesday's points are hidden until you finish that run.");
   await week(page, "Last week").getByRole("button", { name: "Show standings" }).click();
   await expect(week(page, "Last week").getByRole("listitem").first()).toContainText("33");
+  await expect(week(page, "Last week").getByRole("table").getByRole("row").nth(1)).toHaveText(["Ana", "5", "11", "–", "15", "21", "28", "33"].join(""));
 });

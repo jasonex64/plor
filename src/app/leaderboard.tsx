@@ -23,7 +23,7 @@ import { dayText } from "./day-text";
 import { FindPlayer } from "./find-player";
 import { errorText } from "./messages";
 import { useOpen } from "./open";
-import { Race, hiddenText } from "./race";
+import { Race, RaceTable, hiddenText } from "./race";
 import raceStyles from "./race.module.css";
 import { Line, Skeleton } from "./skeleton";
 
@@ -370,6 +370,7 @@ function Standings(props: { label: string; week: Week; graph: boolean; picked: s
       {graph && week.days === 0 && <p className={raceStyles.empty}>The first points arrive Tuesday, once Monday is over.</p>}
       {drawn && <Race label={label} week={week} picked={picked} onPick={onPick} />}
       {drawn && week.hidden.length > 0 && <p className={styles.note}>{hiddenText(week.hidden)}</p>}
+      {drawn && <RaceTable label={label} week={week} />}
       {drawn && table && <Entries entries={week.entries} />}
     </section>
   );

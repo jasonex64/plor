@@ -184,7 +184,7 @@ test("a friend and a group member see the frame round the player's row and on th
   await DB.query("insert into private.dabloon_purchase (user_id, frame, price) values ($1, 'founder', 0)", [viewer]);
   await DB.query("update private.profile set frame = 'founder' where user_id = $1", [viewer]);
   const long = "Framed words that run on for a while so the comment takes more than one line on a phone, as real ones do.";
-  for (const [body, thread] of [["Framed in the feed", null], [long, group]]) {
+  for (const [body, thread] of [["Framed in the feed", null], ["Framed first", group], [long, group]]) {
     await DB.query(
       "insert into private.comment (user_id, game_id, puzzle_date, body, group_id) select user_id, game_id, puzzle_date, $2, $3 from private.run where user_id = $1 and puzzle_date = private.today() limit 1",
       [viewer, body, thread],
@@ -199,7 +199,27 @@ test("a friend and a group member see the frame round the player's row and on th
   const [row, words] = [(await inThread.boundingBox())!, (await inThread.getByText(long).boundingBox())!];
   expect(words.x).toBeGreaterThanOrEqual(row.x);
   expect(words.x + words.width).toBeLessThanOrEqual(row.x + row.width);
+  // A framed comment's menu opens over the framed comment after it: Delete can be pressed.
+  const firstOne = comments.locator("li[data-frame=founder]").filter({ hasText: "Framed first" });
+  await firstOne.locator("button[aria-expanded]").click();
+  await firstOne.getByRole("button", { name: "Delete" }).click();
+  await expect(firstOne).toHaveCount(0);
   await noSideScroll(page);
+  // The founder's dabloons (34i): a count in the millions stays on one line in its pill, down to the narrowest phone.
+  await DB.query(
+    "with paid as (insert into private.dabloon_ledger (user_id, reason, day, amount) values ($1, 'founder', private.today(), 9999999) returning id) insert into private.dabloon_seen (user_id, payment_id) select $1, id from paid on conflict (user_id) do update set payment_id = excluded.payment_id",
+    [viewer],
+  );
+  const size = page.viewportSize()!;
+  if (size.width < 600) await page.setViewportSize({ width: 320, height: size.height });
+  await page.goto("/");
+  const purse = page.locator("[data-purse]").filter({ visible: true }).filter({ hasText: /^\d{1,2},\d{3},\d{3} dabloons$/ });
+  await expect(purse).toBeVisible();
+  // 1.875rem, the pill's one line (shell.module.css, .streak).
+  expect((await purse.boundingBox())!.height).toBeLessThanOrEqual(31);
+  expect(await purse.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await noSideScroll(page);
+  await page.setViewportSize(size);
   await page.goto("/");
   await expect(page.locator("[data-frame=founder]").filter({ hasText: "Framed in the feed" }).filter({ visible: true }).locator("> span[aria-hidden]:last-child")).toBeVisible();
   await noSideScroll(page);
