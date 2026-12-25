@@ -76,6 +76,8 @@ const MESSAGES: Record<string, string> = {
   comment_not_found: "That comment is already gone.",
   // Reports (docs/milestones/M08-comments-and-reactions.md, 8c).
   report_own: "That's your own comment. You can delete it instead.",
+  // Profiles (docs/milestones/M39-report-a-profile.md): another admin got there first.
+  report_not_found: "That report has already been handled.",
   no_puzzle_today: "There's no puzzle today yet. Check back later.",
   no_run: "Start today's puzzle first.",
   run_over: "This run is already over.",

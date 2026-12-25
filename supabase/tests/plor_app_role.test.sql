@@ -98,6 +98,8 @@ select is(pg_temp.grants('plor_app'), array[
   'private.dabloon_purchase insert', 'private.dabloon_purchase select',
   'private.dabloon_seen insert', 'private.dabloon_seen select', 'private.dabloon_seen update',
   'private.day_of(timestamp with time zone) execute',
+  -- An admin's decision on a reported profile, with its record (M39).
+  'private.decide_reported_profile(uuid,uuid,boolean) execute',
   -- Deleting your own account (M12 12c, A7): one guarded function, never Auth's table.
   'private.delete_account(uuid,text) execute',
   'private.delete_reported_comment(uuid,bigint) execute',
@@ -186,6 +188,9 @@ select is(pg_temp.grants('plor_app'), array[
   'private.profile.skip_game_screen update', 'private.profile.theme update', 'private.profile.user_id insert',
   'private.profile.username insert',
   'private.profile.username update',
+  -- Reports of a profile (M39): a player reports, the routes read; only the guarded function above deletes them or records a decision.
+  'private.profile_decision select',
+  'private.profile_report insert', 'private.profile_report select',
   'private.purge_guest_days() execute', 'private.purge_live_rooms() execute',
   'private.puzzle select',
   -- The status view and the answer trigger compute each question's deadline as plor_app (M04 13c-2), from when it

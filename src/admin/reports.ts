@@ -26,10 +26,34 @@ export async function listReports(db: Db): Promise<ReportedComment[]> {
   return rows.map(({ first, ...r }) => ({ ...r, firstReportedAt: first.toISOString() }));
 }
 
-// An admin's decision on a reported comment: deleted, or kept (shown again to everyone but its reporters). at is when;
+// A profile with a waiting report (docs/milestones/M39-report-a-profile.md), as it is now: the player may have changed it since.
+export type ReportedProfile = { userId: string; username: string; displayName: string | null; bio: string | null; reports: number; firstReportedAt: string };
+
+// Oldest first report first, as with comments.
+export async function listReportedProfiles(db: Db): Promise<ReportedProfile[]> {
+  const { rows } = await db.query<Omit<ReportedProfile, "firstReportedAt"> & { first: Date }>(
+    `select p.user_id::text as "userId", p.username::text as username, p.display_name as "displayName", p.bio,
+            count(*)::int as reports, min(r.created_at) as first
+     from private.profile_report r
+     join private.profile p on p.user_id = r.reported_id
+     group by p.user_id
+     order by min(r.created_at), p.user_id`,
+  );
+  return rows.map(({ first, ...r }) => ({ ...r, firstReportedAt: first.toISOString() }));
+}
+
+// Answers a profile's reports: clear removes its display name and bio, otherwise it stays as it is; either is recorded, by one
+// guarded function (supabase/migrations/20261225190000_profile_reports.sql). A profile with no waiting report is a 404.
+export async function decideReportedProfile(db: Db, adminId: string, playerId: string, clear: boolean): Promise<void> {
+  const { rows } = await db.query<{ decided: boolean }>("select private.decide_reported_profile($1, $2, $3) as decided", [adminId, playerId, clear]);
+  if (!rows[0].decided) throw new AppError("report_not_found", STATUS.notFound);
+}
+
+// An admin's decision on a reported comment: deleted, or kept (shown again to everyone but its reporters); or on a reported
+// profile: its name and bio cleared, or kept. author is whose it is, and body what it said. at is when;
 // admin and author are current usernames; admin is null for an admin with no profile (admins are added by user ID, and
 // need none), so adminId always says who.
-export type Decision = { id: string; decision: "deleted" | "kept"; at: string; adminId: string; admin: string | null; author: string; body: string };
+export type Decision = { id: string; decision: "deleted" | "kept" | "profile_cleared" | "profile_kept"; at: string; adminId: string; admin: string | null; author: string; body: string };
 
 // Newest first. Every record: the beta is small, and a page size would be a human number (12d, Numbers).
 export async function listDecisions(db: Db): Promise<Decision[]> {
@@ -38,9 +62,13 @@ export async function listDecisions(db: Db): Promise<Decision[]> {
             w.username::text as author, d.body
      from (select 'deleted' as decision, comment_id, deleted_at as at, admin_id, author_id, body from private.comment_deletion
            union all
-           select 'kept', comment_id, kept_at, admin_id, author_id, body from private.comment_keep) d
+           select 'kept', comment_id, kept_at, admin_id, author_id, body from private.comment_keep
+           union all
+           select case when cleared then 'profile_cleared' else 'profile_kept' end, id, decided_at, admin_id, player_id,
+                  coalesce(nullif(concat_ws(' · ', 'Name: ' || display_name, 'Bio: ' || bio), ''), 'No display name or bio')
+           from private.profile_decision) d
      left join private.profile a on a.user_id = d.admin_id
-     -- A comment's author always has a profile: the comment hangs off their run.
+     -- An author always has a profile: a comment hangs off their run, and a reported profile is one.
      join private.profile w on w.user_id = d.author_id
      order by d.at desc, d.decision, d.comment_id desc`,
   );
