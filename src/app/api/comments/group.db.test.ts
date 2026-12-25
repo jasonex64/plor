@@ -100,7 +100,7 @@ describe("a group's thread", () => {
     useSession(B.session);
     expect(await thread(`?group=${club}`)).toEqual({
       status: 200,
-      body: { ok: true, thread: { date: today, played: [], canPost: false, comments: [] } },
+      body: { ok: true, thread: { date: today, played: [], canPost: false, canReact: false, comments: [] } },
     });
     expect(await post("too early", club)).toEqual({ status: 409, body: { ok: false, error: "not_finished" } });
   });
@@ -141,11 +141,11 @@ describe("a group's thread", () => {
     expect(await thread("?group=00000000-0000-0000-0000-000000000001")).toEqual(notFound);
   });
 
-  it("keeps past days read-only (M08 D6)", async () => {
+  it("takes no post on a past day, but reactions (M08 D6; DECISIONS.md, 2026-12-25)", async () => {
     useSession(A.session);
     expect(await thread(`?group=${club}&date=${yesterday}`)).toEqual({
       status: 200,
-      body: { ok: true, thread: { date: yesterday, played: [], canPost: false, comments: [] } },
+      body: { ok: true, thread: { date: yesterday, played: [], canPost: false, canReact: true, comments: [] } },
     });
     expect(await post("late", club, yesterday)).toEqual({ status: 409, body: { ok: false, error: "day_past" } });
   });

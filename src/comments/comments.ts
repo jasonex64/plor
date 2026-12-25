@@ -2,7 +2,7 @@
 // thread, seen by the author and their friends, and each group's own, which its members share (M10 10d; G4). A comment is
 // the day's, not a game's, and shows which games its author has finished that day. Anyone who may see a thread reads it
 // before playing (the human, 2026-12-24: "you should be able to see comments for all the games"); posting waits until the
-// player has finished a game today, and past days are read-only (D6). The length rule is the database's check (D1). A
+// player has finished a game today, and past days take no new comments (D6), only reactions (canReact). The length rule is the database's check (D1). A
 // comment the viewer reported is hidden from them (8c, D5).
 import { DatabaseError } from "pg";
 import type { FrameId } from "@/dabloons/frames";
@@ -23,8 +23,8 @@ import { STATUS } from "@/lib/status";
 export type Comment = { id: string; username: string; name: string; frame: FrameId | null; body: string; createdAt: string; played: BoardGame[]; reactions: Reactions };
 
 // played: the games the viewer has finished that day, so a comment they post shows its icons before the server has it.
-// canPost: the day is today and they have finished one.
-export type Thread = { date: string; played: BoardGame[]; canPost: boolean; comments: Comment[] };
+// canReact: they have finished one of today's games, whatever day this is. canPost: the same, and the day is today.
+export type Thread = { date: string; played: BoardGame[]; canPost: boolean; canReact: boolean; comments: Comment[] };
 
 // The games a player has finished on a day, each an SQL expression; statuses is the parameter holding FINISHED.
 export const playedSql = (userId: string, date: string, statuses: string) =>
@@ -54,13 +54,14 @@ const inThreadSql = (group: string) => `(${group}::uuid is null or ${memberSql("
 // A day's thread, oldest first: the friends thread, or a group's (its ID, which the route checks). date is a calendar
 // date (the route checks it); none means today. A group the viewer isn't in is the group page's 404.
 export async function getThread(db: Db, viewerId: string, date: string | null, group: string | null): Promise<Thread> {
-  const { rows: day } = await db.query<{ date: string; today: boolean; future: boolean; played: BoardGame[]; member: boolean }>(
+  const { rows: day } = await db.query<{ date: string; today: boolean; future: boolean; played: BoardGame[]; can_react: boolean; member: boolean }>(
     `select d::text as date, d = private.today() as today, d > private.today() as future,
-            ${playedSql("$1", "d", "$4")} as played, ${inThreadSql("$3")} as member
+            ${playedSql("$1", "d", "$4")} as played,
+            cardinality(${playedSql("$1", "private.today()", "$4")}) > 0 as can_react, ${inThreadSql("$3")} as member
      from (select coalesce($2::date, private.today()) as d) as day`,
     [viewerId, date, group, FINISHED],
   );
-  const { today, future, played, member } = day[0];
+  const { today, future, played, can_react: canReact, member } = day[0];
   if (!member) throw new AppError("group_not_found", STATUS.notFound);
   if (future) throw new AppError("bad_request", STATUS.badRequest, "date");
 
@@ -76,7 +77,7 @@ export async function getThread(db: Db, viewerId: string, date: string | null, g
     [viewerId, day[0].date, group, FINISHED],
   );
   const reactions = await commentReactions(db, viewerId, rows.map((r) => r.id));
-  return { date: day[0].date, played: inOrder(played), canPost: today && played.length > 0, comments: rows.map((r) => toComment(r, reactions.get(r.id) ?? NO_REACTIONS)) };
+  return { date: day[0].date, played: inOrder(played), canPost: today && canReact, canReact, comments: rows.map((r) => toComment(r, reactions.get(r.id) ?? NO_REACTIONS)) };
 }
 
 // Posts to today's thread: the friends thread, or a group's (its ID, which the route checks). The page names the day it
@@ -128,8 +129,8 @@ export async function deleteComment(db: Db, userId: string, id: string): Promise
 }
 
 // Reports someone else's comment that the player can see: a friend's, or one in a group they're in. It's hidden from
-// them at once, and listed for admins (D5). Reporting it again changes nothing. Past days too: D6 makes them read-only
-// for talking, and a report isn't talking.
+// them at once, and listed for admins (D5). Reporting it again changes nothing. Past days too: D6 closes them
+// to new comments, and a report isn't one.
 export async function reportComment(db: Db, userId: string, id: string): Promise<void> {
   let rows: { own: boolean }[];
   try {
