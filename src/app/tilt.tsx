@@ -4,7 +4,7 @@
 // box, the 26 letters with the player's notes, and the guesses. The server judges each guess and says its total; the page
 // is sent a value that isn't given only once a miss reveals it or the run is won. No clock, so the run waits as long as the player likes.
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState, type FormEvent } from "react";
 import type { GuessOutcome, LetterValuesRun } from "@/game/letter-values-state";
 import { freeMissesLeft } from "@/game/letter-values-scoring";
 import { letterValuesShareText } from "@/game/share";
@@ -29,6 +29,7 @@ import { lessMotion } from "./shown";
 import { LoadingStatus } from "./skeleton";
 import { BACK } from "./slide";
 import { ALPHABET, VALUES, keepNotes, letterValue, listed, loadNotes, noted, runningTotal, toggleNote, type GuessOrder, type Notes } from "./tilt-notes";
+import { hopping, keepSoundOn, landing as landingHits, loadSoundOn, play, tipping, typing, wakeSound, type Hit } from "./tilt-sound";
 import styles from "./tilt.module.css";
 import { Balance, StartBalance, Toy, Way, type Step } from "./toy";
 
@@ -111,6 +112,7 @@ export function TiltGame({
   const [starting, setStarting] = useState(false);
   const start = async () => {
     setStarting(true);
+    wakeSound();
     try {
       const token = family === "guest" ? await botCheck!() : null;
       setRun((await api<RunResponse>(routes.start, { method: "POST", body: startBody(family, token) })).run);
@@ -210,6 +212,10 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   const hurry = useRef<(() => void) | null>(null);
   const [order, setOrder] = useState<GuessOrder>("order");
   const orderName = useId();
+  const [soundOn, setSoundOn] = useState(loadSoundOn);
+  const sound = (hits: Hit[]) => {
+    if (soundOn) play(hits);
+  };
   const box = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   // One guess at a time: a ref, as two Enters in one tick must see it.
@@ -237,7 +243,9 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   // The word drops and the board trembles before the result shows. Typing the next word cuts it short, and with Reduce motion
   // on there is none.
   function beat(sent: string): Promise<void> {
-    if (lessMotion() || box.current?.value !== sent) return Promise.resolve();
+    if (box.current?.value !== sent) return Promise.resolve();
+    sound(landingHits(tryKey(sent).length, !lessMotion()));
+    if (lessMotion()) return Promise.resolve();
     setWhy(null);
     setLanding(tryKey(sent));
     setText("");
@@ -246,6 +254,24 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
       setTimeout(resolve, BEAT_MS);
     });
   }
+
+  // A guess's total has just been told: the board tips, or the blocks jump for a win. Only one made here: a page opened on a
+  // run says nothing, and neither does one the app kept hidden and brings back.
+  const told = useRef(run.guesses.length);
+  const tell = useEffectEvent(() => {
+    if (run.status !== "won") sound(tipping());
+    else if (!lessMotion()) sound(hopping([run.clue!, tryKey(run.guesses.at(-1)!.word)]));
+  });
+  useEffect(() => {
+    if (run.guesses.length > told.current) tell();
+    told.current = run.guesses.length;
+  }, [run.guesses.length]);
+
+  const toggleSound = () => {
+    setSoundOn(!soundOn);
+    keepSoundOn(!soundOn);
+    if (!soundOn) play(typing(1));
+  };
 
   const mark = (letter: string, value: number) => {
     const next = toggleNote(notes, letter, value);
@@ -267,7 +293,7 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   const compared = last && (last.total === target ? "balanced" : last.total < target ? "too low" : "too high");
   const lastSaid = last && `${last.word} weighs ${last.total}, ${compared}.`;
   return (
-    <>
+    <div onClick={wakeSound} onKeyDown={wakeSound}>
       <div className={styles.top}>
         <h2 ref={title} tabIndex={-1} className={styles.title}>
           {LETTER_VALUES.name}
@@ -283,6 +309,15 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
           {run.points}
           <span className="sr-only"> points</span>
         </p>
+        {/* Nothing sounds on the result. */}
+        {onDone && (
+          <button type="button" className={`${kit.close} ${styles.sound}`} aria-label="Sound" aria-pressed={soundOn} onClick={toggleSound}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />
+              <path d={soundOn ? "M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" : "M16 9.5l5 5M21 9.5l-5 5"} />
+            </svg>
+          </button>
+        )}
       </div>
       <div className={styles.columns}>
         <div>
@@ -294,6 +329,8 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
                 ref={box}
                 value={text}
                 onChange={(e) => {
+                  const letters = tryKey(e.target.value).length;
+                  if (letters > tryKey(text).length) sound(typing(letters));
                   setText(e.target.value);
                   hurry.current?.();
                 }}
@@ -363,7 +400,7 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
           </ul>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

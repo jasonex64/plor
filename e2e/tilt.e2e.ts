@@ -13,7 +13,7 @@ const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const ADMIN = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 1 });
 // Every letter is worth 2, but z 5 and q 9: "triangle" is 16.
 const VALUES = { ...Object.fromEntries([..."abcdefghijklmnopqrstuvwxyz"].map((l) => [l, 2])), z: 5, q: 9 };
-const WORDS = ["zqzqb", "zbzb", "zqa", "zan"];
+const WORDS = ["zqzqb", "zqqz", "zbzb", "zqa", "zan"];
 let today = "";
 const GUESSED = "insert into private.letter_guess (user_id, puzzle_date, guess_no, word_key, word, total) values ($1, $2::date, $3, $4, $4, $5)";
 
@@ -301,6 +301,88 @@ test("a word that counts lands and holds its breath before its total shows, unle
   await waited();
   await guess(page, "zqa");
   await expect(guesses(page)).toHaveCount(3);
+});
+
+// The sounds (28g), as the page asks the browser for them: how long each recording is, and when it starts.
+test("each letter typed taps, a word knocks in one block at a time whatever it weighs, the board creaks as it tips, and the speaker turns it all off", { tag: "@visual" }, async ({ page }, info) => {
+  await addDay();
+  await page.addInitScript(() => {
+    const heard: { long: number; wait: number }[] = [];
+    Object.assign(window, { heard });
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (when = 0, ...rest) {
+      heard.push({ long: this.buffer!.duration, wait: when - this.context.currentTime });
+      start.call(this, when, ...rest);
+    };
+  });
+  // What was asked for since the last look: the knocks' waits in seconds, and how many creaks (0.8 seconds, a knock is 0.3).
+  const heard = async () => {
+    const all = await page.evaluate(() => (window as unknown as { heard: { long: number; wait: number }[] }).heard.splice(0));
+    return { knocks: all.filter((s) => s.long < 0.5).map((s) => Math.round(s.wait * 100) / 100), creaks: all.filter((s) => s.long >= 0.5).length };
+  };
+  await page.goto("/");
+  await signInAndPick(page, `tiltq${info.project.name[0]}`);
+  const loaded = page.waitForResponse("**/sounds/tilt/creak.wav");
+  await page.goto(LETTER_VALUES.path);
+  await start(page).click();
+  expect((await loaded).ok()).toBe(true);
+  const speaker = game(page).getByRole("button", { name: "Sound", exact: true });
+  await expect(speaker).toHaveAttribute("aria-pressed", "true");
+  const box = page.getByLabel("Your word");
+  await box.click();
+  // The recordings are ready once a letter is heard.
+  await expect(async () => {
+    await box.fill("");
+    await box.pressSequentially("z");
+    expect((await heard()).knocks).toEqual([0]);
+  }).toPass();
+  await box.pressSequentially("qzqb");
+  expect(await heard()).toEqual({ knocks: [0, 0, 0, 0], creaks: 0 });
+  await box.press("Backspace");
+  await box.fill("");
+  expect(await heard()).toEqual({ knocks: [], creaks: 0 });
+
+  // Two words of four letters, one too high and one too low: they land alike, then the board tips.
+  const lands = [0.18, 0.25, 0.32, 0.39];
+  await guess(page, "zqqz");
+  await expect(guesses(page)).toHaveCount(1);
+  const high = await heard();
+  expect(high).toEqual({ knocks: [0, ...lands], creaks: 1 });
+  await waited();
+  await guess(page, "zbzb");
+  await expect(guesses(page)).toHaveCount(2);
+  expect(await heard()).toEqual(high);
+
+  // A word that isn't one doesn't land.
+  await waited();
+  await guess(page, "zzzqqqzz");
+  await expect(game(page).getByRole("status")).toHaveText("not a word");
+  expect(await heard()).toEqual({ knocks: [0], creaks: 0 });
+
+  // Off, and still off after a reload.
+  await speaker.click();
+  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  await box.click();
+  await waited();
+  await guess(page, "zan");
+  await expect(guesses(page)).toHaveCount(3);
+  expect(await heard()).toEqual({ knocks: [], creaks: 0 });
+
+  // On again, it answers with one knock; a win knocks for both jumps and doesn't creak, and the result has no speaker.
+  await expect(async () => {
+    await speaker.click();
+    expect((await heard()).knocks).toEqual([0]);
+  }).toPass();
+  await waited();
+  await guess(page, "zqa");
+  await expect(guesses(page)).toHaveCount(4);
+  const win = await heard();
+  expect(win.creaks).toBe(0);
+  expect(win.knocks).toHaveLength(1 + 3 + 2 * 4);
+  await game(page).getByRole("button", { name: "Done", exact: true }).click();
+  await expect(speaker).toHaveCount(0);
 });
 
 // What a slow line, a failure or another page can do to a guess.
