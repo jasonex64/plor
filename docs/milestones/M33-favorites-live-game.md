@@ -59,7 +59,7 @@ Outside the tricks, everyone acts at the same time, against one timer, and the t
 **Watching.** Someone who joins after the start watches: they see what the table sees, and chat, but no hand and no hidden card. They get a seat in the next match if one is free.
 
 ## Rules of the cards
-- Players lay one at a time, round the ring, face up: everyone reads the card, nobody its rank. A random seat starts the first trick, the next seat each one after it. When the last has laid, every rank turns up.
+- Players lay one at a time, round the ring, face up: everyone reads the card; its rank is known only to whoever wrote it. A random seat starts the first trick, the next seat each one after it. When the last has laid, every rank turns up.
 - **Best rank** (round 1): 1 beats 2, and so on to 5. The hated card loses to everything, except that if any #1 is on the table, the hated cards win the trick.
 - Players tied for the best card **all** score.
 - **Double:** once in round 1 and once in round 2, a player may call Double as they lay a card; it shows at once. If it wins they score twice the trick; if not, they lose the trick's points, below zero if need be.

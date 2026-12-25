@@ -202,7 +202,7 @@ describe("a step's end", () => {
     const { starts } = await until("trick");
     const [now, next, third] = [0, 1, 2].map((i) => everyone()[(starts + i) % 4]);
     await lay(next);
-    expect((await stored()).state.laid).toEqual([]);
+    expect((await stored()).state).toMatchObject({ laid: [], moves: {} });
     await quiet(next);
     await lay(now);
     expect((await matchFor(app, third))!.laying).toMatchObject({ turn: next.playerId, laid: [{ player: now.playerId }] });

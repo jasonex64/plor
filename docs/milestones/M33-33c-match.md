@@ -85,7 +85,7 @@ No new Realtime rule, cookie, secret or key.
 ## Source
 - `docs/DECISIONS.md`: Real-time transport, Row-level security in `private`, App database role, and the log's Live rooms row (2026-12-24).
 - `docs/SOURCES.md`: Supabase Realtime (`/broadcast`, `/limits`), Next.js.
-- M33's rules, and the third mock's screens and pauses (`docs/research/mocks/33a/favorites-scribble.html`).
+- M33's rules, and the fourth mock's screens and pauses (`docs/research/mocks/33a/favorites-scribble.html`).
 
 ## Numbers
 M33's Numbers hold the players, cards, points and timers. New here:
@@ -107,7 +107,7 @@ M33's Numbers hold the players, cards, points and timers. New here:
 | 120 | database categories to start with | Claude's proposal: 8 players see 24 a match, so five matches without a repeat (48, so two, with Plor's only) |
 
 ## Assumptions
-- **Realtime's free plan allows 100 messages a second** (M33). One "changed" goes to each of up to 8 players and the watchers, so eight cards laid within one second is about 72. Several full rooms at once could pass it. A lost "changed" delays a page until its next ask, at most 10 seconds or the step's end; it never breaks the match. *Unverified:* which plan the project is on.
+- **Realtime's free plan allows 100 messages a second** (M33). One "changed" goes to each of up to 8 players and the watchers, so eight swaps or stacks sent within one second is about 72. Several full rooms at once could pass it. A lost "changed" delays a page until its next ask, at most 10 seconds or the step's end; it never breaks the match. *Unverified:* which plan the project is on.
 - An update of Plor in the middle of a match continues it from its stored state. If the state's shape changed, the match ends and the room is back in the lobby, logged and counted.
 
 ## Acceptance criteria
@@ -157,7 +157,7 @@ Expected of step 4: eight requests at one deadline close the step once, because 
 
 ## Evidence
 33c-1, 2026-12-25, on the local stack:
-- **Rules, deal, offers:** `npx vitest run src/live/favorites`: every rule by hand, and whole matches of random legal moves, one move in seven missed: 100 seeds at each size from 3 to 8 as committed. Run once with `SEEDS = 1000`: 6,000 matches, 39 of 39 tests passed in 23.7 s.
+- **Rules, deal, offers:** `npx vitest run src/live/favorites`: every rule by hand, and whole matches of random legal moves, one move in seven missed: 100 seeds at each size from 3 to 8 as committed. Run once with `SEEDS = 1000`: 6,000 matches, 39 of 39 tests passed in 23.7 s; the same again after the change to turns, by the reviewer.
 - **Replay:** 50 random matches there, and one played through the database (`src/live/matches.plor-app.db.test.ts`): the seed and the logged moves give the stored state exactly.
 - **What a page is told:** every state of 60 random matches as every seat and a watcher sees it, over 5,000 views. Sending a hand with its ranks made the test fail ("a rank before its flip, in deal"), so it does look.
 - **Same moment, deadlines, seats:** `matches.plor-app.db.test.ts`, as `plor_app`: four moves at once all count; eight asks at one deadline close the step once; a watcher's closes nothing; a gone player isn't waited for; one alone has the whole clock; a player who left comes back to the same hand and colour while a newcomer watches.
@@ -170,3 +170,4 @@ Expected of step 4: eight requests at one deadline close the step once, because 
 - **Of the plan** (the `reviewer` agent, 2026-12-25): six blocking holes, fixed above before asking the human: a second pick was a second move for its step; today's join would seat a newcomer mid-match; nobody said what Play again does with those gone; a match with nobody here would have played itself; a small seed could be guessed from one's own cards; new cards at the end of a hand gave their ranks away.
 - **33c-1, built** (the `reviewer` agent, 2026-12-25): nothing blocking. Six smaller findings are in ROADMAP, For M33, for 33c-2.
 - **The host's settings** (the same, 2026-12-25): one blocking, no test showed that a match pays by the final's setting; now one does, and fails when the setting is ignored.
+- **Turns** (the same, 2026-12-25): nothing blocking; its small findings are fixed. One for the human: a card's writer knows its rank, so once it lies face up they know more than the others.

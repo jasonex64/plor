@@ -280,15 +280,15 @@ describe("the host's settings", () => {
     const lengths = (timer: Settings["timer"]) => {
       let match = startMatch(seedOf(1), idsOf(3), CATEGORIES, [], { ...DEFAULT_SETTINGS, timer });
       const ms: Partial<Record<Phase, number>> = {};
-      while (match.phase !== "trick") {
+      while (match.phase !== "reveal") {
         ms[match.phase] = stepMs(match)!.ms;
         match = close(seedOf(1), match);
       }
       return ms;
     };
-    expect(lengths("normal")).toEqual({ write: 60_000, pick: 45_000, answer: 200_000, deal: 4_000 });
-    expect(lengths("slow")).toEqual({ write: 90_000, pick: 67_500, answer: 300_000, deal: 4_000 });
-    expect(lengths("fast")).toEqual({ write: 42_000, pick: 31_500, answer: 140_000, deal: 4_000 });
+    expect(lengths("normal")).toEqual({ write: 60_000, pick: 45_000, answer: 200_000, deal: 4_000, trick: 12_000 });
+    expect(lengths("slow")).toEqual({ write: 90_000, pick: 67_500, answer: 300_000, deal: 4_000, trick: 18_000 });
+    expect(lengths("fast")).toEqual({ write: 42_000, pick: 31_500, answer: 140_000, deal: 4_000, trick: 8_400 });
   });
 
   it("refuse a Double once it is off, and say there is none to call", () => {
