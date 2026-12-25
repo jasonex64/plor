@@ -65,6 +65,22 @@ describe("a day nobody approved", () => {
     );
   });
 
+  it("is filled for Offbeat with six examples that its date doesn't tell", async () => {
+    const examples = async () => {
+      let rare: string[] = [];
+      await emptyDay(
+        async () => {},
+        async (client) => {
+          await todaysClockState(client, guestSide(guest()));
+          const [content] = await stored(client, GAME_ID);
+          rare = (content.questions as { rare: string[] }[]).flatMap((q) => q.rare).sort();
+        },
+      );
+      return rare;
+    };
+    expect(await examples()).not.toEqual(await examples());
+  });
+
   it("is filled for Fragments", async () => {
     await emptyDay(addSets, async (client) => {
       expect(await guestSubstringState(client, null)).toMatchObject({ status: "not_started", total: 7 });

@@ -1,7 +1,7 @@
 // A day nobody approved fills itself (docs/milestones/M40-draft-days-on-the-site.md; human, 2026-12-25: "Build it, and auto-fill missed
 // days"): the first player to open a game that has no puzzle today gets one drawn and published, so no clock or schedule runs it.
 // The database publishes it, only for today and only for a game that has none (private.fill_puzzle), whoever asks first.
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { promptsOf, readLists } from "@/admin/lists";
 import { readStats, usedSets } from "@/admin/substrings";
 import { approvedDays, buildChecked, pickLists } from "@/content/clock-day";
@@ -13,6 +13,11 @@ import type { Db } from "@/lib/db";
 import { log } from "@/lib/log";
 import { GAME_ID, LETTER_VALUES, SUBSTRINGS_ID, type GameRecord } from "@/platform/game";
 
+// Offbeat's rare examples are drawn from the date and a re-roll count, so a filled day takes a random count: with the repo public, a day
+// drawn from its date alone could be worked out before it is played. The range is the widest
+// randomInt takes (https://nodejs.org/api/crypto.html#cryptorandomintmin-max-callback).
+const REROLLS = 2 ** 48 - 1;
+
 // Each game's day, drawn as the Puzzles page draws one: the day; null when another request has filled it meanwhile; or why none can be.
 type Drawn = { day: object } | { none: string } | null;
 const DRAW: Record<GameRecord["id"], (db: Db, today: string) => Promise<Drawn>> = {
@@ -21,7 +26,7 @@ const DRAW: Record<GameRecord["id"], (db: Db, today: string) => Promise<Drawn>> 
     const { sources } = rows[0];
     if (!sources) return null;
     const lists = readLists().filter((l) => sources.loaded.includes(l.category));
-    const picks = pickLists(today, lists.map((l) => l.category), await approvedDays(db)).map((l) => ({ category: l.category, reroll: 0 }));
+    const picks = pickLists(today, lists.map((l) => l.category), await approvedDays(db), [], randomUUID()).map((l) => ({ category: l.category, reroll: randomInt(REROLLS) }));
     const checked = buildChecked(today, picks, { lists, edits: sources.edits, prompts: promptsOf() });
     return "problems" in checked ? { none: checked.problems.join("; ") } : { day: checked.built.day };
   },

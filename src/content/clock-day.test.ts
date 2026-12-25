@@ -167,6 +167,12 @@ describe("rankLists and pickLists", () => {
     expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map((d) => pick(`2026-12-0${d}`).join())).size).toBeGreaterThan(1);
   });
 
+  it("breaks ties by another word when given one, so a filled day isn't told by its date", () => {
+    const pick = (ties: string) => pickLists("2026-12-01", all, [], [], ties).map((p) => p.category).join();
+    expect(pick("a")).toBe(pick("a"));
+    expect(new Set([..."abcdefgh"].map(pick)).size).toBeGreaterThan(1);
+  });
+
   it("takes the least recently used of what is left once the used ones are taken", () => {
     const days = [day("2026-11-20", "alpha"), day("2026-11-21", "beta"), day("2026-11-22", "gamma"), day("2026-11-23", "delta")];
     expect(pickLists("2026-12-01", all, days).map((p) => p.category).sort()).toEqual(["alpha", "eps", "zeta"]);

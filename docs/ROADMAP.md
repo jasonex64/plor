@@ -186,6 +186,12 @@ These are non-blocking items found during work or review. Record each one here *
 
 **For M40 (drafting on the site)** (2026-12-25)
 - [ ] CLAUDE.md's list of work that needs no ticket still names "drafting a day's puzzle (DECISIONS.md, 'Puzzle drafting')", which no longer happens in the repo.
+- [ ] "Change" on an approved Offbeat day starts from the first six rare examples, not the ones it was approved with, if those were re-rolled (`clock-day.tsx`). Found in M40's review, as are the next five.
+- [ ] `private.fill_puzzle` doesn't refuse a `game_id` that is none of the three games; the app never sends one.
+- [ ] A game opened in the instant the day turns can answer "no puzzle" or an error once; the next read fills it (`src/game/fill-today.ts`).
+- [ ] The start routes don't fill a missed day, only the reads do: a page left open over midnight needs its next read first.
+- [ ] Offbeat's draft and fill take a list struck below six rare answers and fail on it, the fill with a log line alone, when it is among those unasked longest.
+- [ ] While "Draft the week" or "Approve the week" runs, each game's own buttons still work, and a change made in that moment can be lost (`puzzles.tsx`).
 
 **For M37 (group invites)** (2026-12-25)
 - [ ] The groups statechart (`docs/statecharts/`) doesn't show joining by an invite.

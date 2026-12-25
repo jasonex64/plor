@@ -1,7 +1,7 @@
 // A day on a clock, built from the researched lists, and the choice of which lists it asks (docs/milestones/M23-23e-drafting-
 // and-approving.md, 23e-1; the human's answers 48 to 50, 54 to 57 in M23-offbeat-on-a-clock.md). One function builds a day, so
-// the draft, the approval page's preview and the approve route all hold the same thing. Pure and relative-imported (the draft
-// script uses it too): the lists, the admin's edits and the days already used come in as arguments.
+// the draft, the approval page's preview and the approve route all hold the same thing. Pure: the
+// lists, the admin's edits and the days already used come in as arguments.
 import { createHash } from "node:crypto";
 import { QUESTIONS_PER_CLOCK_DAY, RARE_PER_CLOCK_QUESTION } from "../config/tunables.ts";
 import { GAME_ID } from "../platform/game.ts";
@@ -84,24 +84,24 @@ export function buildChecked(date: string, picks: ClockPick[], source: ClockSour
   return problems.length ? { problems } : { built };
 }
 
-// A day on which questions were asked, as the choice reads it: a drafted file's or an approved day's.
+// A day on which questions were asked, as the choice reads it: a draft's or an approved day's.
 export type UseDay = { date: string; questions: { category: string }[] };
 export type ListUse = { category: string; last: string | null };
 
 // Every list, longest unused first (answer 50: "Least recently used, random"): a list never asked first, then by the latest day
-// it was asked, ties in an order seeded by the date as the bank's pick breaks them. The date's own day is left out, as a
-// redraft replaces it.
-export function rankLists(date: string, categories: string[], days: UseDay[]): ListUse[] {
+// it was asked, ties in an order set by `ties`: the date, or a random word where nobody sees the day before it is played
+// (src/game/fill-today.ts). The date's own day is left out, as a redraft replaces it.
+export function rankLists(date: string, categories: string[], days: UseDay[], ties = date): ListUse[] {
   const others = days.filter((d) => d.date !== date);
   return categories
-    .map((category) => ({ category, last: others.filter((d) => d.questions.some((q) => q.category === category)).map((d) => d.date).sort().at(-1) ?? null, tie: seed(`${date}:${category}`) }))
+    .map((category) => ({ category, last: others.filter((d) => d.questions.some((q) => q.category === category)).map((d) => d.date).sort().at(-1) ?? null, tie: seed(`${ties}:${category}`) }))
     .sort((a, b) => (a.last ?? "").localeCompare(b.last ?? "") || a.tie - b.tie)
     .map(({ category, last }) => ({ category, last }));
 }
 
 // The lists a day asks: the QUESTIONS_PER_CLOCK_DAY longest unused, leaving out `skip` (the ones a redraft has already shown).
-export function pickLists(date: string, categories: string[], days: UseDay[], skip: string[] = []): ListUse[] {
-  return rankLists(date, categories.filter((c) => !skip.includes(c)), days).slice(0, QUESTIONS_PER_CLOCK_DAY);
+export function pickLists(date: string, categories: string[], days: UseDay[], skip: string[] = [], ties = date): ListUse[] {
+  return rankLists(date, categories.filter((c) => !skip.includes(c)), days, ties).slice(0, QUESTIONS_PER_CLOCK_DAY);
 }
 
 // When a list was last asked, for the draft's summary and the swap menu (answers 54 and 55). A day after the date is said as
@@ -113,7 +113,7 @@ export function whenText(date: string, last: string | null): string {
   return `${ago > 0 ? "" : "in "}${n} ${n === 1 ? "day" : "days"}${ago > 0 ? " ago" : ""}`;
 }
 
-// The approved days of the game, for the choice's last use (answer 54: the draft reads both these and the drafted files).
+// The approved days of the game, for the choice's last use (answer 54); a draft counts the page's other drafts too.
 export async function approvedDays(db: { query: (sql: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }> }): Promise<UseDay[]> {
   const { rows } = await db.query(
     `select puzzle_date::text as date, array(select q ->> 'category' from jsonb_array_elements(content -> 'questions') as q) as categories

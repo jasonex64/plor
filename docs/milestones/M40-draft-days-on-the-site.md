@@ -28,7 +28,7 @@ An admin drafts, changes and approves every game's days up to a week ahead on `/
 - **The page.** A row of days, today and seven more, each showing the three games' states: Empty, Draft, Approved, Live, or Filled. "Draft the week" drafts every empty one; "Approve the week", "Approve this day" and each game's Approve save them. Offbeat: swap, reword, reorder, re-roll the examples, draft again. Fragments: draw one set or the bonus letter again, with how many words fit. Tilt: draft again. An approved day can be changed until it starts.
 - **The page holds the drafts and sends what they use** (`held`), so two drafts in a week don't repeat a list or a set of letters. The server checks everything again at approval.
 - **Fragments' draw** reads `private.substring_set`, how many words hold each 2 and 3 letter set, counted when the dictionary is loaded. Counting takes seconds (7.5 s on the live database), too long for a page.
-- **A missed day** (`src/game/fill-today.ts`): a read of today's puzzle that finds none draws one and publishes it through `private.fill_puzzle`, then reads again. A day filled this way is marked `filled`, logged as a warning, and shown as "Filled". Its draws are seeded at random: the repo is public.
+- **A missed day** (`src/game/fill-today.ts`): a read of today's puzzle that finds none draws one and publishes it through `private.fill_puzzle`, then reads again. A day filled this way is marked `filled`, logged as a warning, and shown as "Filled". Its draws are seeded at random, as the repo is public. Offbeat still asks the lists unasked longest, so once every list has been asked its three can be guessed from the days before, as with a draft; which six rare examples it shows can't.
 
 ## Security change (approved with answer 2)
 `plor_app` could publish only as an admin. It may now also run `private.fill_puzzle`, which publishes for today alone and only for a game that has no puzzle today, so it can't replace or pre-empt a day. `private.fill_words` and `private.fill_lists` hand it what a fill is drawn from, and only while that game's today is empty. `private.loaded_lists` and `private.substring_set` hold no answers.
@@ -48,6 +48,7 @@ An admin drafts, changes and approves every game's days up to a week ahead on `/
 | Value | Used for | Origin (source section / person + date) |
 |---|---|---|
 | 7 | `DRAFT_DAYS_AHEAD` | the human, 2026-12-25: "we can extend that to a week" |
+| 2^48 - 1 | `REROLLS`, the range of a filled Offbeat day's random re-roll count | the widest range Node's `crypto.randomInt` takes (https://nodejs.org/api/crypto.html#cryptorandomintmin-max-callback) |
 
 ## Plan
 1. The migration → verify: `supabase/tests/draft_on_the_site.test.sql` and `plor_app_role.test.sql` pass.
@@ -78,4 +79,6 @@ All on the cloud container's local stack, 2026-12-25; the guest runs' bot check 
 - **All of it.** `npm test`: 4,021 passed. `npm run test:db`: 610 passed, 25 failed, all 25 guest starts that need Cloudflare's bot check. The browser files that touch today's puzzle or the looks: 73 passed, 6 failed, all six a guest's run, for the same reason.
 
 ## Review
-REVIEW
+The `reviewer` agent (Sonnet, fresh context), 2026-12-25, on `151bacc1`.
+- Blocking findings and how each was fixed: a filled Offbeat day was worked out from its date alone, now a random tie order and random examples (`src/game/fill-today.ts`, a test in `clock-day.test.ts` and in `fill-today.db.test.ts`); DECISIONS.md's "A day" still named `npm run draft`, reworded. Two exports and three comments left over from the scripts are gone too.
+- Deferred to ROADMAP "Next revision": six items under "For M40".
