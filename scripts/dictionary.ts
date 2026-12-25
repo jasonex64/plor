@@ -18,12 +18,12 @@ export const DICTIONARY_FILES = {
 
 
 // Words Claude read and took out (answer 2): forms and slurs no list names. They live here, not on Plor's list, as that
-// list also drops names from the answer base at load, and game 1's data shouldn't change for game 2.
+// list also holds usernames and what players type, which shouldn't change for game 2.
 export const DICTIONARY_DROP_FILE = "data/dictionary-drop.json";
 
 // Words game 2 keeps though a list or a group would take them out: everyday ones caught by accident and mild ones the
-// human approved word by word (docs/milestones/M16-16a-3-possessives-and-mild-words.md). Game 1 doesn't read this file,
-// so the answer base and misses stay as strict as they were.
+// human approved word by word (docs/milestones/M16-16a-3-possessives-and-mild-words.md). Nothing else
+// reads this file.
 export const DICTIONARY_ALLOW_FILE = "data/dictionary-allow.json";
 
 export const DICTIONARY_METHOD = `ENABLE, Moby's crosswd.txt and crswd-d.txt, and the English Speller Database's scowl.txt to size ${DICTIONARY_MAX_SIZE} (SOURCES.md, pinned by SHA-256), through normalize, each word kept with every proper spelling its sources hold, lower-case; a to z, ${DICTIONARY_MIN_LETTERS} letters or more; no proper nouns, abbreviations, possessives, word parts or misspellings; every SCOWL group holding a listed word, a word in ${DICTIONARY_DROP_FILE}, or an offensive or vulgar note is out, but for the words in ${DICTIONARY_ALLOW_FILE}; a main spelling on a line of size ${DICTIONARY_EVERYDAY_SIZE} or less is marked everyday`;
