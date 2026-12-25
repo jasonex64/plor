@@ -1,6 +1,6 @@
 # M39 — Report a profile
 
-**Status:** in review: built 2026-12-25 in one PR, with one migration and a security change. The merge waits for the human's word.
+**Status:** done, 2026-12-25, in one PR (#383), with one migration and a security change. Merged on the human's "Merge when green".
 
 ## Goal
 A player can report another player's profile, and an admin can act on it.
