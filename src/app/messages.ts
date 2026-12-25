@@ -4,6 +4,8 @@ import {
   GROUP_MAX_MEMBERS,
   GROUP_NAME_MAX_LENGTH,
   GROUPS_PER_PLAYER,
+  LIVE_CHAT_MAX_LENGTH,
+  LIVE_NAME_MAX_LENGTH,
   USERNAME_CHANGE_DAYS,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
@@ -88,6 +90,22 @@ const MESSAGES: Record<string, string> = {
   list_invalid: "That change doesn't fit this list any more. Reload the page.",
   // Drafting a day on a clock (docs/milestones/M23-23e-drafting-and-approving.md, 23e-1): Redraft has shown every list there is.
   no_lists_left: "There are no more lists to redraft with. Swap a question for one from the menu instead.",
+  // Live rooms (docs/milestones/M33-33b-rooms.md). The name rule and the lengths are the database's checks. The server
+  // never says whether a room exists before a join, so no_seat is met by the join form, not by these words.
+  no_seat: "You aren't in this room. Join it first.",
+  room_not_found: "No room has that code.",
+  removed: "The host removed you from this room.",
+  name_invalid: `Names are 1 to ${LIVE_NAME_MAX_LENGTH} letters and digits.`,
+  name_not_allowed: "That name isn't allowed. Pick another.",
+  drawing_invalid: "That drawing couldn't be saved. Clear it and draw again.",
+  chat_invalid: `Messages are 1 to ${LIVE_CHAT_MAX_LENGTH} characters.`,
+  not_host: "Only the host can do that.",
+};
+
+// The live pages' own words for a code they share with sign-in, whose message is about sign-in codes: the rooms' limits on
+// rooms made and codes tried (docs/milestones/M33-33b-rooms.md, "How a player without an account is let in", 3).
+const LIVE_MESSAGES: Record<string, string> = {
+  too_many_attempts: "Too many tries. Wait a few minutes and try again.",
 };
 
 export function messageFor(code: string): string {
@@ -102,4 +120,9 @@ export function messageForRedirect(code: string): string {
 // What the page shows for a failed API call: the message for its code, or the unexpected error itself.
 export function errorText(err: unknown): string {
   return err instanceof ApiError ? messageFor(err.code) : `Something went wrong: ${String(err)}`;
+}
+
+// The same for a failed call from a live room's page.
+export function liveErrorText(err: unknown): string {
+  return err instanceof ApiError && LIVE_MESSAGES[err.code] ? LIVE_MESSAGES[err.code] : errorText(err);
 }

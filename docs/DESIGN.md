@@ -219,6 +219,12 @@ Game 3, at `/play3`. Its look is the approved mock's (`docs/research/mocks/m28/b
 - **Out of a run** (28d) a player's result has Share under the board, and the day's comments are beside it from 1200px and under it below that, as Fragments'; a guest's has the peek. The shared text is one line of arrows, up or down for each guess, a green square for the win and the points, 10 marks a line (`src/game/share.ts`).
 - **Its card on Today** (`src/app/today-tilt.tsx`): "Find a word that balances", Play and How to play; then the guesses so far and Continue; then the points, the guesses, Result and the next puzzle's countdown.
 
+## Live rooms, wax crayon on paper (`src/app/live/`)
+- Full-window pages outside the shell, light paper in every theme (`live.module.css`, `.frame`). The look is the mock the human approved, `docs/research/mocks/33a/favorites-scribble.html`; sizes and colours are its own.
+- Every line (buttons, fields, portraits, decor) is drawn by `Outline`, `Portrait` and `Decor` (`crayon.tsx`, `crayon-lines.ts`): wobbly wax with a paper grain, drifting slowly through 13 drawings, still under reduced motion. Eight crayons, one a player.
+- Gochi Hand for names, headings and buttons; Patrick Hand for everything else.
+- Chat is a sheet from the foot of a phone and a 340px panel on the right from 900px; from 1100px the room makes room for it.
+
 ## Reactions
 - A comment shows only the reactions used, in the set's order, as 13px text on the row's second line, each with its count; nothing when there are none (`src/app/reactions.tsx:15-47`, `src/app/reactions.module.css:6-17`). The player's own takes the soft tint and an accent edge, and is read as ", yours" (`reactions.module.css:19-22`, `reactions.tsx:39`).
 - **Who reacted** (M20 20j, inbox #249; answers 28 and 51 to 53): each reaction used names who used it in the kit's names box under its line, "You" first, then the others A to Z by the name the app shows (a display name, else the username). Only people the viewer can already see are counted or named (`src/reactions/reactions.ts`, `NAMES_SQL`, from the same rows as the counts). It shows while the pointer is on the reaction or the box, while the reaction has the keyboard's focus (`:focus-visible`; each reaction is a tab stop, its names its description, and a tap that focuses it shows nothing), and on a phone once a finger has held it 500ms (`LONG_PRESS_MS`); Escape or a press elsewhere hides it, and a finger that starts to scroll cancels the hold (`src/app/reactions.tsx`, `Used`).

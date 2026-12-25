@@ -1,0 +1,212 @@
+/* The live rooms' look (docs/milestones/M33-33b-rooms.md): the approved crayon mock's "room" screen, drawing pad, chat
+   drawer, bubbles and decor, with its sizes and colours (docs/research/mocks/33a/favorites-scribble.html). Only what a
+   room needs is here: no cards, tricks, ring or stack. Every rule starts at .frame, so the site's own rules for buttons,
+   fields, paragraphs and <main> (globals.css) don't reach in, whatever order the stylesheets load in. */
+
+/* ---------- the sheet: the whole window, light paper in every theme ---------- */
+.frame {
+  --paper: #f6efe0;
+  --sheet: #fffaf0;
+  --ink: #2a211c;
+  --soft: #5c5047;
+  --disp: var(--font-live-display), "Comic Sans MS", "Chalkboard SE", cursive;
+  --body: var(--font-live-body), "Comic Sans MS", "Chalkboard SE", cursive;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  overflow: clip;
+  color-scheme: light;
+  background: var(--fibre, none), var(--paper);
+  color: var(--ink);
+  font: 18px/1.2 var(--body);
+  font-variant-numeric: normal;
+  -webkit-text-size-adjust: 100%;
+}
+/* The site keeps a scrollbar's room beside every page (globals.css, scrollbar-gutter); this sheet never scrolls as a page,
+   and the room would show as a strip of the theme's colour beside the paper. */
+html:has(.frame) { scrollbar-gutter: auto; }
+.frame * { box-sizing: border-box; }
+.frame [hidden] { display: none; }
+.frame :is(h1, h2, p, ol, ul) { margin: 0; padding: 0; max-width: none; font-weight: 400; }
+.frame :is(ol, ul) { list-style: none; }
+.frame button {
+  min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit;
+  cursor: pointer; transition: none; -webkit-tap-highlight-color: transparent;
+}
+:root .frame button:disabled { background: none; color: inherit; cursor: default; }
+.frame :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.frame .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.frame .game { flex: 1; min-width: 0; max-width: 1600px; margin: 0 auto; padding: 0; display: flex; flex-direction: column; position: relative; }
+.frame .ghead { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 16px 0; position: relative; z-index: 2; }
+.frame .wordmark { font: 30px/1 var(--disp); padding: 0 2px 6px; margin-right: auto; }
+.frame .iconbtn { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.frame .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.frame .unread {
+  position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+  background: var(--ink); color: #fff; font: 700 12px/18px system-ui, sans-serif; text-align: center;
+}
+
+/* ---------- crayon lines ---------- */
+.frame .rough { position: relative; isolation: isolate; }
+.frame .rb { position: absolute; left: -8px; top: -8px; z-index: -1; pointer-events: none; overflow: visible; }
+.frame .wax { -webkit-mask-image: var(--grain); mask-image: var(--grain); -webkit-mask-size: 128px 128px; mask-size: 128px 128px; }
+/* The breathing: each moving line is drawn thirteen times along one slow drift (data-v, 0 to 12), and one drawing shows at
+   a time: the one the sheet's data-f names, which the script steps there and back (src/app/live/crayon.tsx, Paper). With
+   no data-f, under reduced motion, the first drawing stands still. On top of it a slow sway: portraits and doodles rock a
+   little, each from its own place in the sway (--ph). */
+.frame g[data-v]:not([data-v="0"]) { display: none; }
+.frame[data-f]:not([data-f="0"]) g[data-v="0"] { display: none; }
+.frame[data-f="1"] g[data-v="1"], .frame[data-f="2"] g[data-v="2"], .frame[data-f="3"] g[data-v="3"],
+.frame[data-f="4"] g[data-v="4"], .frame[data-f="5"] g[data-v="5"], .frame[data-f="6"] g[data-v="6"],
+.frame[data-f="7"] g[data-v="7"], .frame[data-f="8"] g[data-v="8"], .frame[data-f="9"] g[data-v="9"],
+.frame[data-f="10"] g[data-v="10"], .frame[data-f="11"] g[data-v="11"], .frame[data-f="12"] g[data-v="12"] { display: inline; }
+.frame .av > *, .frame .dd { animation: bob 3.6s ease-in-out infinite alternate; animation-delay: var(--ph, 0s); }
+@keyframes bob { from { transform: translateY(-.8px) rotate(-.8deg); } to { transform: translateY(.8px) rotate(.8deg); } }
+
+/* ---------- room decor: muted wax, behind everything ---------- */
+.frame .decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.frame .dd { display: block; fill: none; stroke: #6c7783; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.frame .dcol { position: absolute; top: 84px; bottom: 24px; width: min(124px, calc((100% - 760px) / 2 - 30px)); display: flex; flex-direction: column; justify-content: space-evenly; }
+.frame .dcolLeft { left: 3%; }
+.frame .dcolRight { right: 3%; }
+.frame .dlamp, .frame .dband { display: none; }
+.frame .dband { position: absolute; left: 14px; right: 14px; bottom: 5px; height: 48px; justify-content: space-between; align-items: flex-end; }
+.frame .dband .dd { width: 46px; }
+.frame .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
+
+/* ---------- shared parts ---------- */
+.frame .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 8px 16px 14px; overflow-x: hidden; overflow-y: auto; position: relative; z-index: 1; }
+.frame .col { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.frame .narrow { max-width: 360px; margin-block: auto; }
+.frame .btn { min-height: 48px; padding: 0 18px; font: 22px/1 var(--disp); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.frame .pri { color: var(--sheet); }
+:root .frame .pri:disabled { color: var(--sheet); }
+:root .frame .btn:disabled { opacity: .4; }
+.frame .btn:not(:disabled):active { transform: translateY(1px); }
+.frame .small { min-height: 44px; padding: 0 12px; font-size: 19px; }
+.frame .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.frame .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.frame .title { font: 30px/1.1 var(--disp); }
+.frame .hint { color: var(--soft); }
+.frame .note { color: var(--soft); text-align: center; min-height: 22px; }
+.frame .alert { color: var(--ink); text-align: center; }
+.frame .av { display: inline-block; width: 28px; height: 28px; flex: none; vertical-align: middle; }
+.frame .pic { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.frame .label { display: flex; flex-direction: column; gap: 4px; color: var(--soft); font-size: 16px; min-width: 0; }
+.frame .field { display: flex; align-items: center; min-height: 48px; padding: 0 12px; }
+.frame .field input {
+  display: block; width: 100%; min-width: 0; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: none; outline: none; font: 20px/1 var(--body); color: var(--ink);
+}
+.frame .field input::placeholder { color: var(--soft); opacity: 1; }
+.frame .field:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 10px; }
+.frame .codefield input { font: 26px/1 var(--disp); letter-spacing: 6px; text-transform: uppercase; }
+.frame .or { display: flex; align-items: center; justify-content: center; color: var(--soft); min-height: 22px; }
+.frame .joinrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+
+/* ---------- the room ---------- */
+.frame .codeblock { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+.frame .code { display: flex; gap: 10px; }
+.frame .code span { width: 62px; height: 76px; display: grid; place-items: center; font: 54px/1 var(--disp); }
+.frame .seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
+.frame .seat { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; position: relative; }
+.frame .seat .av { width: 72px; height: 72px; }
+.frame .nm { font: 20px/1 var(--disp); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 20px; }
+.frame .un { font-size: 14px; line-height: 16px; min-height: 16px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
+.frame .seat.in .av { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+/* Away: the portrait fades, the name stays readable. */
+.frame .seat.away .av { opacity: .4; }
+.frame .tag { position: absolute; top: -6px; left: 50%; margin-left: 14px; width: 30px; height: 30px; display: grid; place-items: center; z-index: 2; }
+.frame .tag .ic { width: 22px; height: 22px; }
+.frame .drawbtn { position: relative; width: 72px; height: 72px; }
+.frame .drawbtn .av { width: 100%; height: 100%; }
+.frame .pen { position: absolute; right: -8px; bottom: -6px; width: 32px; height: 32px; display: grid; place-items: center; z-index: 2; }
+.frame .pen .ic { width: 18px; height: 18px; }
+/* The host's remove control: a small pencil-ringed cross at the portrait's other corner from the crown, in a 44px target. */
+.frame .remove { position: absolute; top: -14px; left: 50%; margin-left: -66px; width: 44px; height: 44px; display: grid; place-items: center; z-index: 3; }
+.frame .remove > span { width: 28px; height: 28px; display: grid; place-items: center; }
+.frame .remove .ic { width: 16px; height: 16px; }
+@keyframes pop { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
+.frame .watchers { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 12px; color: var(--soft); font-size: 16px; min-height: 24px; }
+.frame .watchers .ic { width: 20px; height: 20px; }
+.frame .watchers li { display: inline-flex; align-items: center; gap: 2px; }
+.frame .watchers .away { opacity: .7; }
+.frame .unwatch { width: 44px; height: 44px; display: grid; place-items: center; margin: -6px -10px -6px -8px; }
+.frame .unwatch .ic { width: 14px; height: 14px; }
+.frame .namerow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.frame .waiting { min-height: 48px; display: grid; place-items: center; text-align: center; font: 22px/1 var(--disp); color: var(--soft); overflow-wrap: anywhere; }
+.frame .gone { margin-block: auto; align-items: center; text-align: center; }
+
+/* a chat line, for a moment, under whoever said it, over their own name */
+.frame .bub {
+  position: absolute; top: calc(100% - 36px); z-index: 5; width: max-content; max-width: 150px; padding: 5px 10px 6px;
+  font: 17px/1.1 var(--body); color: var(--ink); overflow-wrap: anywhere; animation: bubin .25s cubic-bezier(.3, 1.5, .5, 1);
+}
+.frame .bub > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.frame .seat:nth-child(4n + 1) .bub { left: 0; --tx: 28px; }
+.frame .seat:nth-child(4n + 2) .bub, .frame .seat:nth-child(4n + 3) .bub { left: 50%; translate: -50% 0; --tx: 50%; }
+.frame .seat:nth-child(4n) .bub { right: 0; --tx: calc(100% - 28px); }
+.frame .tail { position: absolute; top: -8px; left: calc(var(--tx) - 7px); width: 14px; height: 10px; fill: var(--sheet); stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; transform: rotate(180deg); }
+@keyframes bubin { from { transform: scale(.4); opacity: 0; } }
+
+/* ---------- dialogs: the drawing pad, and the host's "Remove?" ---------- */
+.frame .modal[open] {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 16px;
+  display: grid; place-items: center; background: rgba(246, 239, 224, .96); color: var(--ink); overflow: auto;
+}
+.frame .modal::backdrop { background: none; }
+.frame .padsheet { display: flex; flex-direction: column; gap: 14px; align-items: stretch; width: min(320px, 100%); }
+.frame .pad { width: 100%; aspect-ratio: 1; touch-action: none; cursor: crosshair; }
+.frame .ink { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- chat: a drawer over the page ---------- */
+.frame .chat {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 340px; max-width: 100%; z-index: 30; display: flex; flex-direction: column;
+  padding: 8px 14px 14px; gap: 8px; background: var(--fibre, none), #efe6d2; transform: translateX(105%); transition: transform .22s, visibility 0s .22s;
+  visibility: hidden; box-shadow: -6px 0 24px rgba(42, 33, 28, .25);
+}
+/* Shown at once as it opens, so the message field can take focus; hidden only once it has slid away. */
+.frame .chat.open { transform: none; visibility: visible; transition: transform .22s; }
+.frame .chathead { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.frame .chathead h2 { font: 24px/1 var(--disp); padding-bottom: 4px; }
+.frame .msgs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+.frame .msg { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: start; }
+.frame .msg .av { width: 26px; height: 26px; }
+.frame .msg b { font: 18px/1 var(--disp); font-weight: 400; margin-right: 6px; }
+.frame .msg span { overflow-wrap: anywhere; }
+.frame .chatform { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; }
+.frame .send { width: 48px; height: 48px; display: grid; place-items: center; color: var(--sheet); }
+
+/* ---------- phone ---------- */
+@media (max-width: 899px) {
+  .frame .screen { padding: 6px 14px 12px; margin-bottom: 58px; }
+  .frame .ghead { padding: 0 14px; min-height: 44px; }
+  .frame .chat { top: 18%; left: 0; width: auto; transform: translateY(105%); box-shadow: 0 -6px 24px rgba(42, 33, 28, .25); }
+  .frame .seat .av, .frame .drawbtn { width: 64px; height: 64px; }
+  .frame .drawbtn .av { width: 100%; height: 100%; }
+  .frame .remove { margin-left: -58px; }
+  .frame .code span { width: 56px; height: 68px; font-size: 48px; }
+  .frame .title { font-size: 26px; }
+  .frame .wordmark { font-size: 26px; padding-bottom: 4px; }
+  .frame .dcol { display: none; }
+  .frame .dlamp { display: block; position: absolute; left: 150px; top: -3px; width: 48px; }
+  .frame .dband { display: flex; }
+}
+@media (min-width: 900px) {
+  .frame .seat .av, .frame .drawbtn { width: 88px; height: 88px; }
+  .frame .drawbtn .av { width: 100%; height: 100%; }
+  .frame .tag { margin-left: 22px; }
+  .frame .remove { margin-left: -74px; }
+  .frame .bub { font-size: 18px; max-width: 170px; }
+  /* Beside the code where there is room, so the room fits a 720px-high window without scrolling. */
+  .frame .copy { position: absolute; left: calc(50% + 160px); bottom: 14px; }
+}
+/* room for the chat beside the seats, not over them; narrower than this it covers the page */
+@media (min-width: 1100px) {
+  .frame:has(.chat.open) .game { margin-right: 340px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame *, .frame *::before, .frame *::after { animation: none !important; transition: none !important; }
+}
