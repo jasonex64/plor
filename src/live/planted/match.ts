@@ -13,11 +13,10 @@ import {
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
 import { Chance } from "../favorites/chance";
-import { BANK, PASSAGES } from "./content";
+import { BANK, fill, FILLS, PASSAGES } from "./content";
 import {
   beatsOf,
   customProblem,
-  fallback,
   giverOf,
   groupsOf,
   problem,
@@ -79,12 +78,16 @@ export type Match = {
   // The words and clippings not yet used, in the order they will be.
   bank: string[][];
   passages: number[];
+  // The clippings this match has shown, so the room's next match starts with the others
+  // (docs/milestones/M36-36c-more-clippings.md, 4). A match started before 36c has none.
+  used?: number[];
   drawn: number;
 };
 
 const refuse = (detail: string) => new AppError("bad_request", STATUS.badRequest, detail);
 
-export function startMatch(seed: string, ids: number[], settings: Settings): Match {
+// shown: the clippings this room's earlier matches have shown. They come round again only when the others run out.
+export function startMatch(seed: string, ids: number[], settings: Settings, shown: number[] = []): Match {
   const chance = new Chance(seed, 0);
   const match: Match = {
     game: "planted",
@@ -99,8 +102,10 @@ export function startMatch(seed: string, ids: number[], settings: Settings): Mat
     featured: [],
     bank: BANK.map(() => []),
     passages: [],
+    used: [],
     drawn: 0,
   };
+  match.passages = chance.shuffle(PASSAGES.map((_, i) => i).filter((i) => !shown.includes(i)));
   openRound(match, chance, 0);
   match.drawn = chance.drawn;
   return match;
@@ -116,7 +121,9 @@ function openRound(match: Match, chance: Chance, round: Round): void {
   r.groups = groupsOf(chance.shuffle(ids));
   r.passages = r.groups.map(() => {
     if (match.passages.length === 0) match.passages = chance.shuffle(PASSAGES.map((_, i) => i));
-    return match.passages.shift()!;
+    const next = match.passages.shift()!;
+    (match.used ??= []).push(next);
+    return next;
   });
   if (round > 0) {
     const pool = ids.filter((id) => !match.cleans.includes(id));
@@ -299,12 +306,12 @@ const CLOSES: Record<Phase, (match: Match, chance: Chance) => void> = {
     match.phase = "write";
   },
   // Whoever wrote nothing gets a sentence that names their words: the cheapest of those they could choose.
-  write(match) {
+  write(match, chance) {
     const { r } = match;
     for (const { id } of match.players) {
       if (id in r.plays) continue;
       const codes = codesOf(match, id, Array.from({ length: needOf(match, id) }, (_, i) => i));
-      r.plays[id] = { text: fallback(codes.map((c) => c.w)), clean: r.clean === id, codes, auto: true };
+      r.plays[id] = { text: fill(codes.map((c) => c.w), chance.below(FILLS.length)), clean: r.clean === id, codes, auto: true };
     }
     r.at = 0;
     r.locked = [];
