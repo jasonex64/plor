@@ -1,6 +1,6 @@
 # M33 33e — the Live tab
 
-**Status:** in review
+**Status:** done: built, reviewed and merged on the human's "Yeah, just merge whatever" (2026-12-25); no migration.
 
 ## Goal
 Live games have a tab of their own, so Today stays the daily games.
