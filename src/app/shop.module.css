@@ -1,0 +1,49 @@
+/* /shop (docs/milestones/M34-dabloons.md, 34d), spaced as Streak is (streak.module.css). */
+.shop {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-heading);
+  line-height: 1.1;
+}
+
+/* The frames, two or more to a row where there is room, clear of the card's edges by what the art draws past its row
+   (docs/research/mocks/34d/index.html). */
+.goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0 56px;
+  margin: 0;
+  padding: 0 12px;
+  list-style: none;
+}
+
+.goods > li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.act button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

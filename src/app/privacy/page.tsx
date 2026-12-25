@@ -90,10 +90,12 @@ export default function Privacy() {
           your comments and reactions in that group. Anyone signed in who opens a group&apos;s invite link sees its
           name.
         </li>
-        {/* docs/milestones/M34-dabloons.md, 34b: private.dabloon_ledger and private.dabloon_seen. */}
+        {/* docs/milestones/M34-dabloons.md, 34b: private.dabloon_ledger and private.dabloon_seen; 34d: private.dabloon_purchase
+            and private.profile.frame. */}
         <li>
           <strong>Your dabloons:</strong> each time you earned some, how many, what for and for which day, and which of
-          them we have already shown you. Only you can see your total.
+          them we have already shown you; and each frame you bought with them, its price and when. Only you can see your
+          total. The frame you wear shows round your name to everyone who can see you on a leaderboard or open your profile.
         </li>
         <li>
           <strong>Deleted comments:</strong> if an admin deletes one of your comments after it was reported, we keep

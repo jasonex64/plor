@@ -48,6 +48,7 @@ const board = async (game: string, group?: string) => {
   return r.body.board;
 };
 const rows = (b: { entries: { username: string; points: number; you: boolean }[] }) => b.entries.map((e) => [e.username, e.points, e.you]);
+const worn = (b: { entries: { username: string; frame: string | null }[]; rest: { username: string; frame: string | null }[] }) => [...b.entries, ...b.rest].map((r) => [r.username, r.frame]);
 const waiting = (b: { rest: { username: string; state: string }[] }) => b.rest.map((r) => [r.username, r.state]);
 
 // These act as whoever is signed in: a test picks the player first (the linter reads useSession as a React hook, so it
@@ -123,6 +124,11 @@ describe("today's board", () => {
         [V.userId, S.userId, RUN.padEnd(10, "x").slice(0, 10)],
       )
     ).rows[0].id;
+    // Frames from the shop (docs/milestones/M34-dabloons.md, 34d), on a friend who plays, one who doesn't and a group member.
+    for (const [p, frame] of [[F, "ticket"], [P, "tape"], [S, "neon"]] as const) {
+      await db.query("insert into private.dabloon_purchase (user_id, frame, price) values ($1, $2, 1)", [p.userId, frame]);
+      await db.query("update private.profile set frame = $2 where user_id = $1", [p.userId, frame]);
+    }
   });
 
   // Signed in but with no profile: before a username is picked, or once the account's profile is gone. It was a 500,
@@ -160,6 +166,11 @@ describe("today's board", () => {
     ]);
     // A friend who hasn't played; never a stranger.
     expect(waiting(open)).toEqual([[P.username, "not_played"]]);
+    expect(worn(open)).toEqual([
+      [F.username, "ticket"],
+      [V.username, null],
+      [P.username, "tape"],
+    ]);
     expect(JSON.stringify(open)).not.toContain(X.username);
   });
 
@@ -168,6 +179,10 @@ describe("today's board", () => {
     const group = await board(GAME_ID, club);
     expect(rows(group)).toEqual([[V.username, shown.get(V.username), true]]);
     expect(waiting(group)).toEqual([[S.username, "not_played"]]);
+    expect(worn(group)).toEqual([
+      [V.username, null],
+      [S.username, "neon"],
+    ]);
     useSession(X.session);
     const refused = await call(todayRoute(apiRequest(`/api/leaderboard/today?game=${GAME_ID}&group=${club}`, { method: "GET" })));
     expect(refused.status).toBe(404);

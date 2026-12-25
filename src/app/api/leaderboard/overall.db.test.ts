@@ -128,7 +128,7 @@ describe("the overall board", () => {
     // Nothing but who, the Sum and the Average: no score of anyone's, no days.
     expect(Object.keys(r.body).sort()).toEqual(["lastWeek", "ok", "thisWeek"]);
     expect(Object.keys(r.body.lastWeek).sort()).toEqual(["entries", "from"]);
-    for (const e of r.body.lastWeek.entries) expect(Object.keys(e).sort()).toEqual(["average", "name", "points", "username", "you"]);
+    for (const e of r.body.lastWeek.entries) expect(Object.keys(e).sort()).toEqual(["average", "frame", "name", "points", "username", "you"]);
     // Ranked by Sum, game 2's only. A: 20 + 94 = 114 over 2 game-days, 57. B: 60 + 10 = 70 over 2, 35. C played game 1
     // alone, which has no par: listed, on 0. S, a stranger, isn't on A's board.
     expect(lastWeek(r.body)).toEqual([

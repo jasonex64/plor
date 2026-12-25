@@ -285,3 +285,6 @@ export const ALBUM_STEP_POINTS = [100, 175, 250] as const;
 // finishing every game that day. weekly: a closed week's pay for 1st, 2nd, 3rd and any other place, on a board with at least
 // weeklyPlayers players who scored. from: the launch day, the day M34 was approved; earlier days pay nothing.
 export const DABLOONS = { from: "2026-12-24", daily: [10, 15, 20, 25, 30, 35, 40], allGames: 10, weekly: [100, 60, 40, 10], weeklyPlayers: 3 } as const;
+
+// What a frame costs in the shop, by its tier (docs/milestones/M34-dabloons.md, 34d; human, 2026-12-24: "All recommendations.").
+export const FRAME_PRICES = { common: 250, rare: 750, legendary: 2000 } as const;

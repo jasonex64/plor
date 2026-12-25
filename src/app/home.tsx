@@ -53,6 +53,7 @@ import { StreakRanks } from "./streak";
 import { markSignedIn } from "./signed-in";
 import { applyTheme } from "./theme";
 import { ClockBar, MeAdminLink, Shell } from "./shell";
+import { ShopScreen } from "./shop";
 import styles from "./today.module.css";
 import { UndoProvider } from "./undo";
 import { BACK } from "./slide";
@@ -99,6 +100,8 @@ type FrameState = {
   timeUps: number;
   reloadStreak: () => void;
   requestsChanged: () => void;
+  // A frame was bought on the page, so the shell reads the dabloons again (docs/milestones/M34-dabloons.md, 34d).
+  dabloonsSpent: () => void;
 };
 const FrameContext = createContext<FrameState | null>(null);
 
@@ -109,10 +112,10 @@ function useFrame(): FrameState {
 }
 
 // For the sections inside Signed, which renders them only for a player with a username.
-function usePlayer(): { player: Player; timeUps: number; reloadStreak: () => void; requestsChanged: () => void } {
-  const { me, timeUps, reloadStreak, requestsChanged } = useFrame();
+function usePlayer(): { player: Player; timeUps: number; reloadStreak: () => void; requestsChanged: () => void; dabloonsSpent: () => void } {
+  const { me, timeUps, reloadStreak, requestsChanged, dabloonsSpent } = useFrame();
   if (!me?.signedIn || me.username === null) throw new Error("a player section rendered outside Signed");
-  return { player: me, timeUps, reloadStreak, requestsChanged };
+  return { player: me, timeUps, reloadStreak, requestsChanged, dabloonsSpent };
 }
 
 // The frame reads no address-bar hooks itself, so the page inside it is in the served HTML (Google's brand check, M02
@@ -149,6 +152,8 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
   // Counts the friend requests answered on the page: FrameParts reads the Friends tab's count again at each.
   const [requestsVersion, setRequestsVersion] = useState(0);
   const requestsChanged = useCallback(() => setRequestsVersion((n) => n + 1), []);
+  const [purchases, setPurchases] = useState(0);
+  const dabloonsSpent = useCallback(() => setPurchases((n) => n + 1), []);
   const reloadStreak = useCallback(() => {
     setStreakError(null);
     api<Me>("/api/profile", { method: "GET" }).then(read, (err) => setStreakError(errorText(err)));
@@ -175,7 +180,7 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
 
   const player = me?.signedIn && me.username !== null ? me : null;
   return (
-    <FrameContext value={{ me, loadError, loadMe, timeUps, reloadStreak, requestsChanged }}>
+    <FrameContext value={{ me, loadError, loadMe, timeUps, reloadStreak, requestsChanged, dabloonsSpent }}>
       {/* The page's one "Loading", for every skeleton in it (src/app/skeleton.tsx). */}
       <LoadingStatus>
         {/* Around the feed's column too, which holds comments (14b-6b). */}
@@ -193,7 +198,7 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
                 player && (
                   <Shell
                     requests={requests}
-                    timeUps={timeUps}
+                    dabloonChanges={timeUps + purchases}
                     lost={lost}
                     admin={player.admin}
                     profile={player}
@@ -404,6 +409,16 @@ export function StreakTab() {
     <>
       <BackTo href="/me">Me</BackTo>
       <StreakRanks days={player.streak} />
+    </>
+  );
+}
+
+export function ShopTab() {
+  const { player, dabloonsSpent } = usePlayer();
+  return (
+    <>
+      <BackTo href="/me">Me</BackTo>
+      <ShopScreen name={nameOf(player)} onBought={dabloonsSpent} />
     </>
   );
 }

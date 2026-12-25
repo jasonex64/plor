@@ -8,6 +8,8 @@ import admin from "../admin.module.css";
 import kit from "../../kit.module.css";
 import { ButtonLink } from "../../button-link";
 import { Fold } from "../../fold";
+import { FRAMES } from "@/dabloons/frames";
+import { FrameArt, framed } from "../../frame";
 import { PlaceBadge } from "../../place-badge";
 import { Reactions } from "../../reactions";
 import type { Reactions as ReactionsData } from "@/reactions/reactions";
@@ -130,6 +132,17 @@ export function Kit() {
             <span className={kit.grow}>You</span>
             <span>1,140</span>
           </li>
+        </ul>
+      </Piece>
+      <Piece name="Framed row" when="A board row, or the card on Me and a profile, whose player wears a frame from the shop.">
+        <ul className={kit.rows}>
+          {FRAMES.map((f) => (
+            <li key={f.id} {...framed(`${kit.row} ${kit.board}`, f.id)}>
+              <span className={kit.grow}>{f.name}</span>
+              <b>620</b>
+              <FrameArt frame={f.id} />
+            </li>
+          ))}
         </ul>
       </Piece>
       <Piece name="Chip" when="A short fact beside something else; the dark and safe kinds.">
