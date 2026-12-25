@@ -31,8 +31,9 @@ SOURCES.md: Supabase migrations; Supabase access tokens; Supabase managing envir
 - **Who can now change the live database:** whoever can merge to `main`.
 
 ## Acceptance criteria
-- [x] A migration numbered older than the last live one is applied, not refused.
-- [x] A migration that removes a table, column, view, function, type or rows fails CI unless the file has a `-- removes: <what>` line.
+- [x] A migration numbered older than the last live one is applied, not refused: two pull requests can both pass CI and then merge the older one last.
+- [x] A new migration numbered below `main`'s newest fails CI, so the live database gets files in the order the tests ran them.
+- [x] A migration that removes or renames a table, column, view, function or type, or removes rows, fails CI unless the file has a `-- removes: <what>` line.
 - [x] The connection refuses a server whose certificate isn't signed by Supabase's CA.
 - [x] A database error's detail doesn't reach the log.
 - [x] With either secret missing, the job fails and says which it needs.
@@ -46,9 +47,9 @@ In this order; #366 (live rooms) must be merged first, as its migration is live 
 3. **Merge this.** Its own run has nothing to apply.
 4. **Vercel**, the project's Settings, Build and Deployment, Deployment Checks: add GitHub's `migrate`. Only after step 3, when GitHub knows the check.
 
-Until step 4 the job runs but the site doesn't wait for it.
+Until step 4 the job runs but the site doesn't wait for it, so no pull request with a migration merges between steps 3 and 4.
 
-**When it fails:** plor.app stays on the old version. The broken file is undone whole; files before it in the same merge stay. Fix it in a new pull request, or press "Re-run failed jobs" when the cause was outside the repo. **To turn it off:** remove the Vercel check first (or no deployment goes live), then revoke the token.
+**When it fails:** plor.app stays on the old version. The broken file is undone whole; files before it in the same merge stay. Fix it in a new pull request, or press "Re-run failed jobs" on the newest run when the cause was outside the repo (an older run lacks files that are live, and refuses). **To turn it off:** remove the Vercel check first (or no deployment goes live), then revoke the token.
 
 ## Out of scope
 - **The old site on the new database.** It runs there for the minute or so before the switch, so a migration that removes something the old code reads goes in a later merge than the code that stops reading it. A rule in CLAUDE.md; no check can tell.
@@ -59,7 +60,7 @@ Until step 4 the job runs but the site doesn't wait for it.
 None.
 
 ## Removes
-The human's `npx supabase db push` as the way to the live database, from CLAUDE.md, DECISIONS.md and HANDOFF.md. No code: nothing scripted it.
+The human's `npx supabase db push` as the way to the live database, from CLAUDE.md, DECISIONS.md and HANDOFF.md. `npm run base -- hosted load lists`'s message no longer says to run it.
 
 ---
 
@@ -76,6 +77,9 @@ The human's `npx supabase db push` as the way to the live database, from CLAUDE.
 - **What the token is used for:** against a stand-in for Supabase's API, the push made two calls before connecting, `GET …/config/database/pooler` and `POST …/cli/login-role`. Supabase's permission table puts them under Connection pooling (read only) and Database (read and write). *That a token with only these works on the real project is unverified until the first run.*
 - **Certificate:** against a stand-in server with a self-signed certificate, the CLI went on to send its startup message. With `PGSSLMODE=verify-full` and `PGSSLROOTCERT` set to Supabase's CA it closed the connection; with the stand-in's own certificate as the CA it connected.
 - **The log:** a real unique-index failure over two rows holding `ann@example.com` had the address in the CLI's output, in both its text and JSON forms, and not in `forPublicLog`'s.
-- **The check:** `npm run migrations -- check` prints `MIGRATIONS OK: 32 files`; without its list of older files it names exactly the five that remove something. `npx vitest run scripts/migrations.test.ts`: 29 passed.
+- **The check:** `npm run migrations -- check` prints `MIGRATIONS OK: 32 files`; without its list of older files it names exactly the five that remove something. `npx vitest run scripts/migrations.test.ts`: 49 passed.
 
 ## Review
+By the `reviewer` agent, 2026-12-25, on `82539d9`.
+- **Blocking, each fixed with a test:** renames passed as harmless; so did a removal built as a string in a `do` block, or after a comment; an error's detail holding JSON, and a bad value quoted in a message, reached the log; nothing kept the live order the same as the tested one (the order check is new); `hosted load lists` still said to run `db push`; nothing tested the certificate setting. The fixes themselves were tested, not reviewed again.
+- **Deferred:** ROADMAP, "For PROCESS-database-on-merge".
