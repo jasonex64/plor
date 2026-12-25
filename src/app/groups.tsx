@@ -318,11 +318,6 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
     });
   };
 
-  const goToday = (
-    <p>
-      <ButtonLink href="/">Go to today&apos;s puzzle</ButtonLink>
-    </p>
-  );
   return (
     <>
       <section aria-label="Group" className={kit.card}>
@@ -357,6 +352,7 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
               {/* The creator's powers are only in the creator's menu (G6). */}
               <ReactMenu
                 shown
+                disabled={busy}
                 label="Group options"
                 actions={[
                   ...(groups ? [{ name: starred ? "Don't open this first" : "Open this group first", run: toggleStar }] : []),
@@ -382,7 +378,7 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
                 {members(group.members.length)}, started{" "}
                 {new Date(`${group.startedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
               </p>
-              <button type="button" className={kit.primary} onClick={() => setOpen("invite")}>
+              <button type="button" className={kit.primary} disabled={busy} onClick={() => setOpen("invite")}>
                 Invite
               </button>
             </div>
@@ -395,7 +391,11 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
           </Skeleton>
         )}
         {error && <p role="alert">{error}</p>}
-        {!group && goToday}
+        {!group && (
+          <p>
+            <ButtonLink href="/">Go to today&apos;s puzzle</ButtonLink>
+          </p>
+        )}
       </section>
       {/* Shown once the page proves membership, and reloaded when the members change (a removal). */}
       {group && (
@@ -440,7 +440,6 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
               </li>
             ))}
           </ul>
-          {goToday}
         </Fold>
       )}
     </>

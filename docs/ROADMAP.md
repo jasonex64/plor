@@ -172,6 +172,9 @@ Each item needs its own ticket. Earlier, longer text is in git at commit `4dc43a
 ## Next revision (deferred)
 These are non-blocking items found during work or review. Record each one here **before** acting on it. Items get pulled into a milestone on purpose; nobody fixes them on the side. **Keep only what someone will act on:** a cosmetic detail, a test nit, a race milliseconds wide or a comment that can't mislead is closed, not parked. The 2026-10-22 triage (Design review, 4) closed or merged most of the earlier items; the full earlier list is in git at commit `c9d2733`. Items are grouped by where they belong.
 
+**From M42's review** (2026-12-25)
+- [ ] `src/app/box.tsx` and `src/app/post-box.tsx` share a look and each keep their own opening and closing of a dialog; DECISIONS.md names no one way for a dialog.
+
 **From M27 27b's review** (2026-12-24)
 - [ ] On signed-out `/`, a failed read of a guest's game states replaces the whole front page with the error, the link to sign in included (`src/app/front-page.tsx`); before 27b the link was drawn apart.
 - [ ] No browser test reads "Continue" on a front-page tile, or that Offbeat's opens onto the run in play; only `front-tiles.test.ts` covers the state.

@@ -58,14 +58,15 @@ Every drop-down on the site opens Plor's own menu, not the device's, and a group
 ## Source diff
 | Source says | We built | Why different |
 |---|---|---|
-| APG Combobox: Up, Home, End and printable characters are optional, and the popup may stay closed on typing | Up and Down also open the list; a letter moves only while it is open | One rule to learn: open it, then move |
-| APG Combobox: Tab leaves, some select-only examples pick on Tab | Tab closes and picks nothing | It closes as every menu here does (`src/app/dismiss.ts`) |
+| APG Combobox, Listbox popup: Down on the last choice and Up on the first go back to the button or do nothing | They wrap to the other end | As the site's other list does (`src/app/find-player.tsx`) |
+| APG Combobox: the focus moves into the list | The focus stays on the button, which names the choice (`aria-activedescendant`) | As `find-player.tsx`; a screen reader is told the same |
 | CLAUDE.md: one PR per sub-ticket | 42a, 42b and 42c in PR #396 | The human asked for the page and the drop-downs as one thing and sees them together before the merge |
 | The mock's list has a soft shadow | A hairline, no shadow | Only what can be pressed has a shadow (M14 14b-10; `e2e/calm.e2e.ts`) |
 
 ## Evidence
 - 42a (2026-12-25): `node docs/research/mocks/42a/build.mjs cheesecake <out.html>`, then `node docs/research/mocks/42a/check.mjs <out.html> <folder>`: 16 checks, all ok (menus by mouse and keyboard, both layouts, no sideways scroll at 320, 390, 700 and 1280px).
+- 42b, 42c (2026-12-25): `npm run lint` and `npx tsc --noEmit`, no output. `npx playwright test <files>` here, in two runs: `dropdown`, `groups`, `group-invites`, `lists`, `kit`, `today`, `clock-approval`, `calm`, `buttons`, `headings-invites` and `controls-and-state` pass at both sizes. `live-match` can't run in the cloud container (the bot check's host is blocked), so CI's run on PR #396 is its evidence; a signed-in host's settings were opened, picked from and looked at by hand.
 
 ## Review
-- Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+- Blocking findings and how each was fixed: (the `reviewer` agent, 2026-12-25) two tests still expected the old menu or list (`route.db.test.ts`, `live-board.e2e.ts`): updated; the count of members was only ever tested at 1: now at 2; Members still had the "Go to today's puzzle" button this ticket removes: gone; this Evidence was empty: filled. Also fixed: Tab in a list long enough to scroll, a list that scrolled under the pointer, the highlight when the groups arrive late, the ⋯ while an action is on its way, a doubled focus ring in the live rooms.
+- Deferred to ROADMAP "Next revision": `box.tsx` and `post-box.tsx` share a look and close the same way in two copies.

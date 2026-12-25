@@ -135,6 +135,7 @@ export function ReactMenu({
   onReact,
   actions = [],
   shown = false,
+  disabled = false,
 }: {
   label: string;
   reactions?: ReactionsData;
@@ -142,6 +143,8 @@ export function ReactMenu({
   actions?: MenuAction[];
   // The page's own menu, not a row's: its ⋯ always shows, on a button's fill (a group's page).
   shown?: boolean;
+  // While an action of its own is on its way.
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -160,6 +163,7 @@ export function ReactMenu({
         ref={button}
         type="button"
         className={shown ? `${styles.more} ${styles.shown}` : styles.more}
+        disabled={disabled}
         aria-label={label}
         aria-expanded={open}
         aria-controls={open ? panel : undefined}

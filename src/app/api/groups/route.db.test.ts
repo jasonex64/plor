@@ -86,7 +86,7 @@ describe("groups", () => {
     expect(await call(create, "/api/groups/create", "POST", { name: "a\u0000b" })).toEqual(invalid);
     expect(await call(groups, "/api/groups", "GET")).toEqual({
       status: 200,
-      body: { ok: true, groups: [{ id: longName, name: longest, starred: false }, { id: club, name: "Book Club", starred: false }], defaultId: club },
+      body: { ok: true, groups: [{ id: longName, name: longest, starred: false, members: 1 }, { id: club, name: "Book Club", starred: false, members: 1 }], defaultId: club },
     });
 
     const page = await call(detail, `/api/groups/detail?id=${club}`, "GET");
@@ -116,6 +116,8 @@ describe("groups", () => {
     expect(await call(join, "/api/groups/join", "POST", { code })).toEqual({ status: 200, body: { ok: true, group: { id: club, name: "Book Club" } } });
     expect(await call(join, "/api/groups/join", "POST", { code })).toEqual(error(409, "already_member"));
     expect(await call(join, "/api/groups/join", "POST", { code: "not a code" })).toEqual(error(404, "invite_invalid"));
+    // The list counts everyone in the group, not the player's own row alone (M42).
+    expect((await call(groups, "/api/groups", "GET")).body.groups).toEqual([{ id: club, name: "Book Club", starred: false, members: 2 }]);
     // Members see each other's names whether or not they're friends (G2, G3).
     expect((await call(detail, `/api/groups/detail?id=${club}`, "GET")).body.group).toEqual({
       id: club,

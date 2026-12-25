@@ -34,8 +34,10 @@ export function Dropdown<T extends string>({
   title?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  // The choice the keyboard or the pointer is on.
-  const [at, setAt] = useState(0);
+  // The choice the keyboard or the pointer is on, by its value: the choices may change under an open list (a player's groups
+  // arriving).
+  const [on, setOn] = useState<T | null>(null);
+  const at = Math.max(0, choices.findIndex((c) => c.value === on));
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -43,15 +45,19 @@ export function Dropdown<T extends string>({
   useDismiss(open, useCallback(() => setOpen(false), []), root, button);
   // Opened low on the screen, the page scrolls until the list shows whole; a long list then scrolls to its choice.
   useEffect(() => {
-    if (open) list.current!.scrollIntoView({ block: "nearest" });
+    if (!open) return;
+    list.current!.scrollIntoView({ block: "nearest" });
+    list.current!.querySelector("[data-at]")?.scrollIntoView({ block: "nearest" });
   }, [open]);
-  useEffect(() => {
-    if (open) list.current!.children[at]?.scrollIntoView({ block: "nearest" });
-  }, [open, at]);
 
   const show = () => {
-    setAt(Math.max(0, choices.findIndex((c) => c.value === value)));
+    setOn(value);
     setOpen(true);
+  };
+  // Moved by the keyboard, a long list scrolls to the choice; under the pointer it holds still.
+  const go = (i: number) => {
+    setOn(choices[i].value);
+    list.current!.children[i].scrollIntoView({ block: "nearest" });
   };
   const pick = (choice: Choice<T>) => {
     setOpen(false);
@@ -61,22 +67,22 @@ export function Dropdown<T extends string>({
   const key = (event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (!open) {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      if (!["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) return;
       event.preventDefault();
       show();
       return;
     }
     const last = choices.length - 1;
-    if (event.key === "ArrowDown") setAt(at === last ? 0 : at + 1);
-    else if (event.key === "ArrowUp") setAt(at === 0 ? last : at - 1);
-    else if (event.key === "Home") setAt(0);
-    else if (event.key === "End") setAt(last);
+    if (event.key === "ArrowDown") go(at === last ? 0 : at + 1);
+    else if (event.key === "ArrowUp") go(at === 0 ? last : at - 1);
+    else if (event.key === "Home") go(0);
+    else if (event.key === "End") go(last);
     else if (event.key === "Enter" || event.key === " ") pick(choices[at]);
     else if (event.key.length === 1) {
       const starts = (c: Choice<T>) => c.name.toLowerCase().startsWith(event.key.toLowerCase());
       const next = choices.findIndex((c, i) => i > at && starts(c));
       const found = next === -1 ? choices.findIndex(starts) : next;
-      if (found !== -1) setAt(found);
+      if (found !== -1) go(found);
     } else return;
     event.preventDefault();
   };
@@ -96,13 +102,16 @@ export function Dropdown<T extends string>({
         className={styles.button}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={key}
+        // Space is answered as it goes down; a browser that still clicks the button as it comes up would open the list again.
+        onKeyUp={(e) => e.key === " " && e.preventDefault()}
       >
         <span className={styles.value}>{choices.find((c) => c.value === value)?.name ?? empty}</span>
       </button>
       {open && (
-        <ul ref={list} id={`${id}-list`} role="listbox" aria-label={label} className={styles.list}>
+        // The button keeps the focus: a press in the list doesn't take it (as in find-player.tsx), nor does Tab, which some
+        // browsers send into a list long enough to scroll.
+        <ul ref={list} id={`${id}-list`} role="listbox" tabIndex={-1} aria-label={label} className={styles.list} onMouseDown={(e) => e.preventDefault()}>
           {choices.map((c, i) => (
-            // The button keeps the focus, so a press here doesn't take it first (as in find-player.tsx).
             <li
               key={c.value}
               id={`${id}-${i}`}
@@ -111,8 +120,7 @@ export function Dropdown<T extends string>({
               data-at={i === at || undefined}
               data-value={c.value}
               className={c.apart ? `${styles.choice} ${styles.apart}` : styles.choice}
-              onMouseDown={(e) => e.preventDefault()}
-              onPointerMove={() => setAt(i)}
+              onPointerMove={() => setOn(c.value)}
               onClick={() => pick(c)}
             >
               {c.lead}

@@ -76,6 +76,14 @@ test("a drop-down opens, moves, picks and closes, by mouse and by keyboard", { t
   await expect(list).toHaveCount(0);
   await expect(button).toHaveText("Third");
 
+  // A list long enough to scroll keeps the focus on its button too, so Tab still closes it.
+  await button.press("Enter");
+  await list.evaluate((ul) => (ul.style.maxHeight = "80px"));
+  await page.keyboard.press("End");
+  await expect(options.last()).toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(list).toHaveCount(0);
+
   // Open on the narrowest phone, the page isn't wider than the screen.
   await page.setViewportSize({ width: 320, height: 640 });
   await button.click();
