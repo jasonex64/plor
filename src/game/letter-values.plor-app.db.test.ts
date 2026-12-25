@@ -5,6 +5,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { Pool, type PoolClient } from "pg";
 import { afterAll, describe, expect, it } from "vitest";
+import { LETTER_VALUES_POINTS } from "@/config/tunables";
 import { hashKey } from "@/lib/auth-limits";
 import type { Db } from "@/lib/db";
 import { LETTER_VALUES } from "@/platform/game";
@@ -16,7 +17,7 @@ afterAll(() => admin.end());
 
 // Every letter is worth 2, but z 5 and q 9: "triangle" is 16.
 const VALUES = { ...Object.fromEntries([..."abcdefghijklmnopqrstuvwxyz"].map((l) => [l, 2])), z: 5, q: 9 };
-const WORDS = ["zqzqb", "zqzqc", "zqzqd", "zqa"];
+const WORDS = ["zqzqb", "zqzqc", "zqzqd", "zqa", "bb", "bbb", "bbbb", "bbbbb", "bbbbbb", "zan"];
 
 async function addDay(client: Db, date: string): Promise<void> {
   const content = { format: 1, game_id: LETTER_VALUES.id, date, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 } };
@@ -82,13 +83,35 @@ describe.each(SIDES)("%s's run of Tilt", (_name, sideOf) => {
 
       expect(await guessLetterValues(d.client, side, d.today, "hello?")).toEqual({ outcome: "not_a_word", run: open });
       const high = await guessLetterValues(d.client, side, d.today, "Zqzq-B");
-      expect(high).toEqual({ outcome: "counted", run: { ...open, guesses: [{ word: "zqzqb", total: 30 }], points: 950 } });
+      expect(high).toEqual({ outcome: "counted", run: { ...open, guesses: [{ word: "zqzqb", total: 30, revealed: null }] } });
       expect(await guessLetterValues(d.client, side, d.today, "zqzqb")).toEqual({ outcome: "repeat", run: high.run });
       await waited(d);
       const won = await guessLetterValues(d.client, side, d.today, "zqa");
-      expect(won).toEqual({ outcome: "counted", run: { ...open, status: "won", guesses: [{ word: "zqzqb", total: 30 }, { word: "zqa", total: 16 }], points: 950, values: VALUES } });
+      expect(won).toEqual({ outcome: "counted", run: { ...open, status: "won", guesses: [{ word: "zqzqb", total: 30, revealed: null }, { word: "zqa", total: 16, revealed: null }], values: VALUES } });
       expect(await letterValuesState(d.client, side)).toEqual(won.run);
       expect(await guessLetterValues(d.client, side, d.today, "zqzqc")).toEqual({ outcome: "over", run: won.run });
+    });
+  });
+
+  // The free misses are counted twice, by the points here and by the database's reveals, so this holds the two together.
+  it("costs nothing for the free misses, which reveal nothing; each after them costs points and reveals a letter", async () => {
+    await onDay(async (d) => {
+      const side = await sideOf(d);
+      await startLetterValuesRun(d.client, side);
+      for (let miss = 1; miss <= LETTER_VALUES_POINTS.freeMisses; miss++) {
+        const { run } = await guessLetterValues(d.client, side, d.today, "b".repeat(miss + 1));
+        expect(run.guesses.at(-1)).toEqual({ word: "b".repeat(miss + 1), total: (miss + 1) * 2, revealed: null });
+        expect(run.points).toBe(1000);
+        await waited(d);
+      }
+      // A and N are given, so Z is the only letter left to reveal; nothing else of the day's values comes with it.
+      const { run } = await guessLetterValues(d.client, side, d.today, "zan");
+      expect(run.guesses.at(-1)).toEqual({ word: "zan", total: 9, revealed: { letter: "z", value: 5 } });
+      expect(run).toMatchObject({ status: "in_progress", points: 950, given: { a: 2, n: 2, t: 2 }, values: null });
+      await waited(d);
+      const won = await guessLetterValues(d.client, side, d.today, "zqa");
+      expect(won.run).toMatchObject({ status: "won", points: 950 });
+      expect(won.run.guesses.at(-1)!.revealed).toBeNull();
     });
   });
 
@@ -123,7 +146,7 @@ describe.each(SIDES)("%s's run of Tilt", (_name, sideOf) => {
       );
       await d.client.query("set local role plor_app");
       // A guess after the win is refused, and answers with that day's run.
-      expect(await guessLetterValues(d.client, side, yesterday, "zqzqc")).toMatchObject({ outcome: "over", run: { status: "won", points: 950 } });
+      expect(await guessLetterValues(d.client, side, yesterday, "zqzqc")).toMatchObject({ outcome: "over", run: { status: "won", points: 1000 } });
     });
   });
 

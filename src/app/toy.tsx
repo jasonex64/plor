@@ -42,9 +42,9 @@ type Known = (letter: string) => LetterValue | null;
 // whatever it weighs, and down once its total is told.
 export type Step = "held" | "landing" | "down";
 
-// A block's plate says where its number is from (28e): purple when it was given, paper when a win told it, a dashed slip when
+// A block's plate says where its number is from (28e): purple when it was given, paper when a win or a miss told it, a dashed slip when
 // it is the player's own note, and a dark hollow when there is none. hop: the blocks jump one after another, for a win.
-const PLATE = { given: "givenPlate", win: "plate", note: "slip" } as const;
+const PLATE = { given: "givenPlate", told: "plate", note: "slip" } as const;
 const NUMBER = { given: "givenNumber", note: "pencilled" } as const;
 function Tiles({ word, centre, paint, known, hop = false }: { word: string; centre: number; paint: "clue" | "guess"; known: Known; hop?: boolean }) {
   const rows = tileRows(word);
@@ -65,7 +65,7 @@ function Tiles({ word, centre, paint, known, hop = false }: { word: string; cent
               <text className={styles.letter} x={middle} y={y + TILE.letterAt}>
                 {letter.toUpperCase()}
               </text>
-              <text className={value === null || value.from === "win" ? styles.number : `${styles.number} ${styles[NUMBER[value.from]]}`} x={middle} y={y + TILE.numberAt}>
+              <text className={value === null || value.from === "told" ? styles.number : `${styles.number} ${styles[NUMBER[value.from]]}`} x={middle} y={y + TILE.numberAt}>
                 {value?.value}
               </text>
             </g>
