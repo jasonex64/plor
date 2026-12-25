@@ -2,7 +2,7 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
-**2026-12-25, the "not played yet" session (cloud, `claude/project-thread-vjcff4`). A quick fix, no ticket or migration: on today's boards "not played yet" stays on one line beside a long name, which is cut instead (`src/app/leaderboard.module.css`, `.state`; DESIGN.md). Waits on the human: the word to merge. Nothing left running.**
+**2026-12-25, the "not played yet" session (cloud, `claude/project-thread-vjcff4`). A quick fix, no ticket or migration: on today's boards "not played yet" stays on one line beside a long name, which is cut instead (`src/app/leaderboard.module.css`, `.state`), and on every ranked board the avatar wears its place, a crown or a small number, instead of a badge column (`src/app/place-badge.tsx`; DESIGN.md) (#408). Waits on the human: a look at the crown, and the word to merge. Nothing left running.**
 
 **2026-12-25, the database-space session (cloud, `claude/project-thread-79ukam`). M41 (`docs/milestones/M41-clear-old-answers.md`): 41a is merged (#393) and the old WordNet and Wikidata answers are gone from the live database: plor and riftmate use 165 of 500 MB. 41b, in its own PR with no migration, takes the scripts and files that imported them out of the repo; `npm run base` now loads the researched lists and the dictionary only. Waits on the human: the word to merge 41b. Nothing left running.**
 

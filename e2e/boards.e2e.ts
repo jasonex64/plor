@@ -325,9 +325,11 @@ test("a board's rows have no outline, and your own row is tinted and bold", asyn
   expect(await looks(mine)).toEqual({ border: CLEAR, edge: "none", fill: await slot("--soft"), weight: "700" });
 });
 
-// M20 20n-6a (inbox #268; answers 90 and 94 to 96): on a board, 1st's badge wears a small crown, 2nd's and 3rd's have
-// two ribbon tails, 4th's is plain; the drawings are for the eye only and make no row taller.
-test("the top three stand out on a board: a crown on 1st, ribbon tails on 2nd and 3rd, 4th plain", async ({ browser }) => {
+// M20 20n-6a (inbox #268; answers 90 and 94 to 96): on a board, 1st's avatar wears a small crown and no number, the
+// rest a small number on its corner, 2nd's and 3rd's with two ribbon tails; the drawings are for the eye only and make no
+// row taller. The avatar starts the row, so the place takes no column (human, 2026-12-25: "just put the crown on the pfp
+// area so u save space").
+test("the avatar wears its place on a board: a crown on 1st, a number on the rest, ribbon tails on 2nd and 3rd", async ({ browser }) => {
   const page = await viewer(browser, "bvm", WIDE);
   for (const name of ["bfm", "bfn", "bfo"]) await friendOf("bvm", name);
   await page.goto("/friends");
@@ -337,28 +339,35 @@ test("the top three stand out on a board: a crown on 1st, ribbon tails on 2nd an
   await expect(places).toHaveCount(4);
   const drawn = await places.evaluateAll((rows) =>
     rows.map((li) => {
-      const badge = li.querySelector("[data-place]")!;
+      const badge = li.querySelector("[data-place]");
+      const crown = li.querySelector("[data-crown]");
+      const style = getComputedStyle(li);
       return {
-        place: badge.getAttribute("data-place"),
-        crown: badge.querySelector("[data-crown]") !== null,
-        tails: badge.querySelector("[data-tails]") !== null,
-        hidden: badge.getAttribute("aria-hidden") === "true",
+        place: badge?.getAttribute("data-place") ?? null,
+        crown: crown !== null,
+        tails: li.querySelector("[data-tails]") !== null,
+        hidden: (badge ?? crown)!.getAttribute("aria-hidden") === "true",
         height: Math.round(li.getBoundingClientRect().height),
+        // How far the avatar is from the row's own padding.
+        indent: Math.round(li.querySelector("[data-initial]")!.getBoundingClientRect().left - li.getBoundingClientRect().left - parseFloat(style.paddingLeft) - parseFloat(style.borderLeftWidth)),
       };
     }),
   );
   const height = drawn[3].height;
   expect(drawn).toEqual([
-    { place: "1", crown: true, tails: false, hidden: true, height },
-    { place: "2", crown: false, tails: true, hidden: true, height },
-    { place: "3", crown: false, tails: true, hidden: true, height },
-    { place: "4", crown: false, tails: false, hidden: true, height },
+    { place: null, crown: true, tails: false, hidden: true, height, indent: 0 },
+    { place: "2", crown: false, tails: true, hidden: true, height, indent: 0 },
+    { place: "3", crown: false, tails: true, hidden: true, height, indent: 0 },
+    { place: "4", crown: false, tails: false, hidden: true, height, indent: 0 },
   ]);
-  // The crown is over the badge's top and the tails under its foot, each showing outside the badge's circle.
+  // The crown shows over the avatar's top and the tails under the number's foot, both inside the row.
   const box = (selector: string) => places.locator(selector).first().boundingBox();
-  const [first, crown, second, tails] = [await box("[data-place='1']"), await box("[data-crown] path"), await box("[data-place='2']"), await box("[data-tails] path")];
-  expect(crown!.y).toBeLessThan(first!.y);
+  const [row1, avatar, crown, second, tails] = [await places.first().boundingBox(), await box("[data-initial]"), await box("[data-crown] path"), await box("[data-place='2']"), await box("[data-tails] path")];
+  const row2 = await places.nth(1).boundingBox();
+  expect(crown!.y).toBeLessThan(avatar!.y);
+  expect(crown!.y).toBeGreaterThanOrEqual(row1!.y);
   expect(tails!.y + tails!.height).toBeGreaterThan(second!.y + second!.height);
+  expect(tails!.y + tails!.height).toBeLessThanOrEqual(row2!.y + row2!.height);
 });
 
 // M20 20n-6b (the second look audit's finding 3; answers 77 and 91 to 93): once the player has finished a game that a
