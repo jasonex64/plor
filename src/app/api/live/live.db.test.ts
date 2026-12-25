@@ -15,10 +15,14 @@ import { POST as drawings } from "./drawings/route";
 import { POST as here } from "./here/route";
 import { POST as join } from "./join/route";
 import { POST as leave } from "./leave/route";
+import { POST as lobby } from "./lobby/route";
 import { POST as make } from "./make/route";
 import { POST as me } from "./me/route";
+import { POST as move } from "./move/route";
 import { POST as remove } from "./remove/route";
 import { POST as say } from "./say/route";
+import { POST as settings } from "./settings/route";
+import { POST as start } from "./start/route";
 
 vi.mock("next/headers", () => import("@/test/request-scope").then((m) => m.nextHeaders));
 vi.mock("next/server", () => import("@/test/request-scope").then((m) => m.nextServer()));
@@ -146,5 +150,33 @@ describe("the live routes", () => {
     useSession(annsBrowser);
     expect((await call(leave, { code })).status).toBe(200);
     expect(await call(here, { code })).toMatchObject({ status: 404, error: "no_seat" });
+  });
+
+  // docs/milestones/M33-33c-match.md: a move is counted apart from the chat, so a seat that has chatted itself out plays on.
+  it("start a match, take its moves even from a seat that may write no more, and end it", async () => {
+    const { code } = await call(make, { name: "Ann", ...GUEST });
+    const annsBrowser = new Map(cookieJar);
+    expect(await call(start, { code })).toMatchObject({ status: 409, error: "too_few_players" });
+    for (const name of ["Bea", "Cy"]) {
+      newBrowser();
+      expect((await call(join, { code, name, ...GUEST })).room.match).toBeNull();
+    }
+    expect(await call(start, { code })).toMatchObject({ status: 403, error: "not_host" });
+    const slow = { timer: "slow", double: "off", round2: "last", final: "big", categories: "mix" };
+    expect(await call(settings, { code, settings: slow })).toMatchObject({ status: 403, error: "not_host" });
+    useSession(annsBrowser);
+    expect(await call(settings, { code, settings: { timer: "slow" } })).toMatchObject({ status: 400, error: "bad_request" });
+    expect((await call(settings, { code, settings: slow })).room.settings).toEqual(slow);
+    expect((await call(start, { code })).room.match).toMatchObject({ settings: slow, step: 1, phase: "write", mine: { moves: [] } });
+    for (let i = 4; i < AUTH_LIMITS.live_write.limit; i++) await call(say, { code, text: "hi" });
+    expect(await call(say, { code, text: "hi" })).toMatchObject({ status: 429 });
+    const write = { do: "write", categories: ["a", "b", ""] };
+    expect(await call(move, { code, step: 1, move: { ...write, categories: ["a"] } })).toMatchObject({ status: 400, error: "bad_request" });
+    expect((await call(move, { code, step: 1, move: write })).room.match).toMatchObject({ step: 1, players: [{ in: true }, { in: false }, { in: false }], mine: { moves: [write] } });
+    // The step's time runs out, and the page's next ask moves the match on.
+    await getPool().query("update private.live_match set deadline = now() where room_id = (select id from private.live_room where code = $1)", [code]);
+    expect((await call(here, { code })).room.match).toMatchObject({ step: 2, phase: "pick" });
+    await getPool().query("delete from private.auth_attempt where kind = 'live_write'");
+    expect((await call(lobby, { code })).room.match).toBeNull();
   });
 });

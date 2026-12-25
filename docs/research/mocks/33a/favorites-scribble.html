@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Favorites: crayon scribble mock</title>
-<meta name="claude:search" content="A throwaway look mock for Favorites, a live party game planned for the Plor site, drawn as wax crayon on paper with eight crayon colours. Its screens: the room with a working drawing pad, picking three categories, ranking answers, and a whole match against scripted players in a ring round the screen: hidden cards played at once on a timer, a big reveal of everyone's answers, a picked objective, card swaps, the Stack final and the end screen. A late joiner's watching view is included. All players and answers are made up, and nothing here is app code.">
+<meta name="claude:search" content="A throwaway look mock for Favorites, a live party game planned for the Plor site, drawn as wax crayon on paper with eight crayon colours. Its screens: the room with a working drawing pad, picking three categories, ranking answers, and a whole match against scripted players in a ring round the screen: cards laid face up one at a time round the ring with their ranks hidden, a reveal that calls who takes the trick and sends the points to their seat, a picked objective, card swaps, the Stack final and the end screen. A late joiner's watching view is included. All players and answers are made up, and nothing here is app code.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap">
@@ -195,6 +195,22 @@ ol, ul { list-style: none; }
 .pseat .sname { font: var(--nfs)/1 var(--disp); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pseat .score { position: absolute; right: -12px; top: -7px; min-width: 28px; height: 28px; padding: 0 4px; font-size: 19px; z-index: 2; }
 .score.bump { animation: bump .5s; }
+/* whose turn it is: a dashed ink ring that breathes, a pencil mark, and the name in ink. Who is next gets a small tag. */
+.tring { position: absolute; inset: -7px; z-index: 1; pointer-events: none; }
+.pseat .nowmark { position: absolute; left: -11px; top: -8px; width: 28px; height: 28px; min-width: 0; padding: 0; z-index: 3; animation: pop .3s; }
+.pseat .nowmark .ic { width: 16px; height: 16px; stroke-width: 2.6; }
+.pseat .nextmark { position: absolute; left: -16px; top: -8px; z-index: 3; padding: 2px 6px 3px; font: 14px/1 var(--disp); color: var(--ink); white-space: nowrap; }
+.pseat.turn .sname { padding: 2px 8px 3px; border-radius: 9px 12px 8px 11px; background: var(--ink); color: var(--sheet); }
+/* what a trick gave or took, left on the seat it went to; and the winner's crown, on the scorer's own picture wherever it shows */
+.pseat .gain { position: absolute; left: -15px; top: -8px; z-index: 3; min-width: 32px; height: 28px; padding: 0 4px; font-size: 20px; animation: markin .45s; }
+.wincrown { position: absolute; left: 50%; top: 0; z-index: 4; width: 130%; min-width: 24px; max-width: 46px; transform: translate(-50%, -58%) rotate(-9deg); pointer-events: none; animation: crownin .45s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.pseat .wincrown { width: 56%; transform: translate(-50%, -45%) rotate(-9deg); }
+.ptab .wincrown { width: 105%; min-width: 22px; transform: translate(-50%, -74%) rotate(-9deg); }
+.wincrown svg { display: block; width: 100%; fill: var(--sheet); stroke: var(--ink); stroke-width: 2.3; stroke-linejoin: round; }
+@keyframes crownin { from { transform: translate(-50%, -120%) rotate(-9deg); opacity: 0; } }
+.pseat.hit .who { animation: shake .5s; }
+@keyframes shake { 25% { transform: translateX(-4px) rotate(-5deg); } 75% { transform: translateX(4px) rotate(5deg); } }
+.flyer { position: fixed; z-index: 40; pointer-events: none; min-width: 40px; height: 38px; padding: 0 6px; font-size: 26px; }
 @keyframes bump { 40% { transform: scale(1.7); } }
 .pseat .tick { position: absolute; left: -9px; top: -7px; width: 26px; height: 26px; min-width: 0; padding: 0; z-index: 3; animation: pop .3s; }
 .pseat .tick .ic { width: 16px; height: 16px; stroke-width: 3.4; }
@@ -206,41 +222,52 @@ ol, ul { list-style: none; }
 @keyframes markin { from { transform: scale(.4); } 60% { transform: scale(1.25); } }
 .gd { position: absolute; }
 
-/* one line of words at the top of the middle, with what the trick is worth */
+/* the words at the top of the middle: whose turn it is, and what the trick is worth */
 #status { position: absolute; left: var(--mx); top: var(--sy); width: var(--mw); height: var(--sth); z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; font: 22px/1 var(--disp); text-align: center; }
 #status .pot { flex: none; min-width: 32px; height: 30px; padding: 0 4px; font-size: 20px; }
+.sline { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+#ssub { font: 16px/1 var(--body); color: var(--soft); }
+#ssub:empty { display: none; }
+#status.loud #stext { padding: 6px 18px 8px; border-radius: 15px 19px 13px 18px; background: var(--ink); color: var(--sheet); font-size: 28px; transform: rotate(-1.5deg); animation: markin .45s; }
+#s-play.revealing #status { display: none; }
 
-/* a played card's place. Face down they wait small in the middle; face up they take the whole of it. */
-.spot { position: absolute; z-index: 1; transform: translate(-50%, -50%); transition: left .35s, top .35s, width .35s, height .35s, transform .3s; }
-.spot .ph, .back { position: absolute; inset: 0; }
-.back { display: grid; place-items: center; color: #8d8172; animation: slidein .4s cubic-bezier(.3, 1.3, .5, 1) backwards; }
-.back .ic { width: 55%; height: 55%; max-width: 44px; stroke-width: 2; }
-.spot.duo .back:nth-child(2) { transform: translate(7px, 6px) rotate(6deg); }
-@keyframes slidein { from { transform: translate(var(--fx), var(--fy)) scale(.5) rotate(-24deg); opacity: 0; } }
-.spot.show { display: flex; flex-direction: column; gap: 3px; }
-.phead { flex: none; height: var(--hh2); display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0 2px; }
+/* A played card's place: the tag of who PLAYED it (their colour, picture and name) over the card, which is in its
+   WRITER's colour. Places are in the order of play. While cards are being laid they share the middle with the hand;
+   for the reveal the hand tucks away and they take all of it. */
+.spot { position: absolute; z-index: 1; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 3px; transition: left .35s, top .35s, width .35s, height .35s, transform .45s, opacity .45s; }
+.spot:empty { display: none; }
+.snap .spot { transition: none; }           /* a new trick's places are simply there; only the reveal's growth moves */
+.spot .ph { flex: 1; min-height: 0; display: grid; place-items: center; color: var(--soft); font: 16px/1 var(--disp); text-align: center; }
+.spot .ph .ic { width: 40%; height: 40%; max-width: 34px; max-height: 34px; stroke-width: 2.2; animation: bob 1.2s ease-in-out infinite alternate; }
+.spot.wait .phead { opacity: .5; }
+.spot.wait.now .phead { opacity: 1; }
+.spot.laid > * { animation: layin .45s cubic-bezier(.2, .9, .3, 1) backwards; }
+@keyframes layin { from { transform: translate(calc(var(--fx) * .3), calc(var(--fy) * .3)); opacity: 0; } }      /* a short way, from its player's side */
+.phead { flex: none; height: var(--hh2); display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ptab { display: inline-flex; align-items: center; gap: 4px; min-width: 0; height: 100%; padding: 0 8px 0 2px; }
 .pwho { position: relative; flex: none; line-height: 0; }
-.pwho.dbl { margin-right: 18px; }
-.phead .av { width: var(--hav); height: var(--hav); }
-.phead .x2 { position: absolute; left: 62%; top: 0; min-width: 26px; height: 18px; padding: 0 2px; font-size: 15px; }
-.tight .pwho.dbl { margin-right: 9px; }
-.tight .phead .x2 { left: 30%; min-width: 20px; height: 16px; padding: 0 1px; font-size: 13px; }
-.tight .phead .delta { min-width: 24px; padding: 0 2px; font-size: 16px; }
-.phead .pname { font: var(--hfs)/1 var(--disp); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.phead .chip { flex: none; min-width: 28px; height: 24px; padding: 0 3px; font-size: 18px; animation: markin .4s; }
-.phead .delta { margin-left: auto; }
+.ptab .av { width: var(--hav); height: var(--hav); }
+.ptab .pname { font: var(--hfs)/1 var(--disp); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phead .x2 { flex: none; min-width: 28px; height: 22px; padding: 0 3px; font-size: 16px; }
+.tight .phead .x2 { min-width: 21px; height: 17px; padding: 0 1px; font-size: 13px; }
+.x2.miss { text-decoration: line-through; text-decoration-thickness: 2px; }
+.phead .delta { flex: none; margin-left: auto; min-width: 30px; height: 26px; padding: 0 3px; font-size: 19px; animation: markin .4s; }
+.tight .phead .delta { display: none; }
 .pcards { flex: 1; min-height: 0; display: flex; gap: 6px; }
 .spot.piled .pcards { flex-direction: column; }
-.tcard { flex: 1; min-width: 0; min-height: 0; padding: var(--tp); display: flex; flex-direction: column; gap: 2px; animation: flip .45s; }
+.tcard { flex: 1; min-width: 0; min-height: 0; padding: var(--tp); display: flex; flex-direction: column; gap: 2px; }
 .tcard .c-cat { font-size: var(--cfs); }
 .tcard .c-ans { font-size: var(--tfs); }
-.c-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+.c-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; min-height: var(--wav); }
 .tcard .c-by { display: flex; align-items: center; gap: 4px; font-size: var(--bfs); line-height: 1; }
 .tcard .c-by .av { width: var(--wav); height: var(--wav); }
-.rslot { flex: none; width: var(--rk); height: var(--rk); display: grid; place-items: center; }
+/* the rank's place is kept free from the start of the reveal; the rank itself is not on the page until it turns */
+.rslot { display: none; flex: none; width: var(--rk); height: var(--rk); place-items: center; }
+.ranks .rslot { display: grid; }
 .rank { width: var(--rk); height: var(--rk); min-width: 0; padding: 0; font-size: var(--rkf); animation: rankin .45s cubic-bezier(.3, 1.5, .5, 1); }
+.rank small { font-size: .6em; margin-right: 1px; }
 .rank .ic { width: 62%; height: 62%; }
-/* a short card (Pairs on a phone): the answer beside its rank, the category and the writer's picture under them */
+/* a short card (a full table on a phone): the answer beside its rank, the category and the writer's picture under them */
 .tcard.strip { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: 0 4px; }
 .tcard.strip .c-foot { display: contents; }
 .tcard.strip .c-ans { grid-area: 1 / 1; }
@@ -248,10 +275,44 @@ ol, ul { list-style: none; }
 .tcard.strip .c-cat { grid-area: 2 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tcard.strip .c-by { grid-area: 2 / 2; justify-self: end; }
 .tcard.strip .c-by span:not(.av) { display: none; }
+/* a card with room for one line (Pairs with a full table on a phone, while the hand is up): the answer whole, then as
+   much of the category as fits, the writer's picture, the rank */
+.tcard.slim { flex-direction: row; align-items: center; gap: 5px; padding: 0 6px; }
+.tcard.slim .c-ans { order: -1; flex: 0 1 auto; align-self: stretch; }
+.tcard.slim .c-ans > span { width: auto; max-width: 100%; overflow: hidden; white-space: nowrap; }
+.tcard.slim .c-cat { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
+.nocat .tcard.slim .c-cat { visibility: hidden; }
+.tcard.slim .c-foot { display: contents; }
+.tcard.slim .c-by { flex: none; }
+.tcard.slim .c-by span:not(.av) { display: none; }
 @keyframes flip { from { transform: rotateY(90deg) scale(1.1); } }
 @keyframes rankin { from { transform: rotateY(90deg) scale(1.7); } }
-.spot.win { z-index: 2; transform: translate(-50%, calc(-50% - 6px)) scale(1.03); }
+/* the call: the cards that lost step back and fade; a winner lifts, its card goes paper white inside its PLAYER's colour */
+.spot.lose { opacity: .5; transform: translate(-50%, -50%) scale(.93); }
+.spot.win { z-index: 2; transform: translate(-50%, calc(-50% - 5px)) scale(1.02); }
+.spot.lose.fined { opacity: .85; }
 .nextup { position: absolute; left: var(--ncx); top: var(--ncy); z-index: 1; transform: translate(-50%, -50%); }
+
+/* the reveal's own words, where the status was: first the rule, then who takes it, why, and any wrong Double */
+#call { position: absolute; left: var(--mx); top: var(--sy); width: var(--mw); height: var(--sth); z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; }
+#s-play.revealing #call { display: flex; }
+.rule { display: inline-flex; align-items: center; gap: 8px; font: 21px/1.05 var(--disp); color: var(--soft); text-align: left; }
+.rule .opic { width: 34px; height: 34px; stroke: var(--soft); }
+.rule small { display: block; font: 16px/1.1 var(--body); }
+.banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 8px; max-width: 100%; padding: 7px 14px 9px; font: 28px/1 var(--disp); animation: callin .4s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes callin { from { transform: scale(.7); opacity: 0; } }
+.bwho { position: relative; flex: none; line-height: 0; }
+.banner .bwho .av { width: 44px; height: 44px; }
+.btags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.btag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 3px; font-size: 21px; }
+.btag.bare { padding: 2px 3px; }
+.btag .av { width: 28px; height: 28px; }
+.pts { height: 36px; min-width: 40px; padding: 0 10px; display: inline-grid; place-items: center; font: 26px/1 var(--disp); white-space: nowrap; }
+.why { font: 18px/1.1 var(--body); }
+.why b { display: block; font-weight: 400; }
+.fine { display: inline-flex; align-items: center; gap: 5px; padding: 3px 5px 4px 10px; font: 19px/1 var(--disp); color: var(--sheet); white-space: nowrap; animation: markin .4s; }
+.fine .pts { flex: none; height: 26px; min-width: 30px; padding: 0 7px; font-size: 19px; color: var(--ink); }
+.fine .av { width: 22px; height: 22px; }
 
 /* objective cards */
 .ocard { padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: var(--ink); transition: transform .25s, opacity .25s; }
@@ -450,6 +511,22 @@ ol, ul { list-style: none; }
   .trickbar, .bar { margin: 0 6px; }
   .pseat.watcher .eye { right: -9px; }
   #status { font-size: 20px; }
+  #status.loud #stext { font-size: 25px; padding: 5px 16px 7px; }
+  #ssub { font-size: 15px; }
+  .banner { padding: 5px 8px 7px; font-size: 22px; gap: 4px 5px; }
+  .banner .bwho .av { width: 36px; height: 36px; }
+  .btag { font-size: 18px; padding: 1px 7px 1px 2px; }
+  .btag .av { width: 24px; height: 24px; }
+  .btags { gap: 3px 4px; }
+  .btag.bare { padding: 1px; }
+  .btag.bare .av { width: 20px; height: 20px; }
+  .pts { height: 30px; min-width: 34px; padding: 0 6px; font-size: 21px; }
+  .why { font-size: 16px; }
+  .fine { font-size: 17px; }
+  .rule { font-size: 19px; }
+  .rule small { font-size: 15px; }
+  .pseat .gain { left: -11px; min-width: 28px; height: 26px; font-size: 18px; }
+  .pseat .nextmark { left: -10px; font-size: 13px; padding: 1px 5px 2px; }
   .pseat .score { right: -9px; min-width: 26px; height: 26px; font-size: 18px; }
   .pseat .tick { left: -7px; width: 24px; height: 24px; }
   .ocard.big { padding: 12px 14px; }
@@ -574,7 +651,8 @@ ol, ul { list-style: none; }
       </div>
       <div class="scene" id="scene">
         <div class="ring" id="ring"></div>
-        <p id="status"><span id="stext" aria-live="polite"></span></p>
+        <p id="status"><span class="sline"><span id="stext" aria-live="polite"></span><span id="ssub"></span></span></p>
+        <div id="call" aria-live="polite"></div>
         <div class="mid" id="mid"></div>
         <div class="stackstage" id="stackstage" hidden></div>
         <div class="moment" id="moment" hidden></div>
@@ -729,7 +807,7 @@ let seedCounter = params.has("seed") ? +params.get("seed") : (Date.now() % 10000
 const uiRand = Math.random;                  // timings and chatter only; the match itself runs on its seed
 
 /* seconds for each timed screen (the ticket's Numbers) */
-const T = { pick: 15, answer: 200, trick: 20, objective: 15, swap: 20, stack: 45 };
+const T = { pick: 15, answer: 200, turn: 12, objective: 15, swap: 20, stack: 45 };
 
 /* ---------- icons, drawn ---------- */
 const ICONS = {
@@ -1280,7 +1358,7 @@ function bubble(pid, text) {
     const r = e.getBoundingClientRect();
     return { l: r.left - S.left, t: r.top - S.top, r: r.right - S.left, b: r.bottom - S.top };
   };
-  const taken = [...sc.querySelectorAll(".pseat, .spot, .nextup, #status, .bub, #moment > *, #stackstage > *")]
+  const taken = [...sc.querySelectorAll(".pseat, .pseat .chip, .pseat .wincrown, .spot, .nextup, #status, #call, .bub, #moment > *, #stackstage > *")]
     .filter((e) => e.offsetWidth && (!e.classList.contains("spot") || e.childElementCount)).map(rect);
   const b = roughBox("div", "bub still", { fill: SHEET, sw: "2.6", r: "12" });
   const tail = svgEl("svg", { class: "tail", viewBox: "0 0 14 10", "aria-hidden": "true" });
@@ -1660,7 +1738,7 @@ const REST = [2, 4, 4, 5, 5, 6, 6];
 function newMatch(seed, players) {
   const ids = Array.isArray(players) ? players.slice() : Array.from({ length: Math.max(3, Math.min(8, players || 5)) }, (_, i) => i);
   const rand = rng(seed), n = ids.length;
-  const m = { seed, rand, ids, scores: {}, reads: {}, piles: {}, hands: {}, doubleUsed: {}, order: shuffle(REST.slice(), rand), offer: null, picker: null, objective: null, stacks: null, paid: null };
+  const m = { seed, rand, ids, scores: {}, reads: {}, piles: {}, hands: {}, doubleUsed: {}, blur: {}, lead: 0, order: shuffle(REST.slice(), rand), offer: null, picker: null, objective: null, stacks: null, paid: null };
   const got = {};                           // got[pid][rank]: the three cards of that rank dealt to pid
   ids.forEach((pid) => { m.scores[pid] = 0; m.reads[pid] = {}; m.doubleUsed[pid] = [false, false]; got[pid] = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] }; });
   // each list's cards of one rank all move the same number of seats round the ring: one to everyone, never their own
@@ -1673,7 +1751,7 @@ function newMatch(seed, players) {
   }
   ids.forEach((pid, i) => {
     // a scripted player's guess at each card's rank: the truth, blurred. One of them reads the others well.
-    const blur = i === 1 ? 1.2 : 2.6;
+    const blur = m.blur[pid] = i === 1 ? 1.2 : 2.6;
     for (let rank = 1; rank <= 6; rank++) {
       shuffle(got[pid][rank], rand).forEach((c) => { c.guess = Math.max(1, Math.min(6, c.rank + (rand() + rand() + rand() - 1.5) * blur)); });
     }
@@ -1681,7 +1759,15 @@ function newMatch(seed, players) {
     m.hands[pid] = shuffle(take(OPENING), rand);          // shuffled, so where a card sits says nothing about it
     m.piles[pid] = { next: take(ROUND2), rest: take(m.order) };
   });
+  m.lead = Math.floor(rand() * n);          // who lays first in the first trick
   return m;
+}
+/* A trick is laid one player at a time, round the ring. The first trick starts at a random seat; each later
+   one starts a seat further on, through both rounds. */
+function turnOrder(m) {
+  const n = m.ids.length, order = m.ids.map((_, i) => m.ids[(m.lead + i) % n]);
+  m.lead = (m.lead + 1) % n;
+  return order;
 }
 /* new cards go into the hand at places picked at random, for the same reason */
 function addToHand(m, pid, cards) {
@@ -1731,7 +1817,12 @@ function applyStacks(m, stacks) {
 }
 
 /* ---------- the scripted players ---------- */
-function botChoose(m, pid, kind, round, lastTrick) {
+/* what one of them makes of a card on the table: its rank, blurred as much as their own cards are */
+function botRead(m, pid, card) {
+  return Math.max(1, Math.min(6, card.rank + (m.rand() + m.rand() + m.rand() - 1.5) * m.blur[pid]));
+}
+/* table: the plays laid before theirs, face up with the ranks hidden */
+function botChoose(m, pid, kind, round, lastTrick, table) {
   const hand = m.hands[pid];
   const by = (score) => hand.slice().sort((a, b) => score(a) - score(b))[0];
   const free = !m.doubleUsed[pid][round];
@@ -1743,13 +1834,23 @@ function botChoose(m, pid, kind, round, lastTrick) {
     }));
     return { cards: best.cards, double: free && best.gap < 0.1 && m.rand() < 0.3 };
   }
-  let card;
+  let card, gaveUp = false;
   if (kind === "middle") card = by((c) => Math.abs(c.guess - 3));
   else if (kind === "worst") card = by((c) => -c.guess);
   else if (kind === "odd") card = hand[Math.floor(m.rand() * hand.length)];
   else card = m.rand() < 0.12 ? by((c) => -c.guess) : by((c) => c.guess);
+  // a card already down that they think theirs cannot match: they keep their good one, and throw away the one
+  // they would miss least. In round 1 that is their highest guess, which is also the hated card that beats a #1.
+  const worth = { normal: (g) => g, middle: (g) => Math.abs(g - 3), worst: (g) => -g }[kind];
+  if (worth && table && table.length) {
+    const down = Math.min(...table.map((p) => worth(botRead(m, pid, p.cards[0]))));
+    if (down < worth(card.guess) - 0.8) {
+      card = kind === "middle" ? by((c) => -Math.abs(c.guess - 3)) : kind === "worst" ? by((c) => c.guess) : by((c) => -c.guess);
+      gaveUp = true;
+    }
+  }
   let double = false;
-  if (free) {
+  if (free && !gaveUp) {
     if (kind === "normal" && card.guess < 1.4 && m.rand() < 0.45) double = true;
     else if (lastTrick && m.rand() < 0.25) double = true;
   }
@@ -1777,7 +1878,8 @@ function silentRound(m, round) {
   const kind = round === 0 ? "normal" : m.objective;
   const plan = roundPlan(round, kind);
   for (let t = 0; t < plan.tricks; t++) {
-    const plays = m.ids.map((pid) => Object.assign({ pid }, botChoose(m, pid, kind, round, t === plan.tricks - 1)));
+    const plays = [];
+    turnOrder(m).forEach((pid) => plays.push(Object.assign({ pid }, botChoose(m, pid, kind, round, t === plan.tricks - 1, plays))));
     applyTrick(m, plays, kind, plan.value, round);
   }
 }
@@ -1816,8 +1918,10 @@ function bestRead(m, pid) {
 let M = null;               // the match on screen
 let finished = null;        // the last match played to its end
 /* what the viewer is being asked for. mode: "play", "swap", "stack", "next" or null (watching the table).
-   show: the played cards are face up and take the whole middle. mid: the open middle, in the scene's pixels. */
-const ui = { mode: null, phase: "", round: 0, need: 1, sel: [], double: false, act: null, next: null, out: [], row: [], rowSel: -1, els: new Map(), fan: null, show: false, mid: null, gd: [] };
+   In a trick the mode is "play" from its start, so a card can be picked early; it can be laid only while myTurn.
+   show: "lay" while a trick's cards are laid beside the hand, "reveal" when they take the whole middle.
+   order: the trick's players in the order they lay. dbl: a Double was called in it. mid: the open middle, in the scene's pixels. */
+const ui = { mode: null, phase: "", round: 0, need: 1, sel: [], double: false, myTurn: false, act: null, next: null, out: [], row: [], rowSel: -1, els: new Map(), fan: null, show: false, order: null, dbl: false, mid: null, gd: [] };
 const playing = () => !WATCH && M && M.ids.includes(ME);
 const others = () => M.ids.filter((pid) => pid !== ME);
 
@@ -1859,7 +1963,14 @@ function paintWhere(label, done, total) {
     w.append(pips);
   }
 }
-function setStatus(text) { $("#stext").textContent = text; }
+/* the line of words; sub is a quieter line under it, and loud is for "Your turn" */
+function setStatus(text, sub, loud) {
+  const st = $("#status");
+  $("#stext").textContent = text;
+  $("#ssub").textContent = sub || "";
+  st.classList.remove("loud");
+  if (loud) { void st.offsetWidth; st.classList.add("loud"); }
+}
 
 /* ---------- the ring ---------- */
 const seatOf = (pid) => $('.pseat[data-pid="' + pid + '"]');
@@ -1937,17 +2048,21 @@ function layoutScene() {
   const avs = big ? Math.round(Math.max(64, Math.min(92, W * 0.062))) : k > 5 ? 48 : 54;
   const nfs = big ? 20 : 16, sw = avs + (big ? 30 : 12), sh = avs + nfs + 8;
   const keep = big ? 52 : 62;                 // the strip above the hand that a raised card comes up into
-  const sth = big ? 34 : whole ? 30 : 46;     // the line of words at the top of the middle
-  const mx = whole ? 4 : sw + (big ? 14 : 11), my = whole ? 0 : sh + (big ? 8 : 4);
+  // the words at the top of the middle: a line or two while cards are laid, the call and its reason in the reveal
+  const sth = ui.show === "reveal" ? (big ? 106 : 124) + (ui.dbl ? 34 : 0) : big ? 44 : whole ? 30 : 48;
+  const mx = whole ? 4 : sw + (big ? 14 : 11);
+  const path = ringPath(W, sw / 2 + 3, sh / 2 + 2, H - keep, big ? 96 : 50);
+  const END = 58, span = path.len - 2 * END;            // each end of the line: the watcher's place, and the cat's
+  const stops = ring.map((_, i) => END + (i + 0.5) * span / k);
+  let my = whole ? 0 : sh + (big ? 8 : 4);
+  // a seat on the ring's corner hangs lower than the top row: a trick's words start under it
+  if (!whole && ui.show) stops.forEach((d) => { const [x, y] = path.at(d); if (x + sw / 2 > mx && x - sw / 2 < W - mx) my = Math.max(my, y + sh / 2 + 2); });
   ui.mid = { x: mx, y: my + sth, w: W - 2 * mx, h: H - 4 - my - sth, calm: Math.max(60, H - keep - my - sth) };
   set("--sw", sw); set("--sh", sh); set("--avs", avs); set("--nfs", nfs);
   set("--mx", mx); set("--mw", ui.mid.w); set("--sy", my); set("--sth", sth); set("--my", ui.mid.y); set("--mh", ui.mid.h); set("--calm", ui.mid.calm);
   set("--ncx", mx + ui.mid.w / 2); set("--ncy", ui.mid.y + ui.mid.calm / 2);
   if (ui.was !== W + "x" + H) { ui.was = W + "x" + H; $("#bubs").textContent = ""; }      // the ring moved: a bubble would be left behind
   if (!whole) {
-    const path = ringPath(W, sw / 2 + 3, sh / 2 + 2, H - keep, big ? 96 : 50);
-    const END = 58, span = path.len - 2 * END;            // each end of the line: the watcher's place, and the cat's
-    const stops = ring.map((_, i) => END + (i + 0.5) * span / k);
     const put = (e, d) => { const [x, y] = path.at(d); e.style.left = x + "px"; e.style.top = y + "px"; };
     ring.forEach((pid, i) => put(seatOf(pid), stops[i]));
     if (!WATCH) put(seatOf(WATCHER), 28);
@@ -1980,106 +2095,132 @@ function layoutScene() {
   }
   layoutSpots();
 }
-/* The played cards. Face down they wait in a small row in the middle. Face up they are laid out as large as the
-   whole middle allows for their number: each place is its player's name over the card, or over two in Pairs. */
+/* The played cards, in the order of play, as large as the middle allows for their number: each place is its
+   player's tag over the card, or over two in Pairs. While they are laid the middle is what the hand leaves free;
+   in the reveal it is all of it. */
 function layoutSpots() {
-  const sc = $("#scene"), mid = ui.mid, n = M.ids.length, duo = ui.need === 2, big = mid.w >= 560;
+  if (!ui.show) return;
+  const sc = $("#scene"), mid = ui.mid, order = ui.order || M.ids, n = order.length, duo = ui.need === 2, big = mid.w >= 560;
+  const reveal = ui.show === "reveal", room = reveal ? mid.h : mid.calm;
   const set = (key, v) => sc.style.setProperty(key, v + "px");
   const clamp = (lo, v, hi) => Math.max(lo, Math.min(hi, v));
-  const cells = [];
-  let w, h, piled = false;
-  if (ui.show) {
-    const gap = big ? 14 : 8, most = big ? 300 : 236, lift = 8;      // a winner lifts: that much is left free above
-    let best = null;
-    for (let cols = 1; cols <= n; cols++) {
-      const rows = Math.ceil(n / cols);
-      const sw = Math.min(duo ? most * 2 : most, (mid.w - gap * (cols - 1)) / cols), sh = Math.min(duo ? most * 1.6 : most, (mid.h - lift - gap * (rows - 1)) / rows);
-      [false, true].forEach((pile) => {
-        if (pile && !duo) return;
-        const head = big ? 38 : sh < 150 && duo ? 22 : 26;
-        const kh0 = sh - head - 3, kh = Math.min(duo && pile ? (kh0 - 6) / 2 : kh0, most * 0.8);
-        const kw = Math.min(duo && !pile ? (sw - 6) / 2 : sw, kh * 2.6, most), khFit = Math.min(kh, kw * 0.95);
-        // how big the writing can be: a short card holds one line, so its width counts for less. A full last row is worth a little.
-        const q = Math.min(khFit < 78 ? kw * 0.6 : kw, khFit * 1.45) * (n % cols ? 0.9 : 1);
-        if (!best || q > best.q + 0.5) best = { q, cols, rows, head, kw, kh: khFit, pile };
-      });
+  const gap = big ? 14 : reveal ? 10 : 8, most = big ? 300 : 236, lift = reveal ? (big ? 26 : 16) : 4;      // a winner lifts and is crowned: that much is left free above
+  // How a card is written depends on its room: "full" (category, answer, then the writer and the rank), "strip" (a short
+  // card: the answer beside its rank, the category under it) or "slim" (one line). For each, how big an answer of two
+  // words, or one long one, could be written; the best of the three is the card's.
+  const fontFor = (aw, ah, oneLine) => Math.max(Math.min(aw / 6, ah / 1.05), oneLine ? 0 : Math.min(aw / 4.6, ah / 2.15));
+  const written = (kw, kh) => {
+    const ways = [];
+    if (kh >= 78) {
+      const tp = clamp(5, kh * 0.07, 12), rk = clamp(32, kh * 0.36, 58), cfs = clamp(12, kh * 0.115, 17), wav = clamp(16, rk * 0.56, 32);
+      ways.push({ way: "full", tp, rk, cfs, wav, f: fontFor(kw - 2 * tp, kh - 2 * tp - cfs * 1.15 - (reveal ? rk : wav) - 6) });
     }
-    piled = best.pile;
-    w = duo && !piled ? best.kw * 2 + 6 : best.kw;
-    h = best.head + 3 + (duo && piled ? best.kh * 2 + 6 : best.kh);
-    const y0 = mid.y + lift + (mid.h - lift - best.rows * h - (best.rows - 1) * gap) / 2;
-    for (let i = 0; i < n; i++) {
-      const r = Math.floor(i / best.cols), inRow = Math.min(best.cols, n - r * best.cols), c = i - r * best.cols;
-      cells.push([mid.x + (mid.w - inRow * w - (inRow - 1) * gap) / 2 + c * (w + gap) + w / 2, y0 + r * (h + gap) + h / 2]);
+    if (kh >= 36) {
+      const rk = clamp(18, kh - 24, 44);
+      ways.push({ way: "strip", tp: 4, rk, cfs: 11, wav: 14, f: 0.9 * fontFor(kw - 8 - (reveal ? rk + 4 : 0), kh - 8 - 12.65) });
     }
-    // the writing on a card, from its size
-    const strip = best.kh < 78, tp = strip ? 4 : clamp(5, best.kh * 0.07, 12);
-    const rk = strip ? clamp(18, best.kh - 2 * tp - 16, 26) : clamp(24, best.kh * 0.25, 40), cfs = strip ? 11 : clamp(12, best.kh * 0.115, 17);
-    const room = strip ? best.kh - 2 * tp - cfs * 1.15 : best.kh - 2 * tp - cfs * 1.15 - rk - 4;
-    set("--tp", tp); set("--rk", rk); set("--rkf", rk * 0.68); set("--cfs", cfs);
-    set("--tfs", strip ? clamp(13, room / 1.08, 17) : clamp(16, Math.min(best.kw * 0.13, room / 2.12), 36));
-    set("--bfs", clamp(13, rk * 0.5, 19)); set("--wav", strip ? 14 : clamp(16, rk * 0.82, 32));
-    set("--hh2", best.head); set("--hav", best.head - 4); set("--hfs", big ? 21 : best.head < 26 ? 15 : 17);
-    sc.querySelectorAll(".tcard").forEach((c) => c.classList.toggle("strip", strip));
-    sc.classList.toggle("tight", best.kw < 150 || best.head < 26);
-  } else {
-    const gap = big ? 14 : 9, per = n <= (big ? 8 : 4) ? n : Math.ceil(n / 2), rows = Math.ceil(n / per), more = duo ? 8 : 0;
-    const bw = big ? 74 : 52, bh = big ? 98 : 68;
-    const fit = Math.min(1, (mid.w - 4 - (per - 1) * gap) / (per * (bw + more)), (mid.calm - 8 - (rows - 1) * gap) / (rows * (bh + more)));
-    w = bw * fit;
-    h = bh * fit;
-    const y0 = mid.y + (mid.calm - rows * (h + more) - (rows - 1) * gap) / 2;
-    for (let i = 0; i < n; i++) {
-      const r = Math.floor(i / per), inRow = Math.min(per, n - r * per), c = i - r * per;
-      cells.push([mid.x + (mid.w - inRow * (w + more) - (inRow - 1) * gap) / 2 + c * (w + more + gap) + w / 2, y0 + r * (h + more + gap) + h / 2]);
-    }
+    const rk = clamp(16, kh - 6, 24);
+    ways.push({ way: "slim", tp: 4, rk, cfs: 11, wav: 14, f: 0.85 * fontFor(kw - 31 - (reveal ? rk + 5 : 0), kh - 2, true) });
+    return ways.reduce((a, c) => (c.f > a.f + 0.5 ? c : a));
+  };
+  let best = null;
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    const sw = Math.min(duo ? most * 2 : most, (mid.w - gap * (cols - 1)) / cols), sh = Math.min(duo ? most * 1.6 : most, (room - lift - gap * (rows - 1)) / rows);
+    [false, true].forEach((pile) => {
+      if (pile && !duo) return;
+      const head = big ? 38 : sh < 100 ? 20 : sh < 150 && duo ? 22 : 26;
+      const kh0 = sh - head - 3, kh = Math.min(duo && pile ? (kh0 - 6) / 2 : kh0, most * 0.8);
+      const kw = Math.min(duo && !pile ? (sw - 6) / 2 : sw, kh < 36 ? most : kh * 2.6, most), khFit = Math.min(kh, kw * 0.95);
+      if (khFit < 16) return;
+      const card = written(kw, khFit), wide = duo && !pile ? kw * 2 + 6 : kw;
+      // a place too narrow for its player's tag is worth little; a full last row is worth a little more
+      const q = card.f * (wide < 96 ? 0.5 : 1) * (n % cols ? 0.9 : 1);
+      if (!best || q > best.q + 0.5) best = { q, cols, rows, head, kw, kh: khFit, pile, card };
+    });
   }
+  const piled = best.pile, w = duo && !piled ? best.kw * 2 + 6 : best.kw, h = best.head + 3 + (duo && piled ? best.kh * 2 + 6 : best.kh);
+  const y0 = mid.y + lift + (room - lift - best.rows * h - (best.rows - 1) * gap) / 2, cells = [];
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / best.cols), inRow = Math.min(best.cols, n - r * best.cols), c = i - r * best.cols;
+    cells.push([mid.x + (mid.w - inRow * w - (inRow - 1) * gap) / 2 + c * (w + gap) + w / 2, y0 + r * (h + gap) + h / 2]);
+  }
+  const card = best.card, slim = card.way === "slim";
+  set("--tp", card.tp); set("--rk", card.rk); set("--rkf", card.rk * 0.64); set("--cfs", card.cfs);
+  set("--tfs", slim ? clamp(12, best.kh * 0.6, 17) : clamp(12, card.f * 1.15, 36));       // fitText shrinks it for a long answer
+  set("--bfs", clamp(13, card.rk * 0.4, 19)); set("--wav", card.wav);
+  set("--hh2", best.head); set("--hav", best.head - 4); set("--hfs", big ? 21 : best.head < 26 ? 15 : 17);
+  sc.querySelectorAll(".tcard").forEach((c) => { c.classList.toggle("strip", card.way === "strip"); c.classList.toggle("slim", slim); });
+  sc.classList.toggle("tight", best.kw < 150 || best.head < 26);
+  sc.classList.toggle("nocat", slim && best.kw < 150);
   const S = sc.getBoundingClientRect();
-  M.ids.forEach((pid, i) => {
-    const spot = spotOf(pid), seat = seatOf(pid).getBoundingClientRect();
+  order.forEach((pid, i) => {
+    const spot = spotOf(pid), seat = $(".av", seatOf(pid)).getBoundingClientRect();
     spot.classList.toggle("piled", piled);
     Object.assign(spot.style, { left: cells[i][0] + "px", top: cells[i][1] + "px", width: w + "px", height: h + "px" });
-    spot.style.setProperty("--fx", (seat.left + seat.width / 2 - S.left - cells[i][0]) + "px");     // a card slides in from its player
+    spot.style.setProperty("--fx", (seat.left + seat.width / 2 - S.left - cells[i][0]) + "px");     // a card comes in from its player
     spot.style.setProperty("--fy", (seat.top + seat.height / 2 - S.top - cells[i][1]) + "px");
   });
   sc.querySelectorAll(".tcard .c-ans").forEach(fitText);
 }
 new ResizeObserver(() => { layoutScene(); layoutHand(); }).observe($("#scene"));
-/* face up or face down: the hand tucks away while the table reads the cards */
+/* false: no cards in the middle. "lay": they share it with the hand. "reveal": the hand tucks away while the table reads them. */
 function setShow(on) {
   ui.show = on;
-  $("#s-play").classList.toggle("revealing", on);
+  $("#s-play").classList.toggle("revealing", on === "reveal");
+  $("#scene").classList.toggle("ranks", on === "reveal");
   layoutScene();
 }
 
 const minus = (n) => (n < 0 ? "\u2212" + Math.abs(n) : String(n));
-function paintScores(bumped) {
+function paintScores() {
   M.ids.forEach((pid) => {
-    const s = chip(minus(M.scores[pid]), "score" + (bumped && bumped.includes(pid) ? " bump" : ""));
+    const s = chip(minus(M.scores[pid]), "score");
     s.setAttribute("aria-label", "score " + M.scores[pid]);
     $(".score", seatOf(pid)).replaceWith(s);
   });
 }
 function clearMarks() {
-  document.querySelectorAll(".pseat .tick").forEach((e) => e.remove());
+  document.querySelectorAll(".pseat .tick, .pseat .gain, .pseat .wincrown").forEach((e) => e.remove());
+  document.querySelectorAll(".pseat.hit").forEach((e) => e.classList.remove("hit"));
+  markTurn(null);
   paintScores();
 }
 function setReady(pid) {
   const who = $(".who", seatOf(pid));
   if (!$(".tick", who)) who.append(tick());
 }
-/* empty the middle; with places, a dashed spot waits for each player's card */
+/* who played a card, over it: a tag in THEIR colour with their picture and name; a called Double beside it */
+function spotHead(pid, double) {
+  const head = el("div", "phead"), who = el("span", "pwho");
+  const tab = roughBox("span", "ptab still", { fill: CRAYONS[pid].wax, stroke: CRAYONS[pid].edge, sw: "2.6", r: "9" });
+  who.append(avatar(pid, true));
+  tab.append(who, el("span", "pname", seatName(pid)));
+  head.append(tab);
+  if (double) {
+    const mk = roughBox("span", "chip still x2", { fill: SHEET, sw: "3", r: "6" });
+    mk.append("\u00d72");
+    mk.setAttribute("aria-label", "Double");
+    head.append(mk);
+  }
+  return head;
+}
+/* empty the middle; with places, a dashed spot waits for each player's card, in the order they will lay */
 function clearSpots(places) {
   clearMarks();
   document.querySelectorAll("#mid .nextup").forEach((e) => e.remove());
   $("#bubs").textContent = "";
+  $("#call").textContent = "";
   M.ids.forEach((pid) => {
     const spot = spotOf(pid);
-    spot.className = "spot" + (ui.need === 2 ? " duo" : "");
+    spot.className = "spot";
     spot.textContent = "";
-    if (places) spot.append(roughBox("div", "ph", { stroke: "#a2937b", sw: "2.2", dash: "3 9", r: "10" }));
+    if (!places) return;
+    spot.classList.add("wait");
+    spot.append(spotHead(pid), roughBox("div", "ph", { stroke: "#a2937b", sw: "2.2", dash: "3 9", r: "10" }));
   });
-  if (ui.show) setShow(false); else layoutScene();
+  $("#mid").classList.add("snap");
+  if (places) setShow("lay"); else if (ui.show) setShow(false); else layoutScene();
 }
 function setPot(value) {
   const pot = $("#pot");
@@ -2089,32 +2230,33 @@ function setPot(value) {
   pot.setAttribute("aria-label", value + (value === 1 ? " point" : " points") + " a trick");
   drawRough(pot);
 }
-/* a card laid face down. It holds nothing: what it is stays off the page until the flip. */
-function layBack(pid, count) {
-  const spot = spotOf(pid);
-  spot.textContent = "";
-  for (let i = 0; i < count; i++) {
-    const b = roughBox("div", "back still sway", { fill: "#d9c9a8", stroke: "#7d6f5d", sw: "2.6", r: "10" });
-    b.append(icon("scribble"));
-    spot.append(b);
+/* Whose turn it is, three ways: their seat (a dashed ink ring, a pencil, the name in ink), their empty place in
+   the middle, and the words. Whoever lays after them gets a small "next" on their seat. */
+function markTurn(pid, next) {
+  document.querySelectorAll(".pseat .tring, .pseat .nowmark, .pseat .nextmark").forEach((e) => e.remove());
+  document.querySelectorAll(".pseat.turn, .spot.now").forEach((e) => e.classList.remove("turn", "now"));
+  if (pid == null) return;
+  const mine = pid === ME, who = $(".who", seatOf(pid)), spot = spotOf(pid), ph = $(".ph", spot);
+  const pen = roughBox("span", "chip still dark nowmark", { shape: "circle", fill: INK, sw: "2" });
+  pen.append(icon("pencil"));
+  seatOf(pid).classList.add("turn");
+  who.append(roughBox("span", "tring", { shape: "circle", stroke: INK, sw: "3.4", dash: "2 8" }), pen);
+  spot.classList.add("now");
+  setKids(ph, mine ? "your card" : icon("scribble"));
+  restyle(ph, { stroke: INK, sw: "3" });
+  if (next != null) {
+    const tag = roughBox("span", "nextmark still", { fill: SHEET, sw: "2", r: "7" });
+    tag.append("next");
+    $(".who", seatOf(next)).append(tag);
   }
+  setStatus(mine ? "Your turn" : nameOf(pid) + "'s turn", mine ? "" : next == null ? "last to lay" : next === ME ? "then you" : "then " + nameOf(next), mine);
 }
-/* The flip: who played it over the card, and on the card its category, the answer, and who wrote it.
-   The rank comes a beat later (showRanks), so the answers get read first. */
-function flipPlay(play) {
+/* A card is laid face up: who played it over the card, and on the card its category, the answer, and who wrote it.
+   Its rank is not on the page at all until the reveal turns it (showRank). */
+function layPlay(play) {
   const spot = spotOf(play.pid);
   spot.textContent = "";
-  spot.classList.add("show");
-  const head = el("div", "phead"), who = el("span", "pwho");
-  who.append(avatar(play.pid, true));
-  if (play.double) {                          // a Double shows at the flip, on the player who called it
-    const mk = roughBox("span", "chip still x2", { fill: SHEET, sw: "3", r: "6" });
-    mk.append("\u00d72");
-    mk.setAttribute("aria-label", "Double");
-    who.append(mk);
-    who.classList.add("dbl");
-  }
-  head.append(who, el("span", "pname", seatName(play.pid)));
+  spot.className = "spot laid" + (spot.classList.contains("piled") ? " piled" : "");
   const cards = el("div", "pcards");
   play.cards.forEach((card) => {
     const c = roughBox("div", "tcard still sway", { fill: CRAYONS[card.writer].wax, stroke: CRAYONS[card.writer].edge, sw: "3.2", r: "12" });
@@ -2126,47 +2268,182 @@ function flipPlay(play) {
     c._card = card;
     cards.append(c);
   });
-  spot.append(head, cards);
+  spot.append(spotHead(play.pid, play.double), cards);
+  layoutSpots();
 }
-function showRanks() {
-  document.querySelectorAll("#mid .tcard").forEach((c, i) => {
-    const mark = rankChip(c._card.rank, "rank");
-    mark.style.animationDelay = (i * 70) + "ms";
-    mark.style.animationFillMode = "backwards";
+/* a player's rank, or both in Pairs, turns up: big, and the hated card as its own mark */
+function showRank(pid) {
+  spotOf(pid).querySelectorAll(".tcard").forEach((c) => {
+    const rank = c._card.rank, mark = rank === 6 ? rankChip(6, "rank") : chip(null, "rank");
+    if (rank !== 6) {
+      const num = el("span", "", String(rank));
+      num.prepend(el("small", "", "#"));
+      mark.append(num);
+    }
     $(".rslot", c).append(mark);
-    c.setAttribute("aria-label", c.getAttribute("aria-label") + ", " + (c._card.rank === 6 ? "hated" : "number " + c._card.rank));
+    c.setAttribute("aria-label", c.getAttribute("aria-label") + ", " + (rank === 6 ? "hated" : "number " + rank));
   });
 }
 /* what a trick gave or took: plus is a round chip, minus an ink ticket */
-function deltaChip(d) {
-  const c = d > 0 ? chip("+" + d, "delta plus") : chip("\u2212" + Math.abs(d), "delta minus", true);
+function deltaChip(d, cls) {
+  const c = d > 0 ? chip("+" + d, "delta plus " + (cls || "")) : chip("\u2212" + Math.abs(d), "delta minus " + (cls || ""), true);
   c.setAttribute("aria-label", (d > 0 ? "plus " : "minus ") + Math.abs(d));
   return c;
 }
-/* the winners lift, in a thick ink line; the points show by the name, and the score on the portrait moves */
+/* the winner's one mark. It only ever sits on the picture of the player who takes the points. */
+function crownMark() {
+  const crown = el("span", "wincrown"), s = svgEl("svg", { viewBox: "2 4 20 16", "aria-hidden": "true" });
+  s.append(svgEl("path", { d: ICONS.crown }));
+  crown.append(s, el("span", "vh", "takes it"));
+  return crown;
+}
+function ptsChip(text) {
+  const c = roughBox("span", "pts still", { fill: SHEET, sw: "2.6", r: "12" });
+  c.append(text);
+  return c;
+}
+/* The call. The cards that lost dim and step back. A winner lifts, and its card turns paper white inside a thick
+   line of its PLAYER's colour, under that player's crowned tag: from here on the only crayon colour left bright in
+   the middle is the scorer's, so the writer's colour cannot be read as who scored. */
 function showOutcome(plays, res) {
   plays.forEach((p, i) => {
-    const spot = spotOf(p.pid);
-    if (res.win.includes(i)) {
-      spot.classList.add("win");
-      spot.querySelectorAll(".tcard").forEach((c) => restyle(c, { stroke: INK, sw: "5" }));
-    }
-    if (res.deltas[i] !== 0) $(".phead", spot).append(deltaChip(res.deltas[i]));
+    const spot = spotOf(p.pid), won = res.win.includes(i), x2 = $(".x2", spot);
+    spot.classList.add(won ? "win" : "lose");
+    if (x2 && !won) x2.classList.add("miss");
+    if (!won) return;
+    spot.querySelectorAll(".tcard").forEach((c) => restyle(c, { fill: SHEET, stroke: CRAYONS[p.pid].edge, sw: "5" }));
+    $(".pwho", spot).append(crownMark());
+    $(".phead", spot).append(deltaChip(res.deltas[i]));
   });
-  paintScores(plays.filter((p, i) => res.deltas[i] !== 0).map((p) => p.pid));
 }
 function listNames(pids) {
   const names = pids.map((p, k) => (p === ME ? (k ? "you" : "You") : nameOf(p)));
   return names.length < 2 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
 }
-function resultText(plays, res, kind) {
-  if (!res.win.length) return "Nobody scores";
-  const pids = res.win.map((i) => plays[i].pid);
-  if (kind === "pairs") return (pids.length > 3 ? pids.length + " players" : listNames(pids)) + " matched";
-  let t = pids.length === 1 ? listNames(pids) + (pids[0] === ME ? " win" : " wins") : pids.length > 3 ? pids.length + " tie" : listNames(pids) + " tie";
-  const ranks = plays.map((p) => p.cards[0].rank);
-  if (kind === "normal" && ranks.includes(1) && ranks.includes(6)) t = "Hated beats #1! " + t;
-  return t;
+/* The call, in words: who takes it and how many points, and one plain reason. Tied players all take the full points. */
+function verdict(plays, res, kind) {
+  const pids = res.win.map((i) => plays[i].pid), n = pids.length;
+  const gains = res.win.map((i) => res.deltas[i]), same = gains.every((g) => g === gains[0]);
+  if (!n) return { pids, call: "Nobody takes it", why: kind === "pairs" ? "no two cards matched" : "every rank was matched" };
+  const ranks = plays.map((p) => p.cards[0].rank), top = plays[res.win[0]].cards[0].rank;
+  let why = "best rank on the table";
+  if (kind === "pairs") why = "two cards of the same rank";
+  else if (kind === "middle") why = "closest to 3";
+  else if (kind === "odd") why = "best rank nobody else played";
+  else if (kind === "worst") why = top === 6 ? "hated is the lowest of all" : "lowest rank on the table";
+  else if (ranks.includes(1) && ranks.includes(6)) why = "hated beats a #1";
+  if (n === 1 && plays[res.win[0]].double) why += ", and a right Double pays twice";
+  const verb = (kind === "pairs" ? " match" : " tie") + ",", low = Math.min(...gains);
+  return {
+    pids, why, verb,
+    more: n > 1 ? "everyone tied gets the full points" : "",
+    call: n === 1 ? listNames(pids) + (pids[0] === ME ? " take it!" : " takes it!") : (n > 3 ? n + " players" : listNames(pids)) + verb,
+    pts: n === 1 ? "+" + gains[0] : same ? "+" + low + " each" : "+" + low + ", Double +" + low * 2
+  };
+}
+/* The banner. One winner: the whole banner is in their colour, with their crowned picture. Several: a tag for each in
+   their own colour, with its name while the names fit in a line. */
+function showCall(plays, res, kind) {
+  const v = verdict(plays, res, kind), one = v.pids.length === 1, call = $("#call");
+  const b = roughBox("div", "banner still", one ? { fill: CRAYONS[v.pids[0]].wax, stroke: CRAYONS[v.pids[0]].edge, sw: "4.5", r: "16" }
+    : v.pids.length ? { fill: SHEET, sw: "3.6", r: "16" } : { fill: SHEET, stroke: PENCIL, sw: "3", r: "16", dash: "3 9" });
+  if (one) {
+    const who = el("span", "bwho");
+    who.append(avatar(v.pids[0]), crownMark());
+    b.append(who);
+  } else if (v.pids.length) {
+    const tags = el("span", "btags"), named = v.pids.length <= ($("#scene").clientWidth >= 700 ? 3 : 2);
+    res.win.forEach((i) => {
+      const pid = plays[i].pid, tag = roughBox("span", "btag still" + (named ? "" : " bare"), { fill: CRAYONS[pid].wax, stroke: CRAYONS[pid].edge, sw: "2.6", r: "10" });
+      tag.append(avatar(pid, true));
+      if (named) tag.append(seatName(pid));
+      tags.append(tag);
+    });
+    b.append(tags, el("span", "btext", (named ? "" : v.pids.length) + v.verb));
+  }
+  if (one || !v.pids.length) b.append(el("span", "btext", v.call));
+  if (v.pts) b.append(ptsChip(v.pts));
+  b.setAttribute("aria-label", v.call + (v.pts ? " " + v.pts : ""));
+  const why = el("p", "why", v.why + " ");
+  if (v.more) why.append(el("b", "", v.more));
+  call.textContent = "";
+  call.append(b, why);
+}
+/* the rule, while the ranks turn: what to look for */
+function showRule(kind) {
+  const rule = el("p", "rule"), words = el("span", "", KINDS[kind].tag);
+  words.append(el("small", "", KINDS[kind].sub));
+  rule.append(objPic(kind), words);
+  $("#call").textContent = "";
+  $("#call").append(rule);
+}
+/* A number travels from where it was won or lost to the seat of the player it belongs to. Without motion it is
+   simply put there. */
+function fly(node, from, to) {
+  if (reduceMotion.matches) return Promise.resolve();
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  node.classList.add("flyer");
+  node.style.left = (a.left + a.width / 2) + "px";
+  node.style.top = (a.top + a.height / 2) + "px";
+  node.style.transform = "translate(-50%, -50%)";
+  $("#s-play").append(node);
+  return wait(450).then(() => {
+    node.style.transition = "transform " + Math.round(750 * FAST) + "ms cubic-bezier(.45, 0, .25, 1)";
+    node.style.transform = "translate(" + (b.left + b.width / 2 - a.left - a.width / 2) + "px, " + (b.top + b.height / 2 - a.top - a.height / 2) + "px) translate(-50%, -50%) scale(.8)";
+    return wait(750);
+  }).then(() => node.remove());
+}
+/* the score on a seat counts up or down to its new number */
+function countScore(pid, from, to) {
+  const mine = epoch, step = to > from ? 1 : -1;
+  const put = (v) => {
+    const s = $(".score", seatOf(pid));
+    setKids(s, minus(v));
+    s.setAttribute("aria-label", "score " + v);
+    if (v === to) s.classList.add("bump");
+  };
+  if (reduceMotion.matches) { put(to); return; }
+  let v = from;
+  const id = setInterval(() => {
+    if (mine !== epoch) { clearInterval(id); return; }
+    v += step;
+    put(v);
+    if (v === to) clearInterval(id);
+  }, Math.max(30, 160 * FAST));
+}
+/* The points go home: wins first (sign 1), each from its winning card to the seat of the player who laid it; a wrong
+   Double after (sign -1), from its mark to the seat it costs. The number stays on the seat until the next trick. */
+function payOut(plays, res, before, sign) {
+  const jobs = plays.map((p, i) => ({ pid: p.pid, d: res.deltas[i] })).filter((j) => j.d * sign > 0);
+  const stagger = Math.min(140, 600 / Math.max(1, jobs.length));
+  return Promise.all(jobs.map(async (j, k) => {
+    const spot = spotOf(j.pid), seat = seatOf(j.pid), who = $(".who", seat);
+    await wait(k * stagger);
+    await fly(deltaChip(j.d), sign > 0 ? $(".pcards", spot) : $(".x2", spot), $(".av", seat));
+    who.append(deltaChip(j.d, "gain"));
+    if (sign > 0) who.append(crownMark()); else seat.classList.add("hit");
+    countScore(j.pid, before[j.pid], before[j.pid] + j.d);
+  }));
+}
+/* a wrong Double, apart from the win: an ink ticket under the call, with the pictures of whoever called it (their
+   names too where there is room), and a ticket on their card */
+function showFines(plays, res) {
+  const pids = plays.filter((p, i) => res.deltas[i] < 0).map((p) => p.pid), d = Math.min(...res.deltas);
+  const wide = $("#scene").clientWidth >= 700, said = pids.length > 3 ? pids.length + " players" : listNames(pids).replace(/^You/, "you");
+  const fine = roughBox("p", "fine still", { fill: INK, sw: "2.4", r: "10" });
+  if (pids.length > 3) fine.append(pids.length + " wrong Doubles");
+  else {
+    fine.append(wide ? "Wrong Double: " + said : "Wrong Double");
+    if (!wide) pids.forEach((pid) => fine.append(avatar(pid, true)));
+  }
+  fine.append(ptsChip("\u2212" + Math.abs(d) + (pids.length > 1 && (wide || pids.length > 3) ? " each" : "")));
+  fine.setAttribute("aria-label", "Wrong Double: " + said + " minus " + Math.abs(d) + (pids.length > 1 ? " each" : ""));
+  $("#call").append(fine);
+  pids.forEach((pid) => {
+    const spot = spotOf(pid);
+    spot.classList.add("fined");
+    $(".phead", spot).append(deltaChip(d));
+  });
 }
 
 /* ---------- a moment in the middle of the ring: an objective lands ---------- */
@@ -2248,13 +2525,14 @@ function layoutHand() {
   ui.fan = { x0, step, n };
 }
 function stripAt(x) { return Math.max(0, Math.min(ui.fan.n - 1, Math.floor((x - ui.fan.x0) / Math.max(1, ui.fan.step)))); }
-/* tap once to raise a card, again to play it. With nothing asked of you, a tap only raises it to read. */
+/* tap once to raise a card, again to play it. Before your turn a card can be raised ready, and a second tap puts it
+   back. With nothing asked of you, a tap only raises it to read. */
 function tapCard(card) {
   const has = ui.sel.includes(card);
   if (ui.mode === "stack") { ui.row.push(card); ui.rowSel = -1; paintRow(); paintHand(); return; }
   if (ui.mode === "play" && ui.need === 1) {
-    if (has) { commit({ cards: [card], double: ui.double }); return; }
-    ui.sel = [card];
+    if (has && ui.myTurn) { commit({ cards: [card], double: ui.double }); return; }
+    ui.sel = has ? [] : [card];
   } else if (ui.mode === "play" || ui.mode === "swap") {
     ui.sel = has ? ui.sel.filter((c) => c !== card) : ui.sel.concat(card).slice(-2);
   } else {
@@ -2276,7 +2554,7 @@ function refreshHand() {
 function refreshActions() {
   const go = $("#go"), dbl = $("#dbl");
   let label = "Play", ok = false;
-  if (ui.mode === "play") { label = ui.need === 2 ? "Play 2" : "Play"; ok = ui.sel.length === ui.need; }
+  if (ui.mode === "play") { label = ui.need === 2 ? "Play 2" : "Play"; ok = ui.myTurn && ui.sel.length === ui.need; }
   else if (ui.mode === "swap") { label = ui.sel.length ? "Swap " + ui.sel.length : "Keep all"; ok = true; }
   else if (ui.mode === "stack") { label = "Lock in"; ok = ui.row.length >= 2; }
   else if (ui.mode === "next") { label = "Next"; ok = true; }
@@ -2312,6 +2590,7 @@ function commit(value) {
 function endAsk() {
   ui.act = null;
   ui.mode = null;
+  ui.myTurn = false;
   ui.sel = [];
   ui.double = false;
   refreshHand();
@@ -2334,7 +2613,7 @@ $("#dbl").addEventListener("click", () => {
 });
 $("#go").addEventListener("click", () => {
   if (ui.mode === "next") { if (ui.next) ui.next(); return; }
-  if (ui.mode === "play" && ui.sel.length === ui.need) commit({ cards: ui.sel.slice(), double: ui.double });
+  if (ui.mode === "play" && ui.myTurn && ui.sel.length === ui.need) commit({ cards: ui.sel.slice(), double: ui.double });
   else if (ui.mode === "swap") commit(ui.sel.slice());
   else if (ui.mode === "stack" && ui.row.length >= 2) commit(ui.row.slice());
 });
@@ -2355,7 +2634,7 @@ $("#go").addEventListener("click", () => {
     if (!down) return;
     const dy = ev.clientY - down.y;
     down = null;
-    if (dy < -60 && ui.mode === "play" && ui.need === 1 && ui.sel.length === 1) {
+    if (dy < -60 && ui.mode === "play" && ui.myTurn && ui.need === 1 && ui.sel.length === 1) {
       ui.scrubbed = true;
       commit({ cards: ui.sel.slice(), double: ui.double });
     }
@@ -2365,68 +2644,82 @@ $("#go").addEventListener("click", () => {
 })();
 const pickSome = (list, count) => shuffle(list.slice(), uiRand).slice(0, count);
 
-/* ---------- one trick: everyone picks at once, face down; then the big reveal ---------- */
+/* ---------- one trick: laid one player at a time round the ring, face up with the ranks hidden; then the reveal ---------- */
 async function trickPhase(round, t, kind, plan) {
   ui.phase = "trick";
   ui.round = round;
   ui.need = plan.need;
+  ui.order = turnOrder(M);
+  ui.dbl = false;
   paintWhere("Round " + (round + 1), t, plan.tricks);
   clearSpots(true);
   setPot(plan.value);
-  const plays = {}, inSet = new Set(), bots = others();
-  bots.forEach((pid) => { plays[pid] = Object.assign({ pid }, botChoose(M, pid, kind, round, t === plan.tricks - 1)); });
-  let allIn, closed = false;
-  const everyone = new Promise((res) => { allIn = res; });
-  const arrive = (pid) => {
-    if (closed || inSet.has(pid)) return;
-    inSet.add(pid);
-    layBack(pid, plan.need);
-    if (inSet.size === M.ids.length) allIn();
-  };
-  const clock = startTimer($("#clock"), T.trick);
-  bots.forEach((pid) => wait(1400 + uiRand() * 6000).then(() => arrive(pid)));
-  const mine = (choice) => {
-    plays[ME] = { pid: ME, cards: choice.cards, double: choice.double };
-    ui.out = choice.cards;
-    ui.sel = [];
-    paintHand();
-    arrive(ME);
-  };
-  if (playing()) {
-    setStatus(plan.need === 2 ? "Pick 2" : "Pick a card");
-    ask("play", plan.need).then((choice) => { mine(choice); setStatus("Waiting"); });
-  } else {
-    setStatus("Picking");
+  const list = [], order = ui.order;
+  const asked = playing() ? ask("play", plan.need) : null;      // you may raise your card before your turn
+  for (let i = 0; i < order.length; i++) {
+    const pid = order[i];
+    markTurn(pid, order[i + 1]);
+    const clock = startTimer($("#clock"), T.turn);              // every turn has its own clock
+    let play;
+    if (pid === ME) {
+      ui.myTurn = true;
+      refreshActions();
+      const choice = await live(Promise.race([asked, clock.out.then(() => null)]));
+      // out of time: what you had raised is laid; with nothing raised, a card at random
+      const ready = ui.sel.length === plan.need;
+      play = choice || { cards: ready ? ui.sel.slice() : pickSome(handCards(), plan.need), double: ready && ui.double };
+      endAsk();
+      ui.out = play.cards;
+      paintHand();
+    } else {
+      await live(Promise.race([wait(1000 + uiRand() * 1500), clock.out]));
+      play = botChoose(M, pid, kind, round, t === plan.tricks - 1, list);
+    }
+    clock.stop();
+    list.push(Object.assign({ pid }, play));
+    if (play.double) ui.dbl = true;
+    layPlay(list[i]);
+    setReady(pid);
   }
-  await live(Promise.race([everyone, clock.out]));
-  clock.stop();
-  if (playing() && !inSet.has(ME)) {          // out of time: a card is played for you, at random
-    endAsk();
-    mine({ cards: pickSome(handCards(), plan.need), double: false });
-  }
-  bots.forEach(arrive);
-  closed = true;
-  endAsk();
+  await revealTrick(list, kind, plan, round);
+}
+/* The reveal, in beats, so that a glance answers who took it, with which card, why, and for how many points. */
+async function revealTrick(list, kind, plan, round) {
   ui.phase = "reveal";
   refreshActions();
-  // the reveal, in steps so there is time to read: the cards spread over the whole middle, the answers flip,
-  // a beat, the ranks, the winners lift, and it all stays about 6 seconds (Next skips the rest)
-  const list = M.ids.map((pid) => plays[pid]);
+  const res = scoreTrick(list, kind, plan.value), before = Object.assign({}, M.scores);
+  markTurn(null);
   setPot(null);
-  setStatus("");
-  setShow(true);
-  await wait(800);
-  list.forEach(flipPlay);                     // all together
-  layoutSpots();
-  await wait(1900);
-  showRanks();
-  await wait(1100);
-  const res = applyTrick(M, list, kind, plan.value, round);
+  setStatus("All in");
+  await wait(600);
+  document.querySelectorAll(".pseat .tick").forEach((e) => e.remove());
+  showRule(kind);
+  $("#mid").classList.remove("snap");
+  setShow("reveal");                          // the hand tucks away and the cards take the whole middle
+  await wait(900);
+  // 1. the ranks turn up one player at a time, in the order laid
+  const beat = list.length <= 4 ? 600 : list.length <= 6 ? 480 : 400;
+  for (const p of list) {
+    showRank(p.pid);
+    await wait(beat);
+  }
+  await wait(800);                            // a clear stop
+  // 2 and 3. the losers step back, the winners lift, and the banner says who takes it and why
+  applyTrick(M, list, kind, plan.value, round);
   ui.out = [];
   showOutcome(list, res);
-  setStatus(resultText(list, res, kind));
-  if (uiRand() < 0.45) say(bots[Math.floor(uiRand() * bots.length)], BANTER[Math.floor(uiRand() * BANTER.length)]);
-  await pause(6000);
+  showCall(list, res, kind);
+  await wait(1300);
+  // 4. the points travel from each winning card to the seat of the player who laid it, and the score there counts up
+  await payOut(list, res, before, 1);
+  // 5. a wrong Double, on its own: its points come off that player's seat
+  if (res.deltas.some((d) => d < 0)) {
+    await wait(900);
+    showFines(list, res);
+    await payOut(list, res, before, -1);
+  }
+  if (uiRand() < 0.45) say(others()[Math.floor(uiRand() * others().length)], BANTER[Math.floor(uiRand() * BANTER.length)]);
+  await pause(8000);                          // it all stays to be read; Next moves on sooner
 }
 
 /* ---------- the objective: round 1's lands; before round 2, last place picks one of two ---------- */
@@ -2808,7 +3101,8 @@ async function stackPhase() {
 
 /* ---------- the whole match ---------- */
 function enterPlay(from) {
-  Object.assign(ui, { mode: null, phase: "", round: 0, need: 1, sel: [], double: false, act: null, next: null, out: [], row: [], rowSel: -1, show: false });
+  Object.assign(ui, { mode: null, phase: "", round: 0, need: 1, sel: [], double: false, myTurn: false, act: null, next: null, out: [], row: [], rowSel: -1, show: false, order: null, dbl: false });
+  document.querySelectorAll(".flyer").forEach((e) => e.remove());
   M = from ? playSilently(seedCounter++, SEATS, from) : newMatch(seedCounter++, SEATS);
   $("#moment").hidden = true;
   $("#stackstage").hidden = true;
