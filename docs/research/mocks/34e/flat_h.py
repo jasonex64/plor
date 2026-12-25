@@ -117,15 +117,16 @@ addh('bfly','Butterfly garden','Rare',ring('fh-bfly',BG,5)+gl('bfly','#cfe6c0')+
 # 111 Mermaid lagoon
 MT,MT2,MPK='#2aa7a0','#7fe0d0','#f08fb5'
 SCALE=f'<path d="M0 0A6 6 0 0 0 12 0Z" fill="{MT}"/><path d="M1.500 0A4.500 4.500 0 0 0 10.500 0Z" fill="{MT2}"/>'
-mtail=p('M0 4C8 2 14 8 16 16C17 22 22 26 26 26C22 30 14 28 10 22C6 16 6 10 0 10Z',MT)+p('M26 26C30 20 36 20 38 16C38 24 34 30 28 30C30 34 28 38 22 38C24 34 22 30 26 26Z',MPK)+''.join(st(f'M{6+k*3} {8+k*5}C{9+k*3} {7+k*5} {11+k*3} {9+k*5} {12+k*3} {12+k*5}',MT2,1.200) for k in range(3))
+# The tail rises from behind the top edge, as if she just dived into the row (the human, 2026-12-25: "the tail sticking out ... looks a bit odd").
+mtail=p('M9 17C10 12 13 9.500 15.500 7L21.500 8C21.500 11 22.500 14 25 17Z',MT)+st('M11.500 15C13.500 13.500 17 13.500 20.500 15M13.500 11.500C15.500 10.300 18 10.300 20.500 11.500',MT2,1.200)+p('M18.500 8.800C13 8.500 6 8 1 1C8 .5 14 2.500 17.500 6C20 2 26 0 33 1C30 7 24 9.500 18.500 8.800Z',MPK)+st('M17.800 7.800C14 5.500 10 4 6 3M18.800 7.800C21.500 5 25 3.500 29 2.800','#fbd0e0',1)
 shell=p('M10 16C2 14 0 6 4 2C6 0 14 0 16 2C20 6 18 14 10 16Z','#fbd0b8')+st('M10 15L5 3M10 15L10 1.500M10 15L15 3','#e89a8a',1)
 sfish=star(9,9,9,'#f08a5a',.45,5)+ci(9,9,1.500,'#fbd0b8')
 weed=lambda c: st('M5 20C0 15 10 11 5 6C2 3 6 1 5 0',c,2.600)
-addh('mermaid','Mermaid lagoon','Epic',ring('fh-mermaid',MT,5)+gl('mermaid',MPK,2.500,1.500)+f'\n.f-fh-mermaid .sc{{left:30px;right:60px;top:-11px;height:6px;background:{uri(12,6,SCALE)} repeat-x;transform:rotate(180deg)}}\n.f-fh-mermaid .sb{{left:60px;right:30px;bottom:-11px;height:6px;background:{uri(12,6,SCALE)} repeat-x}}',
- '<span class="dec sc"></span><span class="dec sb"></span>'+RG+GLS+svg('right:-38px;top:14px',40,40,mtail)
+addh('mermaid','Mermaid lagoon','Epic',ring('fh-mermaid',MT,5)+gl('mermaid',MPK,2.500,1.500)+f'\n.f-fh-mermaid :is(.sc,.sb){{height:6px;background:{uri(12,6,SCALE)} round}}\n.f-fh-mermaid .sc{{left:30px;right:96px;top:-11px;transform:rotate(180deg)}}\n.f-fh-mermaid .sb{{left:60px;right:66px;bottom:-11px}}',
+ '<span class="dec sc"></span><span class="dec sb"></span>'+RG+GLS+svg('top:-17px;right:52px',34,17,mtail)
  +svg('top:-19px;left:2px',20,18,shell)+svg('bottom:-19px;left:4px',18,18,sfish)+svg('bottom:-20px;left:28px',22,20,weed('#3f9a6b')+g(10,0,0,weed('#6fc48a')))
- +svg('top:-18px;right:20px',50,12,''.join(ci(5+k*10,6,3.200,'#f6c9d8') for k in range(5))+''.join(ci(4+k*10,5,1,WH) for k in range(5)))
- +svg('bottom:-18px;right:54px',50,14,bub(6,8,3,MT2)+bub(20,5,2,MPK)+bub(34,9,3.500,MT2)))
+ +svg('top:-18px;right:4px',40,12,''.join(ci(5+k*10,6,3.200,'#f6c9d8') for k in range(4))+''.join(ci(4+k*10,5,1,WH) for k in range(4)))
+ +svg('bottom:-18px;right:8px',50,14,bub(6,8,3,MT2)+bub(20,5,2,MPK)+bub(34,9,3.500,MT2)))
 
 # 112 Knight
 KS,KS2,KR='#8a93a0','#b9c4d0','#c8362f'
