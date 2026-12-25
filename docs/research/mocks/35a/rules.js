@@ -1,6 +1,6 @@
 // Potluck (working name), M35: the rules, with no page in them. The mock page and rules.test.js both load this file.
 // The same seed and the same moves always give the same match.
-const Potluck = (() => {
+globalThis.Potluck = (() => {
   const N = {
     lives: 3,            // hearts each
     streak: 4,           // right in a row to win a heart back

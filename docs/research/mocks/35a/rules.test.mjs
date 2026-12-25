@@ -1,6 +1,7 @@
-// node docs/research/mocks/35a/rules.test.cjs   (exits 1 on the first failure)
-const assert = require("node:assert/strict");
-const R = new Function(require("node:fs").readFileSync(__dirname + "/rules.js", "utf8") + "; return Potluck;")();   // the page loads it as a plain script
+// node docs/research/mocks/35a/rules.test.mjs   (exits 1 on the first failure)
+import assert from "node:assert/strict";
+import "./rules.js";   // a plain script, as the page loads it: it sets globalThis.Potluck
+const R = globalThis.Potluck;
 const THINGS = ["duck", "cat", "fish", "house", "tree", "car", "boat", "star", "cactus", "snail", "rocket", "ghost"];
 const FAKES = ["lamp", "shoe", "banana", "frog", "crab", "kite", "bee", "drum"];
 function setup(seed, n, rounds = 1) {
@@ -83,7 +84,7 @@ t("a scribble changes the name, and the old name is offered as a wrong answer", 
 });
 t("four right in a row win a heart back, never past three", () => {
   const m = setup(11, 3); m.lives[0] = 1; m.streak[0] = 3; m.holder = 0;
-  const q = give(m, "true"), ev = R.resolve(m, null);
+  give(m, "true"); const ev = R.resolve(m, null);
   assert.deepEqual(ev.gained, [0]); assert.equal(m.lives[0], 2); assert.equal(m.streak[0], 0);
   const k = setup(11, 3); k.streak[k.holder] = 3; const p = k.holder; give(k, "true");
   assert.deepEqual(R.resolve(k, null).gained, []); assert.equal(k.lives[p], 3);
