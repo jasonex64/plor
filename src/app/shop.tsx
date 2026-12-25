@@ -2,7 +2,7 @@
 
 // /shop, opened from the coin (docs/milestones/M34-dabloons.md, 34d): every frame round the player's own row, a card a tier, with
 // one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FRAME_PRICES } from "@/config/tunables";
 import { FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
 import type { Shop } from "@/dabloons/shop";
@@ -22,6 +22,9 @@ const TIERS: { tier: Tier; name: string }[] = [
   { tier: "legendary", name: "Legendary" },
 ];
 
+// A double tap, or a key held down, is one press, not the two that buy (docs/milestones/M34-dabloons.md, Numbers).
+const ONE_PRESS_MS = 500;
+
 // onBought: the counter in the frame reads the total again.
 export function ShopScreen({ name, onBought }: { name: string; onBought: () => void }) {
   const [shop, setShop] = useState<Shop | null>(null);
@@ -30,6 +33,7 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
   // The frame pressed once, its button now asking; no longer once the page is left.
   const [asked, setAsked] = useState<FrameId | null>(null);
   const [asking, setAsking] = useOpen();
+  const lastPress = useRef(0);
   useEffect(() => {
     api<{ shop: Shop }>("/api/shop", { method: "GET" }).then((r) => (setShop(r.shop), setError(null)), (err) => setError(errorText(err)));
   }, []);
@@ -70,8 +74,10 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
           type="button"
           className={ask ? kit.primary : undefined}
           disabled={busy || balance < price}
-          onClick={() => {
-            if (ask) return void change("/api/shop/buy", id);
+          onClick={(event) => {
+            const since = event.timeStamp - lastPress.current;
+            lastPress.current = event.timeStamp;
+            if (ask) return void (since > ONE_PRESS_MS && change("/api/shop/buy", id));
             setAsked(id);
             setAsking(true);
           }}

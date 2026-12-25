@@ -43,43 +43,43 @@ export const ART: Record<FrameId, ReactNode> = {
 <path d="M24 78C12 60 10 40 22 30C40 16 72 34 96 24C110 18 122 22 132 30" fill="none" stroke="#9fe08a" strokeWidth="1.3" strokeLinecap="round" opacity=".8" transform="translate(-.7 -.9)"/>
 <path d="M62 27C62 10 80 6 84 15C87 22 79 26 76 20" fill="none" stroke="#2c7a3a" strokeWidth="1.8" strokeLinecap="round"/>
 <g transform="translate(15 56) rotate(-158)">
-<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0C15.1 6.4 5.9 7.6 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0C15.1 6.4 5.9 7.6 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L21 0M5.2 0L8.6 -3.3M5.2 0L8.6 3.3M9.5 0L12.8 -4.2M9.5 0L12.8 4.2M13.7 0L17 -3.3M13.7 0L17 3.3" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M4.2 -3.4C8.4 -5.3 12.6 -4.7 15.8 -2.6" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(20 72) rotate(-25)">
-<path d="M0 0C4.2 -5.4 10.8 -4.6 15 0C10.8 4.6 4.2 5.4 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C4.2 -5.4 10.8 -4.6 15 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C4.2 -5.4 10.8 -4.6 15 0C10.8 4.6 4.2 5.4 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C4.2 -5.4 10.8 -4.6 15 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L15 0M3.8 0L6.2 -2.4M3.8 0L6.2 2.4M6.8 0L9.2 -3M6.8 0L9.2 3M9.8 0L12.2 -2.4M9.8 0L12.2 2.4" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3 -2.4C6 -3.8 9 -3.3 11.2 -1.9" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(24 30) rotate(-118)">
-<path d="M0 0C5.6 -7.2 14.4 -6.1 20 0C14.4 6.1 5.6 7.2 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C5.6 -7.2 14.4 -6.1 20 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C5.6 -7.2 14.4 -6.1 20 0C14.4 6.1 5.6 7.2 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C5.6 -7.2 14.4 -6.1 20 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L20 0M5 0L8.2 -3.2M5 0L8.2 3.2M9 0L12.2 -4M9 0L12.2 4M13 0L16.2 -3.2M13 0L16.2 3.2" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M4 -3.2C8 -5 12 -4.5 15 -2.5" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(40 24) rotate(-52)">
-<path d="M0 0C6.4 -8.3 16.6 -7 23 0C16.6 7 6.4 8.3 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C6.4 -8.3 16.6 -7 23 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C6.4 -8.3 16.6 -7 23 0C16.6 7 6.4 8.3 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C6.4 -8.3 16.6 -7 23 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L23 0M5.8 0L9.4 -3.6M5.8 0L9.4 3.6M10.3 0L14 -4.6M10.3 0L14 4.6M15 0L18.6 -3.6M15 0L18.6 3.6" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M4.6 -3.7C9.2 -5.8 13.8 -5.1 17.2 -2.9" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(56 29) rotate(48)">
-<path d="M0 0C5.3 -6.8 13.7 -5.8 19 0C13.7 5.8 5.3 6.8 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C5.3 -6.8 13.7 -5.8 19 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C5.3 -6.8 13.7 -5.8 19 0C13.7 5.8 5.3 6.8 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C5.3 -6.8 13.7 -5.8 19 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L19 0M4.8 0L7.8 -3M4.8 0L7.8 3M8.6 0L11.6 -3.8M8.6 0L11.6 3.8M12.3 0L15.4 -3M12.3 0L15.4 3" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3.8 -3.1C7.6 -4.8 11.4 -4.2 14.2 -2.4" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(86 27) rotate(-42)">
-<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0C15.1 6.4 5.9 7.6 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0C15.1 6.4 5.9 7.6 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L21 0M5.2 0L8.6 -3.3M5.2 0L8.6 3.3M9.5 0L12.8 -4.2M9.5 0L12.8 4.2M13.7 0L17 -3.3M13.7 0L17 3.3" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M4.2 -3.4C8.4 -5.3 12.6 -4.7 15.8 -2.6" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(104 22) rotate(38)">
-<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0C12.2 5.2 4.8 6.1 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0C12.2 5.2 4.8 6.1 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L17 0M4.2 0L7 -2.7M4.2 0L7 2.7M7.7 0L10.4 -3.4M7.7 0L10.4 3.4M11.1 0L13.8 -2.7M11.1 0L13.8 2.7" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3.4 -2.8C6.8 -4.3 10.2 -3.8 12.8 -2.1" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(124 25) rotate(-20)">
-<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0C11.5 4.9 4.5 5.8 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0C11.5 4.9 4.5 5.8 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L16 0M4 0L6.6 -2.5M4 0L6.6 2.5M7.2 0L9.8 -3.2M7.2 0L9.8 3.2M10.4 0L13 -2.5M10.4 0L13 2.5" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3.2 -2.6C6.4 -4 9.6 -3.6 12 -2" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <circle cx="51.9" cy="12" r="3.4" fill="#f6a6c9" stroke="#c2568c" strokeWidth=".7"/>
@@ -106,43 +106,43 @@ export const ART: Record<FrameId, ReactNode> = {
 <path d="M24 78C12 60 10 40 22 30C40 16 72 34 96 24C110 18 122 22 132 30" fill="none" stroke="#9fe08a" strokeWidth="1.3" strokeLinecap="round" opacity=".8" transform="translate(-.7 -.9)"/>
 <path d="M62 27C62 10 80 6 84 15C87 22 79 26 76 20" fill="none" stroke="#2c7a3a" strokeWidth="1.8" strokeLinecap="round"/>
 <g transform="translate(15 56) rotate(-158)">
-<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0C15.1 6.4 5.9 7.6 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0C15.1 6.4 5.9 7.6 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L21 0M5.2 0L8.6 -3.3M5.2 0L8.6 3.3M9.5 0L12.8 -4.2M9.5 0L12.8 4.2M13.7 0L17 -3.3M13.7 0L17 3.3" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M4.2 -3.4C8.4 -5.3 12.6 -4.7 15.8 -2.6" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(20 72) rotate(-25)">
-<path d="M0 0C4.2 -5.4 10.8 -4.6 15 0C10.8 4.6 4.2 5.4 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C4.2 -5.4 10.8 -4.6 15 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C4.2 -5.4 10.8 -4.6 15 0C10.8 4.6 4.2 5.4 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C4.2 -5.4 10.8 -4.6 15 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L15 0M3.8 0L6.2 -2.4M3.8 0L6.2 2.4M6.8 0L9.2 -3M6.8 0L9.2 3M9.8 0L12.2 -2.4M9.8 0L12.2 2.4" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3 -2.4C6 -3.8 9 -3.3 11.2 -1.9" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(24 30) rotate(-118)">
-<path d="M0 0C5.6 -7.2 14.4 -6.1 20 0C14.4 6.1 5.6 7.2 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C5.6 -7.2 14.4 -6.1 20 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C5.6 -7.2 14.4 -6.1 20 0C14.4 6.1 5.6 7.2 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C5.6 -7.2 14.4 -6.1 20 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L20 0M5 0L8.2 -3.2M5 0L8.2 3.2M9 0L12.2 -4M9 0L12.2 4M13 0L16.2 -3.2M13 0L16.2 3.2" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M4 -3.2C8 -5 12 -4.5 15 -2.5" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(40 24) rotate(-52)">
-<path d="M0 0C6.4 -8.3 16.6 -7 23 0C16.6 7 6.4 8.3 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C6.4 -8.3 16.6 -7 23 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C6.4 -8.3 16.6 -7 23 0C16.6 7 6.4 8.3 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C6.4 -8.3 16.6 -7 23 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L23 0M5.8 0L9.4 -3.6M5.8 0L9.4 3.6M10.3 0L14 -4.6M10.3 0L14 4.6M15 0L18.6 -3.6M15 0L18.6 3.6" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M4.6 -3.7C9.2 -5.8 13.8 -5.1 17.2 -2.9" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(56 29) rotate(48)">
-<path d="M0 0C5.3 -6.8 13.7 -5.8 19 0C13.7 5.8 5.3 6.8 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C5.3 -6.8 13.7 -5.8 19 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C5.3 -6.8 13.7 -5.8 19 0C13.7 5.8 5.3 6.8 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C5.3 -6.8 13.7 -5.8 19 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L19 0M4.8 0L7.8 -3M4.8 0L7.8 3M8.6 0L11.6 -3.8M8.6 0L11.6 3.8M12.3 0L15.4 -3M12.3 0L15.4 3" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3.8 -3.1C7.6 -4.8 11.4 -4.2 14.2 -2.4" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(86 27) rotate(-42)">
-<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0C15.1 6.4 5.9 7.6 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0C15.1 6.4 5.9 7.6 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C5.9 -7.6 15.1 -6.4 21 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L21 0M5.2 0L8.6 -3.3M5.2 0L8.6 3.3M9.5 0L12.8 -4.2M9.5 0L12.8 4.2M13.7 0L17 -3.3M13.7 0L17 3.3" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M4.2 -3.4C8.4 -5.3 12.6 -4.7 15.8 -2.6" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(104 22) rotate(38)">
-<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0C12.2 5.2 4.8 6.1 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0C12.2 5.2 4.8 6.1 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L17 0M4.2 0L7 -2.7M4.2 0L7 2.7M7.7 0L10.4 -3.4M7.7 0L10.4 3.4M11.1 0L13.8 -2.7M11.1 0L13.8 2.7" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3.4 -2.8C6.8 -4.3 10.2 -3.8 12.8 -2.1" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(124 25) rotate(-20)">
-<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0C11.5 4.9 4.5 5.8 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0C11.5 4.9 4.5 5.8 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L16 0M4 0L6.6 -2.5M4 0L6.6 2.5M7.2 0L9.8 -3.2M7.2 0L9.8 3.2M10.4 0L13 -2.5M10.4 0L13 2.5" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3.2 -2.6C6.4 -4 9.6 -3.6 12 -2" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <circle cx="51.9" cy="12" r="3.4" fill="#f6a6c9" stroke="#c2568c" strokeWidth=".7"/>
@@ -168,23 +168,23 @@ export const ART: Record<FrameId, ReactNode> = {
 <path d="M4 26C22 14 40 26 58 20C70 16 78 20 84 26" fill="none" stroke="#3c9148" strokeWidth="3.6" strokeLinecap="round"/>
 <path d="M4 26C22 14 40 26 58 20C70 16 78 20 84 26" fill="none" stroke="#9fe08a" strokeWidth="1.1" strokeLinecap="round" opacity=".8" transform="translate(-.7 -.9)"/>
 <g transform="translate(18 20) rotate(-60)">
-<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0C12.2 5.2 4.8 6.1 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0C12.2 5.2 4.8 6.1 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C4.8 -6.1 12.2 -5.2 17 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L17 0M4.2 0L7 -2.7M4.2 0L7 2.7M7.7 0L10.4 -3.4M7.7 0L10.4 3.4M11.1 0L13.8 -2.7M11.1 0L13.8 2.7" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3.4 -2.8C6.8 -4.3 10.2 -3.8 12.8 -2.1" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(36 23) rotate(52)">
-<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0C11.5 4.9 4.5 5.8 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0C11.5 4.9 4.5 5.8 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C4.5 -5.8 11.5 -4.9 16 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L16 0M4 0L6.6 -2.5M4 0L6.6 2.5M7.2 0L9.8 -3.2M7.2 0L9.8 3.2M10.4 0L13 -2.5M10.4 0L13 2.5" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3.2 -2.6C6.4 -4 9.6 -3.6 12 -2" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(56 20) rotate(-48)">
-<path d="M0 0C5 -6.5 13 -5.5 18 0C13 5.5 5 6.5 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C5 -6.5 13 -5.5 18 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C5 -6.5 13 -5.5 18 0C13 5.5 5 6.5 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C5 -6.5 13 -5.5 18 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L18 0M4.5 0L7.4 -2.9M4.5 0L7.4 2.9M8.1 0L11 -3.6M8.1 0L11 3.6M11.7 0L14.6 -2.9M11.7 0L14.6 2.9" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M3.6 -2.9C7.2 -4.5 10.8 -4 13.5 -2.3" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <g transform="translate(74 22) rotate(30)">
-<path d="M0 0C3.9 -5 10.1 -4.3 14 0C10.1 4.3 3.9 5 0 0Z" fill="url(#frame-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
-<path d="M0 0C3.9 -5 10.1 -4.3 14 0L0 0Z" fill="url(#frame-leaf)"/>
+<path d="M0 0C3.9 -5 10.1 -4.3 14 0C10.1 4.3 3.9 5 0 0Z" fill="url(#shade-leafd)" stroke="#14431f" strokeWidth=".9" strokeLinejoin="round"/>
+<path d="M0 0C3.9 -5 10.1 -4.3 14 0L0 0Z" fill="url(#shade-leaf)"/>
 <path d="M0 0L14 0M3.5 0L5.7 -2.2M3.5 0L5.7 2.2M6.3 0L8.5 -2.8M6.3 0L8.5 2.8M9.1 0L11.3 -2.2M9.1 0L11.3 2.2" fill="none" stroke="#14431f" strokeWidth=".6" strokeLinecap="round" opacity=".75"/>
 <path d="M2.8 -2.3C5.6 -3.5 8.4 -3.1 10.5 -1.8" fill="none" stroke="#d9ffc4" strokeWidth=".8" strokeLinecap="round" opacity=".7"/></g>
 <circle cx="49.2" cy="10" r="2.8" fill="#f6a6c9" stroke="#c2568c" strokeWidth=".7"/>
@@ -202,34 +202,34 @@ export const ART: Record<FrameId, ReactNode> = {
 <span className={`${styles.dec} ${styles.rime}`} />
 <span className={`${styles.dec} ${styles.ring} ${styles.ice}`} />
 <svg className={`${styles.dec} ${styles.lift}`} style={{ left: "14px", bottom: "-32px" }} width="90" height="31" viewBox="0 0 90 31" aria-hidden="true">
-<path d="M0 0L10 0Q6 5.4 5 12Q4 5.4 0 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M0 0L10 0Q6 5.4 5 12Q4 5.4 0 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M3 1.5L4.4 7.2" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M9 0L23 0Q17.4 10.8 16 24Q14.6 10.8 9 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M9 0L23 0Q17.4 10.8 16 24Q14.6 10.8 9 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M13.2 1.5L15.2 14.4" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M22 0L31 0Q27.4 4.5 26.5 10Q25.6 4.5 22 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M22 0L31 0Q27.4 4.5 26.5 10Q25.6 4.5 22 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M24.7 1.5L26 6" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M30 0L45 0Q39 13.5 37.5 30Q36 13.5 30 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M30 0L45 0Q39 13.5 37.5 30Q36 13.5 30 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M34.5 1.5L36.6 18" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M44 0L55 0Q50.6 7.7 49.5 17Q48.4 7.7 44 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M44 0L55 0Q50.6 7.7 49.5 17Q48.4 7.7 44 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M47.3 1.5L48.8 10.2" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M54 0L63 0Q59.4 4 58.5 9Q57.6 4 54 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M54 0L63 0Q59.4 4 58.5 9Q57.6 4 54 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M56.7 1.5L58 5.4" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M62 0L75 0Q69.8 9.5 68.5 21Q67.2 9.5 62 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M62 0L75 0Q69.8 9.5 68.5 21Q67.2 9.5 62 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M65.9 1.5L67.7 12.6" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M74 0L84 0Q80 5.4 79 12Q78 5.4 74 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M74 0L84 0Q80 5.4 79 12Q78 5.4 74 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M77 1.5L78.4 7.2" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/></svg>
 <svg className={`${styles.dec} ${styles.lift}`} style={{ right: "40px", bottom: "-29px" }} width="66" height="28" viewBox="0 0 66 28" aria-hidden="true">
-<path d="M0 0L9 0Q5.4 4 4.5 9Q3.6 4 0 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M0 0L9 0Q5.4 4 4.5 9Q3.6 4 0 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M2.7 1.5L4 5.4" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M8 0L20 0Q15.2 8.1 14 18Q12.8 8.1 8 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M8 0L20 0Q15.2 8.1 14 18Q12.8 8.1 8 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M11.6 1.5L13.3 10.8" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M19 0L34 0Q28 12.2 26.5 27Q25 12.2 19 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M19 0L34 0Q28 12.2 26.5 27Q25 12.2 19 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M23.5 1.5L25.6 16.2" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M33 0L43 0Q39 5.4 38 12Q37 5.4 33 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M33 0L43 0Q39 5.4 38 12Q37 5.4 33 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M36 1.5L37.4 7.2" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M42 0L55 0Q49.8 9.5 48.5 21Q47.2 9.5 42 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M42 0L55 0Q49.8 9.5 48.5 21Q47.2 9.5 42 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M45.9 1.5L47.7 12.6" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/>
-<path d="M54 0L63 0Q59.4 4.5 58.5 10Q57.6 4.5 54 0Z" fill="url(#frame-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
+<path d="M54 0L63 0Q59.4 4.5 58.5 10Q57.6 4.5 54 0Z" fill="url(#shade-ice)" stroke="#3f97d3" strokeWidth=".8" strokeLinejoin="round"/>
 <path d="M56.7 1.5L58 6" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity=".9"/></svg>
 <svg className={styles.dec} style={{ top: "-17px", left: "36px" }} width="58" height="16" viewBox="0 0 58 16" aria-hidden="true">
 <path d="M2 15C0 8 8 3 15 7C19 0 33 -1 38 6C45 2 56 5 57 15Z" fill="#ffffff" stroke="#8cc7ee" strokeWidth="1"/>
@@ -274,21 +274,21 @@ export const ART: Record<FrameId, ReactNode> = {
 <span className={`${styles.dec} ${styles.lava}`} />
 <span className={`${styles.dec} ${styles.ring} ${styles.rock}`} />
 <svg className={styles.dec} style={{ top: "-30px", left: "24px" }} width="160" height="32" viewBox="0 0 160 32" aria-hidden="true">
-<circle className={styles.em} cx="8" cy="26" r="3" fill="url(#frame-ember)"/>
-<circle className={`${styles.em} ${styles.e1}`} cx="30" cy="14" r="2.2" fill="url(#frame-ember)"/>
-<circle className={`${styles.em} ${styles.e2}`} cx="52" cy="24" r="3.4" fill="url(#frame-ember)"/>
-<circle className={styles.em} cx="80" cy="10" r="2" fill="url(#frame-ember)"/>
-<circle className={`${styles.em} ${styles.e1}`} cx="104" cy="22" r="2.8" fill="url(#frame-ember)"/>
-<circle className={`${styles.em} ${styles.e2}`} cx="130" cy="16" r="2.2" fill="url(#frame-ember)"/>
-<circle className={styles.em} cx="150" cy="27" r="3" fill="url(#frame-ember)"/></svg>
+<circle className={styles.em} cx="8" cy="26" r="3" fill="url(#shade-ember)"/>
+<circle className={`${styles.em} ${styles.e1}`} cx="30" cy="14" r="2.2" fill="url(#shade-ember)"/>
+<circle className={`${styles.em} ${styles.e2}`} cx="52" cy="24" r="3.4" fill="url(#shade-ember)"/>
+<circle className={styles.em} cx="80" cy="10" r="2" fill="url(#shade-ember)"/>
+<circle className={`${styles.em} ${styles.e1}`} cx="104" cy="22" r="2.8" fill="url(#shade-ember)"/>
+<circle className={`${styles.em} ${styles.e2}`} cx="130" cy="16" r="2.2" fill="url(#shade-ember)"/>
+<circle className={styles.em} cx="150" cy="27" r="3" fill="url(#shade-ember)"/></svg>
 <svg className={styles.dec} style={{ top: "-30px", right: "30px", transform: "scaleX(-1)" }} width="160" height="32" viewBox="0 0 160 32" aria-hidden="true">
-<circle className={styles.em} cx="8" cy="26" r="3" fill="url(#frame-ember)"/>
-<circle className={`${styles.em} ${styles.e1}`} cx="30" cy="14" r="2.2" fill="url(#frame-ember)"/>
-<circle className={`${styles.em} ${styles.e2}`} cx="52" cy="24" r="3.4" fill="url(#frame-ember)"/>
-<circle className={styles.em} cx="80" cy="10" r="2" fill="url(#frame-ember)"/>
-<circle className={`${styles.em} ${styles.e1}`} cx="104" cy="22" r="2.8" fill="url(#frame-ember)"/>
-<circle className={`${styles.em} ${styles.e2}`} cx="130" cy="16" r="2.2" fill="url(#frame-ember)"/>
-<circle className={styles.em} cx="150" cy="27" r="3" fill="url(#frame-ember)"/></svg>
+<circle className={styles.em} cx="8" cy="26" r="3" fill="url(#shade-ember)"/>
+<circle className={`${styles.em} ${styles.e1}`} cx="30" cy="14" r="2.2" fill="url(#shade-ember)"/>
+<circle className={`${styles.em} ${styles.e2}`} cx="52" cy="24" r="3.4" fill="url(#shade-ember)"/>
+<circle className={styles.em} cx="80" cy="10" r="2" fill="url(#shade-ember)"/>
+<circle className={`${styles.em} ${styles.e1}`} cx="104" cy="22" r="2.8" fill="url(#shade-ember)"/>
+<circle className={`${styles.em} ${styles.e2}`} cx="130" cy="16" r="2.2" fill="url(#shade-ember)"/>
+<circle className={styles.em} cx="150" cy="27" r="3" fill="url(#shade-ember)"/></svg>
     </>
   ),
   gilded: (
@@ -384,17 +384,17 @@ export function FrameDefs() {
 <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="1" result="n"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 3.2 -1.2" result="a"/>
 <feComposite in="SourceGraphic" in2="a" operator="in"/></filter>
-<linearGradient id="frame-ice" x1="0" y1="0" x2="0" y2="1">
+<linearGradient id="shade-ice" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0" stopColor="#ffffff"/>
 <stop offset=".45" stopColor="#cfeaff"/>
 <stop offset="1" stopColor="#6db6ec"/></linearGradient>
-<linearGradient id="frame-leaf" x1="0" y1="0" x2="1" y2="0">
+<linearGradient id="shade-leaf" x1="0" y1="0" x2="1" y2="0">
 <stop offset="0" stopColor="#2f8a43"/>
 <stop offset="1" stopColor="#7fd06a"/></linearGradient>
-<linearGradient id="frame-leafd" x1="0" y1="0" x2="1" y2="0">
+<linearGradient id="shade-leafd" x1="0" y1="0" x2="1" y2="0">
 <stop offset="0" stopColor="#1c5e2e"/>
 <stop offset="1" stopColor="#3f9c48"/></linearGradient>
-<radialGradient id="frame-ember">
+<radialGradient id="shade-ember">
 <stop offset="0" stopColor="#fff3b0"/>
 <stop offset=".5" stopColor="#ff9a2e"/>
 <stop offset="1" stopColor="#ff5a0000"/></radialGradient>

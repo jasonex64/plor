@@ -204,6 +204,11 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] Weekly pay settles every game and reads the places on each opening, also once the week is paid. The boards settle on each read too; measure it before changing it.
 - [ ] A weekly pop-up first shown weeks after it was paid still says "last week" to a screen reader (`src/app/dabloons.tsx`).
 - [ ] The weekly pop-up reads the place from the amount, so an unseen payment from before a change to `DABLOONS.weekly` would read "0th".
+- [ ] `/shop` reads itself again when it is opened or come back to, with no guard for a slow reply: one that lands after a purchase shows the shop as it was before it (`src/app/shop.tsx`; `src/lib/latest.ts`). The server still refuses to sell twice. Found in 34d's review, as are the next four.
+- [ ] After buying or wearing, the pressed button is replaced, so the keyboard's place is likely lost, and nothing is read out (`src/app/shop.tsx`).
+- [ ] The dabloon counter is a link named only by its number; nothing says to a screen reader that it opens the shop (`src/app/shell.tsx`, `DabloonPill`).
+- [ ] The shop counts a payment as soon as it's paid, the counter once its pop-up has shown, so for a moment the shop can offer more than the counter says (`src/app/api/shop/route.ts`).
+- [ ] `/shop` isn't in the e2e tests that go over every page's heading, buttons and width.
 
 **For M29** (the build, 2026-12-24)
 - [ ] A friend who finishes Fragments or Tilt isn't announced to a player who hasn't finished that game (M12 12d), so that icon on Friends today waits for the next load. "Finished" gives nothing of the day away, so the broadcast could send it: a security change, for the human.

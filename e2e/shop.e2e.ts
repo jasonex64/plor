@@ -5,15 +5,22 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { FRAMES } from "../src/dabloons/frames";
-import { RUN, openBoard, signInAndPick } from "./players";
+import { RUN, openBoard, playToEnd, signInAndPick } from "./players";
+import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 // Players this file adds straight to the database.
 const extra: string[] = [];
+let puzzle: TodayPuzzle;
+
+test.beforeAll(async () => {
+  puzzle = await todayPuzzle(DB);
+});
 
 test.afterAll(async () => {
   await DB.query("delete from auth.users where email like $1 or id = any($2::uuid[])", [`${RUN}-%@example.test`, extra]);
+  await removePuzzle(DB, puzzle);
   await DB.end();
 });
 
@@ -26,6 +33,11 @@ async function give(name: string, amount: number): Promise<string> {
   const id = await idOf(name);
   await DB.query("with paid as (insert into private.dabloon_ledger (user_id, reason, day, amount) values ($1, 'daily', '2001-03-05', $2) returning id) insert into private.dabloon_seen (user_id, payment_id) select $1, id from paid", [id, amount]);
   return id;
+}
+// The second press, once it is more than half a second after the first (src/app/shop.tsx, ONE_PRESS_MS).
+async function confirm(page: Page, frame: string): Promise<void> {
+  await page.waitForTimeout(600);
+  await shop(page).getByRole("button", { name: `Buy for 250? dabloons, ${frame}` }).click();
 }
 const noSideScroll = (page: Page) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
@@ -47,17 +59,18 @@ test("the coin opens the shop: a frame is bought in two presses, worn at once, c
   await expect(shop(page).getByText("150 to go").first()).toBeVisible();
 
   // The first press only asks; asking for another takes the question back.
-  await shop(page).getByRole("button", { name: "250 dabloons, Ticket" }).click();
+  // So does a double tap.
+  await shop(page).getByRole("button", { name: "250 dabloons, Ticket" }).dblclick();
   await expect(shop(page).getByRole("button", { name: "Buy for 250? dabloons, Ticket" })).toBeVisible();
   await shop(page).getByRole("button", { name: "250 dabloons, Taped note" }).click();
   await expect(shop(page).getByRole("button", { name: /^Buy for/ })).toHaveCount(1);
   await expect(counter(page, "600")).toBeVisible();
-  await shop(page).getByRole("button", { name: "Buy for 250? dabloons, Taped note" }).click();
+  await confirm(page, "Taped note");
   await expect(shop(page).getByRole("button", { name: "Wearing Taped note, take it off" })).toBeVisible();
   await expect(counter(page, "350")).toBeVisible();
 
   await shop(page).getByRole("button", { name: "250 dabloons, Ticket" }).click();
-  await shop(page).getByRole("button", { name: "Buy for 250? dabloons, Ticket" }).click();
+  await confirm(page, "Ticket");
   await expect(counter(page, "100")).toBeVisible();
   await shop(page).getByRole("button", { name: "Wear Taped note" }).click();
   await expect(shop(page).getByRole("button", { name: "Wearing Taped note, take it off" })).toBeVisible();
@@ -80,6 +93,8 @@ test("a friend and a group member see the frame round the player's row and on th
   await signInAndPick(page, name);
   await expect(counter(page, "0")).toBeVisible();
   const viewer = await idOf(name);
+  // Played, so today's boards are open to them (docs/milestones/M22-todays-board.md, answer 1).
+  await playToEnd(page);
   // Eight players with a frame each, friends of the viewer and in a group with them.
   const group = (await DB.query<{ id: string }>(
     "with g as (insert into private.player_group (name, creator_id, invite_code) values ('Frames', $1, $2) returning id), m as (insert into private.group_member (group_id, user_id) select id, $1 from g) select id from g",
@@ -98,8 +113,11 @@ test("a friend and a group member see the frame round the player's row and on th
   }
   for (const path of ["/friends", `/groups/${group}`]) {
     await openBoard(page, path);
-    await page.getByRole("region", { name: /leaderboard/i }).filter({ visible: true }).getByText("This week", { exact: true }).click();
-    for (const { id: frame } of FRAMES) await expect(page.locator(`li[data-frame=${frame}]`).filter({ hasText: called(frame) }).filter({ visible: true })).toHaveCount(1);
+    for (const period of ["Today", "This week"]) {
+      await page.getByRole("region", { name: /leaderboard/i }).filter({ visible: true }).getByText(period, { exact: true }).first().click();
+      const list = page.getByRole("region", { name: period, exact: true }).filter({ visible: true });
+      for (const { id: frame } of FRAMES) await expect(list.locator(`li[data-frame=${frame}]`).filter({ hasText: called(frame) })).toHaveCount(1);
+    }
     await expect(page.getByRole("listitem").filter({ hasText: "(you)" }).filter({ visible: true })).not.toHaveAttribute("data-frame");
     await noSideScroll(page);
   }

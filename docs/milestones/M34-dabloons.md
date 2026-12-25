@@ -124,6 +124,7 @@ Claude's calls, for the human to change: no refunds; a price change later doesn'
 | 2026-12-24 | the launch day; earlier days pay nothing | the day the ticket was approved |
 | 250, 750, 2,000 | a common, rare and legendary frame | answer 6 |
 | 2.4 s, 2 s, 4 s | how long the daily, all-three and weekly pop-ups stay | the mock, by eye |
+| 0.5 s | two presses closer than this are one, so a double tap buys nothing | Claude's call; Windows' default double-click time |
 | 620 ms, 45 ms apart; 6, 4, 10 coins | the coins' flight | the mock, by eye |
 
 What that comes to: a player who finishes all three games every day makes 245 in their first week (10 to 40, plus 7 × 10) and 350 in each later one (7 × 40, plus 7 × 10), and up to 200 more from the boards.
@@ -155,7 +156,7 @@ Nothing: no code is replaced.
 - `npx vitest run src/dabloons src/app/api/shop`: `shop.plor-app.db.test.ts` buys and wears as `plor_app` itself: the price off the balance, three refusals that change nothing, two purchases at once with dabloons for one, wearing what isn't bought, and the frame on every board and profile for a friend and a group member.
 - `npx supabase test db`: 48 files, 910 tests, PASS (`frame_shop.test.sql`: `plor_app` can't change or delete a purchase; `plor_app_role.test.sql`: its two new grants and `profile.frame`).
 - `npx vitest run src/app/colors.test.ts`: 3322 passed, each frame's words, chips and avatar on its fill in every theme.
-- `npx playwright test shop`: 5 passed, phone and computer size: buying in two presses, wearing, taking off, the counter, all 8 frames on the friends and group boards and a profile, no sideways scroll, and the words' contrast over the drawn textures, read from the picture.
+- `npx playwright test shop dabloons`: 14 passed, phone and computer size: buying in two presses, wearing, taking off, the counter, all 8 frames on the friends and group boards, today's and the week's, and a profile, no sideways scroll, and the words' contrast over the drawn textures, read from the picture.
 - The whole e2e suite and its videos: PR #365's CI (`e2e-videos`).
 
 34c, 2026-12-24, in a cloud container against the local stack:
@@ -173,6 +174,8 @@ Nothing: no code is replaced.
 34a, https://claude.ai/artifact/9aLsPNDhMeS5m4kSGbc7Ah (private): `node docs/research/mocks/34a/check.mjs <folder>`, 2026-12-24: every line "ok", exit 0.
 
 ## Review
+
+34d, the `reviewer` agent, 2026-12-25, on `b646098c`: no way found to spend or wear something not paid for. Two blocking findings, both fixed. (1) Frost's icicles had lost their fill, as a texture and a shade shared a name: each has its own, and `src/app/frame-art.test.ts` fails if two share one. (2) No test saw a frame on today's board: now `src/app/api/leaderboard/today/route.db.test.ts` and `e2e/shop.e2e.ts`. Also fixed, as buying can't be undone: a double tap counted as both presses. The rest are in ROADMAP's "Next revision".
 
 34c, the `reviewer` agent, 2026-12-24, on `84ce13a1`: nothing blocking; no way to be paid twice or against the rules. Six smaller findings are in ROADMAP's "Next revision".
 
