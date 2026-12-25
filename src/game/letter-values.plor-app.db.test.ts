@@ -6,6 +6,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { Pool, type PoolClient } from "pg";
 import { afterAll, describe, expect, it } from "vitest";
 import { LETTER_VALUES_POINTS } from "@/config/tunables";
+import { toldValues } from "@/app/tilt-notes";
 import { hashKey } from "@/lib/auth-limits";
 import type { Db } from "@/lib/db";
 import { LETTER_VALUES } from "@/platform/game";
@@ -71,6 +72,27 @@ const waited = async (d: Day) => {
   await d.asOwner("update private.guest_letter_guess set created_at = created_at - interval '1 second'");
 };
 
+// The page works letters out (toldValues) and the database, to reveal another one, must say the same of the same words.
+it("the database and the page agree on which letters the totals tell", async () => {
+  const letters = "etaoinshrdlu";
+  let seed = 7;
+  const pick = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+  const word = () => Array.from({ length: 2 + pick(4) }, () => letters[pick(letters.length)]).join("");
+  const weigh = (w: string) => [...w].reduce((sum, l) => sum + (letters.indexOf(l) % 9) + 1, 0);
+  let some = 0;
+  for (let run = 0; run < 60; run++) {
+    const words = Array.from({ length: 2 + pick(9) }, word);
+    const clue = "sundial";
+    const told = toldValues({ clue, target: weigh(clue), given: { a: weigh("a") }, values: null, guesses: words.map((w) => ({ word: w, total: weigh(w), revealed: null })) });
+    for (const [l, value] of Object.entries(told)) expect(value).toBe(weigh(l));
+    const { rows } = await admin.query<{ told: string[] }>("select private.letters_told('{a}', $1) as told", [[clue, ...words]]);
+    expect(rows[0].told.toSorted()).toEqual(["a", ...Object.keys(told)].toSorted());
+    if (Object.keys(told).length > 0 && Object.keys(told).length < letters.length - 1) some++;
+  }
+  // Runs that tell some letters and not others, or the sameness would show little.
+  expect(some).toBeGreaterThan(20);
+});
+
 describe.each(SIDES)("%s's run of Tilt", (_name, sideOf) => {
   it("shows the day only once started, each guess with its total, and the values only once won", async () => {
     await onDay(async (d) => {
@@ -104,13 +126,19 @@ describe.each(SIDES)("%s's run of Tilt", (_name, sideOf) => {
         expect(run.points).toBe(1000);
         await waited(d);
       }
-      // A and N are given, so Z is the only letter left to reveal; nothing else of the day's values comes with it.
-      const { run } = await guessLetterValues(d.client, side, d.today, "zan");
-      expect(run.guesses.at(-1)).toEqual({ word: "zan", total: 9, revealed: { letter: "z", value: 5 } });
+      // The misses' totals tell B, so Z or Q is revealed; nothing else of the day's values comes with it.
+      const { run } = await guessLetterValues(d.client, side, d.today, "zqzqb");
+      expect(run.guesses.at(-1)).toMatchObject({ word: "zqzqb", total: 30 });
+      expect([{ letter: "z", value: 5 }, { letter: "q", value: 9 }]).toContainEqual(run.guesses.at(-1)!.revealed);
+      // The page works the other one out, and the database knows that it does: the next miss doesn't reveal it.
+      expect(toldValues(run)).toEqual({ b: 2, z: 5, q: 9 });
+      await waited(d);
+      const again = await guessLetterValues(d.client, side, d.today, "zan");
+      expect(again.run.guesses.at(-1)).toEqual({ word: "zan", total: 9, revealed: null });
       expect(run).toMatchObject({ status: "in_progress", points: 950, given: { a: 2, n: 2, t: 2 }, values: null });
       await waited(d);
       const won = await guessLetterValues(d.client, side, d.today, "zqa");
-      expect(won.run).toMatchObject({ status: "won", points: 950 });
+      expect(won.run).toMatchObject({ status: "won", points: 900 });
       expect(won.run.guesses.at(-1)!.revealed).toBeNull();
     });
   });

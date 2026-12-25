@@ -202,7 +202,7 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   expect([...fonts]).toEqual([new URL(localStack().appUrl).host]);
 });
 
-// After the free misses (28f). A and N are given, so Z is the only letter "zan" can reveal.
+// After the free misses (28f). B is told by the free misses' totals, so "zqzqb" reveals Z or Q, as the day has it, and its total tells the other.
 test("a miss after the free ones costs points and reveals a letter, which can't be noted any more", { tag: "@visual" }, async ({ page }, info) => {
   await addDay();
   const name = `tiltr${info.project.name[0]}`;
@@ -220,13 +220,13 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   await letter(page, "z").click();
   const marks = game(page).getByRole("group", { name: "Notes for z" });
   await marks.getByRole("button", { name: "4" }).click();
-  await guess(page, "zan");
+  await guess(page, "zqzqb");
   await expect(guesses(page)).toHaveCount(6);
   await expect(game(page).getByText("★ 950 points")).toBeVisible();
-  // Said once under the word box, kept in the list, and on the letter's key in place of the note.
-  await expect(game(page).getByRole("status")).toHaveText("zan weighs 9, too low. Z is worth 5");
-  await expect(game(page).getByRole("status").getByText("Z is worth 5", { exact: true })).toBeVisible();
-  await expect(guesses(page).last()).toHaveText("6 zan revealed Z 5 9");
+  // Said once, kept in the list, and on the letter's key in place of the note.
+  await expect(game(page).getByRole("status")).toHaveText(/^zqzqb weighs 30, too high\. (Z is worth 5, Q is worth 9|Q is worth 9, Z is worth 5)$/);
+  const kept = /^6 zqzqb revealed (Z 5|Q 9) 30\s*$/;
+  await expect(guesses(page).last()).toHaveText(kept);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Z 5", { exact: true })).toBeVisible();
   await expect(letter(page, "z")).toHaveCount(0);
   await expect(marks).toHaveCount(0);
@@ -238,7 +238,7 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   expect(await sideways(page)).toBe(0);
 
   await page.reload();
-  await expect(guesses(page).last()).toHaveText("6 zan revealed Z 5 9");
+  await expect(guesses(page).last()).toHaveText(kept);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Z 5", { exact: true })).toBeVisible();
 });
 
@@ -263,7 +263,11 @@ test("a letter the totals give away fills itself in, and says so", { tag: "@visu
   await waited();
   await guess(page, "zan");
   await expect(status).toHaveText("zan weighs 9, too low. Z is worth 5, Q is worth 9");
-  await expect(status.getByText("Z is worth 5, Q is worth 9", { exact: true })).toBeVisible();
+  // Shown over the board, not under the word box.
+  const said = game(page).locator("p[aria-hidden=true]", { hasText: "Z is worth 5, Q is worth 9" });
+  await expect(said).toBeVisible();
+  const [line, board] = [(await said.boundingBox())!, (await game(page).getByRole("img", { name: /^triangle weighs 16\./ }).boundingBox())!];
+  expect(line.y + line.height).toBeLessThanOrEqual(board.y);
   await expect(keys.getByText("Q 9", { exact: true })).toBeVisible();
   // The next word's total takes them in.
   await page.getByLabel("Your word").fill("zq");

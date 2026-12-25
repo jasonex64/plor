@@ -1,6 +1,6 @@
 # M28 — Game 3: Tilt, the letter-values game
 
-**Status:** 28h, letters worked out from the totals, given letters as blocks and a bird that looks around (answers 16 to 18), is built 2026-12-25, in a PR that waits on the human's word to merge; no migration. Before it: 28g, sounds (answers 13 to 15), is built and merged (#373, 2026-12-25; the human, on a card: "Yes, merge when green"); no migration. Before it: done with 28f, five free misses and then a letter revealed by each (answer 12), built 2026-12-25; its migration goes to the hosted database before its PR merges. 28e, the screen's polish (answers 10 and 11), is merged (#357; the human, 2026-12-24: "yes"). Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else) is merged (#356, 2026-12-24; the human, on a card: "Yes, merge after my db push", live board included), with its three migrations on the hosted database first. The game shows on each day an admin draws and approves.
+**Status:** 28h, letters worked out from the totals, given letters as blocks and a bird that looks around (answers 16 to 19), is built 2026-12-25 in PR #403, which merges once checks pass (answer 19), with one migration that replaces how a reveal is picked and changes no table. Before it: 28g, sounds (answers 13 to 15), is built and merged (#373, 2026-12-25; the human, on a card: "Yes, merge when green"); no migration. Before it: done with 28f, five free misses and then a letter revealed by each (answer 12), built 2026-12-25; its migration goes to the hosted database before its PR merges. 28e, the screen's polish (answers 10 and 11), is merged (#357; the human, 2026-12-24: "yes"). Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else) is merged (#356, 2026-12-24; the human, on a card: "Yes, merge after my db push", live board included), with its three migrations on the hosted database first. The game shows on each day an admin draws and approves.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -78,6 +78,9 @@ Round 11 (2026-12-25), three messages while playing:
 17. "some idle animation and some decor on the tilt screen would be good, like maybe the bird looking around a little bit. [...] Not too much. Very subtle."
 18. "I should also do subtractive math. So for example, if you did guns and then you just did gun, even if you don't know the rest of the words, you should be able to calculate what the letter S is from that [...] So that sort of deduction should also be solved automatically."
 
+Then, told that a paid miss could still reveal a letter already worked out, and asked whether to merge and fix that next:
+19. "yeah just fix repeat reveals and then u can push. also the text on the bottom like z is worth 5, q is worth 9, can we fit that above the seesaw so its easier to read for players?"
+
 **What round 11 settles (Claude's reading):** 28h. "Know" means a real value, not a note, as a note is a guess. The day's word counts as a word too, as its total is shown.
 
 ## The mocks
@@ -149,11 +152,12 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - **Reduce motion** has no fall and no wait, so the knocks start as the guess counts, and no jump, so a win has none of its knocks.
 - **A browser lets a page make sound only after a tap or a key,** so Start, or the first tap or key in a run opened again, readies it.
 
-### Letters worked out, given blocks, idling (28h; Claude's design for answers 16 to 18)
+### Letters worked out, given blocks, idling (28h; Claude's design for answers 16 to 19)
 - **Who uses it / what breaks without it:** every Tilt player; without it they do sums the page could do, and can read a given letter and its number as one.
 - **What is worked out:** the only letter not known in a guess or the day's word, and the only letter left when one word is taken from another, however often it is in them. Each new value is used again until none comes. It is done on the device from what the page already shows, so the server sends nothing more.
 - **What isn't:** anything that takes three or more words at once with none of them solved on the way.
-- **How it shows:** as a revealed letter does: "G is worth 7" under the word box once the total is told, the key pops, the value is in ink and can't be noted any more.
+- **Reveals** (answer 19): a paid miss reveals only a letter that no total tells, this miss's own included; when its word has none, it reveals nothing, as before. The database works out which letters those are by the page's own rule (`private.letters_told`), from the words alone, and a test holds the two together.
+- **How it shows:** as a revealed letter does: "G is worth 7" over the board (answer 19; it was under the word box) once the total is told, the key pops, the value is in ink and can't be noted any more.
 - **The given letters** are the board's own blocks, the number under the letter on its own paper plate, on a taller box.
 - **Idling:** every 11 seconds the bird glances at a ball on the floor, which rolls a little, then the other way, and it blinks; it stops while a word is typed or lands. A ring tower stands on the other side. Both are red and cream, never a colour that says whose a letter is.
 
@@ -169,7 +173,7 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 **Added in 28f (asked for by answer 12):** from a run's sixth miss, one letter's value leaves the secret table before a win, stored by the judge with the guess, where `plor_app` can read it. No new grant.
 
 ## Acceptance criteria
-- [x] 28h: a letter the totals give away shows its real value, says so once, can't be noted, and survives a reload; two letters unknown tell nothing (unit and e2e tests). The bird idles while the board waits, not while a word is typed, and not with Reduce motion on (e2e tests).
+- [x] 28h: a letter the totals give away shows its real value, says so once, can't be noted, and survives a reload; two letters unknown tell nothing (unit and e2e tests). A paid miss never reveals a letter the totals tell (SQL and db tests). The bird idles while the board waits, not while a word is typed, and not with Reduce motion on (e2e tests).
 - [x] 28g: each letter typed knocks once, each block knocks as it lands at the same moments whatever the word weighs, the board creaks when it tips and not for a win, and the speaker turns it all off, still off after a reload (unit and e2e tests).
 - [x] 28f: five misses cost nothing and reveal nothing; each after them costs 50, down to the floor, and reveals one new letter of its word when it has one, the same for a player and a guest; no other value shows before a win (SQL, db and e2e tests).
 - [x] The same seed draws the same day, and 1,000 seeds all pass the day's rules (unit test).
@@ -219,7 +223,7 @@ One PR each:
 
 7. **28g, sounds** (answers 13 to 15) → verify: `tilt-sound.test.ts`, `tilt-notes.test.ts` and `e2e/tilt.e2e.ts`.
 
-8. **28h, letters worked out, given blocks, idling** (answers 16 to 18) → verify: `tilt-notes.test.ts` and `e2e/tilt.e2e.ts`.
+8. **28h, letters worked out, given blocks, idling** (answers 16 to 19) → verify: `tilt-notes.test.ts`, `letter_values_runs.test.sql`, the db tests and `e2e/tilt.e2e.ts`.
 
 The game stays hidden from players until 28d is merged and a day is approved.
 
@@ -234,7 +238,7 @@ The game stays hidden from players until 28d is merged and a day is approved.
 
 28g: the whole word's fall and thump as one piece (`.weight`'s thump in `toy.module.css`), now each block's own.
 
-28h: the given letters' flat chips and their measures in `toy.tsx`; `letterValue` no longer looks through the guesses itself.
+28h: `private.letter_to_reveal` as it was, for one that also takes the words; the "is worth" text under the word box; the given letters' flat chips and their measures in `toy.tsx`; `letterValue` no longer looks through the guesses itself.
 
 28f: nothing; the points' rule and the two judges are replaced in place.
 
@@ -341,6 +345,7 @@ Run 2026-12-25 in the cloud container, on a built app and a local stack with eve
 - 300 made-up runs of 5 to 24 guesses each: no letter worked out wrong; 100 guesses of seven letters take 17 ms (a throwaway script).
 - `e2e/tilt.e2e.ts` at 1280 × 720 and 390 × 844: 19 passed, the three tests the review touched run again after its fixes. Its 2 guest tests fail in the container, where Cloudflare's bot check is blocked; CI runs them.
 - Looked at in light and dark, at both sizes. Not tried on a real phone.
+- Answer 19: `letter_values_runs.test.sql` (63) and the Tilt db tests (29) passed, the SQL ones failing first without the migration; 60 made-up runs tell the same letters in the database and on the page. `private.letters_told` takes 5 ms for 30 guesses, 0.16 s for 250 and 3.6 s for 1,000. After it `npm test`: 3992 passed (main took some tests out), and `tilt.e2e.ts` passed at both sizes but for its guest test.
 
 ## Review
 28a, by the `reviewer` agent, 2026-12-24, on `fa68205d`: no defect found in the code.
@@ -378,4 +383,5 @@ Run 2026-12-25 in the cloud container, on a built app and a local stack with eve
 
 28h, by the `reviewer` agent, 2026-12-25, on the uncommitted diff: no wrong value found.
 - Blocking findings and how each was fixed: the test that the board turns passed on the bird's idling alone; it now leaves endless motion out. The bird went on blinking while a word was typed; it stops, and the test covers the blink.
-- Deferred to ROADMAP "Next revision": a paid miss can reveal a letter already worked out.
+- A paid miss could reveal a letter already worked out: first deferred, then fixed on answer 19.
+- Answer 19's change, by the same agent on its diff: grants, the judges and the old site on the new database found right. Blocking: `private.letters_told` compared every word with every other, so a run of hundreds of guesses would hold the database; it now matches them by text. Left: several letters told at once can wrap to a second line on a phone and move the board down.

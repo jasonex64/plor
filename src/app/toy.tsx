@@ -189,7 +189,7 @@ export function Balance({
   const angle = step === "landing" ? 0 : boardAngle(guess.total ?? 0, target);
   const level = guess.total === target;
   return (
-    <svg className={step === "down" ? styles.scene : `${styles.scene} ${styles[step]}`} viewBox="0 -18 360 352" role="img" aria-label={label}>
+    <svg className={step === "down" ? styles.scene : `${styles.scene} ${styles[step]}`} viewBox="0 -12 360 346" role="img" aria-label={label}>
       <GivenBox given={given} />
       <Sign centre={SCENE.left} name="goal" total={String(target)} look="clue" />
       <Between total={guess.total} target={target} />

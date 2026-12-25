@@ -304,6 +304,7 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   const guess = over || !last ? { word: over, total: null, running: runningTotal(over, (letter) => known(letter)?.value ?? null) } : { word: tryKey(last.word), total: last.total, running: "" };
   const compared = last && (last.total === target ? "balanced" : last.total < target ? "too low" : "too high");
   const lastSaid = last && `${last.word} weighs ${last.total}, ${compared}.`;
+  const worth = fresh.map((letter) => `${letter.toUpperCase()} is worth ${told[letter]}`).join(", ");
   return (
     <div onClick={wakeSound} onKeyDown={wakeSound}>
       <div className={styles.top}>
@@ -333,6 +334,13 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
       </div>
       <div className={styles.columns}>
         <div>
+          {/* What the last guess told, over the board where the eyes are (28h). The status line under the word box reads it out. It keeps
+              its line when empty, so the board doesn't move. */}
+          {onDone && (
+            <p aria-hidden="true" className={styles.worth}>
+              {landing === null && worth}
+            </p>
+          )}
           <Balance clue={run.clue!} target={target} guess={guess} step={step} given={run.given!} known={known} cheer={won && onDone !== null} label={`${run.clue} weighs ${target}. ${lastSaid ?? ""}`.trim()} />
           {!won && (
             <form onSubmit={submit} className={styles.form}>
@@ -359,15 +367,14 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
               </button>
             </form>
           )}
-          {/* Why a guess didn't count is shown, and the letters the last guess told; how a counted one went is on the board and in the
-              list, so it is only read out. All of it once it is told: while a word lands the line is empty. */}
+          {/* Why a guess didn't count is shown; how a counted one went, and what it told, is on the page already, so it is only read out. All of it once it is told: while a word lands the line is empty. */}
           <p role="status" className={styles.why}>
             {why ??
               (landing === null && (
-                <>
-                  <span className="sr-only">{lastSaid}</span>{" "}
-                  {fresh.length > 0 && <span className={styles.worth}>{fresh.map((letter) => `${letter.toUpperCase()} is worth ${told[letter]}`).join(", ")}</span>}
-                </>
+                <span className="sr-only">
+                  {lastSaid}{" "}
+                  {worth}
+                </span>
               ))}
           </p>
           {won && onDone && (
