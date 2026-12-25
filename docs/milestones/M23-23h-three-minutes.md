@@ -55,10 +55,15 @@ Nothing: `private.clock_start_ms` is replaced in place, with its grant.
 |---|---|---|
 | 3 minutes | 180,000 ms in `private.clock_start_ms` | |
 
-A run's end is worked out at each read, so a run that ran out in about the last three minutes before the merge is in play again until its new end. Its player may have seen the answers they missed. Left alone: it can only happen in those minutes.
+A run's end is worked out at each read, so a run that ran out in the 160 seconds before the migration lands is in play again until its new end. Its player may have seen the answers they missed. Left alone: it can only happen in those minutes.
 
 ## Evidence
 - `npm run lint`: 0. `npm test`: `4044 passed`. `npm run test:sql`: `Files=55, Tests=1066`, `Result: PASS`. `npm run migrations -- check`: `MIGRATIONS OK: 46 files`.
 - db tests that read a run on a clock (16 files): 95 passed; 13 failed, all in the guest run's file, whose Start needs Cloudflare's bot check, blocked in the cloud container. CI runs them.
-- e2e, 23 tests on the clock in five files: 21 passed; the 2 that failed are the guest's run, for the same reason.
+- e2e, 24 tests on the clock in five files: 22 passed; the 2 that failed are the guest's run, for the same reason.
 - The TLA+ model of a run (`verify-offbeat-run`), run on TLC 1.7.4 directly as mise is not in the container: no error, 233 states. The change alters only a number the model does not hold.
+
+## Review
+- Blocking: the countdown test lacked `@visual`, so three digits were not checked at phone size. Tagged; it passes at both sizes.
+- Fixed too: DESIGN.md's room for the number, and the 160 seconds above.
+- Left: `docs/statecharts/a-days-game/` still draws the old seven-question Offbeat, as it did before this change.

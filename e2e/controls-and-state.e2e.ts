@@ -220,7 +220,7 @@ test("from 1200px the game screen's feed column is there from the first paint, n
 // milestones/M14-14c-9-plain-game-2.md, answers 7b and 10). The timer's text is the number and the words screen readers
 // hear; the bar is for the eye. The number's box holds three digits' room, so the bar keeps its place when the count
 // loses a digit, and the prompt above doesn't move either.
-test("the countdown losing a digit doesn't move its row or the prompt", async ({ page }) => {
+test("the countdown losing a digit doesn't move its row or the prompt", { tag: "@visual" }, async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await signInAndPick(page, "ck");
