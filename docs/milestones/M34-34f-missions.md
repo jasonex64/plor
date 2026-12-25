@@ -83,7 +83,11 @@ The shop's "Shop" heading, as the strip says it on a phone and the page's name, 
 | M34 34b: a payment's reason is one of four | Or `mission_` and a name | One row a mission, and a new mission needs no migration |
 
 ## Evidence
-PENDING
+Run on 2026-12-25 on a local stack, with `main` (#381) merged in.
+- `npm test`: 4065 passed. `npm run test:sql`: 52 files, 1002 tests, `Result: PASS`. `npx vitest run src/dabloons`: 41 passed. `npm run lint` and `npx tsc --noEmit`: clean.
+- `npx playwright test missions dabloons shell alive headings-invites shop`: 38 passed, those tagged `@visual` at phone and computer size.
+- Looked at: Missions, its pop-up, Live and the shop at 320, 390 and 1280 px, light and dark.
+- Not tried on a real phone.
 
 ## Review
-PENDING
+The `reviewer` agent, 2026-12-25. Blocking: the shop had no name on a computer once its heading went; it is now "Shop" (`e2e/headings-invites.e2e.ts`). Fixed as well: a friend made after a week counted for it; two weeks paid at once came newest first; the phone's bar marked no tab on `/missions`. Recorded: a change to the list changes which missions a week has (DECISIONS.md), and the page can say Done just before the payment (ROADMAP.md, "For M34"). The fixes came after the review and were tested, not reviewed again.

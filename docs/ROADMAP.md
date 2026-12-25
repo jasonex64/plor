@@ -222,6 +222,9 @@ These are non-blocking items found during work or review. Record each one here *
 - `src/app/live/entry.tsx`: a name the server refuses is still what the next room's field starts from.
 - *Unverified:* a host whose tab has been hidden for some minutes may be slowed by the browser to one heartbeat a minute, and so lose the host's crown.
 
+**For M34** (34f's review, 2026-12-25)
+- [ ] The Missions page can say Done before the payment is made: a mission done on another device shows as done here, and is paid when the app next asks for the dabloons (`src/app/missions.tsx`, `src/app/dabloons.tsx`).
+
 **For M34** (34e's review, 2026-12-25)
 - [ ] A frame's drawing that fails to load (a chunk gone after a deploy) leaves the row plain and says nothing but an unhandled rejection in the console (`src/app/frame.tsx`, `load`).
 - [ ] A shop left open past midnight still lists yesterday's five; buying one answers "That frame isn't in today's shop." until the page is opened again (`src/app/shop.tsx`).
