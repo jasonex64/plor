@@ -242,10 +242,9 @@ export const SUBSTRING_ROUNDS = [
 export const SUBSTRING_EVERYDAY_FLOOR = 5;
 // The fewest days between two uses of a set (human, 2026-11-06, S18: "30 days (Recommended)").
 export const SUBSTRING_REPEAT_GAP_DAYS = 30;
-// Days one draft makes (human, 2026-11-07: "7 days (Recommended)").
-export const SUBSTRING_BATCH_DAYS = 7;
-// Sample words each round shows in the PR's table (human, 2026-11-07: "4 words (Recommended)").
-export const SUBSTRING_SAMPLE_WORDS = 4;
+
+// How many days after today the Puzzles page drafts (human, 2026-12-25: "we can extend that to a week"; docs/milestones/M40-draft-days-on-the-site.md).
+export const DRAFT_DAYS_AHEAD = 7;
 
 // Game 2's score (docs/milestones/M16-16e-points-and-boards.md, Numbers). Each part grows by `growth` a step from
 // `points` at `at`: a word by its letters, about 25% a letter (human, 2026-11-07: "kinda like 25 percent but round"),

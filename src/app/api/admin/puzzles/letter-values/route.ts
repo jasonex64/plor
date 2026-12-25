@@ -1,5 +1,5 @@
 import { isAdmin } from "@/admin/is-admin";
-import { approveLetterValuesDay } from "@/admin/letter-values";
+import { approvePuzzle } from "@/admin/puzzles";
 import { checkLetterValuesDay, type LetterValuesDay } from "@/content/letter-values";
 import { createAuthClient, requireUserId } from "@/lib/auth";
 import { getPool } from "@/lib/db";
@@ -15,7 +15,7 @@ export const POST = handle(async (request) => {
   if (!(await isAdmin(getPool(), userId))) throw new AppError("admins_only", STATUS.forbidden);
   const { day } = await readJsonObject(request);
   const broken = checkLetterValuesDay(day);
-  const problems = broken.length ? broken : await approveLetterValuesDay(getPool(), userId, day as LetterValuesDay);
+  const problems = broken.length ? broken : await approvePuzzle(getPool(), userId, day as LetterValuesDay);
   if (problems.length) return Response.json({ ok: false, error: "puzzle_invalid", problems }, { status: STATUS.unprocessableContent });
   return Response.json({ ok: true });
 });

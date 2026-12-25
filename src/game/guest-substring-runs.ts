@@ -10,6 +10,7 @@ import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
 import { SUBSTRINGS_ID } from "@/platform/game";
 import { guestStandingToday } from "./substring-places";
+import { orFilled } from "./fill-today";
 import { buildRun, ROUND_RUNNING, OUT_OF_ORDER, RUN_OVER, todaysDay, type PlayedWord } from "./substring-runs";
 import type { SubstringRun, TryOutcome } from "./substring-state";
 import { cleanedTry, plainText, tryKey } from "./substring-try";
@@ -44,7 +45,7 @@ async function stateOf(db: Db, tokenHash: string | null, date: string, day: Subs
 
 // The guest's run, or today's game 2 not started; null when nothing is approved for today.
 export async function guestSubstringState(db: Db, tokenHash: string | null): Promise<SubstringRun | null> {
-  const today = await todaysDay(db);
+  const today = await orFilled(db, SUBSTRINGS_ID, () => todaysDay(db));
   return today && stateOf(db, tokenHash, today.date, today.day);
 }
 

@@ -9,7 +9,7 @@ import { signIn, useLocalStack, useSession } from "@/test/local-stack";
 import { apiRequest } from "@/test/request-scope";
 import { localStack } from "../../../../../../scripts/slot.ts";
 import { GET } from "../route";
-import { POST as draw } from "./draw/route";
+import { POST as draft } from "../draft/route";
 import { POST as approve } from "./route";
 
 vi.mock("next/headers", () => import("@/test/request-scope").then((m) => m.nextHeaders));
@@ -22,9 +22,9 @@ let ahead = "";
 let today = "";
 let past = "";
 
-const drawDay = (body: unknown) => draw(apiRequest("/api/admin/puzzles/letter-values/draw", { method: "POST", body }));
+const drawDay = ({ date }: { date: string }) => draft(apiRequest("/api/admin/puzzles/draft", { method: "POST", body: { game: LETTER_VALUES.id, dates: [date], held: [] } }));
 const approveDay = (body: unknown) => approve(apiRequest("/api/admin/puzzles/letter-values", { method: "POST", body }));
-const drawn = async (date: string) => (await (await drawDay({ date })).json()) as LetterValuesDraw;
+const drawn = async (date: string) => ((await (await drawDay({ date })).json()) as { days: LetterValuesDraw[] }).days[0];
 const listing = async () => (await GET(apiRequest("/api/admin/puzzles", { method: "GET" }))).text();
 const listed = async (date: string) => (JSON.parse(await listing()) as { letterValuesDays: LetterValuesDayView[] }).letterValuesDays.find((d) => d.date === date);
 
@@ -85,7 +85,7 @@ describe("a day of Tilt", () => {
     const { day, target } = await drawn(ahead);
     expect((await (await approveDay({ day })).json()).ok).toBe(true);
     const given = Object.fromEntries(day.given.map((letter) => [letter, day.values[letter]]));
-    expect(await listed(ahead)).toEqual({ date: ahead, clue: day.clue, target, given, started: false });
+    expect(await listed(ahead)).toEqual({ date: ahead, clue: day.clue, target, given, started: false, filled: false });
     const key = await admin.query("select letter_values from private.letter_values_key where puzzle_date = $1::date", [ahead]);
     expect(key.rows[0].letter_values).toEqual(day.values);
   });

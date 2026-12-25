@@ -6,6 +6,7 @@ import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
 import { LETTER_VALUES } from "@/platform/game";
+import { orFilled } from "./fill-today";
 import { letterValuesPoints } from "./letter-values-scoring";
 import type { GuessOutcome, LetterValuesRun } from "./letter-values-state";
 import { assertTypedLength } from "./run-shared";
@@ -85,10 +86,10 @@ async function stateOf(db: Db, side: LetterSide, date: string | null): Promise<L
   };
 }
 
-// Today's run; null when nothing is approved for today. A run left open at midnight goes on where it is open, as each guess
+// Today's run; a day nobody approved is filled in, and null when it can't be. A run left open at midnight goes on where it is open, as each guess
 // names its day, but this shows the new day's: a run has no clock or limit to end it, so resuming it would keep its player
 // from every day after.
-export const letterValuesState = (db: Db, side: LetterSide) => stateOf(db, side, null);
+export const letterValuesState = (db: Db, side: LetterSide) => orFilled(db, LETTER_VALUES.id, () => stateOf(db, side, null));
 
 // Starting twice returns the same run. The date is pinned by private.today() in the insert itself.
 export async function startLetterValuesRun(db: Db, side: LetterSide): Promise<LetterValuesRun> {

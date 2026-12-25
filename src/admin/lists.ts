@@ -36,8 +36,8 @@ function mapError(err: unknown): never {
   throw err;
 }
 
-// CI validates every list, so one that fails here is a bug: it throws. The path is written out in full, as readDrafts
-// does, so the build traces the files (next.config.ts).
+// CI validates every list, so one that fails here is a bug: it throws. The path is written out in full,
+// so the build traces the files (next.config.ts).
 export function readLists(): ResearchList[] {
   const dir = join(process.cwd(), "content", "lists");
   return readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => {

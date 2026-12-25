@@ -9,15 +9,17 @@ const nextConfig: NextConfig = {
   // (next.config.js "devIndicators").
   devIndicators: { position: "top-left" },
   partialPrefetching: true,
-  // The admin puzzle routes read the drafted days from content/offbeat at request time (docs/milestones/
-  // M06-puzzle-entry.md), so the files must be in those routes' server traces (next.config.js "output",
-  // outputFileTracingIncludes).
+  // These routes read content files at request time, so the files must be in their server traces (next.config.js "output",
+  // outputFileTracingIncludes). A day of Offbeat is built from the lists, with the bank's wording (M23 23e-1): drafted, changed and
+  // approved by an admin, or filled in on the first read of a day nobody approved (src/game/fill-today.ts).
   outputFileTracingIncludes: {
-    "/api/admin/puzzles": ["./content/offbeat/*.json", "./content/substrings/*.json", "./content/lists/*.json", "./content/bank.json"],
-    "/api/admin/puzzles/substrings": ["./content/substrings/*.json"],
-    // A day on a clock is built from the lists, with the bank's wording, and the drafted days say when each list last appeared (M23 23e-1).
-    "/api/admin/puzzles/clock": ["./content/offbeat/*.json", "./content/lists/*.json", "./content/bank.json"],
-    "/api/admin/puzzles/clock/approve": ["./content/offbeat/*.json", "./content/lists/*.json", "./content/bank.json"],
+    "/api/admin/puzzles/draft": ["./content/lists/*.json", "./content/bank.json"],
+    "/api/admin/puzzles/clock": ["./content/lists/*.json", "./content/bank.json"],
+    "/api/admin/puzzles/clock/approve": ["./content/lists/*.json", "./content/bank.json"],
+    "/api/run": ["./content/lists/*.json", "./content/bank.json"],
+    "/api/run/start": ["./content/lists/*.json", "./content/bank.json"],
+    "/api/guest/run": ["./content/lists/*.json", "./content/bank.json"],
+    "/api/guest/run/start": ["./content/lists/*.json", "./content/bank.json"],
     // The review of researched lists reads the lists' files and the bank's prompts (M23 23b-2).
     "/api/admin/lists": ["./content/lists/*.json", "./content/bank.json"],
   },

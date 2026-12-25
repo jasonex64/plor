@@ -1353,6 +1353,8 @@ export async function loadDictionary(client: pg.Client, items: DictionaryEntry[]
         [rows.map((e) => e.key), rows.map((e) => e.spelling), rows.map((e) => plainText(e.spelling)), rows.map((e) => e.everyday === true)],
       );
     }
+    // What Fragments' days are drawn from (docs/milestones/M40-draft-days-on-the-site.md).
+    await client.query("select private.count_substring_sets()");
     await client.query("commit");
   } catch (err) {
     await client.query("rollback");
