@@ -560,7 +560,7 @@
     {"name":"layers","aliases":[],"tier":"rare","borderline":true},
     {"name":"accessories","aliases":[],"tier":"rare","borderline":true},
     {"name":"electronics","aliases":[],"tier":"rare","borderline":true},
-    {"name":"chargers","aliases":[],"tier":"rare","borderline":true},
+    {"name":"chargers","aliases":[],"tier":"common","borderline":true},
     {"name":"ski poles","aliases":[],"tier":"rare"},
     {"name":"surfboard","aliases":[],"tier":"rare"},
     {"name":"boogie board","aliases":["bodyboard"],"tier":"rare"},
