@@ -1,11 +1,11 @@
 // Planted (working name), M36: the mock's clippings, the scripted players' sentences and the word bank.
 // Round 1 and 2 sentences hold one word, round 3 sentences two. v is what each word pays.
-// Planted words are nouns, verbs and adjectives alike, so a reader can't just tap the odd noun.
+// Planted words are nouns, verbs and adjectives alike, so a reader can't just tap the odd noun. The bank holds plain forms: a player may add an ending.
 globalThis.PlantedContent = {
   bank: [
-    ["morning", "window", "laughed", "yellow", "garden", "forgot", "quiet", "letter", "borrowed", "kitchen", "slowly", "ticket"],
-    ["umbrella", "wobbled", "pigeon", "grumpy", "mustard", "whistled", "ladder", "soggy", "violin", "tiptoed", "lantern", "itchy"],
-    ["walrus", "yodelled", "zeppelin", "glittery", "bagpipes", "moonwalked", "flamingo", "radioactive", "kazoo", "hypnotised", "igloo", "haunted"]
+    ["morning", "window", "laugh", "yellow", "garden", "forget", "quiet", "letter", "borrow", "kitchen", "slowly", "ticket"],
+    ["umbrella", "wobble", "pigeon", "grumpy", "mustard", "whistle", "ladder", "soggy", "violin", "tiptoe", "lantern", "itchy"],
+    ["walrus", "yodel", "zeppelin", "glittery", "bagpipes", "moonwalk", "flamingo", "radioactive", "kazoo", "hypnotise", "igloo", "haunted"]
   ],
   passages: {
     1: [

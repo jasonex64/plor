@@ -16,8 +16,8 @@ globalThis.Planted = (() => {
     customValue: 4,      // what a word pays when your rival typed it for you in the hand-picked round
     customLen: [3, 14],  // letters in a typed word
     kudos: 1,            // points per kudos, added at the end
+    endings: ["s", "es", "d", "ed", "ing", "ly", "er", "est"],   // a code word may take one of these
     pickSecs: 20,        // to pick or type your rival's word
-    kudosSecs: 20,       // to give your kudos
     writeSecs: 75,
     guessSecs: 25        // per sentence; both times are the lobby's defaults, the host can change them
   };
@@ -73,12 +73,25 @@ globalThis.Planted = (() => {
   }
   const words = (text) => pieces(text).filter((x) => x.word).map((x) => x.t.toLowerCase());
 
+  // Does this word of a sentence count as the code word? The word itself, or the word with one ending added,
+  // with the usual spelling changes: bake, baking; run, running; carry, carried; happy, happily.
+  // No irregular forms (eat, ate) and nothing added in front.
+  function matches(code, word) {
+    const c = code.toLowerCase(), w = word.toLowerCase();
+    if (w === c) return true;
+    const stems = [c, c + c[c.length - 1]];
+    if (c.endsWith("e")) stems.push(c.slice(0, -1));
+    if (c.endsWith("y")) stems.push(c.slice(0, -1) + "i");
+    return N.endings.some((e) => stems.some((st) => w === st + e));
+  }
+  const holds = (ws, code) => ws.some((w) => matches(code, w));
+
   // What is wrong with a sentence, in words for the writer, or null.
   function problem(text, codeWords, double) {
     const max = double ? N.maxCharsDouble : N.maxChars, ws = words(text);
     if (text.trim().length > max) return "Too long: " + max + " characters at most.";
     if (ws.length < N.minWords) return "Write a whole sentence: " + N.minWords + " words or more.";
-    for (const w of codeWords) if (!ws.includes(w.toLowerCase())) return "Your sentence needs the word " + w + ", spelled the same.";
+    for (const w of codeWords) if (!holds(ws, w)) return "Your sentence needs the word " + w + ". An ending like -s, -ed, -ing or -ly is fine.";
     return null;
   }
 
@@ -105,7 +118,7 @@ globalThis.Planted = (() => {
     for (const group of groups) {
       const outs = ids.filter((q) => !group.includes(q));
       for (const p of group) {
-        const play = plays[p], codes = play.codes.map((c) => c.w.toLowerCase());
+        const play = plays[p], codes = play.codes.map((c) => c.w);
         const of = (q) => (guesses[q] && guesses[q][p]) || { type: "none" };
         const calls = outs.filter((q) => of(q).type === "nonsense").length;
         const d = { thrown: calls * 2 > outs.length, fooled: 0, share: 0, rival: 0, got: 0, from: {} };
@@ -120,7 +133,7 @@ globalThis.Planted = (() => {
             else if (taps.length) { result = "baited"; writer = N.cleanPay; d.fooled++; }
             else result = "no guess";
           } else {
-            const hits = codes.filter((w) => taps.includes(w)).length;
+            const hits = codes.filter((w) => holds(taps, w)).length;
             if (hits) {
               result = hits === codes.length ? "caught" : "caught one";
               guesser = hits * N.catch + (hits === 2 ? N.bothBonus : 0);
@@ -146,5 +159,5 @@ globalThis.Planted = (() => {
     return { points, by };
   }
 
-  return { N, rng, shuffle, groupsFor, giverOf, pickClean, pieces, words, problem, customProblem, finalScores, bestWriters, scoreRound };
+  return { N, rng, shuffle, groupsFor, giverOf, pickClean, pieces, words, matches, problem, customProblem, finalScores, bestWriters, scoreRound };
 })();

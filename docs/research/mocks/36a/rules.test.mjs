@@ -36,7 +36,8 @@ test("the clean player is never the one from the round before", () => {
 test("a sentence: needs its word whole, a real length, and not too long", () => {
   assert.equal(R.problem("The walrus slept on the pier.", ["walrus"], false), null);
   assert.equal(R.problem("The WALRUS slept on the pier.", ["walrus"], false), null);
-  assert.match(R.problem("The walruses slept on the pier.", ["walrus"], false), /needs the word walrus/);
+  assert.equal(R.problem("The walruses slept on the pier.", ["walrus"], false), null);
+  assert.match(R.problem("The seal slept on the pier.", ["walrus"], false), /needs the word walrus/);
   assert.match(R.problem("Walrus pier.", ["walrus"], false), /whole sentence/);
   assert.match(R.problem("The walrus " + "slept ".repeat(30), ["walrus"], false), /Too long/);
   assert.match(R.problem("The walrus slept on the pier.", ["walrus", "kazoo"], true), /kazoo/);
@@ -103,6 +104,19 @@ test("the double plant: pays the writer only when a guesser taps neither word", 
   assert.equal(r.by[0].got, (3 + 2) * 2); assert.equal(r.by[0].from[3].guesser, 1); assert.equal(r.by[0].from[3].result, "caught one");
   r = R.scoreRound(groups, plays, { 2: { 0: tap("kazoo", "walrus") }, 3: { 0: tap("walrus", "door") } });
   assert.equal(r.by[0].got, 0); assert.equal(r.by[0].from[2].guesser, 3);
+});
+
+test("a code word may take one ending, with the usual spelling changes, and nothing else", () => {
+  const yes = [["light", "lights"], ["light", "lighting"], ["bright", "brightly"], ["eat", "eating"], ["bake", "baking"], ["bake", "baked"], ["run", "running"],
+    ["carry", "carried"], ["happy", "happily"], ["yodel", "yodelled"], ["box", "boxes"], ["grumpy", "grumpier"], ["Walrus", "WALRUSES"], ["wobble", "wobbled"]];
+  const no = [["eat", "ate"], ["light", "delight"], ["light", "lightsaber"], ["car", "carpet"], ["plant", "plan"], ["lights", "light"], ["run", "runnings"]];
+  for (const [c, w] of yes) assert.ok(R.matches(c, w), c + " " + w);
+  for (const [c, w] of no) assert.ok(!R.matches(c, w), c + " " + w);
+});
+
+test("tapping a word with an ending catches the code word", () => {
+  const r = R.scoreRound([[0, 1], [2, 3]], { 0: one("wobble", 2, "The table wobbled all through the long dinner."), 1: one("window", 1), 2: one("pigeon", 2), 3: one("ladder", 2) }, { 2: { 0: tap("wobbled") }, 3: { 0: tap("table") } });
+  assert.equal(r.by[0].from[2].result, "caught"); assert.equal(r.by[0].got, 2);
 });
 
 test("a typed word is one word of letters, 3 to 14 long", () => {

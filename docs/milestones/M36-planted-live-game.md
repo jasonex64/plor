@@ -1,6 +1,6 @@
 # M36 — Planted, the code word live game (working name)
 
-**Status:** planned. Two rounds of questions are answered (2026-12-25) and a mock against scripted players is built (36a); the human played it twice and the mock was reworked from their notes each time, the same day. Waits on the human: playing the third mock, then the word to build. Nothing in the app has changed.
+**Status:** planned. Two rounds of questions are answered (2026-12-25) and a mock against scripted players is built (36a); the human played it three times and the mock was reworked from their notes each time, the same day. Waits on the human: playing the fourth mock, then the word to build. Nothing in the app has changed.
 
 ## Goal
 4 to 8 friends in a live room each sneak a secret code word into one sentence of a shared newspaper clipping, then tap the word they think the others planted.
@@ -33,6 +33,10 @@
   - The hand-picked round: "timer when selecting rival's word, and u can type your own for the biggest bonus (they'll know u typed it). also in the case of even players, everyone still has to give a word to someone bc if one person doenst get prompted to give a word to someone its quite obvious they're the clean one".
   - The end and kudos: "in the final scoring round the most fooled passage should be featured or maybe 2 of them. each player should also be able to give a kudos each round to the funniest/best written passage for a bonus that's added at the end (best writer)".
   - Pictures: "I don't like the current drawings of the little people. They don't look personalized enough. Maybe they don't have to be human either".
+- **After the third mock** (the human, 2026-12-25):
+  - Review: "the right answer should have a different transition than the others, and it's a bit too violent. i like how the stamp on the word is dynamic but the entire paper shaking is a bit much, or at least done too tastelessly". The paper no longer moves; a wrong word gets a pencil strike drawn through it, the planted word flips over to red like a pasted cutting with a ring going out from it.
+  - Kudos: "i also dont see how to give kudos (should be done simultaenously as you are int he middle of guessing which words are planted, reveal comes at the end)". The kudos button sits beside each sentence while you read; the separate kudos step is gone.
+  - Word forms: "we should have a semantic rule of the word itself being used: for example, light should also allow lights, bright should allow brightly, eat should allow eating, etc. is that too flexible?" Claude's answer: not too flexible if it is only an ending added to the given word, which a program can check the same way every time (Match, step 3).
 
 ## Answers
 1. **Who sneaks:** everyone, every round.
@@ -46,10 +50,10 @@
 ## The match
 1. **Room.** M33's rooms, as built. The host starts at 4 players or more: with 3 everyone would share one clipping and nobody could guess.
 2. **Groups.** Each round the players are shuffled into pairs; with an odd count one group is three. A group shares one clipping: a short news story with a gap for each of its players.
-3. **Write.** Each player writes one sentence for their gap, on one timer. It must hold their code word, spelled exactly, as a whole word.
+3. **Write.** Each player writes one sentence for their gap, on one timer. It must hold their code word as a whole word, as given or with one ending added: -s, -es, -d, -ed, -ing, -ly, -er, -est, with the usual spelling changes (bake, baking; run, running; carry, carried; happy, happily). Irregular forms (eat, ate) and anything added in front (light, delight) don't count. A reader who taps that form has caught the word.
 4. **One clipping at a time.** Everyone outside a clipping's group reads it together, on one timer, with the sentences pasted in and marked with who wrote them. For each sentence a reader taps the word they think was planted, or calls it nonsense, or (from round 2) calls it clean. Nonsense calls are public as they are made: everyone sees who is calling and how many. The clipping's own group watches.
 5. **Its review, straight after.** One sentence at a time, cut out and shown large. A circled word lights up, the pictures of who circled it land one by one, and only then is it crossed out or turned red: wrong words first, the planted word last. Then a tally of who caught it and who was fooled, and the points. A thrown-out sentence is crossed out. The scores at the top follow the review. Then the next clipping.
-6. **Kudos.** After a round's last clipping each player may give one kudos to a sentence that isn't theirs. Kudos stay secret until the end.
+6. **Kudos.** While reading, each player may give one kudos a round to a sentence that isn't theirs (their rival's too), and may move it until the round's last clipping is locked in. Kudos stay secret until the end.
 7. **Three rounds,** then the final scores with the kudos added, the best writer named, the two sentences that fooled the biggest share of readers featured, Play again and Return to lobby.
    - **Round 1, plain:** you pick one of three words: a plain one worth 1, an odd one worth 2, a weird one worth 3.
    - **Round 2, hand-picked:** on a short timer, the player before you in your group picks which of your three words you get, or types a word of their own, which pays you 4 and is shown to you as typed. Everyone gives a word and everyone is handed one, the clean player included (theirs is ignored), so nobody can tell who is clean from who was asked. One player is clean.
@@ -63,7 +67,7 @@
 - **Kudos:** 1 point each, added at the end. The player with the most is the best writer (all of them, if tied).
 - **Rival bonus:** in each group, the player who fooled the biggest share of readers gets 2; tied, 1 each; if nobody was fooled, none.
 - A reader who runs out of time on a sentence counts as fooled.
-- **Words are nouns, verbs and adjectives alike** ("borrowed", "grumpy", "moonwalked"), at every value, so a reader can't just circle the odd noun. A verb is given in one tense and must be used as spelled.
+- **Words are nouns, verbs and adjectives alike** ("borrow", "grumpy", "moonwalk"), at every value, so a reader can't just circle the odd noun. Every word is given in its plain form ("borrow", "moonwalk") and may take an ending (step 3).
 
 ### Why these: a simulation
 Made-up players, not real people, and the chance of a catch is a guess (25%, 45% and 65% for a word worth 1, 2 and 3, moved by skill). 20,000 matches per setting; the script is in the project's shared files (`live-games/codeword-sim.py`). A hint, not proof.
@@ -125,7 +129,8 @@ Made-up players, not real people, and the chance of a catch is a guess (25%, 45%
 | 2, or 1 each | rival bonus | Claude's proposal, simulated |
 | 4 | a word your rival typed for you | Claude's reading of the human's "type your own for the biggest bonus": the bonus goes to whoever has to use it |
 | 3 to 14 letters, one word | a typed word | Claude's guess |
-| 20 s | picking or typing your rival's word; giving kudos | Claude's guess, for the human's "timer when selecting rival's word" |
+| -s, -es, -d, -ed, -ing, -ly, -er, -est | the endings a code word may take | Claude's proposal, for the human's "light should also allow lights, bright should allow brightly, eat should allow eating" |
+| 20 s | picking or typing your rival's word | Claude's guess, for the human's "timer when selecting rival's word" |
 | 1 a kudos, one kudos a round | kudos | Claude's proposal, for the human's "a bonus that's added at the end" |
 | 2 | sentences featured at the end | the human, 2026-12-25 ("or maybe 2 of them") |
 | 3 rounds | a match | the human's three twists, one round each |
@@ -162,7 +167,7 @@ Nothing: a new game beside Favorites.
 | "generated little profile writers", then "they don't have to be human" | six desk tools with eyes (scissors, glue, mug, pencil, tape, ink) | in the look's world and told apart by shape; in the app a player would pick theirs |
 
 ## Evidence
-- **36a, the mock:** a private page, https://claude.ai/artifact/YH9cUKCT3GvWEvFnbX1er4 (source `docs/research/mocks/36a/`). `npx vitest run docs/research/mocks/36a`: 11 passed. `npx eslint docs/research/mocks/36a`: clean. Playwright, real clicks through all three rounds at 390 × 844 and 1280 × 800: both reached the final scores, no page or console errors. The other five players are scripted and their sentences were written ahead of time, so the mock shows the flow and the look, not how real people write. **Second version, after the human's notes:** the same page; the same checks pass again (11 tests, eslint clean, three rounds by clicks at both sizes with no errors, the running scores equal to the final ones after each round, a list of nouns thrown out and crossed out). The scripted players always call nonsense on a sentence with almost no small words; real readers will vote as they like. **Third version:** the same page, now one clipping at a time with its review, public nonsense calls, a typed word for the rival, kudos, the featured sentences and tool pictures. `npx vitest run docs/research/mocks/36a`: 14 passed; eslint clean; three rounds by clicks at both sizes, no errors; the kudos given add up to 6 a round and the final scores equal the round scores plus kudos. When the human types a word, the scripted rival's sentence is a stock one, so it is easy to catch; a person would write their own.
+- **36a, the mock:** a private page, https://claude.ai/artifact/YH9cUKCT3GvWEvFnbX1er4 (source `docs/research/mocks/36a/`). `npx vitest run docs/research/mocks/36a`: 11 passed. `npx eslint docs/research/mocks/36a`: clean. Playwright, real clicks through all three rounds at 390 × 844 and 1280 × 800: both reached the final scores, no page or console errors. The other five players are scripted and their sentences were written ahead of time, so the mock shows the flow and the look, not how real people write. **Second version, after the human's notes:** the same page; the same checks pass again (11 tests, eslint clean, three rounds by clicks at both sizes with no errors, the running scores equal to the final ones after each round, a list of nouns thrown out and crossed out). The scripted players always call nonsense on a sentence with almost no small words; real readers will vote as they like. **Third version:** the same page, now one clipping at a time with its review, public nonsense calls, a typed word for the rival, kudos, the featured sentences and tool pictures. `npx vitest run docs/research/mocks/36a`: 14 passed; eslint clean; three rounds by clicks at both sizes, no errors; the kudos given add up to 6 a round and the final scores equal the round scores plus kudos. When the human types a word, the scripted rival's sentence is a stock one, so it is easy to catch; a person would write their own. **Fourth version, after the human's third notes:** the same page. `npx vitest run docs/research/mocks/36a`: 16 passed (2 new: which endings count and which don't; tapping a word with an ending is a catch). `npx eslint docs/research/mocks/36a`: clean. Playwright by clicks through three rounds at both sizes, each sentence written with an ending on its code word ("windows", "laughs", "forgets") and accepted, one kudos given while guessing each round: final screen reached, no page or console errors, 18 kudos in all (6 a round). The new review animations were checked as still frames only, with motion reduced.
 
 ## Review
 - Blocking findings and how each was fixed:

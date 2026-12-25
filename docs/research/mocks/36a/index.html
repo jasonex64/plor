@@ -77,7 +77,7 @@ svg { display: block; }
 .w { background: none; border: 2.5px solid transparent; border-radius: 50%; padding: 1px 3px; margin: 0 -3px; line-height: 1.2; position: relative; }
 button.w:hover { background: var(--marker); border-radius: 3px; }
 .w.on { border-color: var(--red); transform: rotate(-2deg); background: none; }
-.w.miss { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+.w.miss::after { content: ""; position: absolute; left: -2px; right: -2px; top: 52%; height: 2.5px; background: var(--red); rotate: -3deg; transform-origin: left; }
 .w.code { background: var(--red); color: #fff; border-radius: 0; font-family: var(--block); text-transform: uppercase; letter-spacing: .03em; padding: 2px 6px 0; margin: 0 1px; transform: rotate(-2deg); display: inline-block; line-height: 1.25; }
 .w.code.on { box-shadow: 0 0 0 3px var(--strip), 0 0 0 6px var(--red); }
 .gs { position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%) rotate(-5deg); display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; background: var(--strip); border: 2px solid var(--ink); padding: 2px 4px 2px 2px; font: 400 12px/1 var(--block); letter-spacing: .04em; color: var(--ink); text-transform: uppercase; z-index: 1; }
@@ -97,13 +97,12 @@ button.w:hover { background: var(--marker); border-radius: 3px; }
 .reader { display: inline-grid; justify-items: center; gap: 4px; font: 400 13px/1 var(--pen); min-width: 78px; }
 .typed { font: 400 18px/1 var(--type); border: 2px dashed var(--ink); background: #fff; padding: 10px 12px 7px; min-height: 44px; width: min(100%, 220px); }
 .typed.on { border-style: solid; background: var(--marker); }
-.kudo { display: block; width: 100%; text-align: left; background: var(--paper); border: 0; padding: 4px 16px 10px; box-shadow: 0 3px 0 rgba(0, 0, 0, .28); }
-.kudo.on { outline: 4px solid var(--red); outline-offset: 2px; }
-.kudo .strip { animation: none; }
 .feat { display: flex; align-items: center; gap: 10px; font: 400 15px/1.3 var(--pen); color: var(--red); margin: -6px 0 14px; }
 .calls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 2px 0 6px; }
 .call { font: 400 14px/1 var(--type); background: var(--paper); border: 2px dashed var(--ink); padding: 8px 10px 6px; min-height: 36px; }
 .call.on { background: var(--red); color: #fff; border-style: solid; border-color: var(--red); }
+.call.kudo { border-style: solid; background: var(--strip); }
+.call.kudo.on { background: var(--marker); color: var(--ink); border-color: var(--ink); rotate: -2deg; }
 
 /* notes, cards and buttons */
 .note { background: var(--strip); padding: 14px 16px; box-shadow: 0 3px 0 rgba(0, 0, 0, .28); transform: rotate(.3deg); display: flex; flex-direction: column; gap: 10px; }
@@ -166,14 +165,15 @@ textarea { width: 100%; min-height: 84px; resize: vertical; border: 0; border-le
   .tick { animation: tick .09s linear; } @keyframes tick { 50% { translate: 0 2px; } }
   .w.on, .wordchip.on { transition: transform .12s; }
   .pop { animation: pop .3s ease-out; } @keyframes pop { from { transform: scale(.94) rotate(-2deg); opacity: .4; } }
-  .slam { animation: slam .26s cubic-bezier(.3, 1.9, .5, 1); } @keyframes slam { from { scale: 4; opacity: 0; rotate: 14deg; } 55% { scale: .86; opacity: 1; } }
-  .thud { animation: thud .2s ease-out; } @keyframes thud { 30% { translate: 0 5px; scale: .992; } }
+  .slam { animation: slam .22s cubic-bezier(.3, 1.6, .5, 1); } @keyframes slam { from { scale: 2.3; opacity: 0; rotate: 9deg; } 60% { scale: .92; opacity: 1; } }
   .w.hl { animation: glow .42s ease-out; } @keyframes glow { from { background: #fff; scale: 1.35; } }
-  .w.hit { animation: hit .3s ease-out; } @keyframes hit { 25% { scale: 1.5; } }
+  .w.miss.hit::after { animation: strike .28s ease-out; } @keyframes strike { from { scale: 0 1; } }
+  .w.code.hit { animation: paste .55s cubic-bezier(.2, .9, .3, 1), ring .9s ease-out .3s; }
+  @keyframes paste { from { transform: perspective(300px) rotateX(-95deg) rotate(-2deg); background: var(--marker); color: var(--ink); } 60% { transform: perspective(300px) rotateX(12deg) rotate(-2deg); } }
+  @keyframes ring { from { box-shadow: 0 0 0 0 rgba(211, 32, 47, .75), 0 0 0 0 rgba(211, 32, 47, .4); } to { box-shadow: 0 0 0 14px rgba(211, 32, 47, 0), 0 0 0 30px rgba(211, 32, 47, 0); } }
+  .torn.lift .strip { animation: lift .6s ease-out; } @keyframes lift { 40% { scale: 1.02; } }
   .scribble path { animation: scrib 2.2s ease-in-out infinite; } @keyframes scrib { 0% { stroke-dashoffset: 1; } 45%, 60% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
   .torn, .torn .strip { animation: none; }
-  .torn.thud { animation: thud .2s ease-out; } .torn.shake { animation: shake .4s linear; }
-  @keyframes shake { 15% { translate: -9px 4px; rotate: -1.2deg; } 30% { translate: 8px -4px; rotate: 1deg; } 50% { translate: -6px -2px; } 70% { translate: 4px 3px; } 85% { translate: -2px 0; } }
   .xout path { animation: draw .5s ease-out both; } .xout path + path { animation-delay: .35s; }
   @keyframes draw { from { stroke-dashoffset: 1; } }
   .low #clock { animation: alarm .5s steps(2) infinite; } @keyframes alarm { 50% { transform: rotate(3deg) scale(1.12); } }
@@ -280,7 +280,7 @@ function nextRound() {
   if (S.clean !== null) S.cleanBefore = [S.clean];
   S.offer = C.bank.map((tier, i) => ({ w: pick(tier), v: N.values[i] }));
   S.chosen = []; S.given = null; S.typed = ""; S.plays = {}; S.mine = {}; S.guesses = {}; S.live = {}; S.gain = IDS.map(() => 0);
-  S.gi = -1; S.result = null; S.rev = null; S.myKudos = null;
+  S.gi = -1; S.result = null; S.rev = null; S.myKudos = null;   // myKudos: who gets my one kudos this round
   IDS.forEach((q) => { S.guesses[q] = {}; });
   S.giver = R.giverOf(S.groups[0], 0);                                   // who hands me a word
   S.rival = S.groups[0].find((p) => R.giverOf(S.groups[0], p) === 0);    // who I hand a word to
@@ -316,14 +316,14 @@ function fallback() {
 }
 
 function botGuess(q, p) {
-  const play = S.plays[p], all = R.words(play.text), codes = play.codes.map((c) => c.w.toLowerCase());
-  const cands = [...new Set(all)].filter((w) => !STOP.has(w) && w.length > 2), decoys = cands.filter((w) => !codes.includes(w));
+  const play = S.plays[p], all = R.words(play.text), isCode = (w) => play.codes.some((c) => R.matches(c.w, w));
+  const cands = [...new Set(all)].filter((w) => !STOP.has(w) && w.length > 2), decoys = cands.filter((w) => !isCode(w));
   const want = S.round === 3 ? 2 : 1, taps = [];
   if (p === 0 && all.filter((w) => STOP.has(w)).length / all.length < .2) return { type: "nonsense" };
   if (play.clean) {
     if (S.rand() < .5 || !cands.length) return { type: "clean" };
   } else {
-    for (const c of play.codes) if (S.rand() < BASE[c.v] + SKILL[q] + (want === 2 ? .05 : 0)) taps.push(c.w.toLowerCase());
+    for (const c of play.codes) if (S.rand() < BASE[c.v] + SKILL[q] + (want === 2 ? .05 : 0)) taps.push(all.find((w) => R.matches(c.w, w)));
     if (!taps.length && S.round > 1 && S.rand() < .12) return { type: "clean" };
   }
   const pool = R.shuffle(play.clean ? cands : decoys, S.rand);
@@ -335,7 +335,7 @@ function botGuess(q, p) {
 function nextClipping() {
   clearWaits();
   S.gi++;
-  if (S.gi >= S.order.length) { S.phase = "kudos"; S.myKudos = null; render(); return; }
+  if (S.gi >= S.order.length) { giveKudos(); return; }
   const g = S.order[S.gi];
   for (const p of S.groups[g]) { S.live[p] = []; for (const q of readersOf(g)) if (q !== 0) S.guesses[q][p] = botGuess(q, p); }
   if (g !== 0) { S.phase = "guess"; render(); return; }
@@ -373,13 +373,13 @@ function tapIdx(q, p) {   // where in p's sentence q tapped
 }
 // The review of one sentence, as a list of beats: a word lights up, the faces of who circled it land one by one, then the verdict.
 function beatsFor(p) {
-  const d = S.result.by[p], play = S.plays[p], ps = R.pieces(play.text), codes = play.codes.map((c) => c.w.toLowerCase());
+  const d = S.result.by[p], play = S.plays[p], ps = R.pieces(play.text);
   const at = {}, calls = { nonsense: [], clean: [] };
   for (const q of Object.keys(d.from).map(Number)) {
     const g = S.guesses[q][p]; if (!g) continue;
     if (g.type === "tap") tapIdx(q, p).forEach((i) => (at[i] = at[i] || []).push(q)); else calls[g.type].push(q);
   }
-  const isCode = (i) => codes.includes(ps[i].t.toLowerCase()), beats = [];
+  const isCode = (i) => play.codes.some((c) => R.matches(c.w, ps[i].t)), beats = [];
   const word = (i, names, verdict) => { beats.push({ k: "hl", i }); names.forEach((q) => beats.push({ k: "face", i, q })); if (verdict) beats.push({ k: "verdict", i, verdict }); };
   Object.keys(at).map(Number).filter((i) => !isCode(i)).sort((a, b) => a - b).forEach((i) => word(i, at[i], d.thrown || play.clean ? null : "wrong"));
   if (d.thrown) beats.push({ k: "thrown", names: calls.nonsense });
@@ -417,7 +417,7 @@ function paySentence() {   // the scores at the top follow the review
   if (grp[grp.length - 1] === p) grp.forEach((x) => add(x, S.result.by[x].rival));
   if (!d.thrown) S.hall.push({ p, round: S.round, text: S.plays[p].text, codes: S.plays[p].codes, clean: S.plays[p].clean, fooled: d.fooled, of: Object.keys(d.from).length });
 }
-function giveKudos() {
+function giveKudos() {   // the round is over: everyone's kudos go in, unseen until the end
   stopClock();
   if (S.myKudos !== null) S.kudos[S.myKudos]++;
   for (const q of IDS.slice(1)) S.kudos[pick(IDS.filter((p) => p !== q))]++;
@@ -437,16 +437,15 @@ function guessWords(p) {
   return R.pieces(S.plays[p].text).map((x, i) => !x.word ? esc(x.t)
     : `<button class="w${m && m.type === "tap" && m.idx.includes(i) ? " on" : ""}" data-act="tap" data-p="${p}" data-i="${i}">${esc(x.t)}</button>`).join("");
 }
-function shownWords(p) {   // a finished sentence with its planted words in red
-  const codes = S.plays[p].codes.map((c) => c.w.toLowerCase());
-  return R.pieces(S.plays[p].text).map((x) => x.word && codes.includes(x.t.toLowerCase()) ? `<span class="w code">${esc(x.t)}</span>` : esc(x.t)).join("");
+function redWords(text, codes) {   // a finished sentence with its planted words in red
+  return R.pieces(text).map((x) => x.word && codes.some((c) => R.matches(c.w, x.t)) ? `<span class="w code">${esc(x.t)}</span>` : esc(x.t)).join("");
 }
 const strip = (p, inner, cls) => `<span class="strip ${cls || ""}" style="--hue:${HUES[p]};--tilt:${p % 2 ? -.4 : .35}deg">${inner}<span class="who">${face(p, 18)}${esc(who(p))}</span></span>`;
 const callers = (p, total) => S.live[p] && S.live[p].length ? `<span class="callers">${S.live[p].map((q) => face(q, 20, "slam")).join("")} <b>${S.live[p].length} of ${total}</b> calling nonsense</span>` : "";
 function liveStrip() {   // my own sentence, in the clipping, as I type it
   const box = document.getElementById("mine"), el = document.getElementById("live"); if (!el) return;
-  const codes = myCodes().map((c) => c.w.toLowerCase());
-  const body = box.value.trim() ? R.pieces(box.value).map((x) => x.word && codes.includes(x.t.toLowerCase()) ? `<mark>${esc(x.t)}</mark>` : esc(x.t)).join("") : '<span class="small">Your sentence goes here.</span>';
+  const codes = myCodes();
+  const body = box.value.trim() ? R.pieces(box.value).map((x) => x.word && codes.some((c) => R.matches(c.w, x.t)) ? `<mark>${esc(x.t)}</mark>` : esc(x.t)).join("") : '<span class="small">Your sentence goes here.</span>';
   el.innerHTML = body + '<span class="caret"></span>';
   el.parentElement.classList.remove("tick"); void el.offsetWidth; el.parentElement.classList.add("tick");
 }
@@ -457,6 +456,7 @@ function setTop() {
   document.getElementById("scores").innerHTML = S.phase === "title" ? "" : order.map((p) => `<span class="chip">${face(p, 20)}${esc(who(p))} <b>${S.score[p]}</b></span>`).join("");
 }
 const seg = (k, opts) => `<span class="seg">${opts.map((v) => `<button class="${CFG[k] === v ? "on" : ""}" data-act="cfg" data-k="${k}" data-v="${v}" aria-pressed="${CFG[k] === v}">${v} s</button>`).join("")}</span>`;
+const kudoBtn = (p) => `<button class="call kudo${S.myKudos === p ? " on" : ""}" data-act="kudo" data-p="${p}" aria-pressed="${S.myKudos === p}">★ ${S.myKudos === p ? "Kudos given" : "Kudos"}</button>`;
 const chip = (o, on, attrs) => `<button class="wordchip${on ? " on" : ""}" ${attrs}>${esc(o.w)} <i>${o.v}</i></button>`;
 
 const VIEWS = {
@@ -466,7 +466,7 @@ const VIEWS = {
       <ol class="how">
         <li><b>1</b><span>You and a rival get the same clipping. You each write one sentence for it, and yours has to hold your secret word.</span></li>
         <li><b>2</b><span>Then everyone reads one clipping at a time and circles the word they think was planted in each sentence.</span></li>
-        <li><b>3</b><span>You score when your word slips past people, and when you catch theirs. Weirder words pay more.</span></li>
+        <li><b>3</b><span>You score when your word slips past people, and when you catch theirs. Weirder words pay more, and the sentence you like best gets your kudos.</span></li>
       </ol></div>
       <div class="cast">${IDS.map((p) => `<span>${face(p, 46)}${esc(who(p))}</span>`).join("")}</div>
       <div class="note"><h3>Lobby settings</h3>
@@ -506,7 +506,7 @@ const VIEWS = {
     else if (S.round === 2) { const c = S.offer[S.chosen[0]]; words = `<p class="row">${face(S.giver, 26)} ${esc(NAMES[S.giver])} ${c.typed ? "typed a word for you" : "picked your word"}:</p><div class="row"><span class="wordchip on">${esc(c.w)} <i>${c.v}</i></span></div>`; }
     else words = `<p>${n === 2 ? "Pick two words. Both go in the same sentence." : "Pick your word."}</p><div class="row">${S.offer.map((o, i) => chip(o, S.chosen.includes(i), `data-act="choose" data-i="${i}"`)).join("")}</div>`;
     return `${clip}<div class="note"><h3>Write your sentence</h3>${words}
-      <label class="small" for="mine">One sentence, ${max} characters at most. Use the word exactly as it is spelled.</label>
+      <label class="small" for="mine">One sentence, ${max} characters at most. Your word can take an ending: light, lights, lighting.</label>
       <textarea id="mine" style="--hue:${HUES[0]}" maxlength="${max + 40}" placeholder="Type a sentence that fits the story."></textarea>
       <p class="small" id="status"></p>
       <button class="btn go" data-act="paste" id="paste" disabled>Paste it in</button></div>`;
@@ -518,17 +518,18 @@ const VIEWS = {
       const m = S.mine[id];
       return `<div><p class="small row">${face(id, 22)} ${esc(NAMES[id])}'s sentence: ${m ? (m.type === "tap" ? (m.idx.length < n ? "circle one more word" : "marked") : "called " + m.type) : "not marked yet"}</p>
         <div class="calls"><button class="call${m && m.type === "nonsense" ? " on" : ""}" data-act="call" data-p="${id}" data-t="nonsense">That's nonsense</button>
-        ${S.round > 1 ? `<button class="call${m && m.type === "clean" ? " on" : ""}" data-act="call" data-p="${id}" data-t="clean">No word here, they're clean</button>` : ""}${callers(id, total)}</div></div>`;
+        ${S.round > 1 ? `<button class="call${m && m.type === "clean" ? " on" : ""}" data-act="call" data-p="${id}" data-t="clean">No word here, they're clean</button>` : ""}${kudoBtn(id)}${callers(id, total)}</div></div>`;
     }).join("");
     return `<div class="note"><h3>Which word was planted?</h3><p>Tap ${n === 2 ? "the two words" : "the one word"} in each taped sentence.${S.round > 1 ? " One player this round has no word." : ""} Clipping ${S.gi + 1} of ${S.order.length}.</p></div>
-      ${clip}<div class="note">${calls}<p class="small">Everyone sees who calls nonsense. More than half of the ${total} readers throws the sentence out.</p>
+      ${clip}<div class="note">${calls}<p class="small">Everyone sees who calls nonsense. More than half of the ${total} readers throws the sentence out. You have one kudos a round for the sentence you like best.</p>
       <button class="btn go" data-act="lock">Lock in my guesses</button></div>`;
   },
   wait() {
     const readers = readersOf(0);
     const clip = clipping(0, (id) => strip(id, esc(S.plays[id].text) + (S.live[id].length ? `<span class="callrow">${callers(id, readers.length)}</span>` : "")));
     return `<div class="note"><h3>The others are reading your clipping</h3>
-      <div class="row">${readers.map((q) => `<span class="reader">${face(q, 34)}<span>${S.done.includes(q) ? "done" : SCRIBBLE}</span></span>`).join("")}</div></div>${clip}`;
+      <div class="row">${readers.map((q) => `<span class="reader">${face(q, 34)}<span>${S.done.includes(q) ? "done" : SCRIBBLE}</span></span>`).join("")}</div>
+      <div class="calls"><span class="small">${esc(NAMES[S.groups[0].find((x) => x !== 0)])}'s sentence:</span>${kudoBtn(S.groups[0].find((x) => x !== 0))}</div></div>${clip}`;
   },
   reveal() {
     const rv = S.rev, p = rv.list[rv.k], d = S.result.by[p], play = S.plays[p], ps = R.pieces(play.text);
@@ -570,24 +571,19 @@ const VIEWS = {
       const best = grp.filter((x) => S.result.by[x].rival);
       const rival = !endOfGroup ? "" : `<p class="row"><b>Rivals:</b> ${best.length === 1 ? face(best[0], 26) + " " + esc(who(best[0])) + ` fooled more. <span class="pen">+${N.rival}</span>` : best.length ? `a tie. <span class="pen">+1 each</span>` : "nobody fooled anyone, so no bonus."}</p>`;
       say = d.thrown ? `${esc(who(p))} wrote nonsense.` : play.clean ? `${esc(who(p))} was clean.` : `${esc(who(p))} planted ${play.codes.map((c) => `<span class="w code">${esc(c.w)}</span> <span class="small">${c.typed ? "typed, " : ""}${c.v}</span>`).join(" and ")}`;
-      const more = rv.k + 1 < rv.list.length ? "Next sentence" : S.gi + 1 < S.order.length ? "Next clipping" : "Give kudos";
+      const more = rv.k + 1 < rv.list.length ? "Next sentence" : S.gi + 1 < S.order.length ? "Next clipping" : "See the scores";
       body = `${rows}<p class="got slam">${face(p, 34)} ${esc(who(p))} +${d.got}</p>${rival}<button class="btn go" data-act="sentence">${more}</button>`;
     }
-    const jolt = !cur ? "" : cur.k === "face" ? " thud" : cur.k === "verdict" || cur.k === "thrown" || cur.k === "clean" ? " shake" : "";
+    const jolt = cur && cur.k === "verdict" && cur.verdict === "right" ? " lift" : "";
     const skip = cur && cur.k === "tally" ? "" : '<button class="btn quiet" data-act="skip">Skip ahead</button>';
     return `<div class="clipwrap"><article class="clip torn${jolt}"><div class="mast"><span>Clipping ${S.gi + 1} of ${S.order.length}</span><span>Sentence ${rv.k + 1} of ${rv.list.length}</span></div><h2>${esc(S.passages[groupOf(p)].head)}</h2>
       <div class="text">${strip(p, words + over, "big")}</div></article></div>
       <div class="cap"><p class="say">${say}</p>${body}${skip}</div>`;
   },
-  kudos() {
-    const cards = IDS.slice(1).map((p) => `<button class="kudo${S.myKudos === p ? " on" : ""}" data-act="kudo" data-p="${p}" aria-pressed="${S.myKudos === p}">${strip(p, shownWords(p))}</button>`).join("");
-    return `<div class="note"><h3>Kudos</h3><p>Pick the sentence you liked best this round. Each kudos is worth ${N.kudos} point, counted at the very end, and the most kudos makes the best writer.</p></div>
-      ${cards}<div class="cap"><button class="btn go" data-act="kudos">${S.myKudos === null ? "Skip it" : "Give kudos to " + esc(NAMES[S.myKudos])}</button></div>`;
-  },
   board() {
     const order = IDS.slice().sort((a, b) => S.score[b] - S.score[a] || a - b);
     const rows = order.map((p, i) => `<li><span class="rank">${i + 1}</span>${face(p, 32)}<span>${esc(who(p))}${p === S.clean ? ' <span class="small">(was clean)</span>' : ""}</span><span class="gain">+${S.gain[p]}</span><b>${S.score[p]}</b></li>`).join("");
-    return `<div class="note pop"><h3>After round ${S.round}</h3><ol class="board">${rows}</ol><p class="small">Kudos stay secret until the end.</p>
+    return `<div class="note pop"><h3>After round ${S.round}</h3><ol class="board">${rows}</ol><p class="small">${S.myKudos === null ? "You gave no kudos this round." : "Your kudos went to " + esc(NAMES[S.myKudos]) + "."} Kudos stay secret until the end.</p>
       <button class="btn go" data-act="round">Start round ${S.round + 1}</button></div>`;
   },
   end() {
@@ -596,9 +592,7 @@ const VIEWS = {
     const line = list(winners) + (winners.length === 1 && winners[0] !== 0 ? " wins" : " win");
     const rows = order.map((p, i) => `<li><span class="rank">${i + 1}</span>${face(p, 32)}<span>${esc(who(p))}${best.includes(p) ? ' <span class="stamp">Best writer</span>' : ""}</span><span class="gain">${S.before[p]} ${S.kudos[p] ? "+ " + S.kudos[p] + " kudos" : ""}</span><b>${S.score[p]}</b></li>`).join("");
     const feats = S.hall.slice().sort((a, b) => b.fooled / b.of - a.fooled / a.of || b.fooled - a.fooled).slice(0, 2).map((h) => {
-      const codes = h.codes.map((c) => c.w.toLowerCase());
-      const text = R.pieces(h.text).map((x) => x.word && codes.includes(x.t.toLowerCase()) ? `<span class="w code">${esc(x.t)}</span>` : esc(x.t)).join("");
-      return `${strip(h.p, text)}<p class="feat">${tally(h.fooled)} <span>${h.clean ? "Clean, and baited" : "Fooled"} ${h.fooled} of ${h.of} readers in round ${h.round}</span></p>`;
+      return `${strip(h.p, redWords(h.text, h.codes))}<p class="feat">${tally(h.fooled)} <span>${h.clean ? "Clean, and baited" : "Fooled"} ${h.fooled} of ${h.of} readers in round ${h.round}</span></p>`;
     }).join("");
     return `<h1 class="ransom" style="font-size:clamp(30px,8vw,52px)" aria-label="${esc(line)}">${ransom(line)}</h1>
       <div class="note pop"><h3>Final scores</h3><ol class="board">${rows}</ol></div>
@@ -628,7 +622,6 @@ function render() {
     box.addEventListener("input", () => { checkMine(); liveStrip(); }); checkMine(); liveStrip();
     startClock(CFG.write, () => { const t = box.value; submit(S.chosen.length === need() && !R.problem(t, myCodes().map((c) => c.w), S.round === 3) ? t : fallback()); });
   } else if (S.phase === "guess") startClock(CFG.guess * S.groups[S.order[S.gi]].length, lock);
-  else if (S.phase === "kudos") startClock(N.kudosSecs, giveKudos);
   else stopClock();
 }
 function checkMine() {
@@ -677,7 +670,6 @@ col.addEventListener("click", (e) => {
   else if (act === "skip") { clearWaits(); S.rev.n = S.rev.beats.length - 1; advance(); }
   else if (act === "sentence") nextSentence();
   else if (act === "kudo") { S.myKudos = S.myKudos === p ? null : p; repaint(); }
-  else if (act === "kudos") giveKudos();
   else if (act === "round") nextRound();
   else if (act === "again") newMatch();
 });
