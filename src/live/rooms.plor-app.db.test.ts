@@ -30,7 +30,7 @@ let hostVisitor: Visitor;
 let host: Seat;
 beforeEach(async () => {
   hostVisitor = visitor();
-  code = await makeRoom(app, hostVisitor, "Host");
+  code = await makeRoom(app, hostVisitor, "Host", "favorites");
   made.push(code);
   host = await requireSeat(app, hostVisitor.hash, code);
 });
@@ -106,7 +106,7 @@ describe("a live room", () => {
   });
 
   it("can't remove someone from another room", async () => {
-    const other = await makeRoom(app, visitor(), "Other");
+    const other = await makeRoom(app, visitor(), "Other", "favorites");
     made.push(other);
     const v = visitor();
     const there = await joinRoom(app, v, other, "Ann");
@@ -175,10 +175,10 @@ describe("a live room", () => {
 
   it("is deleted once a day has passed with nobody in it, when the next room is made", async () => {
     await admin.query("update private.live_room set created_at = now() - interval '2 days' where code = $1", [code]);
-    made.push(await makeRoom(app, visitor(), "Next"));
+    made.push(await makeRoom(app, visitor(), "Next", "favorites"));
     expect(await requireSeat(app, hostVisitor.hash, code)).toEqual(host);
     await ago(host, 25 * 60 * 60);
-    made.push(await makeRoom(app, visitor(), "Next"));
+    made.push(await makeRoom(app, visitor(), "Next", "favorites"));
     await expect(requireSeat(app, hostVisitor.hash, code)).rejects.toEqual(refused("no_seat"));
   });
 });

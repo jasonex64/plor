@@ -7,8 +7,8 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { FAVORITES_GRACE_MS, FAVORITES_STEP_MS, FAVORITES_TIMER, LIVE_SEATS } from "@/config/tunables";
 import { hashKey } from "@/lib/auth-limits";
 import { close, move, startMatch, type Match } from "./favorites/match";
-import { DEFAULT_SETTINGS, type Move, type Settings } from "./favorites/state";
-import { advance, matchFor, playMove, setSettings, start, toLobby } from "./matches";
+import { DEFAULT_SETTINGS, type MatchView, type Move, type Settings } from "./favorites/state";
+import { advance, matchFor as anyMatchFor, playMove, setSettings, start, toLobby } from "./matches";
 import { joinRoom, leave, makeRoom, removePlayer, requireSeat, roomFor, type Seat, type Visitor } from "./rooms";
 import { localStack } from "../../scripts/slot.ts";
 
@@ -25,6 +25,8 @@ const visitor = (): Visitor => ({ hash: hashKey(randomBytes(20).toString("base64
 const refused = (code: string) => expect.objectContaining({ code });
 const quiet = (seat: Seat, seconds = 31) => admin.query("update private.live_player set seen_at = now() - make_interval(secs => $2) where id = $1", [seat.playerId, seconds]);
 const colourOf = async (seat: Seat) => (await roomFor(app, seat, { url: "", publishableKey: "" })).players.find((p) => p.id === seat.playerId)?.colour;
+// Every room here is Biggest Fan's, so every match is.
+const matchFor = (...args: Parameters<typeof anyMatchFor>) => anyMatchFor(...args) as Promise<MatchView | null>;
 const WRITE: Move = { do: "write", categories: ["a", "b", "c"] };
 
 let code = "";
@@ -50,7 +52,7 @@ async function until(phase: string) {
 // A room with its host and three friends.
 beforeEach(async () => {
   const hostVisitor = visitor();
-  code = await makeRoom(app, hostVisitor, "Host");
+  code = await makeRoom(app, hostVisitor, "Host", "favorites");
   made.push(code);
   host = await requireSeat(app, hostVisitor.hash, code);
   friends = [];
@@ -172,7 +174,7 @@ describe("a step's end", () => {
     for (const name of ["Di", "Ed", "Flo", "Gus"]) await join(name);
     await toLobby(app, host);
     await start(app, host);
-    const seats = (await matchFor(app, host))!.players.map((p) => ({ roomId: host.roomId, playerId: p.id }));
+    const seats = (await matchFor(app, host))!.players.map((p) => ({ ...host, playerId: p.id }));
     expect(seats).toHaveLength(LIVE_SEATS);
     await timeUp();
     await Promise.all(seats.map((seat) => advance(app, seat)));

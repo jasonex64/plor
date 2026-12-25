@@ -239,7 +239,7 @@ describe("a match", () => {
       expect(stepMs(match)!.ms).toBe(DEFAULT_SETTINGS.guess * 1000 * group.length);
       expect(match.players.filter((p) => !isIn(match, p.id)).map((p) => p.id)).toEqual(readersNow(match));
       match = close(seed, match);
-      for (const _ of group) {
+      for (let n = 0; n < group.length; n++) {
         expect(match.phase).toBe("review");
         expect(stepMs(match)!.grace).toBe(0);
         match = close(seed, match);

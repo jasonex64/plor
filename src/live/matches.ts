@@ -1,17 +1,20 @@
-// The Favorites match of a live room, in the database (docs/milestones/M33-33c-match.md): starting one, a player's move,
-// closing a step whose time is up or whose players are all in, and ending it. The rules are src/live/favorites/'s; this
-// file decides who is here and what time it is. Every write holds the match's row, so moves are played one after another.
+// The match of a live room, in the database (docs/milestones/M33-33c-match.md): starting one, a player's move,
+// closing a step whose time is up or whose players are all in, and ending it. The rules are the room's game's
+// (src/live/games.ts: src/live/favorites/ or src/live/planted/); this file decides who is here and what time it is. Every write holds the match's row, so moves are played one after another.
 import { randomBytes } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
-import { LIVE_GONE_SECONDS, LIVE_MIN_PLAYERS, LIVE_SEATS } from "@/config/tunables";
+import { LIVE_GONE_SECONDS, LIVE_SEATS } from "@/config/tunables";
 import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
 import { log } from "@/lib/log";
 import { STATUS } from "@/lib/status";
-import { close, isIn, MATCH_VERSION, move, playerOf, startMatch, stepMs, type Match } from "./favorites/match";
-import { DEFAULT_SETTINGS, type MatchPlayer, type MatchView, type Move, type Settings } from "./favorites/state";
-import { viewFor } from "./favorites/view";
+import { startMatch as startFavorites } from "./favorites/match";
+import type { Settings as FavoritesSettings } from "./favorites/state";
+import { close, DEFAULTS, isCurrent, isIn, MIN_PLAYERS, move, plays, stepMs, viewFor, type AnyMatch as Match, type AnyMove, type AnySettings, type Game } from "./games";
+import { startMatch as startPlanted } from "./planted/match";
+import type { Settings as PlantedSettings } from "./planted/state";
 import { AWAY, inTransaction, lockRoom, nudge, settleHost, type Seat } from "./rooms";
+import type { LiveMatch } from "./state";
 
 const SEED_BYTES = 32; // docs/milestones/M33-33c-match.md, "How it runs", 1: 256 random bits
 
@@ -27,7 +30,7 @@ async function current(db: Db, roomId: number, lock: "" | " for update"): Promis
   const { rows } = await db.query<Row>(CURRENT + lock, [roomId]);
   const row = rows[0];
   if (!row) return null;
-  if (row.state.version === MATCH_VERSION) return row;
+  if (isCurrent(row.state)) return row;
   await end(db, roomId);
   log.warn("live match ended: older version", { match: row.id, version: row.state.version });
   return null;
@@ -79,7 +82,7 @@ async function settle(client: PoolClient, roomId: number, row: Row): Promise<boo
 export async function advance(pool: Pool, seat: Seat): Promise<Row | null | undefined> {
   const seen = await current(pool, seat.roomId, "");
   if (!seen) return null;
-  if (!playerOf(seen.state, seat.playerId)) return (await allLeft(pool, seen.state)) ? abandon(pool, seat.roomId) : seen;
+  if (!plays(seen.state, seat.playerId)) return (await allLeft(pool, seen.state)) ? abandon(pool, seat.roomId) : seen;
   if (!isOver(seen, await whoIsHere(pool, seat.roomId, seen.state))) return seen;
   return inTransaction(pool, async (client) => {
     const row = await current(client, seat.roomId, " for update");
@@ -111,14 +114,14 @@ function abandon(pool: Pool, roomId: number): Promise<Row | null> {
 }
 
 // A player's move in the step they saw. One that comes too late, or again, changes nothing: the page gets the room as it is.
-export function playMove(pool: Pool, seat: Seat, step: number, made: Move): Promise<Row | undefined> {
+export function playMove(pool: Pool, seat: Seat, step: number, made: AnyMove): Promise<Row | undefined> {
   return inTransaction(pool, async (client) => {
     const row = await current(client, seat.roomId, " for update");
     // After the match's row, as start takes them, so a late move and Play again never wait on each other.
     await client.query("update private.live_player set seen_at = statement_timestamp() where id = $1", [seat.playerId]);
     // The match ended while its row was waited for, and another may have begun: the reply looks for itself.
     if (!row) return undefined;
-    if (!playerOf(row.state, seat.playerId)) return row;
+    if (!plays(row.state, seat.playerId)) return row;
     let changed = isLate(row) && (await settle(client, seat.roomId, row));
     const next = row.state.step === step ? move(row.state, seat.playerId, made) : null;
     if (next) {
@@ -147,25 +150,34 @@ export function start(pool: Pool, seat: Seat): Promise<Row> {
       "select id::int as id from private.live_player where room_id = $1 and gone is null and colour is not null order by joined_at, id",
       [seat.roomId],
     );
-    if (seated.length < LIVE_MIN_PLAYERS) throw new AppError("too_few_players", STATUS.conflict);
-    const { rows: categories } = await client.query<{ text: string; seen: boolean }>(
-      `select c.text, exists (select from private.live_match m where m.room_id = $1 and m.state->'offered' ? c.text) as seen
-       from private.live_category c order by c.id`,
-      [seat.roomId],
-    );
-    const [fresh, seen] = [false, true].map((was) => categories.filter((c) => c.seen === was).map((c) => c.text));
+    const { rows: rooms } = await client.query<{ game: Game; settings: AnySettings | null }>("select game, settings from private.live_room where id = $1", [seat.roomId]);
+    const { game } = rooms[0];
+    if (seated.length < MIN_PLAYERS[game]) throw new AppError("too_few_players", STATUS.conflict);
     const seed = randomBytes(SEED_BYTES).toString("hex");
     const players = seated.map((p) => p.id);
-    const { rows: rooms } = await client.query<{ settings: Settings | null }>("select settings from private.live_room where id = $1", [seat.roomId]);
-    const settings = rooms[0].settings ?? DEFAULT_SETTINGS;
-    const state = startMatch(seed, players, fresh, seen, settings);
+    const settings = rooms[0].settings ?? DEFAULTS[game];
+    let state: Match;
+    let dealt: object;
+    if (game === "planted") {
+      state = startPlanted(seed, players, settings as PlantedSettings);
+      dealt = {};
+    } else {
+      const { rows: categories } = await client.query<{ text: string; seen: boolean }>(
+        `select c.text, exists (select from private.live_match m where m.room_id = $1 and m.state->'offered' ? c.text) as seen
+         from private.live_category c order by c.id`,
+        [seat.roomId],
+      );
+      const [fresh, seen] = [false, true].map((was) => categories.filter((c) => c.seen === was).map((c) => c.text));
+      state = startFavorites(seed, players, fresh, seen, settings as FavoritesSettings);
+      dealt = { fresh, seen };
+    }
     const left = stepLength(state);
     const { rows } = await client.query<{ id: string }>(
       `insert into private.live_match (room_id, seed, state, deadline)
        values ($1, $2, $3, clock_timestamp() + make_interval(secs => $4::float8 / 1000)) returning id`,
       [seat.roomId, seed, JSON.stringify(state), left],
     );
-    await record(client, rows[0].id, null, { do: "start", players, fresh, seen, settings });
+    await record(client, rows[0].id, null, { do: "start", players, ...dealt, settings });
     await nudge(client, seat.roomId);
     return { id: rows[0].id, seed, state, left };
   });
@@ -182,7 +194,7 @@ export function toLobby(pool: Pool, seat: Seat): Promise<void> {
 }
 
 // The host's settings for the matches to come: one being played keeps its own.
-export function setSettings(pool: Pool, seat: Seat, settings: Settings): Promise<void> {
+export function setSettings(pool: Pool, seat: Seat, settings: AnySettings): Promise<void> {
   return inTransaction(pool, async (client) => {
     await lockForHost(client, seat);
     await client.query("update private.live_room set settings = $2 where id = $1", [seat.roomId, JSON.stringify(settings)]);
@@ -210,11 +222,11 @@ async function seatWatchers(client: PoolClient, roomId: number): Promise<void> {
 
 // The match as this seat may see it, or null in the lobby. A player who left or was removed is still in it, by name.
 // held: the match, where the request has just read or changed it.
-export async function matchFor(db: Db, seat: Seat, held?: Row | null): Promise<MatchView | null> {
+export async function matchFor(db: Db, seat: Seat, held?: Row | null): Promise<LiveMatch | null> {
   const row = held === undefined ? await current(db, seat.roomId, "") : held;
   if (!row) return null;
   const view = viewFor(row.state, seat.playerId);
-  const { rows } = await db.query<Pick<MatchPlayer, "id" | "name" | "colour" | "away">>(
+  const { rows } = await db.query<{ id: number; name: string; colour: number | null; away: boolean }>(
     `select p.id::int as id, p.name, p.colour, (p.gone is not null or ${AWAY}) as away
      from private.live_player p where p.room_id = $1 and p.id = any($3)`,
     [seat.roomId, LIVE_GONE_SECONDS, view.players.map((p) => p.id)],
@@ -224,5 +236,5 @@ export async function matchFor(db: Db, seat: Seat, held?: Row | null): Promise<M
     ...view,
     left: step && Math.max(0, row.left! - step.grace),
     players: view.players.map((p) => ({ ...p, ...rows.find((r) => r.id === p.id)! })),
-  };
+  } as LiveMatch;
 }

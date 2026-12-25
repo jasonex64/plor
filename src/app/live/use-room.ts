@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LIVE_HERE_MS } from "@/config/tunables";
 import { ApiError, api } from "@/lib/api-client";
 import type { Move, Settings } from "@/live/favorites/state";
+import type { Move as PlantedMove, Settings as PlantedSettings } from "@/live/planted/state";
 import type { Drawing, LiveDrawings, LiveMessage, LiveRoom } from "@/live/state";
 import { liveErrorText } from "../messages";
 import { useRoomChannel } from "./room-channel";
@@ -155,8 +156,8 @@ export function useRoom(code: string) {
     // next one's settings; a player moves in the step they see.
     start: () => call("/api/live/start", {}, false),
     toLobby: () => call("/api/live/lobby", {}, false),
-    setSettings: (settings: Settings) => call("/api/live/settings", { settings }, false),
-    move: (step: number, move: Move) => call("/api/live/move", { step, move }, false),
+    setSettings: (settings: Settings | PlantedSettings) => call("/api/live/settings", { settings }, false),
+    move: (step: number, move: Move | PlantedMove) => call("/api/live/move", { step, move }, false),
     // A watcher taking a free seat.
     sit: (name: string, turnstileToken: string | undefined) => call("/api/live/join", { name, turnstileToken }, false),
     rename: (name: string) => call("/api/live/me", { name }, false),

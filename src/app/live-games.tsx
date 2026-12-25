@@ -7,11 +7,13 @@
 import localFont from "next/font/local";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { LIVE_CODE_LENGTH, LIVE_MIN_PLAYERS, LIVE_SEATS } from "@/config/tunables";
+import { LIVE_CODE_LENGTH, LIVE_MIN_PLAYERS, LIVE_SEATS, PLANTED_MIN_PLAYERS } from "@/config/tunables";
 import { ButtonLink } from "./button-link";
 import kit from "./kit.module.css";
 import { INK, SHEET, crayonEdge, crayonWax, outlinePaths, rng, smoothOpen, type Point } from "./live/crayon-lines";
 import { GAME_NAME } from "./live/name";
+import { FONTS as PLANTED_FONTS, Ransom } from "./live/planted/look";
+import { PLANTED_NAME } from "./live/planted/name";
 import { cleanCode } from "./live/rooms";
 import { FORWARD } from "./slide";
 import styles from "./live-games.module.css";
@@ -22,7 +24,9 @@ const gochiHand = localFont({ src: "./fonts/GochiHand-latin.woff2", weight: "400
 
 // The live games, in the page's order. A tile's one line is short (the human, 2026-12-24: "there's too much text on it");
 // what Biggest Fan is comes from docs/milestones/M33-favorites-live-game.md ("they win tricks by knowing each other").
-type LiveGame = { name: string; line: string; players: string; href: string; art: ReactNode; look: string };
+// title: the name as the tile draws it, when that isn't plain text. Planted's line is its lobby's own
+// (docs/milestones/M36-36b-match.md, "The screens").
+type LiveGame = { name: string; title?: ReactNode; line: string; players: string; href: string; art: ReactNode; look: string };
 const LIVE_GAMES: LiveGame[] = [
   {
     name: GAME_NAME,
@@ -30,7 +34,16 @@ const LIVE_GAMES: LiveGame[] = [
     players: `${LIVE_MIN_PLAYERS} to ${LIVE_SEATS} players`,
     href: "/live/biggest-fan",
     art: <FanArt />,
-    look: styles.crayon,
+    look: `${styles.crayon} ${gochiHand.variable}`,
+  },
+  {
+    name: PLANTED_NAME,
+    title: <Ransom text={PLANTED_NAME} />,
+    line: "Sneak a code word into the news.",
+    players: `${PLANTED_MIN_PLAYERS} to ${LIVE_SEATS} players`,
+    href: "/live/planted",
+    art: <ClippingArt />,
+    look: `${styles.newsroom} ${PLANTED_FONTS}`,
   },
 ];
 
@@ -40,8 +53,8 @@ export function LiveGames() {
       <div className={styles.grid} data-count={LIVE_GAMES.length}>
         {LIVE_GAMES.map((game) => (
           <section key={game.href} aria-label={game.name} className={styles.cell}>
-            <div className={`${kit.card} ${styles.tile} ${game.look} ${gochiHand.variable}`}>
-              <h2>{game.name}</h2>
+            <div className={`${kit.card} ${styles.tile} ${game.look}`}>
+              <h2>{game.title ?? game.name}</h2>
               {game.art}
               <div className={styles.foot}>
                 <p className={styles.line}>{game.line}</p>
@@ -158,6 +171,34 @@ function FanArt() {
           </g>
         </g>
       ))}
+    </svg>
+  );
+}
+
+// Planted's picture: a newspaper clipping on the cutting mat with a typewriter strip taped in, one word of it circled in
+// red grease pencil and one pasted over in red, as a review leaves a caught word
+// (docs/research/mocks/36a/index.html, .clip, .strip, .w.on and .w.code). Still, and for the eye only: the tile's name
+// and line say the game. The places and sizes are this drawing's own, first drawn for docs/milestones/M36-36b-match.md;
+// the colours are the mock's.
+function ClippingArt() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 240 132" className={styles.art} fill="none" strokeLinecap="round">
+      <g transform="rotate(-3 120 66)">
+        <path d="M34 12L206 10L208 122L32 124Z" fill="#efe7d3" />
+        <path d="M46 26H150" stroke="#1c1a16" strokeWidth="9" strokeLinecap="butt" />
+        <path d="M46 36H194M46 39H194" stroke="#1c1a16" strokeWidth="1" />
+        <path d="M46 50H194M46 60H176M46 106H194M46 115H150" stroke="#5c564a" strokeWidth="3" opacity="0.55" />
+      </g>
+      <g transform="rotate(2 120 82)">
+        <path d="M26 70H214V96H26Z" fill="#fffdf6" />
+        <path d="M26 70V96" stroke="#ffe14d" strokeWidth="10" strokeLinecap="butt" />
+        <path d="M44 83H70M78 83H96M150 83H168M176 83H200" stroke="#1c1a16" strokeWidth="3.4" />
+        <path d="M104 76H142V90H104Z" fill="#d3202f" />
+        <path d="M110 83H136" stroke="#fff" strokeWidth="3.4" />
+        <ellipse cx="187" cy="83" rx="18" ry="9" stroke="#d3202f" strokeWidth="2.6" transform="rotate(-4 187 83)" />
+        <path d="M48 64L84 62L85 73L49 75Z" fill="#ffe98c" opacity="0.82" />
+        <path d="M168 64L200 66L199 76L167 74Z" fill="#ffe98c" opacity="0.82" />
+      </g>
     </svg>
   );
 }

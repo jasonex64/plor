@@ -10,13 +10,17 @@ import {
   LIVE_DRAWING_MAX_STROKES,
   LIVE_DRAWING_SIZE,
   LIVE_NAME_MAX_LENGTH,
+  PLANTED_MAX_CHARS,
 } from "@/config/tunables";
 import { normalize } from "@/content/puzzle";
 import { isListed } from "@/game/misses";
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
 import { HATED } from "./favorites/rules";
-import { SETTINGS, type Move, type Settings } from "./favorites/state";
+import type { Move } from "./favorites/state";
+import { CHOICES, GAMES, type AnyMove, type AnySettings, type Game } from "./games";
+import type { Mark } from "./planted/rules";
+import type { Move as PlantedMove } from "./planted/state";
 import type { Drawing } from "./state";
 
 const CODE = new RegExp(`^[${LIVE_CODE_LETTERS}]{${LIVE_CODE_LENGTH}}$`);
@@ -73,9 +77,65 @@ function readTexts(input: unknown, n: number): string[] {
   });
 }
 
-// A move in a match (docs/milestones/M33-33c-match.md): its shape here, whether it may be made now in favorites/match.ts.
-// Categories pass the bad-word list; answers don't, like chat.
-export function readMove(input: unknown): Move {
+// The game a room is made for: Biggest Fan, when the page names none, as before there were two.
+export function readGame(input: unknown): Game {
+  const game = input === undefined ? "favorites" : GAMES.find((g) => g === input);
+  if (!game) throw bad("not a game");
+  return game;
+}
+
+// A move in a match of the room's game: its shape here, whether it may be made now in the game's match.ts.
+export const readMove = (game: Game, input: unknown): AnyMove => (game === "planted" ? readPlantedMove(input) : readFavoritesMove(input));
+
+// Whether what a player wrote for everyone to read holds a listed word, also with every symbol read as a space, as a
+// bio is checked (src/lib/profile.ts, readBio): normalize joins "one.two" into one word.
+const isHeld = (text: string) => isListed(normalize(text)) || isListed(normalize(text.replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")));
+
+const isIndex = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+function readMark(input: unknown): Mark {
+  const { type, taps } = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  if (type === "nonsense" || type === "clean") return { type };
+  if (type !== "tap" || !Array.isArray(taps) || !taps.every(isIndex)) throw bad("not a mark");
+  return { type, taps };
+}
+
+// Planted's moves (docs/milestones/M36-36b-match.md, Moves). A sentence and a typed word are read by everyone, so both
+// pass the bad-word list ("What players write"); the rules of a sentence are src/live/planted/rules.ts's.
+function readPlantedMove(input: unknown): PlantedMove {
+  const { do: does, ...rest } = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  switch (does) {
+    case "give": {
+      if (rest.word === undefined) {
+        if (!isIndex(rest.which)) throw bad("which is not a word");
+        return { do: does, which: rest.which };
+      }
+      const word = oneLine(rest.word);
+      if (!word) throw bad("word is not text");
+      if (isHeld(word)) throw new AppError("word_not_allowed", STATUS.badRequest);
+      return { do: does, word };
+    }
+    case "write": {
+      const text = oneLine(rest.text);
+      if (!Array.isArray(rest.words) || !rest.words.every(isIndex)) throw bad("words is not a list of words");
+      if (!text || longerThan(text, Math.max(...PLANTED_MAX_CHARS))) throw bad("text is not a sentence");
+      if (isHeld(text)) throw new AppError("sentence_not_allowed", STATUS.badRequest);
+      return { do: does, words: rest.words, text };
+    }
+    case "guess": {
+      const marks = rest.marks && typeof rest.marks === "object" && !Array.isArray(rest.marks) ? Object.entries(rest.marks) : null;
+      if (!marks || typeof rest.lock !== "boolean") throw bad("not a guess");
+      return { do: does, marks: Object.fromEntries(marks.map(([writer, mark]) => [writer, readMark(mark)])), lock: rest.lock };
+    }
+    case "kudos":
+      if (rest.to !== null && !isIndex(rest.to)) throw bad("to is not a player");
+      return { do: does, to: rest.to };
+    default:
+      throw bad("not a move");
+  }
+}
+
+// Biggest Fan's moves (docs/milestones/M33-33c-match.md). Categories pass the bad-word list; answers don't, like chat.
+function readFavoritesMove(input: unknown): Move {
   const { do: does, ...rest } = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const cards = () => {
     if (!Array.isArray(rest.cards) || !rest.cards.every((c) => typeof c === "string")) throw bad("cards is not a list of IDs");
@@ -117,14 +177,14 @@ export function readStep(input: unknown): number {
   return input as number;
 }
 
-// The host's settings, all of them, each one of its choices.
-export function readSettings(input: unknown): Settings {
+// The host's settings for the room's game, all of them, each one of its choices.
+export function readSettings(game: Game, input: unknown): AnySettings {
   const given = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   return Object.fromEntries(
-    Object.entries(SETTINGS).map(([name, choices]) => {
-      const choice = (choices as readonly unknown[]).find((c) => c === given[name]);
+    Object.entries(CHOICES[game]).map(([name, choices]) => {
+      const choice = choices.find((c) => c === given[name]);
       if (choice === undefined) throw bad(`${name} is not one of its choices`);
       return [name, choice];
     }),
-  ) as Settings;
+  ) as AnySettings;
 }
