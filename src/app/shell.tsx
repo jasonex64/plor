@@ -44,7 +44,8 @@ const icon = (children: ReactNode) => (
 // fill is cut by cut (the negative); extra is drawn on top, uncut. turn: the switch turns it 60° about its middle.
 type TabArt = { outline: ReactNode; fill: ReactNode; cut?: ReactNode; extra?: ReactNode; turn?: boolean };
 
-const TABS: { href: string; label: string; art: TabArt }[] = [
+// wide: in the sidebar only, as a phone's tab bar has room for five (the Shop there is the coin in the top bar).
+const TABS: { href: string; label: string; art: TabArt; wide?: boolean }[] = [
   {
     href: "/",
     label: "Today",
@@ -90,6 +91,35 @@ const TABS: { href: string; label: string; art: TabArt }[] = [
           <path d="M7.6 16.4a6.2 6.2 0 0 1 0-8.8M16.4 7.6a6.2 6.2 0 0 1 0 8.8M4.6 19.4a10.4 10.4 0 0 1 0-14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
         </>
       ),
+    },
+  },
+  {
+    href: "/shop",
+    label: "Shop",
+    wide: true,
+    // A shopping bag that fills and smiles, a sparkle beside it (docs/milestones/M34-dabloons.md, 34f; the human,
+    // 2026-12-25: "create a shop tab in the left taskbar with the other stuff (wtih a hover anmiation as well)").
+    art: {
+      outline: (
+        <>
+          <path d="M5 8.5h14l-1 11.5H6z" />
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" />
+        </>
+      ),
+      fill: (
+        <>
+          <path d="M3.9 7.8h14.2l-1.2 13.2H5.1z" />
+          <path d="M8 7.8V6.6a3 3 0 0 1 6 0v1.2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </>
+      ),
+      cut: (
+        <>
+          <circle cx="8.6" cy="12.2" r="1.1" />
+          <circle cx="13.4" cy="12.2" r="1.1" />
+          <path d="M7.6 15.2h6.8a3.4 3.4 0 0 1-6.8 0z" />
+        </>
+      ),
+      extra: <path d="M19.8 1.2 20.7 3.3 22.8 4.2 20.7 5.1 19.8 7.2 18.9 5.1 16.8 4.2 18.9 3.3z" />,
     },
   },
   {
@@ -216,11 +246,12 @@ function current(path: string, href: string, sidebar: boolean): "page" | "true" 
 
 // The page's name in its "Plor" heading (docs/milestones/M14-14b-18-headings-today-invites-words.md, answers 5 and 17
 // to 19): the tab it's under, as the tab bar marks it from 768px, so the game screen is Today's;
-// /streak and /shop are Me's and the admin pages Admin's; a group's invite and the 404 have none. Shown with the shell from 768px and read
+// /streak is named Streak and /shop Shop, not Me (the human, 2026-12-25: "the shop and streak fall under the \"Me\" headline
+// when i think that's not necessarily appropriate for what the pages are"), and the admin pages are Admin's; a group's invite and the 404 have none. Shown with the shell from 768px and read
 // on phones, where the heading is hidden for the top bar's wordmark (globals.css, .page-name).
 export function pageName(path: string, lost: boolean): string | null {
   if (lost) return null;
-  if (path === "/streak" || path === "/shop") return "Me";
+  if (path === "/streak") return "Streak";
   if (path === "/admin" || path.startsWith("/admin/")) return "Admin";
   return TABS.find((tab) => current(path, tab.href, true))?.label ?? null;
 }
@@ -314,7 +345,7 @@ export function Shell({ lost, admin, profile, streak, requests, groupInvites, ro
           <DabloonPill total={dabloons.total} />
         </div>
         <ul className={styles.tabs}>
-          {TABS.map((tab) => {
+          {TABS.filter((tab) => sidebar || !tab.wide).map((tab) => {
             const here = lost ? undefined : current(path, tab.href, sidebar);
             return (
               <li key={tab.href}>

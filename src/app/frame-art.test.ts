@@ -19,12 +19,12 @@ it("a frame's name fits what a purchase stores, and is its own", () => {
   expect(new Set(FRAMES.map((f) => f.name)).size).toBe(FRAMES.length);
 });
 
-it("every rule of a frame's is under its own name, and none restyles the row's fill, words or room above and below", () => {
+it("every rule of a frame's is under its own name, and none restyles the row's fill or words, or moves or resizes the row", () => {
   for (const { id } of FRAMES) {
     const rules = art[id].css.replaceAll(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, "");
     for (const selector of rules.matchAll(/(?:^|\})\s*([^{}]+)\{/g))
       for (const one of selector[1].split(",")) expect(one.trim(), id).toMatch(new RegExp(`^:root \\.f-${id}(?![\\w-])`));
-    for (const own of rules.matchAll(new RegExp(`:root \\.f-${id}\\{([^}]*)\\}`, "g"))) expect(own[1], id).not.toMatch(/(^|;)(margin|margin-block|margin-top|margin-bottom|background|color|--text|--surface):/);
+    for (const own of rules.matchAll(new RegExp(`:root \\.f-${id}\\{([^}]*)\\}`, "g"))) expect(own[1], id).not.toMatch(/(^|;)(margin[\w-]*|padding[\w-]*|inset[\w-]*|left|right|width|transform|translate|background|color|--text|--surface):/);
   }
 });
 
@@ -38,13 +38,4 @@ it("what a drawing names is kept apart from its pieces, is its own, and has a na
     const used = [...(art[id].html + art[id].css + art[id].defs).matchAll(/url\(["']?#([\w-]+)["']?\)|href="#([\w-]+)"/g)].map((m) => m[1] ?? m[2]);
     expect(used.filter((name) => !names(id).includes(name)), id).toEqual([]);
   }
-});
-
-// docs/research/mocks/34e/sides.json is each drawing measured; a row is never nearer than 12px to the edge of its page.
-it("a row keeps room at its sides for all but 12px of what its drawing sticks out by", () => {
-  const sides = JSON.parse(readFileSync(new URL("../../docs/research/mocks/34e/sides.json", import.meta.url), "utf8")) as Record<string, [number, number]>;
-  const widest = Math.max(...Object.values(sides).flat());
-  expect(widest).toBeGreaterThan(12);
-  const room = (id: string, side: string) => Number(art[id].css.match(new RegExp(`:root \\.f-${id}\\{[^}]*margin-${side}:(\\d+)px`))?.[1] ?? 0);
-  expect(Math.max(...FRAMES.flatMap((f) => [room(f.id, "left"), room(f.id, "right")]))).toBe(widest - 12);
 });

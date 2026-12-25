@@ -5,7 +5,6 @@ import json, re, sys, os
 import flat_a, flat_b, flat_c, flat_d, flat_e, flat_g, flat_h
 
 OLD = {'Vines': 'vines', 'Frost': 'frost', 'Gilded': 'gilded', 'Neon': 'neon', 'Ticket': 'ticket', 'Taped note': 'tape', 'Molten': 'molten', 'Circuit': 'circuit'}
-SIDES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sides.json')))
 ORDER = ['uncommon', 'rare', 'epic', 'legendary']
 frames = [x for x in flat_a.FRAMES + flat_b.FRAMES + flat_c.FRAMES + flat_d.FRAMES + flat_e.FRAMES + flat_g.FRAMES + flat_h.FRAMES if x['no'] != '1b']
 assert len(frames) == 125
@@ -28,13 +27,11 @@ for x in frames:
     html = re.sub(old, 'f-' + aid, html)
     # Over the kit's own row rules, whatever order the two style sheets load in.
     css = re.sub(r'\.' + old, ':root .f-' + aid, css)
-    # The row keeps the room frame.module.css gives it above and below. At its sides it keeps what its art sticks out by
-    # (sides.json, from measure.mjs), less the 12px every place a row is shown has clear beside it, so no page scrolls sideways.
-    css = re.sub(r'(:root \.f-%s\{)([^}]*)\}' % aid, lambda m: m.group(1) + re.sub(r'margin(-right|-left)?:[^;}]*;?', '', m.group(2)) + '}', css)
+    # A frame never moves its row or what is in it (the human, 2026-12-25: "i dont really want frames to shift the actual text
+    # in leaderboards"): the row keeps the room frame.module.css gives it above and below, and no room of its own at its sides.
+    # What a drawing sticks out by there lies over the page, which never scrolls sideways (globals.css).
+    css = re.sub(r'(:root \.f-%s\{)([^}]*)\}' % aid, lambda m: m.group(1) + re.sub(r'(?:^|(?<=;))(margin|padding)(-right|-left)?:[^;}]*;?', '', m.group(2)) + '}', css)
     css = re.sub(r':root \.f-%s\{\}\n?' % aid, '', css)
-    left, right = (max(0, v - 12) for v in SIDES[x['id']])
-    room = ''.join(f'margin-{side}:{v}px;' for side, v in (('left', left), ('right', right)) if v)
-    if room: css = (css + '\n' if css else '') + ':root .f-%s{%s}' % (aid, room)
     # Ticket's dotted stub is drawn on the row's points, which the app marks up itself (frame.module.css).
     css = re.sub(r':root \.f-%s \.pts\{[^}]*\}\n?' % aid, '', css)
     assert not re.search(r'\.(pts|nm|av|bd)\b', css), (aid, css)

@@ -1,0 +1,78 @@
+/* A frame tried on (docs/milestones/M34-dabloons.md, 34f): How to play's panel (how-to-play.module.css), with room at its
+   sides for what a drawing draws past its row. */
+.dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 32px));
+  margin: auto;
+  padding: var(--pad-card);
+  border: var(--line-card);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgba(10, 10, 10, 0.45);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The × at the far end. */
+.top > button {
+  margin-left: auto;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-heading);
+}
+
+.where {
+  margin: 14px 0 0;
+  font-size: var(--text-body);
+  color: var(--muted);
+}
+
+.board {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Me's header card (me.module.css, .header): the picture, the name over a chip, and the bio on a line of its own. */
+.profile {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+}
+
+.who {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.big {
+  font-size: var(--text-heading);
+  line-height: 1;
+}
+
+.bio {
+  flex-basis: 100%;
+  margin: 0;
+  line-height: 1.35;
+}

@@ -5,12 +5,6 @@
   gap: 16px;
 }
 
-.heading {
-  margin: 0;
-  font-size: var(--text-heading);
-  line-height: 1.1;
-}
-
 /* The frames, two or more to a row where there is room, clear of the card's edges by what the art draws past its row
    (docs/research/mocks/34d/index.html). */
 .goods {
@@ -49,11 +43,71 @@
 }
 
 /* The tier takes the room between a frame's name and its button. */
-.tier {
+.act .tier {
   margin-right: auto;
+}
+
+/* A rarity's symbol in its colour: green, blue, purple, gold, the same in every theme. */
+.tier {
+  gap: 6px;
+}
+
+.mark {
+  flex: none;
+  fill: var(--tier);
+}
+
+.tier[data-tier="uncommon"] {
+  --tier: #2e9e5b;
+}
+
+.tier[data-tier="rare"] {
+  --tier: #2f7fd6;
+}
+
+.tier[data-tier="epic"] {
+  --tier: #8b5bd6;
+}
+
+.tier[data-tier="legendary"] {
+  --tier: #d6951a;
+}
+
+.oddsTitle {
+  margin: 6px 0 0;
+  font-size: var(--text-body);
+  color: var(--muted);
+}
+
+.odds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .note {
   margin: 0;
   color: var(--muted);
+}
+
+/* A frame's picture, and over all of it the button that tries it on, with no look of its own but the focus ring. */
+.sample {
+  position: relative;
+}
+
+.look,
+.look:hover {
+  position: absolute;
+  inset: 22px 0;
+  z-index: 2;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-row, 12px);
+  background: none;
+  cursor: pointer;
 }

@@ -61,6 +61,29 @@ test("the coin opens today's shop: a frame is bought in two presses and worn at 
   const [first, second, third] = await offers(name);
   await give(name, first.price + second.price);
   await page.reload();
+  // The Shop is a page of its own, named so, with the odds of each rarity said (M34 34f).
+  await page.goto("/shop");
+  await expect(shop(page).getByRole("list", { name: "Odds" }).getByRole("listitem")).toHaveText(["Legendary4%", "Epic11.5%", "Rare25.3%", "Uncommon59.1%"]);
+  // A press on a frame's picture tries it on: a sample board and a sample profile, and the page behind is as it was.
+  await shop(page).getByRole("button", { name: `Preview ${first.name}` }).click();
+  const preview = page.getByRole("dialog", { name: first.name });
+  await expect(preview.getByRole("list", { name: "Sample leaderboard" }).locator(`[data-frame=${first.id}]`)).toBeVisible();
+  await expect(preview.getByRole("group", { name: "Sample profile" })).toHaveAttribute("data-frame", first.id);
+  await preview.getByRole("button", { name: "Close" }).click();
+  await expect(preview).toBeHidden();
+  // Every frame there is, by rarity, each rarity shut until pressed, with its price; one of them is tried on from there.
+  const catalog = shop(page).getByRole("region", { name: "All frames" });
+  for (const tier of ["legendary", "epic", "rare", "uncommon"] as const) {
+    const all = FRAMES.filter((f) => f.tier === tier);
+    await catalog.getByText(`${all.length} frames${FRAME_PRICES[tier].toLocaleString("en-US")}`).click();
+    await expect(catalog.getByRole("list", { name: new RegExp(`^${tier} frames$`, "i") }).getByRole("listitem")).toHaveCount(all.length);
+  }
+  await expect(catalog.locator("[data-frame] > span[aria-hidden]:last-child")).toHaveCount(FRAMES.length);
+  await noSideScroll(page);
+  await catalog.getByRole("button", { name: `Preview ${FRAMES[0].name}`, exact: true }).click();
+  await expect(page.getByRole("dialog", { name: FRAMES[0].name })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.goto("/");
   await counter(page, (first.price + second.price).toLocaleString("en-US")).click();
   await expect(page).toHaveURL("/shop");
   const row = page.locator("[data-frame]").filter({ visible: true });
@@ -203,13 +226,24 @@ test("every frame keeps its row's words at 4.5:1 over what it draws, in a light 
   await signInAndPick(page, "sq");
   // A player with every frame sees them all in their collection.
   await DB.query("insert into private.dabloon_purchase (user_id, frame, price) select $1, frame, 1 from unnest($2::text[]) frame", [await idOf("sq"), FRAMES.map((f) => f.id)]);
-  // Marquee's lights reach furthest past a row's sides (docs/research/mocks/34e/sides.json), here round the header too.
+  // Marquee's lights reach furthest past a row's sides, here round the header too.
   await DB.query("update private.profile set frame = 'marquee' where user_id = $1", [await idOf("sq")]);
   await page.goto("/me");
   const collection = page.getByRole("region", { name: "Collection" });
   const rows = collection.locator("[data-frame]");
   await expect(rows).toHaveCount(FRAMES.length);
   await expect(rows.locator("> span[aria-hidden]:last-child")).toHaveCount(FRAMES.length);
+  // No frame moves its row or what is in it (the human, 2026-12-25: "i dont really want frames to shift the actual text"):
+  // every row starts and ends where the others do, and so do its picture, its name and its points' last digit. (Ticket's
+  // dotted stub line is to the left of its points, inside their own box.)
+  const places = await rows.evaluateAll((all) =>
+    all.map((row) => {
+      const at = (el: Element) => el.getBoundingClientRect();
+      return [at(row).left, at(row).right, at(row.children[0]).left, at(row.children[0]).right, at(row.children[1]).left, at(row.querySelector("b")!).right].map(Math.round).join(" ");
+    }),
+  );
+  const moved = await rows.evaluateAll((all, at) => all.filter((_, i) => at[i] !== at[0]).map((row) => row.getAttribute("data-frame")), places);
+  expect(moved).toEqual([]);
   await page.addStyleTag({ content: "[data-clear] > :is(b, span):not(:last-child) { color: transparent !important }" });
   for (const theme of ["paper", "night"]) {
     await page.evaluate((to) => (document.documentElement.dataset.theme = to), theme);

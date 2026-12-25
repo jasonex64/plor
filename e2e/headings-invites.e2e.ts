@@ -44,7 +44,8 @@ test("from 768px the page's name is its heading, by the tab it's under, and it's
     ["/friends", "Friends"],
     ["/groups", "Groups"],
     ["/me", "Me"],
-    ["/streak", "Me"],
+    ["/streak", "Streak"],
+    ["/shop", "Shop"],
     ["/admin", "Admin"],
   ];
   for (const [path, name] of named) {

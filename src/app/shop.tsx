@@ -1,17 +1,20 @@
 "use client";
 
 // /shop, opened from the coin (docs/milestones/M34-dabloons.md, 34d and 34e): today's few frames round the player's own row,
-// with one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off. What the player
+// a press on one tries it on (frame-preview.tsx), under them every frame there is by rarity (34f), and
+// one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off. What the player
 // has bought is worn from the collection on Me (collection.tsx).
-import { useEffect, useRef, useState } from "react";
-import { FRAME_PRICES } from "@/config/tunables";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FRAME_PRICES, SHOP } from "@/config/tunables";
 import { FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
 import { ButtonLink } from "./button-link";
 import type { Shop } from "@/dabloons/shop";
 import { api } from "@/lib/api-client";
 import { Avatar } from "./avatar";
 import { Coin } from "./dabloons";
+import { Folded } from "./fold";
 import { FrameArt, framed } from "./frame";
+import { FramePreview } from "./frame-preview";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
 import { useOpen } from "./open";
@@ -19,6 +22,45 @@ import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
 
 export const TIER_NAMES: Record<Tier, string> = { uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
+
+// Each rarity's own shape in its own colour, so they are told apart without reading (the human, 2026-12-25: "rarities
+// should be displayed with different color symbols, not just text that's the same color"): a green dot, a blue diamond,
+// a purple star, a gold crown. The colours are shop.module.css's; the rarity's name is always written beside its symbol.
+const TIER_SHAPES: Record<Tier, string> = {
+  uncommon: "M8 2.5a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11z",
+  rare: "M8 1.200 14.200 8 8 14.800 1.800 8z",
+  epic: "M8 1l2.060 4.400 4.800.580-3.540 3.300.940 4.740L8 11.660 3.740 14.020l.940-4.740L1.140 5.980l4.800-.580z",
+  legendary: "M1.500 4.500 5 8l3-5.500L11 8l3.500-3.500-1.300 8.500H2.800z",
+};
+
+// named: the rarity's name after its symbol, left out where a heading beside the chip already says it.
+export function TierChip({ tier, named = true, children }: { tier: Tier; named?: boolean; children?: ReactNode }) {
+  return (
+    <span className={`${kit.chip} ${styles.tier}`} data-tier={tier}>
+      <svg className={styles.mark} width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d={TIER_SHAPES[tier]} />
+      </svg>
+      {named && TIER_NAMES[tier]}
+      {children}
+    </span>
+  );
+}
+
+// The catalog's order, the dearest first, as the day's roll goes (rotation.ts).
+const TIERS: Tier[] = ["legendary", "epic", "rare", "uncommon"];
+
+// The chance a place in today's shop holds each rarity, as the roll goes from the dearest down (rotation.ts): 4%, then
+// 12% of the rest, then 30% of what is left, the rest uncommon.
+function chances(): [Tier, number][] {
+  const { legendary, epic, rare } = SHOP.odds;
+  const [afterLegendary, afterEpic] = [1 - legendary, (1 - legendary) * (1 - epic)];
+  return [
+    ["legendary", legendary],
+    ["epic", afterLegendary * epic],
+    ["rare", afterEpic * rare],
+    ["uncommon", afterEpic * (1 - rare)],
+  ];
+}
 
 // A picture of the player's row on a board in a frame, its points made up (docs/research/mocks/34d/index.html).
 export function FrameSample({ frame, name }: { frame: FrameId; name: string }) {
@@ -44,6 +86,8 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
   const [asked, setAsked] = useState<FrameId | null>(null);
   const [asking, setAsking] = useOpen();
   const lastPress = useRef(0);
+  // The frame being tried on in the preview, if any (frame-preview.tsx).
+  const [look, setLook] = useState<FrameId | null>(null);
   useEffect(() => {
     api<{ shop: Shop }>("/api/shop", { method: "GET" }).then((r) => (setShop(r.shop), setError(null)), (err) => setError(errorText(err)));
   }, []);
@@ -106,9 +150,18 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
     );
   }
 
+  // A frame's picture; the whole of it is the button that tries the frame on.
+  const sample = (id: FrameId, title: string) => (
+    <div className={styles.sample}>
+      <FrameSample frame={id} name={name} />
+      <button type="button" className={styles.look} onClick={() => setLook(id)}>
+        <span className="sr-only">Preview {title}</span>
+      </button>
+    </div>
+  );
+
   return (
     <section aria-label="Shop" className={styles.shop}>
-      <h2 className={styles.heading}>Shop</h2>
       {error && <p role="alert">{error}</p>}
       {!shop && !error && (
         <Skeleton label="Loading the shop">
@@ -119,25 +172,75 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
       )}
       {shop && (
         <section aria-label="Today's frames" className={kit.card}>
-          <h3>Today&apos;s frames</h3>
+          <h2>Today&apos;s frames</h2>
           <p className={styles.note}>
             {shop.today.length > 0 ? "New frames every day." : "You have every frame."}
           </p>
           <ul className={styles.goods}>
             {FRAMES.filter((f) => shop.today.includes(f.id)).map((f) => (
               <li key={f.id}>
-                <FrameSample frame={f.id} name={name} />
+                {sample(f.id, f.name)}
                 <div className={styles.act}>
                   <b>{f.name}</b>
-                  <span className={`${kit.chip} ${styles.tier}`}>{TIER_NAMES[f.tier]}</span>
+                  <TierChip tier={f.tier} />
                   {action(f.id, f.name, FRAME_PRICES[f.tier], shop)}
                 </div>
+              </li>
+            ))}
+          </ul>
+          <h3 className={styles.oddsTitle}>Odds for each of the {SHOP.slots} frames</h3>
+          <ul className={styles.odds} aria-label="Odds">
+            {chances().map(([tier, chance]) => (
+              <li key={tier}>
+                <TierChip tier={tier}>
+                  {/* One decimal place at most: 4%, 11.5%, 25.3%, 59.1%. */}
+                  <b>{(chance * 100).toLocaleString("en-US", { maximumFractionDigits: 1 })}%</b>
+                </TierChip>
               </li>
             ))}
           </ul>
           <ButtonLink href="/me#collection">Your collection</ButtonLink>
         </section>
       )}
+      {shop && (
+        // Every frame there is, so a player can save up for one (the human, 2026-12-25: "a catelog list of all the possible
+        // frames out there grouped by rarity in case someone wants to save up for one specifc one"). Each rarity is shut
+        // until it is pressed, so the page draws only the frames looked at.
+        <section aria-label="All frames" className={kit.card}>
+          <h2>All frames</h2>
+          <p className={styles.note}>Any of these can turn up in your daily {SHOP.slots}.</p>
+          {TIERS.map((tier) => {
+            const all = FRAMES.filter((f) => f.tier === tier);
+            return (
+              <Folded
+                key={tier}
+                title={TIER_NAMES[tier]}
+                inCard
+                chip={
+                  <TierChip tier={tier} named={false}>
+                    {all.length} frames
+                    <Coin size={16 /* the rarity's symbol beside it (TierChip) */} />
+                    {FRAME_PRICES[tier].toLocaleString("en-US")}
+                  </TierChip>
+                }
+              >
+                <ul className={styles.goods} aria-label={`${TIER_NAMES[tier]} frames`}>
+                  {all.map((f) => (
+                    <li key={f.id}>
+                      {sample(f.id, f.name)}
+                      <div className={styles.act}>
+                        <b>{f.name}</b>
+                        {shop.owned.includes(f.id) && <span className={kit.chip}>Owned</span>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Folded>
+            );
+          })}
+        </section>
+      )}
+      <FramePreview frame={look} name={name} onClose={() => setLook(null)} />
     </section>
   );
 }
