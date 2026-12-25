@@ -5,6 +5,7 @@
 // player has finished a game today, and past days are read-only (D6). The length rule is the database's check (D1). A
 // comment the viewer reported is hidden from them (8c, D5).
 import { DatabaseError } from "pg";
+import type { FrameId } from "@/dabloons/frames";
 import { memberSql, seesCommentSql } from "@/friends/circle";
 import type { BoardGame } from "@/friends/leaderboard";
 import { FINISHED } from "@/game/status";
@@ -14,10 +15,12 @@ import { GAMES } from "@/platform/game";
 import { NO_REACTIONS, commentReactions, type Reactions } from "@/reactions/reactions";
 import { STATUS } from "@/lib/status";
 
+// frame is the shop's frame the author wears, round the comment (M34 34i; a comment just posted has none until the
+// thread is read again).
 // username identifies the author (the page offers Delete on the viewer's own); name is the display name if set,
 // else the username (M07 7a). played: the games the author has finished that day, in the app's order. reactions are the
 // viewer's own and their friends' (8b).
-export type Comment = { id: string; username: string; name: string; body: string; createdAt: string; played: BoardGame[]; reactions: Reactions };
+export type Comment = { id: string; username: string; name: string; frame: FrameId | null; body: string; createdAt: string; played: BoardGame[]; reactions: Reactions };
 
 // played: the games the viewer has finished that day, so a comment they post shows its icons before the server has it.
 // canPost: the day is today and they have finished one.
@@ -43,7 +46,7 @@ export function readCommentId(input: unknown): string {
   return input;
 }
 
-type CommentRow = { id: string; username: string; name: string; body: string; created_at: Date; played: BoardGame[] };
+type CommentRow = { id: string; username: string; name: string; frame: FrameId | null; body: string; created_at: Date; played: BoardGame[] };
 
 // True when the thread is the friends thread (the parameter is null) or a group the player ($1) is in.
 const inThreadSql = (group: string) => `(${group}::uuid is null or ${memberSql("$1", `${group}::uuid`)})`;
@@ -62,7 +65,7 @@ export async function getThread(db: Db, viewerId: string, date: string | null, g
   if (future) throw new AppError("bad_request", STATUS.badRequest, "date");
 
   const { rows } = await db.query<CommentRow>(
-    `select c.id::text as id, p.username::text as username, coalesce(p.display_name, p.username::text) as name, c.body, c.created_at,
+    `select c.id::text as id, p.username::text as username, coalesce(p.display_name, p.username::text) as name, p.frame, c.body, c.created_at,
             ${playedSql("c.user_id", "c.puzzle_date", "$4")} as played
      from private.comment c
      join private.profile p on p.user_id = c.user_id
@@ -94,7 +97,7 @@ export async function postComment(db: Db, userId: string, date: string, body: st
          returning id, user_id, body, created_at
        )
        select day.today::text as today, $2::date < day.today as past, day.member, day.played, a.id::text as id, p.username::text as username,
-              coalesce(p.display_name, p.username::text) as name, a.body, a.created_at
+              coalesce(p.display_name, p.username::text) as name, p.frame, a.body, a.created_at
        from day
        left join added a on true
        left join private.profile p on p.user_id = a.user_id`,
@@ -154,5 +157,5 @@ export async function reportComment(db: Db, userId: string, id: string): Promise
 }
 
 function toComment(r: CommentRow, reactions: Reactions): Comment {
-  return { id: r.id, username: r.username, name: r.name, body: r.body, createdAt: r.created_at.toISOString(), played: inOrder(r.played), reactions };
+  return { id: r.id, username: r.username, name: r.name, frame: r.frame, body: r.body, createdAt: r.created_at.toISOString(), played: inOrder(r.played), reactions };
 }
