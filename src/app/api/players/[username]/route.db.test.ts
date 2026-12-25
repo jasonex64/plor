@@ -10,6 +10,7 @@ import { signIn, useLocalStack, useSession } from "@/test/local-stack";
 import { apiRequest } from "@/test/request-scope";
 import { POST as block } from "../../friends/block/route";
 import { POST as accept } from "../../friends/requests/accept/route";
+import { POST as report } from "@/app/api/friends/report/route";
 import { POST as send } from "../../friends/requests/route";
 import { POST as unblock } from "../../friends/unblock/route";
 import { GET as meRoute } from "../../me/route";
@@ -42,7 +43,7 @@ const me = async () => (await json(await meRoute(apiRequest("/api/me", { method:
 const notFound = { status: 404, body: { ok: false, error: "player_not_found" } };
 const tooMany = { status: 429, body: { ok: false, error: "too_many_attempts" } };
 const taken = { status: 409, body: { ok: false, error: "username_taken" } };
-const SHORT = ["bio", "frame", "friends", "groups", "name", "offbeat", "relation", "totals", "username"];
+const SHORT = ["bio", "frame", "friends", "groups", "name", "offbeat", "relation", "reported", "totals", "username"];
 const lookupsOf = async (userId: string) =>
   (await getPool().query<{ n: number }>("select count(*)::int as n from private.auth_attempt where kind = 'lookup' and key = $1", [hashKey(userId)])).rows[0].n;
 // The hold's end, moved as the test's clock: `left` is how much of the 30 days remains.
@@ -84,7 +85,7 @@ describe("players", () => {
     const own = await me();
     useSession(A.session);
     const { body } = await lookup(B.username);
-    expect(body.player).toEqual({ username: B.username, name: `Bee ${RUN}`, relation: "none", frame: null, friends: 0, bio: "I like maps", totals: own.totals, offbeat: own.offbeat, groups: [] });
+    expect(body.player).toEqual({ username: B.username, name: `Bee ${RUN}`, relation: "none", frame: null, friends: 0, bio: "I like maps", totals: own.totals, offbeat: own.offbeat, reported: false, groups: [] });
   });
 
   it("tells the viewer how they stand to the player: a request sent, one received, then friends", async () => {
@@ -106,7 +107,7 @@ describe("players", () => {
     useSession(A.session);
     const theirs = (await lookup(B.username)).body.player;
     const full = { userId: B.userId, username: B.username, name: `Bee ${RUN}`, frame: null, friends: 1, bio: "I like maps", totals: own.totals, offbeat: own.offbeat, since: own.since, month: own.month, live: own.live };
-    expect(theirs).toEqual({ ...full, relation: "friend", recent: theirs.recent, groups: [], room: null });
+    expect(theirs).toEqual({ ...full, relation: "friend", reported: false, recent: theirs.recent, groups: [], room: null });
     expect(mine).toEqual({ ...full, relation: "self", recent: theirs.recent, room: null });
     expect(theirs.recent).toHaveLength(STATS_CHART_DAYS);
     // A is on the other side of the pair, and Me says the same (M29).
@@ -200,10 +201,11 @@ describe("players", () => {
     expect(await lookupsOf(C.userId)).toBe(AUTH_LIMITS.lookup.limit);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
-      // Found, not found and a request are refused alike, so a refusal tells nothing about the name.
+      // Found, not found, a request and a report are refused alike, so a refusal tells nothing about the name.
       expect(await lookup(A.username)).toEqual(tooMany);
       expect(await lookup(NOBODY)).toEqual(tooMany);
       expect(await post(send, "/api/friends/requests", B_NEW)).toEqual(tooMany);
+      expect(await post(report, "/api/friends/report", B_NEW)).toEqual(tooMany);
       const line = JSON.parse(warn.mock.calls.at(-1)![0] as string);
       expect(line).toMatchObject({ level: "warn", msg: "attempt refused", kind: "lookup", key: hashKey(C.userId).slice(0, 8) });
       for (const secret of [C.username, B_NEW, C.email, C.userId]) expect(JSON.stringify(warn.mock.calls)).not.toContain(secret);

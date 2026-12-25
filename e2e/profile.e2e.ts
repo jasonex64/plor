@@ -66,9 +66,10 @@ test("a player is found by username, sent a request from their profile, and show
   await other.goto(`/u/${A}`);
   await expect(you(other)).toContainText(`${A} sent you a friend request.`);
   // The three answers are one line under the sentence, not beside it squeezing it (M29).
-  await expect(you(other).getByRole("button")).toHaveText(["Accept", "Decline", "Block"]);
+  const answers = you(other).getByRole("button", { name: /^(Accept|Decline|Block)$/ });
+  await expect(answers).toHaveText(["Accept", "Decline", "Block"]);
   const words = (await you(other).getByText(`${A} sent you a friend request.`).boundingBox())!;
-  const tops = await you(other).getByRole("button").evaluateAll((all) => all.map((b) => b.getBoundingClientRect().top));
+  const tops = await answers.evaluateAll((all) => all.map((b) => b.getBoundingClientRect().top));
   expect(new Set(tops).size).toBe(1);
   expect(tops[0]).toBeGreaterThanOrEqual(words.y + words.height);
   await you(other).getByRole("button", { name: "Accept" }).click();
