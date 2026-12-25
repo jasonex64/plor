@@ -45,11 +45,11 @@ function Story({ clipping, torn = false, left, right, gap }: { clipping: Clippin
 
 const Chip = ({ word, on = false, onClick }: { word: Word; on?: boolean; onClick?: () => void }) =>
   onClick ? (
-    <button type="button" className={c("wordchip", on && "on")} aria-pressed={on} onClick={onClick}>
+    <button type="button" className={c("wordchip", on && "on")} data-word={word.w} aria-pressed={on} onClick={onClick}>
       {word.w} <i>{word.v}</i>
     </button>
   ) : (
-    <span className={c("wordchip", on && "on")}>
+    <span className={c("wordchip", on && "on")} data-word={word.w}>
       {word.w} <i>{word.v}</i>
     </span>
   );

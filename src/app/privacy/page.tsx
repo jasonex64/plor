@@ -49,10 +49,10 @@ export default function Privacy() {
           program, is there. For that, your browser loads a script from Cloudflare, which sees your IP address and
           details of your browser. Plor gets back only whether the check passed.
         </li>
-        {/* Live rooms: docs/milestones/M33-33b-rooms.md, acceptance criterion 7. */}
+        {/* Live rooms: docs/milestones/M33-33b-rooms.md, acceptance criterion 7; sentences and words: docs/milestones/M36-36b-match.md. */}
         <li>
           <strong>Live rooms:</strong> when you make or join a room, with an account or without one, we keep the name you
-          type, your drawing, your messages, and the categories, answers and moves you make in a game there, and show them to the people in that room; with an account, your username
+          type, your drawing, your messages, and the categories, answers, sentences, words and moves you make in a game there, and show them to the people in that room; with an account, your username
           too. A cookie holds a random code for a day so you can come back to your seat. Once nobody has been in a room for
           a day, it is deleted with everything in it, the next time anyone makes a room. We also count recent rooms made and
           codes tried by a scrambled form of your IP address, never the address itself.

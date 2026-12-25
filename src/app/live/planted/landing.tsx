@@ -69,7 +69,7 @@ function Entry({ siteKey, code = "", onMade, onJoined }: { siteKey: string; code
           <p className={styles.small}>or</p>
         </>
       )}
-      <form className={styles.row} onSubmit={join}>
+      <form className={styles.joinrow} onSubmit={join}>
         <label className={styles.label}>
           Room code
           <input className={`${styles.field} ${styles.codefield}`} value={room} inputMode="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} onChange={(event) => setRoom(cleanCode(event.target.value))} />

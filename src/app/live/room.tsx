@@ -12,7 +12,7 @@ import { api } from "@/lib/api-client";
 import type { LiveMessage, LivePlayer, LiveRoom } from "@/live/state";
 import { liveErrorText } from "../messages";
 import { Chat } from "./chat";
-import { Decor, Icon, Outline, Portrait } from "./crayon";
+import { Decor, Icon, Outline, Paper, Portrait } from "./crayon";
 import { PENCIL, SHEET } from "./crayon-lines";
 import { Entry, useVisitor } from "./entry";
 import { WayOut, Wordmark } from "./landing";
@@ -38,35 +38,42 @@ export function RoomScreen({ code, siteKey, planted = false }: { code: string; s
   // A room is for one game, and the page is that game's (docs/milestones/M36-36b-match.md, "One room, one game").
   if (state.at === "room") {
     if (state.room.game === "planted") return <PlantedRoom room={room} live={state.room} arrived={state.arrived} siteKey={siteKey} />;
-    return <RoomView room={room} live={state.room} arrived={state.arrived} siteKey={siteKey} />;
+    // The crayon sheet (src/app/live/crayon.tsx) is each crayon page's own: Planted's mat isn't drawn inside it.
+    return (
+      <Paper>
+        <RoomView room={room} live={state.room} arrived={state.arrived} siteKey={siteKey} />
+      </Paper>
+    );
   }
   if (planted) {
     return <PlantedGate siteKey={siteKey} code={code} state={state.at === "failed" ? { error: state.error } : state.at} onJoined={onJoined} onRetry={room.retry} />;
   }
   return (
-    <main className={styles.game}>
-      <Decor />
-      <header className={styles.ghead}>
-        <Wordmark />
-        <WayOut />
-      </header>
-      <section className={styles.screen}>
-        {state.at === "join" && (
-          <Entry siteKey={siteKey} code={code} onJoined={onJoined} />
-        )}
-        {state.at === "removed" && (
-          <div className={`${styles.col} ${styles.gone}`}>
-            <p className={styles.title}>The host removed you.</p>
-          </div>
-        )}
-        {state.at === "failed" && (
-          <div className={`${styles.col} ${styles.gone}`}>
-            <p role="alert">{state.error}</p>
-            <Btn onClick={room.retry}>Try again</Btn>
-          </div>
-        )}
-      </section>
-    </main>
+    <Paper>
+      <main className={styles.game}>
+        <Decor />
+        <header className={styles.ghead}>
+          <Wordmark />
+          <WayOut />
+        </header>
+        <section className={styles.screen}>
+          {state.at === "join" && (
+            <Entry siteKey={siteKey} code={code} onJoined={onJoined} />
+          )}
+          {state.at === "removed" && (
+            <div className={`${styles.col} ${styles.gone}`}>
+              <p className={styles.title}>The host removed you.</p>
+            </div>
+          )}
+          {state.at === "failed" && (
+            <div className={`${styles.col} ${styles.gone}`}>
+              <p role="alert">{state.error}</p>
+              <Btn onClick={room.retry}>Try again</Btn>
+            </div>
+          )}
+        </section>
+      </main>
+    </Paper>
   );
 }
 
