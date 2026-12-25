@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is merged and live (PR #365). 34e, 125 frames, the daily shop of 5 and the collection, is built overnight on the human's word (2026-12-25: "I give you permission to just do whatever's recommended and I'll review it later"; "You can do whatever you want, including merging."); it needs no database change. 34e's review fixes (Mermaid lagoon redrawn, 24 edge strips that ended mid-shape) are merged (PR #381, the human, 2026-12-25: "yes that's fine"). 34g, the human's review of the live shop (no frame moves its row's words, a preview, a catalog, rarity symbols, odds, a Shop tab, its own page heading), is built and merges on the human's word (2026-12-25: "merge"); it needs no database change.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is merged and live (PR #365). 34e, 125 frames, the daily shop of 5 and the collection, is built overnight on the human's word (2026-12-25: "I give you permission to just do whatever's recommended and I'll review it later"; "You can do whatever you want, including merging."); it needs no database change. 34e's review fixes (Mermaid lagoon redrawn, 24 edge strips that ended mid-shape) are merged (PR #381, the human, 2026-12-25: "yes that's fine"). 34g, the human's review of the live shop (no frame moves its row's words, a preview, a catalog, rarity symbols, odds, a Shop tab, its own page heading), is built and merges on the human's word (2026-12-25: "merge"); it needs no database change. 34h, the founder's frame (listed in the shop, not for sale, the human's account alone), is built with one migration and waits on the human's word to merge.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -50,6 +50,7 @@ Claude's calls, for the human to change:
 - **34d, the shop of frames:** the human, 2026-12-24: "think of frames as like whenever on leaderboard or whatever. Like right now, there's no outline that separates between like your little place in the leaderboard ranking", "You can think of some of them as like common, some of them as like legendary." So a frame goes round a player's place on a board. Its design is below.
 - **34e, the 100 frames, the daily shop and the collection:** the human judged 100 frames drawn flat (2026-12-25: "Other than that, I think we're good. We can implement it."), then, going to bed: "not all 100 are going to be available at once to buy. There's going to be a rotating shop every day. Rotating shop should have 5 frames, and it should be pretty much like random, but with odds. [...] And then just a way to equip the frames needs to be built on the site. Should be in the profile area, or like, yeah, where you have like a collection." Its own section is below.
 - **34g, the human's review of the live shop** (2026-12-25). Its own section is below.
+- **34h, the founder's frame** (2026-12-25). Its own section is below.
 
 ## Source
 - The human's words and answers above.
@@ -135,6 +136,21 @@ Answers 16 to 20 are Claude's picks (the human can change any):
 
 Who uses it: every signed-in player. What breaks without it: a framed row's name starts further right than its neighbours'; a player buys a frame without seeing it on a profile, can't tell what else exists to save for, and reads rarity only as a word.
 
+## Design (34h; the founder's frame, 2026-12-25)
+The human: "give me a founder only frame (it can be listed in the shop as unavailable to buy) i want it to have a few motifs like a manta ray i want it to look ethereal and try a few diff styles besides the basic line art one". Then, over five rounds of drawings (`docs/research/mocks/34e/founder.py` keeps every round): "i want some floral elements to it as well, and a puzzle motif. maybe in a inkwash style"; "there should be a motif to say im the creator it doesnt have to be so nail-onthehead like a crown"; "go brushstroke style, with the plor logo being on the corner bottom left and a bit bigger [...] kind of like a nice water temple/shrine the paintbrush is cool it can be kinda diagonal along the vertical edge"; "lets do moonlit shrine, and then add a bird/heron somewhere and then do more florals. the manta ray is a bit wide as well maybe have a few like a school and make it less fat". Asked whether "founder only" is their account alone: "yeah just my account u can build it".
+
+- **The drawing** is the last round's: an indigo ink-wash border of two brush sweeps, a red seal of the Plor petals on the bottom left corner, a brush along the left edge, a shrine gate under a moon, a blossom and maple branch, a school of three mantas, a stone lantern, irises, a heron, a koi, lotus, two locked puzzle pieces and drifting petals. It is frame 126, id `founder`, written out by `export.py` like the others.
+- **Not for sale:** `FOUNDER_FRAME` (`src/dabloons/frames.ts`) is never among a day's five (`rotation.ts`), so buying it is refused as not offered. The catalog lists it first, in a fold of its own, "Founder", "Not for sale"; it can be tried on there like any frame.
+- **Whose it is:** a row in `private.dabloon_purchase` at price 0, written once by the migration for the account named `jasonex64` (the human's, the site's first sign-up, read on the hosted database through the connector: two admins, of which this is one). The price rule becomes "more than 0, or the founder's frame at 0". It is worn and taken off like a bought frame.
+- **In the collection** it comes first, with a "Founder" chip where a rarity's would be, and is not counted among the 125 there are to collect.
+
+Answers 21 to 23 are Claude's picks (the human can change any):
+21. **Given by a migration to one username**, not to every admin (there are two) and not by a rule the app checks on each read. Not taken: an environment variable; a `founder` column.
+22. **No rarity**: a "Founder" chip. Not taken: a fifth rarity with its own symbol, for one frame.
+23. **The seal lies over the row's bottom left corner by about 10px and the brush about 6px past its left side**, where a narrow column cuts it. Not taken: keeping both outside the row, which shrinks the seal the human asked to be bigger.
+
+Who uses it: the human, on every board and their profile; every player sees it in the catalog. What breaks without it: nothing marks the site's maker apart from a frame anyone can buy.
+
 ## Acceptance criteria
 34a:
 - [x] The mock pays each day, the bonus and a Monday as Numbers says, with and without reduced motion, and doesn't scroll sideways at 390, 720 and 1280px: `node docs/research/mocks/34a/check.mjs <folder>` exits 0.
@@ -181,6 +197,12 @@ Who uses it: every signed-in player. What breaks without it: a framed row's name
 - [x] The catalog holds every frame under its rarity, shut until pressed, and one is previewed from it (e2e, `@visual`).
 - [x] `/shop` is headed "Shop" and `/streak` "Streak" (`e2e/headings-invites.e2e.ts`); the sidebar lists Shop after Live and a phone's bar does not (`e2e/shell.e2e.ts`).
 
+34h:
+- [x] The founder's frame is never in a day's five, over 2,000 days with every other legendary owned (`src/dabloons/rotation.test.ts`), and buying it is refused (`src/dabloons/shop.plor-app.db.test.ts`).
+- [x] A row for it at price 0 takes nothing off the balance and is worn; a player without one cannot wear it (the same file). The database takes price 0 for it alone (`supabase/tests/frame_shop.test.sql`).
+- [x] The catalog lists it under "Founder" with "Not for sale" and no button but its preview, which shows no rarity (`e2e/shop.e2e.ts`, `@visual`).
+- [x] Its row moves nothing and keeps its words at 4.5:1 in Paper and Night (`e2e/shop.e2e.ts`, with the other 125); its drawing passes `src/app/frame-art.test.ts`; `node measure.mjs F12 F12` gives 0 over 20px.
+
 ## Out of scope
 - Pay for live games: they pay through weekly missions (34f, `M34-34f-missions.md`).
 - Spins, comment frames, emotes, buying with money, trading, gifts.
@@ -201,6 +223,7 @@ Who uses it: every signed-in player. What breaks without it: a framed row's name
 | 4%, 12%, 30% | a slot's chance of a legendary, then an epic, then a rare | 34e, answer 8, Claude's overnight decision |
 | 180, 150, 120 points; 12 friends | the preview's made-up board and profile (34g) | 150 is the shop sample's (34d's mock); the rest are Claude's, 30 either side and a plausible count |
 | #2e9e5b, #2f7fd6, #8b5bd6, #d6951a | the rarity symbols' green, blue, purple and gold (34g) | Claude's call, by eye on a chip in Paper and Night; the name is beside each |
+| 0 | what the founder's frame costs (34h) | it is given: "a founder only frame" |
 | 22px | room above and below a framed row | "about 20px", the human's pick, plus the ring's 2px past it |
 | 2.4 s, 2 s, 4 s | how long the daily, all-three and weekly pop-ups stay | the mock, by eye |
 | 0.5 s | two presses closer than this are one, so a double tap buys nothing | Claude's call; Windows' default double-click time |
@@ -216,7 +239,7 @@ What that comes to: a player who finishes all three games every day makes 245 in
 5. 34d's questions, then its own section.
 
 ## Removes
-34b to 34d: nothing, no code is replaced. 34e removes `src/app/frame-art.tsx` (the eight old drawings and their shared textures, `FrameDefs` in the shell), each old frame's rules in `frame.module.css`, the `common` price, and the shop's card per tier. 34g removes the side room a framed row kept (`docs/research/mocks/34e/sides.json`, `export.py`'s `SIDES` and its side rule, `measure.mjs`'s side measuring, the side-room test in `frame-art.test.ts`), Ticket's own padding, the shop's "Shop" h2 and its "‹ Me" link.
+34b to 34d: nothing, no code is replaced. 34e removes `src/app/frame-art.tsx` (the eight old drawings and their shared textures, `FrameDefs` in the shell), each old frame's rules in `frame.module.css`, the `common` price, and the shop's card per tier. 34g removes the side room a framed row kept (`docs/research/mocks/34e/sides.json`, `export.py`'s `SIDES` and its side rule, `measure.mjs`'s side measuring, the side-room test in `frame-art.test.ts`), Ticket's own padding, the shop's "Shop" h2 and its "‹ Me" link. 34h removes nothing: the price rule is widened for one frame, no code is replaced.
 
 ---
 
@@ -232,9 +255,18 @@ What that comes to: a player who finishes all three games every day makes 245 in
 | 34e. The drawings: a row 56px tall with its own name, avatar and points classes, Ticket's stub drawn on `.pts` | The app's own row; Ticket's stub is on the row's points (`frame.module.css`) | The app marks its row up itself |
 | The drawings: some frames ask for room at their sides by eye (`margin: 0 Npx`), and Ticket for padding | No frame's rule moves or resizes its row; side art lies over what is beside it and is cut at the column's edge | 34g, the human: "i dont really want frames to shift the actual text" |
 | The drawings: Bedtime and Paper cranes tint the row 6% | No tint | Answer 13: a row keeps its theme's fill, so its words keep the theme's contrast |
+| 34h. The drawing (`founder.py`, round five) | The same, through `export.py` | No difference |
+| 34d: "nothing is free", every purchase costs more than 0 | The founder's frame alone may be a row at 0 | It is given, and a price would come off the human's balance |
 | Answer 6: "every frame is in the shop all the time", common 250 | A daily five; no common tier | The human, 2026-12-25, above |
 
 ## Evidence
+34h, 2026-12-25, in a cloud container against the local stack (the CI run and its `e2e-videos` are on the PR):
+- `npm test`: 4,023 passed. `npm run lint`, `npx tsc --noEmit`: clean. `npm run test:sql`: PASS (it first failed on "nothing is free" when the rule was widened to every frame; the rule now frees the founder's alone).
+- `npx vitest run src/dabloons/shop.plor-app.db.test.ts src/app/api/shop/routes.db.test.ts --no-file-parallelism`: passed.
+- `npx playwright test e2e/shop.e2e.ts e2e/shell.e2e.ts`: 15 passed, at phone and computer size.
+- My own renders of the catalog, the preview and Me with the frame worn were looked at on a computer and a phone size. On a phone the brush is cut at the screen's edge (answer 23).
+- Not tried: the migration's insert against a database that has the `jasonex64` account (the local stack has none, so it writes no row there).
+
 34g, 2026-12-25, in a cloud container against the local stack (the CI run and its `e2e-videos` are on the PR):
 - `npx vitest run src/app/frame-art.test.ts src/app/colors.test.ts`: passed.
 - `npx playwright test e2e/shop.e2e.ts e2e/shell.e2e.ts e2e/headings-invites.e2e.ts e2e/bio.e2e.ts`: passed at phone and computer size. The new no-shift check first failed on Ticket (its points' box, not their digits) and on a 13px sideways scroll at 390px, which is why the cut is on the columns.
@@ -270,6 +302,8 @@ What that comes to: a player who finishes all three games every day makes 245 in
 34a, https://claude.ai/artifact/9aLsPNDhMeS5m4kSGbc7Ah (private): `node docs/research/mocks/34a/check.mjs <folder>`, 2026-12-24: every line "ok", exit 0.
 
 ## Review
+34h, 2026-12-25, the `reviewer` agent on the diff. Blocking, both fixed: the catalog's note said any frame can turn up in the daily five, over a fold that never does (reworded); the PR's words were the mock's (rewritten, with what the migration changes). It found no way for another player to get or wear the frame, ran the migration's insert in a rolled-back transaction with a `jasonex64` profile (one row at 0), and re-ran the unit, SQL, database and browser tests green. Not blocking, in ROADMAP under "For M34": the row is read back after the merge; one weak test; two wordings here.
+
 
 34e, the `reviewer` agent, 2026-12-25, on `8a5ba66`: no way found to buy a frame outside today's shop, buy twice, pay the wrong price or wear one not owned; the day boundary and the rolls hold. Three blocking findings, all fixed. (1) Me's header kept the frame last chosen in the collection after a purchase in the shop changed it: stats read again now win (`src/app/me.tsx`). (2) What a drawing names (Dragon's and Cat's crayon cut-outs, the paper frames' shadow) was repeated in every row, and a copy in a page left by a link, kept but hidden, took the name from the visible rows: the names are lifted out of the pieces and put on the page once a frame (`export.py`, `src/app/frame.tsx`; `frame-art.test.ts` and the e2e hold it). (3) Many drawings stick out past their row's sides, 56px at most, and scrolled a phone sideways: `measure.mjs` now measures the sides too (`sides.json`), and each row keeps room for all but 12px of it; the e2e checks Me on a phone with all 100 and the widest worn. Also fixed: a row that could stay without its art after its page was hidden mid-load, and two wrong answer numbers in `tunables.ts`. Four smaller findings are in ROADMAP's "Next revision".
 

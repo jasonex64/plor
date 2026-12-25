@@ -5,13 +5,13 @@
 // they've bought round their own row, dearest tier first, each worn or taken off with one button.
 import { useEffect, useState } from "react";
 import { FRAME_PRICES } from "@/config/tunables";
-import { FRAMES, type FrameId } from "@/dabloons/frames";
+import { FOUNDER_FRAME, FRAMES, type FrameId } from "@/dabloons/frames";
 import type { Shop } from "@/dabloons/shop";
 import { api } from "@/lib/api-client";
 import { ButtonLink } from "./button-link";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
-import { FrameSample, TierChip } from "./shop";
+import { FrameChip, FrameSample } from "./shop";
 import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
 
@@ -36,7 +36,12 @@ export function Collection({ name, onWorn }: { name: string; onWorn: (frame: Fra
     setBusy(false);
   }
 
-  const owned = shop ? FRAMES.filter((f) => shop.owned.includes(f.id)).toSorted((a, b) => FRAME_PRICES[b.tier] - FRAME_PRICES[a.tier]) : [];
+  // The founder's frame comes first for its owner, and is not among the frames there are to collect (34h).
+  const first = (id: FrameId) => (id === FOUNDER_FRAME ? 1 : 0);
+  const owned = shop
+    ? FRAMES.filter((f) => shop.owned.includes(f.id)).toSorted((a, b) => first(b.id) - first(a.id) || FRAME_PRICES[b.tier] - FRAME_PRICES[a.tier])
+    : [];
+  const bought = owned.filter((f) => f.id !== FOUNDER_FRAME).length;
   return (
     <section id="collection" aria-label="Collection" className={kit.card}>
       <h2>Collection</h2>
@@ -48,7 +53,7 @@ export function Collection({ name, onWorn }: { name: string; onWorn: (frame: Fra
       )}
       {shop && (
         <p className={styles.note}>
-          {owned.length === 0 ? "No frames yet. A frame goes round your row on every leaderboard." : `${owned.length} of ${FRAMES.length} frames`}
+          {owned.length === 0 ? "No frames yet. A frame goes round your row on every leaderboard." : `${bought} of ${FRAMES.length - 1} frames`}
         </p>
       )}
       {owned.length > 0 && (
@@ -58,7 +63,7 @@ export function Collection({ name, onWorn }: { name: string; onWorn: (frame: Fra
               <FrameSample frame={f.id} name={name} />
               <div className={styles.act}>
                 <b>{f.name}</b>
-                <TierChip tier={f.tier} />
+                <FrameChip frame={f.id} tier={f.tier} />
                 {/* The words a button shows come first in its name, so a voice command finds it (WCAG 2.2 2.5.3). */}
                 {shop!.worn === f.id ? (
                   <button type="button" disabled={busy} onClick={() => void wear(null)}>

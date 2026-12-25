@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { FRAME_PRICES, SHOP } from "../src/config/tunables";
-import { FRAMES } from "../src/dabloons/frames";
+import { FOUNDER_FRAME, FRAMES } from "../src/dabloons/frames";
 import { todaysFrames } from "../src/dabloons/rotation";
 import { RUN, openBoard, playToEnd, signInAndPick } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
@@ -74,10 +74,21 @@ test("the coin opens today's shop: a frame is bought in two presses and worn at 
   // Every frame there is, by rarity, each rarity shut until pressed, with its price; one of them is tried on from there.
   const catalog = shop(page).getByRole("region", { name: "All frames" });
   for (const tier of ["legendary", "epic", "rare", "uncommon"] as const) {
-    const all = FRAMES.filter((f) => f.tier === tier);
+    const all = FRAMES.filter((f) => f.tier === tier && f.id !== FOUNDER_FRAME);
     await catalog.getByText(`${all.length} frames${FRAME_PRICES[tier].toLocaleString("en-US")} dabloons each`).click();
     await expect(catalog.getByRole("list", { name: new RegExp(`^${tier} frames$`, "i") }).getByRole("listitem")).toHaveCount(all.length);
   }
+  // The founder's frame is listed, to look at and try on, with nothing to buy it with (M34 34h).
+  await catalog.getByText("FounderNot for sale").click();
+  const founder = catalog.getByRole("list", { name: "Founder frames" }).getByRole("listitem");
+  await expect(founder).toHaveCount(1);
+  await expect(founder.getByText("Not for sale")).toBeVisible();
+  await expect(founder.getByRole("button")).toHaveAccessibleName("Preview Founder");
+  await founder.getByRole("button").click();
+  const own = page.getByRole("dialog", { name: "Founder" });
+  await expect(own.getByText("Legendary")).toHaveCount(0);
+  await expect(own.locator("[data-frame=founder] > span[aria-hidden]:last-child")).toHaveCount(2);
+  await page.keyboard.press("Escape");
   await expect(catalog.locator("[data-frame] > span[aria-hidden]:last-child")).toHaveCount(FRAMES.length);
   await noSideScroll(page);
   // Ocean wave's waves reach furthest past a row's sides: the preview cuts them and does not scroll sideways.
@@ -117,7 +128,7 @@ test("the coin opens today's shop: a frame is bought in two presses and worn at 
   const card = page.locator("[data-frame]").filter({ has: page.getByRole("heading", { name: `${name}${RUN}` }) }).filter({ visible: true });
   await expect(card).toHaveAttribute("data-frame", first.id);
   const collection = page.getByRole("region", { name: "Collection" }).filter({ visible: true });
-  await expect(collection.getByText(`2 of ${FRAMES.length} frames`)).toBeVisible();
+  await expect(collection.getByText(`2 of ${FRAMES.length - 1} frames`)).toBeVisible();
   await collection.getByRole("button", { name: `Wear ${second.name}` }).click();
   await expect(card).toHaveAttribute("data-frame", second.id);
   await expect(collection.getByRole("button", { name: `Wear ${first.name}` })).toBeVisible();
