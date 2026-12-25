@@ -172,21 +172,16 @@ describe.each(Object.entries(themes))("%s", (_, t) => {
     expect(ratio(rgb(t.text), over(t["soft-strong"], tinted))).toBeGreaterThanOrEqual(4.5);
   });
 
-  // A shop frame's fill (docs/milestones/M34-dabloons.md, 34d): a row's words on it, and a chip's and an avatar's on their
-  // fill over it. The fills are read from frame.module.css; circuit's own colour is checked as both of its two. What
-  // is drawn over a fill is e2e/shop.e2e.ts's.
-  it.each(FRAMES.map((f) => f.id))("text on the %s frame, and on a chip there, is at least 4.5:1", (frame) => {
+  // A shop frame with a fill of its own (docs/milestones/M34-dabloons.md, 34d and 34e): a row's words on it, and a chip's and
+  // an avatar's on their fill over it. The fills are read from frame.module.css; every other frame keeps the theme's own
+  // fill, held above. What is drawn over a fill is e2e/shop.e2e.ts's.
+  it.each(FRAMES.map((f) => f.id).filter((id) => frames.includes(`:root .framed[data-frame="${id}"]`)))("text on the %s frame, and on a chip there, is at least 4.5:1", (frame) => {
     const block = frames.slice(frames.indexOf(`:root .framed[data-frame="${frame}"]`)).split("}")[0];
-    const fill = block.match(/--frame-fill: (.+);/)![1];
-    const text = block.match(/--text: (#[0-9a-f]+);/)?.[1].replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3") ?? t.text;
-    const mix = fill.match(/color-mix\(in srgb, (.+) (\d+)%, var\(--surface\)\)/);
-    const colours = mix?.[1] === "var(--circ)" ? block.match(/light-dark\((#\w+), (#\w+)\)/)!.slice(1) : [mix?.[1] ?? fill];
-    const chip = block.match(/--chip-fill: (#[0-9a-f]+);/)?.[1] ?? t.surface;
-    for (const colour of colours) {
-      const under = mix ? hex(over(`${colour}${Math.round(Number(mix[2]) * 2.55).toString(16).padStart(2, "0")}`, t.surface)) : colour;
-      expect(ratio(rgb(text), rgb(under))).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(rgb(text), over(chip, under))).toBeGreaterThanOrEqual(4.5);
-    }
+    const fill = block.match(/--frame-fill: (#[0-9a-f]{6});/)![1];
+    const text = block.match(/--text: (#[0-9a-f]+);/)![1].replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3");
+    const chip = block.match(/--chip-fill: (#[0-9a-f]+);/)![1];
+    expect(ratio(rgb(text), rgb(fill))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(rgb(text), over(chip, fill))).toBeGreaterThanOrEqual(4.5);
   });
 
   // The streak's number on its soft pill, which sits on the phone's top bar (the background) as well as the sidebar

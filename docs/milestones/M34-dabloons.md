@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is approved, its security change included, and built (PR #365). The human said to put it live (2026-12-25: "Yeah, just make it live."); its merge, once the `migrate` job works on main, updates the live database.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is merged and live (PR #365). 34e, 125 frames, the daily shop of 5 and the collection, is built overnight on the human's word (2026-12-25: "I give you permission to just do whatever's recommended and I'll review it later"; "You can do whatever you want, including merging."); it needs no database change.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -48,6 +48,7 @@ Claude's calls, for the human to change:
 - **34b, earning:** the two tables, the daily amount, the bonus for all three, the counter and the pop-up.
 - **34c, the weekly pay.**
 - **34d, the shop of frames:** the human, 2026-12-24: "think of frames as like whenever on leaderboard or whatever. Like right now, there's no outline that separates between like your little place in the leaderboard ranking", "You can think of some of them as like common, some of them as like legendary." So a frame goes round a player's place on a board. Its design is below.
+- **34e, the 100 frames, the daily shop and the collection:** the human judged 100 frames drawn flat (2026-12-25: "Other than that, I think we're good. We can implement it."), then, going to bed: "not all 100 are going to be available at once to buy. There's going to be a rotating shop every day. Rotating shop should have 5 frames, and it should be pretty much like random, but with odds. [...] And then just a way to equip the frames needs to be built on the site. Should be in the profile area, or like, yeah, where you have like a collection." Its own section is below.
 
 ## Source
 - The human's words and answers above.
@@ -79,6 +80,31 @@ Mock: `docs/research/mocks/34d/`, playable at https://claude.ai/artifact/RKtWaYQ
 
 Claude's calls, for the human to change: no refunds; a price change later doesn't touch what was bought; the frames mock's five rarities become the three that have a price.
 
+## Design (34e; built overnight, 2026-12-25, on "just pick everything that you think is right")
+The human's words, 2026-12-25:
+> "I want the shop to be implemented, and how we're going to do it is not all 100 are going to be available at once to buy. There's going to be a rotating shop every day. Rotating shop should have 5 frames, and it should be pretty much like random, but with odds. So like X% for uncommon, rare, and legendaries to appear in the shop. And if you already own items, the way you should sort it out is like you calculate it by like percentage, starting with the highest first. So you start by calculating, oh, is there going to be a legendary? If not, okay, is it going to be an epic? That way it's like future proof and it doesn't fuck with the percentages if we add a bunch of new frames. And then just a way to equip the frames needs to be built on the site. Should be in the profile area, or like, yeah, where you have like a collection. [...] I give you permission to just do whatever's recommended and I'll review it later. So just chug along, just pick everything that you think is right."
+
+And on merging: "Yeah, just merge whatever. I'll just come back and I'll review everything in the morning. You can do whatever you want, including merging."
+
+This replaces answer 6's "every frame is in the shop all the time". On the frames themselves: "Framed rows get extra room" (a card whose text was "A row with a frame gets about 20px of space above and below, and I cap every frame's art to that"), and his notes on each batch, which the drawings in `docs/research/mocks/34e/` already hold.
+
+- **The frames.** 125 in four tiers (35 uncommon, 43 rare, 31 epic, 16 legendary): the 100 the human judged, and 25 more drawn the same night on "just for good measure, build an extra 25 frames" (`flat_h.py`, 101 to 125: Rocket launch to Treasure hoard), which the human has not seen; their themes and tiers are Claude's (answer 15). Each is a file in `src/app/frame-art/`, written with `src/dabloons/frames.ts` by `python3 docs/research/mocks/34e/export.py .` from the drawings; a page loads only the frames it shows. No frame draws more than 20px above or below its row, so a framed row has 22px there.
+- **The daily shop.** `/shop` shows five frames, the player's own five for that day (the site's day, Pacific time), none of which they had before the day began. For each of the five the tier is rolled from the dearest down: a legendary 4% of the time; if not, an epic 12% of the time; if not, a rare 30%; otherwise an uncommon. Then a frame of that tier is picked evenly from those the player lacks. The odds never depend on how many frames a tier has. A tier with nothing left gives its slot to the next cheaper one, then to a dearer one; a player with fewer than five frames left is offered those. The rolls are a hash of the player, the day and the slot, so nothing is stored and the same player sees the same five all day; a frame bought today stays in today's shop, as owned. The server refuses to sell a frame that isn't in the player's shop today.
+- **The collection.** A card on Me, under the player's header: every frame they own round their own row, dearest tier first, with "Wear" or "Wearing" (which takes it off), a count ("3 of 100 frames") and a button to the shop. The header takes the frame on or off at once. The shop links to it.
+
+Claude's overnight decisions (answers 7 to 15), with what wasn't taken:
+7. **Prices:** uncommon 500, rare 750, epic 1,250, legendary 2,000. Rare and legendary are answer 6's; the two new tiers sit between. Not taken: one price for all; cheaper tiers at 250 (no frame is common any more).
+8. **The odds:** 4%, then 12%, then 30%, else uncommon, which comes to about 4% legendary, 12% epic, 25% rare and 59% uncommon a slot, and a legendary in about one shop in five. Not taken: odds that follow how many frames a tier has (the human ruled it out); a promised legendary every so many days.
+9. **Each player has their own five.** "If you already own items" only works per player. Not taken: one shop for everyone, which would show owners frames they can't buy.
+10. **No stored shop.** The five are worked out from the player and the day. Not taken: a table of each day's offers, which needs a migration and a security change for nothing a player can see.
+11. **The eight frames of the first shop** keep their names, so what a player bought stays theirs and stays worn; their drawings are the new flat ones. Their tiers are the judged ones: Ticket and Taped note uncommon (were common), Neon and Frost epic (were rare and legendary). Nobody is charged or refunded the difference. Not taken: keeping the old drawings beside the new.
+12. **The collection is on Me**, not a page of its own, and shows only what is owned. Not taken: all 100 greyed out, which gives the shop's surprise away.
+13. **No frame changes its row's fill** but Ticket, Taped note and Neon, which the human kept as they were: a row keeps its theme's own fill and words, so every theme's contrast holds. The paper frames' faint tint was left out for that.
+15. **The 25 extra frames' themes and tiers** are Claude's: 9 uncommon, 9 rare, 4 epic, 3 legendary, all flat, none a repeat of the 100. They are in the shop with the rest; one the human dislikes is taken out of `flat_h.py` and exported again, and a player who bought it is the open question then.
+14. **The eight old drawings** (`src/app/frame-art.tsx`) are removed with their textures; nothing else used them.
+
+Who uses it: every signed-in player with dabloons. What breaks without it: the shop sells eight frames in a style the human moved on from, and a player with more than one frame can only change it on the shop page.
+
 ## Acceptance criteria
 34a:
 - [x] The mock pays each day, the bonus and a Monday as Numbers says, with and without reduced motion, and doesn't scroll sideways at 390, 720 and 1280px: `node docs/research/mocks/34a/check.mjs <folder>` exits 0.
@@ -108,6 +134,16 @@ Claude's calls, for the human to change: no refunds; a price change later doesn'
 - [x] A friend and a group member see the frame round the player's row on each board, and on their profile (db test and e2e, `@visual`).
 - [x] Every frame keeps the name and points at 4.5:1 or more in every theme (test: its fill in every theme; what is drawn over it, in Paper and Night).
 
+34e:
+- [x] The human judged the 100 frames and said to build them: "We can implement it."
+- [x] Every frame has a drawing whose rules reach no other frame or the row's fill and words, and whose named shades are its own (`src/app/frame-art.test.ts`).
+- [x] No frame draws more than 20px above or below its row (`node docs/research/mocks/34e/measure.mjs F1 F2 F3 F4 F5 F6 F7`, after each `flat_*.py` has written its preview), and none scrolls a phone sideways: a row keeps room at its sides for all but 12px of what its drawing sticks out by (`frame-art.test.ts`; e2e on Me with all 125).
+- [x] The same player gets the same five different frames all day and others the next; never one they had before the day; each slot's tier follows the odds from legendary down; an empty tier's slot goes to the next (`src/dabloons/rotation.test.ts`).
+- [x] The server sells only a frame in the player's shop today, and offers nothing owned before today (db test).
+- [x] A player buys one of today's five in two presses, wears it at once, and changes it and takes it off in the collection on Me, on a phone and a computer (e2e, `@visual`).
+- [x] A friend and a group member see a frame of each way of drawing round the player's row and on their profile (e2e, `@visual`).
+- [x] Every one of the 125 keeps the name and points at 4.5:1 or more over what it draws, in Paper and Night (e2e); the three with a fill of their own, on that fill (`src/app/colors.test.ts`).
+
 ## Out of scope
 - Pay for live games: it comes with Favorites (M33), with a daily cap, from its own question.
 - Spins, comment frames, emotes, buying with money, trading, gifts.
@@ -122,7 +158,12 @@ Claude's calls, for the human to change: no refunds; a price change later doesn'
 | 2 a week | the most weekly payments | the same |
 | 3 | scorers a board needs to pay | the same |
 | 2026-12-24 | the launch day; earlier days pay nothing | the day the ticket was approved |
-| 250, 750, 2,000 | a common, rare and legendary frame | answer 6 |
+| 750, 2,000 | a rare and a legendary frame | answer 6 |
+| 500, 1,250 | an uncommon and an epic frame | 34e, answer 7, Claude's overnight decision |
+| 5 | frames in a player's daily shop | the human, 2026-12-25: "Rotating shop should have 5 frames" |
+| 4%, 12%, 30% | a slot's chance of a legendary, then an epic, then a rare | 34e, answer 8, Claude's overnight decision |
+| 12px | how far a drawing may reach past its row's sides before the row gives it room | Claude's call: Me's header, the tightest place, is 16px from a phone's edge |
+| 22px | room above and below a framed row | "about 20px", the human's pick, plus the ring's 2px past it |
 | 2.4 s, 2 s, 4 s | how long the daily, all-three and weekly pop-ups stay | the mock, by eye |
 | 0.5 s | two presses closer than this are one, so a double tap buys nothing | Claude's call; Windows' default double-click time |
 | 620 ms, 45 ms apart; 6, 4, 10 coins | the coins' flight | the mock, by eye |
@@ -137,7 +178,7 @@ What that comes to: a player who finishes all three games every day makes 245 in
 5. 34d's questions, then its own section.
 
 ## Removes
-Nothing: no code is replaced.
+34b to 34d: nothing, no code is replaced. 34e removes `src/app/frame-art.tsx` (the eight old drawings and their shared textures, `FrameDefs` in the shell), each old frame's rules in `frame.module.css`, the `common` price, and the shop's card per tier.
 
 ---
 
@@ -150,8 +191,20 @@ Nothing: no code is replaced.
 | The frames mock: Frost's fill is 22% ice over the card | 16% | At 22% the name falls under 4.5:1 in two of the borrowed schemes (`src/app/colors.test.ts`) |
 | The shop mock: "Buy for 750?" and the rest of its words, a place badge on the sample row | The same words; no badge, and the sample's "150 points" is kept as part of the picture, hidden from screen readers | The player has no place in a shop |
 | The mock's Monday names the group, "3rd in Book club" | "3rd in a group" | A payment holds its player, reason, day and amount; a name would need a column, so a migration, and the group can be renamed or gone by the time it shows |
+| 34e. The drawings: a row 56px tall with its own name, avatar and points classes, Ticket's stub drawn on `.pts` | The app's own row; Ticket's stub is on the row's points (`frame.module.css`) | The app marks its row up itself |
+| The drawings: some frames ask for room at their sides by eye (`margin: 0 Npx`), most for none | Every row's side room is what its drawing measures past the row, less 12px (`sides.json`) | The review: a phone scrolled sideways; and the row keeps its 22px above and below |
+| The drawings: Bedtime and Paper cranes tint the row 6% | No tint | Answer 13: a row keeps its theme's fill, so its words keep the theme's contrast |
+| Answer 6: "every frame is in the shop all the time", common 250 | A daily five; no common tier | The human, 2026-12-25, above |
 
 ## Evidence
+34e, 2026-12-25, in a cloud container against the local stack:
+- `npx vitest run src/dabloons/rotation.test.ts src/app/frame-art.test.ts src/app/colors.test.ts`: passed (the rolls over 20,000 slots within a point and a half of the odds).
+- `npx vitest run --no-file-parallelism src/dabloons/shop.plor-app.db.test.ts src/app/api/shop/routes.db.test.ts`: 8 passed, as `plor_app`.
+- `npx playwright test e2e/shop.e2e.ts`: 5 passed, phone and computer size; the contrast test reads all 125 frames in Paper and Night.
+- `node docs/research/mocks/34e/measure.mjs F1 F2 F3 F4 F5 F6 F7`: `over 20px: 0`.
+- `npm test`: 90 files, 3903 passed; `npx tsc --noEmit` and `npm run lint`: clean.
+- The whole e2e suite and its videos: the PR's CI (`e2e-videos`).
+
 34d, 2026-12-24, in a cloud container against the local stack:
 - `npx vitest run src/dabloons src/app/api/shop`: `shop.plor-app.db.test.ts` buys and wears as `plor_app` itself: the price off the balance, three refusals that change nothing, two purchases at once with dabloons for one, wearing what isn't bought, and the frame on every board and profile for a friend and a group member.
 - `npx supabase test db`: 48 files, 910 tests, PASS (`frame_shop.test.sql`: `plor_app` can't change or delete a purchase; `plor_app_role.test.sql`: its two new grants and `profile.frame`).
@@ -174,6 +227,8 @@ Nothing: no code is replaced.
 34a, https://claude.ai/artifact/9aLsPNDhMeS5m4kSGbc7Ah (private): `node docs/research/mocks/34a/check.mjs <folder>`, 2026-12-24: every line "ok", exit 0.
 
 ## Review
+
+34e, the `reviewer` agent, 2026-12-25, on `8a5ba66`: no way found to buy a frame outside today's shop, buy twice, pay the wrong price or wear one not owned; the day boundary and the rolls hold. Three blocking findings, all fixed. (1) Me's header kept the frame last chosen in the collection after a purchase in the shop changed it: stats read again now win (`src/app/me.tsx`). (2) What a drawing names (Dragon's and Cat's crayon cut-outs, the paper frames' shadow) was repeated in every row, and a copy in a page left by a link, kept but hidden, took the name from the visible rows: the names are lifted out of the pieces and put on the page once a frame (`export.py`, `src/app/frame.tsx`; `frame-art.test.ts` and the e2e hold it). (3) Many drawings stick out past their row's sides, 56px at most, and scrolled a phone sideways: `measure.mjs` now measures the sides too (`sides.json`), and each row keeps room for all but 12px of it; the e2e checks Me on a phone with all 100 and the widest worn. Also fixed: a row that could stay without its art after its page was hidden mid-load, and two wrong answer numbers in `tunables.ts`. Four smaller findings are in ROADMAP's "Next revision".
 
 34d, the `reviewer` agent, 2026-12-25, on `b646098c`: no way found to spend or wear something not paid for. Two blocking findings, both fixed. (1) Frost's icicles had lost their fill, as a texture and a shade shared a name: each has its own, and `src/app/frame-art.test.ts` fails if two share one. (2) No test saw a frame on today's board: now `src/app/api/leaderboard/today/route.db.test.ts` and `e2e/shop.e2e.ts`. Also fixed, as buying can't be undone: a double tap counted as both presses. The rest are in ROADMAP's "Next revision".
 

@@ -1,5 +1,5 @@
-// The shop of frames (docs/milestones/M34-dabloons.md, 34d): a frame is bought once, for its tier's price, with dabloons the
-// player has, and worn at once; one is worn at a time. The browser sends only a frame's name.
+// The shop of frames (docs/milestones/M34-dabloons.md, 34d and 34e): a frame is bought once, on a day it is offered, for its
+// tier's price, with dabloons the player has, and worn at once; one is worn at a time. The browser sends only a frame's name.
 import type { Pool } from "pg";
 import { FRAME_PRICES } from "@/config/tunables";
 import type { Db } from "@/lib/db";
@@ -7,24 +7,28 @@ import { AppError } from "@/lib/http";
 import { log } from "@/lib/log";
 import { STATUS } from "@/lib/status";
 import { FRAMES, type FrameId } from "./frames";
+import { todaysFrames } from "./rotation";
 
 // A player's dabloons, as SQL: every payment less every purchase. player is a SQL expression, never player input.
 export const balanceSql = (player: string) =>
   `((select coalesce(sum(l.amount), 0) from private.dabloon_ledger l where l.user_id = ${player})
     - (select coalesce(sum(b.price), 0) from private.dabloon_purchase b where b.user_id = ${player}))::int`;
 
-// owned: the frames bought, first bought first; worn: the one shown round the player's rows, or none.
-export type Shop = { balance: number; owned: FrameId[]; worn: FrameId | null };
+// owned: the frames bought, first bought first; worn: the one shown round the player's rows, or none; today: the frames
+// the player may buy today (src/dabloons/rotation.ts), those bought today still among them.
+export type Shop = { balance: number; owned: FrameId[]; worn: FrameId | null; today: FrameId[] };
 
 export async function getShop(db: Db, userId: string): Promise<Shop> {
-  const { rows } = await db.query<Shop>(
-    `select ${balanceSql("p.user_id")} as balance, p.frame as worn,
-            array(select b.frame from private.dabloon_purchase b where b.user_id = p.user_id order by b.created_at, b.frame) as owned
+  const { rows } = await db.query<Omit<Shop, "today"> & { day: string; before: FrameId[] }>(
+    `select ${balanceSql("p.user_id")} as balance, p.frame as worn, private.today()::text as day,
+            array(select b.frame from private.dabloon_purchase b where b.user_id = p.user_id order by b.created_at, b.frame) as owned,
+            array(select b.frame from private.dabloon_purchase b where b.user_id = p.user_id and private.day_of(b.created_at) < private.today()) as before
      from private.profile p where p.user_id = $1`,
     [userId],
   );
   if (!rows[0]) throw new AppError("no_profile", STATUS.conflict);
-  return rows[0];
+  const { day, before, ...shop } = rows[0];
+  return { ...shop, today: todaysFrames(userId, day, before) };
 }
 
 function readFrame(input: unknown) {
@@ -42,7 +46,8 @@ export async function buyFrame(pool: Pool, userId: string, input: unknown): Prom
   try {
     await client.query("begin");
     await client.query("select from private.profile where user_id = $1 for no key update", [userId]);
-    const { balance, owned } = await getShop(client, userId);
+    const { balance, owned, today } = await getShop(client, userId);
+    if (!today.includes(frame.id)) throw new AppError("frame_not_offered", STATUS.conflict);
     if (owned.includes(frame.id)) throw new AppError("frame_owned", STATUS.conflict);
     const price = FRAME_PRICES[frame.tier];
     if (balance < price) throw new AppError("not_enough_dabloons", STATUS.conflict);

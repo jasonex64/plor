@@ -30,7 +30,7 @@ const TABS = [
   { name: "Live", path: "/live", sections: ["Biggest Fan", "Planted", "Join a room"] },
   { name: "Friends", path: "/friends", sections: ["Friends today", "Friends leaderboard", "Find a player", "Your friends"] },
   { name: "Groups", path: "/groups", sections: ["Groups"] },
-  { name: "Me", path: "/me", sections: ["All games", "Calendar", GAME.name, SUBSTRINGS.name, LETTER_VALUES.name] },
+  { name: "Me", path: "/me", sections: ["Collection", "All games", "Calendar", GAME.name, SUBSTRINGS.name, LETTER_VALUES.name] },
 ];
 
 // A signed-in player in a fresh browser of the given size, with every request recorded.
