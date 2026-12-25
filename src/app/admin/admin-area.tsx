@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { DayView } from "@/admin/puzzles";
 import type { SubstringDayView } from "@/admin/substring-sets";
-import type { ReportedComment } from "@/admin/reports";
+import type { ReportedComment, ReportedProfile } from "@/admin/reports";
 import { api } from "@/lib/api-client";
 import { ButtonLink } from "../button-link";
 import kit from "../kit.module.css";
@@ -31,10 +31,10 @@ import { warningOf, tomorrowOf, type Tomorrow } from "./tomorrow";
 
 export type AdminPage = "puzzles" | "reports" | "lists" | "live" | "base" | "kit";
 
-// What waits for the admin: drafted days not yet approved (and the first), reported comments (and
-// when the first was reported), the approved days after today (and the last), and whether tomorrow has a puzzle
+// What waits for the admin: drafted days not yet approved (and the first), reported comments and
+// profiles (when each was first reported, the oldest first), the approved days after today (and the last), and whether tomorrow has a puzzle
 // (14b-6f), and the researched lists nobody has looked through (M23 23b-2).
-type Counts = { toApprove: string[]; ahead: string[]; reports: ReportedComment[]; unseen: number; tomorrow: Tomorrow };
+type Counts = { toApprove: string[]; ahead: string[]; reports: string[]; unseen: number; tomorrow: Tomorrow };
 
 const TO_DO: { page: AdminPage; name: string; count: (c: Counts) => number }[] = [
   { page: "puzzles", name: "Puzzles", count: (c) => c.toApprove.length },
@@ -56,7 +56,7 @@ function useCounts(): { counts: Counts | null; error: string | null; refresh: ()
   const refresh = useCallback(() => {
     Promise.all([
       api<{ today: string; days: DayView[]; substringDays: SubstringDayView[] }>("/api/admin/puzzles", { method: "GET" }),
-      api<{ reports: ReportedComment[] }>("/api/admin/reports", { method: "GET" }),
+      api<{ reports: ReportedComment[]; profiles: ReportedProfile[] }>("/api/admin/reports", { method: "GET" }),
       api<{ lists: { seen: string | null }[] }>("/api/admin/lists", { method: "GET" }),
     ]).then(
       ([puzzles, reports, lists]) => {
@@ -65,7 +65,7 @@ function useCounts(): { counts: Counts | null; error: string | null; refresh: ()
           // Both games' days, so a drafted game 2 day can't sit unnoticed (M16 16c-2).
           toApprove: [...dates((d) => hasDraft(d) && !isApproved(d)), ...puzzles.substringDays.filter((d) => d.draft !== null && d.live === null).map((d) => d.date)].sort(),
           ahead: dates((d) => isApproved(d) && d.date > puzzles.today),
-          reports: reports.reports,
+          reports: [...reports.reports, ...reports.profiles].map((r) => r.firstReportedAt).sort(),
           unseen: lists.lists.filter((l) => !l.seen).length,
           tomorrow: tomorrowOf(puzzles.today, puzzles.days),
         });
@@ -253,8 +253,8 @@ function NeedsYou({ counts }: { counts: Counts }) {
     {
       href: "/admin/reports",
       n: counts.reports.length,
-      what: counts.reports.length === 1 ? "reported comment" : "reported comments",
-      more: first ? `First reported ${whenText(first.firstReportedAt)}` : "None",
+      what: counts.reports.length === 1 ? "report to look at" : "reports to look at",
+      more: first ? `First reported ${whenText(first)}` : "None",
     },
     {
       href: "/admin/lists",

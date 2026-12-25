@@ -28,10 +28,14 @@ test.afterAll(async () => {
 const TABS = [
   { name: "Today", path: "/", sections: [GAME.name, "Leaderboard", "Feed"] },
   { name: "Live", path: "/live", sections: ["Biggest Fan", "Planted", "Join a room"] },
+  { name: "Missions", path: "/missions", sections: ["Missions"], wide: true },
   { name: "Friends", path: "/friends", sections: ["Friends today", "Friends leaderboard", "Find a player", "Your friends"] },
   { name: "Groups", path: "/groups", sections: ["Groups"] },
   { name: "Me", path: "/me", sections: ["Collection", "All games", "Calendar", GAME.name, SUBSTRINGS.name, LETTER_VALUES.name] },
 ];
+
+// The tabs a phone's bar has: Missions is only in the sidebar (docs/milestones/M34-34f-missions.md).
+const PHONE_TABS = TABS.filter((t) => !t.wide);
 
 // A signed-in player in a fresh browser of the given size, with every request recorded.
 async function player(browser: Browser, name: string, viewport: { width: number; height: number }) {
@@ -56,11 +60,11 @@ const sections = (page: Page) =>
 
 test("a phone gets a bottom tab bar, and each tab holds its sections", async ({ browser }) => {
   const { page, requests, nav } = await player(browser, "sa", { width: 360, height: 800 });
-  await expect(nav.getByRole("link")).toHaveText(TABS.map((t) => t.name));
+  await expect(nav.getByRole("link")).toHaveText(PHONE_TABS.map((t) => t.name));
   // Along the bottom edge and the full width a fixed bar gets (fixed-width.ts): a tab bar, not a sidebar.
   const box = (await nav.boundingBox())!;
   expect([box.x, box.width, box.y + box.height]).toEqual([0, await fixedWidth(page), 800]);
-  for (const tab of TABS) {
+  for (const tab of PHONE_TABS) {
     await nav.getByRole("link", { name: tab.name }).click();
     await expect(page).toHaveURL(tab.path);
     await expect(nav.locator("[aria-current]")).toHaveCount(1);
@@ -280,7 +284,7 @@ test("every tab shows the focus ring from the keyboard", async ({ browser }) => 
     const wide = viewport.width >= 768;
     // Beside it the dabloons' (docs/milestones/M34-dabloons.md, 34d), which takes no focus until the total has been read.
     if (wide) await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "0 dabloons" })).toBeVisible();
-    const expected = (wide ? ["0 day streak, Seed", "0 dabloons"] : []).concat(TABS.map((t) => t.name), wide ? ["Admin", "Settings"] : []);
+    const expected = (wide ? ["0 day streak, Seed", "0 dabloons"] : []).concat((wide ? TABS : PHONE_TABS).map((t) => t.name), wide ? ["Admin", "Settings"] : []);
     const accent = await page.evaluate(() => {
       const probe = document.createElement("span");
       probe.style.color = "var(--accent)";

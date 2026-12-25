@@ -88,8 +88,8 @@ export default function Privacy() {
         </li>
         <li>
           <strong>Lookup counts:</strong> to stop anyone listing usernames, we count how many times each signed-in
-          player looks up a username that isn&apos;t their own or a friend&apos;s, and how many friend requests and
-          group invites to players who aren&apos;t their friends they send, in an hour. We count by a scrambled form of your account&apos;s ID. An entry stops counting after an
+          player looks up a username that isn&apos;t their own or a friend&apos;s, and how many friend requests, profile
+          reports and group invites to players who aren&apos;t their friends they send, in an hour. We count by a scrambled form of your account&apos;s ID. An entry stops counting after an
           hour, and is deleted the next time anyone&apos;s lookup is counted after that.
         </li>
         <li>
@@ -109,6 +109,12 @@ export default function Privacy() {
         <li>
           <strong>Deleted comments:</strong> if an admin deletes one of your comments after it was reported, we keep
           its text, and which admin deleted it, until you delete your account.
+        </li>
+        {/* docs/milestones/M39-report-a-profile.md: private.profile_report and private.profile_decision. */}
+        <li>
+          <strong>Reported profiles:</strong> if you report a player&apos;s profile, we keep that you did until an admin has
+          looked at it; the player isn&apos;t told. An admin can clear a reported profile&apos;s display name and bio. We keep what
+          they said, what was decided and which admin decided it, until that player deletes their account.
         </li>
         <li>
           <strong>Sign-in cookies:</strong> they keep you signed in. Also the guest cookie above, which lasts until you

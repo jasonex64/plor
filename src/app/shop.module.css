@@ -5,12 +5,6 @@
   gap: 16px;
 }
 
-.heading {
-  margin: 0;
-  font-size: var(--text-heading);
-  line-height: 1.1;
-}
-
 /* The frames, two or more to a row where there is room, clear of the card's edges by what the art draws past its row
    (docs/research/mocks/34d/index.html). */
 .goods {

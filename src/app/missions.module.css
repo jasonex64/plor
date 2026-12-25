@@ -1,0 +1,77 @@
+/* /missions (docs/milestones/M34-34f-missions.md), its cards spaced as the shop's page is (shop.module.css). */
+.missions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* The way between the coin's two pages on a phone; the sidebar has it from 768px (shell.tsx). */
+@media (min-width: 768px) {
+  /* Over the strip's own display (leaderboard.module.css), whatever order the CSS loads in. */
+  nav.tabs {
+    display: none;
+  }
+}
+
+.tab {
+  text-decoration: none;
+}
+
+.note {
+  color: var(--muted);
+  font-size: var(--text-note);
+}
+
+/* A long mission on a narrow phone takes two lines, and its pay stays whole beside it. */
+.mission > :last-child {
+  flex: none;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--text-note);
+}
+
+/* How far a mission is, said by the words beside it. */
+.bar {
+  flex: 1;
+  max-width: 160px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--fill);
+}
+
+.bar::before {
+  content: "";
+  display: block;
+  width: calc(var(--part) * 100%);
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.link {
+  margin: 0 0 16px;
+}
+
+.link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.unread {
+  visibility: hidden;
+}
