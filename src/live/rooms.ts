@@ -9,7 +9,8 @@ import { newGuestToken } from "@/lib/guest-token";
 import { AppError } from "@/lib/http";
 import { log } from "@/lib/log";
 import { STATUS } from "@/lib/status";
-import { DEFAULTS, type AnySettings, type Game } from "./games";
+import type { Game } from "./game-ids";
+import { DEFAULTS, type AnySettings } from "./games";
 import type { Drawing, LiveDrawings, LiveMessage, LivePlayer, LiveRoom } from "./state";
 
 // Who is asking: the seat token's hash, and the signed-in player's user ID, if any.

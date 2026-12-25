@@ -104,6 +104,28 @@ test("a closed week's two payments show together, with the place on each board",
   expect(await (await collected).json()).toMatchObject({ balance: 110, unseen: [] });
 });
 
+test("a week's missions show together, each by its name", { tag: "@visual" }, async ({ page }, { project }) => {
+  await page.goto("/");
+  const name = `dq${project.name[0]}`;
+  await signInAndPick(page, name);
+  await expect(counter(page, 0)).toBeVisible();
+  await DB.query(
+    `insert into private.dabloon_ledger (user_id, reason, day, amount)
+     select u.id, p.reason, date_trunc('week', private.today()::timestamp)::date - p.ago, p.amount
+     from auth.users u, (values (1, 'mission_win', 7, 50), (2, 'mission_two', 0, 30), (3, 'mission_full', 0, 50)) p(n, reason, ago, amount) where u.email = $1 order by p.n`,
+    [`${RUN}-${name}@example.test`],
+  );
+  await page.reload();
+  // Another week's is a pop-up of its own.
+  await expect(popup(page)).toContainText("You got 50 dabloons: mission done, Win a live game.");
+  await page.getByText("+50", { exact: true }).first().click();
+  await expect(popup(page)).toContainText("You got 80 dabloons: missions done, Finish 2 live games and Finish a live game with 5 or more players.");
+  await expect(page.getByText("+80", { exact: true })).toBeInViewport({ ratio: 1 });
+  // It stays 4 s and its last coin lands about 1 s later (docs/milestones/M34-dabloons.md, Numbers).
+  await expect(popup(page)).toHaveCount(0, { timeout: 10_000 });
+  await expect(counter(page, 130)).toBeVisible();
+});
+
 // It waits for the player: not in a tab out of view, nor under a game, which covers the counter. One cut short comes back.
 test("a payment waits while the tab is out of view or a game is in play, and shows again if it was cut short", async ({ page }) => {
   // Playwright's pages always count as in view, so the test says when this one isn't.

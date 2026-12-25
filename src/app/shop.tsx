@@ -14,6 +14,7 @@ import { Coin } from "./dabloons";
 import { FrameArt, framed } from "./frame";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
+import { CoinTabs } from "./missions";
 import { useOpen } from "./open";
 import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
@@ -108,7 +109,7 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
 
   return (
     <section aria-label="Shop" className={styles.shop}>
-      <h2 className={styles.heading}>Shop</h2>
+      <CoinTabs here="/shop" />
       {error && <p role="alert">{error}</p>}
       {!shop && !error && (
         <Skeleton label="Loading the shop">
@@ -119,7 +120,7 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
       )}
       {shop && (
         <section aria-label="Today's frames" className={kit.card}>
-          <h3>Today&apos;s frames</h3>
+          <h2>Today&apos;s frames</h2>
           <p className={styles.note}>
             {shop.today.length > 0 ? "New frames every day." : "You have every frame."}
           </p>

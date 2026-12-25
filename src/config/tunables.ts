@@ -326,6 +326,10 @@ export const ALBUM_STEP_POINTS = [100, 175, 250] as const;
 // weeklyPlayers players who scored. from: the launch day, the day M34 was approved; earlier days pay nothing.
 export const DABLOONS = { from: "2026-12-24", daily: [10, 15, 20, 25, 30, 35, 40], allGames: 10, weekly: [100, 60, 40, 10], weeklyPlayers: 3 } as const;
 
+// A week's three missions (docs/milestones/M34-34f-missions.md, Numbers): what each pays, by its kind, and how many players
+// make a full room.
+export const MISSIONS = { pay: { play: 30, game: 40, stretch: 50 }, fullRoom: 5 } as const;
+
 // What a frame costs in the shop, by its tier, cheapest first (docs/milestones/M34-dabloons.md, 34d and 34e; human, 2026-12-24:
 // "All recommendations." for 250, 750 and 2,000; uncommon and epic are 34e's answer 7).
 export const FRAME_PRICES = { uncommon: 500, rare: 750, epic: 1250, legendary: 2000 } as const;
