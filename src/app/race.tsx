@@ -1,16 +1,16 @@
 "use client";
 
-// A week's race on the leaderboard's Graph view, and its table (docs/milestones/M14-14b-14-leaderboard-graph.md):
+// A week's race on the leaderboard's Graph view, and its numbers as a table (docs/milestones/M14-14b-14-leaderboard-graph.md):
 // every player's running total on each day that's over. The graph is drawn at the width it shows at, so its 12px text
 // stays 12px; a tap or click anywhere picks the nearest line on that day (answer 24). The table is the graph's long
-// description, open to everyone (WAI Complex Images, "Long descriptions"; answer 17).
+// description (WAI Complex Images, "Long descriptions"; answer 17), kept for screen readers alone since Show standings
+// took its place on the page (M34 34i).
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Week } from "@/friends/leaderboard";
 import { layout, running, summary, type RacePlayer } from "./race-layout";
 import { useMinWidth } from "./min-width";
 import styles from "./race.module.css";
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const players = (week: Week): RacePlayer[] =>
   week.entries.map((e) => ({ key: e.username, name: e.you ? "You" : e.name, you: e.you, daily: e.daily }));
@@ -97,13 +97,15 @@ export function Race({ label, week, picked, onPick }: { label: string; week: Wee
   );
 }
 
-// The running totals by place, a dash on a day the viewer is still playing (answer 28); it scrolls inside its own box
-// with the names held at its left (answer 20).
-export function RaceTable({ label, week, picked }: { label: string; week: Week; picked: string | null }) {
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+// The running totals by place, a dash on a day the viewer is still playing (answer 28): what the graph draws, as text.
+export function RaceTable({ label, week }: { label: string; week: Week }) {
   return (
-    <div className={styles.scroll}>
-      <table className={styles.table}>
-        <caption className="sr-only">{label}, running totals by day</caption>
+    // A table keeps its cells' width whatever its own is set to, so the box around it is what is hidden.
+    <div className="sr-only">
+      <table>
+        <caption>{label}, running totals by day</caption>
         <thead>
           <tr>
             <th scope="col">Player</th>
@@ -116,7 +118,7 @@ export function RaceTable({ label, week, picked }: { label: string; week: Week; 
         </thead>
         <tbody>
           {week.entries.map((e) => (
-            <tr key={e.username} className={e.you ? styles.yourRow : e.username === picked ? styles.foundRow : undefined}>
+            <tr key={e.username}>
               <th scope="row">{e.you ? "You" : e.name}</th>
               {running(e.daily).map((sum, i) => (
                 <td key={i}>{week.hidden.includes(i) ? "–" : sum}</td>

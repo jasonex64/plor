@@ -11,7 +11,7 @@ afterAll(() => roots.forEach((r) => rmSync(r, { recursive: true, force: true }))
 // The categories the day asks, in a file of this test's own (13f-4c: not the repo's data/categories.json).
 const CATS = join(mkdtempSync(join(tmpdir(), "plor-categories-")), "categories.json");
 roots.push(join(CATS, ".."));
-writeFileSync(CATS, JSON.stringify(["animal", "fruit", "color", "country", "metal", "sport", "body_part"].map((key, i) => ({ key, name: key, source: "wikidata", root: `Q${i + 1}` }))));
+writeFileSync(CATS, JSON.stringify(["animal", "fruit", "color", "country", "metal", "sport", "body_part"].map((key) => ({ key, name: key, source: "research", root: key }))));
 
 // A content root holding the given files.
 function root(files: Record<string, string>): string {
