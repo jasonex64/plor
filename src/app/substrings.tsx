@@ -140,15 +140,9 @@ export function SubstringsScreen({
   const card = (
     <section aria-label={SUBSTRINGS.name} className={`${kit.card} ${gameColour(SUBSTRINGS.id)} ${inFrame ? styles.onPaper : styles.onSheet}`}>
       {/* Once the run is over, the top of the card is Today's: the band and the big score, as Offbeat's screen is
-          (docs/milestones/M20-design-rules-and-clean-up.md, answer 55). */}
+          (docs/milestones/M20-design-rules-and-clean-up.md, answer 55); the score is in Results, over what made it. */}
       {over && !inFrame ? (
-        <>
-          <Band game={SUBSTRINGS} date={run!.date} />
-          <div className={styles.big}>
-            <BigScore points={run!.score!.total} />
-            <Drawing of="rays" />
-          </div>
-        </>
+        <Band game={SUBSTRINGS} date={run!.date} />
       ) : run?.status === "not_started" ? (
         // Before the run the card opens with the band too, as Offbeat's does (answer 83).
         <Band game={SUBSTRINGS} date={run.date} />
@@ -361,6 +355,15 @@ function Standing({ standing }: { standing: NonNullable<SubstringRun["standing"]
   );
 }
 
+// A round's points at its row's end, "+75", read as "75 points".
+function Points({ points }: { points: number }) {
+  return (
+    <span role="img" aria-label={`${points} points`} className={styles.points}>
+      +{points}
+    </span>
+  );
+}
+
 // share: a signed-in player's result has Share; a guest's has none, as before 16f-3 (e2e/guest-play.e2e.ts), until the human
 // says a guest's should.
 // focus: coming from round 7's sentence, whose See results had focus and is gone with the frame (WCAG 2.2 2.4.3), as game 1's
@@ -372,32 +375,48 @@ function Results({ run, focus, share }: { run: SubstringRun; focus: boolean; sha
     if (focus) heading.current!.focus();
   }, [focus]);
   const bonusWords = run.rounds.filter((round) => round.bonus > 0).length;
+  // Two parts, side by side once the card is wide enough: the score and what made it, then the rounds (the human,
+  // 2026-12-25: "the points being same text as the word and the unused space"). The big number is the total, so the lines
+  // under it don't say it again.
   return (
-    <>
-      <h3 ref={heading} tabIndex={-1} className={styles.heading}>
-        Your score
-      </h3>
-      <dl className={styles.score}>
-        <dt>Words</dt>
-        <dd>{score.words}</dd>
-        <dt>Bonus letter {run.bonusLetter}, in {bonusWords === 1 ? "1 word" : `${bonusWords} words`}</dt>
-        <dd>{score.bonus}</dd>
-        <dt>Different letters, {score.used.length} of {ALPHABET.length}</dt>
-        <dd>{score.letters}</dd>
-        <dt>Total</dt>
-        <dd className={styles.total}>{score.total}</dd>
-      </dl>
-      {run.standing && <Standing standing={run.standing} />}
-      {share && <ShareResult text={substringShareText(run)} />}
-      <h3 className={styles.heading}>Your rounds</h3>
-      <ol aria-label="Your rounds" className={styles.results}>
-        {run.rounds.map((round) => (
-          <li key={round.letters}>
-            <span className={`${kit.chip} ${styles.fragment}`}>{round.letters}</span> {round.word === null ? "Missed" : `${round.word}, ${scored(round)}`}
-            {round.examples.length > 0 && <p className={styles.examples}>You could have played {round.examples.join(", ")}</p>}
-          </li>
-        ))}
-      </ol>
-    </>
+    <div className={styles.result}>
+      <div>
+        <h3 ref={heading} tabIndex={-1} className={styles.heading}>
+          Your score
+        </h3>
+        <div className={styles.big}>
+          <BigScore points={score.total} />
+          <Drawing of="rays" />
+        </div>
+        <dl className={styles.score}>
+          <dt>Words</dt>
+          <dd>{score.words}</dd>
+          <dt>Bonus letter {run.bonusLetter}, in {bonusWords === 1 ? "1 word" : `${bonusWords} words`}</dt>
+          <dd>{score.bonus}</dd>
+          <dt>Different letters, {score.used.length} of {ALPHABET.length}</dt>
+          <dd>{score.letters}</dd>
+        </dl>
+        {run.standing && <Standing standing={run.standing} />}
+        {share && <ShareResult text={substringShareText(run)} />}
+      </div>
+      <div>
+        <h3 className={styles.heading}>Your rounds</h3>
+        <ol aria-label="Your rounds" className={styles.results}>
+          {run.rounds.map((round) => (
+            <li key={round.letters}>
+              <span className={`${kit.chip} ${styles.fragment}`}>{round.letters}</span>{" "}
+              {round.word === null ? <span className={styles.none}>Missed</span> : <b className={styles.word}>{round.word}</b>}{" "}
+              {round.word !== null && <Points points={round.points + round.bonus} />}
+              {round.bonus > 0 && (
+                <p className={styles.under}>
+                  {round.points} and {round.bonus} for the bonus letter
+                </p>
+              )}
+              {round.examples.length > 0 && <p className={styles.under}>You could have played {round.examples.join(", ")}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
   );
 }
