@@ -1,13 +1,15 @@
-"""python3 export.py <repo root>: writes the frames into the app, src/dabloons/frames.ts (id, name, tier, in the shop's order)
+"""python3 export.py <repo root>: writes the frames into the app, src/dabloons/frames.ts (id, name, tier, in the shop's order, the founder's last)
 and src/app/frame-art/<id>.json (each frame's CSS, the HTML laid over its row, and what that names). Run it from this folder after changing a frame.
 The eight frames the first shop sold keep their ids, so what a player bought stays theirs."""
 import json, re, sys, os
-import flat_a, flat_b, flat_c, flat_d, flat_e, flat_g, flat_h
+import flat_a, flat_b, flat_c, flat_d, flat_e, flat_g, flat_h, founder
 
 OLD = {'Vines': 'vines', 'Frost': 'frost', 'Gilded': 'gilded', 'Neon': 'neon', 'Ticket': 'ticket', 'Taped note': 'tape', 'Molten': 'molten', 'Circuit': 'circuit'}
 ORDER = ['uncommon', 'rare', 'epic', 'legendary']
 frames = [x for x in flat_a.FRAMES + flat_b.FRAMES + flat_c.FRAMES + flat_d.FRAMES + flat_e.FRAMES + flat_g.FRAMES + flat_h.FRAMES if x['no'] != '1b']
 assert len(frames) == 125
+# The founder's frame (34h): the last one, never for sale (src/dabloons/frames.ts, FOUNDER_FRAME).
+frames.append(dict(founder.I4FRAMES[0], name='Founder'))
 art, rows = {}, []
 for x in frames:
     aid = OLD.get(x['name']) or re.sub('[^a-z]', '', x['name'].lower())[:20]
@@ -61,5 +63,9 @@ export const FRAMES = [
 {lines}
 ] as const satisfies readonly {{ id: string; name: string; tier: Tier }}[];
 export type FrameId = (typeof FRAMES)[number]["id"];
+
+// The founder's frame (docs/milestones/M34-dabloons.md, 34h): shown in the shop, never offered or sold. Its one owner has
+// it by a row the 34h migration wrote (supabase/migrations/20261225230000_founder_frame.sql).
+export const FOUNDER_FRAME: FrameId = "founder";
 ''')
 print(len(art), 'frames,', sum(len(v['css']) + len(v['html']) for v in art.values()), 'bytes of art')

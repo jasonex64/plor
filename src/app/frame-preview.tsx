@@ -10,7 +10,7 @@ import { useBackdropClose } from "./backdrop";
 import { FrameArt, framed } from "./frame";
 import styles from "./frame-preview.module.css";
 import kit from "./kit.module.css";
-import { TierChip } from "./shop";
+import { FrameChip } from "./shop";
 
 // The made-up players a sample board has above and below the player's own row, and its points: the shop's sample row has
 // 150 (docs/research/mocks/34d/index.html), the others 30 either side of it (docs/milestones/M34-dabloons.md, 34g, Numbers).
@@ -39,7 +39,7 @@ export function FramePreview({ frame, name, onClose }: { frame: FrameId | null; 
             <h2 id={title} className={styles.title}>
               {shown.name}
             </h2>
-            <TierChip tier={shown.tier} />
+            <FrameChip frame={shown.id} tier={shown.tier} />
             <button type="button" className={kit.close} aria-label="Close" onClick={close}>
               ×
             </button>

@@ -6,7 +6,7 @@
 // has bought is worn from the collection on Me (collection.tsx).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FRAME_PRICES, SHOP } from "@/config/tunables";
-import { FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
+import { FOUNDER_FRAME, FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
 import { ButtonLink } from "./button-link";
 import type { Shop } from "@/dabloons/shop";
 import { api } from "@/lib/api-client";
@@ -45,6 +45,12 @@ export function TierChip({ tier, named = true, children }: { tier: Tier; named?:
       {children}
     </span>
   );
+}
+
+// The founder's frame has no rarity and no price: its chip says so wherever a rarity's would be (34h; the human,
+// 2026-12-25: "a founder only frame (it can be listed in the shop as unavailable to buy)").
+export function FrameChip({ frame, tier }: { frame: FrameId; tier: Tier }) {
+  return frame === FOUNDER_FRAME ? <span className={kit.chip}>Founder</span> : <TierChip tier={tier} />;
 }
 
 // The catalog's order, the dearest first, as the day's roll goes (rotation.ts).
@@ -211,8 +217,19 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
         <section aria-label="All frames" className={kit.card}>
           <h2>All frames</h2>
           <p className={styles.note}>Any of these can turn up in your daily {SHOP.slots}.</p>
+          <Folded title="Founder" inCard chip={<span className={kit.chip}>Not for sale</span>}>
+            <ul className={styles.goods} aria-label="Founder frames">
+              <li>
+                {sample(FOUNDER_FRAME, "Founder")}
+                <div className={styles.act}>
+                  <b>Founder</b>
+                  <span className={kit.chip}>{shop.owned.includes(FOUNDER_FRAME) ? "Owned" : "Not for sale"}</span>
+                </div>
+              </li>
+            </ul>
+          </Folded>
           {TIERS.map((tier) => {
-            const all = FRAMES.filter((f) => f.tier === tier);
+            const all = FRAMES.filter((f) => f.tier === tier && f.id !== FOUNDER_FRAME);
             return (
               <Folded
                 key={tier}

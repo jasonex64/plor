@@ -130,5 +130,10 @@ export const FRAMES = [
   { id: "retrotv", name: "Retro TV", tier: "rare" },
   { id: "greenhouse", name: "Greenhouse", tier: "uncommon" },
   { id: "treasurehoard", name: "Treasure hoard", tier: "legendary" },
+  { id: "founder", name: "Founder", tier: "legendary" },
 ] as const satisfies readonly { id: string; name: string; tier: Tier }[];
 export type FrameId = (typeof FRAMES)[number]["id"];
+
+// The founder's frame (docs/milestones/M34-dabloons.md, 34h): shown in the shop, never offered or sold. Its one owner has
+// it by a row the 34h migration wrote (supabase/migrations/20261225230000_founder_frame.sql).
+export const FOUNDER_FRAME: FrameId = "founder";
