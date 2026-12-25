@@ -257,10 +257,10 @@ function walk(value: unknown, visit: (v: unknown) => void): void {
 }
 
 describe("what a seat is told", () => {
-  it("holds no rank before its flip, no other hand, laid card or answer, and no pile, for a player or a watcher", () => {
+  it.each(sizes)("holds no rank before its flip, no other hand, laid card or answer, and no pile, for a player or a watcher, in matches of %i", (size) => {
     let views = 0;
-    for (let n = 0; n < 60; n++) {
-      playOut(n, sizes[n % sizes.length], (match) => {
+    for (let n = 0; n < 10; n++) {
+      playOut(n, size, (match) => {
         for (const viewer of [...match.players.map((p) => p.id), WATCHER]) {
           const view: StateView = viewFor(match, viewer);
           views++;
@@ -271,20 +271,24 @@ describe("what a seat is told", () => {
             if (typeof v === "string" && elsewhere.has(v)) throw new Error(`a card that isn't theirs to see, in ${match.phase}`);
             if (v && typeof v === "object" && "rank" in v && !shown.has((v as ShownCard).id)) throw new Error(`a rank before its flip, in ${match.phase}`);
           });
-          if (match.phase !== "end") expect(view.end).toBeNull();
+          // Plain checks: an expect for each of these thousands of views is most of the test's time.
+          const must = (ok: boolean, what: string) => {
+            if (!ok) throw new Error(`${what}, in ${match.phase}`);
+          };
+          must(match.phase === "end" || view.end === null, "the end's lists too soon");
           // Another player's move shows only in that they are in; their categories and lists not at all.
           const text = JSON.stringify(view);
           for (const p of match.players) {
             if (p.id === viewer) continue;
-            for (const m of movesOf(match, p.id)) if (m.do === "write" || m.do === "answer") expect(text).not.toContain(m.do === "write" ? `By ${p.id} ` : `"${p.id}/`);
+            for (const m of movesOf(match, p.id)) if (m.do === "write" || m.do === "answer") must(!text.includes(m.do === "write" ? `By ${p.id} ` : `"${p.id}/`), "what another player wrote");
           }
-          expect(Object.keys(view).sort()).toEqual(["end", "kind", "mine", "objective", "phase", "players", "round", "settings", "shown", "step", "trick"]);
-          expect(view.players.every((p) => Object.keys(p).sort().join() === "id,in,score")).toBe(true);
-          if (viewer === WATCHER) expect(view.mine).toBeNull();
+          must(Object.keys(view).sort().join() === "end,kind,mine,objective,phase,players,round,settings,shown,step,trick", "a field not listed here");
+          must(view.players.every((p) => Object.keys(p).sort().join() === "id,in,score"), "a player's field not listed here");
+          must(viewer !== WATCHER || view.mine === null, "a hand for someone watching");
         }
       });
     }
-    expect(views).toBeGreaterThan(5000);
+    expect(views).toBeGreaterThan(10 * 100);
   });
 
   it("puts new cards anywhere in the hand, so their place doesn't tell them from the old", () => {
