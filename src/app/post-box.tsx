@@ -18,8 +18,8 @@ export const characters = (text: string) => Array.from(text.trim()).length;
 
 // The count under the box, from 20 left (docs/milestones/M14-14b-20-comments-and-undo.md, answer 9); past the limit, how many too many, in
 // the danger colour. A status, so screen readers hear it without leaving the box (WCAG 2.2, 4.1.3).
-function Count({ text }: { text: string }) {
-  const left = COMMENT_MAX_LENGTH - characters(text);
+export function Count({ text, max }: { text: string; max: number }) {
+  const left = max - characters(text);
   return (
     <p role="status" className={left < 0 ? `${styles.count} ${styles.over}` : styles.count}>
       {left <= 20 && (left >= 0 ? `${left} left` : `${-left} too many`)}
@@ -93,7 +93,7 @@ export function PostBox({
               e.currentTarget.form!.requestSubmit();
             }}
           />
-          <Count text={draft} />
+          <Count text={draft} max={COMMENT_MAX_LENGTH} />
           {refused && <p role="alert">{refused}</p>}
           {/* The box's one main action; the card's Post is flat (answer 5). */}
           <button type="submit" className={kit.primary}>

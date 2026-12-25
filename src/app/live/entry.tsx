@@ -1,7 +1,7 @@
 "use client";
 
 // How a person gets into a room (docs/milestones/M33-33b-rooms.md): a name, then Make a room, or a four-letter code and
-// Join. One form for the page that starts it all (/live) and for a room's own page when this browser has no seat there,
+// Join. One form for the page that starts it all (/live/biggest-fan) and for a room's own page when this browser has no seat there,
 // where the code is filled in and there is nothing to make. A signed-out person's make or join carries a bot-check token
 // ("How a player without an account is let in", 2); a signed-in one needs none, so nothing of Cloudflare's is loaded for them.
 import { useEffect, useState, type FormEvent } from "react";

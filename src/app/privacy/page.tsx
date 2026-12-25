@@ -10,7 +10,7 @@ export default function Privacy() {
   return (
     <main className="reading">
       <h1>Plor privacy policy</h1>
-      <p>Last updated: 2026-12-24</p>
+      <p>Last updated: 2026-12-25</p>
       <p>
         Plor (plor.app) is a small daily word game. This page says what we keep about you, why, and how to have it
         deleted. Questions: <a href="mailto:privacy@plor.app">privacy@plor.app</a>.
@@ -19,7 +19,7 @@ export default function Privacy() {
       <h2>What we keep</h2>
       <ul>
         <li>
-          <strong>Your account:</strong> your email address, the username you pick, your display name if you set one, and your settings (Skip the game
+          <strong>Your account:</strong> your email address, the username you pick, your display name and bio if you set them, and your settings (Skip the game
           screen, your theme). If you sign in with Google,
           Google also shares your name, and your profile picture if you have one; they are stored with your
           account. Plor doesn&apos;t show or use them.
@@ -65,7 +65,7 @@ export default function Privacy() {
         <li>
           <strong>Your profile and who can find it:</strong> any signed-in player can look you up by your exact
           username (not by display name or part of a username) and open your profile. A signed-in player who isn&apos;t
-          your friend sees your username, your display name if you set one, how many friends you have (not who),
+          your friend sees your username, your display name and bio if you set them, how many friends you have (not who),
           your points, days played and streaks, and your best and average results in the daily game. Your friends also see when you started playing, your
           calendar of days played this month and a chart of your last 7 days. Nobody who is signed
           out can see a profile. If you change your username, the old one still opens your profile for 30 days and no

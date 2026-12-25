@@ -42,7 +42,7 @@ const me = async () => (await json(await meRoute(apiRequest("/api/me", { method:
 const notFound = { status: 404, body: { ok: false, error: "player_not_found" } };
 const tooMany = { status: 429, body: { ok: false, error: "too_many_attempts" } };
 const taken = { status: 409, body: { ok: false, error: "username_taken" } };
-const SHORT = ["frame", "friends", "groups", "name", "offbeat", "relation", "totals", "username"];
+const SHORT = ["bio", "frame", "friends", "groups", "name", "offbeat", "relation", "totals", "username"];
 const lookupsOf = async (userId: string) =>
   (await getPool().query<{ n: number }>("select count(*)::int as n from private.auth_attempt where kind = 'lookup' and key = $1", [hashKey(userId)])).rows[0].n;
 // The hold's end, moved as the test's clock: `left` is how much of the 30 days remains.
@@ -66,7 +66,7 @@ describe("players", () => {
       if (p !== D) expect((await post(createProfile, "/api/profile", p.username)).status).toBe(201);
       p.userId = (await getPool().query<{ id: string }>("select id from auth.users where email = $1", [p.email])).rows[0].id;
     }
-    await getPool().query("update private.profile set display_name = $2 where user_id = $1", [B.userId, `Bee ${RUN}`]);
+    await getPool().query("update private.profile set display_name = $2, bio = 'I like maps' where user_id = $1", [B.userId, `Bee ${RUN}`]);
   });
 
   it("finds a player by their exact username only, and nobody when signed out or without a username (3)", async () => {
@@ -79,12 +79,12 @@ describe("players", () => {
     expect(await lookup(B.username)).toEqual({ status: 409, body: { ok: false, error: "no_profile" } });
   });
 
-  it("shows a stranger the name, how many friends they have, the totals and the game's card, and nothing else (1, 4, 11)", async () => {
+  it("shows a stranger the name, the bio, how many friends they have, the totals and the game's card, and nothing else (1, 4, 11)", async () => {
     useSession(B.session);
     const own = await me();
     useSession(A.session);
     const { body } = await lookup(B.username);
-    expect(body.player).toEqual({ username: B.username, name: `Bee ${RUN}`, relation: "none", frame: null, friends: 0, totals: own.totals, offbeat: own.offbeat, groups: [] });
+    expect(body.player).toEqual({ username: B.username, name: `Bee ${RUN}`, relation: "none", frame: null, friends: 0, bio: "I like maps", totals: own.totals, offbeat: own.offbeat, groups: [] });
   });
 
   it("tells the viewer how they stand to the player: a request sent, one received, then friends", async () => {
@@ -105,7 +105,7 @@ describe("players", () => {
     const mine = (await lookup(B.username)).body.player;
     useSession(A.session);
     const theirs = (await lookup(B.username)).body.player;
-    const full = { userId: B.userId, username: B.username, name: `Bee ${RUN}`, frame: null, friends: 1, totals: own.totals, offbeat: own.offbeat, since: own.since, month: own.month, rarest: own.rarest };
+    const full = { userId: B.userId, username: B.username, name: `Bee ${RUN}`, frame: null, friends: 1, bio: "I like maps", totals: own.totals, offbeat: own.offbeat, since: own.since, month: own.month, rarest: own.rarest };
     expect(theirs).toEqual({ ...full, relation: "friend", recent: theirs.recent, groups: [] });
     expect(mine).toEqual({ ...full, relation: "self", recent: theirs.recent });
     expect(theirs.recent).toHaveLength(STATS_CHART_DAYS);

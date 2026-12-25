@@ -39,7 +39,7 @@ async function friend(browser: Browser, address: string): Promise<Page> {
 }
 
 async function makeRoom(page: Page, name: string): Promise<string> {
-  await page.goto("/live");
+  await page.goto("/live/biggest-fan");
   await page.getByLabel("Your name").fill(name);
   await page.getByRole("button", { name: "Make a room" }).click();
   await expect(page).toHaveURL(/\/live\/[A-Z]{4}$/);
@@ -128,10 +128,12 @@ test("someone who closes the page comes back to their seat, and someone the host
   await from(page, address);
   const code = await makeRoom(page, "Ann");
   const bea = await friend(browser, address);
-  // By the code typed on the first page, in lower case.
+  // By the code typed on the Live tab, in lower case; the room's page asks for the name.
   await bea.goto("/live");
-  await bea.getByLabel("Your name").fill("Bea");
   await bea.getByLabel("Room code").fill(code.toLowerCase());
+  await bea.getByRole("button", { name: "Join" }).click();
+  await expect(bea).toHaveURL(`/live/${code}`);
+  await bea.getByLabel("Your name").fill("Bea");
   await bea.getByRole("button", { name: "Join" }).click();
   await expect(seat(page, "Bea")).toBeVisible();
 
@@ -150,10 +152,17 @@ test("someone who closes the page comes back to their seat, and someone the host
   await back.reload();
   await expect(back.getByText("The host removed you.")).toBeVisible();
 
-  // The host leaves: a seat given up is a join form again.
+  // The host leaves, back to the Live tab: a seat given up is a join form again.
   await page.getByRole("button", { name: "Leave the room" }).click();
   await expect(page).toHaveURL(/\/live$/);
   // And another room straight after, with no reload: the page kept from before (cacheComponents) checks for bots again.
+  // Signed out there are no tabs, so the page has its own way to the daily games.
+  await expect(page.getByRole("link", { name: "Today's games" })).toHaveAttribute("href", "/");
+  const play = page.getByRole("region", { name: "Biggest Fan" }).getByRole("link", { name: "Play" });
+  await play.click();
+  await page.getByRole("link", { name: "Back to Live" }).click();
+  await expect(page).toHaveURL(/\/live$/);
+  await play.click();
   await page.getByRole("button", { name: "Make a room" }).click();
   await expect(page).toHaveURL(/\/live\/[A-Z]{4}$/);
   codes.push(page.url().slice(-4));

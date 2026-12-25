@@ -18,6 +18,10 @@ export const USERNAME_CHANGE_DAYS = 30;
 // constraint profile_display_name_format enforces it; src/lib/profile.db.test.ts checks the two agree.
 export const DISPLAY_NAME_MAX_LENGTH = 24;
 
+// Bio length (Claude's overnight decision, 2026-12-25; docs/milestones/M38-bios.md, answer 2). The database's check constraint
+// profile_bio_format enforces it; src/lib/profile.db.test.ts checks the two agree.
+export const BIO_MAX_LENGTH = 160;
+
 // Invite code size, for groups (friend invite links ended in M17 17c): 10 base64url characters, 60 random bits (human,
 // 2026-10-26: "10 characters (Recommended)"; docs/milestones/M14-14b-3-invite-button.md, answer 5; 22 from M07 D3
 // before). The database's check player_group_invite_code_format holds the same 10; the groups route tests issue real

@@ -74,11 +74,11 @@ Nothing in the database. "Share group link" and "Reset link" leave the Members c
 | OWASP WSTG-IDNT-04: don't reveal which usernames exist | An invite by username says when nobody has it, and counts toward the 60 lookups an hour | Find a player already does this (M17 answer 15) |
 
 ## Evidence
-Run in the cloud container on 2026-12-25, on the code after the review's fixes, before `main` (#374) was merged in; CI runs the whole suite on the merged code.
+Run in the cloud container on 2026-12-25, on the code after the review's fixes and with `main` up to #377 (bios, the Live tab) merged in, except the model, run just before that merge. CI runs the whole suite.
 - `npx supabase test db`: `Files=51, Tests=990`, `Result: PASS`.
 - `npx vitest run` on the groups, friends and players folders, database tests included: `Test Files 15 passed (15)`, `Tests 127 passed (127)`.
-- `npx vitest run --exclude '**/*.db.test.ts'`: `Tests 4327 passed (4327)`.
-- `npx playwright test e2e/group-invites e2e/groups`: `11 passed`, phone and desktop.
+- `npx vitest run --exclude '**/*.db.test.ts'`: `Tests 4423 passed (4423)`.
+- `npx playwright test` on group-invites, groups, shell, friend-requests, headings-invites and profile: `39 passed`, those tagged `@visual` at both sizes.
 - `npx tsc --noEmit`, `npx eslint src e2e`: no output.
 - The model: `900792 states generated, 97961 distinct states found`, `No error has been found`. TLC v1.7.4 was run directly with the container's own Java, as mise isn't there, so `npm run verify` itself was not run.
 

@@ -1,7 +1,7 @@
 // Invites to a group (docs/milestones/M37-group-invites.md): a member invites a player by username, who joins or declines.
 // An invite is a pending row: joining, declining or cancelling deletes it. The database keeps one per group, inviter and
 // player, ends a member's invites with their membership, and answers every invite to a group once the player joins it,
-// however they do (supabase/migrations/20261225110000_group_invites.sql). As with friend requests, a player's block is never
+// however they do (supabase/migrations/20261225120000_group_invites.sql). As with friend requests, a player's block is never
 // told to the player they blocked: the invite is stored and the blocker's reads leave it out.
 import { DatabaseError } from "pg";
 import { blockedSql, friendsSql, memberSql } from "@/friends/circle";

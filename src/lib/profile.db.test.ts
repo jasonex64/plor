@@ -5,8 +5,8 @@
 import { randomUUID } from "node:crypto";
 import { Pool, type PoolClient } from "pg";
 import { afterAll, describe, expect, it } from "vitest";
-import { DISPLAY_NAME_MAX_LENGTH, USERNAME_CHANGE_DAYS, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@/config/tunables";
-import { changeUsername, createProfile, getProfile, setDisplayName, setSettings } from "./profile";
+import { BIO_MAX_LENGTH, DISPLAY_NAME_MAX_LENGTH, USERNAME_CHANGE_DAYS, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@/config/tunables";
+import { changeUsername, createProfile, getProfile, setBio, setDisplayName, setSettings } from "./profile";
 import { localStack } from "../../scripts/slot.ts";
 
 // Both settings off and the theme following the device on a new profile (M14 14a-3b, 14b-1).
@@ -162,6 +162,21 @@ describe("the display name length rule", () => {
       const update = setDisplayName(client, userId, "a".repeat(length));
       if (accepted) await expect(update).resolves.toBeUndefined();
       else await expect(update).rejects.toMatchObject({ code: "display_name_invalid", status: 400 });
+    });
+  });
+});
+
+// The bio's maximum (M38) agrees with the constraint, the same way, counted in characters: an emoji is one.
+describe("the bio length rule", () => {
+  it.each([
+    [BIO_MAX_LENGTH, true],
+    [BIO_MAX_LENGTH + 1, false],
+  ])("%i characters accepted: %s", async (length, accepted) => {
+    await asPlorApp(async (client, userId) => {
+      await createProfile(client, userId, "plor_app_probe");
+      const update = setBio(client, userId, "🗺".repeat(length));
+      if (accepted) await expect(update).resolves.toBeUndefined();
+      else await expect(update).rejects.toMatchObject({ code: "bio_invalid", status: 400 });
     });
   });
 });

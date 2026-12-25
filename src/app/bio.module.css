@@ -1,0 +1,49 @@
+/* The bio (docs/milestones/M38-bios.md), on a line of its own across the header card, whose picture and name are the line
+   above. A long word breaks rather than push the page sideways. */
+.about {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bio {
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+/* In a frame the button takes the frame's chip fill, on which the frame's text is held readable (frame.module.css;
+   src/app/colors.test.ts), and is underlined under the pointer, as its fill stays. */
+[data-frame] .edit {
+  --fill: var(--chip-fill);
+  --hover-fill: var(--chip-fill);
+}
+
+[data-frame] .edit:hover {
+  text-decoration: underline;
+}
+
+.form > :is(h2, p) {
+  margin: 0;
+}
+
+.form h2 {
+  font-size: var(--text-body);
+}
+
+.form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  /* The longest bio whole, on a phone. */
+  min-height: 8.5rem;
+  resize: vertical;
+}
+
+.line {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
