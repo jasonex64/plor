@@ -16,6 +16,7 @@ import { Folded } from "./fold";
 import { FrameArt, framed } from "./frame";
 import { FramePreview } from "./frame-preview";
 import kit from "./kit.module.css";
+import { BOX, CORNER, PETAL, PETALS } from "./logo-shape";
 import { errorText } from "./messages";
 import { CoinTabs } from "./missions";
 import { useOpen } from "./open";
@@ -47,10 +48,33 @@ export function TierChip({ tier, named = true, children }: { tier: Tier; named?:
   );
 }
 
-// The founder's frame has no rarity and no price: its chip says so wherever a rarity's would be (34h; the human,
-// 2026-12-25: "a founder only frame (it can be listed in the shop as unavailable to buy)").
+// The red of the seal on the founder's frame (docs/research/mocks/34e/founder.py, `shrine('founder', …)`, its `red`).
+const SEAL = "#d2463c";
+
+// The founder's frame is a tier of its own, and its symbol is the frame's own seal: Plor's petals stamped in red (the
+// human, 2026-12-25: "The founder should just have like a founder tier, and then instead of a legendary like icon like
+// the rest of them, the icon should just be like the plur stamp"). The petals are the logo's, in the logo's 64 box.
+export function FounderChip({ named = true, children }: { named?: boolean; children?: ReactNode }) {
+  const { turns, about, scale, from, at } = PETALS;
+  return (
+    <span className={`${kit.chip} ${styles.tier}`} data-tier="founder">
+      <svg className={styles.seal} width="16" height="16" viewBox={`0 0 ${BOX} ${BOX}`} aria-hidden="true">
+        <rect width={BOX} height={BOX} rx={CORNER} fill={SEAL} />
+        <g fill="#fff" transform={`translate(${at[0]} ${at[1]}) scale(${scale}) translate(${-from[0]} ${-from[1]})`}>
+          {turns.map((deg) => (
+            <path key={deg} d={PETAL} transform={`rotate(${deg} ${about[0]} ${about[1]})`} />
+          ))}
+        </g>
+      </svg>
+      {named && "Founder"}
+      {children}
+    </span>
+  );
+}
+
+// A frame's tier wherever one is shown: a rarity's chip, or the founder's (34h).
 export function FrameChip({ frame, tier }: { frame: FrameId; tier: Tier }) {
-  return frame === FOUNDER_FRAME ? <span className={kit.chip}>Founder</span> : <TierChip tier={tier} />;
+  return frame === FOUNDER_FRAME ? <FounderChip /> : <TierChip tier={tier} />;
 }
 
 // The catalog's order, the dearest first, as the day's roll goes (rotation.ts).
@@ -217,13 +241,13 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
         <section aria-label="All frames" className={kit.card}>
           <h2>All frames</h2>
           <p className={styles.note}>Any of these but the founder&apos;s can turn up in your daily {SHOP.slots}.</p>
-          <Folded title="Founder" inCard chip={<span className={kit.chip}>Not for sale</span>}>
+          <Folded title="Founder" inCard chip={<FounderChip named={false}>Not for sale</FounderChip>}>
             <ul className={styles.goods} aria-label="Founder frames">
               <li>
                 {sample(FOUNDER_FRAME, "Founder")}
                 <div className={styles.act}>
                   <b>Founder</b>
-                  <span className={kit.chip}>{shop.owned.includes(FOUNDER_FRAME) ? "Owned" : "Not for sale"}</span>
+                  <FounderChip named={false}>{shop.owned.includes(FOUNDER_FRAME) ? "Owned" : "Not for sale"}</FounderChip>
                 </div>
               </li>
             </ul>

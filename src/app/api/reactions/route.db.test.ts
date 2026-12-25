@@ -221,26 +221,44 @@ describe("reactions on comments", () => {
     expect(rows).toHaveLength(0);
   });
 
-  it("shows a past day's reactions read-only, and refuses reacting on it (D6)", async () => {
-    // B played yesterday, commented, and reacted to the comment; written directly, since yesterday can't be played now.
+  // The human, 2026-12-25: "why can I not react to posts from a long time ago?" (DECISIONS.md, that day).
+  it("takes a reaction on a past day's comment, however old, from a player who has finished a game today", async () => {
     const pool = getPool();
-    await pool.query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [players.b.userId, GAME_ID, yesterday]);
-    const { rows } = await pool.query<{ id: string }>(
-      "insert into private.comment (user_id, game_id, puzzle_date, body) values ($1, $2, $3::date, 'yesterday from b') returning id::text",
-      [players.b.userId, GAME_ID, yesterday],
-    );
-    await pool.query("insert into private.reaction (user_id, game_id, puzzle_date, comment_id, emoji) values ($1, $2, $3::date, $4, '😢')", [
-      players.b.userId,
-      GAME_ID,
-      yesterday,
-      rows[0].id,
-    ]);
+    const old = (await pool.query<{ d: string }>("select (private.today() - 38)::text as d")).rows[0].d;
+    await ensurePuzzle(old);
+    const ids: string[] = [];
+    for (const day of [yesterday, old]) {
+      await pool.query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date) on conflict do nothing", [players.b.userId, GAME_ID, day]);
+      const { rows } = await pool.query<{ id: string }>(
+        "insert into private.comment (user_id, game_id, puzzle_date, body) values ($1, $2, $3::date, 'long ago from b') returning id::text",
+        [players.b.userId, GAME_ID, day],
+      );
+      ids.push(rows[0].id);
+    }
     useSession(players.a.session);
-    expect(await reactionsOnComment(rows[0].id, yesterday)).toEqual({ counts: [{ emoji: "😢", count: 1, names: [players.b.username] }], mine: null });
-    useSession(players.b.session);
-    expect(await react(rows[0].id, null, yesterday)).toEqual({ status: 409, body: { ok: false, error: "day_past" } });
-    expect(await react(rows[0].id, "👍", yesterday)).toEqual({ status: 409, body: { ok: false, error: "day_past" } });
+    for (const [i, day] of [yesterday, old].entries()) {
+      expect((await thread(day)).canReact).toBe(true);
+      expect(await react(ids[i], "👍", day)).toEqual({ status: 200, body: { ok: true } });
+      expect((await react(ids[i], "😂", day)).status).toBe(200);
+      expect(await reactionsOnComment(ids[i], day)).toEqual({ counts: [{ emoji: "😂", count: 1, names: [] }], mine: "😂" });
+      expect((await react(ids[i], null, day)).status).toBe(200);
+      expect(await reactionsOnComment(ids[i], day)).toEqual(none);
+    }
+    // The day named must be the comment's own.
+    expect(await react(ids[1], "👍", yesterday)).toEqual({ status: 404, body: { ok: false, error: "comment_not_found" } });
+    // C is no friend of B's, so an old comment is no more theirs to react to than today's.
+    useSession(players.c.session);
+    expect(await react(ids[1], "👍", old)).toEqual({ status: 404, body: { ok: false, error: "comment_not_found" } });
     const { rows: tomorrow } = await pool.query<{ d: string }>("select (private.today() + 1)::text as d");
-    expect(await react(rows[0].id, "👍", tomorrow[0].d)).toEqual({ status: 400, body: { ok: false, error: "bad_request" } });
+    expect(await react(ids[1], "👍", tomorrow[0].d)).toEqual({ status: 400, body: { ok: false, error: "bad_request" } });
+  });
+
+  it("refuses a reaction on a past day from a player who has finished nothing today", async () => {
+    const pool = getPool();
+    const { rows } = await pool.query<{ id: string }>("select id::text from private.comment where user_id = $1 and puzzle_date = $2::date", [players.b.userId, yesterday]);
+    await pool.query("delete from private.run where user_id = $1 and puzzle_date = $2::date", [players.d.userId, today]);
+    useSession(players.d.session);
+    expect((await thread(yesterday)).canReact).toBe(false);
+    expect(await react(rows[0].id, "👍", yesterday)).toEqual({ status: 409, body: { ok: false, error: "not_finished" } });
   });
 });

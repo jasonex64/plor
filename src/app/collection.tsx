@@ -36,12 +36,12 @@ export function Collection({ name, onWorn }: { name: string; onWorn: (frame: Fra
     setBusy(false);
   }
 
-  // The founder's frame comes first for its owner, and is not among the frames there are to collect (34h).
+  // The founder's frame comes first for its owner, and counts as a frame like any other (34h; the human, 2026-12-25:
+  // "Technically, it still counts as a frame, so it should be 126. And I own one of them.").
   const first = (id: FrameId) => (id === FOUNDER_FRAME ? 1 : 0);
   const owned = shop
     ? FRAMES.filter((f) => shop.owned.includes(f.id)).toSorted((a, b) => first(b.id) - first(a.id) || FRAME_PRICES[b.tier] - FRAME_PRICES[a.tier])
     : [];
-  const bought = owned.filter((f) => f.id !== FOUNDER_FRAME).length;
   return (
     <section id="collection" aria-label="Collection" className={kit.card}>
       <h2>Collection</h2>
@@ -53,7 +53,7 @@ export function Collection({ name, onWorn }: { name: string; onWorn: (frame: Fra
       )}
       {shop && (
         <p className={styles.note}>
-          {owned.length === 0 ? "No frames yet. A frame goes round your row on every leaderboard." : `${bought} of ${FRAMES.length - 1} frames`}
+          {owned.length === 0 ? "No frames yet. A frame goes round your row on every leaderboard." : `${owned.length} of ${FRAMES.length} frames`}
         </p>
       )}
       {owned.length > 0 && (

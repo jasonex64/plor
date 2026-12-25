@@ -1,9 +1,11 @@
-/* The writing box (post-box.tsx; M26, answer 3: "Card in the middle"): How to play's box (how-to-play.module.css), the
-   settings panel's 440px and no wider than the window less the page's 16px gutter each side, with the card's padding,
+/* The writing box (post-box.tsx; M26, answer 3: "Card in the middle"): 560px (the human, 2026-12-25: "the window should be a
+   little bit bigger") and no wider than the window less the page's 16px gutter each side, with the card's padding,
    corners and fill (kit.module.css, .card) and the settings panel's dimmed backdrop. */
 .dialog {
   box-sizing: border-box;
-  width: min(440px, calc(100% - 32px));
+  width: min(560px, calc(100% - 32px));
+  /* The browser's own cap on a dialog, the window less 38px, would keep it narrower than that on a phone. */
+  max-width: none;
   margin: auto;
   padding: var(--pad-card);
   border: var(--line-card);
@@ -56,7 +58,7 @@
 .box textarea {
   box-sizing: border-box;
   width: 100%;
-  min-height: 96px;
+  min-height: 160px;
   resize: vertical;
   color: var(--text);
 }
