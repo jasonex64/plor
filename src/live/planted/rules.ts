@@ -92,12 +92,6 @@ export function customProblem(word: string): string | null {
   return null;
 }
 
-// The sentence the server writes for a player with none when the time runs out (M36, Assumptions).
-export function fallback(codes: string[]): string {
-  if (codes.length === 0) return "Nobody mentioned anything at all.";
-  return `Nobody mentioned the ${codes.join(" or the ")} at all.`;
-}
-
 // One sentence against its readers' marks. marks[reader] is what that reader did, or nothing: out of time.
 export function scoreSentence(play: Play, readers: number[], marks: Record<string, Mark | undefined>): Scored {
   const words = wordsOf(play.text);

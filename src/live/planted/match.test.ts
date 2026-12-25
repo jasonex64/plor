@@ -2,10 +2,10 @@
 // what the rules say, and that no seat's view holds what it may not. The rules alone are in rules.test.ts.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { LIVE_SEATS, PLANTED_CUSTOM_VALUE, PLANTED_MIN_PLAYERS, PLANTED_PAY, PLANTED_VALUES } from "@/config/tunables";
+import { LIVE_SEATS, PLANTED_CUSTOM_LETTERS, PLANTED_CUSTOM_VALUE, PLANTED_MIN_PLAYERS, PLANTED_PAY, PLANTED_VALUES } from "@/config/tunables";
 import { normalize } from "@/content/puzzle";
 import { isListed } from "@/game/misses";
-import { BANK, PASSAGES } from "./content";
+import { BANK, CLEAN_FILLS, fill, FILLS, PASSAGES } from "./content";
 import { close, givenTo, groupNow, groupOf, isIn, move, needOf, readersNow, startMatch, stepMs, tapsOf, type Match } from "./match";
 import { customProblem, giverOf, matches, problem, wordsOf, type Mark } from "./rules";
 import { DEFAULT_SETTINGS, type Move } from "./state";
@@ -100,6 +100,22 @@ describe("content", () => {
     // Enough for 8 players in a round without a repeat.
     for (const tier of BANK) expect(tier.length).toBeGreaterThanOrEqual(LIVE_SEATS);
     expect(PASSAGES.length).toBeGreaterThanOrEqual((LIVE_SEATS / 2) * 3);
+  });
+
+  it("every line the server writes for a late player is a sentence the rules take, with any words it may have to hold", () => {
+    const longest = "x".repeat(PLANTED_CUSTOM_LETTERS[1]);
+    expect(new Set([...FILLS, ...CLEAN_FILLS]).size).toBe(FILLS.length + CLEAN_FILLS.length);
+    for (let n = 0; n < FILLS.length; n++) {
+      expect(FILLS[n].split("{w}"), FILLS[n]).toHaveLength(2);
+      // Every word of the bank in a plain round; a typed word of the greatest length in the hand-picked one; two in the last.
+      for (const w of BANK.flat()) expect(problem(fill([w], n), [w], 0), fill([w], n)).toBeNull();
+      expect(problem(fill([longest], n), [longest], 1)).toBeNull();
+      const [a, b] = [...BANK.flat()].sort((x, y) => y.length - x.length);
+      expect(problem(fill([a, b], n), [a, b], 2), fill([a, b], n)).toBeNull();
+    }
+    for (let n = 0; n < CLEAN_FILLS.length; n++) for (const round of [1, 2] as const) expect(problem(fill([], n), [], round), CLEAN_FILLS[n]).toBeNull();
+    // The same number gives the same line: a match replays from its seed.
+    expect(fill(["kazoo"], 3)).toBe(fill(["kazoo"], 3 + FILLS.length));
   });
 });
 

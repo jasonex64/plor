@@ -13,11 +13,10 @@ import {
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
 import { Chance } from "../favorites/chance";
-import { BANK, PASSAGES } from "./content";
+import { BANK, fill, FILLS, PASSAGES } from "./content";
 import {
   beatsOf,
   customProblem,
-  fallback,
   giverOf,
   groupsOf,
   problem,
@@ -299,12 +298,12 @@ const CLOSES: Record<Phase, (match: Match, chance: Chance) => void> = {
     match.phase = "write";
   },
   // Whoever wrote nothing gets a sentence that names their words: the cheapest of those they could choose.
-  write(match) {
+  write(match, chance) {
     const { r } = match;
     for (const { id } of match.players) {
       if (id in r.plays) continue;
       const codes = codesOf(match, id, Array.from({ length: needOf(match, id) }, (_, i) => i));
-      r.plays[id] = { text: fallback(codes.map((c) => c.w)), clean: r.clean === id, codes, auto: true };
+      r.plays[id] = { text: fill(codes.map((c) => c.w), chance.below(FILLS.length)), clean: r.clean === id, codes, auto: true };
     }
     r.at = 0;
     r.locked = [];
