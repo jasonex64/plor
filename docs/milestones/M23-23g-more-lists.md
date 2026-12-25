@@ -1,6 +1,6 @@
 # M23 23g — Twenty-one more researched lists
 
-**Status:** built 2026-12-25, in one PR, no migration; waits on the human's word to merge, then on their own `npm run base -- hosted load lists`, which puts the answers on plor.app.
+**Status:** built 2026-12-25, in one PR, no migration; merged (#392), and all 42 lists are on plor.app (read through the connector, 2026-12-25).
 
 ## Goal
 Offbeat has 42 researched questions in place of 21, so two weeks pass before one comes back.
