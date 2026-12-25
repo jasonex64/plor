@@ -186,6 +186,21 @@ function TabIcon({ art }: { art: TabArt }) {
   );
 }
 
+// How many things wait for the player's answer on a tab, after its name; nothing with none.
+function Waiting({ count, what }: { count: number; what: string }) {
+  if (count === 0) return null;
+  return (
+    <>
+      <span aria-hidden="true"> ({count})</span>
+      {/* No comma before it: Chromium read the name as "Friends , 1 friend request" (seen 2026-11-12). */}
+      <span className="sr-only">
+        {count} {what}
+        {count === 1 ? "" : "s"}
+      </span>
+    </>
+  );
+}
+
 // A tab is the current page on its own path, and the current section on a page under it (a group's page is under
 // Groups).
 function current(path: string, href: string, sidebar: boolean): "page" | "true" | undefined {
@@ -242,7 +257,7 @@ const GEAR = icon(GEAR_ART.outline);
 // review). The frame (Frame, src/app/home.tsx), which renders it, runs only on the client (it reads the address bar
 // behind Suspense). On phones the top bar's wordmark stands for the page's own "Plor" heading, which is then read but
 // not shown twice.
-export function Shell({ lost, admin, profile, streak, requests, invites, dabloonChanges, onChanged, onSettings, onSignedOut }: {
+export function Shell({ lost, admin, profile, streak, requests, groupInvites, roomInvites, dabloonChanges, onChanged, onSettings, onSignedOut }: {
   // On the 404 page no tab is current (docs/milestones/M14-14b-16-not-found.md).
   lost: boolean;
   admin: boolean;
@@ -250,8 +265,10 @@ export function Shell({ lost, admin, profile, streak, requests, invites, dabloon
   streak: number;
   // Friend requests waiting for the player's answer, shown on the Friends tab (M17 17a; answer 14).
   requests: number;
+  // Group invites waiting likewise, shown on the Groups tab (docs/milestones/M37-group-invites.md).
+  groupInvites: number;
   // Live rooms friends ask the player into, shown on the Live tab (docs/milestones/M33-33f-friends-in-live.md).
-  invites: number;
+  roomInvites: number;
   // Counts what may have changed the player's dabloons: the runs that ended away from their own page, and the frames bought
   // (src/app/home.tsx).
   dabloonChanges: number;
@@ -272,8 +289,6 @@ export function Shell({ lost, admin, profile, streak, requests, invites, dabloon
     setOpens((n) => n + 1);
     dialog.current?.showModal();
   };
-  // What waits for the player behind a tab: how many, and of what.
-  const waiting: Record<string, [number, string] | undefined> = { "/friends": [requests, "friend request"], "/live": [invites, "room invite"] };
   const bars = createPortal(
     <>
       {/* Anchored while a detail page slides (globals.css; M14 14b-6e), as are the tab bar and the clock bar: named
@@ -302,23 +317,16 @@ export function Shell({ lost, admin, profile, streak, requests, invites, dabloon
         <ul className={styles.tabs}>
           {TABS.map((tab) => {
             const here = lost ? undefined : current(path, tab.href, sidebar);
-            const [count, what] = waiting[tab.href] ?? [0, ""];
             return (
               <li key={tab.href}>
                 <Link href={tab.href} aria-current={here} className={here ? `${styles.tab} ${kit.hover} ${styles.on}` : `${styles.tab} ${kit.hover}`}>
                   <TabIcon art={tab.art} />
-                  {/* One line: on a phone the number would go under the name, off the bar (seen 2026-12-25). */}
+                  {/* One part, so on a phone, where the icon is above, the count stays on the name's line. */}
                   <span>
                     {tab.label}
-                    {count > 0 && (
-                      <>
-                        <span aria-hidden="true"> ({count})</span>
-                        {/* No comma before it: Chromium read the name as "Friends , 1 friend request" (seen 2026-11-12). */}
-                        <span className="sr-only">
-                          {count} {count === 1 ? what : `${what}s`}
-                        </span>
-                      </>
-                    )}
+                    {tab.href === "/friends" && <Waiting count={requests} what="friend request" />}
+                    {tab.href === "/groups" && <Waiting count={groupInvites} what="group invite" />}
+                    {tab.href === "/live" && <Waiting count={roomInvites} what="room invite" />}
                   </span>
                 </Link>
               </li>

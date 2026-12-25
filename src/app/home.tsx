@@ -99,7 +99,8 @@ const INVITE_PATH = /^\/g\/(.+)$/;
 const INVITES_MS = LIVE_GONE_SECONDS * 1000;
 
 // What the frame shares with the page inside it: the profile, null until it loads (or when loading it failed, loadError).
-// requestsChanged: a friend request was answered on the page, so the Friends tab's count is read again (M17 17a, D6).
+// requestsChanged: a friend request or a group invite was answered on the page, so the Friends and Groups tabs' counts are
+// read again (M17 17a, D6; M37).
 type FrameState = {
   me: Me | null;
   loadError: string | null;
@@ -206,11 +207,12 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
               streakError={streakError}
               requestsVersion={requestsVersion}
               invitesVersion={invitesVersion}
-              shell={(requests, invites) =>
+              shell={({ requests, groupInvites, roomInvites }) =>
                 player && (
                   <Shell
                     requests={requests}
-                    invites={invites}
+                    groupInvites={groupInvites}
+                    roomInvites={roomInvites}
                     dabloonChanges={timeUps + purchases}
                     lost={lost}
                     admin={player.admin}
@@ -234,8 +236,8 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
 }
 
 // The frame's parts that read the address: the shell (its current tab), the clock bar away from the game screen, the
-// friends feed's column, the invite remembered across a Google sign-in, and the Friends tab's count of friend requests,
-// read on each page (docs/milestones/M17-profiles-and-friend-requests.md, 17a; answer 14, D6), and the Live tab's of invites.
+// friends feed's column, the invite remembered across a Google sign-in, and the counts on the Friends, Groups and Live tabs,
+// read on each page (docs/milestones/M17-profiles-and-friend-requests.md, 17a; answer 14, D6).
 function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requestsVersion, invitesVersion, shell }: {
   lost: boolean;
   signedIn: boolean;
@@ -245,7 +247,7 @@ function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requ
   streakError: string | null;
   requestsVersion: number;
   invitesVersion: number;
-  shell: (requests: number, invites: number) => ReactNode;
+  shell: (waiting: { requests: number; groupInvites: number; roomInvites: number }) => ReactNode;
 }) {
   const path = usePathname();
   const router = useRouter();
@@ -269,15 +271,15 @@ function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requ
     if (pending && code && INVITE_CODE.test(code)) router.replace(pending);
   }, [onInvite, signedIn, router]);
 
-  const [requests, setRequests] = useState(0);
+  const [waiting, setWaiting] = useState({ requests: 0, groupInvites: 0 });
   const [requestsError, setRequestsError] = useState<string | null>(null);
   const playing = player !== null;
   // Again on each page (path) and after a request is answered on one (requestsVersion); no live nudge (answer 14).
   useEffect(() => {
     if (!playing) return;
-    api<{ count: number }>("/api/friends/requests/count", { method: "GET" }).then(
+    api<{ count: number; groupInvites: number }>("/api/friends/requests/count", { method: "GET" }).then(
       (r) => {
-        setRequests(r.count);
+        setWaiting({ requests: r.count, groupInvites: r.groupInvites });
         setRequestsError(null);
       },
       (err) => setRequestsError(errorText(err)),
@@ -285,14 +287,14 @@ function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requ
   }, [playing, path, requestsVersion]);
   // The Live tab's: again on each page and after one is ignored, and while the page can be seen, as an invite is only
   // worth something now.
-  const [invites, setInvites] = useState(0);
+  const [roomInvites, setRoomInvites] = useState(0);
   const [invitesError, setInvitesError] = useState<string | null>(null);
   const readInvites = useCallback(() => {
     void path;
     void invitesVersion;
     api<{ count: number }>("/api/live/invites/count", { method: "GET" }).then(
       (r) => {
-        setInvites(r.count);
+        setRoomInvites(r.count);
         setInvitesError(null);
       },
       (err) => setInvitesError(errorText(err)),
@@ -303,7 +305,7 @@ function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requ
   if (!player) return null;
   return (
     <>
-      {shell(requests, invites)}
+      {shell({ ...waiting, roomInvites })}
       {requestsError && <p role="alert">{requestsError}</p>}
       {invitesError && <p role="alert">{invitesError}</p>}
       {/* Away from the game screen, a question left in play keeps its clock in view (M14 L18). */}
@@ -477,8 +479,8 @@ export function GroupTab({ id }: { id: string }) {
 
 // The Groups tab: the player's default group, or Create (docs/milestones/M24-groups-tab-and-favourites.md, 24b).
 export function GroupsTab() {
-  const { player, timeUps } = usePlayer();
-  return <Groups username={player.username} name={nameOf(player)} timeUps={timeUps} />;
+  const { player, timeUps, requestsChanged } = usePlayer();
+  return <Groups username={player.username} name={nameOf(player)} timeUps={timeUps} onInvitesAnswered={requestsChanged} />;
 }
 
 // A player's profile, opened from Find a player or a friend's row (docs/milestones/M17-profiles-and-friend-requests.md,

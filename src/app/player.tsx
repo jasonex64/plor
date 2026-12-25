@@ -6,20 +6,17 @@
 // and last days too), and one row of actions for how the two players stand, each calling 17a's routes.
 import { useEffect, useState, type ReactNode } from "react";
 import type { PlayerProfile } from "@/friends/players";
-import { api, ApiError } from "@/lib/api-client";
+import { api } from "@/lib/api-client";
 import { Bio } from "./bio";
 import { ButtonLink } from "./button-link";
 import { blockQuestion } from "./friends-list";
 import kit from "./kit.module.css";
 import { StatsCards } from "./me";
+import { InviteToGroup } from "./group-invites";
 import { roomNow } from "./live-friends";
-import { errorText } from "./messages";
+import { lookupErrorText } from "./messages";
 import { Line, Skeleton } from "./skeleton";
 import { FORWARD } from "./slide";
-
-// The lookup limit's refusal (answer 15), in its own words here: the shared text for the code speaks of sign-in codes.
-const text = (err: unknown) =>
-  err instanceof ApiError && err.code === "too_many_attempts" ? "You've looked up a lot of players. Wait a while and try again." : errorText(err);
 
 // onRequestsChanged: a request was sent or answered here, so
 // the Friends tab's count is read again (src/app/home.tsx).
@@ -33,7 +30,7 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
       (r) => setPlayer(r.player),
       (err) => {
         setPlayer(null);
-        setError(text(err));
+        setError(lookupErrorText(err));
       },
     );
   }
@@ -49,7 +46,7 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
       await api(path, { method: "POST", body: path === "/api/friends/remove" ? { userId: player.userId } : { username: player.username } });
       load();
     } catch (err) {
-      setError(text(err));
+      setError(lookupErrorText(err));
     } finally {
       onRequestsChanged();
       setBusy(false);
@@ -140,6 +137,7 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
             </ButtonLink>
           </div>
         )}
+        {player.groups && <InviteToGroup player={player} groups={player.groups} />}
         {error && <p role="alert">{error}</p>}
       </section>
     </StatsCards>
