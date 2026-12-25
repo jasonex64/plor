@@ -154,7 +154,7 @@ describe("listsRefusal", () => {
 
 describe("migrationsRefusal", () => {
   it("says to push the migrations when the list tables aren't there, and nothing when they are", () => {
-    expect(migrationsRefusal("h", false)).toMatch(/h lacks the researched lists' tables.*npx supabase db push.*nothing was written/);
+    expect(migrationsRefusal("h", false)).toMatch(/h lacks the researched lists' tables.*`migrate` job on main.*nothing was written/);
     expect(migrationsRefusal("h", true)).toBeNull();
   });
 });
@@ -200,7 +200,7 @@ describe("hostedLoadLists refuses before it writes", () => {
   it.each([
     ["a database with no base", { things: 0, categories: 0 }, /h has no whole base \(0 things, 0 categories\).*nothing was written/],
     ["a load that stopped part-way", { things: 10, categories: 0 }, /h has no whole base \(10 things, 0 categories\).*nothing was written/],
-    ["a database without the lists' migrations", { ready: false }, /h lacks the researched lists' tables.*npx supabase db push/],
+    ["a database without the lists' migrations", { ready: false }, /h lacks the researched lists' tables.*`migrate` job on main/],
     ["a strike made on the site that the files lack", { edits: [{ id: "1", category: "tool", name: "hammer", kind: "strike", at: new Date(0) }] }, /1 list edits made on the site aren't in content\/lists yet \(strike tool: hammer\).*nothing was written/],
   ])("%s", async (_, over, message) => {
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);

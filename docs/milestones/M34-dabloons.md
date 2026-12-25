@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is approved, its security change included, and built (PR #365). It is parked: the human put frames on hold (2026-12-25). It needs their `npx supabase db push` before its merge.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is approved, its security change included, and built (PR #365). The human said to put it live (2026-12-25: "Yeah, just make it live."); its merge, once the `migrate` job works on main, updates the live database.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -75,7 +75,7 @@ Mock: `docs/research/mocks/34d/`, playable at https://claude.ai/artifact/RKtWaYQ
 - `private.dabloon_purchase`: one row per frame bought (player, frame, price paid, when), unique on player and frame. A balance becomes the ledger's sum less the purchases'.
 - `private.profile.frame`: the frame worn, or none. It references the player's own purchase, so no one can wear a frame they haven't bought, whatever the browser sends.
 - Buying locks the player's profile row, then checks the balance and writes, so two presses at once can't spend the same dabloons twice.
-- **Security change, for the human's approval:** the new table, row-level security on; `plor_app` may read and add rows, never change or delete them. `plor_app` may also update `profile.frame`. No other role gets anything. The browser sends only a frame's name; the server decides the price. It needs `npx supabase db push` before the merge.
+- **Security change, for the human's approval:** the new table, row-level security on; `plor_app` may read and add rows, never change or delete them. `plor_app` may also update `profile.frame`. No other role gets anything. The browser sends only a frame's name; the server decides the price. The merge applies its migration.
 
 Claude's calls, for the human to change: no refunds; a price change later doesn't touch what was bought; the frames mock's five rarities become the three that have a price.
 

@@ -1,0 +1,33 @@
+# Applies a merge's migrations to the live database (docs/milestones/PROCESS-database-on-merge.md). Vercel's Deployment Checks
+# hold plor.app on the version before until the job named `migrate` passes, so new code never meets an old database.
+# It runs on every push to main, migrations or not: a deployment whose check never reports would never go live.
+name: migrate
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One at a time, and never stopped halfway. A waiting run is replaced by a newer one, whose commit has the same files and more.
+concurrency:
+  group: migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    # Holds the two secrets, and lets only main's jobs read them.
+    environment: production-database
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - name: Apply the migrations the live database lacks
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: npm run migrations -- push
