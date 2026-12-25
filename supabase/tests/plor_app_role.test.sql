@@ -152,12 +152,18 @@ select is(pg_temp.grants('plor_app'), array[
   -- Live rooms (M33 33b): a room's host is the one thing about it that changes, a player's row changes in the columns a
   -- player or host sets, and no row is deleted by a grant: a quiet room goes through one function (the purge), and the
   -- nudge is the one way to send to a room's topic.
+  -- Its match (33c): the state moves on and a match ends; the log of moves is only written, the categories only read.
+  'private.live_category select',
   'private.live_chat insert', 'private.live_chat select',
+  'private.live_match insert', 'private.live_match select', 'private.live_match.deadline update',
+  'private.live_match.ended_at update', 'private.live_match.state update',
+  'private.live_move insert',
   'private.live_player insert', 'private.live_player select',
   'private.live_player.art update', 'private.live_player.colour update', 'private.live_player.drawing update',
   'private.live_player.gone update', 'private.live_player.joined_at update', 'private.live_player.name update',
   'private.live_player.seen_at update', 'private.live_player.user_id update',
   'private.live_room insert', 'private.live_room select', 'private.live_room.host_id update',
+  'private.live_room.settings update',
   'private.missed_answer select',
   -- The reset countdown (M04 13c-4), and a live room's nudge (above).
   'private.next_reset() execute', 'private.nudge_live_room(bigint) execute',

@@ -1,6 +1,6 @@
 # M28 — Game 3: Tilt, the letter-values game
 
-**Status:** done with 28f, five free misses and then a letter revealed by each (answer 12), built 2026-12-25; its migration goes to the hosted database before its PR merges. 28e, the screen's polish (answers 10 and 11), is merged (#357; the human, 2026-12-24: "yes"). Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else) is merged (#356, 2026-12-24; the human, on a card: "Yes, merge after my db push", live board included), with its three migrations on the hosted database first. The game shows on each day an admin draws and approves.
+**Status:** 28g, sounds (answers 13 to 15), is built and merged (#373, 2026-12-25; the human, on a card: "Yes, merge when green"); no migration. Before it: done with 28f, five free misses and then a letter revealed by each (answer 12), built 2026-12-25; its migration goes to the hosted database before its PR merges. 28e, the screen's polish (answers 10 and 11), is merged (#357; the human, 2026-12-24: "yes"). Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else) is merged (#356, 2026-12-24; the human, on a card: "Yes, merge after my db push", live board included), with its three migrations on the hosted database first. The game shows on each day an admin draws and approves.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -66,6 +66,13 @@ Round 9 (2026-12-25), after friends played it: "i hear complaints tilt is too ha
 
 **What round 9 settles (Claude's reading):** 28f. Misses 1 to 5 cost nothing and reveal nothing; from the 6th on each costs 50 and reveals a letter. Which letters it may be was told to the human without comment: one of the missed word's, not given and not revealed before.
 
+Round 10 (2026-12-25), sounds. Asked for the best way to get sound effects, then: "let's see what you got first. [...] let's try tilt for now, since it's our newest game. Sound effects for the blocks dropping on the seesaw, I suppose." Claude made a private page with five landing sounds to tap, three of them recordings, two made in code:
+13. "yeah these actually sound pretty good and i guess only thing left is a game finished sound (doesnt have to be grandiose like a victory chime just something to signify that games over)". Four short endings and "No ending, only the blocks knocking as they hop" were added to the page.
+14. "let's go with small wooden blocks for the blocks landing. Let's just do no ending sound for now. Let's have the blocks land one after another."
+15. "And let's do both of the small effects, like the small tap for each letter type and then the creak."
+
+**What round 10 settles (Claude's reading):** 28g. "No ending sound" is the page's "No ending", so a win keeps the knocks as the blocks jump. The human had been told a mute button would come with it. Sound being on until it is turned off was Claude's choice; the human took it on the merge card, whose other option was to start muted.
+
 ## The mocks
 Private playable pages with one made-up day (applesauce is 35), each with start, mid game and won, at phone and desktop size, light and dark.
 - **The balance** (now): https://claude.ai/artifact/P3AB6ZazmVmLHF8EtFhfsu, source `docs/research/mocks/m28/balance.html`. A wooden toy: letters are painted blocks on a red board, held up by a wooden bird that looks at the heavier side. The board tilts by how far off the guess was and levels out on a win.
@@ -126,6 +133,15 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - **Changing the rule** (from which miss, or which letters) is one function, `private.letter_to_reveal`; the free misses are also in `LETTER_VALUES_POINTS`, and a test holds the two together.
 - **On the screen:** "5 free misses" counts down beside the points and goes when they are used. A reveal shows with the miss's total, not before: "D is worth 4" under the word box, a small "D 4" on the guess's line, and the value on the letter's key and blocks, in ink on paper as a win's are. That letter can't be noted any more.
 
+### Sounds (28g; Claude's design for answers 13 to 15)
+- **What sounds:** a wooden knock as each block lands, a quieter one for each letter typed, a creak when the board tips, and knocks as the blocks jump for a win. Nothing else, and nothing on the result.
+- **Who uses it / what breaks without it:** everyone who plays with sound on; without it a drop is silent, which the human asked to change.
+- **The blocks land one after another,** drawn and heard at the same moments, the bottom row first. All are down before the board is level, however long the word, so the 1.2 seconds don't change.
+- **It gives nothing away:** a landing depends on how many letters the word has, never on its total, which is a secret until the board tips.
+- **The speaker** beside the points turns it all off and on; the choice stays on the device. The game plays the same without sound.
+- **Reduce motion** has no fall and no wait, so the knocks start as the guess counts, and no jump, so a win has none of its knocks.
+- **A browser lets a page make sound only after a tap or a key,** so Start, or the first tap or key in a run opened again, readies it.
+
 ### Security change (approved, answer 8)
 One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values.
 
@@ -138,6 +154,7 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 **Added in 28f (asked for by answer 12):** from a run's sixth miss, one letter's value leaves the secret table before a win, stored by the judge with the guess, where `plor_app` can read it. No new grant.
 
 ## Acceptance criteria
+- [x] 28g: each letter typed knocks once, each block knocks as it lands at the same moments whatever the word weighs, the board creaks when it tips and not for a win, and the speaker turns it all off, still off after a reload (unit and e2e tests).
 - [x] 28f: five misses cost nothing and reveal nothing; each after them costs 50, down to the floor, and reveals one new letter of its word when it has one, the same for a player and a guest; no other value shows before a win (SQL, db and e2e tests).
 - [x] The same seed draws the same day, and 1,000 seeds all pass the day's rules (unit test).
 - [x] A guess's total, high or low, opening, and each refusal are right, for a player and a guest (db test).
@@ -166,6 +183,9 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 | 16 up; signs 108 × 38; the box 190 × 36 with 54 × 26 blocks | The drawing's new parts, in its 360-wide units (28e) | Claude, to the mock's scale: 16 is the most that keeps a three-row word clear of its sign |
 | 1,000, −50, floor 250 | Points | Claude's proposal, taken by the human "for now", 2026-12-24, answer 5 |
 | 5 | Misses that cost and reveal nothing | human, 2026-12-25, answer 12 |
+| 0.07 s apart, all within 0.42 s | Blocks landing one after another (28g) | Claude, on the page the human picked from |
+| 0.43, 0.19, 0.26, 0.125 | How loud a landing, a typed letter, a win's jump and the creak are, of the file's own level (28g) | The same page's levels at the volume it opened with, 70 |
+| 5% faster | A block past the fifth, so no two in a word sound alike (28g) | The same page |
 | 0.4 s, 1.18 times | A revealed letter's key pops | Claude, by eye |
 
 ## Plan
@@ -179,6 +199,8 @@ One PR each:
 
 6. **28f, free misses and reveals** (answer 12) → verify: `letter_values_runs.test.sql`, the db tests and `e2e/tilt.e2e.ts`.
 
+7. **28g, sounds** (answers 13 to 15) → verify: `tilt-sound.test.ts`, `tilt-notes.test.ts` and `e2e/tilt.e2e.ts`.
+
 The game stays hidden from players until 28d is merged and a day is approved.
 
 ## Removes
@@ -189,6 +211,8 @@ The game stays hidden from players until 28d is merged and a day is approved.
 28d: `BOTH_GAMES` (now `ALL_GAMES`), the board's own list of game names, and the streak's rule that left Tilt's days out.
 
 28e: the "?" before a guess and in the running total, the two-column newest-first list, and `knownValue` (now `letterValue`, which says whose number it is).
+
+28g: the whole word's fall and thump as one piece (`.weight`'s thump in `toy.module.css`), now each block's own.
 
 28f: nothing; the points' rule and the two judges are replaced in place.
 
@@ -221,6 +245,9 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | "The client never receives a value that isn't given until the run is won" (A run) | From the sixth miss, one letter's value a miss (28f) | Answer 12 |
 | "after each guess reveals a random letter" (answer 12) | A letter of the missed word, picked by a hash; none when all its letters are known (28f) | A reveal about the word just tried is the one that miss was "sacrificed" for; a hash can be tested and is the same for everyone |
 | Points, on days before 28f | A run whose day isn't written to the ledger yet gets the new points; written ones keep the old (28f) | Points only go up, and the game is two days old |
+| Answer 14, "no ending sound" | A win still knocks as its blocks jump (28g) | It is what "No ending" did on the page the human picked from |
+| MDN's Web Audio best practices suggest a switch or a checkbox for mute | A button with a pressed state (28g) | The site's other on/off buttons, the notes' and the star's, are that |
+| `src/proxy.ts`'s matcher leaves out images | And `.wav` files (28g) | A recording is a static file too, with no session to refresh |
 | Me shows each game's chart and rarest answers | Best, average, days played and a link, as Fragments' (28d) | A Tilt run has nothing else kept that adds up over days |
 
 ## Evidence
@@ -278,6 +305,13 @@ Run 2026-12-25 in the cloud container, on a built app and a local stack with eve
 - `e2e/tilt.e2e.ts` at 1280 × 720 and 390 × 844: 13 passed; the new test and the changed one failed first without the screen. Its 2 guest tests fail in the container, where Cloudflare's bot check is blocked; CI runs them.
 - Looked at in light and dark, at both sizes.
 
+### 28g
+Run 2026-12-25 in the cloud container, on a built app and a local stack with every migration:
+- `npm test`: 4306 passed. `npm run lint` and `npx tsc --noEmit`: clean.
+- `e2e/tilt.e2e.ts` without its guest test, at 1280 × 720 and 390 × 844: 15 passed, run again after the review's fixes. The guest test can't pass here, where Cloudflare's bot check is blocked; CI runs it.
+- The page the human picked from measured each sound: within 1.5 loudness units of each other, no clipping, a landing's first knock 180 ms after the word lets go. Its sources are in the project's shared folder, not the repo.
+- Looked at mid-landing at both sizes. Not heard: Claude can't. Not tried on a real phone.
+
 ## Review
 28a, by the `reviewer` agent, 2026-12-24, on `fa68205d`: no defect found in the code.
 - Blocking findings and how each was fixed: the key table and `private.everyday_words` were written up as covered by answer 8, which names neither; now marked as added after it and put to the human with the merge. The PR's title and text still described a docs-only ticket; rewritten.
@@ -301,6 +335,11 @@ Run 2026-12-25 in the cloud container, on a built app and a local stack with eve
 - Blocking findings and how each was fixed: after a refusal, a screen reader heard the guess before's result while the new word landed; the line is now empty until the total is told, with a test seen failing first. The test that a noted number is drawn unlike a given one read the box, not a block; it now reads the word's own blocks.
 - Fixed though not blocking: two class names with no style, the board coming level had no test, and contrast wasn't checked with a word held.
 - Deferred to ROADMAP "Next revision": one item, For M28, 28e.
+
+28g, by the `reviewer` agent, 2026-12-25, on `07ca603`: no defect found that breaks a criterion.
+- Blocking findings and how each was fixed: the PR didn't name the two new sources or say that sound being on at first is Claude's choice; both are in its text now, for the human's word to merge to cover. The CI videos weren't linked: the run hadn't finished.
+- Fixed though not blocking: the creak played when the next word was already typed and the board didn't tip, and when guesses made on another device arrived; turning the speaker on as the first tap gave no knock; a test's retry could hide a silent speaker; two lines of the docs.
+- Deferred to ROADMAP "Next revision": one item, For M28, 28g.
 
 28f, by the `reviewer` agent, 2026-12-25, on `27864471`: no defect found in the code, and no way for another value to reach a page.
 - Blocking findings and how each was fixed: the Source diff had no row for the reveal being only one of the missed word's letters, and none when all are known; added.
