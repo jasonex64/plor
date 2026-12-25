@@ -73,5 +73,58 @@ addo('spirit','D  Spirit (pixel art)',f'.f-fo-spirit .rg{{inset:-4px;border:4px 
  +svg('top:-18px;left:8px',52,14,pstar(0,2,D3)+pstar(16,6,D2)+pbub(32,2,D3)+pstar(44,6,D2))
  +svg('bottom:-18px;right:8px',52,14,pbub(0,4,D3)+pstar(14,2,D2)+pstar(30,6,D3)+pbub(42,2,D2)))
 
+# Ink wash (2026-12-25: "some floral elements to it as well, and a puzzle motif. maybe in a inkwash style if u can have the border like that").
+# Three takes on the border: a full brushed ring, the same in indigo, and two sweeping strokes. Mid-tone inks, so they show on light and dark.
+IW=[]
+def addi(i,name,css,dec,defs=''): IW.append(dict(id='fo-'+i,no='F'+'EFG'[len(IW)],name=name,tier='Legendary',css=css,dec=dec,defs=defs))
+def inkdefs(k,seed):
+    return (f'<filter id="fo-{k}-ring" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".03 .09" numOctaves="2" seed="{seed}" result="n"/>'
+            f'<feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".09 .16" numOctaves="2" seed="{seed+5}" result="s"/>'
+            f'<feColorMatrix in="s" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.500 1.600" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>'
+            f'<filter id="fo-{k}-wash" x="-5%" y="-60%" width="110%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".02 .06" numOctaves="2" seed="{seed+2}" result="n"/>'
+            f'<feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="1.600"/></filter>'
+            f'<filter id="fo-{k}-ink" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="2" seed="{seed+1}" result="n"/>'
+            f'<feDisplacementMap in="SourceGraphic" in2="n" scale="1.800" xChannelSelector="R" yChannelSelector="G"/></filter>'
+            f'<filter id="fo-{k}-bleed" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.300"/></filter>')
+def wingfade(k,c): return f'<linearGradient id="fo-{k}-wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c}"/><stop offset=".55" stop-color="{c}" stop-opacity=".85"/><stop offset="1" stop-color="{c}" stop-opacity=".25"/></linearGradient>'
+PIECE='M3 5H6.500C6.500 5 5.500 3.600 5.800 2.600C6.100 1.500 7.100 1 8 1S9.900 1.500 10.200 2.600C10.500 3.600 9.500 5 9.500 5H13V8.500C13 8.500 14.400 7.500 15.400 7.800C16.500 8.100 17 9.100 17 10S16.500 11.900 15.400 12.200C14.400 12.500 13 11.500 13 11.500V15H9.500C9.500 15 10.500 13.600 10.200 12.600C9.900 11.500 8.900 11 8 11S6.100 11.500 5.800 12.600C5.500 13.600 6.500 15 6.500 15H3Z'
+piece=lambda c,o=1: f'<path d="{PIECE}" fill="{c}" opacity="{o}"/>'
+PETAL='M0 -.800C-2.600 -1.800 -3 -4.600 -.600 -5.600L0 -4.900L.600 -5.600C3 -4.600 2.600 -1.800 0 -.800Z'
+def blossom(x,y,s,c,c2,ink,rot=0):
+    return (f'<g transform="translate({x} {y}) rotate({rot}) scale({s})">'+''.join(f'<path d="{PETAL}" fill="{c if k%2 else c2}" transform="rotate({k*72})"/>' for k in range(5))
+            +f'<circle r="1" fill="{ink}"/>'+''.join(f'<circle cx="0" cy="-2.200" r=".450" fill="{ink}" transform="rotate({36+k*72})"/>' for k in range(5))+'</g>')
+bud=lambda x,y,c,ink: f'<circle cx="{x}" cy="{y}" r="1.700" fill="{c}"/><path d="M{x-1.700} {y+.600}Q{x} {y+2.600} {x+1.700} {y+.600}Z" fill="{ink}"/>'
+def branch(k,ink,c,c2,w=96):
+    # a blossom branch reaching along the edge from a corner
+    twig=(f'<g filter="url(#fo-{k}-ink)" fill="none" stroke="{ink}" stroke-linecap="round"><path d="M1 14C14 12 24 8.500 38 9.500S62 7 {w-14} 5" stroke-width="2.200"/><path d="M24 10C30 6 34 5 40 3" stroke-width="1.400"/>'
+          f'<path d="M56 8.500C62 11 66 12.500 72 13" stroke-width="1.300"/><path d="M{w-14} 5L{w-4} 3.500" stroke-width="1"/></g>')
+    return twig+blossom(16,9.500,1.050,c,c2,ink,10)+blossom(42,5.500,.850,c2,c,ink,40)+blossom(64,10,.950,c,c2,ink,-15)+bud(74,12.500,c,ink)+bud(w-12,4,c2,ink)+bud(32,4.500,c,ink)
+def imanta(k,ink,eye):
+    return (f'<g filter="url(#fo-{k}-bleed)" opacity=".45"><path d="{MANTA}" fill="{ink}"/></g><g filter="url(#fo-{k}-ink)"><path d="{TAIL}" fill="none" stroke="{ink}" stroke-width="1.300" stroke-linecap="round"/>'
+            f'<path d="{MANTA}" fill="url(#fo-{k}-wing)"/></g><circle cx="36" cy="10" r="1" fill="{eye}" opacity=".8"/><circle cx="27" cy="9" r=".700" fill="{eye}" opacity=".7"/><circle cx="45" cy="9" r=".700" fill="{eye}" opacity=".7"/><circle cx="17" cy="10" r=".600" fill="{eye}" opacity=".6"/><circle cx="55" cy="10" r=".600" fill="{eye}" opacity=".6"/>')
+def seal(k,red): return f'<g filter="url(#fo-{k}-ink)"><rect x="0" y="0" width="20" height="18" rx="2.500" fill="{red}"/></g><g transform="translate(.500 1)">{piece("#fff7ee")}</g>'
+def inkframe(k,name,ink,wash,pk,pk2,red,eye,seed,strokes=False):
+    if strokes:
+        css=(f'.f-fo-{k} .rg{{inset:-2px;border:1.500px solid {ink};border-radius:13px;opacity:.7}}'
+             f'\n.f-fo-{k} .gl{{inset:-5px;border:7px solid {ink};border-radius:16px;filter:url(#fo-{k}-ring);clip-path:polygon(0 0,62% 0,56% 50%,0 50%,0 100%,38% 100%,44% 50%,100% 50%,100% 100%,38% 100%,0 100%)}}'
+             f'\n.f-fo-{k} .g2{{inset:-8px;border:11px solid {wash};border-radius:19px;opacity:.4;filter:url(#fo-{k}-wash)}}')
+    else:
+        css=(f'.f-fo-{k} .rg{{inset:-4px;border:5px solid {ink};border-radius:16px;filter:url(#fo-{k}-ring)}}'
+             f'\n.f-fo-{k} .gl{{inset:-8px;border:10px solid {wash};border-radius:20px;opacity:.38;filter:url(#fo-{k}-wash)}}\n.f-fo-{k} .g2{{inset:1px;border:1px solid {ink};border-radius:11px;opacity:.35}}')
+    dec=('<span class="dec g2"></span><span class="dec gl"></span>'+RG if strokes else '<span class="dec gl"></span>'+RG+'<span class="dec g2"></span>')
+    dec+=(svg('top:-20px;right:10px',76,20,at(2,0,1,imanta(k,ink,eye)))
+          +svg('top:-18px;left:8px',96,16,branch(k,ink,pk,pk2))
+          +svg('bottom:-18px;right:8px',96,16,f'<g transform="translate(96 16) rotate(180)">{branch(k,ink,pk,pk2)}</g>')
+          +svg('bottom:-19px;left:10px',22,18,at(1,0,1,seal(k,red)))
+          +svg('bottom:-18px;left:38px',44,17,at(0,0,.8,piece(ink,.55),-12)+at(22,3,.62,piece(wash,.8),14))
+          +svg('top:-17px;right:92px',40,16,at(4,1,.72,piece(wash,.85),8)+f'<g filter="url(#fo-{k}-bleed)">{dot(30,6,2.200,wash,.6)}{dot(36,11,1.300,ink,.4)}</g>'))
+    addi(k,name,css,dec,inkdefs(k,seed)+wingfade(k,ink))
+inkframe('sumi','E  Sumi (ink wash, grey ink)','#5d6378','#9aa0b4','#f2a7b8','#f7c9d2','#d2463c','#f4f1ea',3)
+inkframe('dusk','F  Dusk (ink wash, indigo)','#5b5fc7','#8fb6e8','#c9b8ff','#ece4ff','#e0607a','#f1efff',11)
+inkframe('stroke','G  Brushstroke (two sweeps of ink)','#4f6f8f','#8fc4c0','#f6b48f','#fbd9c2','#d2463c','#f4f1ea',19,True)
+IFRAMES=[fit(x) for x in IW]
+
 FRAMES=[fit(x) for x in FO]
-if __name__=='__main__': build('F8',1,FRAMES,'Founder frame: four ways','One frame, drawn four ways. Light on top, dark below.')
+if __name__=='__main__':
+    build('F8',1,FRAMES,'Founder frame: four ways','One frame, drawn four ways. Light on top, dark below.')
+    build('F9',1,IFRAMES,'Founder frame: ink wash','Manta, blossom branches and puzzle pieces in ink wash, three takes on the border.')
