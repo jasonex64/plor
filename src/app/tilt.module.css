@@ -53,6 +53,22 @@
   font-weight: 700;
 }
 
+/* Pulled out by the button's own empty edge, so the speaker ends where the page does. */
+.top .sound {
+  flex: none;
+  margin-inline: -4px -10px;
+}
+
+.sound svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .form {
   display: flex;
   gap: 8px;

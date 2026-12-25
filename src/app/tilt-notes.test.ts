@@ -1,7 +1,7 @@
 // What Tilt's screen works out on the device (docs/milestones/M28-letter-values.md, "A run"): the notes and their saved copy, what a
 // letter shows, the typed word's running total, and how far the board tips.
 import { describe, expect, it } from "vitest";
-import { boardAngle, letterValue, listed, noted, readNotes, runningTotal, savedNotes, tileRows, toggleNote } from "./tilt-notes";
+import { boardAngle, landsAt, letterValue, listed, noted, readNotes, runningTotal, savedNotes, tileRows, toggleNote } from "./tilt-notes";
 
 const DAY = "2026-12-24";
 
@@ -89,5 +89,17 @@ describe("boardAngle", () => {
     expect(boardAngle(30, 35)).toBeCloseTo(-3.5);
     expect(boardAngle(90, 35)).toBe(8);
     expect(boardAngle(0, 35)).toBe(-8);
+  });
+});
+
+describe("a word's landing", () => {
+  it("is one block after another, all of them down before the board is level, however long the word", () => {
+    for (const letters of [1, 2, 7, 14, 28]) {
+      const times = Array.from({ length: letters }, (_, i) => landsAt(i, letters));
+      expect(times[0]).toBe(0);
+      expect(times.every((t, i) => i === 0 || t > times[i - 1])).toBe(true);
+      // Level 0.6 seconds after the word lets go, of which the fall is 0.18 (toy.module.css, .landing).
+      expect(times.at(-1)! + 0.18).toBeLessThan(0.6);
+    }
   });
 });

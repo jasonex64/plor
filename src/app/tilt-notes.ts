@@ -90,6 +90,12 @@ export function tileRows(word: string): string[] {
   return Array.from({ length: rows }, (_, i) => word.slice(Math.floor((i * word.length) / rows), Math.floor(((i + 1) * word.length) / rows)));
 }
 
+// When the letter in place i of a word lands, in seconds after the first: one after another, the bottom row first, and a long
+// word's closer together, so all are down as the board comes level (docs/milestones/M28-letter-values.md, 28g).
+const APART = 0.07; // docs/milestones/M28-letter-values.md, 28g
+const ALL_DOWN = 0.42; // docs/milestones/M28-letter-values.md, 28g
+export const landsAt = (i: number, letters: number): number => i * Math.min(APART, ALL_DOWN / letters);
+
 // The board's tilt in degrees, the guess's side down when it is the heavier.
 const DEGREES_A_POINT = 0.7; // docs/research/mocks/m28/balance.html, angle
 const MOST_DEGREES = 8; // docs/research/mocks/m28/balance.html, angle
