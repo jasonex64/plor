@@ -1,6 +1,6 @@
 # M36 — Planted, the code word live game (working name)
 
-**Status:** planned. Two rounds of questions are answered (2026-12-25) and a mock against scripted players is built (36a); the human played it three times and the mock was reworked from their notes each time, the same day. Waits on the human: playing the fourth mock, then the word to build. Nothing in the app has changed.
+**Status:** planned. Two rounds of questions are answered (2026-12-25) and a mock against scripted players is built (36a); the human played it three times and the mock was reworked from their notes each time, the same day. The human gave the word to build (2026-12-25, below). 36b waits on M33's 33c, the match in real rooms, being merged; then its migration is said in plain words before the merge. Nothing in the app has changed.
 
 ## Goal
 4 to 8 friends in a live room each sneak a secret code word into one sentence of a shared newspaper clipping, then tap the word they think the others planted.
@@ -41,6 +41,7 @@
   - The thrown-out sentence, with a screenshot of the stretched cross: "the nonsense part does look a bit weird like these lines make no sense conceptually". The cross is gone: a red pencil line is drawn through each line of the sentence, under the Thrown out stamp.
   - Waiting on each other: "how do we make sure theres no bottlenecks i.e. everyone has to click "next clipping" a lot and it could slow down the game". Claude's answer, for 36b: nobody clicks to move on. The server's clock moves the room, a step ends early when everyone is done, the review plays by itself, and a player who is late scores nothing for that step. The mock keeps its buttons because one person plays it. The human: "no its ifne i think we have most of the game down."
   - Word forms: "we should have a semantic rule of the word itself being used: for example, light should also allow lights, bright should allow brightly, eat should allow eating, etc. is that too flexible?" Claude's answer: not too flexible if it is only an ending added to the given word, which a program can check the same way every time (Match, step 3).
+- **The word to build** (the human, 2026-12-25, answering Claude's "Say \"build Planted\" when you're ready", which named the new private tables, the server running the game and the bad-word filter on sentences and typed words): "Aside from that, we can get to building it. Although I will say, like, I want to get feedback from people that play it. [...] I think to move forward, I think I'm going to have to get real feedback from other people." So 36b's first aim is a version friends can play, and its numbers and wording stay easy to change afterwards.
 
 ## Answers
 1. **Who sneaks:** everyone, every round.
