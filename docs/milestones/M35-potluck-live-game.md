@@ -67,7 +67,7 @@ Made-up players, not real people; 1,500 matches a setting. The script is in the 
 - **35b on:** written once the human has played the mock.
 
 ## Acceptance criteria (35a)
-- [x] The rules are code with no page in them, and `node docs/research/mocks/35a/rules.test.mjs` passes.
+- [x] The rules are code with no page in them, and `npx vitest run docs/research/mocks/35a` passes.
 - [x] Whole matches finish by real clicks at phone and computer size, with no page error.
 - [ ] The human has played it and said what to change.
 
@@ -109,6 +109,6 @@ Nothing: a new mock.
 | knocked-out players "throw more sort of prompts or items into the pool" | that, and one swap a round | the human's pick 1b |
 
 ## Evidence
-- **35a:** the mock is a private page, https://claude.ai/artifact/9J6wfVTtfY3hskTmsdwtZk. `node docs/research/mocks/35a/rules.test.mjs`: 16 of 16, among them 3,000 random matches at 3 to 8 players that each end with one winner, and 7,200 deals with nobody dealt their own dish. Playwright, by real clicks: whole matches to the end at 390 x 844 (5 and 8 seats), 700 x 800 (4) and 1280 x 720 (8), no page errors. Each screen was looked at once at 390 and 1280 wide. Not tried on a real phone; the scripted players' memory is made up.
+- **35a:** the mock is a private page, https://claude.ai/artifact/9J6wfVTtfY3hskTmsdwtZk. `npx vitest run docs/research/mocks/35a`: 16 of 16, among them 3,000 random matches at 3 to 8 players that each end with one winner, and 7,200 deals with nobody dealt their own dish. Playwright, by real clicks: whole matches to the end at 390 x 844 (5 and 8 seats), 700 x 800 (4) and 1280 x 720 (8), no page errors. Each screen was looked at once at 390 and 1280 wide. Not tried on a real phone; the scripted players' memory is made up.
 
 ## Review

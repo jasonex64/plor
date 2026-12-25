@@ -1,5 +1,6 @@
-// node docs/research/mocks/35a/rules.test.mjs   (exits 1 on the first failure)
+// npx vitest run docs/research/mocks/35a   (npm test runs it too)
 import assert from "node:assert/strict";
+import { test } from "vitest";
 import "./rules.js";   // a plain script, as the page loads it: it sets globalThis.Potluck
 const R = globalThis.Potluck;
 const THINGS = ["duck", "cat", "fish", "house", "tree", "car", "boat", "star", "cactus", "snail", "rocket", "ghost"];
@@ -13,7 +14,7 @@ function setup(seed, n, rounds = 1) {
   R.startRound(m);
   return m;
 }
-const t = (name, fn) => { fn(); console.log("ok  " + name); };
+const t = (name, fn) => test(name, fn, 30000);
 const give = (m, value) => {
   const p = m.holder, d = R.held(m, p).find((x) => R.canGive(m, p, x.id));
   const truth = m.ask === "who" ? d.author : R.nameOf(d);
@@ -156,6 +157,5 @@ t("3,000 random matches at 3 to 8 players end with one winner, hearts between 0 
     assert.equal(R.alive(m).length, 1); assert.equal(m.out.length, n - 1);
     assert.equal(new Set(R.standings(m)).size, n);
   }
-  console.log("    turns played: " + turns);
+  assert.ok(turns > 50000);
 });
-console.log("all passed");
