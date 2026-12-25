@@ -102,7 +102,7 @@ describe("comments on the day's game", () => {
   // M29: comments are for everyone who may see the thread, played or not; talking back waits for a finished game.
   it("shows A today's thread before A has finished a game, but refuses A's post", async () => {
     useSession(players.a.session);
-    const readOnly = { date: today, played: [], canPost: false, comments: [{ body: "hello from b", played: [GAME_ID] }] };
+    const readOnly = { date: today, played: [], canPost: false, canReact: false, comments: [{ body: "hello from b", played: [GAME_ID] }] };
     expect((await thread()).body.thread).toMatchObject(readOnly);
     expect(await post("too early")).toEqual({ status: 409, body: { ok: false, error: "not_finished" } });
     await start();
@@ -200,7 +200,7 @@ describe("comments on the day's game", () => {
     }
   });
 
-  it("lets A browse yesterday's thread read-only, though A didn't play it (D6)", async () => {
+  it("lets A browse yesterday's thread but not post to it, though A didn't play it (D6)", async () => {
     // B played yesterday and commented then; written directly, since yesterday can't be played now.
     await getPool().query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [players.b.userId, GAME_ID, yesterday]);
     await getPool().query("insert into private.comment (user_id, game_id, puzzle_date, body) values ($1, $2, $3::date, 'yesterday from b')", [
@@ -210,7 +210,7 @@ describe("comments on the day's game", () => {
     ]);
     useSession(players.a.session);
     const r = await thread(yesterday);
-    expect(r.body.thread).toMatchObject({ date: yesterday, canPost: false });
+    expect(r.body.thread).toMatchObject({ date: yesterday, canPost: false, canReact: true });
     expect(bodies(r)).toEqual(["yesterday from b"]);
     useSession(players.b.session);
     expect(await post("late", yesterday)).toEqual({ status: 409, body: { ok: false, error: "day_past" } });
