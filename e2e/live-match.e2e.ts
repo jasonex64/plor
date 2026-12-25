@@ -43,7 +43,7 @@ async function enter(page: Page, name: string, go: string): Promise<void> {
   await page.getByRole("button", { name: go }).click();
 }
 async function makeRoom(page: Page, name: string): Promise<string> {
-  await page.goto("/live");
+  await page.goto("/live/biggest-fan");
   await enter(page, name, "Make a room");
   await expect(page).toHaveURL(/\/live\/[A-Z]{4}$/);
   const code = page.url().slice(-4);
@@ -73,9 +73,10 @@ async function raise(page: Page, n: number): Promise<void> {
 }
 const stateOf = async (code: string): Promise<Match> =>
   (await DB.query<{ state: Match }>("select m.state from private.live_match m join private.live_room r on r.id = m.room_id where r.code = $1 and m.ended_at is null", [code])).rows[0].state;
-// The step's time ends this soon, and every page is told to look.
-async function hurry(code: string, ms: number): Promise<void> {
-  await DB.query("update private.live_match m set deadline = clock_timestamp() + make_interval(secs => $2::float8 / 1000) from private.live_room r where r.id = m.room_id and r.code = $1 and m.ended_at is null", [code, ms]);
+// The step's time ends this soon, and every page is told to look. Only the step the test saw: the pages can have closed it
+// by now, and the next one's time is its own.
+async function hurry(code: string, step: number, ms: number): Promise<void> {
+  await DB.query("update private.live_match m set deadline = clock_timestamp() + make_interval(secs => $2::float8 / 1000) from private.live_room r where r.id = m.room_id and r.code = $1 and m.ended_at is null and (m.state->>'step')::int = $3", [code, ms, step]);
   await DB.query("select private.nudge_live_room(id) from private.live_room where code = $1", [code]);
 }
 const nextStep = (code: string, step: number) => expect.poll(async () => (await stateOf(code)).step, { timeout: 20_000 }).toBeGreaterThan(step);
@@ -185,7 +186,7 @@ test("eight friends play a whole match while a ninth watches, one drops and come
         for (let n = 0; n <= round; n++) await raise(p, n * 2);
         await expect(p.getByRole("group", { name: "Your hand" }).getByRole("button", { pressed: true })).toHaveCount(round + 1);
         await button(p, round ? "Play 2" : "Play").click();
-      } else await hurry(code, 0);
+      } else await hurry(code, step, 0);
       // Seven of the eight have laid: the table at its fullest while the hand is up.
       if (state.laid.length === 6 && trick === 0) for (const p of cameras) await expect.poll(() => wrongs(p)).toEqual([]);
       if (round === 0 && trick === 1 && state.laid.length === 7) {
@@ -205,7 +206,7 @@ test("eight friends play a whole match while a ninth watches, one drops and come
       }
     } else if (phase === "reveal") {
       // The first of each round is watched to its Next; the others are cut short.
-      if (looked.has(`${round}`)) await hurry(code, 0);
+      if (looked.has(`${round}`)) await hurry(code, step, 0);
       else {
         looked.add(`${round}`);
         await expect(page.getByText(/ takes? it|tie,|match,/).first()).toBeVisible({ timeout: 15_000 });
@@ -242,7 +243,7 @@ test("eight friends play a whole match while a ninth watches, one drops and come
       await expect(button(page, "Next")).toBeVisible({ timeout: 40_000 });
       for (const p of cameras) await expect.poll(() => wrongs(p)).toEqual([]);
       await Promise.all(playing().map((p) => button(p, "Next").click()));
-    } else await hurry(code, 0);
+    } else await hurry(code, step, 0);
     await nextStep(code, step);
   }
 
@@ -295,7 +296,7 @@ test("a match nobody clicks in reaches its end by the clock, with what was half 
     }
     if (state.phase === "reveal" || (state.phase === "trick" && state.laid.length === 2)) for (const p of [page, friends[1]]) await expect.poll(() => wrongs(p)).toEqual([]);
     // Two seconds of it are the server's grace: the page's own clock runs out, it sends what it has, and asks.
-    await hurry(code, 2_200);
+    await hurry(code, state.step, 2_200);
     await nextStep(code, state.step);
   }
   expect((await stateOf(code)).players[0].written[0]).toBe("Half a categ");

@@ -9,13 +9,15 @@
 /* The header card: the big avatar beside the name and its "Playing since" chip. Scoped above the kit's .card, which
    stacks its children, so the CSS load order can't decide (14b-8b review). */
 .me .header {
-  flex-direction: row;
+  flex-flow: row wrap;
   align-items: center;
   gap: 8px;
 }
 
+/* From nothing up to the row's room, so a long name wraps in place and never goes under the picture. */
 .who {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
