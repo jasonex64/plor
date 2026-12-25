@@ -102,6 +102,7 @@ Status: `planned` → `in progress` → `in review` → `done`. The table is in 
 | M38 | Bios on profiles | A player writes a little about themself on Me, up to 160 characters, and whoever opens their profile reads it (human, 2026-12-25: "you should be able to have a bio where you write a little bit about yourself") | done (2026-12-25), its choices made by Claude overnight for the human to review; one migration, `20261225113000`, with a security change | `docs/milestones/M38-bios.md` |
 | M36 | Planted, the code word live game (working name) | 4 to 8 friends in a live room each sneak a secret code word into one sentence of a shared newspaper clipping, then tap the word they think the others planted; a clean player, a hand-picked round and a double plant as twists, in a cut-and-paste newsroom look (human, 2026-12-25: "everyone is given a choice of code words that they kind of have to sneak into like a given passage") | in progress: 36a merged (#372); 36b, the game in real rooms, built in one PR with one migration (`docs/milestones/M36-36b-match.md`); the human plays it with friends next; 36c (more clippings, an admin page) not started | `docs/milestones/M36-planted-live-game.md` |
 | M37 | Invite players to a group | A member invites a friend, or anyone they look up, to a group with one tap, from the group's page or the player's profile; the player joins or declines on the Groups tab, which counts the invites waiting; the link stays for people not on Plor yet (human, 2026-12-25: "Like you look someone up, click him, invite to group, boom") | built, in review; one migration, `20261225120000`, and a security change (one table); the design's choices are Claude's overnight decisions, for the human to look at | `docs/milestones/M37-group-invites.md` |
+| M39 | Report a profile | A player reports another's profile with one button, and an admin keeps it or clears its display name and bio on the Reports page (human, 2026-12-25: "just add a way to report profile not just bio") | done (2026-12-25, #383); one migration, `20261225190000`, and a security change (two tables, one function) | `docs/milestones/M39-report-a-profile.md` |
 
 Tickets get written when their milestone comes up, so they don't go stale.
 
@@ -206,7 +207,6 @@ These are non-blocking items found during work or review. Record each one here *
 **For M33** (33b's review, 2026-12-24; for 33c unless it says otherwise)
 - From 33f (2026-12-25): a few dabloons for a live match (the human, 2026-12-24: "maybe when we implement the live feature, you get a few by playing them as well"); an invite reaches the tab at the next read, up to 30 s, not at once; a way to hide that you are in a room, if anyone asks; rejoining a seat with another account puts that account's name on the invites it sent.
 - From main's e2e run after #377 (2026-12-25): `e2e/look.e2e.ts:86` once read the sidebar's current item with no fill right after the page was widened from 390px, and passed on its retry; not explained.
-- From 33e's review (2026-12-25): with a second live game's tile, two raised Plays stand on one screen, against "at most one in view" (`src/app/live-games.tsx`).
 - From 33c-2's review and build (2026-12-25):
   - The host can't remove someone during a match, only end it (`src/app/live/room.tsx`).
   - A bad word in one of a player's three categories refuses all three, so when the clock sends them the two good ones are lost too (`src/live/read.ts`, `readMove`).
@@ -231,8 +231,12 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] A shop left open past midnight still lists yesterday's five; buying one answers "That frame isn't in today's shop." until the page is opened again (`src/app/shop.tsx`).
 - [ ] "Your collection" goes to `/me#collection`, but the card is drawn only once Me's stats are read, so a first visit may not scroll to it (unverified).
 - [ ] `src/app/frame-art.test.ts` checks that each of a frame's rules starts with its own name; a sibling combinator would pass (none of the 100 has one).
+**For M39** (its build, 2026-12-25)
+- [ ] A rude username can be reported, but an admin can only keep the profile or clear its display name and bio: nothing on the site changes someone else's username.
+- [ ] Keep or Clear applies to the profile as it is at the click: a player who edits while the admin's page is open has text kept that no admin saw, until it is reported again. Found in M39's review.
+- [ ] A display name isn't checked against the bad-word lists, as a bio is (`readDisplayName`, `src/lib/profile.ts`).
+
 **For M38** (its build, 2026-12-25)
-- [ ] A bio can't be reported, as a comment can: a rude one that passes the bad-word list is only hidden by blocking its writer, and no admin page lists or clears it.
 - [ ] Live room names and categories pass a listed word that touches an emoji or is joined by punctuation ("maps.word"), which a bio no longer does (`src/live/read.ts`; `readBio` in `src/lib/profile.ts`). Found in M38's review, as are the next two.
 - [ ] A bio of invisible characters only is saved, and shows as an empty line on its writer's own profile.
 - [ ] The bio's count takes runs of spaces as typed, but they are saved as one, so a bio at the limit with a double space reads "1 too many" and still saves (`src/app/bio.tsx`).

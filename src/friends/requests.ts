@@ -130,6 +130,17 @@ export async function blockPlayer(pool: Pool, userId: string, username: string):
   });
 }
 
+// Reports a player's profile to the admins (docs/milestones/M39-report-a-profile.md); reporting again while the first report
+// waits changes nothing. A player who has blocked me has no profile for me to report: the same 404 as a name nobody has.
+export async function reportProfile(pool: Pool, userId: string, username: string): Promise<void> {
+  const unknown = new AppError("player_not_found", STATUS.notFound);
+  await withPair(pool, userId, username, { own: new AppError("report_own_profile", STATUS.conflict), unknown }, async (client, them) => {
+    const { rows } = await client.query<{ hidden: boolean }>("select exists (select from private.block k where k.blocker = $2 and k.blocked = $1) as hidden", [userId, them]);
+    if (rows[0].hidden) throw unknown;
+    await client.query("insert into private.profile_report (reported_id, reporter_id) values ($2, $1) on conflict do nothing", [userId, them]);
+  });
+}
+
 // Lifts my block of a player. It restores no friendship and no request (answer 21, D2).
 export async function unblockPlayer(pool: Pool, userId: string, username: string): Promise<void> {
   const refuse = { own: new AppError("not_blocked", STATUS.notFound), unknown: new AppError("not_blocked", STATUS.notFound) };

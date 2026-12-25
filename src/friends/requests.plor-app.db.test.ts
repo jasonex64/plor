@@ -6,8 +6,9 @@
 import { randomUUID } from "node:crypto";
 import { DatabaseError, Pool } from "pg";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { decideReportedProfile } from "@/admin/reports";
 import { AppError } from "@/lib/http";
-import { acceptRequest, blockPlayer, listReceived, listSent, sendRequest, unblockPlayer } from "./requests";
+import { acceptRequest, blockPlayer, listReceived, listSent, reportProfile, sendRequest, unblockPlayer } from "./requests";
 import { localStack } from "../../scripts/slot.ts";
 
 const URL = localStack().adminDatabaseUrl;
@@ -92,4 +93,22 @@ it("a block racing an accept never leaves a friendship beside the block", async 
     expect([await countOf("friendship"), await countOf("friend_request"), await countOf("block")]).toEqual([0, 0, 1]);
   }
   await clear();
+});
+
+// M39: a decision and a report of the same profile lock it first, so racing them neither deadlocks nor loses the report: it is
+// answered by the decision or still waits.
+it("reports a profile and decides it as plor_app, at once too, and can't delete a report itself", async () => {
+  await admin.query("insert into private.admin (user_id) values ($1)", [b]);
+  const reports = async () => (await admin.query("select from private.profile_report where reported_id = $1", [a])).rowCount;
+  await reportProfile(app, b, name(a));
+  const denied = await app.query("delete from private.profile_report where reported_id = $1", [a]).then(() => null, (err: unknown) => err);
+  expect((denied as DatabaseError).code).toBe("42501");
+  for (let i = 0; i < ROUNDS; i++) {
+    await reportProfile(app, b, name(a));
+    await Promise.all([reportProfile(app, b, name(a)), decideReportedProfile(app, b, a, true)]);
+    expect([0, 1]).toContain(await reports());
+  }
+  await reportProfile(app, b, name(a));
+  await decideReportedProfile(app, b, a, false);
+  expect(await reports()).toBe(0);
 });

@@ -138,6 +138,15 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
           </div>
         )}
         {player.groups && <InviteToGroup player={player} groups={player.groups} />}
+        {player.reported !== undefined && (
+          <div className={kit.chips}>
+            {player.reported ? (
+              <span className={kit.grow}>You reported this profile. An admin will look at it.</span>
+            ) : (
+              action("Report profile", "/api/friends/report", `Report ${player.name}'s profile? An admin will look at it. They won't be told you did.`)
+            )}
+          </div>
+        )}
         {error && <p role="alert">{error}</p>}
       </section>
     </StatsCards>

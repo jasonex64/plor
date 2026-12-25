@@ -2,13 +2,14 @@
 
 // The Live tab's page (docs/milestones/M33-33e-live-tab.md; the human's pick, 2026-12-25: "A page of live games"): a tile
 // for each live game, in that game's own look, and a card to join a friend's room by its code. It reads nothing about
-// the player, so it is the same signed in and signed out. The page, the join card and the buttons are the kit's own
-// (docs/DESIGN.md, "A calm frame, loud moments"); only a game's tile is a moment.
+// the player, so it is the same signed in and signed out. The page and the join card are the kit's own (docs/DESIGN.md,
+// "A calm frame, loud moments"); only a game's tile is a moment, its Play too (the human, 2026-12-25: "the play button
+// clashes with the game card, they can be different and look according to the style of the card itself").
 import localFont from "next/font/local";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { LIVE_CODE_LENGTH, LIVE_MIN_PLAYERS, LIVE_SEATS, PLANTED_MIN_PLAYERS } from "@/config/tunables";
-import { ButtonLink } from "./button-link";
 import kit from "./kit.module.css";
 import { INK, SHEET, crayonEdge, crayonWax, outlinePaths, rng, smoothOpen, type Point } from "./live/crayon-lines";
 import { GAME_NAME } from "./live/name";
@@ -24,9 +25,10 @@ const gochiHand = localFont({ src: "./fonts/GochiHand-latin.woff2", weight: "400
 
 // The live games, in the page's order. A tile's one line is short (the human, 2026-12-24: "there's too much text on it");
 // what Biggest Fan is comes from docs/milestones/M33-favorites-live-game.md ("they win tricks by knowing each other").
-// title: the name as the tile draws it, when that isn't plain text. Planted's line is its lobby's own
+// title: the name as the tile draws it, when that isn't plain text. face: what is drawn behind the word Play, when the
+// look's stylesheet can't draw it. Planted's line is its lobby's own
 // (docs/milestones/M36-36b-match.md, "The screens").
-type LiveGame = { name: string; title?: ReactNode; line: string; players: string; href: string; art: ReactNode; look: string };
+type LiveGame = { name: string; title?: ReactNode; line: string; players: string; href: string; art: ReactNode; face?: ReactNode; look: string };
 const LIVE_GAMES: LiveGame[] = [
   {
     name: GAME_NAME,
@@ -34,6 +36,7 @@ const LIVE_GAMES: LiveGame[] = [
     players: `${LIVE_MIN_PLAYERS} to ${LIVE_SEATS} players`,
     href: "/live/biggest-fan",
     art: <FanArt />,
+    face: <CrayonFace />,
     look: `${styles.crayon} ${gochiHand.variable}`,
   },
   {
@@ -59,9 +62,10 @@ export function LiveGames() {
               <div className={styles.foot}>
                 <p className={styles.line}>{game.line}</p>
                 <p className={styles.players}>{game.players}</p>
-                <ButtonLink href={game.href} transitionTypes={FORWARD} className={kit.primary}>
+                <Link href={game.href} transitionTypes={FORWARD} className={styles.play}>
+                  {game.face}
                   Play
-                </ButtonLink>
+                </Link>
               </div>
             </div>
           </section>
@@ -139,17 +143,42 @@ const HEART = scribble([[30, 66], [17, 52], [15, 42], [22, 37], [30, 44], [38, 3
 // (docs/research/mocks/33a/favorites-scribble.html, drawRough); the words' are this drawing's own.
 const LINES = { second: 0.6, faint: 0.5, word: 3, strong: 0.85 };
 
+// The paper's tooth: specks where the wax didn't take, as the rooms' grain (src/app/live/crayon.tsx, makeTextures), here
+// as the browser's own noise (https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feTurbulence).
+function Grain({ id }: { id: string }) {
+  return (
+    <filter id={id} x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.7" />
+      <feComposite in="SourceGraphic" operator="in" />
+    </filter>
+  );
+}
+
+// Biggest Fan's Play: the rooms' main button (src/app/live/parts.tsx, Btn: solid ink in a crayon outline, 3.2 wide with
+// 13px corners, its second pass thinner), still, at the size .play gives it in the crayon look (live-games.module.css).
+const FACE = { w: 96, h: 48, sw: 3.2, r: 13 }; // docs/research/mocks/33a/favorites-scribble.html, drawRough: sw and r; the size is .play's
+// docs/milestones/M33-33e-live-tab.md: the seed is this drawing's own wobble.
+const FACE_EDGE = outlinePaths(FACE.w, FACE.h, { shape: "rect", sw: FACE.sw, r: FACE.r, dashed: false, still: true, seed: 9 });
+
+function CrayonFace() {
+  const grain = useId();
+  return (
+    <svg aria-hidden="true" viewBox={`0 0 ${FACE.w} ${FACE.h}`} className={styles.face} strokeLinecap="round" strokeLinejoin="round">
+      <Grain id={grain} />
+      <g filter={`url(#${grain})`} stroke={INK}>
+        <path d={FACE_EDGE.first[0]} fill={INK} strokeWidth={FACE.sw} />
+        <path d={FACE_EDGE.second![0]} fill="none" strokeWidth={FACE.sw * LINES.second} opacity={LINES.faint} />
+      </g>
+    </svg>
+  );
+}
+
 function FanArt() {
   const grain = useId();
   return (
     <svg aria-hidden="true" viewBox="0 0 240 132" className={styles.art} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      {/* The paper's tooth: specks where the wax didn't take, as the rooms' grain (src/app/live/crayon.tsx, makeTextures),
-          here as the browser's own noise (https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feTurbulence). */}
-      <filter id={grain} x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" />
-        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.7" />
-        <feComposite in="SourceGraphic" operator="in" />
-      </filter>
+      <Grain id={grain} />
       {CARDS.map((card, i) => (
         <g key={i} transform={`rotate(${card.turn} ${FAN.x} ${FAN.pivot}) translate(${FAN.x - CARD.w / 2} ${FAN.top})`}>
           {/* Paper under the wax, so the specks show paper and not the card behind. */}

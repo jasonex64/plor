@@ -33,6 +33,7 @@ Live games have a tab of their own, so Today stays the daily games.
 | The picture's points and sizes | the fan on Biggest Fan's tile | this drawing's own; its colours and lines are the mock's (`src/app/live/crayon-lines.ts`) |
 | 7 to 12 rem, 10 px, 1.1 | the code field's width, the gaps in a tile's foot and the join row, the tile name's line height | Claude's, seen at both sizes: a code's four spaced letters and Join on one row at 320 px; 10 px is a card's own gap (`src/app/kit.module.css`, `.card`) |
 | 0.85, 2, 11, -1.5, 1.7 | the grain in the picture's wax | Claude's, by eye, to match the rooms' grain (`src/app/live/crayon.tsx`, `makeTextures`) |
+| 96 px, 9 | the width of a tile's Play, and the wobble (seed) of Biggest Fan's crayon one | Claude's, by eye at both sizes, 2026-12-25 (#382): one width, so two games' Plays match side by side; the rest of each button is its rooms' own |
 
 ## Plan
 1. The page and the tile → verify: seen at both sizes, light and dark.
