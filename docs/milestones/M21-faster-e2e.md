@@ -153,7 +153,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 **21c, four machines (2026-12-24 UTC).** Before: the last 46 green e2e runs took a median 24.8 minutes, 32.4 at most; the newest, run 49912657670, spent 22.6 of its 25 in 285 tests on one worker. After, run 51493019178 at `c4389d5`: 71, 71, 73 and 70 tests, 285 in all, every one passed on its first try; the shards took 7.1, 7.7, 6.9 and 6.2 minutes, and `e2e` was green 8.0 minutes after the first shard started. Hypothesis (8 to 10 minutes; wrong if a shard took over 11 or a test needed another file to have run first) held. The joined `e2e-videos` artifact is 47,052,586 bytes, kept until 2027-01-07.
 A failed shard: with a test that fails on purpose (`1214fcb`, reverted in the next commit), run 51494444056 had shards 1 to 3 green and shard 4 red, the `e2e` job logged `shards: failure` and failed, and the joined videos were still made.
 
-@@EV@@
+**21d, six machines by time.** CI times to be filled in from #404's run before it merges.
 
 ## Evidence, earlier
 **The Next.js upgrade (answer 7).** `main` has `"next": "16.4.5"` (#235, merge commit `0f577d9`). In slot 3 on this branch, 2026-11-16, after `npm ci`: `npx next --version` → `Next.js v16.4.5`; `npx playwright test --project=chromium e2e/admin-area.e2e.ts` → `4 passed (45.3s)`. On 16.4.2 the same command ended `Error: Process from config.webServer was not able to start. Exit code: 1` at the upgrade notice (2026-11-16, slot 2). Hypothesis held: the notice was the cause.
