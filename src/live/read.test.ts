@@ -33,7 +33,7 @@ describe("readChat", () => {
 
   it("counts characters as the database does", () => {
     expect(readChat("😀".repeat(LIVE_CHAT_MAX_LENGTH))).toHaveLength(2 * LIVE_CHAT_MAX_LENGTH);
-    for (const bad of ["x".repeat(LIVE_CHAT_MAX_LENGTH + 1), "   ", "a\0b", 5]) expect(() => readChat(bad)).toThrow(refused("chat_invalid"));
+    for (const bad of ["x".repeat(LIVE_CHAT_MAX_LENGTH + 1), "   ", "a\0b", "half \ud83d", 5]) expect(() => readChat(bad)).toThrow(refused("chat_invalid"));
   });
 });
 
@@ -83,7 +83,7 @@ describe("readMove", () => {
 
   it("refuses a long text, and a listed word in a category but not in an answer", () => {
     const long = "x".repeat(FAVORITES_TEXT_MAX_LENGTH + 1);
-    for (const text of [long, 5, null, "a\0"]) {
+    for (const text of [long, 5, null, "a\0", "\ude00"]) {
       expect(() => readMove({ do: "write", categories: ["a", "b", text] })).toThrow(refused("match_text_invalid"));
       expect(() => readMove({ do: "answer", lists: [list, list, [...list.slice(1), text]] })).toThrow(refused("match_text_invalid"));
     }

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { FAVORITES_LISTS, FAVORITES_OPENING, FAVORITES_REST, FAVORITES_ROUND_2_DRAW, FAVORITES_STACK_PAY, LIVE_MIN_PLAYERS, LIVE_SEATS } from "@/config/tunables";
 import { close, isIn, move, movesOf, RAN_OUT, startMatch, stepMs, turnOf, type Match } from "./match";
-import { roundPlan } from "./rules";
+import { roundPlan, stackFall } from "./rules";
 import { DEFAULT_SETTINGS, SETTINGS, type Move, type Phase, type Settings, type ShownCard } from "./state";
 import { viewFor, type StateView } from "./view";
 
@@ -307,6 +307,22 @@ function walk(value: unknown, visit: (v: unknown) => void): void {
 }
 
 describe("what a seat is told", () => {
+  it("in the Stack's reveal, is no rank after the card that makes a stack fall", () => {
+    let fallen = 0;
+    for (let n = 0; n < 20; n++) {
+      playOut(n, 4, (match) => {
+        if (match.phase !== "stackReveal") return;
+        viewFor(match, WATCHER).shown!.forEach((s, i) => {
+          const ranks = match.shown![i].cards.map((c) => c.rank);
+          const fall = stackFall(ranks) ?? ranks.length;
+          expect(s.cards.map((c) => c.rank)).toEqual(ranks.map((rank, k) => (k > fall ? null : rank)));
+          if (fall < ranks.length - 1) fallen++;
+        });
+      });
+    }
+    expect(fallen).toBeGreaterThan(0);
+  });
+
   it.each(sizes)("holds no rank before its flip, no other hand, laid card or answer, and no pile, for a player or a watcher, in matches of %i", (size) => {
     let views = 0;
     for (let n = 0; n < 10; n++) {

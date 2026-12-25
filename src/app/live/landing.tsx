@@ -5,13 +5,14 @@
 import { useRouter } from "next/navigation";
 import { Decor, Outline } from "./crayon";
 import { Entry } from "./entry";
+import { GAME_NAME } from "./name";
 import styles from "./live.module.css";
 
 export function Wordmark() {
   return (
     <h1 className={`${styles.wordmark} ${styles.rough}`}>
       <Outline shape="line" sw={4} /* docs/research/mocks/33a/favorites-scribble.html, #wordmark */ />
-      Favorites
+      {GAME_NAME}
     </h1>
   );
 }

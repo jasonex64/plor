@@ -9,6 +9,5 @@ import { stillHere } from "@/live/rooms";
 export const POST = handle(async (request) => {
   const { seat } = await fromSeat(request);
   await stillHere(getPool(), seat);
-  await advance(getPool(), seat);
-  return roomReply(seat);
+  return roomReply(seat, await advance(getPool(), seat));
 });

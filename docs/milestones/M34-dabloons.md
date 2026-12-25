@@ -1,6 +1,6 @@
 # M34 — Dabloons
 
-**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is merged and live (PR #365). 34e, the 100 frames, the daily shop of 5 and the collection, is built overnight on the human's word (2026-12-25: "I give you permission to just do whatever's recommended and I'll review it later"; "You can do whatever you want, including merging."); it needs no database change.
+**Status:** approved by the human, 2026-12-24, its amounts and security change included, with the paw coin. 34a is done; 34b, earning, is merged and live (PR #363). 34c, the weekly pay, is merged and live (PR #364). 34d, the shop, is merged and live (PR #365). 34e, 125 frames, the daily shop of 5 and the collection, is built overnight on the human's word (2026-12-25: "I give you permission to just do whatever's recommended and I'll review it later"; "You can do whatever you want, including merging."); it needs no database change.
 
 ## Goal
 Players earn dabloons by playing, see them arrive, and can spend them on frames for their profile.
@@ -88,11 +88,11 @@ And on merging: "Yeah, just merge whatever. I'll just come back and I'll review 
 
 This replaces answer 6's "every frame is in the shop all the time". On the frames themselves: "Framed rows get extra room" (a card whose text was "A row with a frame gets about 20px of space above and below, and I cap every frame's art to that"), and his notes on each batch, which the drawings in `docs/research/mocks/34e/` already hold.
 
-- **The frames.** The 100 the human judged, in four tiers: 26 uncommon, 34 rare, 27 epic, 13 legendary. Each is a file in `src/app/frame-art/`, written with `src/dabloons/frames.ts` by `python3 docs/research/mocks/34e/export.py .` from the drawings; a page loads only the frames it shows. No frame draws more than 20px above or below its row, so a framed row has 22px there.
+- **The frames.** 125 in four tiers (35 uncommon, 43 rare, 31 epic, 16 legendary): the 100 the human judged, and 25 more drawn the same night on "just for good measure, build an extra 25 frames" (`flat_h.py`, 101 to 125: Rocket launch to Treasure hoard), which the human has not seen; their themes and tiers are Claude's (answer 15). Each is a file in `src/app/frame-art/`, written with `src/dabloons/frames.ts` by `python3 docs/research/mocks/34e/export.py .` from the drawings; a page loads only the frames it shows. No frame draws more than 20px above or below its row, so a framed row has 22px there.
 - **The daily shop.** `/shop` shows five frames, the player's own five for that day (the site's day, Pacific time), none of which they had before the day began. For each of the five the tier is rolled from the dearest down: a legendary 4% of the time; if not, an epic 12% of the time; if not, a rare 30%; otherwise an uncommon. Then a frame of that tier is picked evenly from those the player lacks. The odds never depend on how many frames a tier has. A tier with nothing left gives its slot to the next cheaper one, then to a dearer one; a player with fewer than five frames left is offered those. The rolls are a hash of the player, the day and the slot, so nothing is stored and the same player sees the same five all day; a frame bought today stays in today's shop, as owned. The server refuses to sell a frame that isn't in the player's shop today.
 - **The collection.** A card on Me, under the player's header: every frame they own round their own row, dearest tier first, with "Wear" or "Wearing" (which takes it off), a count ("3 of 100 frames") and a button to the shop. The header takes the frame on or off at once. The shop links to it.
 
-Claude's overnight decisions (answers 7 to 14), with what wasn't taken:
+Claude's overnight decisions (answers 7 to 15), with what wasn't taken:
 7. **Prices:** uncommon 500, rare 750, epic 1,250, legendary 2,000. Rare and legendary are answer 6's; the two new tiers sit between. Not taken: one price for all; cheaper tiers at 250 (no frame is common any more).
 8. **The odds:** 4%, then 12%, then 30%, else uncommon, which comes to about 4% legendary, 12% epic, 25% rare and 59% uncommon a slot, and a legendary in about one shop in five. Not taken: odds that follow how many frames a tier has (the human ruled it out); a promised legendary every so many days.
 9. **Each player has their own five.** "If you already own items" only works per player. Not taken: one shop for everyone, which would show owners frames they can't buy.
@@ -100,6 +100,7 @@ Claude's overnight decisions (answers 7 to 14), with what wasn't taken:
 11. **The eight frames of the first shop** keep their names, so what a player bought stays theirs and stays worn; their drawings are the new flat ones. Their tiers are the judged ones: Ticket and Taped note uncommon (were common), Neon and Frost epic (were rare and legendary). Nobody is charged or refunded the difference. Not taken: keeping the old drawings beside the new.
 12. **The collection is on Me**, not a page of its own, and shows only what is owned. Not taken: all 100 greyed out, which gives the shop's surprise away.
 13. **No frame changes its row's fill** but Ticket, Taped note and Neon, which the human kept as they were: a row keeps its theme's own fill and words, so every theme's contrast holds. The paper frames' faint tint was left out for that.
+15. **The 25 extra frames' themes and tiers** are Claude's: 9 uncommon, 9 rare, 4 epic, 3 legendary, all flat, none a repeat of the 100. They are in the shop with the rest; one the human dislikes is taken out of `flat_h.py` and exported again, and a player who bought it is the open question then.
 14. **The eight old drawings** (`src/app/frame-art.tsx`) are removed with their textures; nothing else used them.
 
 Who uses it: every signed-in player with dabloons. What breaks without it: the shop sells eight frames in a style the human moved on from, and a player with more than one frame can only change it on the shop page.
@@ -136,12 +137,12 @@ Who uses it: every signed-in player with dabloons. What breaks without it: the s
 34e:
 - [x] The human judged the 100 frames and said to build them: "We can implement it."
 - [x] Every frame has a drawing whose rules reach no other frame or the row's fill and words, and whose named shades are its own (`src/app/frame-art.test.ts`).
-- [x] No frame draws more than 20px above or below its row (`node docs/research/mocks/34e/measure.mjs F1 F2 F3 F4 F5 F6`, after each `flat_*.py` has written its preview), and none scrolls a phone sideways: a row keeps room at its sides for all but 12px of what its drawing sticks out by (`frame-art.test.ts`; e2e on Me with all 100).
+- [x] No frame draws more than 20px above or below its row (`node docs/research/mocks/34e/measure.mjs F1 F2 F3 F4 F5 F6 F7`, after each `flat_*.py` has written its preview), and none scrolls a phone sideways: a row keeps room at its sides for all but 12px of what its drawing sticks out by (`frame-art.test.ts`; e2e on Me with all 125).
 - [x] The same player gets the same five different frames all day and others the next; never one they had before the day; each slot's tier follows the odds from legendary down; an empty tier's slot goes to the next (`src/dabloons/rotation.test.ts`).
 - [x] The server sells only a frame in the player's shop today, and offers nothing owned before today (db test).
 - [x] A player buys one of today's five in two presses, wears it at once, and changes it and takes it off in the collection on Me, on a phone and a computer (e2e, `@visual`).
 - [x] A friend and a group member see a frame of each way of drawing round the player's row and on their profile (e2e, `@visual`).
-- [x] Every one of the 100 keeps the name and points at 4.5:1 or more over what it draws, in Paper and Night (e2e); the three with a fill of their own, on that fill (`src/app/colors.test.ts`).
+- [x] Every one of the 125 keeps the name and points at 4.5:1 or more over what it draws, in Paper and Night (e2e); the three with a fill of their own, on that fill (`src/app/colors.test.ts`).
 
 ## Out of scope
 - Pay for live games: it comes with Favorites (M33), with a daily cap, from its own question.
@@ -199,8 +200,8 @@ What that comes to: a player who finishes all three games every day makes 245 in
 34e, 2026-12-25, in a cloud container against the local stack:
 - `npx vitest run src/dabloons/rotation.test.ts src/app/frame-art.test.ts src/app/colors.test.ts`: passed (the rolls over 20,000 slots within a point and a half of the odds).
 - `npx vitest run --no-file-parallelism src/dabloons/shop.plor-app.db.test.ts src/app/api/shop/routes.db.test.ts`: 8 passed, as `plor_app`.
-- `npx playwright test e2e/shop.e2e.ts`: 5 passed, phone and computer size; the contrast test reads all 100 frames in Paper and Night.
-- `node docs/research/mocks/34e/measure.mjs F1 F2 F3 F4 F5 F6`: `over 20px: 0`.
+- `npx playwright test e2e/shop.e2e.ts`: 5 passed, phone and computer size; the contrast test reads all 125 frames in Paper and Night.
+- `node docs/research/mocks/34e/measure.mjs F1 F2 F3 F4 F5 F6 F7`: `over 20px: 0`.
 - `npm test`: 90 files, 3903 passed; `npx tsc --noEmit` and `npm run lint`: clean.
 - The whole e2e suite and its videos: the PR's CI (`e2e-videos`).
 

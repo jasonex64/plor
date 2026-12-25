@@ -1,14 +1,14 @@
-"""python3 export.py <repo root>: writes the 100 frames into the app, src/dabloons/frames.ts (id, name, tier, in the shop's order)
+"""python3 export.py <repo root>: writes the frames into the app, src/dabloons/frames.ts (id, name, tier, in the shop's order)
 and src/app/frame-art/<id>.json (each frame's CSS, the HTML laid over its row, and what that names). Run it from this folder after changing a frame.
 The eight frames the first shop sold keep their ids, so what a player bought stays theirs."""
 import json, re, sys, os
-import flat_a, flat_b, flat_c, flat_d, flat_e, flat_g
+import flat_a, flat_b, flat_c, flat_d, flat_e, flat_g, flat_h
 
 OLD = {'Vines': 'vines', 'Frost': 'frost', 'Gilded': 'gilded', 'Neon': 'neon', 'Ticket': 'ticket', 'Taped note': 'tape', 'Molten': 'molten', 'Circuit': 'circuit'}
 SIDES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sides.json')))
 ORDER = ['uncommon', 'rare', 'epic', 'legendary']
-frames = [x for x in flat_a.FRAMES + flat_b.FRAMES + flat_c.FRAMES + flat_d.FRAMES + flat_e.FRAMES + flat_g.FRAMES if x['no'] != '1b']
-assert len(frames) == 100
+frames = [x for x in flat_a.FRAMES + flat_b.FRAMES + flat_c.FRAMES + flat_d.FRAMES + flat_e.FRAMES + flat_g.FRAMES + flat_h.FRAMES if x['no'] != '1b']
+assert len(frames) == 125
 art, rows = {}, []
 for x in frames:
     aid = OLD.get(x['name']) or re.sub('[^a-z]', '', x['name'].lower())[:20]

@@ -402,5 +402,105 @@
  "ff-disco": [
   7,
   8
+ ],
+ "fh-rocket": [
+  4,
+  4
+ ],
+ "fh-boba": [
+  4,
+  4
+ ],
+ "fh-pizza": [
+  5,
+  5
+ ],
+ "fh-light": [
+  4,
+  4
+ ],
+ "fh-rail": [
+  4,
+  4
+ ],
+ "fh-polaroid": [
+  5,
+  5
+ ],
+ "fh-vinyl": [
+  4,
+  4
+ ],
+ "fh-volcano": [
+  5,
+  5
+ ],
+ "fh-jelly": [
+  7,
+  8
+ ],
+ "fh-bfly": [
+  4,
+  4
+ ],
+ "fh-mermaid": [
+  4,
+  36
+ ],
+ "fh-knight": [
+  5,
+  5
+ ],
+ "fh-slime": [
+  5,
+  5
+ ],
+ "fh-fish": [
+  4,
+  4
+ ],
+ "fh-icecream": [
+  4,
+  4
+ ],
+ "fh-safari": [
+  33,
+  4
+ ],
+ "fh-penguin": [
+  4,
+  4
+ ],
+ "fh-frog": [
+  4,
+  4
+ ],
+ "fh-detect": [
+  4,
+  4
+ ],
+ "fh-carnival": [
+  7,
+  8
+ ],
+ "fh-lantern": [
+  8,
+  9
+ ],
+ "fh-synth": [
+  7,
+  8
+ ],
+ "fh-tv": [
+  5,
+  5
+ ],
+ "fh-green": [
+  4,
+  4
+ ],
+ "fh-hoard": [
+  7,
+  8
  ]
 }

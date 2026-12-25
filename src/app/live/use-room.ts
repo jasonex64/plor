@@ -2,11 +2,12 @@
 
 // A room as its page holds it (docs/milestones/M33-33b-rooms.md): the one read, /api/live/here, which also says "I'm still
 // here", on load, every LIVE_HERE_MS, when Realtime says "changed" or joins again, and when the tab comes back; the
-// drawings, asked for only when a player's art isn't the one held; and each thing a player does, whose reply is the room
-// again. A reply that arrives out of order never overwrites a newer one (src/app/live/rooms.ts, inOrder).
+// drawings, asked for only when a player's art isn't the one held; and each thing a player does, a move in the match
+// among them (docs/milestones/M33-33c-match.md), whose reply is the room again. A reply that arrives out of order never overwrites a newer one (src/app/live/rooms.ts, inOrder).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LIVE_HERE_MS } from "@/config/tunables";
 import { ApiError, api } from "@/lib/api-client";
+import type { Move, Settings } from "@/live/favorites/state";
 import type { Drawing, LiveDrawings, LiveMessage, LiveRoom } from "@/live/state";
 import { liveErrorText } from "../messages";
 import { useRoomChannel } from "./room-channel";
@@ -14,7 +15,8 @@ import { artStale, inOrder, messagesSince, newestId } from "./rooms";
 
 // loading: the first read is out. join: this browser has no seat here (no_seat), so the page shows the join form.
 // removed: the host removed this player, who can't come back. failed: the first read failed some other way.
-export type RoomState = { at: "loading" } | { at: "join" } | { at: "removed" } | { at: "failed"; error: string } | { at: "room"; room: LiveRoom };
+// arrived: when the room's reply came, by performance.now(), from which a match's clock counts down (src/app/live/match-play.ts).
+export type RoomState = { at: "loading" } | { at: "join" } | { at: "removed" } | { at: "failed"; error: string } | { at: "room"; room: LiveRoom; arrived: number };
 
 // How long a chat line stays by its sender (docs/research/mocks/33a/favorites-scribble.html, bubble: 3600).
 const BUBBLE_MS = 3600;
@@ -59,7 +61,7 @@ export function useRoom(code: string) {
 
   const show = useCallback(
     (room: LiveRoom) => {
-      setState({ at: "room", room });
+      setState({ at: "room", room, arrived: performance.now() });
       const fresh = messagesSince(room.chat, newest.current).filter((m) => m.playerId !== room.me);
       newest.current = newestId(room.chat);
       if (fresh.length) {
@@ -149,6 +151,12 @@ export function useRoom(code: string) {
       show(room);
     },
     retry: here,
+    // The match (docs/milestones/M33-33c-match.md): the host starts one, plays again, goes back to the lobby or sets the
+    // next one's settings; a player moves in the step they see.
+    start: () => call("/api/live/start", {}, false),
+    toLobby: () => call("/api/live/lobby", {}, false),
+    setSettings: (settings: Settings) => call("/api/live/settings", { settings }, false),
+    move: (step: number, move: Move) => call("/api/live/move", { step, move }, false),
     // A watcher taking a free seat.
     sit: (name: string, turnstileToken: string | undefined) => call("/api/live/join", { name, turnstileToken }, false),
     rename: (name: string) => call("/api/live/me", { name }, false),

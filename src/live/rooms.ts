@@ -141,7 +141,7 @@ export const AWAY = "p.seen_at < statement_timestamp() - make_interval(secs => $
 // When the room has no host, or its host left, was removed or has been gone too long, the player there longest takes over.
 // With nobody to take over, it stays as it is. Answers whether it changed. One statement, so two pages asking at once
 // settle on one host.
-async function settleHost(db: Db, roomId: number): Promise<boolean> {
+export async function settleHost(db: Db, roomId: number): Promise<boolean> {
   const { rowCount } = await db.query(
     `update private.live_room r set host_id = heir.id
      from (select p.id from private.live_player p
