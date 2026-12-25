@@ -25,6 +25,8 @@ jobs:
       - run: npm test
       # Every drafted day must pass the format-3 rules before it can be approved (M01; M13 13a).
       - run: npm run content:validate
+      # A migration that removes something must say what (docs/milestones/PROCESS-database-on-merge.md): a merge runs it.
+      - run: npm run migrations -- check
       - run: npm run build
       # No secret or server-only value may reach the browser bundle (M02 acceptance criterion).
       - run: npm run check:client-bundle
