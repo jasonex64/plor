@@ -1,7 +1,9 @@
-/* Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2): on phones a row "Today's games" with the
-   arrows, then the cards in a scrolling strip, the front one 82% of the row (human, 2026-11-14: "B. Medium, front card
-   82%") so the next shows beside it; once this row is 560px wide (.wide, set by today-cards.tsx; M20 answer 78) the two sit side by side. */
+/* Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2): a row "Today's games" with the arrows, then
+   the cards in a scrolling strip, one in front at every size (the human, 2026-12-25: "we should just have one screen and
+   then have like arrows that like do a carousel"). On phones the front card is 82% of the row (human, 2026-11-14: "B.
+   Medium, front card 82%") so the next shows beside it; once this row is 560px wide (M20 answer 78) it fills the row. */
 .cards {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   /* A card's gap (kit.module.css, .card). */
@@ -62,24 +64,14 @@
   scroll-snap-align: start;
 }
 
-.wide .strip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  overflow: visible;
-}
-
-.wide .slide {
-  flex: none;
-}
-
-/* A third card (Tilt, docs/milestones/M28-letter-values.md, 28d) has the row under the two to itself: a third of 560px holds no
-   card's words. */
-.wide .slide:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+@container (min-width: 560px) {
+  .slide {
+    flex-basis: 100%;
+  }
 }
 
 /* The cards are one height whatever they hold (inbox #246; human, 2026-11-17: "the same content"): the slide, its section
-   and the banner each fill the row the taller card sets. */
+   and the banner each fill the row the tallest card sets. */
 .slide > section {
   display: flex;
   flex: 1;

@@ -143,20 +143,12 @@ test("on Today each game's band wears its look, light and dark, and only the ban
   await signInAndPick(page, "bz");
   await expect(page.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
   await expectLookBands(page);
-  // Three cards (docs/milestones/M28-letter-values.md, 28d): Tilt's has the row under the other two on a computer; on a phone it is the
-  // carousel's last.
-  const [first, second, third] = await Promise.all(BANDS.map(({ game }) => page.getByRole("region", { name: game.name, exact: true }).boundingBox()));
+  // Three cards (docs/milestones/M28-letter-values.md, 28d): Tilt's is the carousel's last.
   const next = page.getByRole("button", { name: "Next game", exact: true });
-  if (await next.count() === 0) {
-    expect(third!.y).toBeGreaterThanOrEqual(first!.y + first!.height);
-    expect(third!.x).toBeCloseTo(first!.x, 0);
-    expect(third!.x + third!.width).toBeCloseTo(second!.x + second!.width, 0);
-  } else {
-    await next.click();
-    await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();
-    await next.click();
-    await expect(page.getByText("3 of 3", { exact: true })).toBeVisible();
-    await expect(page.getByRole("region", { name: LETTER_VALUES.name, exact: true })).toBeInViewport({ ratio: 0.9 });
-    await expect(next).toHaveAttribute("aria-disabled", "true");
-  }
+  await next.click();
+  await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();
+  await next.click();
+  await expect(page.getByText("3 of 3", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: LETTER_VALUES.name, exact: true })).toBeInViewport({ ratio: 0.9 });
+  await expect(next).toHaveAttribute("aria-disabled", "true");
 });

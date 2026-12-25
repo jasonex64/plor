@@ -2,6 +2,8 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
+**2026-12-25, the carousel session (cloud, `claude/project-thread-2e9q84`). A quick fix, no ticket or migration: Today's game cards are a carousel at every size, one card in front with the arrows (it replaces M20's answer 78, side by side from 560px), and the signed-out front page's third tile is never wider than the others (`src/app/today-cards.tsx`, `front-page.module.css`). Waits on the human: a look, and the word to merge. In the cloud container the local stack starts with `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io` (the other registries' files are blocked). Nothing left running.**
+
 **2026-12-25, the more-questions session (cloud, `claude/project-thread-qx4o4d`). M23 23g (`docs/milestones/M23-23g-more-lists.md`): 21 more researched Offbeat lists, 42 in all, in one PR with no migration. Waits on the human: the word to merge, then `npm run base -- hosted load lists` by hand from an up-to-date main; until that load the site leaves the new lists out by itself. The databases are then at about 486 of 500 MB, so no more lists before room is made. Nothing left running.**
 
 **2026-12-25, the Fragments result session (cloud, `claude/project-thread-qf0tb4`). A quick fix, no ticket or migration: Fragments' result shows its score and rounds side by side on a wide card, with each round's points in their own column (`src/app/substrings.tsx`, `Results`; DESIGN.md, "The result"). Waits on the human: a look, and the word to merge. Nothing left running.**
