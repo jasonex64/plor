@@ -59,11 +59,21 @@ async function rolledBack(fn: () => Promise<void>): Promise<void> {
   }
 }
 
-const addDay = (rare: string) =>
+type Named = { root?: string; level?: string; rare?: string };
+const addDay = ({ root = thingId("research", "co_pet"), level = answer("dog"), rare = answer("axolotl") }: Named = {}) =>
   db.query("insert into private.puzzle (game_id, puzzle_date, content) values ('offbeat', '2020-01-01', $1)", [
     JSON.stringify({ format: 4, game_id: "offbeat", date: "2020-01-01", approved_at: "2020-01-01T00:00:00Z",
-      questions: [{ category: "co_pet", root: thingId("research", "co_pet"), member_of: null, levels: { [answer("dog")]: "common" }, rare: [rare] }] }),
+      questions: [{ category: "co_pet", root, member_of: null, levels: { [level]: "common" }, rare: [rare] }] }),
   ]);
+// An answer given on that day, put in without the clock's rules, which only take one while the clock runs.
+async function addAnswer(who: "player" | "guest", entry: string): Promise<void> {
+  const [run, table, key, id] = who === "player" ? ["run", "clock_answer", "user_id", ADMIN] : ["guest_run", "guest_clock_answer", "token_hash", "c0".repeat(32)];
+  await db.query("set local session_replication_role = replica");
+  await db.query(`insert into private.${run} (${key}, game_id, puzzle_date) values ($1, 'offbeat', '2020-01-01')`, [id]);
+  await db.query(`insert into private.${table} (${key}, game_id, puzzle_date, question_idx, entry_id, tier, added_ms, points, created_at)
+    values ($1, 'offbeat', '2020-01-01', 0, $2, 'common', 1000, 1, now())`, [id, entry]);
+  await db.query("set local session_replication_role = origin");
+}
 // What typing each text gives on the list's question.
 async function judged(): Promise<unknown> {
   const question = { category: "co_pet", root: thingId("research", "co_pet"), member_of: null };
@@ -90,7 +100,9 @@ const exists = async (sql: string, params: unknown[]) => (await db.query(`select
 describe("clearing the old answers", () => {
   it("keeps a list, its subset, its days and an admin's changes exactly, and judges the same", async () => {
     await rolledBack(async () => {
-      await addDay(answer("axolotl"));
+      await addDay();
+      await addAnswer("player", answer("dog"));
+      await addAnswer("guest", answer("cat"));
       const before = { lists: await lists(), judged: await judged() };
       expect(before.judged).toHaveLength(6); // dog, dogs, cat, ferret (struck from midnight), gecko, hedgehog
       await db.query(MIGRATION);
@@ -125,9 +137,15 @@ describe("clearing the old answers", () => {
     });
   });
 
-  it("stops, changing nothing, when a day names a thing that would go", async () => {
+  it.each<[string, () => Promise<unknown>]>([
+    ["a day's question", () => addDay({ root: old("co-animal") })],
+    ["a day's level", () => addDay({ level: old("co-dog") })],
+    ["a day's rare example", () => addDay({ rare: old("co-dog") })],
+    ["a player's answer", () => addDay().then(() => addAnswer("player", old("co-dog")))],
+    ["a guest's answer", () => addDay().then(() => addAnswer("guest", old("co-dog")))],
+  ])("stops, changing nothing, when %s names a thing that would go", async (_, name) => {
     await rolledBack(async () => {
-      await addDay(old("co-dog"));
+      await name();
       await expect(db.query(MIGRATION)).rejects.toThrow("1 things a day or a run names would go");
     });
   });

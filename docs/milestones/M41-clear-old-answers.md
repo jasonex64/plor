@@ -56,11 +56,12 @@ Live rows only, listed above. **It can't be undone:** the Free plan has no backu
 | Delete, then `vacuum full` (Supabase) | The tables are emptied and the kept rows put back | A migration runs in a transaction, where `vacuum` can't; and it writes far less to the disk |
 
 ## Evidence
-- `npx vitest run scripts/clear-old-answers.db.test.ts`: 4 passed. With the line that keeps accepted additions taken out of the migration, 3 failed.
-- At the live size (the 42 real lists, and made-up old rows up to 283,484 things, 849,328 names, 375,442 facts), as `postgres` in one transaction: 4.9 s; the answer tables went from 319 MB to 36 MB; the fingerprints of every list's members and names were the same before and after. A second run changed nothing.
-- On that cleared database: `supabase test db`, 1,066 passed; the lists', Offbeat's, Tilt's and Fragments' db tests, 132 passed; `src/app/api/admin`, 82 passed.
+- `npx vitest run scripts/clear-old-answers.db.test.ts`: 8 passed. With the line that keeps accepted additions taken out of the migration, 3 of the first 4 failed.
+- At the live size (the 42 real lists, and made-up old rows up to 283,486 things, 849,330 names, 375,444 facts), applied by the repo's own `supabase db push`: 5.4 s for the whole command; the answer tables went from 320 MB to 36 MB; the fingerprints of every list's members and names were the same before and after. The log row says 247,655 things and 197 categories went.
+- A `set statement_timeout` at the top of a file does hold for the block after it under `db push` (a scratch file with 1 s and a 2 s sleep was stopped).
+- On a database cleared the same way (the first version of the file, whose statements are the same): `supabase test db`, 1,066 passed; the lists', Offbeat's, Tilt's and Fragments' db tests, 132 passed; `src/app/api/admin`, 82 passed.
 - Live, read only: no stored day or run names a thing that would go.
 
 ## Review
-- Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+- Blocking findings and how each was fixed: the `reviewer` agent (fresh context, 2026-12-25) pushed the first version with the repo's CLI and it failed, changing nothing: `lock table` needs a transaction block and `db push` opens none. The migration is now one `do` block, pushed for real at the live size. It found no row wrongly deleted. Its other point, that the stop check was tested on one of its five branches, is fixed too.
+- Deferred to ROADMAP "Next revision": none. Known: a player's request that holds one of these tables at that moment could deadlock with it; Postgres stops one of the two, and if it is the migration, nothing has changed and the job is run again.
