@@ -214,7 +214,7 @@ def shrine(k,name,ink,wash,red,pk,pk2,gr,gr2,eye,seed,v):
     elif v==1: # koi top left; rope and streamers under the row; gate bottom right; brush on the right edge
         dec+=svg('top:-19px;left:14px',80,18,at(0,11,1,ripples(k,wash,80))+koi(6,2,1,'#f08a4a','#fff7ee',8)+koi(52,9,.850,'#fff7ee','#e2483d',-10,True)+pad(60,15,.800,gr)+lotus(74,15.500,.650,pk,pk2,ink))
         dec+=svg('bottom:-17px;left:calc(50% - 55px)',110,17,shime(k,'#c9a36a','#fff7ee',ink))
-        dec+=svg('bottom:-20px;right:14px',60,20,at(0,14,1,ripples(k,wash,60))+at(34,0,1,torii(k,red,ink))+lotus(16,17,.750,pk,pk2,ink)+pad(26,17.500,.800,gr))
+        dec+=svg('bottom:-18px;right:14px',60,20,at(0,14,1,ripples(k,wash,60))+at(34,0,1,torii(k,red,ink))+lotus(16,17,.750,pk,pk2,ink)+pad(26,17.500,.800,gr))
         dec+=svg('top:-16px;left:104px',32,16,at(0,0,.85,joined(wash,ink,.8)))
         dec+=svg('top:calc(50% - 30px);right:-8px',18,60,vbrush(k,ink,'#b9895a',red,True))
     else:      # gate under a moon top left, mist; glowing lantern and koi bottom right; brush on the left edge
