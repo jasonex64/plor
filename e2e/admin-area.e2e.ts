@@ -47,7 +47,7 @@ test("the admin area sits in the shell, with grouped sub-tabs and what needs the
   await expect(needs.getByRole("listitem")).toHaveCount(4);
   // Tomorrow isn't approved here, so its warning stands in for the days-ahead row, first (14b-6f).
   const warning = await tomorrowWarning(DB);
-  await expect(needs.getByRole("link")).toHaveText([new RegExp(warning.what), /to approve/, /reported comment/, /to look through/]);
+  await expect(needs.getByRole("link")).toHaveText([new RegExp(warning.what), /to approve/, /to look at/, /to look through/]);
   // At the right edge of the width a fixed bar gets (fixed-width.ts).
   expect(await needs.boundingBox()).toEqual({ x: (await fixedWidth(page)) - 360, y: 0, width: 360, height: 900 });
 });

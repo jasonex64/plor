@@ -1,6 +1,6 @@
 # M34 34f: Weekly missions
 
-**Status:** in review: built, waiting for the human's word to merge
+**Status:** in review: built, merging on the human's "Merge when checks pass" (2026-12-25, #386)
 
 ## Goal
 A signed-in player has three missions a week to do in live games, sees how far each is on a Missions tab, and is paid dabloons for each one done.
@@ -42,7 +42,7 @@ Claude's calls, for the human to change:
 - `docs/SOURCES.md`, WCAG 2.2: 1.4.1 (not colour alone), 2.3.3 (motion), 4.1.3 (the pop-up is a status message).
 
 ## Database change
-`20261225181500_dabloon_missions.sql` replaces two checks on `private.dabloon_ledger`, so a payment may have the reason `mission_<name>`, dated a Monday. It adds no table or column, changes no row and no right, and the site that is live now works the same with it.
+`20261225193000_dabloon_missions.sql` replaces two checks on `private.dabloon_ledger`, so a payment may have the reason `mission_<name>`, dated a Monday. It adds no table or column, changes no row and no right, and the site that is live now works the same with it.
 
 ## Acceptance criteria
 - [x] 1. A week has one mission of each kind, none two weeks running, the same three only after 12 weeks. → `src/dabloons/missions.test.ts`
