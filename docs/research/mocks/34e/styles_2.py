@@ -189,13 +189,13 @@ def ppaw():
 PD = dict(o='#3a070d', r='#c8323a', l='#ff7a6e', d='#7d1420', c='#f5ead0', w='#ffffff')
 D_, L_, R_ = '#3a070d', '#ff7a6e', '#c8323a'
 ridge = (f'.f-sd-dragon .rdg{{left:30px;right:30px;top:-14px;height:6px;background:'
-         f'linear-gradient(90deg,#0000 0 4px,{D_} 4px 6px,#0000 6px) 0 0/10px 2px repeat-x,'
-         f'linear-gradient(90deg,#0000 0 2px,{D_} 2px 4px,{L_} 4px 6px,{D_} 6px 8px,#0000 8px) 0 2px/10px 2px repeat-x,'
-         f'linear-gradient(90deg,{D_} 0 2px,{R_} 2px 8px,{D_} 8px) 0 4px/10px 2px repeat-x}}\n'
+         f'linear-gradient(90deg,#0000 0 4px,{D_} 4px 6px,#0000 6px) 0 0/10px 2px round no-repeat,'
+         f'linear-gradient(90deg,#0000 0 2px,{D_} 2px 4px,{L_} 4px 6px,{D_} 6px 8px,#0000 8px) 0 2px/10px 2px round no-repeat,'
+         f'linear-gradient(90deg,{D_} 0 2px,{R_} 2px 8px,{D_} 8px) 0 4px/10px 2px round no-repeat}}\n'
          f'.f-sd-dragon .rdb{{left:18px;right:34px;bottom:-14px;height:6px;transform:scaleY(-1);background:'
-         f'linear-gradient(90deg,#0000 0 4px,{D_} 4px 6px,#0000 6px) 0 0/10px 2px repeat-x,'
-         f'linear-gradient(90deg,#0000 0 2px,{D_} 2px 4px,#7d1420 4px 6px,{D_} 6px 8px,#0000 8px) 0 2px/10px 2px repeat-x,'
-         f'linear-gradient(90deg,{D_} 0 2px,{R_} 2px 8px,{D_} 8px) 0 4px/10px 2px repeat-x}}\n')
+         f'linear-gradient(90deg,#0000 0 4px,{D_} 4px 6px,#0000 6px) 0 0/10px 2px round no-repeat,'
+         f'linear-gradient(90deg,#0000 0 2px,{D_} 2px 4px,#7d1420 4px 6px,{D_} 6px 8px,#0000 8px) 0 2px/10px 2px round no-repeat,'
+         f'linear-gradient(90deg,{D_} 0 2px,{R_} 2px 8px,{D_} 8px) 0 4px/10px 2px round no-repeat}}\n')
 _pw = ppaw()
 sd_dragon = dict(id='sd-dragon', no='D3', name='Pixel: Dragon',
     css=pix_css('sd-dragon', '#c8323a', '#ff7a6e', '#7d1420', '#3a070d', ridge),
@@ -286,11 +286,11 @@ def dtail(fid):
     return (dshape(fid, 'M2 6C12 -2 18 16 28 8C33 4 37 9 40 15L36 19C33 13 31 11 28 14C18 22 11 6 4 12Z', (0, 0, 42, 22), '#e0434f', 2.6)
             + dshape(fid, 'M35 13L52 15L42 30Z', (34, 12, 53, 31), '#e0434f', 2.4))
 scal = ('.f-se-dragon .scl{left:34px;right:34px;top:-15px;height:9px;background:var(--text);filter:url(#se-dragon-w);'
-        '-webkit-mask:radial-gradient(circle at 7px 0,#0000 4.6px,#000 5px 7px,#0000 7.4px) 0 0/14px 9px repeat-x;'
-        'mask:radial-gradient(circle at 7px 0,#0000 4.6px,#000 5px 7px,#0000 7.4px) 0 0/14px 9px repeat-x;transform:scaleY(-1)}\n'
+        '-webkit-mask:radial-gradient(circle at 7px 0,#0000 4.6px,#000 5px 7px,#0000 7.4px) 0 0/14px 9px round no-repeat;'
+        'mask:radial-gradient(circle at 7px 0,#0000 4.6px,#000 5px 7px,#0000 7.4px) 0 0/14px 9px round no-repeat;transform:scaleY(-1)}\n'
         '.f-se-dragon .scb{left:26px;right:40px;bottom:-15px;height:9px;background:var(--text);filter:url(#se-dragon-w);'
-        '-webkit-mask:radial-gradient(circle at 7px 0,#0000 4.6px,#000 5px 7px,#0000 7.4px) 0 0/14px 9px repeat-x;'
-        'mask:radial-gradient(circle at 7px 0,#0000 4.6px,#000 5px 7px,#0000 7.4px) 0 0/14px 9px repeat-x}\n')
+        '-webkit-mask:radial-gradient(circle at 7px 0,#0000 4.6px,#000 5px 7px,#0000 7.4px) 0 0/14px 9px round no-repeat;'
+        'mask:radial-gradient(circle at 7px 0,#0000 4.6px,#000 5px 7px,#0000 7.4px) 0 0/14px 9px round no-repeat}\n')
 _dc = dclaw('se-dragon')
 se_dragon = dict(id='se-dragon', no='E3', name='Doodle: Dragon', defs=ddefs('se-dragon'), css=dcss('se-dragon', '#e0535c', scal),
     dec=DRING + '<span class="dec scl"></span><span class="dec scb"></span>'

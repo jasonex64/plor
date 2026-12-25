@@ -27,7 +27,7 @@ addh('rocket','Rocket launch','Rare',ring('fh-rocket',RN,5)+gl('rocket','#7c8fd6
 BT,BM,BP='#c79a6b','#f3e2c8','#4a2e22'
 cup=lambda c: p('M2 5H18L16 20H4Z',c)+rc(1,3,18,3,'#f6f1e6',1.500)+rc(11,-1,2,9,'#f08fb5',1)+''.join(ci(x,y,1.600,BP) for x,y in ((6,17),(10,18),(14,17),(8,14.500),(12,14.500)))
 pearls=''.join(f'<circle cx="{5+k*10}" cy="5" r="3.600" fill="{BP}"/><circle cx="{4+k*10}" cy="4" r="1" fill="#8a6a5a"/>' for k in range(5))
-addh('boba','Bubble tea','Uncommon',ring('fh-boba',BT,5)+gl('boba',BM)+f'\n.f-fh-boba .pl{{left:40px;right:40px;bottom:-15px;height:10px;background:{uri(50,10,pearls)} repeat-x}}',
+addh('boba','Bubble tea','Uncommon',ring('fh-boba',BT,5)+gl('boba',BM)+f'\n.f-fh-boba .pl{{left:40px;right:40px;bottom:-15px;height:10px;background:{uri(50,10,pearls)} round no-repeat}}',
  RG+GLS+'<span class="dec pl"></span>'+svg('top:-20px;left:4px',20,21,cup(BM))+svg('top:-20px;left:28px',20,21,cup('#f6c9d8'))+svg('top:-20px;right:6px',20,21,cup('#cfe6c0'))
  +svg('bottom:-19px;left:6px',26,16,p('M2 14C2 6 8 2 13 2C18 2 24 6 24 14Z','#6fae4a')+st('M13 2V14M13 8L7 5M13 10L19 6','#3f7a3a',1.200))+svg('bottom:-19px;right:6px',26,16,ci(8,9,6,'#f6c445')+ci(8,9,3.500,'#fbe7a8')+ci(19,10,5,'#f08a5a')+ci(19,10,2.800,'#fbd0b8')))
 
@@ -36,7 +36,7 @@ PZ,PC,PR_,PG='#e2a04a','#f6d06a','#c8362f','#49b369'
 slice_=lambda a=0: g(12,10,a,p('M-11 -8C-4 -11 4 -11 11 -8L0 10Z',PC)+st('M-11 -8C-4 -11 4 -11 11 -8',PZ,3.200)+ci(-3,-3,2.200,PR_)+ci(4,-2,2.200,PR_)+ci(0,3,1.800,PR_)+rc(-6,0,2.400,1.200,PG,.6))
 pep=''.join(f'<circle cx="{8+k*16}" cy="5" r="4" fill="{PR_}"/><circle cx="{7+k*16}" cy="4" r="1" fill="#e2675f"/>' for k in range(3))+''.join(f'<rect x="{15+k*16}" y="4" width="3.500" height="1.600" rx=".8" fill="{PG}"/>' for k in range(3))
 basil=p('M1 7C5 0 13 0 17 7C13 13 5 13 1 7Z',PG)+st('M2 7H16','#2f7d3f',1)
-addh('pizza','Pizza','Uncommon',ring('fh-pizza',PZ,6)+gl('pizza',PC,1.500)+f'\n.f-fh-pizza .pp{{left:46px;right:46px;bottom:-15px;height:10px;background:{uri(48,10,pep)} repeat-x}}',
+addh('pizza','Pizza','Uncommon',ring('fh-pizza',PZ,6)+gl('pizza',PC,1.500)+f'\n.f-fh-pizza .pp{{left:46px;right:46px;bottom:-15px;height:10px;background:{uri(48,10,pep)} round no-repeat}}',
  RG+GLS+'<span class="dec pp"></span>'+svg('top:-19px;left:2px',24,20,slice_())+svg('top:-19px;right:2px',24,20,slice_())
  +svg('bottom:-19px;left:6px',36,16,basil+g(18,2,0,basil))+svg('bottom:-19px;right:6px',36,16,ci(8,8,6.500,'#f6f1e6')+ci(8,8,3,'#e9dfc8')+el(24,9,7,5,'#6b3a2a')+el(24,8,4.500,2.500,'#8a5a3a'))
  +svg('top:-16px;left:34px',60,12,''.join(ci(6+k*18,6,3,PR_) for k in range(3))+''.join(rc(13+k*18,5,4,1.600,PG,.8) for k in range(3))))
@@ -58,7 +58,7 @@ TRACK=f'<rect x="0" y="2" width="20" height="1.600" fill="{RS}"/><rect x="0" y="
 loco=rc(2,8,20,8,'#e2483d',2)+rc(14,2,9,14,'#c8362f',2)+rc(16,4,5,5,'#bfe3fb',1)+rc(5,3,4,6,INK,1)+rc(4,2,6,2,INK,1)+p('M0 16H4L2 19Z',INK)+ci(7,17,3,INK)+ci(7,17,1.200,RS)+ci(18,17,3,INK)+ci(18,17,1.200,RS)+rc(1,12,3,2,YL,1)
 wagon=lambda c: rc(1,6,20,10,c,2)+rc(4,8,5,4,'#fff8dc',1)+rc(12,8,5,4,'#fff8dc',1)+ci(6,17,2.600,INK)+ci(16,17,2.600,INK)+rc(-2,13,4,1.500,INK)
 signal=rc(4,4,2,16,RW)+rc(1,0,8,9,INK,2)+ci(5,2.800,1.800,'#e2483d')+ci(5,6.400,1.800,'#49b369')
-addh('rail','Railway','Uncommon',ring('fh-rail',RW,5)+f'\n.f-fh-rail .tk{{left:10px;right:10px;bottom:-17px;height:12px;background:{uri(20,12,TRACK)} repeat-x}}',
+addh('rail','Railway','Uncommon',ring('fh-rail',RW,5)+f'\n.f-fh-rail .tk{{left:10px;right:10px;bottom:-17px;height:12px;background:{uri(20,12,TRACK)} round no-repeat}}',
  RG+'<span class="dec tk"></span>'+svg('top:-20px;left:6px',26,20,loco)+svg('top:-20px;left:34px',22,20,wagon('#3f8fd0'))+svg('top:-20px;left:58px',22,20,wagon('#f6c445'))
  +svg('top:-20px;right:8px',10,20,signal)+svg('top:-19px;right:26px',44,14,cloud(0,3,.7,RS)+cloud(20,0,.9,'#dfe6f0')))
 
@@ -80,7 +80,7 @@ rec=lambda c: ci(10,10,9.500,VK)+donut(10,10,7.500,6.900,'#6b6b7a')+donut(10,10,
 EQ=''.join(f'<rect x="{k*6}" y="{12-h}" width="4" height="{h}" rx="1" fill="{c}"/>' for k,(h,c) in enumerate(((5,'#49b369'),(9,'#f6c445'),(12,VR),(7,'#f6c445'),(10,VR),(4,'#49b369'),(8,'#f6c445'),(6,'#49b369'))))
 note2=lambda x,y,c: g(x,y,0,f'<ellipse cx="0" cy="0" rx="3" ry="2.300" transform="rotate(-20)" fill="{c}"/><rect x="2.200" y="-10" width="1.300" height="10" fill="{c}"/><path d="M3.500 -10C6.500 -8.500 7.500 -6 6 -3.500C6.500 -6 5 -7 3.500 -7.500Z" fill="{c}"/>')
 arm=st('M2 2L14 12','#b9c4d0',2)+ci(2,2,2.500,'#8a93a0')+rc(12,10,6,4,VR,1)
-addh('vinyl','Vinyl','Rare',ring('fh-vinyl',VK,5)+gl('vinyl',VR,2.500,1.500)+f'\n.f-fh-vinyl .eq{{left:60px;right:60px;bottom:-17px;height:12px;background:{uri(48,12,EQ)} repeat-x}}',
+addh('vinyl','Vinyl','Rare',ring('fh-vinyl',VK,5)+gl('vinyl',VR,2.500,1.500)+f'\n.f-fh-vinyl .eq{{left:60px;right:60px;bottom:-17px;height:12px;background:{uri(48,12,EQ)} round no-repeat}}',
  RG+GLS+'<span class="dec eq"></span>'+svg('top:-20px;left:4px',20,20,rec(VR))+svg('top:-20px;right:4px',20,20,rec('#f6c445'))+svg('top:-18px;right:26px',20,16,arm)
  +svg('bottom:-20px;left:4px',20,20,rec('#3f8fd0'))+svg('bottom:-20px;right:4px',20,20,rec('#49b369'))
  +svg('top:-19px;left:30px',70,16,note2(8,13,VR)+note2(26,12,'#f6c445')+note2(44,14,'#3f8fd0')+note2(60,12,VR)))
@@ -90,7 +90,7 @@ VB,VL,VL2,VA='#5a3a32','#f0541e','#f6a01e','#8a8a94'
 cone=p('M0 20L10 4H20L30 20Z',VB)+p('M10 4H20L18 8L15 6L13 9L11 7Z',VL)+p('M14 6L15 14L17 8Z',VL2)+p('M13 4C12 0 16 -1 15 3Z',VL2)
 drip=p('M0 0H60V3C56 3 56 9 52 9S48 3 44 3S40 6 36 6S32 3 28 3S24 11 20 11S16 3 12 3S8 7 4 7S2 3 0 3Z',VL)
 rock=lambda x,y,s: g(x,y,0,p(f'M0 {6*s}L{2*s} {1*s}L{6*s} 0L{9*s} {3*s}L{10*s} {6*s}Z','#6b4a42'))
-addh('volcano','Volcano','Epic',ring('fh-volcano',VB,6)+gl('volcano',VL,1.500,1.500)+f'\n.f-fh-volcano .dr{{left:30px;right:30px;bottom:-14px;height:11px;background:{uri(60,11,drip)} repeat-x}}',
+addh('volcano','Volcano','Epic',ring('fh-volcano',VB,6)+gl('volcano',VL,1.500,1.500)+f'\n.f-fh-volcano .dr{{left:30px;right:30px;bottom:-14px;height:11px;background:{uri(60,11,drip)} round no-repeat}}',
  RG+GLS+'<span class="dec dr"></span>'+svg('top:-20px;left:4px',30,20,cone)+svg('top:-20px;right:4px',30,20,cone)
  +svg('top:-20px;left:38px',60,16,cloud(0,2,.8,VA)+cloud(22,5,.6,'#b0b0ba')+ci(48,10,1.600,VL2)+ci(54,5,1.200,VL)+ci(42,13,1.200,VL))
  +svg('top:-20px;right:38px',60,16,ci(6,10,1.600,VL2)+ci(12,4,1.200,VL)+ci(18,12,1.200,VL2)+cloud(26,4,.6,'#b0b0ba')+cloud(40,2,.8,VA))
@@ -109,7 +109,7 @@ addh('jelly','Jellyfish','Epic',f'.f-fh-jelly .rg{{inset:-5px;padding:6px;border
 BG,BG2='#6fae4a','#3f7a3a'
 bfly=lambda c,c2: g(10,9,0,p('M0 0C-8 -9 -11 -2 -8 2C-11 5 -6 9 0 2Z',c)+p('M0 0C8 -9 11 -2 8 2C11 5 6 9 0 2Z',c)+ci(-5,-2,1.600,c2)+ci(5,-2,1.600,c2)+rc(-.8,-4,1.600,9,INK,.8)+st('M0 -4L-2 -7M0 -4L2 -7',INK,.8))
 tulipf=lambda x,c: g(x,0,0,rc(3.300,8,1.400,10,BG2)+p('M0 8C0 2 2 3 4 0C6 3 8 2 8 8C8 11 0 11 0 8Z',c)+p('M4 14C7 11 9 12 10 10C10 14 7 16 4 15.500Z',BG))
-addh('bfly','Butterfly garden','Rare',ring('fh-bfly',BG,5)+gl('bfly','#cfe6c0')+f'\n.f-fh-bfly .gr{{left:76px;right:76px;bottom:-14px;height:10px;background:{uri(28,10,grass(4,BG,BG2))} repeat-x}}',
+addh('bfly','Butterfly garden','Rare',ring('fh-bfly',BG,5)+gl('bfly','#cfe6c0')+f'\n.f-fh-bfly .gr{{left:76px;right:76px;bottom:-14px;height:10px;background:{uri(28,10,grass(4,BG,BG2))} round no-repeat}}',
  RG+GLS+'<span class="dec gr"></span>'+svg('top:-19px;left:6px',20,18,bfly('#f08a24','#fbe7a8'))+svg('top:-17px;left:34px',20,18,g(2,2,0,f'<g transform="scale(.75)">{bfly("#8b5bd6","#cfc2fb")}</g>'))
  +svg('top:-19px;right:8px',20,18,bfly('#3f8fd0','#bfe3fb'))+svg('top:-16px;right:36px',20,18,g(2,2,0,f'<g transform="scale(.7)">{bfly("#f08fb5","#fff")}</g>'))
  +svg('bottom:-19px;left:4px',64,18,tulipf(0,'#e2483d')+tulipf(14,'#f6c445')+tulipf(28,'#f08fb5')+tulipf(42,'#8b5bd6'))+svg('bottom:-19px;right:4px',64,18,tulipf(4,'#f6c445')+tulipf(18,'#e2483d')+tulipf(32,'#f08a24')+tulipf(46,'#f08fb5')))
@@ -117,15 +117,16 @@ addh('bfly','Butterfly garden','Rare',ring('fh-bfly',BG,5)+gl('bfly','#cfe6c0')+
 # 111 Mermaid lagoon
 MT,MT2,MPK='#2aa7a0','#7fe0d0','#f08fb5'
 SCALE=f'<path d="M0 0A6 6 0 0 0 12 0Z" fill="{MT}"/><path d="M1.500 0A4.500 4.500 0 0 0 10.500 0Z" fill="{MT2}"/>'
-mtail=p('M0 4C8 2 14 8 16 16C17 22 22 26 26 26C22 30 14 28 10 22C6 16 6 10 0 10Z',MT)+p('M26 26C30 20 36 20 38 16C38 24 34 30 28 30C30 34 28 38 22 38C24 34 22 30 26 26Z',MPK)+''.join(st(f'M{6+k*3} {8+k*5}C{9+k*3} {7+k*5} {11+k*3} {9+k*5} {12+k*3} {12+k*5}',MT2,1.200) for k in range(3))
+# The tail rises from behind the top edge, as if she just dived into the row (the human, 2026-12-25: "the tail sticking out ... looks a bit odd").
+mtail=p('M9 17C10 12 13 9.500 15.500 7L21.500 8C21.500 11 22.500 14 25 17Z',MT)+st('M11.500 15C13.500 13.500 17 13.500 20.500 15M13.500 11.500C15.500 10.300 18 10.300 20.500 11.500',MT2,1.200)+p('M18.500 8.800C13 8.500 6 8 1 1C8 .5 14 2.500 17.500 6C20 2 26 0 33 1C30 7 24 9.500 18.500 8.800Z',MPK)+st('M17.800 7.800C14 5.500 10 4 6 3M18.800 7.800C21.500 5 25 3.500 29 2.800','#fbd0e0',1)
 shell=p('M10 16C2 14 0 6 4 2C6 0 14 0 16 2C20 6 18 14 10 16Z','#fbd0b8')+st('M10 15L5 3M10 15L10 1.500M10 15L15 3','#e89a8a',1)
 sfish=star(9,9,9,'#f08a5a',.45,5)+ci(9,9,1.500,'#fbd0b8')
 weed=lambda c: st('M5 20C0 15 10 11 5 6C2 3 6 1 5 0',c,2.600)
-addh('mermaid','Mermaid lagoon','Epic',ring('fh-mermaid',MT,5)+gl('mermaid',MPK,2.500,1.500)+f'\n.f-fh-mermaid .sc{{left:30px;right:60px;top:-11px;height:6px;background:{uri(12,6,SCALE)} repeat-x;transform:rotate(180deg)}}\n.f-fh-mermaid .sb{{left:60px;right:30px;bottom:-11px;height:6px;background:{uri(12,6,SCALE)} repeat-x}}',
- '<span class="dec sc"></span><span class="dec sb"></span>'+RG+GLS+svg('right:-38px;top:14px',40,40,mtail)
+addh('mermaid','Mermaid lagoon','Epic',ring('fh-mermaid',MT,5)+gl('mermaid',MPK,2.500,1.500)+f'\n.f-fh-mermaid .sc{{left:30px;right:96px;top:-11px;height:6px;background:{uri(12,6,SCALE)} round;transform:rotate(180deg)}}\n.f-fh-mermaid .sb{{left:60px;right:66px;bottom:-11px;height:6px;background:{uri(12,6,SCALE)} round}}',
+ '<span class="dec sc"></span><span class="dec sb"></span>'+RG+GLS+svg('top:-17px;right:52px',34,17,mtail)
  +svg('top:-19px;left:2px',20,18,shell)+svg('bottom:-19px;left:4px',18,18,sfish)+svg('bottom:-20px;left:28px',22,20,weed('#3f9a6b')+g(10,0,0,weed('#6fc48a')))
- +svg('top:-18px;right:20px',50,12,''.join(ci(5+k*10,6,3.200,'#f6c9d8') for k in range(5))+''.join(ci(4+k*10,5,1,WH) for k in range(5)))
- +svg('bottom:-18px;right:54px',50,14,bub(6,8,3,MT2)+bub(20,5,2,MPK)+bub(34,9,3.500,MT2)))
+ +svg('top:-18px;right:4px',40,12,''.join(ci(5+k*10,6,3.200,'#f6c9d8') for k in range(4))+''.join(ci(4+k*10,5,1,WH) for k in range(4)))
+ +svg('bottom:-18px;right:8px',50,14,bub(6,8,3,MT2)+bub(20,5,2,MPK)+bub(34,9,3.500,MT2)))
 
 # 112 Knight
 KS,KS2,KR='#8a93a0','#b9c4d0','#c8362f'
@@ -142,7 +143,7 @@ addh('knight','Knight','Rare',ring('fh-knight',KS,6)+gl('knight',KS2,1.500,1.500
 SG_,SG2='#6fd04a','#3f9a2a'
 SDRIP=p('M0 0H50V2C47 2 47 9 44 9S41 2 38 2S35 5 32 5S29 2 26 2S23 12 20 12S17 2 14 2S11 6 8 6S5 2 0 2Z',SG_)
 blob=lambda s=1: f'<g transform="scale({s})">'+p('M1 18C-1 10 4 2 13 2C22 2 27 10 25 18Z',SG_)+ci(9,10,3,WH)+ci(17,10,3,WH)+ci(9.500,10.500,1.400,INK)+ci(17.500,10.500,1.400,INK)+st('M10 15C12 17 14 17 16 15',SG2,1.200)+ci(6,5,1.500,'#c8f0a8')+'</g>'
-addh('slime','Slime','Uncommon',ring('fh-slime',SG_,6)+f'\n.f-fh-slime .dp{{left:20px;right:20px;top:57px;height:12px;background:{uri(50,12,SDRIP)} repeat-x}}',
+addh('slime','Slime','Uncommon',ring('fh-slime',SG_,6)+f'\n.f-fh-slime .dp{{left:20px;right:20px;top:57px;height:12px;background:{uri(50,12,SDRIP)} round no-repeat}}',
  RG+'<span class="dec dp" style="top:auto;bottom:-15px"></span>'+svg('top:-19px;left:4px',26,18,blob())+svg('top:-16px;left:34px',20,14,blob(.7))+svg('top:-19px;right:6px',26,18,blob())
  +svg('top:-17px;right:38px',50,14,bub(6,8,3.500,SG2)+bub(20,5,2,SG_)+bub(34,9,3,SG2)+ci(44,5,2,SG_)))
 
@@ -152,7 +153,7 @@ rod=st('M2 18L30 2','#6b4a2b',2)+st('M30 2C34 6 36 10 36 16','#8a93a0',.9)+ci(36
 fishy=lambda c,c2: p('M2 6C6 1 14 1 18 6C14 11 6 11 2 6ZM18 6L24 2V10Z',c)+p('M7 3.500C9 5 9 7 7 8.500',c2).replace('fill="','fill="none" stroke-width="1" stroke="')+ci(5.500,5,1,INK)
 PLANK=f'<rect x="0" y="0" width="18" height="6" rx="1" fill="{FD}"/><rect x="0" y="0" width="18" height="1.500" fill="#a8744a"/><circle cx="3" cy="3.500" r=".8" fill="{FD2}"/><circle cx="15" cy="3.500" r=".8" fill="{FD2}"/>'
 bucket=p('M3 6H17L15 17H5Z','#8a93a0')+st('M3 6C4 0 16 0 17 6','#55556a',1.300)+rc(2,5,16,2.500,'#b9c4d0',1)
-addh('fish','Fishing dock','Uncommon',ring('fh-fish',FD,5)+f'\n.f-fh-fish .pk{{left:0;right:50%;top:-12px;height:6px;background:{uri(20,6,PLANK)} repeat-x}}',
+addh('fish','Fishing dock','Uncommon',ring('fh-fish',FD,5)+f'\n.f-fh-fish .pk{{left:0;right:50%;top:-12px;height:6px;background:{uri(20,6,PLANK)} round no-repeat}}',
  '<span class="dec pk"></span>'+RG+svg('top:-20px;right:30px',40,20,rod)+svg('top:-19px;right:4px',20,18,bucket)
  +svg('bottom:-17px;left:8px',26,12,fishy('#f08a24','#fbd0a8'))+svg('bottom:-18px;left:40px',26,12,g(2,2,0,f'<g transform="scale(.8)">{fishy("#49b3a0","#bfeee0")}</g>'))
  +svg('bottom:-17px;right:10px',26,12,g(26,0,0,f'<g transform="scale(-1 1)">{fishy("#e2675f","#fbd0b8")}</g>'))
@@ -164,7 +165,7 @@ conei=lambda a,b: p('M5 11H17L11 21Z',IW)+st('M7 13L13 18M15 13L9 18','#b8843a',
 pops=rc(4,0,12,14,'#e2675f',6)+rc(4,7,12,7,'#f6a6c9',0)+rc(4,10,12,4,'#fbe7a8',2)+rc(8.800,14,2.400,6,'#d9b48a',1)
 SPK=''.join(f'<rect x="{3+k*8}" y="{2+(k%3)*2.500}" width="5" height="1.800" rx=".9" fill="{c}" transform="rotate({(-30,20,60,-50,10,40)[k]} {5+k*8} {3+(k%3)*2.500})"/>' for k,c in enumerate(('#e2483d','#3f8fd0','#f6c445','#49b369','#8b5bd6','#f08a24')))
 cherry=ci(6,12,4.500,'#e2483d')+ci(14,13,4.500,'#c8362f')+st('M6 8C7 3 10 2 12 1M14 9C13 4 12 3 12 1','#3f7a3a',1.200)+ci(4.500,10.500,1.200,'#f6a6a0')
-addh('icecream','Ice cream','Uncommon',ring('fh-icecream',IP,5)+gl('icecream','#fbe7a8')+f'\n.f-fh-icecream .sp{{left:50px;right:50px;bottom:-15px;height:10px;background:{uri(50,10,SPK)} repeat-x}}',
+addh('icecream','Ice cream','Uncommon',ring('fh-icecream',IP,5)+gl('icecream','#fbe7a8')+f'\n.f-fh-icecream .sp{{left:50px;right:50px;bottom:-15px;height:10px;background:{uri(50,10,SPK)} round no-repeat}}',
  RG+GLS+'<span class="dec sp"></span>'+svg('top:-20px;left:2px',22,21,conei(IC1,'#e88ab4'))+svg('top:-20px;left:26px',22,21,conei(IC3,'#7cc0e0'))+svg('top:-20px;right:4px',22,21,conei(IC2,'#f0cf70'))
  +svg('top:-20px;right:30px',20,20,pops)+svg('bottom:-19px;left:6px',20,18,cherry)+svg('bottom:-20px;right:6px',20,20,pops.replace('#e2675f','#8b5bd6').replace('#f6a6c9','#a8d8f0')))
 
@@ -173,7 +174,7 @@ SF,SF2,SB_='#d9a441','#b8843a','#6b4a2b'
 gneck=st('M26 60C26 40 16 34 16 20',SF,10)+''.join(ci(x,y,2.200,SB_) for x,y in ((22,46),(19,36),(24,54),(15,27)))+el(12,13,10,6.500,SF,-14)+rc(12,3,2,6,SB_,1)+rc(17,4,2,6,SB_,1)+ci(12.500,3,1.800,SB_)+ci(17.500,4,1.800,SB_)+ci(8,11,1.500,INK)+el(4,16,3,2,SF2,-14)+p('M20 8L25 5L23 11Z',SF)
 acacia=rc(13,8,2.600,12,SB_)+st('M14 12L7 7M14.500 11L22 7',SB_,1.600)+el(14,5,14,5,'#6fae4a')+el(8,6,6,3,'#5a9a3a')
 paw=lambda x,y,s=1: g(x,y,0,f'<g transform="scale({s})">'+el(5,8,3.500,3,SB_)+ci(1.500,4,1.400,SB_)+ci(4,2,1.400,SB_)+ci(7,2.200,1.400,SB_)+ci(9.200,4.500,1.400,SB_)+'</g>')
-addh('safari','Safari','Rare',ring('fh-safari',SF,5)+gl('safari','#fbe7a8')+f'\n.f-fh-safari{{margin-left:30px}}\n.f-fh-safari .gr{{left:10px;right:10px;bottom:-14px;height:10px;background:{uri(28,10,grass(4,"#b8a03a","#d9c05a"))} repeat-x}}',
+addh('safari','Safari','Rare',ring('fh-safari',SF,5)+gl('safari','#fbe7a8')+f'\n.f-fh-safari{{margin-left:30px}}\n.f-fh-safari .gr{{left:10px;right:10px;bottom:-14px;height:10px;background:{uri(28,10,grass(4,"#b8a03a","#d9c05a"))} round no-repeat}}',
  svg('left:-34px;top:-12px',34,62,gneck)+RG+GLS+'<span class="dec gr"></span>'+svg('top:-20px;right:6px',28,20,acacia)+svg('top:-19px;right:44px',20,20,star(10,10,9.500,'#f08a24',.7,12)+ci(10,10,5.500,YL))
  +svg('top:-16px;left:20px',60,12,paw(0,0)+paw(18,1,.9)+paw(36,0)))
 
@@ -220,7 +221,7 @@ tent=p('M2 9L14 1L26 9Z',CR)+p('M8 5L14 1L20 5L18 9H10Z',CW)+rc(3,9,22,10,CW)+rc
 BUNT=''.join(f'<path d="M{k*10} 0H{k*10+9}L{k*10+4.500} 8Z" fill="{c}"/>' for k,c in enumerate((CR,CY_,'#3f8fd0','#49b369','#8b5bd6')))
 popc=p('M3 8H15L13.500 19H4.500Z',CW)+rc(5.500,8,2.400,11,CR)+rc(10,8,2.400,11,CR)+ci(5,6,3,'#fbe7a8')+ci(9,4.500,3.200,'#fff3c8')+ci(13,6,3,'#fbe7a8')
 balloon=lambda x,c: ci(x,6,5,c)+p(f'M{x-1} 11H{x+1}L{x} 12.500Z',c)+st(f'M{x} 12.500C{x-2} 15 {x+2} 17 {x} 20','#8a93a0',.7)
-addh('carnival','Carnival','Epic',f'.f-fh-carnival .rg{{inset:-5px;padding:6px;border-radius:17px;background:repeating-linear-gradient(45deg,{CR} 0 8px,{CW} 8px 16px);{MASK}}}'+gl('carnival',CY_,7.500,1.500)+f'\n.f-fh-carnival .bn{{left:60px;right:60px;bottom:-15px;height:8px;background:{uri(50,8,BUNT)} repeat-x}}',
+addh('carnival','Carnival','Epic',f'.f-fh-carnival .rg{{inset:-5px;padding:6px;border-radius:17px;background:repeating-linear-gradient(45deg,{CR} 0 8px,{CW} 8px 16px);{MASK}}}'+gl('carnival',CY_,7.500,1.500)+f'\n.f-fh-carnival .bn{{left:60px;right:60px;bottom:-15px;height:8px;background:{uri(50,8,BUNT)} round no-repeat}}',
  RG+GLS+'<span class="dec bn"></span>'+svg('top:-20px;left:4px',22,21,wheel)+svg('top:-20px;right:4px',28,20,g(0,1,0,tent))
  +svg('top:-20px;left:32px',36,20,balloon(6,CR)+balloon(17,CY_)+balloon(28,'#3f8fd0'))+svg('top:-17px;right:38px',50,14,star(6,7,5,CY_)+star(22,5,3.500,CR)+star(38,8,4.500,CY_))
  +svg('bottom:-20px;left:6px',18,20,popc)+svg('bottom:-20px;right:6px',18,20,popc)+svg('bottom:-17px;left:30px',26,12,rc(0,2,24,9,CY_,2)+st('M6 2V11',  '#b8862a',1).replace('stroke-linecap','stroke-dasharray="1.500 1.500" stroke-linecap')+star(15,6.500,3,CR,.45,5)))
@@ -231,7 +232,7 @@ lant=lambda c,s=1: f'<g transform="scale({s})">'+rc(6.200,0,1.600,3,'#6b4a2b')+r
 skyl=lambda c: p('M2 12C0 6 3 1 7 1C11 1 14 6 12 12L10 15H4Z',c)+p('M4 15H10L9.500 17H4.500Z','#f6dc8a')+ci(7,9,2.500,'#fbe7a8')
 STRING=f'<path d="M0 1C10 6 20 6 30 1" fill="none" stroke="#6b4a2b" stroke-width="1"/>'
 lotus=p('M10 12C6 10 5 5 6 2C8 4 10 6 10 12ZM10 12C14 10 15 5 14 2C12 4 10 6 10 12Z','#f6a6c9')+p('M10 12C8 8 9 3 10 0C11 3 12 8 10 12Z','#f08fb5')+p('M10 12C5 12 2 9 1 6C4 6 8 8 10 12ZM10 12C15 12 18 9 19 6C16 6 12 8 10 12Z','#f6c9d8')+el(10,13,9,2,'#6fae4a')
-addh('lantern','Lanterns','Legendary',ring('fh-lantern',LN,6)+gl('lantern',LG_,1.500,1.500)+gl('lantern',LG_,8.500,1).replace('.gl{','.g2{')+f'\n.f-fh-lantern .sr{{left:10px;right:10px;top:-19px;height:7px;background:{uri(30,7,STRING)} repeat-x}}',
+addh('lantern','Lanterns','Legendary',ring('fh-lantern',LN,6)+gl('lantern',LG_,1.500,1.500)+gl('lantern',LG_,8.500,1).replace('.gl{','.g2{')+f'\n.f-fh-lantern .sr{{left:10px;right:10px;top:-19px;height:7px;background:{uri(30,7,STRING)} round no-repeat}}',
  '<span class="dec sr"></span>'+RG+GLS+'<span class="dec g2"></span>'
  +svg('top:-20px;left:6px',14,22,g(0,1,0,lant(LN,.95)))+svg('top:-18px;left:36px',12,18,g(0,1,0,lant(LN2,.75)))+svg('top:-20px;left:66px',14,22,g(0,2,0,lant(LG_.replace(LG_,'#f0a04a'),.9)))
  +svg('top:-20px;right:6px',14,22,g(0,1,0,lant(LN,.95)))+svg('top:-18px;right:36px',12,18,g(0,1,0,lant('#f0a04a',.75)))+svg('top:-20px;right:66px',14,22,g(0,2,0,lant(LN2,.9)))
@@ -246,7 +247,7 @@ sun=f'<g>{ci(11,11,10,SO)}{p("M1 11A10 10 0 0 1 21 11Z","#f6c445")}'+''.join(rc(
 palms=lambda: rc(8,6,1.600,14,SPL)+''.join(st(d,SPL,1.800) for d in ('M9 6C5 3 2 4 0 7','M9 6C13 3 16 4 18 7','M9 6C6 1 3 0 1 1','M9 6C12 1 15 0 17 1','M9 6V1'))
 GRID=f'<path d="M0 1H40M0 5H40M0 10H40M20 0V12M8 0L2 12M32 0L38 12M14 0L11 12M26 0L29 12" fill="none" stroke="{SC_}" stroke-width=".9"/>'
 mount=p('M0 14L10 2L18 10L24 4L34 14Z','none').replace('fill="none"','fill="none" stroke="'+SM+'" stroke-width="1.300" stroke-linejoin="round"')
-addh('synth','Synthwave','Legendary',f'.f-fh-synth .rg{{inset:-5px;padding:6px;border-radius:17px;background:linear-gradient(90deg,{SM},{SP_},{SC_},{SP_},{SM});{MASK}}}'+gl('synth',SC_,7.500,1.500)+gl('synth',SM,1.500,1).replace('.gl{','.g2{')+f'\n.f-fh-synth .gd{{left:46px;right:46px;bottom:-19px;height:12px;background:{uri(40,12,GRID)} repeat-x}}',
+addh('synth','Synthwave','Legendary',f'.f-fh-synth .rg{{inset:-5px;padding:6px;border-radius:17px;background:linear-gradient(90deg,{SM},{SP_},{SC_},{SP_},{SM});{MASK}}}'+gl('synth',SC_,7.500,1.500)+gl('synth',SM,1.500,1).replace('.gl{','.g2{')+f'\n.f-fh-synth .gd{{left:46px;right:46px;bottom:-19px;height:12px;background:{uri(40,12,GRID)} round no-repeat}}',
  RG+GLS+'<span class="dec g2"></span><span class="dec gd"></span>'+svg('top:-20px;left:6px',22,21,sun)+svg('top:-20px;right:4px',18,20,palms())+svg('top:-17px;right:24px',18,20,g(3,3,0,f'<g transform="scale(.8)">{palms()}</g>'))
  +svg('top:-16px;left:34px',70,14,mount+g(34,0,0,mount.replace(SM,SC_)))+svg('top:-18px;right:48px',50,12,star(6,6,4,SC_)+star(22,4,3,SM)+star(38,7,4,'#f6dc8a'))
  +svg('bottom:-20px;left:4px',36,18,rc(2,8,30,6,SM,3)+p('M8 8L11 3H22L26 8Z',SP_)+rc(12,4,4.500,3.500,SC_,.8)+rc(18,4,4,3.500,SC_,.8)+ci(9,14,3,INK)+ci(25,14,3,INK)+ci(9,14,1.200,SC_)+ci(25,14,1.200,SC_)+rc(30,10,2.500,1.800,'#f6c445',.8))
@@ -259,7 +260,7 @@ vhs=rc(0,2,28,14,INK,2)+rc(3,5,22,8,'#55556a',1.500)+ci(9,9,3,'#d9d4c7')+ci(19,9
 remote=rc(2,0,9,20,'#3d3d4a',3)+ci(6.500,4,2,'#e2483d')+''.join(ci(4.500+(k%2)*4,9+(k//2)*3.500,1.300,'#b9c4d0') for k in range(6))
 STATIC=''.join(f'<rect x="{k*4}" y="{(k*5)%7}" width="2.500" height="1.500" fill="{("#8a93a0","#b9c4d0","#55556a")[k%3]}"/>' for k in range(10))
 pad_=rc(0,4,26,12,'#d9d4c7',5)+rc(4,8.500,7,2.400,INK,.8)+rc(6.300,6.200,2.400,7,INK,.8)+ci(18,12,2,'#e2483d')+ci(22,8.500,2,'#3f8fd0')
-addh('tv','Retro TV','Rare',ring('fh-tv',TW,6)+gl('tv','#c9a46a',1.500,1.500)+f'\n.f-fh-tv .sx{{left:44px;right:44px;bottom:-15px;height:9px;background:{uri(40,9,STATIC)} repeat-x}}',
+addh('tv','Retro TV','Rare',ring('fh-tv',TW,6)+gl('tv','#c9a46a',1.500,1.500)+f'\n.f-fh-tv .sx{{left:44px;right:44px;bottom:-15px;height:9px;background:{uri(40,9,STATIC)} round no-repeat}}',
  RG+GLS+'<span class="dec sx"></span>'+svg('top:-20px;left:4px',26,22,g(0,-1,0,tv))+svg('top:-20px;right:6px',14,20,remote)+svg('top:-18px;right:28px',28,17,pad_)
  +svg('bottom:-19px;left:6px',28,17,vhs)+svg('bottom:-19px;right:6px',28,17,vhs.replace('#55556a','#8a5a3a')))
 
@@ -272,7 +273,7 @@ plant3=ci(10,6,4.500,'#6fae4a')+ci(6.500,8,3,'#5a9a3a')+ci(13.500,8,3,'#5a9a3a')
 can=rc(6,7,13,11,'#8a93a0',2)+p('M6 10L0 5L1.500 3.500L7 8Z','#8a93a0')+ci(1,4,2,'#b9c4d0')+st('M19 9C24 9 24 16 19 16','#8a93a0',1.600)+rc(8,5.500,9,2,'#b9c4d0',1)
 sprout=lambda x: g(x,0,0,st('M5 12V5','#3f7a3a',1.300)+p('M5 6C2 6 0 4 0 1C3 1 5 3 5 6ZM5 6C8 6 10 4 10 1C7 1 5 3 5 6Z','#6fc48a'))
 PANE=f'<rect x="0" y="0" width="22" height="6" fill="none" stroke="{GH}" stroke-width="1.200"/><path d="M0 6L11 0L22 6" fill="none" stroke="{GH}" stroke-width="1"/>'
-addh('green','Greenhouse','Uncommon',ring('fh-green',GH,5)+gl('green',GH2)+f'\n.f-fh-green .pn{{left:96px;right:60px;top:-12px;height:6px;background:{uri(22,6,PANE)} repeat-x}}',
+addh('green','Greenhouse','Uncommon',ring('fh-green',GH,5)+gl('green',GH2)+f'\n.f-fh-green .pn{{left:96px;right:60px;top:-12px;height:6px;background:{uri(22,6,PANE)} round no-repeat}}',
  '<span class="dec pn"></span>'+RG+GLS+svg('top:-20px;left:4px',20,20,pot(plant1))+svg('top:-20px;left:28px',20,20,pot(plant2))+svg('top:-20px;left:52px',20,20,pot(plant3))
  +svg('top:-19px;right:6px',25,18,can)+svg('bottom:-17px;left:6px',74,13,sprout(0)+sprout(16)+sprout(32)+sprout(48)+sprout(64))
  +svg('bottom:-18px;right:6px',40,14,rc(0,5,14,3,'#8a5a3a',1.500)+p('M13 2H24C28 2 30 6.500 30 6.500C30 6.500 28 11 24 11H13Z','#b9c4d0')+ci(36,7,3.500,'#e2483d')+st('M36 3.500C36 2 37 1 38 .5','#3f7a3a',1.100)))
@@ -284,7 +285,7 @@ COINS=''.join(f'<ellipse cx="{6+k*9}" cy="{9-(k%3)*2.200}" rx="4.500" ry="2.200"
 crown=p('M2 14L0 4L6 9L10 1L14 9L20 4L18 14Z',TG)+rc(2,13,16,3,TG3,1)+ci(10,1.500,1.500,'#e2483d')+ci(0.800,4,1.300,'#3f8fd0')+ci(19.200,4,1.300,'#3f8fd0')+ci(10,11,1.500,'#49b369')
 goblet=p('M3 1H15C15 8 12 10 9 10C6 10 3 8 3 1Z',TG)+rc(8,10,2,6,TG3)+rc(4,16,10,2.400,TG,1.200)+rc(4,2.500,10,1.600,TG2,.8)+ci(9,6,1.600,'#e2483d')
 gem=lambda x,y,c1,c2,s=1: dia(x,y,0,7*s,5*s,c1,c2)
-addh('hoard','Treasure hoard','Legendary',f'.f-fh-hoard .rg{{inset:-5px;padding:6px;border-radius:17px;background:linear-gradient(90deg,{TG3},{TG2},{TG},{TG2},{TG3});{MASK}}}'+gl('hoard',TG2,7.500,1.500)+gl('hoard',TG3,1.500,1).replace('.gl{','.g2{')+f'\n.f-fh-hoard .cn{{left:40px;right:40px;bottom:-17px;height:12px;background:{uri(45,12,COINS)} repeat-x}}',
+addh('hoard','Treasure hoard','Legendary',f'.f-fh-hoard .rg{{inset:-5px;padding:6px;border-radius:17px;background:linear-gradient(90deg,{TG3},{TG2},{TG},{TG2},{TG3});{MASK}}}'+gl('hoard',TG2,7.500,1.500)+gl('hoard',TG3,1.500,1).replace('.gl{','.g2{')+f'\n.f-fh-hoard .cn{{left:40px;right:40px;bottom:-17px;height:12px;background:{uri(45,12,COINS)} round no-repeat}}',
  RG+GLS+'<span class="dec g2"></span><span class="dec cn"></span>'+svg('top:-20px;left:4px',28,21,chest)+svg('top:-18px;right:6px',20,17,crown)
  +svg('top:-19px;left:38px',60,17,gem(8,9,'#e2483d','#a8261e')+gem(24,9,'#3f8fd0','#2a5f9a',.8)+gem(38,9,'#49b369','#2f7d4a')+star(52,7,4.500,'#fbe7a8'))
  +svg('top:-19px;right:32px',50,17,star(6,8,4,'#fbe7a8')+gem(20,9,'#8b5bd6','#5a3a9a')+gem(36,9,'#3fd6e6','#2a9aa8',.8))
