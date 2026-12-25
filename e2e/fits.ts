@@ -30,6 +30,8 @@ export async function expectFits(page: Page) {
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  // A button just enabled is still growing its edge; an endless animation is left out.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished)));
   const heights = await short(page);
   expect(heights.low).toEqual([]);
   expect(heights.measured).toBeGreaterThan(0);
