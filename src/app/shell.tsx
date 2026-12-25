@@ -1,7 +1,7 @@
 "use client";
 
 // The navigation every signed-in page sits in (docs/milestones/M14-14a-1-shell.md): the four tabs the human chose
-// (M14 L17, "Me" from L45), as a bottom tab bar on phones and a sidebar from 768px (L42). It stays during a run, and
+// (M14 L17, "Me" from L45) and Live (docs/milestones/M33-33e-live-tab.md), as a bottom tab bar on phones and a sidebar from 768px (L42). It stays during a run, and
 // leaving lets the question's timer run (L18). Admins find Admin in the sidebar, and on phones on the Me tab
 // (MeAdminLink), which replaces M15 15c (human, 2026-10-24: "14a-1 does it, close 15c"). The gear opens the settings
 // sheet (docs/milestones/M14-14a-3b-settings.md; L44): in a top bar on phones, at the foot of the sidebar from 768px.
@@ -39,7 +39,7 @@ const icon = (children: ReactNode) => (
   </svg>
 );
 
-// The four tab icons in two versions (docs/milestones/M14-14b-10-calm-and-alive.md, answers 28 to 33; drawn on the
+// The tab icons in two versions (docs/milestones/M14-14b-10-calm-and-alive.md, answers 28 to 33; drawn on the
 // human's "Plor Tab Icons" page): the outline at rest, and a solid one, hovered or current, that does something.
 // fill is cut by cut (the negative); extra is drawn on top, uncut. turn: the switch turns it 60° about its middle.
 type TabArt = { outline: ReactNode; fill: ReactNode; cut?: ReactNode; extra?: ReactNode; turn?: boolean };
@@ -71,6 +71,25 @@ const TABS: { href: string; label: string; art: TabArt }[] = [
         </>
       ),
       extra: <path d="M15.9 21.2v-3.7a1.4 1.4 0 0 1 1.4-1.4H21z" />,
+    },
+  },
+  {
+    href: "/live",
+    label: "Live",
+    // A signal going out, stronger once it is on (docs/milestones/M33-33e-live-tab.md).
+    art: {
+      outline: (
+        <>
+          <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+          <path d="M8.3 15.7a5.2 5.2 0 0 1 0-7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.3 18.7a9.5 9.5 0 0 1 0-13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4" />
+        </>
+      ),
+      fill: (
+        <>
+          <circle cx="12" cy="12" r="3.4" />
+          <path d="M7.6 16.4a6.2 6.2 0 0 1 0-8.8M16.4 7.6a6.2 6.2 0 0 1 0 8.8M4.6 19.4a10.4 10.4 0 0 1 0-14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+        </>
+      ),
     },
   },
   {

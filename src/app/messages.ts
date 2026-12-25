@@ -1,5 +1,6 @@
 import {
   COMMENT_MAX_LENGTH,
+  BIO_MAX_LENGTH,
   DISPLAY_NAME_MAX_LENGTH,
   GROUP_MAX_MEMBERS,
   GROUP_NAME_MAX_LENGTH,
@@ -43,6 +44,9 @@ const MESSAGES: Record<string, string> = {
   no_profile: "Pick a username before you play.",
   // The rules are the database's check (docs/milestones/M07-friends-and-live-board.md, D1).
   display_name_invalid: `Display names are 1 to ${DISPLAY_NAME_MAX_LENGTH} characters: letters, digits, single spaces and ' . _ -`,
+  // docs/milestones/M38-bios.md
+  bio_invalid: `A bio is up to ${BIO_MAX_LENGTH} characters of plain text.`,
+  bio_not_allowed: "There's a word in that we don't allow. Change it and save again.",
   // A group's invite link (docs/milestones/M10-groups.md, 10b), and friends (docs/milestones/M07-friends-and-live-board.md, 7b).
   invite_invalid: "That invite link doesn't work. Ask your friend for their current link.",
   already_friends: "You're already friends.",

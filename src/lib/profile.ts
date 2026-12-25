@@ -3,6 +3,8 @@
 import { DatabaseError } from "pg";
 import type { Db } from "@/lib/db";
 import { USERNAME_CHANGE_DAYS } from "@/config/tunables";
+import { normalize } from "@/content/puzzle";
+import { isListed } from "@/game/misses";
 import { AppError } from "@/lib/http";
 import { SCHEMES } from "@/lib/schemes";
 import { STATUS } from "@/lib/status";
@@ -87,6 +89,28 @@ export async function setDisplayName(db: Db, userId: string, displayName: string
   }
 }
 
+// The bio as sent by the browser (docs/milestones/M38-bios.md), as one line in NFC: runs of spaces and line breaks become one
+// space, and nothing left clears it. One holding a word on the bad-word lists is refused, as every signed-in player can read
+// it. Anything but text gets 400.
+export function readBio(input: unknown): string | null {
+  if (typeof input !== "string" || input.includes("\0")) throw new AppError("bio_invalid", STATUS.badRequest);
+  const bio = input.normalize("NFC").replace(/\s+/g, " ").trim();
+  // Also with every symbol read as a space: normalize joins "maps.word" into one word and keeps an emoji on the word it follows.
+  const apart = bio.replace(/[^\p{L}\p{M}\p{N}]+/gu, " ");
+  if (isListed(normalize(bio)) || isListed(normalize(apart))) throw new AppError("bio_not_allowed", STATUS.badRequest);
+  return bio || null;
+}
+
+// Sets or clears (null) the signed-in player's bio. The database checks its length.
+export async function setBio(db: Db, userId: string, bio: string | null): Promise<void> {
+  try {
+    const { rowCount } = await db.query("update private.profile set bio = $2 where user_id = $1", [userId, bio]);
+    if (rowCount === 0) throw new AppError("no_profile", STATUS.conflict);
+  } catch (err) {
+    throw profileError(err);
+  }
+}
+
 // Changes the signed-in player's username (docs/milestones/M12-account.md, 12b; A2). The database checks the format,
 // that it's free, and that the last change was over 30 days ago.
 export async function changeUsername(db: Db, userId: string, username: string): Promise<void> {
@@ -103,6 +127,7 @@ function profileError(err: unknown): unknown {
   if (!(err instanceof DatabaseError)) return err;
   if (err.code === "23514" && err.constraint === "profile_username_format") return new AppError("username_invalid", STATUS.badRequest);
   if (err.code === "23514" && err.constraint === "profile_display_name_format") return new AppError("display_name_invalid", STATUS.badRequest);
+  if (err.code === "23514" && err.constraint === "profile_bio_format") return new AppError("bio_invalid", STATUS.badRequest);
   if (err.code === "23505" && err.constraint === "profile_username_key") return new AppError("username_taken", STATUS.conflict);
   if (err.code === "23505" && err.constraint === "profile_pkey") return new AppError("profile_exists", STATUS.conflict);
   if (err.code === "OB011") return new AppError("username_change_too_soon", STATUS.conflict);

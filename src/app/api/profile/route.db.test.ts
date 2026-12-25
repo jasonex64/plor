@@ -6,6 +6,8 @@ import { POST as signOut } from "@/app/api/auth/sign-out/route";
 import { getPool } from "@/lib/db";
 import { enterCode, requestCode, signIn, useLocalStack, useSession } from "@/test/local-stack";
 import { apiRequest, cookieJar } from "@/test/request-scope";
+import { GET as getMe } from "../me/route";
+import { POST as setBio } from "./bio/route";
 import { POST as setDisplayName } from "./display-name/route";
 import { GET as getProfile, POST as createProfile } from "./route";
 
@@ -48,6 +50,12 @@ async function rename(displayName: unknown) {
   const response = await setDisplayName(apiRequest("/api/profile/display-name", { method: "POST", body: { displayName } }));
   return { status: response.status, body: await response.json() };
 }
+
+async function writeBio(bio: unknown) {
+  const response = await setBio(apiRequest("/api/profile/bio", { method: "POST", body: { bio } }));
+  return { status: response.status, body: await response.json() };
+}
+const storedBio = async () => (await (await getMe(apiRequest("/api/me", { method: "GET" }))).json()).me.bio;
 
 async function pick(username: string) {
   const response = await createProfile(apiRequest("/api/profile", { method: "POST", body: { username } }));
@@ -113,6 +121,17 @@ describe("sign-in and profile", () => {
     }
   });
 
+  it("sets, changes and clears the bio, and keeps the old one when a new one is refused (M38)", async () => {
+    expect(await storedBio()).toBeNull();
+    expect(await writeBio(" I like maps.\nAnd 🗺️ ")).toEqual({ status: 200, body: { ok: true, bio: "I like maps. And 🗺️" } });
+    expect(await writeBio("Rivers too")).toEqual({ status: 200, body: { ok: true, bio: "Rivers too" } });
+    for (const bio of ["a".repeat(161), "bell\u0007", null]) expect(await writeBio(bio)).toEqual({ status: 400, body: { ok: false, error: "bio_invalid" } });
+    expect(await writeBio("fuck")).toEqual({ status: 400, body: { ok: false, error: "bio_not_allowed" } });
+    expect(await storedBio()).toBe("Rivers too");
+    expect(await writeBio("")).toEqual({ status: 200, body: { ok: true, bio: null } });
+    expect(await storedBio()).toBeNull();
+  });
+
   it("rejects a username another player has, with 409 username_taken", async () => {
     await signIn(EMAIL_B);
     expect(await pick(`a${RUN}`)).toEqual({ status: 409, body: { ok: false, error: "username_taken" } });
@@ -120,6 +139,10 @@ describe("sign-in and profile", () => {
 
   it("refuses a display name before a username is picked, with 409 no_profile", async () => {
     expect(await rename("Bea")).toEqual({ status: 409, body: { ok: false, error: "no_profile" } });
+  });
+
+  it("refuses a bio before a username is picked, with 409 no_profile (M38)", async () => {
+    expect(await writeBio("Hi")).toEqual({ status: 409, body: { ok: false, error: "no_profile" } });
   });
 
   it("rejects a username outside the rules, with 400 username_invalid", async () => {

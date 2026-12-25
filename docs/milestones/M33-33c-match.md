@@ -1,6 +1,6 @@
 # M33 33c — The match
 
-**Status:** in progress. Approved with its security changes by the human, 2026-12-25, on the card "Build the Favorites match, including three new private database tables?": "Yes, build the match". 33c-1, the engine, is merged (#369) and on plor.app, its tables on the live database. 33c-2, the screens, is built and reviewed; no migration. With its merge Start opens a real match.
+**Status:** done. Approved with its security changes by the human, 2026-12-25, on the card "Build the Favorites match, including three new private database tables?": "Yes, build the match". 33c-1, the engine, is merged (#369) and on plor.app, its tables on the live database. 33c-2, the screens, is merged (#374); no migration. Start opens a real match.
 
 Part of [M33](M33-favorites-live-game.md), whose "The match" and "Rules of the cards" are the rules; this file says how they run on the rooms of [33b](M33-33b-rooms.md). The human, 2026-12-24, on the rules' open points: "everything else can be your recommendations is fine".
 

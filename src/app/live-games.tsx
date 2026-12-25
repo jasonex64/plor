@@ -1,0 +1,163 @@
+"use client";
+
+// The Live tab's page (docs/milestones/M33-33e-live-tab.md; the human's pick, 2026-12-25: "A page of live games"): a tile
+// for each live game, in that game's own look, and a card to join a friend's room by its code. It reads nothing about
+// the player, so it is the same signed in and signed out. The page, the join card and the buttons are the kit's own
+// (docs/DESIGN.md, "A calm frame, loud moments"); only a game's tile is a moment.
+import localFont from "next/font/local";
+import { useRouter } from "next/navigation";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { LIVE_CODE_LENGTH, LIVE_MIN_PLAYERS, LIVE_SEATS } from "@/config/tunables";
+import { ButtonLink } from "./button-link";
+import kit from "./kit.module.css";
+import { INK, SHEET, crayonEdge, crayonWax, outlinePaths, rng, smoothOpen, type Point } from "./live/crayon-lines";
+import { GAME_NAME } from "./live/name";
+import { cleanCode } from "./live/rooms";
+import { FORWARD } from "./slide";
+import styles from "./live-games.module.css";
+
+// The live rooms' display font (src/app/live/crayon.tsx, --disp), for a tile's name: the file Offbeat's album and the
+// rooms load already, with `preload: false` as they do, so only a page that draws the name fetches it.
+const gochiHand = localFont({ src: "./fonts/GochiHand-latin.woff2", weight: "400", variable: "--font-live-tile", preload: false });
+
+// The live games, in the page's order. A tile's one line is short (the human, 2026-12-24: "there's too much text on it");
+// what Biggest Fan is comes from docs/milestones/M33-favorites-live-game.md ("they win tricks by knowing each other").
+type LiveGame = { name: string; line: string; players: string; href: string; art: ReactNode; look: string };
+const LIVE_GAMES: LiveGame[] = [
+  {
+    name: GAME_NAME,
+    line: "Guess each other's favorites.",
+    players: `${LIVE_MIN_PLAYERS} to ${LIVE_SEATS} players`,
+    href: "/live/biggest-fan",
+    art: <FanArt />,
+    look: styles.crayon,
+  },
+];
+
+export function LiveGames() {
+  return (
+    <div className={styles.live}>
+      <div className={styles.grid} data-count={LIVE_GAMES.length}>
+        {LIVE_GAMES.map((game) => (
+          <section key={game.href} aria-label={game.name} className={styles.cell}>
+            <div className={`${kit.card} ${styles.tile} ${game.look} ${gochiHand.variable}`}>
+              <h2>{game.name}</h2>
+              {game.art}
+              <div className={styles.foot}>
+                <p className={styles.line}>{game.line}</p>
+                <p className={styles.players}>{game.players}</p>
+                <ButtonLink href={game.href} transitionTypes={FORWARD} className={kit.primary}>
+                  Play
+                </ButtonLink>
+              </div>
+            </div>
+          </section>
+        ))}
+        <JoinRoom />
+      </div>
+    </div>
+  );
+}
+
+// A friend's room, by its code: the room's page asks for a name (src/app/live/[code]). The code is cleaned as it is
+// typed, as the rooms' own form cleans it (src/app/live/entry.tsx), and Join waits for a whole one.
+function JoinRoom() {
+  const router = useRouter();
+  const [code, setCode] = useState("");
+  const join = (event: FormEvent) => {
+    event.preventDefault();
+    router.push(`/live/${code}`, { transitionTypes: FORWARD });
+    // Next keeps this page, hidden, for the way back (cacheComponents): the field is empty again by then.
+    setCode("");
+  };
+  return (
+    <section aria-label="Join a room" className={`${kit.card} ${styles.join}`}>
+      <h2>Join a room</h2>
+      <form className={styles.form} onSubmit={join}>
+        <label className={styles.label}>
+          Room code
+          <input
+            className={styles.code}
+            value={code}
+            onChange={(event) => setCode(cleanCode(event.target.value))}
+            inputMode="text"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+          />
+        </label>
+        <button type="submit" disabled={code.length !== LIVE_CODE_LENGTH}>
+          Join
+        </button>
+      </form>
+    </section>
+  );
+}
+
+// Biggest Fan's picture: five answer cards fanned out as a hand holds them, in the rooms' crayon: wax with the paper's
+// tooth showing through, a wobbly edge drawn twice, ink scribbles for the words, and a heart on the card in front
+// (docs/research/mocks/33a/favorites-scribble.html, "Crayon lines" and the hand; src/app/live/crayon-lines.ts draws the
+// edges). Still, so nothing moves under any setting. The places and sizes are this drawing's own, first drawn for
+// docs/milestones/M33-33e-live-tab.md. Its colours are the crayons', the same in every theme, as drawn art keeps its
+// colours (docs/DECISIONS.md: Styling). For the eye only: the tile's name and line say the game.
+const PAPER = "#f6efe0"; // src/app/live/live.module.css, .frame: --paper
+// The drawing's own places and sizes (docs/milestones/M33-33e-live-tab.md): a card, and the fan it is turned in.
+const CARD = { w: 60, h: 84, r: 10, sw: 3 };
+// docs/milestones/M33-33e-live-tab.md: the fan's middle, its top, the point the cards turn about, and the degrees between two.
+const FAN = { x: 120, top: 14, pivot: 196, turn: 15 };
+// Left to right: yellow, pink, blue, orange, green (src/app/live/crayon-lines.ts, CRAYONS; docs/research/mocks/33a/favorites-scribble.html),
+// each with its own wobble.
+const CARDS = [3, 6, 4, 2, 0].map((colour, i, all) => {
+  const edge = outlinePaths(CARD.w, CARD.h, { shape: "rect", sw: CARD.sw, r: CARD.r, dashed: false, still: true, seed: i + 5 });
+  return { wax: crayonWax(colour), edge: crayonEdge(colour), first: edge.first[0], second: edge.second![0], turn: (i - (all.length - 1) / 2) * FAN.turn };
+});
+// A scribbled line, straying a little as a crayon does.
+function scribble(points: Point[], seed: number): string {
+  const rand = rng(seed);
+  return smoothOpen(points.map(([x, y]) => [x + rand() * 2 - 1, y + rand() * 2 - 1]));
+}
+// A card's words, in the strip its neighbour leaves showing: its category, small, then its answer in two lines. The card
+// in front shows whole, and holds a heart where its answer would be. This drawing's own points
+// (docs/milestones/M33-33e-live-tab.md).
+const WORDS = [scribble([[10, 13], [17, 12], [25, 13]], 3), scribble([[10, 30], [17, 29], [24, 31], [30, 30]], 4), scribble([[10, 41], [16, 42], [22, 40], [27, 41]], 5)];
+// docs/milestones/M33-33e-live-tab.md: the heart's points.
+const HEART = scribble([[30, 66], [17, 52], [15, 42], [22, 37], [30, 44], [38, 37], [45, 42], [43, 52], [30, 66]], 6);
+// The widths and strengths of the lines: the edge's second pass at 0.6 of the first and half as strong
+// (docs/research/mocks/33a/favorites-scribble.html, drawRough); the words' are this drawing's own.
+const LINES = { second: 0.6, faint: 0.5, word: 3, strong: 0.85 };
+
+function FanArt() {
+  const grain = useId();
+  return (
+    <svg aria-hidden="true" viewBox="0 0 240 132" className={styles.art} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {/* The paper's tooth: specks where the wax didn't take, as the rooms' grain (src/app/live/crayon.tsx, makeTextures),
+          here as the browser's own noise (https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feTurbulence). */}
+      <filter id={grain} x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.7" />
+        <feComposite in="SourceGraphic" operator="in" />
+      </filter>
+      {CARDS.map((card, i) => (
+        <g key={i} transform={`rotate(${card.turn} ${FAN.x} ${FAN.pivot}) translate(${FAN.x - CARD.w / 2} ${FAN.top})`}>
+          {/* Paper under the wax, so the specks show paper and not the card behind. */}
+          <path d={card.first} fill={PAPER} />
+          <g filter={`url(#${grain})`}>
+            <path d={card.first} fill={card.wax} stroke={card.edge} strokeWidth={CARD.sw} />
+            <path d={card.second} stroke={card.edge} strokeWidth={CARD.sw * LINES.second} opacity={LINES.faint} />
+            <g stroke={INK}>
+              <path d={WORDS[0]} strokeWidth={2} opacity={LINES.faint} />
+              {i === CARDS.length - 1 ? (
+                <path d={HEART} strokeWidth={LINES.word} fill={SHEET} />
+              ) : (
+                <>
+                  <path d={WORDS[1]} strokeWidth={LINES.word} opacity={LINES.strong} />
+                  <path d={WORDS[2]} strokeWidth={LINES.word} opacity={LINES.strong} />
+                </>
+              )}
+            </g>
+          </g>
+        </g>
+      ))}
+    </svg>
+  );
+}
