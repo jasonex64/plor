@@ -13,8 +13,10 @@ import { blockQuestion } from "./friends-list";
 import kit from "./kit.module.css";
 import { StatsCards } from "./me";
 import { InviteToGroup } from "./group-invites";
+import { roomNow } from "./live-friends";
 import { lookupErrorText } from "./messages";
 import { Line, Skeleton } from "./skeleton";
+import { FORWARD } from "./slide";
 
 // onRequestsChanged: a request was sent or answered here, so
 // the Friends tab's count is read again (src/app/home.tsx).
@@ -123,9 +125,18 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
       offbeat={player.offbeat}
       month={player.month}
       recent={player.recent}
+      live={player.live}
     >
       <section aria-label="You and this player" className={kit.card}>
         <div className={kit.chips}>{actions[player.relation]}</div>
+        {player.room && (
+          <div className={kit.chips}>
+            <span className={kit.grow}>In a live room: {roomNow(player.room)}.</span>
+            <ButtonLink href={`/live/${player.room.code}`} transitionTypes={FORWARD}>
+              Join
+            </ButtonLink>
+          </div>
+        )}
         {player.groups && <InviteToGroup player={player} groups={player.groups} />}
         {error && <p role="alert">{error}</p>}
       </section>

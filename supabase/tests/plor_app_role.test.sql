@@ -157,6 +157,9 @@ select is(pg_temp.grants('plor_app'), array[
   -- Its match (33c): the state moves on and a match ends; the log of moves is only written, the categories only read.
   'private.live_category select',
   'private.live_chat insert', 'private.live_chat select',
+  -- An invite is sent, sent again by another, and used or ignored; a match's result is only added (33f).
+  'private.live_invite delete', 'private.live_invite insert', 'private.live_invite select',
+  'private.live_invite.at update', 'private.live_invite.sent_by update',
   'private.live_match insert', 'private.live_match select', 'private.live_match.deadline update',
   'private.live_match.ended_at update', 'private.live_match.state update',
   'private.live_move insert',
@@ -164,6 +167,7 @@ select is(pg_temp.grants('plor_app'), array[
   'private.live_player.art update', 'private.live_player.colour update', 'private.live_player.drawing update',
   'private.live_player.gone update', 'private.live_player.joined_at update', 'private.live_player.name update',
   'private.live_player.seen_at update', 'private.live_player.user_id update',
+  'private.live_result insert', 'private.live_result select',
   'private.live_room insert', 'private.live_room select', 'private.live_room.host_id update',
   'private.live_room.settings update',
   'private.missed_answer select',

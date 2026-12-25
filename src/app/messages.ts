@@ -113,6 +113,8 @@ const MESSAGES: Record<string, string> = {
   drawing_invalid: "That drawing couldn't be saved. Clear it and draw again.",
   chat_invalid: `Messages are 1 to ${LIVE_CHAT_MAX_LENGTH} characters.`,
   not_host: "Only the host can do that.",
+  // Asking friends into a room (docs/milestones/M33-33f-friends-in-live.md).
+  seat_not_yours: "You joined this room signed out. Leave it and join again to invite friends.",
   // The Favorites match (docs/milestones/M33-33c-match.md).
   too_few_players: `It takes ${LIVE_MIN_PLAYERS} players to start.`,
   match_running: "The match has already started.",

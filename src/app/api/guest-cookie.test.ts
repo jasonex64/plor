@@ -18,7 +18,9 @@ vi.mock("next/server", () => import("@/test/request-scope").then((m) => m.nextSe
 
 // The live rooms' routes are a seat's, not an account's: signed in or not, a browser gets nothing from them without a seat
 // cookie of its own (docs/milestones/M33-33b-rooms.md), which the guest's isn't. make and join give one, behind the bot check.
-const LIVE = (r: { path: string }) => r.path.startsWith("/api/live/");
+// The Live tab's three are an account's, asked from outside any room (docs/milestones/M33-33f-friends-in-live.md).
+const LIVE_ACCOUNT = ["/api/live/friends", "/api/live/invites/count", "/api/live/invite/ignore"];
+const LIVE = (r: { path: string }) => r.path.startsWith("/api/live/") && !LIVE_ACCOUNT.includes(r.path);
 const LIVE_DOORS = ["/api/live/make", "/api/live/join"];
 
 const NOT_ACCOUNT_ROUTES = (r: { method: string; path: string }) =>
