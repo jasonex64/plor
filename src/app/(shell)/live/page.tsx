@@ -1,6 +1,7 @@
 import { ButtonLink } from "../../button-link";
 import { FriendsInRooms, Signed } from "../../home";
 import { LiveGames } from "../../live-games";
+import { MissionsLink } from "../../missions";
 import { Slide } from "../../slide";
 
 // The Live tab: the live games, and a friend's room by its code (docs/milestones/M33-33e-live-tab.md). Live games need no
@@ -19,6 +20,7 @@ export default function Page() {
         }
       >
         <FriendsInRooms />
+        <MissionsLink />
         <LiveGames />
       </Signed>
     </Slide>

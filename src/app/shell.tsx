@@ -44,7 +44,8 @@ const icon = (children: ReactNode) => (
 // fill is cut by cut (the negative); extra is drawn on top, uncut. turn: the switch turns it 60° about its middle.
 type TabArt = { outline: ReactNode; fill: ReactNode; cut?: ReactNode; extra?: ReactNode; turn?: boolean };
 
-const TABS: { href: string; label: string; art: TabArt }[] = [
+// wide: only in the sidebar, as a phone's bar has room for no more; the page is reached another way there.
+const TABS: { href: string; label: string; art: TabArt; wide?: true }[] = [
   {
     href: "/",
     label: "Today",
@@ -88,6 +89,22 @@ const TABS: { href: string; label: string; art: TabArt }[] = [
         <>
           <circle cx="12" cy="12" r="3.4" />
           <path d="M7.6 16.4a6.2 6.2 0 0 1 0-8.8M16.4 7.6a6.2 6.2 0 0 1 0 8.8M4.6 19.4a10.4 10.4 0 0 1 0-14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+        </>
+      ),
+    },
+  },
+  {
+    href: "/missions",
+    label: "Missions",
+    // On phones, from the Live tab and the shop (docs/milestones/M34-34f-missions.md).
+    wide: true,
+    // The flag goes up its pole.
+    art: {
+      outline: <path d="M6 21V4M6 4.5h11.5l-2.8 4 2.8 4H6" />,
+      fill: (
+        <>
+          <rect x="4.4" y="2.5" width="3" height="19.5" rx="1.5" />
+          <path className={styles.flag} d="M7.4 3.5h12.2a.9.9 0 0 1 .7 1.4L17.6 9l2.7 4.1a.9.9 0 0 1-.7 1.4H7.4z" />
         </>
       ),
     },
@@ -210,17 +227,20 @@ function current(path: string, href: string, sidebar: boolean): "page" | "true" 
   // Admin (round 10).
   if (href === "/me" && !sidebar && (path === "/admin" || path.startsWith("/admin/"))) return "true";
   if (href !== "/" && path.startsWith(`${href}/`)) return "true";
+  // On phones, which have no tab for them, the missions are opened from the Live tab (docs/milestones/M34-34f-missions.md).
+  if (href === "/live" && !sidebar && path === "/missions") return "true";
   // A player's profile is opened from the Friends tab (docs/milestones/M17-profiles-and-friend-requests.md, 17b, E6).
   if (href === "/friends" && path.startsWith("/u/")) return "true";
 }
 
 // The page's name in its "Plor" heading (docs/milestones/M14-14b-18-headings-today-invites-words.md, answers 5 and 17
 // to 19): the tab it's under, as the tab bar marks it from 768px, so the game screen is Today's;
-// /streak and /shop are Me's and the admin pages Admin's; a group's invite and the 404 have none. Shown with the shell from 768px and read
+// /streak is Me's, /shop its own (the human, 2026-12-25) and the admin pages Admin's; a group's invite and the 404 have none. Shown with the shell from 768px and read
 // on phones, where the heading is hidden for the top bar's wordmark (globals.css, .page-name).
 export function pageName(path: string, lost: boolean): string | null {
   if (lost) return null;
-  if (path === "/streak" || path === "/shop") return "Me";
+  if (path === "/streak") return "Me";
+  if (path === "/shop") return "Shop";
   if (path === "/admin" || path.startsWith("/admin/")) return "Admin";
   return TABS.find((tab) => current(path, tab.href, true))?.label ?? null;
 }
@@ -317,7 +337,7 @@ export function Shell({ lost, admin, profile, streak, requests, groupInvites, ro
           {TABS.map((tab) => {
             const here = lost ? undefined : current(path, tab.href, sidebar);
             return (
-              <li key={tab.href}>
+              <li key={tab.href} className={tab.wide && styles.wide}>
                 <Link href={tab.href} aria-current={here} className={here ? `${styles.tab} ${kit.hover} ${styles.on}` : `${styles.tab} ${kit.hover}`}>
                   <TabIcon art={tab.art} />
                   {/* One part, so on a phone, where the icon is above, the count stays on the name's line. */}

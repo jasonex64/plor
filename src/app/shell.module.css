@@ -169,9 +169,23 @@
   transform: none;
 }
 
+/* Missions' flag, down its pole until the tab is on or under the pointer (docs/milestones/M34-34f-missions.md). */
+.flag {
+  transition: transform var(--quick) var(--ease);
+}
+
+.solid .flag {
+  transform: translateY(7px);
+}
+
+.on .solid .flag {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .icon > svg,
-  .turn {
+  .turn,
+  .flag {
     transition: none;
   }
 }
@@ -186,6 +200,13 @@
 .on .icon {
   background: var(--soft);
   border-radius: var(--r-small);
+}
+
+/* A tab only the sidebar has. */
+@media (max-width: 767.98px) {
+  .wide {
+    display: none;
+  }
 }
 
 /* From 768px (M14 L42): a sidebar, 280px wide (human, 2026-10-26: "280px"; docs/milestones/M14-14b-2b-1-shell.md),
@@ -279,7 +300,8 @@
     transform: rotate(60deg);
   }
 
-  .tab:hover .solid .turn {
+  .tab:hover .solid .turn,
+  .tab:hover .solid .flag {
     transform: none;
   }
 }

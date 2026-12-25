@@ -145,7 +145,7 @@ Who uses it: every signed-in player with dabloons. What breaks without it: the s
 - [x] Every one of the 125 keeps the name and points at 4.5:1 or more over what it draws, in Paper and Night (e2e); the three with a fill of their own, on that fill (`src/app/colors.test.ts`).
 
 ## Out of scope
-- Pay for live games: it comes with Favorites (M33), with a daily cap, from its own question.
+- Pay for live games: they pay through weekly missions (34f, `M34-34f-missions.md`).
 - Spins, comment frames, emotes, buying with money, trading, gifts.
 - Dabloons on boards, profiles or the feed.
 

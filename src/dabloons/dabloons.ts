@@ -10,11 +10,12 @@ import { FINISHED } from "@/game/status";
 import { settleSubstringRuns } from "@/game/substring-places";
 import type { Db } from "@/lib/db";
 import { GAMES } from "@/platform/game";
+import { doneMissions, type MissionId } from "./missions";
 import { balanceSql } from "./shop";
 
-export type PaymentReason = "daily" | "all_games" | WeeklyReason;
+export type PaymentReason = "daily" | "all_games" | WeeklyReason | `mission_${MissionId}`;
 type WeeklyReason = "weekly_friends" | "weekly_group";
-// A weekly payment's day is its week's Monday.
+// A weekly payment's day, and a mission's (missions.ts), is its week's Monday.
 export type Payment = { id: number; reason: PaymentReason; day: string; amount: number };
 // unseen: the payments no pop-up has shown yet, oldest first; the balance has them in it already.
 export type Dabloons = { balance: number; unseen: Payment[] };
@@ -41,6 +42,7 @@ export async function collectDabloons(db: Db, userId: string, from: string = DAB
     if (all_games) due.push({ reason: "all_games", day, amount: DABLOONS.allGames });
   }
   due.push(...(await weeklyPay(db, userId, from)));
+  for (const { id, monday, pay } of await doneMissions(db, userId, from)) due.push({ reason: `mission_${id}`, day: monday, amount: pay });
   // One statement, oldest first: a second request at the same moment waits here for the first, then adds nothing.
   if (due.length > 0) {
     await db.query(
