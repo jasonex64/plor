@@ -148,7 +148,7 @@ describe("comments and reactions across the games", () => {
     expect(await bodies(`?group=${club}`)).toEqual(["b in club"]);
     expect(await played("b in club", `?group=${club}`)).toEqual([GAME_ID, SUBSTRINGS_ID]);
     // Never a score: a comment's fields are these alone.
-    expect(Object.keys((await thread()).comments[0]).sort()).toEqual(["body", "createdAt", "id", "name", "played", "reactions", "username"]);
+    expect(Object.keys((await thread()).comments[0]).sort()).toEqual(["body", "createdAt", "frame", "id", "name", "played", "reactions", "username"]);
   });
 
   it("shows a stranger only their own", async () => {
@@ -178,7 +178,7 @@ describe("comments and reactions across the games", () => {
     expect(await played("from c")).toEqual([GAME_ID, SUBSTRINGS_ID]);
   });
 
-  it("shows a past day read-only, with that day's games, and a run still going counts for none", async () => {
+  it("takes no post on a past day, and shows it with that day's games, and a run still going counts for none", async () => {
     await getPool().query("insert into private.run (user_id, game_id, puzzle_date) values ($1, $2, $3::date)", [B.userId, SUBSTRINGS_ID, yesterday]);
     await getPool().query("insert into private.comment (user_id, game_id, puzzle_date, body) values ($1, $2, $3::date, 'yesterday')", [B.userId, SUBSTRINGS_ID, yesterday]);
     useSession(A.session);

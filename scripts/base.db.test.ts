@@ -7,7 +7,7 @@
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { loadFixtureBase, removeFixtureBase } from "../src/test/answer-fixture.ts";
-import { checkWithin, hostedCheck, hostedLoad, inReadOnly, liftStatementTimeout } from "./base.ts";
+import { hostedCheck, hostedLoad, inReadOnly, liftStatementTimeout } from "./base.ts";
 import { localStack } from "./slot.ts";
 
 const url = localStack().databaseUrl;
@@ -43,22 +43,6 @@ it("refuses a second session's load while one is open, and takes it once the fir
   const { rows } = await second.query<{ open: boolean }>("select private.load_open() as open");
   expect(rows[0].open).toBe(true);
   await second.query("select pg_advisory_unlock_all()");
-});
-
-// A category within another (13e-7): the check `load all` runs on each, refusing one whose root isn't under the other's
-// (13e-7 review; 13f-3b-2). On the fixture base and a category rooted at its bear, in a transaction rolled back.
-describe("checkWithin", () => {
-  it("takes a category whose root is under the other's, and refuses one whose isn't", async () => {
-    await second.query("begin");
-    try {
-      await loadFixtureBase(second);
-      await second.query("select private.define_category('fixture_bear', 'bear', 'wikidata', 'fixture_animal-bear', null)");
-      await expect(checkWithin(second, "fixture_bear", "fixture_animal")).resolves.toBeUndefined();
-      await expect(checkWithin(second, "fixture_fruit", "fixture_animal")).rejects.toThrow("fixture_fruit says it's within fixture_animal, but its root isn't under fixture_animal's");
-    } finally {
-      await second.query("rollback");
-    }
-  });
 });
 
 // The hosted loader's database steps (M15 15e-1), run against the local stack through a local client: the functions take

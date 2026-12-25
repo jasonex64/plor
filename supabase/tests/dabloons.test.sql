@@ -6,7 +6,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(19);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000034a1', 'd1@example.test'),
@@ -23,6 +23,12 @@ select throws_ok($$insert into private.dabloon_ledger (user_id, reason, day, amo
   values ('00000000-0000-0000-0000-0000000034a2', 'daily', '2000-01-03', 0)$$, '23514', null, 'a payment is more than nothing');
 select throws_ok($$insert into private.dabloon_ledger (user_id, reason, day, amount)
   values ('00000000-0000-0000-0000-0000000034a2', 'gift', '2000-01-03', 10)$$, '23514', null, 'only the known reasons pay');
+-- 34i: the founder's payment, on any day of the week, as large as it is; once a day like every other.
+select lives_ok($$insert into private.dabloon_ledger (user_id, reason, day, amount)
+  values ('00000000-0000-0000-0000-0000000034a2', 'founder', '2000-01-05', 9999999)$$, 'the founder''s payment is a reason, on a day that is no Monday');
+select throws_ok($$insert into private.dabloon_ledger (user_id, reason, day, amount)
+  values ('00000000-0000-0000-0000-0000000034a2', 'founder', '2000-01-05', 1)$$, '23505', null, 'the founder''s payment pays once a day too');
+select lives_ok($$delete from private.dabloon_ledger where reason = 'founder'$$, 'and is taken out again, so the sums below stand');
 select throws_ok($$insert into private.dabloon_ledger (user_id, reason, day, amount)
   values ('00000000-0000-0000-0000-0000000034a2', 'weekly_group', '2000-01-04', 10)$$, '23514', null, 'a week''s payment is dated its Monday');
 -- Missions (docs/milestones/M34-34f-missions.md).
