@@ -24,6 +24,12 @@ So the mock now holds three setups a game, switched at its top (A is the first m
 - **Offbeat B, the capsule jar:** every answer drops a prize capsule into a jar, grey, teal or gold by its tier. **C, the dig site:** the ground in three layers, and an answer comes out of the layer of its tier, rare ones deepest. Each setup tries a name on in its title: Offbeat, Rare Find, Deep Cut.
 - **Fragments B, the neon sign:** the round's letters are lit pink and the player's light up blue round them. **C, the station board:** every letter is a split flap, the round's letters the yellow ones.
 
+4. 2026-12-25, after the three setups: "i kinda like the idea of the deep cut with the different layers of categorizing answers but the ground layers are a bit too on the nose we can probably try something cooler like environments and stuff. i also hate the font of the deep cut title, and the name. but this sort of idea lets explore that. as for fragments i prefer the original, but we can kind of make it more puzzle - piecey where the letters we have given are parts of a puzzle and we're connecting the rest of them together to make a litttle picutre"
+
+So the jar, the dig, the neon sign and the station board are out of the mock, and it now holds:
+- **Offbeat B, the ocean** (titled Fathom): common answers are fish in the shallows, uncommon in the twilight, rare ones glow in the abyss. **C, sky to space** (titled Far Out): clouds, moons in orbit, gold stars in deep space. Neither uses the typewriter font.
+- **Fragments B, puzzle pieces**, on the marker paper: the round's letters are yellow jigsaw pieces, each letter typed clicks on as another piece, and the ends close when the word counts. Each round played puts a piece in a picture of eight, the eighth for a word with the bonus letter.
+
 ## To ask before a design is proposed
 - Which setup each game takes, and Offbeat's new name (its own change: the name is in the app, the rules, the share text and the database's game row is `offbeat`).
 - Offbeat: whether the page turns to a clean one at each question or keeps every sticker of the run; whether the page still gets fancier at 100, 175 and 250 points.
