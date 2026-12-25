@@ -2,10 +2,10 @@
 // what the rules say, and that no seat's view holds what it may not. The rules alone are in rules.test.ts.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { LIVE_SEATS, PLANTED_CUSTOM_VALUE, PLANTED_MIN_PLAYERS, PLANTED_PAY, PLANTED_VALUES } from "@/config/tunables";
+import { LIVE_SEATS, PLANTED_CUSTOM_LETTERS, PLANTED_CUSTOM_VALUE, PLANTED_MIN_PLAYERS, PLANTED_PAY, PLANTED_VALUES } from "@/config/tunables";
 import { normalize } from "@/content/puzzle";
 import { isListed } from "@/game/misses";
-import { BANK, PASSAGES } from "./content";
+import { BANK, CLEAN_FILLS, fill, FILLS, PASSAGES } from "./content";
 import { close, givenTo, groupNow, groupOf, isIn, move, needOf, readersNow, startMatch, stepMs, tapsOf, type Match } from "./match";
 import { customProblem, giverOf, matches, problem, wordsOf, type Mark } from "./rules";
 import { DEFAULT_SETTINGS, type Move } from "./state";
@@ -101,6 +101,24 @@ describe("content", () => {
     for (const tier of BANK) expect(tier.length).toBeGreaterThanOrEqual(LIVE_SEATS);
     expect(PASSAGES.length).toBeGreaterThanOrEqual((LIVE_SEATS / 2) * 3);
   });
+
+  it("every line the server writes for a late player is a sentence the rules take, with any words it may have to hold", () => {
+    const longest = "x".repeat(PLANTED_CUSTOM_LETTERS[1]);
+    expect(new Set([...FILLS, ...CLEAN_FILLS]).size).toBe(FILLS.length + CLEAN_FILLS.length);
+    for (let n = 0; n < FILLS.length; n++) {
+      expect(FILLS[n].split("{w}"), FILLS[n]).toHaveLength(2);
+      // Every word of the bank in a plain round; a typed word of the greatest length in the hand-picked one; two in the last.
+      for (const w of BANK.flat()) expect(problem(fill([w], n), [w], 0), fill([w], n)).toBeNull();
+      expect(problem(fill([longest], n), [longest], 1)).toBeNull();
+      const [a, b] = [...BANK.flat()].sort((x, y) => y.length - x.length);
+      expect(problem(fill([a, b], n), [a, b], 2), fill([a, b], n)).toBeNull();
+    }
+    for (let n = 0; n < CLEAN_FILLS.length; n++) for (const round of [1, 2] as const) expect(problem(fill([], n), [], round), CLEAN_FILLS[n]).toBeNull();
+    // Two words read as well as one.
+    expect(fill(["walrus", "kazoo"], 0)).toBe("Nobody said walrus and kazoo out loud, not even once.");
+    // The same number gives the same line: a match replays from its seed.
+    expect(fill(["kazoo"], 3)).toBe(fill(["kazoo"], 3 + FILLS.length));
+  });
 });
 
 describe("a match", () => {
@@ -115,6 +133,31 @@ describe("a match", () => {
       expect(idle.featured).toEqual([]);
       expect(Object.values(idle.r.plays).every((p) => p.auto)).toBe(true);
     }
+  });
+
+  it("starts with the clippings its room hasn't read, and takes the read ones only when the others run out", () => {
+    const all = PASSAGES.map((_, i) => i);
+    let shown: number[] = [];
+    // Eight matches of eight players are 96 clippings: each once.
+    for (let n = 0; n < 8; n++) {
+      let match = startMatch(seedOf(n), idsOf(8), DEFAULT_SETTINGS, shown);
+      while (match.phase !== "end") match = close(seedOf(n), match);
+      expect(match.used).toHaveLength(12);
+      expect(match.used!.filter((i) => shown.includes(i))).toEqual([]);
+      shown = [...shown, ...match.used!];
+    }
+    expect([...shown].sort((a, b) => a - b)).toEqual(all);
+    // With one left unread, a match takes it first and then starts over.
+    const last = startMatch(seedOf(9), idsOf(4), DEFAULT_SETTINGS, all.slice(1));
+    expect(last.used![0]).toBe(0);
+    expect(last.used).toHaveLength(2);
+    // The lines for late players vary with the seed.
+    const lines = new Set<string>();
+    for (let n = 0; n < 6; n++) {
+      const idle = close(seedOf(n), startMatch(seedOf(n), idsOf(4), DEFAULT_SETTINGS));
+      for (const play of Object.values(idle.r.plays)) lines.add(play.text.replace(/ \S+ /g, " "));
+    }
+    expect(lines.size).toBeGreaterThan(1);
   });
 
   it("plays again exactly from its seed and moves", () => {
