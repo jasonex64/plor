@@ -13,6 +13,11 @@ globalThis.Planted = (() => {
     cleanCall: 2,        // a guesser's pay for calling a clean sentence clean
     nonsenseCall: 1,     // a guesser's pay for calling nonsense when over half the guessers do
     rival: 2,            // for fooling the bigger share of guessers in your group; 1 each on a tie
+    customValue: 4,      // what a word pays when your rival typed it for you in the hand-picked round
+    customLen: [3, 14],  // letters in a typed word
+    kudos: 1,            // points per kudos, added at the end
+    pickSecs: 20,        // to pick or type your rival's word
+    kudosSecs: 20,       // to give your kudos
     writeSecs: 75,
     guessSecs: 25        // per sentence; both times are the lobby's defaults, the host can change them
   };
@@ -77,6 +82,20 @@ globalThis.Planted = (() => {
     return null;
   }
 
+  // A word typed for a rival: letters only, one word. (The app also runs it through the bad-word list.)
+  function customProblem(word) {
+    const w = word.trim();
+    if (!/^[A-Za-z]+$/.test(w)) return "One word, letters only.";
+    if (w.length < N.customLen[0] || w.length > N.customLen[1]) return "Between " + N.customLen[0] + " and " + N.customLen[1] + " letters.";
+    return null;
+  }
+  // The end: each kudos is worth N.kudos, and whoever has the most is the best writer (all of them, if tied; nobody at zero).
+  function finalScores(score, kudos) { return score.map((s, p) => s + (kudos[p] || 0) * N.kudos); }
+  function bestWriters(kudos) {
+    const top = Math.max(0, ...kudos);
+    return top ? kudos.map((k, p) => (k === top ? p : -1)).filter((p) => p >= 0) : [];
+  }
+
   // plays[p] = { text, clean, codes: [{ w, v }] }   (codes is empty for the clean player, two long in the double plant)
   // guesses[q][p] = { type: "tap", taps: [word, ...] } | { type: "nonsense" } | { type: "clean" } | nothing (ran out of time)
   // Returns { points: { p: n }, by: { p: { thrown, fooled, share, rival, got, from: { q: { result, writer, guesser } } } } }
@@ -127,5 +146,5 @@ globalThis.Planted = (() => {
     return { points, by };
   }
 
-  return { N, rng, shuffle, groupsFor, giverOf, pickClean, pieces, words, problem, scoreRound };
+  return { N, rng, shuffle, groupsFor, giverOf, pickClean, pieces, words, problem, customProblem, finalScores, bestWriters, scoreRound };
 })();

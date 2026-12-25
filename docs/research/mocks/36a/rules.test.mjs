@@ -105,6 +105,27 @@ test("the double plant: pays the writer only when a guesser taps neither word", 
   assert.equal(r.by[0].got, 0); assert.equal(r.by[0].from[2].guesser, 3);
 });
 
+test("a typed word is one word of letters, 3 to 14 long", () => {
+  assert.equal(R.customProblem("spatula"), null);
+  assert.equal(R.customProblem(" Spatula "), null);
+  assert.match(R.customProblem("two words"), /One word/);
+  assert.match(R.customProblem("r2d2"), /One word/);
+  assert.match(R.customProblem("ox"), /Between/);
+  assert.match(R.customProblem("a".repeat(15)), /Between/);
+});
+
+test("the end: a point per kudos, and the most kudos is the best writer", () => {
+  assert.deepEqual(R.finalScores([10, 12, 9], [2, 0, 3]), [12, 12, 12]);
+  assert.deepEqual(R.bestWriters([2, 0, 3]), [2]);
+  assert.deepEqual(R.bestWriters([3, 0, 3]), [0, 2]);
+  assert.deepEqual(R.bestWriters([0, 0, 0]), []);
+});
+
+test("a typed word pays 4 for each reader it gets past", () => {
+  const r = R.scoreRound([[0, 1], [2, 3]], { 0: one("spatula", R.N.customValue), 1: one("window", 1), 2: one("pigeon", 2), 3: one("ladder", 2) }, { 2: { 0: tap("door") }, 3: { 0: tap("spatula") } });
+  assert.equal(r.by[0].got, 4);
+});
+
 test("the mock's own sentences all pass the rules and hold their words", () => {
   const seen = new Set();
   for (const [r, list] of Object.entries(C.passages)) for (const p of list) {

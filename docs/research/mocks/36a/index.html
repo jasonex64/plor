@@ -87,7 +87,21 @@ button.w:hover { background: var(--marker); border-radius: 3px; }
 .xout { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 .xout path { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
-.calls { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 6px; }
+.w.hl { background: var(--marker); border-radius: 3px; }
+.w.hit { display: inline-block; }
+.callers { display: inline-flex; align-items: center; gap: 4px; font: 400 13px/1.2 var(--type); color: var(--red); }
+.callers b { font: 400 15px/1 var(--block); }
+.callrow { display: block; line-height: 1.4; margin-top: 2px; }
+.scribble { display: inline-block; vertical-align: middle; }
+.scribble path { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1; }
+.reader { display: inline-grid; justify-items: center; gap: 4px; font: 400 13px/1 var(--pen); min-width: 78px; }
+.typed { font: 400 18px/1 var(--type); border: 2px dashed var(--ink); background: #fff; padding: 10px 12px 7px; min-height: 44px; width: min(100%, 220px); }
+.typed.on { border-style: solid; background: var(--marker); }
+.kudo { display: block; width: 100%; text-align: left; background: var(--paper); border: 0; padding: 4px 16px 10px; box-shadow: 0 3px 0 rgba(0, 0, 0, .28); }
+.kudo.on { outline: 4px solid var(--red); outline-offset: 2px; }
+.kudo .strip { animation: none; }
+.feat { display: flex; align-items: center; gap: 10px; font: 400 15px/1.3 var(--pen); color: var(--red); margin: -6px 0 14px; }
+.calls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 2px 0 6px; }
 .call { font: 400 14px/1 var(--type); background: var(--paper); border: 2px dashed var(--ink); padding: 8px 10px 6px; min-height: 36px; }
 .call.on { background: var(--red); color: #fff; border-style: solid; border-color: var(--red); }
 
@@ -152,8 +166,14 @@ textarea { width: 100%; min-height: 84px; resize: vertical; border: 0; border-le
   .tick { animation: tick .09s linear; } @keyframes tick { 50% { translate: 0 2px; } }
   .w.on, .wordchip.on { transition: transform .12s; }
   .pop { animation: pop .3s ease-out; } @keyframes pop { from { transform: scale(.94) rotate(-2deg); opacity: .4; } }
-  .slam { animation: slam .38s cubic-bezier(.2, 1.6, .4, 1); } @keyframes slam { from { scale: 2.6; opacity: 0; } 60% { opacity: 1; } }
-  .shake { animation: shake .35s linear; } @keyframes shake { 20% { translate: -4px 2px; } 40% { translate: 4px -2px; } 60% { translate: -3px -1px; } 80% { translate: 2px 2px; } }
+  .slam { animation: slam .26s cubic-bezier(.3, 1.9, .5, 1); } @keyframes slam { from { scale: 4; opacity: 0; rotate: 14deg; } 55% { scale: .86; opacity: 1; } }
+  .thud { animation: thud .2s ease-out; } @keyframes thud { 30% { translate: 0 5px; scale: .992; } }
+  .w.hl { animation: glow .42s ease-out; } @keyframes glow { from { background: #fff; scale: 1.35; } }
+  .w.hit { animation: hit .3s ease-out; } @keyframes hit { 25% { scale: 1.5; } }
+  .scribble path { animation: scrib 2.2s ease-in-out infinite; } @keyframes scrib { 0% { stroke-dashoffset: 1; } 45%, 60% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+  .torn, .torn .strip { animation: none; }
+  .torn.thud { animation: thud .2s ease-out; } .torn.shake { animation: shake .4s linear; }
+  @keyframes shake { 15% { translate: -9px 4px; rotate: -1.2deg; } 30% { translate: 8px -4px; rotate: 1deg; } 50% { translate: -6px -2px; } 70% { translate: 4px 3px; } 85% { translate: -2px 0; } }
   .xout path { animation: draw .5s ease-out both; } .xout path + path { animation-delay: .35s; }
   @keyframes draw { from { stroke-dashoffset: 1; } }
   .low #clock { animation: alarm .5s steps(2) infinite; } @keyframes alarm { 50% { transform: rotate(3deg) scale(1.12); } }
@@ -179,30 +199,32 @@ const NAMES = ["You", "Mabel", "Otis", "Priya", "Hank", "Juno"];
 const HUES = ["#ffe14d", "#ff9dba", "#9be08f", "#8ccdf7", "#ffb561", "#cdb0ff"];
 const IDS = NAMES.map((_, i) => i);
 const KIND = { 1: "Plain plant", 2: "Hand-picked", 3: "Double plant" };
-const BASE = { 1: .25, 2: .45, 3: .65 }, SKILL = [0, .08, -.08, .12, -.05, 0];
+const BASE = { 1: .25, 2: .45, 3: .65, 4: .75 }, SKILL = [0, .08, -.08, .12, -.05, 0];
 const STOP = new Set("a an the and or but of to in on at by for with from as is was were be been it its his her their this that had has have he she they them him who which while then than so not no one two each every all into out up off over under after before until did do does said says say will would can could just very also my your our i we you me us".split(" "));
+const TYPED = ["spatula", "sneezed", "lukewarm", "accordion", "wobbly", "kazoo"];   // what a scripted rival types for you
+const TEMPLATES = ["Oddly, the word {w} was chalked on the pavement outside, and nobody knows why.", "One witness would only say {w}, over and over, before walking off."];
 const CFG = { write: N.writeSecs, guess: N.guessSecs };   // the lobby's two timers
 const col = document.getElementById("col"), clock = document.getElementById("clock"), stage = document.getElementById("stage");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const who = (p) => (p === 0 ? "You" : NAMES[p]);
 const list = (ps) => ps.map(who).join(", ").replace(/, ([^,]*)$/, " and $1");
 
-// A player's picture: a cut-out newspaper photo, drawn from their seat number.
-const HAIR = [
-  '<path d="M10 23Q10 10 20 10Q30 10 30 23Q27 15 20 16Q13 15 10 23Z"/>',
-  '<path d="M8 32Q6 9 20 9Q34 9 32 32L28 32Q30 16 20 15Q10 16 12 32Z"/>',
-  '<path d="M9 17Q20 5 31 17L35 19.5L9 19.5Z"/><g fill="none" stroke="#1c1a16" stroke-width="1.4"><circle cx="16" cy="23.5" r="3"/><circle cx="24" cy="23.5" r="3"/></g>',
-  '<circle cx="20" cy="8" r="4.5"/><path d="M10 23Q10 11 20 11Q30 11 30 23Q27 16 20 16Q13 16 10 23Z"/>',
-  '<path d="M14.5 29.5Q20 26 25.5 29.5Q20 32 14.5 29.5Z"/><path d="M11 20Q12 13 20 13" fill="none" stroke="#1c1a16" stroke-width="1.6"/>',
-  '<circle cx="11.5" cy="17" r="4"/><circle cx="15.5" cy="12" r="4"/><circle cx="20" cy="10.5" r="4"/><circle cx="24.5" cy="12" r="4"/><circle cx="28.5" cy="17" r="4"/>'
+// A player's picture: a desk tool with eyes, as a cut-out newspaper photo. Each seat has its own.
+const eye = (x, y) => `<circle cx="${x}" cy="${y}" r="3.1" fill="#fff" stroke="#1c1a16" stroke-width="1.3"/><circle cx="${x + .6}" cy="${y + .5}" r="1.5" fill="#1c1a16"/>`;
+const smile = (x, y, w) => `<path d="M${x - w} ${y}Q${x} ${y + w} ${x + w} ${y}" fill="none" stroke="#1c1a16" stroke-width="1.5" stroke-linecap="round"/>`;
+const INK = 'stroke="#1c1a16" stroke-width="1.7" stroke-linejoin="round"';
+const TOOLS = [
+  ["scissors", `<path d="M17.5 27L27.5 5L30 7.5L22 28.5Z" fill="#dfe5e8" ${INK}/><path d="M22.5 27L12.5 5L10 7.5L18 28.5Z" fill="#c4ccd1" ${INK}/><circle cx="20" cy="22" r="1.3" fill="#1c1a16"/><circle cx="12.5" cy="33" r="6.5" fill="#fff" stroke="#d3202f" stroke-width="3"/><circle cx="27.5" cy="33" r="6.5" fill="#fff" stroke="#d3202f" stroke-width="3"/><circle cx="13.3" cy="33.6" r="2.2" fill="#1c1a16"/><circle cx="28.3" cy="33.6" r="2.2" fill="#1c1a16"/>`],
+  ["glue bottle", `<path d="M15.5 16L20 4L24.5 16Z" fill="#ff8a3d" ${INK}/><rect x="11" y="16" width="18" height="25" rx="4" fill="#fffdf6" ${INK}/><rect x="11" y="32" width="18" height="5" fill="#8ccdf7" ${INK}/>${eye(16.5, 24)}${eye(23.5, 24)}${smile(20, 28.5, 2.5)}`],
+  ["coffee mug", `<path d="M14 9Q12 6 14 3M20 9Q18 6 20 3M26 9Q24 6 26 3" fill="none" stroke="#1c1a16" stroke-width="1.4" stroke-linecap="round"/><path d="M28 20Q37 20 37 27Q37 34 28 33" fill="none" stroke="#1c1a16" stroke-width="3"/><rect x="8" y="13" width="21" height="27" rx="3" fill="#fffdf6" ${INK}/><rect x="8" y="13" width="21" height="4" rx="2" fill="#6b4a2f" ${INK}/>${eye(14.5, 25)}${eye(22.5, 25)}${smile(18.5, 31, 3)}`],
+  ["pencil", `<rect x="14" y="3" width="12" height="6" rx="2" fill="#ff8fa6" ${INK}/><rect x="14" y="9" width="12" height="3.5" fill="#c4ccd1" ${INK}/><rect x="14" y="12.5" width="12" height="19" fill="#ffd23d" ${INK}/><path d="M14 31.5L20 42L26 31.5Z" fill="#f1d7b0" ${INK}/><path d="M18.3 39L20 42L21.7 39Z" fill="#1c1a16"/>${eye(17, 19)}${eye(23, 19)}${smile(20, 24.5, 2.3)}`],
+  ["tape roll", `<path d="M30 31L39 35L37.5 39L28 35Z" fill="#fff1a8" ${INK}/><circle cx="19" cy="23" r="15" fill="#fff1a8" ${INK}/><circle cx="19" cy="26" r="5.5" fill="#1c1a16"/><path d="M15.5 28.5Q19 31.5 22.5 28.5" fill="none" stroke="#ff8fa6" stroke-width="2" stroke-linecap="round"/>${eye(13.5, 15.5)}${eye(24.5, 15.5)}`],
+  ["ink bottle", `<rect x="13" y="4" width="14" height="6" rx="1.5" fill="#1c1a16"/><rect x="15.5" y="10" width="9" height="6" fill="#3b4f8f" ${INK}/><path d="M8 20Q8 16 12 16H28Q32 16 32 20V37Q32 41 28 41H12Q8 41 8 37Z" fill="#3b4f8f" ${INK}/><rect x="11" y="21" width="18" height="15" rx="2" fill="#fffdf6" ${INK}/>${eye(16.5, 27)}${eye(23.5, 27)}${smile(20, 31, 2.2)}`]
 ];
-function face(p, size) {
+function face(p, size, cls) {
   const h = Math.round(size * 1.1);
-  return `<span class="face" style="--ft:${[-4, 3, -2, 4, -3, 2][p]}deg;--fi:${p}"><svg width="${size}" height="${h}" viewBox="0 0 40 44" role="img" aria-label="${esc(NAMES[p])}">
-    <rect width="40" height="44" fill="${HUES[p]}"/><g fill="rgba(28,26,22,.16)">${[6, 14, 22, 30, 38].map((y, r) => [4, 12, 20, 28, 36].map((x) => `<circle cx="${x + (r % 2) * 4}" cy="${y}" r="1.5"/>`).join("")).join("")}</g>
-    <path d="M4 44Q6 34 20 34Q34 34 36 44Z" fill="#1c1a16"/><ellipse cx="20" cy="24" rx="9" ry="10.5" fill="#f6ead6" stroke="#1c1a16" stroke-width="1.6"/>
-    <g fill="#1c1a16"><circle cx="16" cy="23.5" r="1.3"/><circle cx="24" cy="23.5" r="1.3"/>${HAIR[p]}</g>
-    <path d="${["M16 29Q20 32 24 29", "M16 29.5Q20 31 24 28", "M16.5 30H23.5", "M16 28.5Q20 33 24 28.5", "M17 31H23", "M16 30Q20 28.5 24 30"][p]}" fill="none" stroke="#1c1a16" stroke-width="1.5" stroke-linecap="round"/></svg></span>`;
+  return `<span class="face ${cls || ""}" style="--ft:${[-4, 3, -2, 4, -3, 2][p]}deg;--fi:${p}"><svg width="${size}" height="${h}" viewBox="0 0 40 44" role="img" aria-label="${esc(NAMES[p])}, a ${TOOLS[p][0]}">
+    <rect width="40" height="44" fill="${HUES[p]}"/><g fill="rgba(28,26,22,.14)">${[6, 14, 22, 30, 38].map((y, r) => [4, 12, 20, 28, 36].map((x) => `<circle cx="${x + (r % 2) * 4}" cy="${y}" r="1.5"/>`).join("")).join("")}</g>${TOOLS[p][1]}</svg></span>`;
 }
 const faces = (ps, size) => ps.map((p) => face(p, size)).join("");
 function tally(n) {   // pencil tally marks, in fives
@@ -220,9 +242,12 @@ function ransom(text) {   // the same text always gets the same cut-outs
     return `<span class="rl k${h % 6}" style="--r:${(h % 13) - 6};--y:${(h % 5) - 2};--i:${i};font-size:${(92 + (h % 4) * 8) / 100}em">${esc(ch)}</span>`;
   }).join("");
 }
+const SCRIBBLE = '<svg class="scribble" width="74" height="16" viewBox="0 0 74 16" aria-hidden="true"><path pathLength="1" d="M2 9Q6 1 10 9T18 9T26 9T34 9T42 9T50 9T58 9T66 9T72 8"/></svg>';
 document.getElementById("logo").innerHTML = ransom("Planted");
 
-let S = null, timer = null, revTimer = null;
+let S = null, timer = null, waits = [];
+const later = (fn, ms) => { const t = setTimeout(fn, ms); waits.push(t); return t; };
+function clearWaits() { waits.forEach(clearTimeout); waits = []; }
 function stopClock() { clearInterval(timer); timer = null; clock.hidden = true; document.body.classList.remove("low", "low5"); }
 function startClock(secs, onEnd) {
   stopClock(); let left = secs; clock.hidden = false;
@@ -234,36 +259,46 @@ function startClock(secs, onEnd) {
   timer = setInterval(() => { left--; show(); if (left <= 0) { stopClock(); onEnd(); } }, 1000);
 }
 const pick = (a) => a[Math.floor(S.rand() * a.length)];
+const groupOf = (p) => S.groups.findIndex((g) => g.includes(p));
+const gapOf = (p) => { const g = groupOf(p); return S.passages[g].gaps[S.groups[g].indexOf(p)]; };
+const readersOf = (g) => IDS.filter((q) => !S.groups[g].includes(q));
 
 function newMatch() {
   const seed = (Date.now() % 100000) + 1;
-  S = { seed, rand: R.rng(seed), round: 0, score: IDS.map(() => 0), show: IDS.map(() => 0), cleanBefore: [], phase: "title" };
+  S = { seed, rand: R.rng(seed), round: 0, score: IDS.map(() => 0), kudos: IDS.map(() => 0), hall: [], cleanBefore: [], phase: "title" };
   nextRound();
 }
 function nextRound() {
+  clearWaits();
   S.round++;
   const groups = R.groupsFor(IDS, S.rand);
-  groups.sort((a, b) => b.includes(0) - a.includes(0));           // my clipping first
+  groups.sort((a, b) => b.includes(0) - a.includes(0));           // my group is groups[0]
   S.groups = groups;
+  S.order = [1, 0, 2];                                             // the clippings are read in this order: mine in the middle
   S.passages = R.shuffle(C.passages[S.round], S.rand);
   S.clean = S.round > 1 ? R.pickClean(IDS, S.rand, S.cleanBefore) : null;
   if (S.clean !== null) S.cleanBefore = [S.clean];
   S.offer = C.bank.map((tier, i) => ({ w: pick(tier), v: N.values[i] }));
-  S.chosen = []; S.given = null; S.plays = {}; S.mine = {}; S.page = 0; S.result = null; S.rev = null;
-  S.rival = S.groups[0].find((p) => R.giverOf(S.groups[0], p) === 0);    // the one I hand a word to
-  if (S.round === 2) S.chosen = [S.rand() < .6 ? 2 : Math.floor(S.rand() * 3)];   // what my rival hands me
+  S.chosen = []; S.given = null; S.typed = ""; S.plays = {}; S.mine = {}; S.guesses = {}; S.live = {}; S.gain = IDS.map(() => 0);
+  S.gi = -1; S.result = null; S.rev = null; S.myKudos = null;
+  IDS.forEach((q) => { S.guesses[q] = {}; });
+  S.giver = R.giverOf(S.groups[0], 0);                                   // who hands me a word
+  S.rival = S.groups[0].find((p) => R.giverOf(S.groups[0], p) === 0);    // who I hand a word to
+  if (S.round === 2) {   // what my rival hands me: mostly the weird one, now and then a word they typed
+    if (S.rand() < .3) { S.offer.push({ w: pick(TYPED), v: N.customValue, typed: true }); S.chosen = [3]; }
+    else S.chosen = [S.rand() < .6 ? 2 : Math.floor(S.rand() * 3)];
+  }
   S.phase = "intro"; render();
 }
-const groupOf = (p) => S.groups.findIndex((g) => g.includes(p));
-const gapOf = (p) => { const g = groupOf(p); return S.passages[g].gaps[S.groups[g].indexOf(p)]; };
 function botPlays() {
   for (const b of IDS.slice(1)) {
     const gap = gapOf(b);
     if (b === S.clean) { S.plays[b] = { text: gap.clean, clean: true, codes: [] }; continue; }
     let plant;
     if (S.round === 2) {
-      const giver = R.giverOf(S.groups[groupOf(b)], b);
-      plant = gap.plants[giver === 0 ? S.given : S.rand() < .6 ? 2 : Math.floor(S.rand() * 3)];
+      const mine = R.giverOf(S.groups[groupOf(b)], b) === 0;
+      if (mine && S.given === "typed") { S.plays[b] = { text: pick(TEMPLATES).replace("{w}", S.typed), clean: false, codes: [{ w: S.typed, v: N.customValue, typed: true }] }; continue; }
+      plant = gap.plants[mine ? S.given : S.rand() < .6 ? 2 : Math.floor(S.rand() * 3)];
     } else plant = pick(gap.plants);
     S.plays[b] = { text: plant.t, clean: false, codes: plant.w.map((w, i) => ({ w, v: plant.v[i] })) };
   }
@@ -272,7 +307,7 @@ function myCodes() { return S.clean === 0 ? [] : S.chosen.map((i) => S.offer[i])
 function need() { return S.clean === 0 ? 0 : S.round === 3 ? 2 : 1; }
 function submit(text) {
   S.plays[0] = { text: text.trim(), clean: S.clean === 0, codes: myCodes() };
-  stopClock(); S.phase = "guess"; S.page = 0; render();
+  stopClock(); nextClipping();
 }
 function fallback() {
   if (S.clean === 0) return "Nothing odd happened here at all, honestly.";
@@ -295,25 +330,38 @@ function botGuess(q, p) {
   while (taps.length < want && pool.length) taps.push(pool.pop());
   return { type: "tap", taps };
 }
-function scoreIt() {
-  const guesses = {};
-  for (const q of IDS) {
-    guesses[q] = {};
-    for (const p of IDS) {
-      if (groupOf(p) === groupOf(q)) continue;
-      if (q === 0) {
-        const m = S.mine[p];
-        if (m) guesses[0][p] = m.type === "tap" ? { type: "tap", taps: m.idx.map((i) => R.pieces(S.plays[p].text)[i].t) } : { type: m.type };
-      } else guesses[q][p] = botGuess(q, p);
-    }
-  }
-  S.guesses = guesses;
-  S.result = R.scoreRound(S.groups, S.plays, guesses);
-  S.show = S.score.slice();
-  IDS.forEach((p) => { S.score[p] += S.result.points[p]; });
-}
 
-// ---------- the reveal, one sentence at a time ----------
+// ---------- one clipping at a time: everyone reads it, then its review ----------
+function nextClipping() {
+  clearWaits();
+  S.gi++;
+  if (S.gi >= S.order.length) { S.phase = "kudos"; S.myKudos = null; render(); return; }
+  const g = S.order[S.gi];
+  for (const p of S.groups[g]) { S.live[p] = []; for (const q of readersOf(g)) if (q !== 0) S.guesses[q][p] = botGuess(q, p); }
+  if (g !== 0) { S.phase = "guess"; render(); return; }
+  // my own clipping: I watch the others read it
+  S.phase = "wait"; S.done = []; render();
+  readersOf(0).forEach((q, k) => later(() => {
+    S.done.push(q);
+    for (const p of S.groups[0]) if (S.guesses[q][p].type === "nonsense") S.live[p].push(q);
+    repaint();
+  }, 1400 + k * 900 + Math.floor(S.rand() * 500)));
+  later(startReveal, 1400 + readersOf(0).length * 900 + 900);
+}
+function lock() {
+  const g = S.order[S.gi];
+  for (const p of S.groups[g]) {
+    const m = S.mine[p];
+    if (m) S.guesses[0][p] = m.type === "tap" ? { type: "tap", taps: m.idx.map((i) => R.pieces(S.plays[p].text)[i].t) } : { type: m.type };
+  }
+  stopClock(); startReveal();
+}
+function startReveal() {
+  clearWaits();
+  S.result = R.scoreRound(S.groups, S.plays, S.guesses);   // only this clipping's part of it is read
+  S.rev = { list: S.groups[S.order[S.gi]], k: -1 };
+  S.phase = "reveal"; nextSentence();
+}
 function tapIdx(q, p) {   // where in p's sentence q tapped
   if (q === 0) return S.mine[p] && S.mine[p].type === "tap" ? S.mine[p].idx : [];
   const ps = R.pieces(S.plays[p].text), used = [];
@@ -323,52 +371,58 @@ function tapIdx(q, p) {   // where in p's sentence q tapped
   }
   return used;
 }
-function stepsFor(p) {
+// The review of one sentence, as a list of beats: a word lights up, the faces of who circled it land one by one, then the verdict.
+function beatsFor(p) {
   const d = S.result.by[p], play = S.plays[p], ps = R.pieces(play.text), codes = play.codes.map((c) => c.w.toLowerCase());
   const at = {}, calls = { nonsense: [], clean: [] };
   for (const q of Object.keys(d.from).map(Number)) {
     const g = S.guesses[q][p]; if (!g) continue;
     if (g.type === "tap") tapIdx(q, p).forEach((i) => (at[i] = at[i] || []).push(q)); else calls[g.type].push(q);
   }
-  const isCode = (i) => codes.includes(ps[i].t.toLowerCase()), steps = [];
-  Object.keys(at).map(Number).filter((i) => !isCode(i)).sort((a, b) => a - b).forEach((i) => steps.push({ kind: "wrong", i, names: at[i] }));
-  if (d.thrown) steps.push({ kind: "thrown", names: calls.nonsense });
+  const isCode = (i) => codes.includes(ps[i].t.toLowerCase()), beats = [];
+  const word = (i, names, verdict) => { beats.push({ k: "hl", i }); names.forEach((q) => beats.push({ k: "face", i, q })); if (verdict) beats.push({ k: "verdict", i, verdict }); };
+  Object.keys(at).map(Number).filter((i) => !isCode(i)).sort((a, b) => a - b).forEach((i) => word(i, at[i], d.thrown || play.clean ? null : "wrong"));
+  if (d.thrown) beats.push({ k: "thrown", names: calls.nonsense });
   else {
-    if (calls.nonsense.length) steps.push({ kind: "call", what: "nonsense", names: calls.nonsense });
-    if (play.clean) steps.push({ kind: "clean", names: calls.clean });
+    if (calls.nonsense.length) beats.push({ k: "call", what: "nonsense", names: calls.nonsense });
+    if (play.clean) beats.push({ k: "clean", names: calls.clean });
     else {
-      if (calls.clean.length) steps.push({ kind: "call", what: "clean", names: calls.clean });
-      ps.forEach((x, i) => { if (x.word && isCode(i)) steps.push({ kind: "right", i, names: at[i] || [] }); });
+      if (calls.clean.length) beats.push({ k: "call", what: "clean", names: calls.clean });
+      ps.forEach((x, i) => { if (x.word && isCode(i)) word(i, at[i] || [], "right"); });
     }
   }
-  steps.push({ kind: "tally" });
-  return steps;
+  beats.push({ k: "tally" });
+  return beats;
 }
-function startReveal() {
-  S.rev = { list: S.groups.slice(1).concat([S.groups[0]]).flat(), k: -1 };
-  S.phase = "reveal"; nextSentence();
-}
+const PAUSE = { hl: 420, face: 230, verdict: 950, call: 1500, clean: 1700, thrown: 1900 };
 function nextSentence() {
-  clearTimeout(revTimer);
+  clearWaits();
   S.rev.k++;
-  if (S.rev.k >= S.rev.list.length) { S.phase = S.round === 3 ? "end" : "board"; render(); return; }
-  S.rev.steps = stepsFor(S.rev.list[S.rev.k]); S.rev.n = 0;
-  render(); revTimer = setTimeout(advance, 1100);
+  if (S.rev.k >= S.rev.list.length) { nextClipping(); return; }
+  S.rev.beats = beatsFor(S.rev.list[S.rev.k]); S.rev.n = 0;
+  render(); later(advance, 800);
 }
 function advance() {
-  clearTimeout(revTimer);
-  if (S.rev.n >= S.rev.steps.length) return;
+  if (S.rev.n >= S.rev.beats.length) return;
   S.rev.n++;
-  const cur = S.rev.steps[S.rev.n - 1];
-  if (cur.kind === "tally") paySentence();
-  const y = stage.scrollTop; setTop(); col.innerHTML = VIEWS.reveal(); stage.scrollTop = y;
-  if (cur.kind !== "tally") revTimer = setTimeout(advance, cur.kind === "wrong" ? 1500 : 2100);
+  const cur = S.rev.beats[S.rev.n - 1], next = S.rev.beats[S.rev.n];
+  if (cur.k === "tally") paySentence();
+  repaint();
+  if (cur.k !== "tally") later(advance, cur.k === "face" && next.k !== "face" ? 620 : PAUSE[cur.k]);
 }
-function paySentence() {   // the top bar's scores follow the reveal
-  const p = S.rev.list[S.rev.k], d = S.result.by[p], grp = S.groups[groupOf(p)];
-  S.show[p] += d.got;
-  Object.entries(d.from).forEach(([q, f]) => { S.show[q] += f.guesser; });
-  if (grp[grp.length - 1] === p) grp.forEach((x) => { S.show[x] += S.result.by[x].rival; });
+function paySentence() {   // the scores at the top follow the review
+  const p = S.rev.list[S.rev.k], d = S.result.by[p], grp = S.groups[groupOf(p)], add = (q, n) => { S.score[q] += n; S.gain[q] += n; };
+  add(p, d.got);
+  Object.entries(d.from).forEach(([q, f]) => add(Number(q), f.guesser));
+  if (grp[grp.length - 1] === p) grp.forEach((x) => add(x, S.result.by[x].rival));
+  if (!d.thrown) S.hall.push({ p, round: S.round, text: S.plays[p].text, codes: S.plays[p].codes, clean: S.plays[p].clean, fooled: d.fooled, of: Object.keys(d.from).length });
+}
+function giveKudos() {
+  stopClock();
+  if (S.myKudos !== null) S.kudos[S.myKudos]++;
+  for (const q of IDS.slice(1)) S.kudos[pick(IDS.filter((p) => p !== q))]++;
+  if (S.round === 3) { S.before = S.score.slice(); S.score = R.finalScores(S.score, S.kudos); S.phase = "end"; } else S.phase = "board";
+  render();
 }
 
 // ---------- drawing ----------
@@ -383,7 +437,12 @@ function guessWords(p) {
   return R.pieces(S.plays[p].text).map((x, i) => !x.word ? esc(x.t)
     : `<button class="w${m && m.type === "tap" && m.idx.includes(i) ? " on" : ""}" data-act="tap" data-p="${p}" data-i="${i}">${esc(x.t)}</button>`).join("");
 }
+function shownWords(p) {   // a finished sentence with its planted words in red
+  const codes = S.plays[p].codes.map((c) => c.w.toLowerCase());
+  return R.pieces(S.plays[p].text).map((x) => x.word && codes.includes(x.t.toLowerCase()) ? `<span class="w code">${esc(x.t)}</span>` : esc(x.t)).join("");
+}
 const strip = (p, inner, cls) => `<span class="strip ${cls || ""}" style="--hue:${HUES[p]};--tilt:${p % 2 ? -.4 : .35}deg">${inner}<span class="who">${face(p, 18)}${esc(who(p))}</span></span>`;
+const callers = (p, total) => S.live[p] && S.live[p].length ? `<span class="callers">${S.live[p].map((q) => face(q, 20, "slam")).join("")} <b>${S.live[p].length} of ${total}</b> calling nonsense</span>` : "";
 function liveStrip() {   // my own sentence, in the clipping, as I type it
   const box = document.getElementById("mine"), el = document.getElementById("live"); if (!el) return;
   const codes = myCodes().map((c) => c.w.toLowerCase());
@@ -394,11 +453,11 @@ function liveStrip() {   // my own sentence, in the clipping, as I type it
 
 function setTop() {
   document.getElementById("where").textContent = S.phase === "title" ? "a mock against scripted players" : S.phase === "end" ? "final scores" : `Round ${S.round} of 3 · ${KIND[S.round]}`;
-  const pts = S.phase === "reveal" ? S.show : S.score;
-  const order = IDS.slice().sort((a, b) => pts[b] - pts[a] || a - b);
-  document.getElementById("scores").innerHTML = S.phase === "title" ? "" : order.map((p) => `<span class="chip">${face(p, 20)}${esc(who(p))} <b>${pts[p]}</b></span>`).join("");
+  const order = IDS.slice().sort((a, b) => S.score[b] - S.score[a] || a - b);
+  document.getElementById("scores").innerHTML = S.phase === "title" ? "" : order.map((p) => `<span class="chip">${face(p, 20)}${esc(who(p))} <b>${S.score[p]}</b></span>`).join("");
 }
 const seg = (k, opts) => `<span class="seg">${opts.map((v) => `<button class="${CFG[k] === v ? "on" : ""}" data-act="cfg" data-k="${k}" data-v="${v}" aria-pressed="${CFG[k] === v}">${v} s</button>`).join("")}</span>`;
+const chip = (o, on, attrs) => `<button class="wordchip${on ? " on" : ""}" ${attrs}>${esc(o.w)} <i>${o.v}</i></button>`;
 
 const VIEWS = {
   title() {
@@ -406,7 +465,7 @@ const VIEWS = {
       <div class="note"><h3>Sneak a code word into the news. Spot everyone else's.</h3>
       <ol class="how">
         <li><b>1</b><span>You and a rival get the same clipping. You each write one sentence for it, and yours has to hold your secret word.</span></li>
-        <li><b>2</b><span>Then you read the other clippings and circle the word you think was planted in each sentence.</span></li>
+        <li><b>2</b><span>Then everyone reads one clipping at a time and circles the word they think was planted in each sentence.</span></li>
         <li><b>3</b><span>You score when your word slips past people, and when you catch theirs. Weirder words pay more.</span></li>
       </ol></div>
       <div class="cast">${IDS.map((p) => `<span>${face(p, 46)}${esc(who(p))}</span>`).join("")}</div>
@@ -416,7 +475,7 @@ const VIEWS = {
       <button class="btn go" data-act="start">Start round 1</button></section>`;
   },
   intro() {
-    const g = S.groups[0], rival = g.find((p) => p !== 0);
+    const rival = S.groups[0].find((p) => p !== 0);
     const what = {
       1: "Pick one of three words. The weirder the word, the more it pays for each reader it gets past: 1, 2 or 3.",
       2: "Your rival picks your word, and you pick theirs. One player is secretly clean: no word at all.",
@@ -424,25 +483,28 @@ const VIEWS = {
     }[S.round];
     let pickRival = "";
     if (S.round === 2) {
-      const opts = gapOf(S.rival).plants;
+      const opts = gapOf(S.rival).plants, bad = S.typed ? R.customProblem(S.typed) : null;
       pickRival = `<div class="note"><h3>Pick ${esc(NAMES[S.rival])}'s word</h3>
-        <div class="row">${opts.map((o, i) => `<button class="wordchip${S.given === i ? " on" : ""}" data-act="give" data-i="${i}">${esc(o.w[0])} <i>${o.v[0]}</i></button>`).join("")}</div></div>`;
+        <div class="row">${opts.map((o, i) => chip({ w: o.w[0], v: o.v[0] }, S.given === i, `data-act="give" data-i="${i}"`)).join("")}</div>
+        <label class="small" for="typed">Or type your own. It pays them ${N.customValue}, and they'll see you typed it.</label>
+        <div class="row"><input id="typed" class="typed${S.given === "typed" ? " on" : ""}" maxlength="${N.customLen[1]}" value="${esc(S.typed)}" placeholder="any one word" autocomplete="off"><span class="wordchip${S.given === "typed" ? " on" : ""}" id="typedchip"><i>${N.customValue}</i></span></div>
+        <p class="small bad" id="typedmsg">${bad ? esc(bad) : ""}</p></div>`;
     }
     const ready = S.round !== 2 || S.given !== null;
     return `<div class="note pop"><h3>Round ${S.round}: ${KIND[S.round]}</h3><p>${what}</p>
       <p class="row">${face(rival, 34)}<span><b>Rival: ${esc(NAMES[rival])}.</b> Fool more readers than them for +${N.rival}.</span></p></div>
       ${pickRival}
-      <button class="btn go" data-act="write" ${ready ? "" : "disabled"}>${ready ? "Get writing" : "Pick a word first"}</button>`;
+      <button class="btn go" id="gowrite" data-act="write" ${ready ? "" : "disabled"}>Get writing</button>`;
   },
   write() {
     const clean = S.clean === 0, n = need(), max = S.round === 3 ? N.maxCharsDouble : N.maxChars;
     const clip = clipping(0, (id) => id === 0
       ? strip(0, '<span id="live"></span>', "live")
-      : `<span class="strip empty" style="--hue:${HUES[id]}">${esc(NAMES[id])} is writing.<span class="who">${face(id, 18)}${esc(NAMES[id])}</span></span>`);
+      : `<span class="strip empty" style="--hue:${HUES[id]}">${esc(NAMES[id])} is writing ${SCRIBBLE}<span class="who">${face(id, 18)}${esc(NAMES[id])}</span></span>`);
     let words;
     if (clean) words = `<p><span class="stamp">You are clean</span></p><p>No word this round. Write something that looks planted: ${N.cleanPay} points for every reader who circles a word.</p>`;
-    else if (S.round === 2) { const c = S.offer[S.chosen[0]]; words = `<p class="row">${face(R.giverOf(S.groups[0], 0), 26)} ${esc(NAMES[R.giverOf(S.groups[0], 0)])} picked your word:</p><div class="row"><span class="wordchip on">${esc(c.w)} <i>${c.v}</i></span></div>`; }
-    else words = `<p>${n === 2 ? "Pick two words. Both go in the same sentence." : "Pick your word."}</p><div class="row">${S.offer.map((o, i) => `<button class="wordchip${S.chosen.includes(i) ? " on" : ""}" data-act="choose" data-i="${i}">${esc(o.w)} <i>${o.v}</i></button>`).join("")}</div>`;
+    else if (S.round === 2) { const c = S.offer[S.chosen[0]]; words = `<p class="row">${face(S.giver, 26)} ${esc(NAMES[S.giver])} ${c.typed ? "typed a word for you" : "picked your word"}:</p><div class="row"><span class="wordchip on">${esc(c.w)} <i>${c.v}</i></span></div>`; }
+    else words = `<p>${n === 2 ? "Pick two words. Both go in the same sentence." : "Pick your word."}</p><div class="row">${S.offer.map((o, i) => chip(o, S.chosen.includes(i), `data-act="choose" data-i="${i}"`)).join("")}</div>`;
     return `${clip}<div class="note"><h3>Write your sentence</h3>${words}
       <label class="small" for="mine">One sentence, ${max} characters at most. Use the word exactly as it is spelled.</label>
       <textarea id="mine" style="--hue:${HUES[0]}" maxlength="${max + 40}" placeholder="Type a sentence that fits the story."></textarea>
@@ -450,38 +512,53 @@ const VIEWS = {
       <button class="btn go" data-act="paste" id="paste" disabled>Paste it in</button></div>`;
   },
   guess() {
-    const others = S.groups.slice(1), g = S.groups.indexOf(others[S.page]), n = S.round === 3 ? 2 : 1;
+    const g = S.order[S.gi], grp = S.groups[g], n = S.round === 3 ? 2 : 1, total = readersOf(g).length;
     const clip = clipping(g, (id) => strip(id, guessWords(id)));
-    const calls = others[S.page].map((id) => {
+    const calls = grp.map((id) => {
       const m = S.mine[id];
       return `<div><p class="small row">${face(id, 22)} ${esc(NAMES[id])}'s sentence: ${m ? (m.type === "tap" ? (m.idx.length < n ? "circle one more word" : "marked") : "called " + m.type) : "not marked yet"}</p>
         <div class="calls"><button class="call${m && m.type === "nonsense" ? " on" : ""}" data-act="call" data-p="${id}" data-t="nonsense">That's nonsense</button>
-        ${S.round > 1 ? `<button class="call${m && m.type === "clean" ? " on" : ""}" data-act="call" data-p="${id}" data-t="clean">No word here, they're clean</button>` : ""}</div></div>`;
+        ${S.round > 1 ? `<button class="call${m && m.type === "clean" ? " on" : ""}" data-act="call" data-p="${id}" data-t="clean">No word here, they're clean</button>` : ""}${callers(id, total)}</div></div>`;
     }).join("");
-    return `<div class="note"><h3>Which word was planted?</h3><p>Tap ${n === 2 ? "the two words" : "the one word"} in each taped sentence.${S.round > 1 ? " One player this round has no word." : ""} Clipping ${S.page + 1} of ${others.length}.</p></div>
-      ${clip}<div class="note">${calls}<p class="small">A sentence is thrown out if more than half its readers call it nonsense.</p>
-      <button class="btn go" data-act="lock">${S.page + 1 < others.length ? "Next clipping" : "Lock in my guesses"}</button></div>`;
+    return `<div class="note"><h3>Which word was planted?</h3><p>Tap ${n === 2 ? "the two words" : "the one word"} in each taped sentence.${S.round > 1 ? " One player this round has no word." : ""} Clipping ${S.gi + 1} of ${S.order.length}.</p></div>
+      ${clip}<div class="note">${calls}<p class="small">Everyone sees who calls nonsense. More than half of the ${total} readers throws the sentence out.</p>
+      <button class="btn go" data-act="lock">Lock in my guesses</button></div>`;
+  },
+  wait() {
+    const readers = readersOf(0);
+    const clip = clipping(0, (id) => strip(id, esc(S.plays[id].text) + (S.live[id].length ? `<span class="callrow">${callers(id, readers.length)}</span>` : "")));
+    return `<div class="note"><h3>The others are reading your clipping</h3>
+      <div class="row">${readers.map((q) => `<span class="reader">${face(q, 34)}<span>${S.done.includes(q) ? "done" : SCRIBBLE}</span></span>`).join("")}</div></div>${clip}`;
   },
   reveal() {
     const rv = S.rev, p = rv.list[rv.k], d = S.result.by[p], play = S.plays[p], ps = R.pieces(play.text);
-    const done = rv.steps.slice(0, rv.n), cur = done[done.length - 1], last = done.length - 1;
+    const done = rv.beats.slice(0, rv.n), cur = done[done.length - 1], last = done.length - 1;
     const marks = {}; let over = "";
-    done.forEach((s, k) => {
-      const slam = k === last ? " slam" : "";
-      if (s.kind === "wrong") marks[s.i] = { cls: play.clean ? "" : " miss", stamp: `<span class="gs${slam}">${faces(s.names, 15)}${play.clean ? "" : "✗"}</span>` };
-      if (s.kind === "right") marks[s.i] = { cls: " code", stamp: `<span class="gs right${slam}">${s.names.length ? faces(s.names, 15) + "caught" : "got away"}</span>` };
-      if (s.kind === "thrown") over = `<svg class="xout" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M2 22L98 78"/><path pathLength="1" d="M2 78L98 22"/></svg><span class="bigstamp${slam}">Thrown out</span>`;
-      if (s.kind === "clean") over = `<span class="bigstamp${slam}">Clean</span>`;
+    done.forEach((b, k) => {
+      const m = marks[b.i] = marks[b.i] || { faces: [], verdict: null, fresh: false };
+      if (b.k === "face") m.faces.push(face(b.q, 17, k === last ? "slam" : ""));
+      if (b.k === "verdict") { m.verdict = b.verdict; m.fresh = k === last; }
+      if (b.k === "thrown") over = `<svg class="xout" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M2 22L98 78"/><path pathLength="1" d="M2 78L98 22"/></svg><span class="bigstamp${k === last ? " slam" : ""}">Thrown out</span>`;
+      if (b.k === "clean") over = `<span class="bigstamp${k === last ? " slam" : ""}">Clean</span>`;
     });
-    const words = ps.map((x, i) => !x.word ? esc(x.t) : `<span class="w${marks[i] ? marks[i].cls : ""}">${marks[i] ? marks[i].stamp : ""}${esc(x.t)}</span>`).join("");
-    const word = (s) => "“" + esc(ps[s.i].t) + "”";
+    const words = ps.map((x, i) => {
+      const m = marks[i]; if (!x.word) return esc(x.t); if (!m) return `<span class="w">${esc(x.t)}</span>`;
+      const cls = m.verdict === "right" ? " code" : m.verdict === "wrong" ? " miss" : " hl";
+      const tag = m.verdict === "right" ? (m.faces.length ? "caught" : "got away") : m.verdict === "wrong" ? "✗" : "";
+      const stamp = m.faces.length || tag ? `<span class="gs${m.verdict === "right" ? " right" : ""}${m.fresh ? " slam" : ""}">${m.faces.join("")}${tag}</span>` : "";
+      return `<span class="w${cls}${m.fresh ? " hit" : ""}">${stamp}${esc(x.t)}</span>`;
+    }).join("");
+    const quote = (i) => "“" + esc(ps[i].t) + "”";
+    const names = (i) => done.filter((b) => b.k === "face" && b.i === i).map((b) => b.q);
     let say, body = "";
     if (!cur) say = `${face(p, 30)} ${esc(p === 0 ? "Your" : NAMES[p] + "'s")} sentence. Who circled what?`;
-    else if (cur.kind === "wrong") say = `${faces(cur.names, 26)} ${esc(list(cur.names))} circled ${word(cur)}. ${play.clean ? "" : '<span class="stamp slam">Wrong</span>'}`;
-    else if (cur.kind === "call") say = `${faces(cur.names, 26)} ${esc(list(cur.names))} called it ${cur.what}. ${cur.what === "clean" ? '<span class="stamp slam">Wrong</span>' : "Not enough readers agreed."}`;
-    else if (cur.kind === "thrown") say = `${faces(cur.names, 26)} ${esc(list(cur.names))} called it nonsense. That's more than half. <span class="stamp good slam">Thrown out</span>`;
-    else if (cur.kind === "clean") say = `<span class="stamp good slam">Clean</span> ${esc(who(p))} had no word. ${cur.names.length ? faces(cur.names, 26) + " " + esc(list(cur.names)) + " called it." : "Nobody called it."}`;
-    else if (cur.kind === "right") say = cur.names.length ? `${faces(cur.names, 26)} ${esc(list(cur.names))} caught ${word(cur)}. <span class="stamp good slam">Caught</span>` : `Nobody caught ${word(cur)}. <span class="stamp slam">Got away</span>`;
+    else if (cur.k === "hl") say = `Who circled ${quote(cur.i)}?`;
+    else if (cur.k === "face") say = `${faces(names(cur.i), 26)} ${esc(list(names(cur.i)))} circled ${quote(cur.i)}`;
+    else if (cur.k === "verdict" && cur.verdict === "wrong") say = `${faces(names(cur.i), 26)} ${esc(list(names(cur.i)))} circled ${quote(cur.i)}. <span class="stamp slam">Wrong</span>`;
+    else if (cur.k === "verdict") say = names(cur.i).length ? `${faces(names(cur.i), 26)} ${esc(list(names(cur.i)))} caught ${quote(cur.i)}. <span class="stamp good slam">Caught</span>` : `Nobody circled ${quote(cur.i)}. <span class="stamp good slam">Got away</span>`;
+    else if (cur.k === "call") say = `${faces(cur.names, 26)} ${esc(list(cur.names))} called it ${cur.what}. ${cur.what === "clean" ? '<span class="stamp slam">Wrong</span>' : "Not enough readers agreed."}`;
+    else if (cur.k === "thrown") say = `${faces(cur.names, 26)} ${esc(list(cur.names))} called it nonsense. That's more than half. <span class="stamp good slam">Thrown out</span>`;
+    else if (cur.k === "clean") say = `<span class="stamp good slam">Clean</span> ${esc(who(p))} had no word. ${cur.names.length ? faces(cur.names, 26) + " " + esc(list(cur.names)) + " called it." : "Nobody called it."}`;
     else {
       const outs = Object.keys(d.from).map(Number), by = (r) => outs.filter((q) => r.includes(d.from[q].result));
       const row = (label, qs, pay) => `<div class="trow"><span>${label}</span>${tally(qs.length)}<span class="faces">${faces(qs, 22)}</span><span class="pen">${qs.length && pay ? pay : ""}</span></div>`;
@@ -492,39 +569,67 @@ const VIEWS = {
       const grp = S.groups[groupOf(p)], endOfGroup = grp[grp.length - 1] === p;
       const best = grp.filter((x) => S.result.by[x].rival);
       const rival = !endOfGroup ? "" : `<p class="row"><b>Rivals:</b> ${best.length === 1 ? face(best[0], 26) + " " + esc(who(best[0])) + ` fooled more. <span class="pen">+${N.rival}</span>` : best.length ? `a tie. <span class="pen">+1 each</span>` : "nobody fooled anyone, so no bonus."}</p>`;
-      say = d.thrown ? `${esc(who(p))} wrote nonsense.` : play.clean ? `${esc(who(p))} was clean.` : `${esc(who(p))} planted ${play.codes.map((c) => `<span class="w code">${esc(c.w)}</span> <span class="small">${c.v}</span>`).join(" and ")}`;
-      body = `${rows}<p class="got pop">${face(p, 34)} ${esc(who(p))} +${d.got}</p>${rival}
-        <button class="btn go" data-act="sentence">${rv.k + 1 < rv.list.length ? "Next sentence" : "See the scores"}</button>`;
+      say = d.thrown ? `${esc(who(p))} wrote nonsense.` : play.clean ? `${esc(who(p))} was clean.` : `${esc(who(p))} planted ${play.codes.map((c) => `<span class="w code">${esc(c.w)}</span> <span class="small">${c.typed ? "typed, " : ""}${c.v}</span>`).join(" and ")}`;
+      const more = rv.k + 1 < rv.list.length ? "Next sentence" : S.gi + 1 < S.order.length ? "Next clipping" : "Give kudos";
+      body = `${rows}<p class="got slam">${face(p, 34)} ${esc(who(p))} +${d.got}</p>${rival}<button class="btn go" data-act="sentence">${more}</button>`;
     }
-    const skip = cur && cur.kind === "tally" ? "" : '<button class="btn quiet" data-act="skip">Skip ahead</button>';
-    return `<div class="clipwrap"><article class="clip torn"><div class="mast"><span>Cut from</span><span>Sentence ${rv.k + 1} of ${rv.list.length}</span></div><h2>${esc(S.passages[groupOf(p)].head)}</h2>
-      <div class="text">${strip(p, words + over, "big" + (cur && cur.kind === "thrown" && rv.n - 1 === last ? " shake" : ""))}</div></article></div>
+    const jolt = !cur ? "" : cur.k === "face" ? " thud" : cur.k === "verdict" || cur.k === "thrown" || cur.k === "clean" ? " shake" : "";
+    const skip = cur && cur.k === "tally" ? "" : '<button class="btn quiet" data-act="skip">Skip ahead</button>';
+    return `<div class="clipwrap"><article class="clip torn${jolt}"><div class="mast"><span>Clipping ${S.gi + 1} of ${S.order.length}</span><span>Sentence ${rv.k + 1} of ${rv.list.length}</span></div><h2>${esc(S.passages[groupOf(p)].head)}</h2>
+      <div class="text">${strip(p, words + over, "big")}</div></article></div>
       <div class="cap"><p class="say">${say}</p>${body}${skip}</div>`;
   },
-  board() { return board(false); },
-  end() { return board(true); }
+  kudos() {
+    const cards = IDS.slice(1).map((p) => `<button class="kudo${S.myKudos === p ? " on" : ""}" data-act="kudo" data-p="${p}" aria-pressed="${S.myKudos === p}">${strip(p, shownWords(p))}</button>`).join("");
+    return `<div class="note"><h3>Kudos</h3><p>Pick the sentence you liked best this round. Each kudos is worth ${N.kudos} point, counted at the very end, and the most kudos makes the best writer.</p></div>
+      ${cards}<div class="cap"><button class="btn go" data-act="kudos">${S.myKudos === null ? "Skip it" : "Give kudos to " + esc(NAMES[S.myKudos])}</button></div>`;
+  },
+  board() {
+    const order = IDS.slice().sort((a, b) => S.score[b] - S.score[a] || a - b);
+    const rows = order.map((p, i) => `<li><span class="rank">${i + 1}</span>${face(p, 32)}<span>${esc(who(p))}${p === S.clean ? ' <span class="small">(was clean)</span>' : ""}</span><span class="gain">+${S.gain[p]}</span><b>${S.score[p]}</b></li>`).join("");
+    return `<div class="note pop"><h3>After round ${S.round}</h3><ol class="board">${rows}</ol><p class="small">Kudos stay secret until the end.</p>
+      <button class="btn go" data-act="round">Start round ${S.round + 1}</button></div>`;
+  },
+  end() {
+    const order = IDS.slice().sort((a, b) => S.score[b] - S.score[a] || a - b), top = S.score[order[0]];
+    const winners = order.filter((p) => S.score[p] === top), best = R.bestWriters(S.kudos);
+    const line = list(winners) + (winners.length === 1 && winners[0] !== 0 ? " wins" : " win");
+    const rows = order.map((p, i) => `<li><span class="rank">${i + 1}</span>${face(p, 32)}<span>${esc(who(p))}${best.includes(p) ? ' <span class="stamp">Best writer</span>' : ""}</span><span class="gain">${S.before[p]} ${S.kudos[p] ? "+ " + S.kudos[p] + " kudos" : ""}</span><b>${S.score[p]}</b></li>`).join("");
+    const feats = S.hall.slice().sort((a, b) => b.fooled / b.of - a.fooled / a.of || b.fooled - a.fooled).slice(0, 2).map((h) => {
+      const codes = h.codes.map((c) => c.w.toLowerCase());
+      const text = R.pieces(h.text).map((x) => x.word && codes.includes(x.t.toLowerCase()) ? `<span class="w code">${esc(x.t)}</span>` : esc(x.t)).join("");
+      return `${strip(h.p, text)}<p class="feat">${tally(h.fooled)} <span>${h.clean ? "Clean, and baited" : "Fooled"} ${h.fooled} of ${h.of} readers in round ${h.round}</span></p>`;
+    }).join("");
+    return `<h1 class="ransom" style="font-size:clamp(30px,8vw,52px)" aria-label="${esc(line)}">${ransom(line)}</h1>
+      <div class="note pop"><h3>Final scores</h3><ol class="board">${rows}</ol></div>
+      <div class="clipwrap"><article class="clip"><div class="mast"><span>The Plor Post</span><span>Hall of fame</span></div><h2>The sneakiest sentences</h2><div class="text">${feats}</div></article></div>
+      <button class="btn go" data-act="again">Play again</button>`;
+  }
 };
-function board(final) {
-  const order = IDS.slice().sort((a, b) => S.score[b] - S.score[a] || a - b), top = S.score[order[0]];
-  const winners = order.filter((p) => S.score[p] === top);
-  const rows = order.map((p, i) => `<li><span class="rank">${i + 1}</span>${face(p, 32)}<span>${esc(who(p))}${p === S.clean ? ' <span class="small">(was clean)</span>' : ""}</span><span class="gain">+${S.result.points[p]}</span><b>${S.score[p]}</b></li>`).join("");
-  const line = list(winners) + (winners.length === 1 && winners[0] !== 0 ? " wins" : " win");
-  const head = final ? `<h1 class="ransom" style="font-size:clamp(30px,8vw,52px)" aria-label="${esc(line)}">${ransom(line)}</h1>` : "";
-  return `${head}<div class="note pop"><h3>${final ? "Final scores" : "After round " + S.round}</h3><ol class="board">${rows}</ol>
-    <button class="btn go" data-act="${final ? "again" : "round"}">${final ? "Play again" : "Start round " + (S.round + 1)}</button></div>`;
-}
 
+function repaint() { const y = stage.scrollTop; setTop(); col.innerHTML = VIEWS[S.phase](); stage.scrollTop = y; }
 function render() {
   setTop();
   col.innerHTML = VIEWS[S.phase]();
   stage.scrollTop = 0;
-  if (S.phase === "write") {
+  if (S.phase === "intro" && S.round === 2) {
+    const box = document.getElementById("typed");
+    box.addEventListener("input", () => {
+      S.typed = box.value.trim(); const bad = S.typed ? R.customProblem(S.typed) : "x";
+      S.given = bad ? (S.given === "typed" ? null : S.given) : "typed";
+      document.getElementById("typedmsg").textContent = S.typed && bad ? bad : "";
+      box.classList.toggle("on", S.given === "typed"); document.getElementById("typedchip").classList.toggle("on", S.given === "typed");
+      col.querySelectorAll('[data-act="give"]').forEach((el) => el.classList.toggle("on", S.given === Number(el.dataset.i)));
+      document.getElementById("gowrite").disabled = S.given === null;
+    });
+    startClock(N.pickSecs, () => { if (S.given === null) S.given = Math.floor(S.rand() * 3); botPlays(); S.phase = "write"; render(); });
+  } else if (S.phase === "write") {
     const box = document.getElementById("mine");
     box.addEventListener("input", () => { checkMine(); liveStrip(); }); checkMine(); liveStrip();
     startClock(CFG.write, () => { const t = box.value; submit(S.chosen.length === need() && !R.problem(t, myCodes().map((c) => c.w), S.round === 3) ? t : fallback()); });
-  } else if (S.phase === "guess") {
-    startClock(CFG.guess * S.groups[S.page + 1].length, lock);
-  } else stopClock();
+  } else if (S.phase === "guess") startClock(CFG.guess * S.groups[S.order[S.gi]].length, lock);
+  else if (S.phase === "kudos") startClock(N.kudosSecs, giveKudos);
+  else stopClock();
 }
 function checkMine() {
   const box = document.getElementById("mine"), status = document.getElementById("status"), btn = document.getElementById("paste");
@@ -537,18 +642,19 @@ function checkMine() {
   status.classList.toggle("bad", !!msg);
   btn.disabled = msg !== null;
 }
-function lock() {
-  if (S.page + 1 < S.groups.length - 1) { S.page++; render(); return; }
-  stopClock(); scoreIt(); startReveal();
-}
 
 col.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const act = b.dataset.act, p = Number(b.dataset.p), i = Number(b.dataset.i);
   if (act === "start") { S.phase = "intro"; render(); }
-  else if (act === "cfg") { CFG[b.dataset.k] = Number(b.dataset.v); const y = stage.scrollTop; col.innerHTML = VIEWS.title(); stage.scrollTop = y; }
-  else if (act === "give") { S.given = i; render(); }
-  else if (act === "write") { botPlays(); S.phase = "write"; render(); }
+  else if (act === "cfg") { CFG[b.dataset.k] = Number(b.dataset.v); repaint(); }
+  else if (act === "give") {
+    S.given = i;
+    col.querySelectorAll('[data-act="give"]').forEach((el) => el.classList.toggle("on", Number(el.dataset.i) === i));
+    document.getElementById("typed").classList.remove("on"); document.getElementById("typedchip").classList.remove("on");
+    document.getElementById("gowrite").disabled = false;
+  }
+  else if (act === "write") { stopClock(); botPlays(); S.phase = "write"; render(); }
   else if (act === "choose") {
     const n = need(), at = S.chosen.indexOf(i);
     if (at >= 0) S.chosen.splice(at, 1); else { if (S.chosen.length >= n) S.chosen.shift(); S.chosen.push(i); }
@@ -564,11 +670,14 @@ col.addEventListener("click", (e) => {
       if (at >= 0) idx.splice(at, 1); else { if (idx.length >= n) idx.shift(); idx.push(i); }
       S.mine[p] = idx.length ? { type: "tap", idx } : undefined;
     }
-    const y = stage.scrollTop; col.innerHTML = VIEWS.guess(); stage.scrollTop = y;
+    S.live[p] = S.live[p].filter((q) => q !== 0); if (S.mine[p] && S.mine[p].type === "nonsense") S.live[p].push(0);
+    repaint();
   }
   else if (act === "lock") lock();
-  else if (act === "skip") { clearTimeout(revTimer); while (S.rev.n < S.rev.steps.length - 1) S.rev.n++; advance(); }
+  else if (act === "skip") { clearWaits(); S.rev.n = S.rev.beats.length - 1; advance(); }
   else if (act === "sentence") nextSentence();
+  else if (act === "kudo") { S.myKudos = S.myKudos === p ? null : p; repaint(); }
+  else if (act === "kudos") giveKudos();
   else if (act === "round") nextRound();
   else if (act === "again") newMatch();
 });

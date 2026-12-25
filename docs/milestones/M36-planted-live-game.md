@@ -1,6 +1,6 @@
 # M36 — Planted, the code word live game (working name)
 
-**Status:** planned. Two rounds of questions are answered (2026-12-25) and a mock against scripted players is built (36a); the human played it and the mock was reworked from their notes the same day. Waits on the human: playing the second mock, then the word to build. Nothing in the app has changed.
+**Status:** planned. Two rounds of questions are answered (2026-12-25) and a mock against scripted players is built (36a); the human played it twice and the mock was reworked from their notes each time, the same day. Waits on the human: playing the third mock, then the word to build. Nothing in the app has changed.
 
 ## Goal
 4 to 8 friends in a live room each sneak a secret code word into one sentence of a shared newspaper clipping, then tap the word they think the others planted.
@@ -26,6 +26,13 @@
   - The reveal: "instead of just showing the results, it should sort of zoom in on the section of the passage [...] there should be some sort of oomph as different players' guesses get planted on different words. [...] a stamp that says Nick guessed here. And then obviously if multiple people guess the same word, it would be like Nick and John guessed here. [...] you have to make it so that the right word is the last one that gets revealed [...] before moving on to the next sentence snippet, we should say the point totals of who got what"; "Maybe if we have some sort of like tally mark or some sort of creative way to display how many people got caught"; for a thrown-out sentence, "a little special animation or some sort of showing of like we're crossing the whole thing out".
   - Words: "so far all the planted words seem to be nouns, so I don't know if that can be metagameable."
   - The rival text: "a bit verbose. I think you can kind of trim it down to like, hey, like one more than the other person or something."
+- **After playing the second mock:**
+  - One clipping at a time: "each clipping review should be simultaneous, so everyone should vote on the clipping, then the review/scoring, then go to next clipping".
+  - The review: "the buildup is also too slow for review. first, it should highlight the word in question, then it should say who guessed it, THEN it should cross it out if it wasn't the right word, not just display if the word is wrong immediately, it ruins the suspense that way. if multiple people chose a word, it should slam down one by one in quick succession"; "some of the animations dotn really have enough impact, they kinda just float or appear".
+  - Waiting and nonsense: "the "otis is writing" should have a little idle animation, maybe some scribbling/erasing/etc. or even the ... being animated"; "if you're calling nonsense, it should say who's calling it so like u can see how many ppl are voting it".
+  - The hand-picked round: "timer when selecting rival's word, and u can type your own for the biggest bonus (they'll know u typed it). also in the case of even players, everyone still has to give a word to someone bc if one person doenst get prompted to give a word to someone its quite obvious they're the clean one".
+  - The end and kudos: "in the final scoring round the most fooled passage should be featured or maybe 2 of them. each player should also be able to give a kudos each round to the funniest/best written passage for a bonus that's added at the end (best writer)".
+  - Pictures: "I don't like the current drawings of the little people. They don't look personalized enough. Maybe they don't have to be human either".
 
 ## Answers
 1. **Who sneaks:** everyone, every round.
@@ -40,11 +47,12 @@
 1. **Room.** M33's rooms, as built. The host starts at 4 players or more: with 3 everyone would share one clipping and nobody could guess.
 2. **Groups.** Each round the players are shuffled into pairs; with an odd count one group is three. A group shares one clipping: a short news story with a gap for each of its players.
 3. **Write.** Each player writes one sentence for their gap, on one timer. It must hold their code word, spelled exactly, as a whole word.
-4. **Guess.** Each player reads every other group's clipping, with the sentences pasted in and marked with who wrote them, and for each sentence either taps the word they think was planted, or calls it nonsense, or (from round 2) calls it clean.
-5. **Reveal.** One sentence at a time, cut out of its clipping and shown large. Each circled word is stamped in turn with the pictures of who circled it, wrong words first and the planted word last; then a tally of who caught it and who was fooled, and the points, before the next sentence. A thrown-out sentence is crossed out. The scores at the top follow the reveal.
-6. **Three rounds,** then the final scores, Play again and Return to lobby.
+4. **One clipping at a time.** Everyone outside a clipping's group reads it together, on one timer, with the sentences pasted in and marked with who wrote them. For each sentence a reader taps the word they think was planted, or calls it nonsense, or (from round 2) calls it clean. Nonsense calls are public as they are made: everyone sees who is calling and how many. The clipping's own group watches.
+5. **Its review, straight after.** One sentence at a time, cut out and shown large. A circled word lights up, the pictures of who circled it land one by one, and only then is it crossed out or turned red: wrong words first, the planted word last. Then a tally of who caught it and who was fooled, and the points. A thrown-out sentence is crossed out. The scores at the top follow the review. Then the next clipping.
+6. **Kudos.** After a round's last clipping each player may give one kudos to a sentence that isn't theirs. Kudos stay secret until the end.
+7. **Three rounds,** then the final scores with the kudos added, the best writer named, the two sentences that fooled the biggest share of readers featured, Play again and Return to lobby.
    - **Round 1, plain:** you pick one of three words: a plain one worth 1, an odd one worth 2, a weird one worth 3.
-   - **Round 2, hand-picked:** the player before you in your group picks which of your three words you get. One player is clean.
+   - **Round 2, hand-picked:** on a short timer, the player before you in your group picks which of your three words you get, or types a word of their own, which pays you 4 and is shown to you as typed. Everyone gives a word and everyone is handed one, the clean player included (theirs is ignored), so nobody can tell who is clean from who was asked. One player is clean.
    - **Round 3, double plant:** you pick two of your three words and plant both in one sentence; readers tap two words. One player is clean, never the one from round 2.
 
 ## Scoring
@@ -52,6 +60,7 @@
 - **Sneaking:** the word's value for every reader who did not tap it. In the double plant, the two values added up and doubled, for every reader who tapped neither; a reader who taps either pays you nothing.
 - **Clean:** the clean player gets 2 for every reader who taps any word of theirs. A reader who calls clean on them gets 2. Calling clean on a planted sentence scores nothing and counts as fooled.
 - **Nonsense (the answer to gibberish):** if more than half of a sentence's readers call it nonsense, it is thrown out: its writer scores nothing for it and each caller gets 1. Otherwise a caller gets nothing and counts as fooled. Tapping the exact word already punishes a list of nouns less than it should (a reader has one tap among many odd words), so the readers are given the vote.
+- **Kudos:** 1 point each, added at the end. The player with the most is the best writer (all of them, if tied).
 - **Rival bonus:** in each group, the player who fooled the biggest share of readers gets 2; tied, 1 each; if nobody was fooled, none.
 - A reader who runs out of time on a sentence counts as fooled.
 - **Words are nouns, verbs and adjectives alike** ("borrowed", "grumpy", "moonwalked"), at every value, so a reader can't just circle the odd noun. A verb is given in one tense and must be used as spelled.
@@ -79,7 +88,7 @@ Made-up players, not real people, and the chance of a catch is a guess (25%, 45%
 ## Security changes proposed (each needs the human's yes, at 36b)
 - **New tables** in `private` for a match's clippings, sentences and guesses, with RLS and only the grants `plor_app` needs.
 - **The server runs the game:** a player's page never receives another player's code word, who is clean, or a guess, before the reveal.
-- **Player-written text shown to others.** Sentences go through the bad-word list (`src/game/ldnoobw-en.ts`) as room names do; the host can remove a player.
+- **Player-written text shown to others.** Sentences and typed words go through the bad-word list (`src/game/ldnoobw-en.ts`) as room names do; the host can remove a player.
 
 ## Parts, one PR each
 - **36a, the rules and the look:** this ticket and a mock against scripted players (`docs/research/mocks/36a/`). Nothing in the app changes.
@@ -114,6 +123,11 @@ Made-up players, not real people, and the chance of a catch is a guess (25%, 45%
 | 2 and 2 | the clean player per tap; a right clean call | Claude's proposal, simulated |
 | over half; 1 | readers to throw a sentence out; a caller's pay | Claude's proposal |
 | 2, or 1 each | rival bonus | Claude's proposal, simulated |
+| 4 | a word your rival typed for you | Claude's reading of the human's "type your own for the biggest bonus": the bonus goes to whoever has to use it |
+| 3 to 14 letters, one word | a typed word | Claude's guess |
+| 20 s | picking or typing your rival's word; giving kudos | Claude's guess, for the human's "timer when selecting rival's word" |
+| 1 a kudos, one kudos a round | kudos | Claude's proposal, for the human's "a bonus that's added at the end" |
+| 2 | sentences featured at the end | the human, 2026-12-25 ("or maybe 2 of them") |
 | 3 rounds | a match | the human's three twists, one round each |
 | 75 s; 25 s a sentence | writing; guessing, as the lobby's defaults | Claude's guesses (25 since the clippings got longer). The host changes both in the lobby: the human, 2026-12-25 ("should be adjustable in the lobby") |
 | 45, 60, 75, 90, 120 s; 15, 20, 25, 35, 45 s | the lobby's choices for the two times | Claude's guesses |
@@ -143,10 +157,12 @@ Nothing: a new game beside Favorites.
 | Source says | We built | Why different |
 |---|---|---|
 | "guess who or what word was injected" | what word only | the human then chose tapping the word; sentences are signed so rivals can be compared |
-| "the second round [...] you get to give them a word" | you pick which of their three words they get | a typed word could be anything; a pick of three keeps the values and can't be abused |
+| "the second round [...] you get to give them a word" | you pick one of their three words, or type one | the human added typing after the second mock |
+| "type your own for the biggest bonus" | the typed word pays the player who must use it 4 | read as the bonus being theirs; the human may have meant the giver |
+| "generated little profile writers", then "they don't have to be human" | six desk tools with eyes (scissors, glue, mug, pencil, tape, ink) | in the look's world and told apart by shape; in the app a player would pick theirs |
 
 ## Evidence
-- **36a, the mock:** a private page, https://claude.ai/artifact/YH9cUKCT3GvWEvFnbX1er4 (source `docs/research/mocks/36a/`). `npx vitest run docs/research/mocks/36a`: 11 passed. `npx eslint docs/research/mocks/36a`: clean. Playwright, real clicks through all three rounds at 390 × 844 and 1280 × 800: both reached the final scores, no page or console errors. The other five players are scripted and their sentences were written ahead of time, so the mock shows the flow and the look, not how real people write. **Second version, after the human's notes:** the same page; the same checks pass again (11 tests, eslint clean, three rounds by clicks at both sizes with no errors, the running scores equal to the final ones after each round, a list of nouns thrown out and crossed out). The scripted players always call nonsense on a sentence with almost no small words; real readers will vote as they like.
+- **36a, the mock:** a private page, https://claude.ai/artifact/YH9cUKCT3GvWEvFnbX1er4 (source `docs/research/mocks/36a/`). `npx vitest run docs/research/mocks/36a`: 11 passed. `npx eslint docs/research/mocks/36a`: clean. Playwright, real clicks through all three rounds at 390 × 844 and 1280 × 800: both reached the final scores, no page or console errors. The other five players are scripted and their sentences were written ahead of time, so the mock shows the flow and the look, not how real people write. **Second version, after the human's notes:** the same page; the same checks pass again (11 tests, eslint clean, three rounds by clicks at both sizes with no errors, the running scores equal to the final ones after each round, a list of nouns thrown out and crossed out). The scripted players always call nonsense on a sentence with almost no small words; real readers will vote as they like. **Third version:** the same page, now one clipping at a time with its review, public nonsense calls, a typed word for the rival, kudos, the featured sentences and tool pictures. `npx vitest run docs/research/mocks/36a`: 14 passed; eslint clean; three rounds by clicks at both sizes, no errors; the kudos given add up to 6 a round and the final scores equal the round scores plus kudos. When the human types a word, the scripted rival's sentence is a stock one, so it is easy to catch; a person would write their own.
 
 ## Review
 - Blocking findings and how each was fixed:
