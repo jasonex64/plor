@@ -1,6 +1,6 @@
 # M41 — Clear the old imported answers
 
-**Status:** 41a (the live rows) is done: merged 2026-12-25 (#393) on the human's "Yes, merge when checks pass", and the live rows are gone. 41b (the import scripts, below) is built in its own PR with no migration and waits on the human's word to merge.
+**Status:** done. 41a (the live rows): merged 2026-12-25 (#393) on the human's "Yes, merge when checks pass", and the live rows are gone. 41b (the import scripts, below): merged 2026-12-25 (#397), no migration, on "Yes, merge when checks pass".
 
 ## Goal
 The live database drops the WordNet and Wikidata answers no game reads, so there is room for more researched lists and for players.
@@ -75,7 +75,7 @@ Live rows only, listed above. **It can't be undone:** the Free plan has no backu
 
 **Who uses it / what breaks without it:** whoever runs `npm run base`. Without it, `load all` or `hosted load` into an empty database brings back about 300 MB no game reads (`hosted load lists` never did).
 
-**Source:** 41a's ROADMAP item. The project's coordinator (a Claude session) asked for it, keeping `hosted check` and `hosted load lists` working; the human has not asked for it, so the merge is their word.
+**Source:** 41a's ROADMAP item. The project's coordinator (a Claude session) asked for it, keeping `hosted check` and `hosted load lists` working; the human decided it by the merge.
 
 **Acceptance criteria**
 - [x] No command loads WordNet, Wikidata or USDA answers, and a category on one of those sources is refused.

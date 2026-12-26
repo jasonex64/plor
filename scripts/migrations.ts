@@ -1,7 +1,7 @@
 // The live database's migrations (docs/milestones/PROCESS-database-on-merge.md):
 //   npm run migrations -- check   Fails if a file in supabase/migrations removes or renames something and doesn't say so in a
 //                                 "-- removes: <what>" line, or is new and numbered below origin/main's newest. CI runs it on
-//                                 every push.
+//                                 every pull request and on main.
 //   npm run migrations -- push    Applies the files the live database lacks. Only .github/workflows/migrate.yml runs it, on
 //                                 main; it reads SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF and never prints them.
 import { spawnSync } from "node:child_process";

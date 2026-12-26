@@ -20,6 +20,9 @@ export default defineConfig({
   // One retry in CI (human, 2026-11-06: "retry, bukld faster next"): 19 of the last 64 runs failed, mostly on one different
   // test of 149. A test that needed it is listed as flaky in the log; a retry there is a lead, not a pass to forget.
   retries: process.env.CI ? 1 : 0,
+  // Each test with its time, on CI too (its default there is dots): what splitting the suite evenly over CI's machines reads
+  // (docs/milestones/M21-faster-e2e.md, 21d).
+  reporter: "list",
   // On CI every test keeps a video of what its page did, passed or failed, which CI uploads as the proof of a visible
   // change (docs/milestones/PROCESS-lint-rules.md, answers 3, 8 and 33): pictures, with no network data, so not the
   // stack's key a trace holds (docs/milestones/M16-16g-3-village-e2e-on-ci.md, answer 2). Only pages Playwright makes
