@@ -7,7 +7,7 @@
 // of 4", announced politely as it changes, with Previous and Next, which don't move focus; Next becomes Close on the last
 // step. The words are neutral (docs/milestones/M14-14c-2-neutral-words.md).
 import { useId, useRef, useState } from "react";
-import { LETTER_VALUES_DAY, LETTER_VALUES_POINTS, SUBSTRING_BONUS_LETTER_POINTS, SUBSTRING_ROUNDS } from "@/config/tunables";
+import { LETTER_VALUES_DAY, LETTER_VALUES_GUESSES, LETTER_VALUES_POINTS, SUBSTRING_BONUS_LETTER_POINTS, SUBSTRING_ROUNDS } from "@/config/tunables";
 import kit from "./kit.module.css";
 import styles from "./how-to-play.module.css";
 
@@ -31,10 +31,10 @@ export const CLOCK_STEPS = [
 
 // Tilt's four steps (docs/milestones/M28-letter-values.md, 28c).
 export const TILT_STEPS = [
-  `Every letter is worth 1 to ${LETTER_VALUES_DAY.maxValue}, the same all day. You see what the day's word adds up to, and what ${LETTER_VALUES_DAY.given} letters are worth.`,
-  "Find another word that adds up to the same. An arrow up means go higher, down means go lower. Guess as often as you like. The day's word with its letters mixed up doesn't count.",
-  "When your guesses give a letter's value away, it fills itself in. Tap any other letter to note what it might be worth. Notes stay on this device and cost nothing.",
-  `Your first ${LETTER_VALUES_POINTS.freeMisses} misses are free: win by then for ${LETTER_VALUES_POINTS.first.toLocaleString("en-US")} points. Each miss after that takes off ${LETTER_VALUES_POINTS.step}, down to ${LETTER_VALUES_POINTS.floor}, but shows what a letter is worth: one of your word's, or another if you know those. After midnight a win earns nothing.`,
+  `Every letter has a secret number it is worth, the same all day. You see what the day's word adds up to, and what ${LETTER_VALUES_DAY.given} letters are worth.`,
+  `Find another word that adds up to the same. An arrow up means go higher, down means go lower. You have ${LETTER_VALUES_GUESSES} guesses. The day's word with its letters mixed up doesn't count.`,
+  "When your guesses give a letter's value away, it fills itself in. Tap any other letter to note what it might be worth, out of all it can be. Notes stay on this device and cost nothing.",
+  `Your first ${LETTER_VALUES_POINTS.freeMisses} misses are free: win by then for ${LETTER_VALUES_POINTS.first.toLocaleString("en-US")} points. Each miss after that takes off ${LETTER_VALUES_POINTS.step}, but shows what a letter is worth: one of your word's, or another if you know those. Run out of guesses, or win after midnight, and you earn nothing.`,
 ];
 
 // steps: the game's four (CLOCK_STEPS, GAME_2_STEPS, TILT_STEPS).

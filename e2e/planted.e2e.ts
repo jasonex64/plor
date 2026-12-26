@@ -10,7 +10,7 @@ import {
   type Page,
 } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, signInAndPick } from "./players";
+import { enterRoom, RUN, signInAndPick } from "./players";
 import { LIVE_HERE_MS } from "../src/config/tunables";
 import type { Match } from "../src/live/planted/match";
 import { localStack } from "../scripts/slot.ts";
@@ -46,15 +46,6 @@ async function friend(browser: Browser): Promise<Page> {
   ).newPage();
   await from(page);
   return page;
-}
-// Typed again until it is kept: what is typed before the page has started up is lost.
-async function enter(page: Page, name: string, go: string): Promise<void> {
-  await expect(async () => {
-    await page.getByLabel("Your name").fill(name);
-    await expect(page.getByRole("button", { name: go })).toBeEnabled();
-    await expect(page.getByLabel("Your name")).toHaveValue(name);
-  }).toPass();
-  await page.getByRole("button", { name: go }).click();
 }
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
@@ -121,7 +112,7 @@ test(
       .click();
     await expect(host).toHaveURL(/\/live\/planted$/);
     await expect(host).toHaveTitle(/Planted/);
-    await enter(host, names[0], "Make a room");
+    await enterRoom(host, names[0], "Make a room");
     await expect(host).toHaveURL(/\/live\/planted\/[A-Z]{4}$/);
     const code = host.url().slice(-4);
     codes.push(code);
@@ -131,9 +122,9 @@ test(
     // The join form of a Planted link is Planted's, and three players aren't enough.
     await others[0].goto(`/live/planted/${code}`);
     await expect(heading(others[0], "Planted")).toBeVisible();
-    await enter(others[0], names[1], "Join");
+    await enterRoom(others[0], names[1], "Join");
     await others[1].goto(`/live/planted/${code}`);
-    await enter(others[1], names[2], "Join");
+    await enterRoom(others[1], names[2], "Join");
     await expect(
       host.getByRole("list", { name: "Players" }).getByText(names[2]),
     ).toBeVisible();
@@ -141,7 +132,7 @@ test(
     await expect(host.getByText("Needs 4 players")).toBeVisible();
     // A room's plain address works as well: once in, the room says which game it is.
     await others[2].goto(`/live/${code}`);
-    await enter(others[2], names[3], "Join");
+    await enterRoom(others[2], names[3], "Join");
     await expect(
       others[2].getByRole("list", { name: "Players" }).getByText(names[0]),
     ).toBeVisible();

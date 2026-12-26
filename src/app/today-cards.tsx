@@ -63,7 +63,7 @@ export function TodayCards({ day, timeUps, onOver, onDayOver }: { day: number; t
         ? todayCards({
             [GAME.id]: days.offbeat.run && { over: days.offbeat.run.status === "over" },
             [SUBSTRINGS.id]: days.fragments && { over: days.fragments.status === "finished" },
-            [LETTER_VALUES.id]: days.tilt && { over: days.tilt.status === "won" },
+            [LETTER_VALUES.id]: days.tilt && { over: (days.tilt.status === "won" || days.tilt.status === "lost") },
           })
         : { cards: [], front: 0 },
     [days],

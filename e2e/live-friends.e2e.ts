@@ -4,7 +4,7 @@
 // src/live/friends.plor-app.db.test.ts's.
 import { expect as patiently, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, befriend, signInAndPick } from "./players";
+import { RUN, befriend, enterRoom, signInAndPick } from "./players";
 import { LIVE_HERE_MS } from "../src/config/tunables";
 import { localStack } from "../scripts/slot.ts";
 
@@ -40,8 +40,7 @@ test("a friend is asked into a room, sees it on the Live tab, and joins", { tag:
   await expect(card(friend)).toHaveCount(0);
 
   await page.goto("/live/biggest-fan");
-  await page.getByLabel("Your name").fill("Ann");
-  await page.getByRole("button", { name: "Make a room" }).click();
+  await enterRoom(page, "Ann", "Make a room");
   await expect(page).toHaveURL(/\/live\/[A-Z]{4}$/);
   const code = page.url().slice(-4);
   codes.push(code);
@@ -77,8 +76,7 @@ test("a friend is asked into a room, sees it on the Live tab, and joins", { tag:
 
   await card(friend).getByRole("link", { name: /^Join/ }).click();
   await expect(friend).toHaveURL(new RegExp(`/live/${code}$`));
-  await friend.getByLabel("Your name").fill("Bo");
-  await friend.getByRole("button", { name: "Join" }).click();
+  await enterRoom(friend, "Bo", "Join");
   await expect(page.getByRole("list", { name: "Players" })).toContainText("Bo");
   await invite("Here");
 });

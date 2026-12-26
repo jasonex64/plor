@@ -93,7 +93,7 @@ const waited = () => getPool().query("with p as (update private.letter_guess set
 async function plays(routes: typeof player): Promise<void> {
   const before = await routes.state();
   expect(before.body.run).toMatchObject({ status: "not_started", clue: null, target: null, given: null, values: null });
-  const open = { date: today, status: "in_progress", clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
+  const open = { date: today, status: "in_progress", top: 9, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
   expect(await routes.start()).toEqual({ status: 200, body: { ok: true, run: open } });
   const first = await routes.guess({ date: today, text: "zqzqb" });
   // Whole bodies, so a value that isn't given can't be in one unseen.

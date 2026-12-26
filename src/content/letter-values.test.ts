@@ -9,8 +9,9 @@ const valid = (): LetterValuesDay => ({
   format: 1,
   game_id: "letter-values",
   date: "2027-01-05",
-  clue: "elephants",
-  values: valuesOf((i) => (i % 9) + 1),
+  clue: "planets",
+  top: 7,
+  values: valuesOf((i) => (i % 7) + 1),
   given: ["a", "s", "t"],
 });
 
@@ -26,14 +27,15 @@ describe("checkLetterValuesDay", () => {
     ["a wrong format", { ...valid(), format: 2 }, /"format" must be 1/],
     ["another game's day", { ...valid(), game_id: "offbeat" }, /"game_id" must be "letter-values"/],
     ["a date that isn't one", { ...valid(), date: "2027-13-01" }, /calendar date/],
-    ["a word with a capital", { ...valid(), clue: "Elephants" }, /lower-case letters/],
-    ["a word too short", { ...valid(), clue: "planets" }, /8 to 10 letters/],
-    ["a word too long", { ...valid(), clue: "playgrounds" }, /8 to 10 letters/],
-    ["a word of too few different letters", { ...valid(), clue: "assesses" }, /6 different letters/],
+    ["a word with a capital", { ...valid(), clue: "Planets" }, /lower-case letters/],
+    ["a word too short", { ...valid(), clue: "plan" }, /5 to 7 letters/],
+    ["a word too long", { ...valid(), clue: "elephant" }, /5 to 7 letters/],
+    ["a word of too few different letters", { ...valid(), clue: "assets" }, /5 different letters/],
+    ["another highest value than its letters have", { ...valid(), top: 9 }, /"top" must be 7/],
     ["a letter with no value", { ...valid(), values: { ...valid().values, q: undefined } }, /every letter a to z/],
-    ["a value of 0", { ...valid(), values: { ...valid().values, q: 0 } }, /1 to 9/],
-    ["a value of 10", { ...valid(), values: { ...valid().values, q: 10 } }, /1 to 9/],
-    ["a value that isn't whole", { ...valid(), values: { ...valid().values, q: 2.5 } }, /1 to 9/],
+    ["a value of 0", { ...valid(), values: { ...valid().values, q: 0 } }, /1 to 7/],
+    ["a value of 8", { ...valid(), values: { ...valid().values, q: 8 } }, /1 to 7/],
+    ["a value that isn't whole", { ...valid(), values: { ...valid().values, q: 2.5 } }, /1 to 7/],
     ["a value for something that isn't a letter", { ...valid(), values: { ...valid().values, é: 3 } }, /every letter a to z/],
     ["two given letters", { ...valid(), given: ["a", "s"] }, /3 different letters/],
     ["a letter given twice", { ...valid(), given: ["a", "a", "s"] }, /3 different letters/],
@@ -82,18 +84,18 @@ describe("drawLetterValuesDay", () => {
       expect(work).toBeGreaterThanOrEqual(LETTER_VALUES_DAY.everydayFloor);
       for (const v of Object.values(drawn.day.values)) seen.add(v);
     }
-    expect([...seen].sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect([...seen].sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
   }, 30_000);
 
   it("counts neither the day's word nor its anagrams as words that work", () => {
     // Anagrams of each other are always worth the same, so counting them would make each a day's word.
-    const anagrams = Array.from({ length: LETTER_VALUES_DAY.everydayFloor + 1 }, (_, i) => "triangle".slice(i % 8) + "triangle".slice(0, i % 8));
+    const anagrams = Array.from({ length: LETTER_VALUES_DAY.everydayFloor + 1 }, (_, i) => "planets".slice(i % 7) + "planets".slice(0, i % 7));
     expect(drawLetterValuesDay("seed", "2027-01-05", anagrams)).toBeNull();
   });
 
   it("never draws a listed word as the day's word", () => {
     // The only word long enough is on LDNOOBW's list; with it refused, nothing can be drawn.
-    expect(drawLetterValuesDay("seed", "2027-01-05", ["bestiality", ...WORDS.filter((w) => w.length < 8)])).toBeNull();
+    expect(drawLetterValuesDay("seed", "2027-01-05", ["bimbos", ...WORDS.filter((w) => w.length < 5)])).toBeNull();
   });
 
   it("draws nothing from no words", () => {

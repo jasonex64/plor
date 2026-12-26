@@ -88,6 +88,9 @@ describe("a day of Tilt", () => {
     expect(await listed(ahead)).toEqual({ date: ahead, clue: day.clue, target, given, started: false, filled: false });
     const key = await admin.query("select letter_values from private.letter_values_key where puzzle_date = $1::date", [ahead]);
     expect(key.rows[0].letter_values).toEqual(day.values);
+    // What a player's notes go up to.
+    const kept = await admin.query("select content -> 'top' as top from private.puzzle where game_id = 'letter-values' and puzzle_date = $1::date", [ahead]);
+    expect(kept.rows[0].top).toBe(7);
   });
 
   it("answers 400 for a date that isn't one, and 422 naming what's wrong with a day", async () => {
@@ -95,7 +98,7 @@ describe("a day of Tilt", () => {
     const { day } = await drawn(ahead);
     const res = await approveDay({ day: { ...day, values: { ...day.values, a: 12 } } });
     expect(res.status).toBe(422);
-    expect((await res.json()).problems).toEqual(["every value must be a whole number, 1 to 9"]);
+    expect((await res.json()).problems).toEqual(["every value must be a whole number, 1 to 7"]);
   });
 
   it("answers 409 for a day that has started, and one that's over", async () => {

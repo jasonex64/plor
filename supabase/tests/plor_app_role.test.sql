@@ -145,6 +145,8 @@ select is(pg_temp.grants('plor_app'), array[
   'private.judge_word(uuid,date,text,text,text) execute',
   'private.keep_live_suggestions(text[],text[]) execute', 'private.keep_reported_comment(uuid,bigint) execute',
   'private.letter_guess select',
+  -- A run's most guesses (28j), a plain number, as the status views plor_app evaluates read it.
+  'private.letter_guess_limit() execute',
   'private.letter_values_answer(uuid,date) execute',
   -- Misses are read by the app; one is logged only through private.record_miss (M13 13b).
   -- The admin's review of a researched list (M23 23b-2): four writes and one read, each refusing a non-admin; the two

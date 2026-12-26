@@ -186,3 +186,14 @@ export async function sharedLink(page: Page, button: Locator): Promise<string> {
 export async function sent(page: Page, path: "/api/comments" | "/api/comments/delete" | "/api/reactions"): Promise<void> {
   await page.waitForResponse((r) => new URL(r.url()).pathname === path && r.request().method() === "POST" && r.ok());
 }
+
+// Types a name and presses a live game's Make a room or Join. Typed again until it is kept: what is typed before the page
+// has started up is lost, and a signed-in player's own name can land in the field while another is being typed.
+export async function enterRoom(page: Page, name: string, go: string): Promise<void> {
+  await expect(async () => {
+    await page.getByLabel("Your name").fill(name);
+    await expect(page.getByRole("button", { name: go })).toBeEnabled();
+    await expect(page.getByLabel("Your name")).toHaveValue(name);
+  }).toPass();
+  await page.getByRole("button", { name: go }).click();
+}

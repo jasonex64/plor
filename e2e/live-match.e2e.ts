@@ -4,7 +4,7 @@
 // state is read from the database only to know whose turn it is. The rules are src/live/favorites/'s own tests'.
 import { expect as patiently, test, type Browser, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, signInAndPick, pick } from "./players";
+import { RUN, enterRoom, signInAndPick, pick } from "./players";
 import { LIVE_HERE_MS } from "../src/config/tunables";
 import type { Match } from "../src/live/favorites/match";
 import { localStack } from "../scripts/slot.ts";
@@ -33,18 +33,9 @@ async function friend(browser: Browser, address: string, still = false): Promise
   await from(page, address);
   return page;
 }
-// Typed again until it is kept: what is typed before the page has started up is lost.
-async function enter(page: Page, name: string, go: string): Promise<void> {
-  await expect(async () => {
-    await page.getByLabel("Your name").fill(name);
-    await expect(page.getByRole("button", { name: go })).toBeEnabled();
-    await expect(page.getByLabel("Your name")).toHaveValue(name);
-  }).toPass();
-  await page.getByRole("button", { name: go }).click();
-}
 async function makeRoom(page: Page, name: string): Promise<string> {
   await page.goto("/live/biggest-fan");
-  await enter(page, name, "Make a room");
+  await enterRoom(page, name, "Make a room");
   await expect(page).toHaveURL(/\/live\/[A-Z]{4}$/);
   const code = page.url().slice(-4);
   codes.push(code);
@@ -52,7 +43,7 @@ async function makeRoom(page: Page, name: string): Promise<string> {
 }
 async function join(page: Page, code: string, name: string): Promise<void> {
   await page.goto(`/live/${code}`);
-  await enter(page, name, "Join");
+  await enterRoom(page, name, "Join");
   await expect(page.getByRole("button", { name: "Leave the room" })).toBeVisible();
 }
 

@@ -216,6 +216,7 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   await expect(guesses(page)).toHaveCount(5);
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
   await expect(game(page).getByText(/free miss/)).toHaveCount(0);
+  await expect(game(page).getByText("15 guesses left", { exact: true })).toBeVisible();
 
   await letter(page, "z").click();
   const marks = game(page).getByRole("group", { name: "Notes for z" });
@@ -240,6 +241,45 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   await page.reload();
   await expect(guesses(page).last()).toHaveText(kept);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Z 5", { exact: true })).toBeVisible();
+});
+
+// The last guess (28j), with nineteen made already.
+test("the last guess ends the run, for no points, and shows what every letter was worth", { tag: "@visual" }, async ({ page }, info) => {
+  await addDay();
+  const name = `tiltx${info.project.name[0]}`;
+  await page.goto("/");
+  await signInAndPick(page, name);
+  await page.goto(LETTER_VALUES.path);
+  await start(page).click();
+  await expect(page.getByLabel("Your word")).toBeVisible();
+  const { rows } = await ADMIN.query<{ id: string }>("select id from auth.users where email = $1", [`${RUN}-${name}@example.test`]);
+  for (let n = 1; n <= 19; n++) await ADMIN.query(GUESSED, [rows[0].id, today, n, "b".repeat(n + 8), (n + 8) * 2]);
+  await waited();
+  await page.reload();
+  await expect(guesses(page)).toHaveCount(19);
+  await expect(game(page).getByText("1 guess left", { exact: true })).toBeVisible();
+  await expect(game(page).getByText("★ 300 points")).toBeVisible();
+
+  await guess(page, "zqzqb");
+  await expect(game(page).getByRole("status")).toHaveText("zqzqb weighs 30, too high. Out of guesses. Here is what every letter was worth.");
+  await expect(guesses(page)).toHaveCount(20);
+  await expect(game(page).getByText("★ 0 points")).toBeVisible();
+  await expect(game(page).getByText(/guess(es)? left/)).toHaveCount(0);
+  await expect(page.getByLabel("Your word")).toHaveCount(0);
+  await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Q 9", { exact: true })).toBeVisible();
+  expect(await lowInBoth(page)).toEqual(NONE_LOW);
+  await expectFlat(look(page));
+  expect(await sideways(page)).toBe(0);
+  const done = game(page).getByRole("button", { name: "Done", exact: true });
+  await expect(done).toBeFocused();
+  await done.click();
+  await expect(page.getByRole("button", { name: "Share", exact: true })).toBeVisible();
+
+  // Finished on Today as well.
+  await page.goto("/");
+  await expect(game(page).getByText("Out of guesses", { exact: true })).toBeVisible();
+  await expect(game(page).getByText("0 points", { exact: true })).toBeVisible();
+  await expect(game(page).getByRole("link", { name: "Result", exact: true })).toBeVisible();
 });
 
 // What the totals already tell (28h): "zqzqb" less "zqqz" is B, though Z and Q aren't known; then "zan", whose A and N are given, is
@@ -500,7 +540,7 @@ test("a guess that is slow, sent twice, too quick, or fails, or whose run is gon
   // The next day in the same page, which the app keeps when the player leaves it: a new win has its own Done. The day is
   // changed in the server's answers, as the database's can't be.
   const tomorrow = "2099-01-01";
-  const next = { date: tomorrow, status: "in_progress", clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
+  const next = { date: tomorrow, status: "in_progress", top: 9, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
   await page.route("**/api/letter-values", (route) => route.fulfill({ json: { ok: true, run: next } }));
   await page.unroute("**/api/letter-values/guess");
   await page.route("**/api/letter-values/guess", (route) => route.fulfill({ json: { ok: true, outcome: "counted", run: { ...next, status: "won", guesses: [{ word: "zqa", total: 16, revealed: null }], values: VALUES } } }));

@@ -33,7 +33,8 @@ test("a drop-down opens, moves, picks and closes, by mouse and by keyboard", { t
   await button.click();
   await expect(options).toHaveText(["First", "Second With a line under it", "Third", "New one"]);
   await expect(options.first()).toHaveAttribute("aria-selected", "true");
-  for (const option of await options.all()) expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // Its laid-out height: the list is still sliding down, and a box measured on the way can come out a hair under (43.99997).
+  for (const option of await options.all()) expect(await option.evaluate((el) => (el as HTMLElement).offsetHeight)).toBeGreaterThanOrEqual(44);
   await expect(options.last()).toBeInViewport({ ratio: 1 });
   await options.nth(1).click();
   await expect(list).toHaveCount(0);

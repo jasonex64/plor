@@ -1,6 +1,6 @@
 # M28 — Game 3: Tilt, the letter-values game
 
-**Status:** 28i, every paid miss reveals a letter (answer 20), is built 2026-12-25 and merges once checks pass (answer 21), with one migration that replaces the text of one function. Next: 28j, a cap of 20 guesses and easier days (answers 21 and 22). Before it: 28h, letters worked out from the totals, given letters as blocks and a bird that looks around (answers 16 to 19), is built and merged (#403, 2026-12-25; answer 19), with one migration. Before it: 28g, sounds (answers 13 to 15), is built and merged (#373, 2026-12-25; the human, on a card: "Yes, merge when green"); no migration. Before it: done with 28f, five free misses and then a letter revealed by each (answer 12), built 2026-12-25; its migration goes to the hosted database before its PR merges. 28e, the screen's polish (answers 10 and 11), is merged (#357; the human, 2026-12-24: "yes"). Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else) is merged (#356, 2026-12-24; the human, on a card: "Yes, merge after my db push", live board included), with its three migrations on the hosted database first. The game shows on each day an admin draws and approves.
+**Status:** 28j, a limit of 20 guesses and easier days (answers 21 and 22), is built 2026-12-25 and waits for the human's word to merge, with one migration (one new function, four functions and two views replaced, one grant). Before it: 28i, every paid miss reveals a letter (answer 20), is built and merged (#416, 2026-12-25; answer 21), with one migration. Before it: 28h, letters worked out from the totals, given letters as blocks and a bird that looks around (answers 16 to 19), is built and merged (#403, 2026-12-25; answer 19), with one migration. Before it: 28g, sounds (answers 13 to 15), is built and merged (#373, 2026-12-25; the human, on a card: "Yes, merge when green"); no migration. Before it: done with 28f, five free misses and then a letter revealed by each (answer 12), built 2026-12-25; its migration goes to the hosted database before its PR merges. 28e, the screen's polish (answers 10 and 11), is merged (#357; the human, 2026-12-24: "yes"). Approved 2026-12-24 with the name Tilt, security change included (answer 8). 28a (making and approving a day) is merged (#352, 2026-12-24). 28b (a run: judging, routes, points) is merged (#354, 2026-12-24; the human, on a card: "Yes, merge when green"). 28c (the screen, at `/play3`) is merged (#355, 2026-12-24; the human, on a card: "Yes, merge when green"). 28d (everywhere else) is merged (#356, 2026-12-24; the human, on a card: "Yes, merge after my db push", live board included), with its three migrations on the hosted database first. The game shows on each day an admin draws and approves.
 
 ## Goal
 A third daily game: every letter has a secret value, and the player wins by finding a word worth the same as the day's word.
@@ -127,7 +127,7 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 
 ## Design (Claude's, approved 2026-12-24, answer 8)
 ### A day
-- Format 1 of `game_id` `letter-values`, as drawn: `format`, `game_id`, `date`, `clue` (the day's word), `values` (a to z, each 1 to 9), `given` (3 letters). Approval stores it in two places (28a, Source diff): `private.puzzle` holds `clue`, `target` and the given letters with their values; `private.letter_values_key` holds all 26 values.
+- (28j changed the numbers here and under "A run": see "A limit, and easier days".) Format 1 of `game_id` `letter-values`, as drawn: `format`, `game_id`, `date`, `clue` (the day's word), `values` (a to z, each 1 to 9), `given` (3 letters). Approval stores it in two places (28a, Source diff): `private.puzzle` holds `clue`, `target` and the given letters with their values; `private.letter_values_key` holds all 26 values.
 - The word: everyday (the dictionary's own mark), 8 to 10 letters, at least 6 different ones. A draw with fewer than 50 everyday words that open it is thrown away and drawn again.
 - **Days never touch the repo.** The repo is public, and a day's values are its whole answer. An admin presses Draw on `/admin/puzzles`, sees the word, its total, the given letters and how many everyday words open it, then approves; the values sit behind a tap, so the human can play too. The draw is a pure function of a random seed, so tests replay it exactly. This differs from "Puzzle drafting" (files in a PR) and needs its own DECISIONS entry for this game.
 
@@ -175,6 +175,16 @@ Expected before measuring: about 2 to 4% of everyday words match a day's total b
 - **The rule:** a letter of the missed word no total tells, as before; with none, a common letter from outside it (`FREQUENT` in `src/content/letter-values.ts`, the list the given letters come from); with none, any other. Only a run that knows all 26 gets none.
 - **Measured for the other two questions** (bots, SCOWL words, not real players; `docs/research/m28/shortcuts-sim.py`): swapping one letter of the day's word hits 11% of the time against 2.5% for any word, and six such tries win 34% of days; random words average 455 points, and 341 if the floor were 50.
 
+### A limit, and easier days (28j; Claude's design for answers 21 and 22)
+- **Who uses it / what breaks without it:** every player. Without the limit, typing words at random always pays 250 in the end; without the easier days the average player is put off by totals like 57.
+- **The limit:** the 20th counted guess ends the run, won or not. Out of guesses: 0 points, every letter's value shown, Share and the comments open, and the day counts as finished for the streak's rewards, the boards and the live board, as a Fragments run with no word found does. A refused word uses none.
+- **On the screen:** once the free misses are gone, "15 guesses left" counts down in their place.
+- **A win pays 300 at least now** (guess 20). The floor of 250 stays in the code for wins made before the limit.
+- **A run past 20 guesses when it goes live** is over at once; a win already made keeps its points.
+- **A day:** letters worth 1 to 7, and a day's word of 5 to 7 letters with 5 different ones (was 8 to 10, with 6). A shorter word is what lowers the total most.
+- **A day says its highest value** (`top`), so notes offer 1 to 7. A day approved before 28j has none and offers 1 to 9: those stay as they are until an admin drafts them again.
+- **Measured** (bots, not players; `docs/research/m28/easier-sim.py`, 400 days a row; Evidence, 28j). One-letter swaps of the day's word, left alone on purpose (answer 22), hit more often on such days: 14% of the time against 11%, and six of them win 54% of days against 34% (`shortcuts-sim.py` with 28j's values and word lengths).
+
 ### Security change (approved, answer 8)
 One table of guesses for players and its twin for guests (`plor_app` reads and adds, never changes or deletes, except the existing deletion of guest runs), and the functions that judge a guess, which alone read the secret values.
 
@@ -188,6 +198,8 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 
 ## Acceptance criteria
 - [x] 28i: each miss after the free ones reveals a letter not known yet, one of its own first, then a common one, until all 26 are known (SQL and db tests).
+- [x] 28j: the 20th counted guess ends a run for a player and a guest, for 0 points when it isn't a win, with the values shown; a 21st is refused; the run counts as finished everywhere (SQL, db and e2e tests).
+- [x] 28j: a drawn day's letters are worth 1 to 7 and its word has 5 to 7 letters; a day approved before keeps notes to 9 (unit and db tests).
 - [x] 28h: a letter the totals give away shows its real value, says so once, can't be noted, and survives a reload; two letters unknown tell nothing (unit and e2e tests). A paid miss never reveals a letter the totals tell (SQL and db tests). The bird idles while the board waits, not while a word is typed, and not with Reduce motion on (e2e tests).
 - [x] 28g: each letter typed knocks once, each block knocks as it lands at the same moments whatever the word weighs, the board creaks when it tips and not for a win, and the speaker turns it all off, still off after a reload (unit and e2e tests).
 - [x] 28f: five misses cost nothing and reveal nothing; each after them costs 50, down to the floor, and reveals one new letter of its word when it has one, the same for a player and a guest; no other value shows before a win (SQL, db and e2e tests).
@@ -206,11 +218,11 @@ One table of guesses for players and its twin for guests (`plor_app` reads and a
 ## Numbers
 | Value | Used for | Origin |
 |---|---|---|
-| 1 to 9 | A letter's value | human, 2026-12-24, answer 3 |
+| 1 to 7 (1 to 9 before 28j) | A letter's value | human, 2026-12-25, answer 21; before, 2026-12-24, answer 3 |
 | 3 given, at least 1 vowel | The start | human, 2026-12-24, answer 3 and the idea |
 | 18 common letters (`etaoinshrdlucmfwyp`) | The given letters besides the vowel come from these | Claude, as simulated: a given Q or X helps nobody |
-| No limit | Guesses | human, 2026-12-24, answer 2 |
-| 8 to 10 letters, 6 different | The day's word | Claude, as simulated; approved, answer 8 |
+| 20 (no limit before 28j) | Guesses | human, 2026-12-25, answer 22; before, 2026-12-24, answer 2 |
+| 5 to 7 letters, 5 different (8 to 10, 6 before 28j) | The day's word | Claude, as simulated for answer 21; before, approved, answer 8 |
 | 50 everyday words | A day's floor | Claude, a third of the lowest simulated day (145); approved, answer 8 |
 | 0.5 s | Wait between guesses | Fragments' (human, 2026-11-06: "0.5 seconds"); approved here, answer 8 |
 | 100 | Tries at one draw before it gives up | Claude, 28a: every simulated day passed the floor on its first try, so only a missing word list gets there |
@@ -242,6 +254,8 @@ One PR each:
 
 9. **28i, every paid miss reveals** (answer 20) → verify: `letter_values_runs.test.sql` and the db tests.
 
+10. **28j, a limit and easier days** (answers 21 and 22) → verify: `letter_values_runs.test.sql`, the db tests, `src/content/letter-values.test.ts` and `e2e/tilt.e2e.ts`.
+
 The game stays hidden from players until 28d is merged and a day is approved.
 
 ## Removes
@@ -258,6 +272,8 @@ The game stays hidden from players until 28d is merged and a day is approved.
 28h: `private.letter_to_reveal` as it was, for one that also takes the words; the "is worth" text under the word box; the given letters' flat chips and their measures in `toy.tsx`; `letterValue` no longer looks through the guesses itself.
 
 28i: the rule that a miss with no letter of its own left reveals none.
+
+28j: unlimited guesses, `VALUES` (now `valuesTo`, by the day), and "down to 250" in How to play.
 
 28f: nothing; the points' rule and the two judges are replaced in place.
 
@@ -372,6 +388,27 @@ Run 2026-12-25 in the cloud container, on a local stack with every migration:
 - `letter_values_runs.test.sql`: 70 passed; 8 of the new or changed checks failed first without the migration. `letter-values.plor-app.db.test.ts`: 15 passed.
 - `npm test`: 4012 passed. `npm run lint` and `npx tsc --noEmit`: clean.
 
+### 28j
+Before building, `docs/research/m28/easier-sim.py` (400 days a row, under 28i's rules):
+
+| Values | The day's word | Total: middle, 90% under | Careful bot: middle guess, average points | Casual bot: middle guess, average points |
+|---|---|---|---|---|
+| 1 to 9 | 8 to 10 letters (before) | 43, 56 | 7, 921 | 12, 761 |
+| 1 to 7 | 8 to 10 | 35, 45 | 6, 942 | 11, 789 |
+| 1 to 9 | 5 to 7 | 31, 41 | 6, 941 | 11, 793 |
+| 1 to 7 | 5 to 7 (built) | 25, 32 | 5, 957 | 9, 830 |
+| 1 to 7 | 6 to 8 | 27, 37 | 6, 951 | 9, 835 |
+| 1 to 5 | 5 to 7 | 19, 24 | 4, 978 | 7, 875 |
+
+- Neither bot ran out of 20 guesses more than 1 day in 200 on any row. Real players will do worse than bots.
+- Asking for 1,000 everyday words that work instead of 50 changed little (5 and 9 guesses), so the floor stays.
+
+Run 2026-12-25 in the cloud container, on a built app and a local stack with every migration:
+- `npm run test:sql`: every file passed; `letter_values_runs.test.sql`, 80 tests. 6 of its new ones, and the db test of the last guess for a player and a guest, failed first without the migration.
+- `npm test`: 4025 passed. `npm run lint` and `npx tsc --noEmit`: clean. The Tilt, admin and fill-in db tests passed.
+- `e2e/tilt.e2e.ts`, `letter-values-days.e2e.ts` and `draft-week.e2e.ts` at 1280 × 720: 13 passed; the guest test can't pass here, where Cloudflare's bot check is blocked, and CI runs it. The four tests that changed also at 390 × 844.
+- Looked at on both sizes.
+
 ## Review
 28a, by the `reviewer` agent, 2026-12-24, on `fa68205d`: no defect found in the code.
 - Blocking findings and how each was fixed: the key table and `private.everyday_words` were written up as covered by answer 8, which names neither; now marked as added after it and put to the human with the merge. The PR's title and text still described a docs-only ticket; rewritten.
@@ -405,6 +442,10 @@ Run 2026-12-25 in the cloud container, on a local stack with every migration:
 - Blocking findings and how each was fixed: the Source diff had no row for the reveal being only one of the missed word's letters, and none when all are known; added.
 - Fixed though not blocking: How to play and a criterion promised a letter every time; two SQL checks that could pass with the rule broken; the simulation's script wasn't in the repo; three stale lines.
 - Deferred to ROADMAP "Next revision": two items, For M28, 28f.
+
+28j, by the `reviewer` agent, 2026-12-25, on the uncommitted diff: no wrong behaviour found in the code or the migration.
+- Blocking finding and how it was fixed: no test had a run longer than the limit, which runs from before it can be; added, a loss and a win on guess 25.
+- Known and left: a run of 20 or more misses from before the limit counts as finished once it is live, so its day can pay its dabloons; a guest can see the values after 20 guesses and then play on an account, as a guest's win already allowed; a page left open across the switch doesn't know a lost run.
 
 28i, by the `reviewer` agent, 2026-12-25, on the uncommitted diff: the rule, grants and player text found right.
 - Blocking findings and how each was fixed: this ticket had no Evidence, no Source diff change and no script for the measured numbers; added.

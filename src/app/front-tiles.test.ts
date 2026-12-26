@@ -29,6 +29,12 @@ describe("the front page's tiles", () => {
     expect(front).toBe(0);
   });
 
+  it("a run of Tilt out of guesses is finished too, with its 0", () => {
+    const { tiles, front } = frontTiles({ offbeat: offbeat("over", 30), fragments: fragments("not_started"), tilt: tilt("lost") });
+    expect(tiles[2]).toEqual({ game: LETTER_VALUES, state: "done", points: 0 });
+    expect(front).toBe(1);
+  });
+
   it("leave out a game with no day, and take the date and the reset from what is there", () => {
     const { tiles, front, date, msToReset } = frontTiles({ offbeat: { run: null, msToReset: 9000 }, fragments: null, tilt: tilt("not_started") });
     expect(tiles.map((t) => t.game)).toEqual([LETTER_VALUES]);
