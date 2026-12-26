@@ -84,7 +84,7 @@ After playing the third version (2026-12-26, "i guess this is just the mock and 
 
 ## Out of scope
 - Anything in the app, and rooms of 16: rooms are capped at 8 by the database (one of eight colours a seat, `20261225020000_live_rooms.sql`), so 47b needs a migration, proposed to the human first.
-- The final drawings. The mock's mascots and arena are placeholders.
+- The final arena; the mock's is a placeholder. The mascots are final: the human's 25, in `docs/research/mocks/47a/mascots.webp`.
 
 ## Numbers
 Every value is in `N`, `docs/research/mocks/47a/rules.js`.
@@ -142,7 +142,7 @@ From the third version: the trap's block (now the steel perk), the copycats perk
 | "using like the rarity system" | rare words pay only with an upgrade, a quest or a rarity bounty | after playing it, rarity pay made guessing the king pointless |
 | "maybe you can shield yourself", and a trap word of Claude's | the shield as asked; the trap is on a bounty, not a word | after playing it: a king with a known bounty would need two traps |
 | "guess a number [...] whoever's closest" | the same, on a wheel whose ends meet | the human saw that the middle would be the better pick |
-| "make 20 so that ppl have a few more options" | 16 mascots in the mock, from the first sheet | the 20 aren't drawn yet, and which are in the cast is being settled with the drawings |
+| "make 20 so that ppl have a few more options" | 25 mascots, and no separate king drawing: a king wears a tilted crown | the human picked the 25 on 2026-12-26 ("lck it there") and said "a tilted crown on their profile is enough" |
 
 ## Evidence
 47a, 2026-12-26:

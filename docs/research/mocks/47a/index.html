@@ -19,19 +19,19 @@ button.quiet{background:var(--sand)}
 button[aria-pressed=true]{background:var(--teal);color:#fff}
 :focus-visible{outline:4px solid #4aa3ff;outline-offset:2px}
 input,select{width:100%;min-height:48px;padding:8px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-family:inherit;font-weight:800}
-.av{display:block;width:var(--s,48px);height:var(--s,48px);border-radius:50%;border:3px solid var(--ink);background:url(mascots.webp) calc(var(--c)*100%/7) calc(var(--r)*100%)/800% 200%;flex:none;position:relative}
-.av.crowned::after{content:"";position:absolute;left:42%;top:-24%;width:62%;height:48%;transform:rotate(20deg);background:var(--crown) center/contain no-repeat}
+.av{display:block;width:var(--s,48px);height:var(--s,48px);border-radius:50%;border:3px solid var(--ink);background:url(mascots.webp) calc(var(--c)*25%) calc(var(--r)*25%)/500% 500% border-box;flex:none;position:relative}
+.av.crowned::after{content:"";position:absolute;right:-9%;top:-13%;width:46%;aspect-ratio:80/62;transform:rotate(24deg);background:var(--crown) center/contain no-repeat}
 
 /* the lobby */
 #lobby{height:100%;overflow:auto;background:var(--night)}
 #lobby .poster{position:relative;height:min(32vh,300px);overflow:hidden;border-bottom:4px solid var(--ink)}
 #lobby .poster>svg{position:absolute;inset:0;width:100%;height:100%}
 #lobby h1{position:absolute;inset:auto 0 18px;text-align:center;color:var(--gold);font-size:clamp(46px,13vw,104px);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
-#lobby .poster .av{position:absolute;left:50%;top:12%;--s:clamp(76px,14vh,120px);margin-left:calc(var(--s)/-2)}
+#lobby .poster .av{position:absolute;left:50%;top:4%;--s:clamp(76px,14vh,120px);margin-left:calc(var(--s)/-2)}
 #lobby .in{background:var(--cream);min-height:62%;padding:22px max(16px,calc(50vw - 520px)) 40px;display:grid;gap:22px}
 #lobby .how{font-size:17px;max-width:62ch}
-#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
-#pick button{padding:4px;background:none;border-color:transparent;box-shadow:none;display:grid;justify-items:center;gap:3px;font:800 14px/1.1 Nunito,sans-serif}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px 2px}
+#pick button{padding:4px 0;letter-spacing:-.3px;background:none;border-color:transparent;box-shadow:none;display:grid;justify-items:center;gap:3px;font:800 13px/1.1 Nunito,sans-serif}
 #pick .av{--s:50px}
 #pick button[aria-pressed=true]{background:var(--gold);border-color:var(--ink);color:var(--ink)}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}

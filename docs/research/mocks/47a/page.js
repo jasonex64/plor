@@ -1,6 +1,6 @@
 { // The Overthrown mock's page: one human against bots. Every rule is in rules.js; this file only asks, shows and moves.
 const R = globalThis.Overthrown, B = globalThis.OverthrownBots, C = globalThis.OverthrownContent;
-const NAMES = ["Frog", "Toast", "Ghost", "Cactus", "Egg", "Cat", "Cone", "Mushroom", "Shark", "Garlic", "Potato", "Blob", "Duck", "Rock", "Goose", "Toaster"];
+const NAMES = ["Egg", "Slime", "Toast", "Mushroom", "Potato", "Frog", "Rock", "Toaster", "Duck", "Cat", "Bomb", "Corn", "Milk", "Bear", "Sushi", "Noodles", "Cheese", "Cone", "Octopus", "Moon", "TV", "Washer", "Fishbowl", "Sock", "Volcano"];   // in the order of mascots.webp, 5 by 5
 const CURSES = {
   letter: ["No ", "The king can't use these letters. One more every round they survive"],
   must: ["Letter combo", "The king's answer needs two set letters in a row, new ones every round"],
@@ -15,7 +15,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const L = 'stroke="#17122b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
 const uri = (svg) => `url('data:image/svg+xml,${encodeURIComponent(svg)}')`;
 const ns = 'xmlns="http://www.w3.org/2000/svg"';
-document.documentElement.style.setProperty("--crown", uri(`<svg ${ns} viewBox="0 0 80 60"><path d="M10 52 5 16l20 14L40 6l15 24 20-14-5 36z" fill="#ffc22e" ${L}/><circle cx="40" cy="42" r="5" fill="#ef4444"/></svg>`));
+document.documentElement.style.setProperty("--crown", uri(`<svg ${ns} viewBox="0 0 80 62"><path d="M11 55 5 17l20 14L40 6l15 25 20-14-6 38z" fill="#ffc22e" stroke="#000" stroke-width="6" stroke-linejoin="round"/></svg>`));
 const icon = (body) => `<svg viewBox="0 0 60 60" aria-hidden="true">${body}</svg>`;
 const ICONS = {
   trap: icon(`<path d="M4 14h52v8L47 34l-8-11-9 12-9-12-8 11L4 22zM4 52h52v-7l-9-10-8 9-9-9-9 9-8-9-9 10z" fill="#aab3c8" stroke="#17122b" stroke-width="4" stroke-linejoin="round"/>`),
@@ -62,7 +62,7 @@ const kings = (mid) => both(m.kings.map((k) => k.p), mid);
 const word = (i) => list[i][0];
 function av(p, size, crowned = false) {
   const f = faces[p];
-  return `<i class="av${crowned ? " crowned" : ""}" style="--c:${f % 8};--r:${f >> 3};--s:${size}px"></i>`;
+  return `<i class="av${crowned ? " crowned" : ""}" style="--c:${f % 5};--r:${Math.floor(f / 5)};--s:${size}px"></i>`;
 }
 
 // --- the stage ---
@@ -870,10 +870,10 @@ function lobby() {
 function choose(i) {
   mascot = i;
   document.querySelectorAll("#pick button").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
-  $("face").style.cssText = `--c:${i % 8};--r:${i >> 3}`;
+  $("face").style.cssText = `--c:${i % 5};--r:${Math.floor(i / 5)}`;
 }
 document.querySelector(".poster").insertAdjacentHTML("afterbegin", ARENA);
-$("pick").innerHTML = NAMES.map((n, i) => `<button type="button"><i class="av" style="--c:${i % 8};--r:${i >> 3}"></i>${n}</button>`).join("");
+$("pick").innerHTML = NAMES.map((n, i) => `<button type="button"><i class="av" style="--c:${i % 5};--r:${Math.floor(i / 5)}"></i>${n}</button>`).join("");
 document.querySelectorAll("#pick button").forEach((b, i) => b.addEventListener("click", () => choose(i)));
 $("players").innerHTML = Array.from({ length: R.N.players[1] - R.N.players[0] + 1 }, (_, i) => `<option${i + R.N.players[0] === 8 ? " selected" : ""}>${i + R.N.players[0]}`).join("");
 $("quit").addEventListener("click", () => { if (lesson) begin(); else lobby(); });
@@ -882,10 +882,10 @@ function begin() {
   const players = +$("players").value, seed = parseInt($("seed").value, 10) || 1, as = $("as").value;
   lesson = false; $("quit").textContent = "Leave"; $("learn").checked = false;   // once is enough
   me = 0; pace = +$("pace").value;
-  faces.splice(0, faces.length, mascot, ...NAMES.map((_, i) => i).filter((i) => i !== mascot).slice(0, players - 1));
   m = R.newMatch({ players, seed, rounds: +$("rounds").value, topics: Object.keys(C.lists).filter((t) => !C.strict.includes(t)), kings: as === "spin" ? [] : [0, 1, 2].slice(as === "king" ? 0 : 1).slice(0, R.thrones(players)) });
   const draw = { r: seed };
   kinds = m.score.map(() => R.shuffle(draw, Object.values(B.STYLES))[0]);
+  faces.splice(0, faces.length, mascot, ...R.shuffle(draw, NAMES.map((_, i) => i).filter((i) => i !== mascot)).slice(0, players - 1));
   match();
 }
 $("go").addEventListener("click", () => { if ($("learn").checked) tutorial(); else begin(); });
