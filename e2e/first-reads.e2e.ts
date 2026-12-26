@@ -78,9 +78,17 @@ test("at the reset Today starts again with nothing of the day before", async ({ 
 
 // A stylesheet that brings a font of its own makes Chromium load every font again, the site's too, and a page that slides in waits for
 // that. So the looks' fonts are all declared up front (src/app/look-fonts.ts), and going round the pages loads each at most once.
-test("going from page to page never loads the site's font again", async ({ page }) => {
+test("going from page to page never loads the site's font again", async ({ page, browser }) => {
+  // Signed in through another window: the signed-out front page shows Live's tiles too (M27 27c), and this window must not
+  // have that tile's font yet, or the check below that the event is heard has nothing to hear.
+  const door = await browser.newContext();
+  const entry = await door.newPage();
+  await entry.goto("/");
+  await signInAndPick(entry, "fonts");
+  await expect(entry.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
+  await page.context().addCookies(await door.cookies());
+  await door.close();
   await page.goto("/");
-  await signInAndPick(page, "fonts");
   await expect(page.locator("[data-loading]:visible")).toHaveCount(0);
   await page.evaluate(async () => {
     await document.fonts.ready;

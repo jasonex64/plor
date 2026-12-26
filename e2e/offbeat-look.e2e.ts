@@ -99,15 +99,24 @@ const kept = (page: Page, prompt: string, points: number, count: string, button:
   page.getByRole("button", { name: "Back to Today" }),
 ];
 
-test("Speed Dial's start card and result wear the album and its play screen the radio, light and dark, a lamp lit at 100, 175 and 250 points, a station for each answer and nothing covered", { tag: "@visual" }, async ({ page }) => {
+test("Speed Dial's start card and result wear the album and its play screen the radio, light and dark, a lamp lit at 100, 175 and 250 points, a station for each answer and nothing covered", { tag: "@visual" }, async ({ page, browser }) => {
   test.slow();
   await page.emulateMedia({ colorScheme: "light" });
   const fonts = new Set<string>();
   page.on("request", (request) => {
     if (request.resourceType() === "font") fonts.add(request.url());
   });
+  // Signed in through a page of its own, and the session carried over: the signed-out front page draws the live games'
+  // tiles in Gochi Hand (M27 27c; src/app/live-games.tsx), the same file as this look's font, and the count below is of
+  // what Today and Offbeat's screens ask for.
+  const door = await browser.newContext();
+  const entry = await door.newPage();
+  await entry.goto("/");
+  await signInAndPick(entry, "og");
+  await expect(entry.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
+  await page.context().addCookies(await door.cookies());
+  await door.close();
   await page.goto("/");
-  await signInAndPick(page, "og");
   await expect(page.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
   // Today has asked for no font of the look's: the band of the card there wears the look in the app's own font (20o-3).
   await page.evaluate(() => document.fonts.ready);
