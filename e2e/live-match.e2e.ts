@@ -85,9 +85,9 @@ function wrongs(page: Page): Promise<string[]> {
       for (const { e: other, r: o } of seen.slice(i + 1))
         if (!e.contains(other) && !other.contains(e) && r.left < o.right - over && r.right > o.left + over && r.top < o.bottom - over && r.bottom > o.top + over) out.push(`${e.textContent} over ${other.textContent}`);
     });
-    // Every answer but the hand's, whose cards show theirs down their edge when they lie close.
+    // Every answer, the hand's too.
     for (const box of document.querySelectorAll<HTMLElement>("[class*=cAns]")) {
-      if (box.closest("[aria-label='Your hand']") || !box.clientHeight) continue;
+      if (!box.clientHeight) continue;
       const words = box.firstElementChild as HTMLElement;
       if (words.scrollWidth > words.clientWidth + over || words.offsetHeight > box.clientHeight + over) out.push(`cut off: ${words.textContent}`);
       if (parseFloat(getComputedStyle(box).fontSize) < 11) out.push(`too small: ${words.textContent}`);

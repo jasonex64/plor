@@ -1,6 +1,6 @@
 # M36 36d — Planted: new characters and a new layout
 
-**Status:** in review
+**Status:** done, merged on the human's "yes go ahead and merge" (2026-12-26)
 
 ## Goal
 Planted's players become drawn characters, and every screen is laid out around the newspaper.
@@ -19,7 +19,7 @@ Planted's players become drawn characters, and every screen is laid out around t
 Eight characters, one a seat: scissors, glue, mug, pencil, tape, ink, stapler, notepad. Eight props: scissors, glue pot, pencil, lens, typewriter, stamp, clock, star. Drawn by GPT's image tool, cut from their sheets and saved as WebP in `public/planted/` (SOURCES.md). `look.tsx`'s `TOOLS` and `PROPS` hold each file's own size, and the square of it that is the face.
 
 ## Acceptance criteria
-- [ ] A whole match, then one nobody touches, plays at phone and desktop size with the new screens, and no page is wider than its window (`e2e/planted.e2e.ts`, CI).
+- [x] A whole match, then one nobody touches, plays at phone and desktop size with the new screens, and no page is wider than its window (`e2e/planted.e2e.ts`, CI).
 - [x] The lobby, the page that makes a room, and every step (give, write in each round, guess, watch, review, board, end) were looked at with eight players at 1280 x 720 and 390 x 844, none scrolling sideways.
 - [x] No class in `planted.module.css` is unused, and none is missing.
 - [x] `npm run lint`, `npx tsc --noEmit` and `npm test` pass.
