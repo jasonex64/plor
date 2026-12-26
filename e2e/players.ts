@@ -68,7 +68,7 @@ export async function signInAndPick(page: Page, name: string): Promise<void> {
   await field.fill(email);
   const had = await emailsTo(email);
   await page.getByRole("button", { name: "Email me a sign-in code" }).click();
-  await page.getByLabel("Code").fill(await emailedCode(email, had));
+  await page.getByLabel("Code", { exact: true }).fill(await emailedCode(email, had));
   await page.getByRole("button", { name: "Sign in" }).click();
   // The visible step: signed in from a guest game, the game's page is still in the document, hidden, with a step of its
   // own (seen in guest-play.e2e.ts, 2026-11-12: two Username fields).

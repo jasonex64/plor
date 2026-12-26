@@ -96,7 +96,7 @@ test("signed in, Today's introduction never shows, not even before the profile l
   await page.getByLabel("Email").fill(email);
   const had = await emailsTo(email);
   await page.getByRole("button", { name: "Email me a sign-in code" }).click();
-  await page.getByLabel("Code").fill(await emailedCode(email, had));
+  await page.getByLabel("Code", { exact: true }).fill(await emailedCode(email, had));
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Pick a username" })).toBeVisible();
   await expect(page.getByText(INTRO)).toBeHidden();
