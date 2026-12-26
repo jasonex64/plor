@@ -44,6 +44,8 @@ async function playRun(page: Page): Promise<void> {
   await expect(page.getByRole("timer")).toHaveText(/^\d+ seconds left$/);
   await expect(chip(page, "0 answers")).toBeVisible();
   await expect(page.getByRole("button", { name: "Finish", exact: true })).toHaveCount(0);
+  // Said on the play screen, beside the button: a player can move on and keeps the clock (the human, 2026-12-26).
+  await expect(page.getByText("Stuck? Move on. The clock comes with you.", { exact: true })).toBeVisible();
 
   // An accepted answer: its name, tier, the seconds it added and its points; the score moves. The first answer adds
   // its tier's whole time.
@@ -103,6 +105,8 @@ async function playRun(page: Page): Promise<void> {
   await expect(heading(page, "Name a color")).toBeVisible();
   await expect(chip(page, "Question 3 of 3")).toBeVisible();
   // Finish only here.
+  await expect(page.getByText("Stuck? Move on. The clock comes with you.", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Last question. Keep going until the clock runs out.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next question", exact: true })).toHaveCount(0);
   await say(page, "red");
   await expect(chip(page, "95 points")).toBeVisible();
@@ -136,11 +140,12 @@ test("a signed-in player plays a run on a clock from Start to the end", { tag: "
   await page.goto("/");
   await signInAndPick(page, "ck1");
   await page.goto(GAME.path);
-  // Before the run: today's one card, the rules in three lines, Start and How to play, with no number typed into them.
+  // Before the run: today's one card, the rules in four lines, Start and How to play, with no number typed into them.
   await expect(page.getByRole("heading", { name: GAME.name, exact: true })).toBeVisible();
   await expect(page.getByText("3 questions, one clock.")).toBeVisible();
   await expect(page.getByText("Every answer adds time.")).toBeVisible();
   await expect(page.getByText("Rarer answers add more time and more points.")).toBeVisible();
+  await expect(page.getByText("Stuck? Go to the next question. The clock comes with you.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "How to play" })).toBeVisible();
   await page.getByRole("button", { name: "How to play" }).click();
   await expect(page.getByRole("dialog", { name: "How to play" })).toContainText("One clock runs for the whole run.");

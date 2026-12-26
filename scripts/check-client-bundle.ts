@@ -58,7 +58,8 @@ console.log(
 const OWN = {
   "admin/puzzles.html": "/api/admin/puzzles/",
   "friends.html": "/api/friends/remove",
-  "play.html": "Next question",
+  // Not "Next question": how to play, which Today shows too, says those words.
+  "play.html": "Keep going until the clock runs out",
   "shop.html": "/api/shop/buy",
 };
 const PAGES = ["index.html", "live.html", "me.html", ...Object.keys(OWN)];
