@@ -5,7 +5,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(58);
+select plan(63);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000e283', 'm28-runs-admin@example.test'),
@@ -22,7 +22,7 @@ insert into private.dictionary_word (word_key, spelling, plain) values
   ('triangle', 'triangle', 'triangle'), ('integral', 'integral', 'integral'), ('zqa', 'zqa', 'zqa'), ('bcd', 'bcd', 'bcd'), ('zqb', 'zqb', 'zqb'),
   ('zzzz', 'zzzz', 'zzzz'), ('bcdfghjk', 'bcdfghjk', 'bcdfghjk'),
   ('bb', 'bb', 'bb'), ('bbb', 'bbb', 'bbb'), ('bbbb', 'bbbb', 'bbbb'), ('bbbbb', 'bbbbb', 'bbbbb'), ('bbbbbb', 'bbbbbb', 'bbbbbb'),
-  ('zzq', 'zzq', 'zzq'), ('qqz', 'qqz', 'qqz'), ('zq', 'zq', 'zq'), ('cz', 'cz', 'cz'),
+  ('zzq', 'zzq', 'zzq'), ('qqz', 'qqz', 'qqz'), ('zq', 'zq', 'zq'), ('cz', 'cz', 'cz'), ('cdez', 'cdez', 'cdez'),
   ('zqzqe', 'zqzqé', 'zqzqe') on conflict do nothing;
 
 -- The two judges are one set of rules, so one script runs against both.
@@ -98,15 +98,15 @@ begin
     perform pg_temp.wait_over();
   end loop;
   return next is(pg_temp.revealed(side), array[null, null, null, null, null]::text[], side || ': the first five misses reveal nothing');
-  foreach w in array array['zzq', 'qqz', 'zq', 'cz', 'zqb'] loop
+  foreach w in array array['zzq', 'qqz', 'cz', 'cdez', 'zqb'] loop
     perform pg_temp.guess(side, w);
     perform pg_temp.wait_over();
   end loop;
   told := pg_temp.revealed(side);
   return next ok(told[6] in ('z5', 'q9'), side || ': the sixth reveals one of its letters, with its value');
-  return next is((select array_agg(l order by l) from unnest(told[6:7]) l), array['q9', 'z5'], side || ': the seventh its other letter, as none is revealed twice');
-  return next is(told[8], null, side || ': a miss whose letters are all known reveals nothing');
-  return next is(told[9], 'c2', side || ': the next new letter is revealed');
+  return next is(told[7], null, side || ': the seventh doesn''t reveal its other letter, which the sixth''s total then told');
+  return next is(told[8], null, side || ': nor is a letter revealed that this miss''s own total tells');
+  return next ok(told[9] in ('d2', 'e2'), side || ': of two letters nothing tells, one is revealed');
   return next is(told[10], null, side || ': the win reveals none, though its B is still unknown');
 end $$;
 select pg_temp.script('player');
@@ -114,16 +114,21 @@ select pg_temp.script('guest');
 select pg_temp.reveals('player');
 select pg_temp.reveals('guest');
 select is(pg_temp.revealed('player'), pg_temp.revealed('guest'), 'the same guesses on the same day reveal the same letters to everyone');
-select is((select array_agg((private.letter_to_reveal(repeat('zq', n), day, 6, '{}')).letter order by n) from d, generate_series(1, 20) n),
-  (select array_agg((private.letter_to_reveal(repeat('zq', n), day, 6, '{}')).letter order by n) from d, generate_series(1, 20) n), 'asked again, twenty words reveal the same letters');
-select is((select count(distinct (private.letter_to_reveal(repeat('zq', n), day, 6, '{}')).letter)::int from d, generate_series(1, 20) n), 2, 'which letter it is differs from word to word');
+select set_eq($$ select unnest(private.letters_told('{u,n}', '{gun,dug}')) $$, '{u,n,g,d}'::text[], 'the only letter not known in a word is told, and what that tells in another');
+select set_eq($$ select unnest(private.letters_told('{x}', '{guns,gun}')) $$, '{x,s}'::text[], 'so is the only letter one word has more of than another');
+select set_eq($$ select unnest(private.letters_told('{x}', '{dog,god,dug,x}')) $$, '{x}'::text[], 'two letters apart, or none, tell nothing');
+select is((select (private.letter_to_reveal('guns', day, 6, '{}', '{gun}')).letter in ('g', 'u') from d), true, 'a letter told by two guesses together is not revealed');
+select is((select array_agg((private.letter_to_reveal(repeat('zq', n), day, 6, '{}', '{}')).letter order by n) from d, generate_series(1, 20) n),
+  (select array_agg((private.letter_to_reveal(repeat('zq', n), day, 6, '{}', '{}')).letter order by n) from d, generate_series(1, 20) n), 'asked again, twenty words reveal the same letters');
+select is((select count(distinct (private.letter_to_reveal(repeat('zq', n), day, 6, '{}', '{}')).letter)::int from d, generate_series(1, 20) n), 2, 'which letter it is differs from word to word');
 
 select ok(private.letter_values_answer('00000000-0000-0000-0000-00000000e285', (select day from d)) is null, 'another player''s win opens nothing for you');
 delete from private.guest_run where token_hash = (select t from who);
 select is(pg_temp.kept('guest'), '', 'a deleted guest run takes its guesses with it');
 select ok(not has_table_privilege('plor_app', 'private.letter_guess', 'insert, update, delete')
   and not has_table_privilege('plor_app', 'private.guest_letter_guess', 'insert, update, delete'), 'plor_app writes no guess itself');
-select ok(not has_function_privilege('plor_app', 'private.letter_to_reveal(text,date,int,text[])', 'execute'), 'nor asks for a letter''s value');
+select ok(not has_function_privilege('plor_app', 'private.letter_to_reveal(text,date,int,text[],text[])', 'execute'), 'nor asks for a letter''s value');
+select ok(not has_function_privilege('plor_app', 'private.letters_told(text[],text[])', 'execute'), 'nor which letters the totals tell');
 select ok(not has_function_privilege('plor_app', 'private.letter_guess_outcome(text,date,boolean,boolean,timestamptz)', 'execute'), 'nor runs the shared rules, which would tell any word''s total');
 
 select * from finish();

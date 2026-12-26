@@ -56,14 +56,15 @@ const give = (id: string, frame: FrameId) =>
 const priceOf = (frame: FrameId) => FRAME_PRICES[FRAMES.find((f) => f.id === frame)!.tier];
 
 describe("buying a frame", () => {
-  it("takes its price off the balance, everywhere the balance shows, and wears it", async () => {
+  it("takes its price off the balance, everywhere the balance shows, and is not worn until the player wears it", async () => {
     const { id } = await player(0);
     const { today } = await getShop(app, id);
     const price = priceOf(today[0]);
     await pay(id, price + 30);
     expect(await getShop(app, id)).toEqual({ balance: price + 30, owned: [], worn: null, today });
-    expect(await buyFrame(app, id, today[0])).toEqual({ balance: 30, owned: [today[0]], worn: today[0], today });
-    expect(await getShop(app, id)).toEqual({ balance: 30, owned: [today[0]], worn: today[0], today });
+    expect(await buyFrame(app, id, today[0])).toEqual({ balance: 30, owned: [today[0]], worn: null, today });
+    expect(await getShop(app, id)).toEqual({ balance: 30, owned: [today[0]], worn: null, today });
+    expect(await wearFrame(app, id, today[0])).toEqual({ balance: 30, owned: [today[0]], worn: today[0], today });
     expect((await collectDabloons(app, id)).balance).toBe(30);
   });
 
