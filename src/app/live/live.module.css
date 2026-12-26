@@ -41,6 +41,7 @@ html:has(.frame) { scrollbar-gutter: auto; }
 .frame .game { flex: 1; min-width: 0; max-width: 1600px; margin: 0 auto; padding: 0; display: flex; flex-direction: column; position: relative; }
 .frame .ghead { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 16px 0; position: relative; z-index: 2; }
 .frame .wordmark { font: 30px/1 var(--disp); white-space: nowrap; padding: 0 2px 6px; margin-right: auto; }
+.frame .spring { margin-right: auto; }
 .frame a { color: inherit; }
 .frame .iconbtn { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
 .frame .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -81,6 +82,15 @@ html:has(.frame) { scrollbar-gutter: auto; }
 .frame .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 8px 16px 14px; overflow-x: hidden; overflow-y: auto; position: relative; z-index: 1; }
 .frame .col { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .frame .narrow { max-width: 360px; margin-block: auto; }
+/* the way in: the name large, a loose hand of cards, then the form */
+.frame .front { margin-block: auto; gap: 26px; align-items: center; }
+.frame .front .narrow { margin: 0; }
+.frame .front .wordmark { font-size: clamp(54px, 9vw, 92px); padding-bottom: 14px; margin: 0; }
+.frame .front > p { font: 24px/1.2 var(--disp); }
+.frame .frontcards { display: flex; justify-content: center; }
+.frame .frontcard { width: 118px; height: 146px; margin: 0 -2px; padding: 10px 11px; display: flex; flex-direction: column; rotate: var(--rot); translate: 0 var(--y); }
+.frame .frontcard .cAns { font-size: 23px; }
+.frame .frontcard .rank { --rk: 34px; --rkf: 22px; align-self: flex-end; animation: none; }
 .frame .btn { min-height: 48px; padding: 0 18px; font: 22px/1 var(--disp); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .frame .pri { color: var(--sheet); }
 :root .frame .pri:disabled { color: var(--sheet); }
@@ -308,7 +318,8 @@ html:has(.frame) { scrollbar-gutter: auto; }
 .frame .ring .pseat.watcher .sname { font-size: 15px; }
 .frame .eye { position: absolute; right: -14px; top: -6px; width: 18px; height: 18px; }
 @keyframes markin { from { transform: scale(.4); } 60% { transform: scale(1.25); } }
-.frame .gd { position: absolute; }
+/* quieter than the game, so a lamp is never taken for a piece of it */
+.frame .gd { position: absolute; opacity: .5; }
 
 /* the words at the top of the middle: whose turn it is, and what the trick is worth */
 .frame .status { position: absolute; left: var(--mx); top: var(--sy); width: var(--mw); height: var(--sth); z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; font: 22px/1 var(--disp); text-align: center; }
@@ -361,6 +372,15 @@ html:has(.frame) { scrollbar-gutter: auto; }
 .frame .tcard.strip .rslot { grid-area: 1 / 2; align-self: center; }
 .frame .tcard.strip .cCat { grid-area: 2 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .frame .tcard.strip .cBy { grid-area: 2 / 2; justify-self: end; }
+/* a little taller: the answer over the whole width, then the category and the writer's name, the rank beside both */
+.frame .tcard.short { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto auto; gap: 0 4px; }
+.frame .tcard.short .cFoot { display: contents; }
+.frame .tcard.short .cAns { grid-area: 1 / 1 / 2 / 3; }
+.frame .tcard.short .cCat { grid-area: 2 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame .tcard.short .cBy { grid-area: 3 / 1; min-width: 0; font-size: 13px; }
+.frame .tcard.short .cBy .av { display: none; }
+.frame .tcard.short .cBy span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame .tcard.short .rslot { grid-area: 2 / 2 / 4 / 3; align-self: end; }
 /* an answer too long for that, even at its smallest (Pairs with 8 on a phone), takes the category's line: never cut */
 .frame .tcard.strip:has(.cAns[data-alone]) .cCat { display: none; }
 .frame .tcard.strip .cAns[data-alone] { grid-row: 1 / 3; }
@@ -378,9 +398,9 @@ html:has(.frame) { scrollbar-gutter: auto; }
 @keyframes flip { from { transform: rotateY(90deg) scale(1.1); } }
 @keyframes rankin { from { transform: rotateY(90deg) scale(1.7); } }
 /* the call: the cards that lost step back and fade; a winner lifts, its card goes paper white inside its PLAYER's colour */
-.frame .spot.lose { opacity: .5; transform: translate(-50%, -50%) scale(.93); }
-.frame .spot.win { z-index: 2; transform: translate(-50%, calc(-50% - 5px)) scale(1.02); }
-.frame .spot.lose.fined { opacity: .85; }
+.frame .spot.lose { opacity: .78; transform: translate(-50%, -50%) scale(.96); }
+.frame .spot.win { z-index: 2; transform: translate(-50%, calc(-50% - 5px)) scale(1.05); }
+.frame .spot.lose.fined { opacity: 1; }
 .frame .nextup { position: absolute; left: var(--ncx); top: var(--ncy); z-index: 1; transform: translate(-50%, -50%); }
 
 /* the reveal's own words, where the status was: first the rule, then who takes it, why, and any wrong Double */
@@ -456,7 +476,7 @@ html:has(.frame) { scrollbar-gutter: auto; }
   transition: transform .16s cubic-bezier(.3, 1.3, .5, 1);
 }
 /* a held card rocks as a whole, words and all; the button round it stays put, so it is easy to hit */
-.frame .hcard > .rb, .frame .hcard > .face, .frame .hcard > .spine { animation: drift 3.2s ease-in-out var(--ph, 0s) infinite alternate; }
+.frame .hcard > .rb, .frame .hcard > .face { animation: drift 3.2s ease-in-out var(--ph, 0s) infinite alternate; }
 @keyframes drift { from { translate: 0 -1.5px; rotate: -.8deg; } to { translate: 0 1.5px; rotate: .8deg; } }
 .frame .hcard:hover, .frame .hcard:focus-visible { transform: translateY(calc(var(--y, 0px) - 12px)) rotate(var(--rot, 0deg)); }
 .frame .hcard:focus-visible { z-index: 19 !important; }
@@ -471,29 +491,33 @@ html:has(.frame) { scrollbar-gutter: auto; }
 .frame .cAns > span { display: block; width: 100%; overflow-wrap: normal; }
 .frame .cAns[data-broke] > span { overflow-wrap: anywhere; }
 .frame .cBy { flex: none; font-size: 15px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.frame .spine { display: none; position: absolute; left: 3px; top: 8px; bottom: 8px; width: 24px; writing-mode: vertical-rl; transform: rotate(180deg); font: 16px/24px var(--disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: end; }
-.frame .tight .hcard:not(.up):not(:last-child) .face { visibility: hidden; }
-.frame .tight .hcard:not(.up):not(:last-child) .spine { display: block; }
+/* two rows: a low card, its category and its writer a line each and the answer between */
+.frame .rows .hcard { padding: 4px 5px; }
+.frame .rows .hcard .cCat { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame .rows .hcard .cAns { font-size: 17px; margin-inline: -3px; }
+.frame .rows .hcard .cBy { font-size: 13px; line-height: 13px; }
+/* the raised one, drawn 1.4 times as large where one is picked, says its whole category and writer */
+.frame .rows .hcard.up .cCat { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 11px; }
+.frame .rows .hcard.up .cBy { font-size: 11px; }
 .frame .hcard.deal { animation: deal .42s cubic-bezier(.3, 1.3, .5, 1) var(--dd, 0s) backwards; }
 @keyframes deal { from { transform: translateY(-90px) rotate(-16deg); opacity: 0; } }
 .frame .hcard.toss { transform: translateY(-130px) rotate(22deg) scale(.8) !important; opacity: 0; pointer-events: none; transition: transform .32s ease-in, opacity .32s; }
 
 /* ---------- the Stack ---------- */
 .frame .stackstage { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.frame .sboard { width: 100%; max-width: 780px; padding: 6px 12px 4px; display: flex; flex-direction: column; gap: 4px; color: var(--sheet); }
+.frame .sboard { width: 100%; max-width: 780px; padding: 6px 12px 4px; display: flex; flex-direction: column; gap: 4px; }
 .frame .srow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .frame .slot { height: calc(var(--sloth) + 30px); padding-top: 30px; position: relative; }
 .frame .slot .ph, .frame .scard { display: block; width: 100%; height: 100%; }
-.frame .paychip { position: absolute; left: 50%; top: 1px; margin-left: -15px; min-width: 30px; height: 26px; padding: 0 4px; font-size: 18px; color: var(--sheet); transition: transform .15s; }
-.frame .paychip.now { color: var(--ink); transform: scale(1.15); }
+.frame .paychip { position: absolute; left: 50%; top: 1px; translate: -50%; min-width: 36px; height: 26px; padding: 0 4px; font-size: 20px; transition: transform .15s; }
+.frame .paychip.now { color: var(--sheet); transform: scale(1.15); }
 .frame .scard { padding: 7px 8px 6px; text-align: left; color: var(--ink); transition: transform .14s; }
 :root .frame .scard:disabled { color: var(--ink); }
 .frame .scard.sel { transform: translateY(-5px); }
-.frame .sboard :focus-visible { outline-color: var(--sheet); }
 .frame .sctl { white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; line-height: 1; }
-.frame .sctl i { flex: 1; height: 0; border-top: 2px dashed rgba(255, 250, 240, .5); }
-.frame .sctl button { width: 46px; height: 44px; display: grid; place-items: center; color: var(--sheet); }
-:root .frame .sctl button:disabled { color: var(--sheet); opacity: .28; }
+.frame .sctl i { flex: 1; height: 0; border-top: 2px dashed var(--soft); }
+.frame .sctl button { width: 46px; height: 44px; display: grid; place-items: center; }
+:root .frame .sctl button:disabled { opacity: .28; }
 /* its reveal: towers side by side where they are wide enough to read ... */
 .frame .sreveal { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
 .frame .skyboard { position: relative; padding: 12px 10px 10px 42px; }
@@ -572,6 +596,10 @@ html:has(.frame) { scrollbar-gutter: auto; }
   .frame .title { font-size: 26px; }
   .frame .wordmark { font-size: 26px; padding-bottom: 4px; }
   .frame .dcol { display: none; }
+  .frame .front { gap: 20px; }
+  .frame .frontcard { width: 84px; height: 112px; padding: 7px 8px; margin: 0 -1px; }
+  .frame .frontcard .cAns { font-size: 18px; }
+  .frame .frontcard .rank { --rk: 26px; --rkf: 17px; }
   .frame .dlamp { display: block; position: absolute; left: 150px; top: -3px; width: 48px; }
   .frame .game:has(.gcode) .dlamp { display: none; }
   .frame .dband { display: flex; }
@@ -647,9 +675,37 @@ html:has(.frame) { scrollbar-gutter: auto; }
   .frame .hcard .cAns { font-size: 20px; }
   .frame .hcard .cCat, .frame .scard .cCat { font-size: 15px; }
   .frame .hcard .cBy, .frame .scard .cBy { font-size: 17px; line-height: 18px; }
-  .frame .spine { font-size: 19px; left: 5px; }
   .frame .scard .cAns { font-size: 20px; }
   .frame .pbub { font-size: 18px; }
+}
+/* a computer's window has room to spare: what is asked takes more of it */
+@media (min-width: 900px) and (min-height: 700px) {
+  .frame .mid { margin-block: auto; gap: 20px; max-width: 860px; }
+  .frame .mid .title { font-size: 42px; }
+  .frame .mid .hint { font-size: 22px; }
+  .frame .mid .label { font-size: 19px; }
+  .frame .mid .field { min-height: 62px; }
+  .frame .mid .field input { font-size: 25px; }
+  .frame .mid .btn { min-height: 60px; font-size: 27px; }
+  .frame .mid .pickcard { min-height: 360px; padding: 24px 20px; }
+  .frame .mid .cat { font-size: 46px; }
+  .frame .mid .from { font-size: 21px; }
+  .frame .moment { gap: 20px; }
+  .frame .moment > .kick { font-size: 34px; }
+  .frame .moment > .kick .av { width: 54px; height: 54px; }
+  .frame .two { width: min(680px, 100%); gap: 22px; }
+  .frame .two .ocard { padding: 24px 20px; gap: 10px; }
+  .frame .two .ocard .opic { width: 92px; height: 92px; }
+  .frame .two .ocard .oname { font-size: 38px; }
+  .frame .two .ocard .oline { font-size: 21px; }
+  .frame .ocard.big { width: min(520px, 100%); padding: 24px 28px; }
+  .frame .ocard.big .opic { width: 108px; height: 108px; }
+  .frame .ocard.big .oname { font-size: 50px; }
+  .frame .ocard.big .oline { font-size: 25px; }
+  .frame .ocard.mini { width: 230px; padding: 16px 14px 18px; }
+  .frame .ocard.mini .opic { width: 66px; height: 66px; }
+  .frame .ocard.mini .oname { font-size: 31px; }
+  .frame .ocard.mini .oline { font-size: 19px; }
 }
 /* room for the chat beside the seats, not over them; narrower than this it covers the page */
 @media (min-width: 1100px) {

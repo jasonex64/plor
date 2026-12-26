@@ -1,13 +1,13 @@
 "use client";
 
-// The hand: a fan along the bottom (docs/research/mocks/33a/favorites-scribble.html, paintHand, layoutHand, tapCard and
+// The hand: a fan along the bottom, or two rows of cards where a fan is too close to read (docs/research/mocks/33a/favorites-scribble.html, paintHand, layoutHand, tapCard and
 // handGestures; docs/milestones/M33-33c-match.md, 33c-2). Tap a card to raise it; what a second tap does is the table's
 // (src/app/live/match-table.tsx). Slide a finger along the fan to raise the card under it; drag a raised card up to play it.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { HandCard } from "@/live/favorites/state";
 import { Outline } from "./crayon";
 import { INK, crayonEdge, crayonWax, phase } from "./crayon-lines";
-import { handLayout, stripAt } from "./match-layout";
+import { cardAt, handLayout } from "./match-layout";
 import { Answer, c, useMedia, useSize, useTable } from "./match-parts";
 import styles from "./live.module.css";
 
@@ -51,8 +51,12 @@ export function Hand({
   const hand = useRef<HTMLDivElement>(null);
   const { w } = useSize(hand);
   // docs/research/mocks/33a/favorites-scribble.html, --hw: a card is 112 wide from 900px, 86 under it.
-  const cw = useMedia("(min-width: 900px)") ? 112 : 86;
-  const fan = handLayout(w, cards.length, cw);
+  const card = useMedia("(min-width: 900px)") ? { w: 112, h: 150, tall: 166 } : { w: 86, h: 118, tall: 136 };
+  // docs/milestones/M33-33g-look-review.md, "The hand": a row's card, lower in a low window.
+  const low = useMedia("(min-height: 760px)") ? 80 : 62;
+  const fan = handLayout(w, cards.length, card, low);
+  // A raised card grows until it is easy to read; less where two are picked, so it leaves its neighbours to press.
+  const size = { "--hw": `${fan.w}px`, "--hh": `${fan.h}px`, "--handh": `${fan.tall}px`, ...(fan.rows === 2 && { "--lift": "-8px", "--grow": scrub ? 1.4 : 1.08 }) }; // docs/milestones/M33-33g-look-review.md, "The hand"
   // The cards that have just come: each is dealt in, one after the other. A hand that is simply there, on a page that
   // has just loaded, isn't dealt again.
   const ids = cards.map((card) => card.id).join();
@@ -89,11 +93,15 @@ export function Hand({
       window.removeEventListener("pointercancel", cancel);
     };
   }, []);
-  const under = (clientX: number) => cards[stripAt(clientX - hand.current!.getBoundingClientRect().left, fan, cards.length)];
+  const under = (x: number, y: number) => {
+    const box = hand.current!.getBoundingClientRect();
+    return cards[cardAt(x - box.left, y - box.top, fan)];
+  };
   return (
     <div
       ref={hand}
-      className={c("hand", fan.tight && "tight")}
+      className={c("hand", fan.rows === 2 && "rows")}
+      style={size as CSSProperties}
       role="group"
       aria-label="Your hand"
       onPointerDown={(event) => {
@@ -107,7 +115,7 @@ export function Hand({
         // docs/research/mocks/33a/favorites-scribble.html, handGestures: a slide is 12px sideways, and more sideways than up.
         if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
         scrubbed.current = true;
-        const card = under(event.clientX);
+        const card = under(event.clientX, event.clientY);
         if (card && raised[0] !== card.id) onRaise(card.id);
       }}
     >
@@ -117,7 +125,7 @@ export function Hand({
           const at = fan.cards[i];
           const fresh = known.fresh.indexOf(card.id);
           const ph = phase(i + 1, 1.37); // docs/research/mocks/33a/favorites-scribble.html, drawRough: --ph
-          const style = { left: at.left, zIndex: i + 1, "--rot": `${at.rot.toFixed(2)}deg`, "--y": `${at.y.toFixed(1)}px`, "--dd": `${Math.max(0, fresh) * 80}ms`, "--ph": ph }; // docs/research/mocks/33a/favorites-scribble.html, paintHand: 80 ms a card
+          const style = { left: at.left, top: at.top, transformOrigin: `${at.origin} 100%`, zIndex: i + 1, "--rot": `${at.rot.toFixed(2)}deg`, "--y": `${at.y.toFixed(1)}px`, "--dd": `${Math.max(0, fresh) * 80}ms`, "--ph": ph }; // docs/research/mocks/33a/favorites-scribble.html, paintHand: 80 ms a card
           return (
             <button
               key={card.id}
@@ -132,10 +140,10 @@ export function Hand({
                   scrubbed.current = false;
                   return;
                 }
-                // A raised card hangs over its neighbours: down in the fan, a tap belongs to the card whose edge is under
-                // the finger (docs/research/mocks/33a/favorites-scribble.html, paintHand: 6px below the hand's top).
+                // A raised card hangs over its neighbours: in the hand, a tap belongs to the card whose own place is
+                // under the finger (docs/research/mocks/33a/favorites-scribble.html, paintHand: 6px below the hand's top).
                 const over = event.detail > 0 && up && event.clientY > hand.current!.getBoundingClientRect().top + 6;
-                onTap((over ? under(event.clientX) : card).id);
+                onTap((over ? under(event.clientX, event.clientY) : card).id);
               }}
               onKeyDown={(event) => {
                 const to = event.key === "ArrowLeft" ? event.currentTarget.previousElementSibling : event.key === "ArrowRight" ? event.currentTarget.nextElementSibling : null;
@@ -147,7 +155,6 @@ export function Hand({
             >
               {/* docs/research/mocks/33a/favorites-scribble.html, paintHand and refreshHand: a raised card's line is ink */}
               <Outline fill={crayonWax(colourOf(card.writer))} stroke={up ? INK : crayonEdge(colourOf(card.writer))} sw={up ? 5 : 3.2} r={12} still ph={ph} />
-              <span className={styles.spine}>{card.text}</span>
               <CardFace card={card} />
             </button>
           );

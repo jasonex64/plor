@@ -78,7 +78,8 @@ export function sceneLayout(W: number, H: number, k: number, o: { show: Show; db
   const seats = stops.map((d) => path.at(d));
   let my = o.whole ? 0 : sh + (big ? 8 : 4);
   if (!o.whole && o.show) for (const [x, y] of seats) if (x + sw / 2 > mx && x - sw / 2 < W - mx) my = Math.max(my, y + sh / 2 + 2);
-  const mid = { x: mx, y: my + sth, w: W - 2 * mx, h: H - 4 - my - sth, calm: Math.max(60, H - keep - my - sth) };
+  // docs/milestones/M33-33g-look-review.md, "Who played it, who wrote it": on a phone the places keep 24px off the hand, so a card has room for its writer.
+  const mid = { x: mx, y: my + sth, w: W - 2 * mx, h: H - 4 - my - sth, calm: Math.max(60, H - (big ? keep : 24) - my - sth) };
   const want: { name: DoodleName; d: number; size: number }[] = [{ name: "cat", d: path.len - 30, size: big ? 60 : 46 }];
   if (o.watching) want.push({ name: "plant", d: 30, size: big ? 60 : 46 });
   const along = Math.max(sw, sh);
@@ -105,9 +106,10 @@ export function sceneLayout(W: number, H: number, k: number, o: { show: Show; db
   return { sw, sh, avs, nfs, mx, sy: my, sth, mid, seats, watcher: path.at(28), doodles };
 }
 
-// How a played card is written, by the room it has: "full" (category, answer, then the writer and the rank), "strip" (a
-// short card: the answer beside its rank, the category under it) or "slim" (one line, or two).
-export type CardWay = "full" | "strip" | "slim";
+// How a played card is written, by the room it has: "full" (category, answer, then the writer and the rank), "short" (a
+// full table on a phone: the answer, then the category and the writer beside the rank), "strip" (shorter: the answer beside
+// its rank, the category under it) or "slim" (one line, or two).
+export type CardWay = "full" | "short" | "strip" | "slim";
 export type SpotsLayout = {
   // Each place's centre, in the order of play, and its size; in Pairs the two cards lie side by side, or piled.
   cells: Point[];
@@ -147,12 +149,18 @@ export function spotsLayout(mid: Mid, n: number, duo: boolean, reveal: boolean):
     const ways: { way: CardWay; tp: number; rk: number; cfs: number; wav: number; f: number }[] = [];
     if (kh >= 78) {
       const tp = clamp(5, kh * 0.07, 12);
-      const rk = clamp(32, kh * 0.36, 58);
-      const cfs = clamp(12, kh * 0.115, 17);
+      const rk = clamp(32, kh * (reveal ? 0.42 : 0.36), 58); // docs/milestones/M33-33g-look-review.md, "The reveal": larger ranks
+      const cfs = clamp(big ? 15 : 12, kh * 0.115, 17); // docs/milestones/M33-33g-look-review.md, "Who played it, who wrote it": 15px on a computer
       const wav = clamp(16, rk * 0.56, 32);
       ways.push({ way: "full", tp, rk, cfs, wav, f: fontFor(kw - 2 * tp, kh - 2 * tp - cfs * 1.15 - (reveal ? rk : wav) - 6, false) });
     }
-    if (kh >= 36) {
+    if (kh >= 56 && kh < 78) {
+      // docs/milestones/M33-33g-look-review.md, "Who played it, who wrote it": two lines of 12px under the answer.
+      // It stands unless its answer would be too small to read, however much larger a strip would write it.
+      ways.push({ way: "short", tp: 5, rk: 28, cfs: 12, wav: 14, f: fontFor(kw - 10, kh - 10 - 27, false) });
+    }
+    // docs/milestones/M33-33g-look-review.md, "Who played it, who wrote it": under 14px an answer takes the writer's line
+    if (kh >= 36 && !(ways.length && ways[0].f >= 14)) {
       const rk = clamp(18, kh - 24, 44);
       ways.push({ way: "strip", tp: 4, rk, cfs: 11, wav: 14, f: 0.9 * fontFor(kw - 8 - (reveal ? rk + 4 : 0), kh - 8 - 12.65, false) });
     }
@@ -225,24 +233,46 @@ const SLIM_TWO_LINES = 27;
 // category (12.65) and inside its padding and edge (8), as spotsLayout counts them.
 const STRIP_TWO_LINES = 57; // docs/research/mocks/33a/favorites-scribble.html, layoutSpots: its own sums for a strip, for two lines
 
-// The hand's fan along the bottom: where each card stands, how far it turns and sags, and whether the cards are too close
-// to read, so each shows its answer down its edge (docs/research/mocks/33a/favorites-scribble.html, layoutHand).
-// W: the hand's width; cw: a card's.
-export function handLayout(W: number, n: number, cw: number) {
-  const big = W > 560;
-  const edge = big ? 22 : 10;
-  const step = n > 1 ? Math.min(cw + 8, (W - 2 * edge - cw) / (n - 1)) : 0;
-  const x0 = (W - (cw + step * (n - 1))) / 2;
-  const turn = Math.min(big ? 10 : 9, n * 1.6);
-  const sag = Math.min(big ? 14 : 12, n * 2.5);
+// The hand along the bottom: a fan where its cards can stand apart (docs/research/mocks/33a/favorites-scribble.html,
+// layoutHand), and where they can't, as on a phone, two rows of upright cards, each readable whole
+// (docs/milestones/M33-33g-look-review.md, "The hand"). W: the hand's width; card: a fan's card; low: a row's card is this tall.
+export type HandLayout = { rows: 1 | 2; w: number; h: number; tall: number; step: number; line: number; cards: { left: number; top: number; rot: number; y: number; origin: string }[] };
+export function handLayout(W: number, n: number, card: { w: number; h: number; tall: number }, low: number): HandLayout {
+  const big = W > 560; // docs/research/mocks/33a/favorites-scribble.html, layoutHand
+  const edge = big ? 22 : 10; // docs/research/mocks/33a/favorites-scribble.html, layoutHand
+  const step = n > 1 ? Math.min(card.w + 8, (W - 2 * edge - card.w) / (n - 1)) : 0; // docs/research/mocks/33a/favorites-scribble.html, layoutHand
+  // docs/milestones/M33-33g-look-review.md, "The hand": under nine tenths of a card showing, a fan hides its words
+  if (n > 1 && step < card.w * 0.9) {
+    const gap = 6; // docs/milestones/M33-33g-look-review.md, "The hand"
+    const top = 5; // docs/milestones/M33-33g-look-review.md, "The hand"
+    const cols = Math.ceil(n / 2);
+    const w = Math.min(130, (W - 2 * gap - gap * (cols - 1)) / cols); // docs/milestones/M33-33g-look-review.md, "The hand"
+    const cards = Array.from({ length: n }, (_, i) => {
+      const r = Math.floor(i / cols);
+      const inRow = r ? n - cols : cols;
+      const at = i - r * cols;
+      const left = (W - inRow * w - (inRow - 1) * gap) / 2 + at * (w + gap);
+      // A raised card grows, and one at the side grows inward.
+      return { left, top: top + r * (low + gap), rot: 0, y: 0, origin: at === 0 ? "0%" : at === inRow - 1 ? "100%" : "50%" };
+    });
+    return { rows: 2, w, h: low, tall: top + 2 * low + 2 * gap, step: w + gap, line: low + gap, cards };
+  }
+  const x0 = (W - (card.w + step * (n - 1))) / 2;
+  const turn = Math.min(big ? 10 : 9, n * 1.6); // docs/research/mocks/33a/favorites-scribble.html, layoutHand
+  const sag = Math.min(big ? 14 : 12, n * 2.5); // docs/research/mocks/33a/favorites-scribble.html, layoutHand
   const cards = Array.from({ length: n }, (_, i) => {
     const t = n > 1 ? (i / (n - 1)) * 2 - 1 : 0;
-    return { left: x0 + i * step, rot: t * turn, y: t * t * sag };
+    return { left: x0 + i * step, top: 0, rot: t * turn, y: t * t * sag, origin: "50%" };
   });
-  return { x0, step, tight: n > 1 && step < cw * 0.9, cards };
+  return { rows: 1, ...card, step, line: card.tall, cards };
 }
-// Which card's edge is under a finger at x (docs/research/mocks/33a/favorites-scribble.html, stripAt).
-export const stripAt = (x: number, fan: { x0: number; step: number }, n: number): number => clamp(0, Math.floor((x - fan.x0) / Math.max(1, fan.step)), n - 1);
+// Which card's own place is under a finger, or the nearest in its row (docs/research/mocks/33a/favorites-scribble.html, stripAt).
+export function cardAt(x: number, y: number, { rows, cards, step, line }: HandLayout): number {
+  const cols = Math.ceil(cards.length / rows);
+  const from = rows === 2 && y >= cards[0].top + line ? cols : 0;
+  const last = rows === 2 && !from ? cols - 1 : cards.length - 1;
+  return clamp(from, from + Math.floor((x - cards[from].left) / Math.max(1, step)), last);
+}
 
 // The most cards a Stack holds: the hand at the final.
 export const STACK_MOST = FAVORITES_HAND[2];

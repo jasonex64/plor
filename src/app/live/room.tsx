@@ -16,7 +16,7 @@ import { Decor, Icon, Outline, Paper, Portrait } from "./crayon";
 import { PENCIL, SHEET } from "./crayon-lines";
 import { Entry, useVisitor } from "./entry";
 import { InviteFriends } from "./invite";
-import { WayOut, Wordmark } from "./landing";
+import { Front, WayOut, Wordmark } from "./landing";
 import { Match, atTable } from "./match";
 import { useMedia } from "./match-parts";
 import { Pad } from "./pad";
@@ -54,13 +54,15 @@ export function RoomScreen({ code, siteKey, planted = false }: { code: string; s
       <main className={styles.game}>
         <Decor />
         <header className={styles.ghead}>
-          <Wordmark />
+          {state.at === "join" ? <span className={styles.spring} /> : <Wordmark />}
           <WayOut />
         </header>
-        <section className={styles.screen}>
-          {state.at === "join" && (
+        {state.at === "join" ? (
+          <Front>
             <Entry siteKey={siteKey} code={code} onJoined={onJoined} />
-          )}
+          </Front>
+        ) : (
+        <section className={styles.screen}>
           {state.at === "removed" && (
             <div className={`${styles.col} ${styles.gone}`}>
               <p className={styles.title}>The host removed you.</p>
@@ -73,6 +75,7 @@ export function RoomScreen({ code, siteKey, planted = false }: { code: string; s
             </div>
           )}
         </section>
+        )}
       </main>
     </Paper>
   );
