@@ -36,6 +36,10 @@ So the ocean, the sky and the picture are out of the mock, Offbeat is titled Spe
 - **Speed Dial B, the night drive:** three lanes, an answer is a car in the slow lane, the fast lane or the express lane by its tier. **C, the radio:** three lit bands, an answer is a station on the band of its tier.
 - **Fragments B, cut paper:** no squared paper. Every letter is an odd-shaped piece of coloured paper; the round's letters come joined in yellow, a typed letter lands as a loose piece, a deleted one drops off, and Enter snaps them together.
 
+6. 2026-12-25, after the cut paper, the night drive and the radio: "fragment puzzle pieces a bit too hard to read otherwise looks fine, for speed dial it can tune a bit harder into stuff like "frequency" cuz its a double play on words haha and as u play there could be some sort of waveform movement to help with the theming and polish"
+
+So in the mock the cut paper pieces are paler with dark letters, wider, with smaller knobs and less tilt; and the radio's bands are the common, uncommon and rare frequency, each answer a station with a spot on the dial, a needle that slides to the newest one, and a screen whose waveform swells as the player types, jumps in the tier's colour on an answer and breaks into static on a miss.
+
 ## To ask before a design is proposed
 - Which setup each game takes, and Offbeat's new name (its own change: the name is in the app, the rules, the share text and the database's game row is `offbeat`).
 - Offbeat: whether the page turns to a clean one at each question or keeps every sticker of the run; whether the page still gets fancier at 100, 175 and 250 points.
