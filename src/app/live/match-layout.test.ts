@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FAVORITES_STACK_MIN, LIVE_SEATS } from "@/config/tunables";
-import { STACK_MOST, cardAt, handLayout, sceneLayout, skyLayout, spotsLayout } from "./match-layout";
+import { STACK_MOST, cardAt, handLayout, raisedAt, sceneLayout, skyLayout, spotsLayout } from "./match-layout";
 
 type Box = { l: number; t: number; r: number; b: number };
 const box = ([x, y]: readonly [number, number], w: number, h: number): Box => ({ l: x - w / 2, t: y - h / 2, r: x + w / 2, b: y + h / 2 });
@@ -10,7 +10,7 @@ const pairs = <T>(list: T[]) => list.flatMap((a, i) => list.slice(i + 1).map((b)
 // The scenes the match is checked at (docs/milestones/M33-33c-match.md, acceptance: 390 x 844 and 1280 x 720): the
 // table's part of each screen, measured in the browser at those sizes with a hand and without (a reveal hides it).
 const SCENES = [
-  { name: "phone, playing", W: 382, H: 479 },
+  { name: "phone, playing", W: 382, H: 438 },
   { name: "phone, reveal", W: 382, H: 690 },
   { name: "desktop, playing", W: 1280, H: 440 },
   { name: "desktop, reveal", W: 1280, H: 640 },
@@ -79,6 +79,15 @@ describe("the hand", () => {
       });
     }
   }
+  it("a tap on a raised card's top is the card's own, and lower down the card's whose place it is", () => {
+    // Nine cards: the seventh stands in the second row, and raised it covers part of the first.
+    const hand = handLayout(382, 9, PHONE, 80);
+    const { left, top } = hand.cards[6];
+    expect(raisedAt(left + 20, top - 30, 6, hand)).toBe(6);
+    expect(raisedAt(left + 20, top + 40, 6, hand)).toBe(6);
+    expect(raisedAt(left - 10, top + 40, 6, hand)).toBe(5);
+    expect(raisedAt(hand.cards[2].left - 10, 40, 2, hand)).toBe(1);
+  });
   it("is a fan where the cards can stand apart", () => {
     expect(handLayout(1280, 9, { w: 124, h: 150, tall: 166 }, 80).rows).toBe(1);
   });

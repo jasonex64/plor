@@ -62,10 +62,13 @@ The sideways writing on held cards (`.spine`), the black board's light-on-dark s
 
 ## Evidence
 - `npx vitest run src/app/live src/app/dropdown-slots.test.ts`: all pass; the drop-down's test failed on `--chevron` before the move.
-- Every card of a nine-card hand pressed at 390 x 844 and 360 x 640: each raised itself and no other.
+- Every card of a nine-card hand pressed at 390 x 844 and 360 x 640: each raised itself and no other. A tap on the top of a raised card put it down again, in both rows.
 - Screenshots on a preview page fed by the real engine, which is not in the repo.
 - The whole match: CI, on the PR.
 
 ## Review
-- Blocking findings and how each was fixed: (review running)
-- Deferred to ROADMAP "Next revision": on a phone of 360 x 640 with eight players, a played card still has only its writer's picture.
+- Blocking findings and how each was fixed: 
+  - A tap on the top of a raised card in the second row went to the card behind it. `raisedAt` (`match-layout.ts`) now gives it to the raised card, tested, and pressed on a page at 390 x 844, 375 x 667 and 360 x 640.
+  - In a low window a raised card's long category and long answer could run into each other. It now grows to 80px before it is enlarged; looked at in the same three sizes.
+  - Not blocking, fixed too: the layout test's phone scene has the new hand's height.
+- Deferred to ROADMAP "Next revision": on a phone of 360 x 640 with eight players, a played card still has only its writer's picture; from five held cards to four the two rows become a fan, and the table moves; the arrow keys' Up and Down do nothing in the two rows.

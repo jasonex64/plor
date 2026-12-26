@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { HandCard } from "@/live/favorites/state";
 import { Outline } from "./crayon";
 import { INK, crayonEdge, crayonWax, phase } from "./crayon-lines";
-import { cardAt, handLayout } from "./match-layout";
+import { cardAt, handLayout, raisedAt } from "./match-layout";
 import { Answer, c, useMedia, useSize, useTable } from "./match-parts";
 import styles from "./live.module.css";
 
@@ -100,7 +100,7 @@ export function Hand({
   return (
     <div
       ref={hand}
-      className={c("hand", fan.rows === 2 && "rows")}
+      className={c("hand", fan.rows === 2 && "rows", scrub && "one")}
       style={size as CSSProperties}
       role="group"
       aria-label="Your hand"
@@ -140,10 +140,10 @@ export function Hand({
                   scrubbed.current = false;
                   return;
                 }
-                // A raised card hangs over its neighbours: in the hand, a tap belongs to the card whose own place is
-                // under the finger (docs/research/mocks/33a/favorites-scribble.html, paintHand: 6px below the hand's top).
-                const over = event.detail > 0 && up && event.clientY > hand.current!.getBoundingClientRect().top + 6;
-                onTap((over ? under(event.clientX, event.clientY) : card).id);
+                // A raised card hangs over its neighbours: in the hand, a tap belongs to the card whose own place is under
+                // the finger. A key's press has no place.
+                const box = hand.current!.getBoundingClientRect();
+                onTap(event.detail > 0 && up ? cards[raisedAt(event.clientX - box.left, event.clientY - box.top, i, fan)].id : card.id);
               }}
               onKeyDown={(event) => {
                 const to = event.key === "ArrowLeft" ? event.currentTarget.previousElementSibling : event.key === "ArrowRight" ? event.currentTarget.nextElementSibling : null;

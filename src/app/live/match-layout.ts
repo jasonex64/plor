@@ -274,6 +274,12 @@ export function cardAt(x: number, y: number, { rows, cards, step, line }: HandLa
   return clamp(from, from + Math.floor((x - cards[from].left) / Math.max(1, step)), last);
 }
 
+// Which card a tap on the raised card i is for: above its own place there is only it, and in its place and the row's, the
+// card whose place it is (docs/research/mocks/33a/favorites-scribble.html, paintHand: 6px below the hand's top).
+export function raisedAt(x: number, y: number, i: number, hand: HandLayout): number {
+  return y <= hand.cards[i].top + 6 /* docs/research/mocks/33a/favorites-scribble.html, paintHand */ ? i : cardAt(x, y, hand);
+}
+
 // The most cards a Stack holds: the hand at the final.
 export const STACK_MOST = FAVORITES_HAND[2];
 

@@ -497,8 +497,9 @@ html:has(.frame) { scrollbar-gutter: auto; }
 .frame .rows .hcard .cAns { font-size: 17px; margin-inline: -3px; }
 .frame .rows .hcard .cBy { font-size: 13px; line-height: 13px; }
 /* the raised one, drawn 1.4 times as large where one is picked, says its whole category and writer */
-.frame .rows .hcard.up .cCat { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 11px; }
-.frame .rows .hcard.up .cBy { font-size: 11px; }
+.frame .rows.one .hcard.up { height: max(var(--hh), 80px); margin-top: min(0px, calc(var(--hh) - 80px)); }
+.frame .rows.one .hcard.up .cCat { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 11px; }
+.frame .rows.one .hcard.up .cBy { font-size: 11px; }
 .frame .hcard.deal { animation: deal .42s cubic-bezier(.3, 1.3, .5, 1) var(--dd, 0s) backwards; }
 @keyframes deal { from { transform: translateY(-90px) rotate(-16deg); opacity: 0; } }
 .frame .hcard.toss { transform: translateY(-130px) rotate(22deg) scale(.8) !important; opacity: 0; pointer-events: none; transition: transform .32s ease-in, opacity .32s; }
