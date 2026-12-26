@@ -1,5 +1,6 @@
 // The shop of frames (docs/milestones/M34-dabloons.md, 34d and 34e): a frame is bought once, on a day it is offered, for its
-// tier's price, with dabloons the player has, and worn at once; one is worn at a time. The browser sends only a frame's name.
+// tier's price, with dabloons the player has; it is worn only when the player says so (34l; the human, 2026-12-26: "u should
+// not auto wear frames u buy"), one at a time. The browser sends only a frame's name.
 import type { Pool } from "pg";
 import { FRAME_PRICES } from "@/config/tunables";
 import type { Db } from "@/lib/db";
@@ -52,7 +53,7 @@ export async function buyFrame(pool: Pool, userId: string, input: unknown): Prom
     const price = FRAME_PRICES[frame.tier];
     if (balance < price) throw new AppError("not_enough_dabloons", STATUS.conflict);
     await client.query("insert into private.dabloon_purchase (user_id, frame, price) values ($1, $2, $3)", [userId, frame.id, price]);
-    const shop = await wearFrame(client, userId, frame.id);
+    const shop = await getShop(client, userId);
     await client.query("commit");
     return shop;
   } catch (err) {

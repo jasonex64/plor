@@ -1,5 +1,5 @@
 // The shop of frames as a player meets it (docs/milestones/M34-dabloons.md, 34d and 34e): opened from the coin, one of today's
-// frames bought in two presses, worn at once, changed and taken off from the collection on Me, and seen by a friend and a
+// frames bought in two presses, worn only once Wear is pressed (34l), changed, tried on and taken off from the collection on Me, and seen by a friend and a
 // group member round the player's row and on their profile. What buying refuses is src/dabloons/shop.plor-app.db.test.ts's.
 import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -39,7 +39,7 @@ async function give(name: string, amount: number): Promise<string> {
 // The second press, once it is more than half a second after the first (src/app/shop.tsx, ONE_PRESS_MS).
 async function confirm(page: Page, frame: Offer): Promise<void> {
   await page.waitForTimeout(600);
-  await shop(page).getByRole("button", { name: `Buy for ${frame.cost}? dabloons, ${frame.name}` }).click();
+  await shop(page).getByRole("button", { name: `Buy for ${frame.cost}? ${frame.name}` }).click();
 }
 // What the shop offers this player today, cheapest first (src/dabloons/rotation.ts).
 type Offer = { id: string; name: string; price: number; cost: string };
@@ -53,7 +53,7 @@ async function offers(name: string): Promise<Offer[]> {
 const WORN = ["ticket", "tape", "neon", "vines", "dragon", "bedtime", "arcade", "botanical"];
 const noSideScroll = (page: Page) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
-test("the coin opens today's shop: a frame is bought in two presses and worn at once, then changed and taken off in the collection", { tag: "@visual" }, async ({ page }, { project }) => {
+test("the coin opens today's shop: a frame is bought in two presses and worn with its Wear button, then changed, tried on and taken off in the collection", { tag: "@visual" }, async ({ page }, { project }) => {
   const name = `sh${project.name[0]}`;
   await page.goto("/");
   await signInAndPick(page, name);
@@ -67,6 +67,9 @@ test("the coin opens today's shop: a frame is bought in two presses and worn at 
   // A press on a frame's picture tries it on: a sample board and a sample profile, and the page behind is as it was.
   await shop(page).getByRole("button", { name: `Preview ${first.name}` }).click();
   const preview = page.getByRole("dialog", { name: first.name });
+  // With its line of flavor text (34l).
+  await expect(preview.getByText(FRAMES.find((f) => f.id === first.id)!.flavor, { exact: true })).toBeVisible();
+  await expect(preview.getByText("How to get it")).toHaveCount(0);
   await expect(preview.getByRole("list", { name: "Sample leaderboard" }).locator(`[data-frame=${first.id}]`)).toBeVisible();
   await expect(preview.getByRole("group", { name: "Sample profile" })).toHaveAttribute("data-frame", first.id);
   await preview.getByRole("button", { name: "Close" }).click();
@@ -83,12 +86,15 @@ test("the coin opens today's shop: a frame is bought in two presses and worn at 
   const special = catalog.getByRole("list", { name: "Special frames" }).getByRole("listitem");
   await expect(special).toHaveCount(SPECIAL_FRAMES.length);
   await expect(special.filter({ hasText: "Knitted scarf" }).getByText("Not for sale")).toBeVisible();
+  // Each says how it is got, on its card and in its preview (34l).
+  await expect(special.filter({ hasText: "Knitted scarf" }).getByText("How to get it A gift to every player, Christmas 2026.")).toBeVisible();
   const founder = special.filter({ hasText: "Founder" });
   await expect(founder.getByText("Not for sale")).toBeVisible();
   await expect(founder.getByRole("button")).toHaveAccessibleName("Preview Founder");
   await founder.getByRole("button").click();
   const own = page.getByRole("dialog", { name: "Founder" });
   await expect(own.getByText("Legendary")).toHaveCount(0);
+  await expect(own.getByText("How to get it Only for Plor's founder.")).toBeVisible();
   // Its tier is Special, under Plor's logo in place of a rarity's symbol.
   await expect(own.locator("[data-tier=special]")).toHaveText("Special");
   await expect(own.locator("[data-tier=special] svg path")).toHaveCount(3);
@@ -109,23 +115,33 @@ test("the coin opens today's shop: a frame is bought in two presses and worn at 
   await expect(row).toHaveCount(SHOP.slots);
   await noSideScroll(page);
 
+  // A frame's name, rarity and price are over its picture, its button under it (34l).
+  const offer = shop(page).getByRole("region", { name: "Today's frames" }).getByRole("listitem").filter({ has: page.getByRole("button", { name: `Preview ${first.name}`, exact: true }) });
+  const [head, picture, buy] = await Promise.all(
+    [offer.getByText(`${first.cost} dabloons`), offer.locator("[data-frame]"), offer.getByRole("button", { name: `Buy ${first.name}`, exact: true })].map((l) => l.boundingBox()),
+  );
+  expect(head!.y + head!.height).toBeLessThanOrEqual(picture!.y);
+  expect(buy!.y).toBeGreaterThanOrEqual(picture!.y + picture!.height);
   // The first press only asks; asking for another takes the question back.
   // So does a double tap.
-  await shop(page).getByRole("button", { name: `${first.cost} dabloons, ${first.name}` }).dblclick();
-  await expect(shop(page).getByRole("button", { name: `Buy for ${first.cost}? dabloons, ${first.name}` })).toBeVisible();
-  await shop(page).getByRole("button", { name: `${second.cost} dabloons, ${second.name}` }).click();
+  await shop(page).getByRole("button", { name: `Buy ${first.name}`, exact: true }).dblclick();
+  await expect(shop(page).getByRole("button", { name: `Buy for ${first.cost}? ${first.name}` })).toBeVisible();
+  await shop(page).getByRole("button", { name: `Buy ${second.name}`, exact: true }).click();
   await expect(shop(page).getByRole("button", { name: /^Buy for/ })).toHaveCount(1);
   await confirm(page, second);
-  await expect(shop(page).getByRole("button", { name: `Wearing ${second.name}, take it off` })).toBeVisible();
+  // Bought is not worn: its button now offers to wear it (34l).
+  await expect(shop(page).getByRole("button", { name: `Wear ${second.name}`, exact: true })).toBeVisible();
+  await expect(shop(page).getByRole("button", { name: /^Wearing/ })).toHaveCount(0);
   await expect(counter(page, first.cost)).toBeVisible();
 
-  await shop(page).getByRole("button", { name: `${first.cost} dabloons, ${first.name}` }).click();
+  await shop(page).getByRole("button", { name: `Buy ${first.name}`, exact: true }).click();
   await confirm(page, first);
   await expect(counter(page, "0")).toBeVisible();
+  await shop(page).getByRole("button", { name: `Wear ${first.name}`, exact: true }).click();
   await expect(shop(page).getByRole("button", { name: `Wearing ${first.name}, take it off` })).toBeVisible();
   // Bought today, both stay in today's shop; one it can't pay for says how far off it is.
   await expect(row).toHaveCount(SHOP.slots);
-  await expect(shop(page).getByRole("button", { name: `${third.cost} dabloons, ${third.name}` })).toBeDisabled();
+  await expect(shop(page).getByRole("button", { name: `Buy ${third.name}`, exact: true })).toBeDisabled();
   await expect(shop(page).getByText(`${third.cost} to go`).first()).toBeVisible();
 
   // On Me it's round the player's card, and the collection changes it and takes it off.
@@ -134,6 +150,13 @@ test("the coin opens today's shop: a frame is bought in two presses and worn at 
   await expect(card).toHaveAttribute("data-frame", first.id);
   const collection = page.getByRole("region", { name: "Collection" }).filter({ visible: true });
   await expect(collection.getByText(`2 of ${FRAMES.length} frames`)).toBeVisible();
+  // A press on a frame's picture there tries it on, as in the shop (34l).
+  await collection.getByRole("button", { name: `Preview ${second.name}`, exact: true }).click();
+  const tried = page.getByRole("dialog", { name: second.name });
+  await expect(tried.getByRole("group", { name: "Sample profile" })).toHaveAttribute("data-frame", second.id);
+  await expect(tried.getByText(FRAMES.find((f) => f.id === second.id)!.flavor, { exact: true })).toBeVisible();
+  await tried.getByRole("button", { name: "Close" }).click();
+  await expect(tried).toBeHidden();
   await collection.getByRole("button", { name: `Wear ${second.name}` }).click();
   await expect(card).toHaveAttribute("data-frame", second.id);
   await expect(collection.getByRole("button", { name: `Wear ${first.name}` })).toBeVisible();

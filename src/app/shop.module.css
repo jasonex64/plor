@@ -29,22 +29,43 @@
   white-space: nowrap;
 }
 
+/* A frame's button, at the far end under its picture. */
 .act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Over a frame's picture: its name, its rarity, and its price at the far end (34l). */
+.head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
-.act button {
+.price {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: auto;
+  font-weight: 700;
 }
 
-/* The tier takes the room between a frame's name and its button. */
-.act .tier {
-  margin-right: auto;
+/* How a special frame is got: a quiet box, filled and padded as a chip is (kit.module.css, .chip). */
+.how {
+  /* Clear of the next frame's name by the gap between a name and its chip (.head). */
+  margin: 0 0 10px;
+  padding: 2px 9px;
+  border-radius: var(--r-small);
+  background: var(--chip-fill, var(--soft));
+  color: var(--muted);
+}
+
+.how b {
+  color: var(--text);
 }
 
 /* A rarity's symbol in its colour: green, blue, purple, gold, the same in every theme. */
