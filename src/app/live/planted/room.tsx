@@ -7,7 +7,7 @@
 // a name, chat) is drawn from its notes, chips and typewriter fields.
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { LIVE_CHAT_MAX_LENGTH, LIVE_NAME_MAX_LENGTH, LIVE_SEATS, PLANTED_MIN_PLAYERS, PLANTED_ROUNDS } from "@/config/tunables";
+import { LIVE_CHAT_MAX_LENGTH, LIVE_NAME_MAX_LENGTH, PLANTED_MIN_PLAYERS, PLANTED_ROUNDS } from "@/config/tunables";
 import { api } from "@/lib/api-client";
 import { SETTINGS, type PlantedView, type Settings } from "@/live/planted/state";
 import type { LiveMessage, LivePlayer, LiveRoom } from "@/live/state";
@@ -16,7 +16,7 @@ import { useVisitor } from "../entry";
 import { leftAt } from "../match-play";
 import { cleanName, keepName, seatFree, seated, watching } from "../rooms";
 import type { Room } from "../use-room";
-import { Btn, Face, Mat, Note, Ransom, c, hueOf } from "./look";
+import { Btn, Clip, Desk, Face, Figure, Mat, Note, Photo, Prop, Ransom, Scribble, c, hueOf } from "./look";
 import { KIND, PlantedMatch, useBeats } from "./match";
 import { PLANTED_NAME } from "./name";
 import { shownScores } from "./play";
@@ -25,26 +25,27 @@ import styles from "./planted.module.css";
 
 type Live = LiveRoom & { game: "planted" };
 
-// The three steps of a round, for the lobby and the page that makes a room (docs/research/mocks/36a/index.html, title).
-export function HowTo() {
+// The front page of The Plor Post, for the lobby and the page that makes a room (docs/research/mocks/36d/index.html,
+// lobby): who is here in the photograph, and how a round goes in three lines.
+export function FrontPage({ children }: { children: ReactNode }) {
   return (
-    <Note>
-      <h3>Sneak a code word into the news. Spot everyone else&apos;s.</h3>
+    <Clip front head="Someone here is sneaking words into the news">
+      {children}
       <ol className={styles.how}>
         <li>
-          <b>1</b>
-          <span>You and a rival get the same clipping. You each write one sentence for it, and yours has to hold your secret word.</span>
+          <b>Plant</b>
+          You and a rival write a sentence each for the same story. Hide your secret word in yours.
         </li>
         <li>
-          <b>2</b>
-          <span>Then everyone reads one clipping at a time and circles the word they think was planted in each sentence.</span>
+          <b>Spot</b>
+          Read everyone else&apos;s, and circle the word you think was planted in each.
         </li>
         <li>
-          <b>3</b>
-          <span>You score when your word slips past people, and when you catch theirs. Weirder words pay more, and the sentence you like best gets your kudos.</span>
+          <b>Score</b>
+          Fool people, and catch them. Weirder words pay more, and so do kudos for a sentence people like.
         </li>
       </ol>
-    </Note>
+    </Clip>
   );
 }
 
@@ -76,8 +77,7 @@ function HostSettings({ settings, hosting, onChange }: { settings: Settings; hos
   };
   const names = Object.keys(SETTINGS) as (keyof Settings)[];
   return (
-    <Note>
-      <h3>Lobby settings</h3>
+    <>
       <div className={styles.set} role="group" aria-label="Game settings">
         {names.map((name) => (
           <SettingRow key={name} label={SETTING_LABELS[name]}>
@@ -95,8 +95,8 @@ function HostSettings({ settings, hosting, onChange }: { settings: Settings; hos
           </SettingRow>
         ))}
       </div>
-      <p className={styles.small}>{hosting ? "You're the host: these are yours to set." : "The host sets these."}</p>
-    </Note>
+      {!hosting && <p className={styles.small}>The host sets these.</p>}
+    </>
   );
 }
 const SettingRow = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -124,7 +124,7 @@ function Code({ code, onError }: { code: string; onError: (error: string) => voi
     timer.current = setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <Note>
+    <div>
       <p className={styles.small}>Friends join with this code</p>
       <div className={styles.codeline}>
         <span role="img" aria-label={`Room code ${[...code].join(" ")}`}>
@@ -134,7 +134,7 @@ function Code({ code, onError }: { code: string; onError: (error: string) => voi
           <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
         </Btn>
       </div>
-    </Note>
+    </div>
   );
 }
 
@@ -186,90 +186,90 @@ function Lobby({ live, room, siteKey }: { live: Live; room: Room; siteKey: strin
     setTyped(null);
   };
   return (
-    <section className={styles.hero} aria-label="Room">
-      <Ransom as="h1" text={PLANTED_NAME} />
-      <Code code={live.code} onError={room.fail} />
-      <ul className={styles.cast} aria-label="Players">
-        {seats.map((player) => (
-          <li key={player.id} className={player.away ? styles.gone : undefined}>
-            <Face player={player} size={46} /* docs/research/mocks/36a/index.html, title */ />
-            {player.name}
-            {player.id === live.hostId && <span className={styles.tag}>Host</span>}
-            {player.away && <span className={styles.vh}>away</span>}
-            {hosting && player.id !== live.me && (
-              <button type="button" className={styles.kick} aria-label={`Remove ${player.name}`} onClick={() => setRemoving(player)}>
-                ✕
-              </button>
-            )}
-          </li>
-        ))}
-        {Array.from({ length: LIVE_SEATS - seats.length }, (_, i) => (
-          <li key={`empty-${i}`} aria-hidden="true">
-            <span className={styles.seatless} />
-          </li>
-        ))}
-      </ul>
-      {watchers.length > 0 && (
-        <p className={styles.where} aria-label="Watching">
-          Watching: {watchers.map((p) => p.name).join(", ")}
-        </p>
-      )}
-      {removing && (
-        <Note>
-          <h3>Remove {removing.name}?</h3>
-          <div className={styles.row}>
-            <Btn quiet onClick={() => setRemoving(null)}>
-              Keep
+    <Desk
+      on="gluepot"
+      first
+      side={
+        <>
+          {removing && (
+            <Note>
+              <h3>Remove {removing.name}?</h3>
+              <div className={styles.row}>
+                <Btn quiet onClick={() => setRemoving(null)}>
+                  Keep
+                </Btn>
+                <Btn
+                  go
+                  onClick={() => {
+                    void room.remove(removing.id);
+                    setRemoving(null);
+                  }}
+                >
+                  Remove
+                </Btn>
+              </div>
+            </Note>
+          )}
+          <Code code={live.code} onError={room.fail} />
+          {hosting ? (
+            <Btn go disabled={!enough} onClick={() => void room.start()}>
+              Start
             </Btn>
-            <Btn
-              go
-              onClick={() => {
-                void room.remove(removing.id);
-                setRemoving(null);
-              }}
-            >
-              Remove
-            </Btn>
-          </div>
-        </Note>
-      )}
-      <Note>
-        <label className={styles.label}>
-          Your name
-          <input
-            className={styles.field}
-            value={typed ?? me.name}
-            maxLength={LIVE_NAME_MAX_LENGTH}
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            onChange={(event) => setTyped(cleanName(event.target.value))}
-            onBlur={() => void saveName()}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") event.currentTarget.blur();
-            }}
-          />
-        </label>
-        {hosting ? (
-          <Btn go disabled={!enough} onClick={() => void room.start()}>
-            Start
-          </Btn>
-        ) : me.colour === null ? (
-          seatFree(live.players) ? (
+          ) : me.colour !== null ? (
+            <p className={styles.small}>Waiting for {host ? host.name : "a host"}</p>
+          ) : seatFree(live.players) ? (
             <TakeSeat name={me.name} room={room} siteKey={siteKey} />
           ) : (
             <p className={styles.small}>Watching</p>
-          )
-        ) : (
-          <p className={styles.small}>Waiting for {host ? host.name : "a host"}</p>
-        )}
-        <p className={styles.small} role="status">
-          {hosting && !enough ? `Needs ${PLANTED_MIN_PLAYERS} players` : ""}
+          )}
+          {hosting && !enough && (
+            <p className={styles.small} role="status">
+              Needs {PLANTED_MIN_PLAYERS} players
+            </p>
+          )}
+          <label className={styles.label}>
+            Your name
+            <input
+              className={styles.field}
+              value={typed ?? me.name}
+              maxLength={LIVE_NAME_MAX_LENGTH}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              onChange={(event) => setTyped(cleanName(event.target.value))}
+              onBlur={() => void saveName()}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
+              }}
+            />
+          </label>
+          <HostSettings settings={live.settings} hosting={hosting} onChange={room.setSettings} />
+        </>
+      }
+    >
+      <FrontPage>
+        <Photo label="Players">
+          {seats.map((player) => (
+            <li key={player.id} className={player.away ? styles.gone : undefined}>
+              <Figure player={player} />
+              {player.name}
+              {player.id === live.hostId && <span className={styles.host}>Host</span>}
+              {player.away && <span className={styles.vh}>away</span>}
+              {hosting && player.id !== live.me && (
+                <button type="button" className={styles.kick} aria-label={`Remove ${player.name}`} onClick={() => setRemoving(player)}>
+                  ✕
+                </button>
+              )}
+            </li>
+          ))}
+        </Photo>
+      </FrontPage>
+      {watchers.length > 0 && (
+        <p className={styles.ask} aria-label="Watching">
+          Watching: {watchers.map((p) => p.name).join(", ")}
         </p>
-      </Note>
-      <HostSettings settings={live.settings} hosting={hosting} onChange={room.setSettings} />
-      <HowTo />
-    </section>
+      )}
+    </Desk>
   );
 }
 
@@ -321,35 +321,75 @@ function Chat({ open, chat, onClose, onSay }: { open: boolean; chat: LiveMessage
   );
 }
 
+// The staff along the edge of the desk (docs/research/mocks/36d/index.html, .staff): every player with their score, and
+// where they are in the step: still at it, done, or a writer whose clipping is being read. On a phone only faces fit.
+// gains: what each made from the sentence under review, once its points are told.
+function Staff({ match, me, scores, gains }: { match: PlantedView; me: number; scores: Record<string, number>; gains: Record<string, number> | null }) {
+  const acting = match.phase === "give" || match.phase === "write" || match.phase === "guess";
+  return (
+    <ul className={styles.staff} aria-label="Scores">
+      {match.players.map((p) => {
+        const writer = match.guess !== null && !match.guess.readers.includes(p.id);
+        const busy = acting && !p.in && !p.away;
+        return (
+          <li key={p.id} className={c(p.away && "gone", writer && "idle", busy && "busy", Boolean(gains?.[p.id]) && "hop")}>
+            {writer ? (
+              <span className={c("state", "wide")}>writer</span>
+            ) : gains?.[p.id] ? (
+              <span className={styles.state}>+{gains[p.id]}</span>
+            ) : busy ? (
+              <span className={c("state", "wide")}>
+                <Scribble />
+              </span>
+            ) : (
+              acting &&
+              p.in && (
+                <span className={styles.state}>
+                  <svg viewBox="0 0 13 12" role="img" aria-label="done" /* docs/research/mocks/36d/index.html, tick */>
+                    <path d="M1.5 6.5L5 10L11.5 1.5" />
+                  </svg>
+                </span>
+              )
+            )}
+            <Figure player={p} />
+            <Face player={p} size={36} /* docs/research/mocks/36d/index.html, .staff .face */ />
+            <span className={styles.name}>{p.id === me ? "You" : p.name}</span>
+            <b>{scores[p.id]}</b>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 // The match's part of the page: the hook that holds the draft and ends the clock, and the scores as far as shown.
-function Playing({ live, room, match, arrived, bar }: { live: Live; room: Room; match: PlantedView; arrived: number; bar: (scores: ReactNode) => ReactNode }) {
+function Playing({ live, room, match, arrived }: { live: Live; room: Room; match: PlantedView; arrived: number }) {
   const hold = usePlanted(room, match, live.me, arrived);
   const shown = useBeats(match, arrived);
-  const scores = shownScores(match, match.review === null || match.review.beats[shown - 1]?.k === "tally");
-  const order = [...match.players].sort((a, b) => scores[b.id] - scores[a.id] || a.id - b.id);
+  const told = match.review?.beats[shown - 1]?.k === "tally";
+  const scores = shownScores(match, match.review === null || told);
+  // What each made from the sentence under review: the scores with it, less those without.
+  const before = told ? shownScores(match, false) : null;
+  const gains = before && Object.fromEntries(match.players.map((p) => [p.id, scores[p.id] - before[p.id]]));
   return (
     <>
-      {bar(
-        <div className={styles.scores} aria-label="Scores">
-          {order.map((p) => (
-            <span key={p.id} className={c("chip", p.away && "gone")}>
-              <Face player={p} size={20} /* docs/research/mocks/36a/index.html, setTop */ />
-              {p.id === live.me ? "You" : p.name} <b>{scores[p.id]}</b>
-            </span>
-          ))}
-        </div>,
-      )}
       <main className={styles.stage}>
-        <div className={styles.col}>
-          {(room.paused || room.error || room.readError) && (
-            <p role={room.error || room.readError ? "alert" : "status"} className={styles.alert}>
-              {room.error ?? room.readError ?? "Live updates paused, reconnecting…"}
-            </p>
-          )}
-          <PlantedMatch live={live} room={room} match={{ ...match, players: match.players.map((p) => ({ ...p, score: scores[p.id] })) }} hold={hold} shown={shown} />
-        </div>
+        <Trouble room={room} />
+        <PlantedMatch live={live} room={room} match={{ ...match, players: match.players.map((p) => ({ ...p, score: scores[p.id] })) }} hold={hold} shown={shown} />
       </main>
+      {/* The scores between rounds and at the end are the page itself. */}
+      {match.phase !== "board" && match.phase !== "end" && <Staff match={match} me={live.me} scores={scores} gains={gains} />}
     </>
+  );
+}
+
+// What is wrong with the room's connection, over the desk; nothing when nothing is.
+function Trouble({ room }: { room: Room }) {
+  const note = room.error ?? room.readError;
+  if (!note && !room.paused) return null;
+  return (
+    <p role={note ? "alert" : "status"} className={styles.alert}>
+      {note ?? "Live updates paused, reconnecting…"}
+    </p>
   );
 }
 
@@ -373,16 +413,18 @@ export function PlantedRoom({ room, live, arrived, siteKey }: { room: Room; live
     }
     router.push("/live");
   };
-  const bar = (scores: ReactNode) => (
-    <header className={styles.top}>
-      <Ransom text={PLANTED_NAME} />
+  const bar = (
+    <header className={c("top", match && "playing")}>
+      <Ransom as={match ? "span" : "h1"} text={PLANTED_NAME} />
       <span className={styles.where}>{!match ? "the lobby" : match.phase === "end" ? "final scores" : `Round ${match.round + 1} of ${PLANTED_ROUNDS} · ${KIND[match.round]}`}</span>
       {seconds !== null && (
-        <span className={styles.clock} role="timer" aria-label="Time left">
-          {clockText(seconds)}
+        <span className={styles.clock}>
+          <Prop name="clock" />
+          <span role="timer" aria-label="Time left">
+            {clockText(seconds)}
+          </span>
         </span>
       )}
-      {scores}
       <div className={styles.tools}>
         {match && (
           <span className={styles.roomcode} role="img" aria-label={`Room code ${[...live.code].join(" ")}`}>
@@ -408,25 +450,16 @@ export function PlantedRoom({ room, live, arrived, siteKey }: { room: Room; live
       </div>
     </header>
   );
-  const note = room.error ?? room.readError;
   return (
     <Mat low={low} low5={low5}>
+      {bar}
       {match ? (
-        <Playing live={live} room={room} match={match} arrived={arrived} bar={bar} />
+        <Playing live={live} room={room} match={match} arrived={arrived} />
       ) : (
-        <>
-          {bar(null)}
-          <main className={styles.stage}>
-            <div className={styles.col}>
-              {(room.paused || note) && (
-                <p role={note ? "alert" : "status"} className={styles.alert}>
-                  {note ?? "Live updates paused, reconnecting…"}
-                </p>
-              )}
-              <Lobby live={live} room={room} siteKey={siteKey} />
-            </div>
-          </main>
-        </>
+        <main className={styles.stage}>
+          <Trouble room={room} />
+          <Lobby live={live} room={room} siteKey={siteKey} />
+        </main>
       )}
       {ending && match && match.phase !== "end" && (
         <div className={styles.confirm} role="dialog" aria-label="End the match?">
