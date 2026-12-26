@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Overthrown boss battle</title>
+<meta name="claude:search" content="A playable mock of a king-of-the-hill word party game against scripted players. One player sits on the throne and hides an answer to a question; everyone else throws answers to hit it and take the crown. Cartoon night arena with simple mascots in circles, for 3 to 16 players. Similar to King of Tokyo or a Jackbox game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17122b;--night:#1b1650;--plum:#93306a;--teal:#1f9a94;--gold:#ffc22e;--red:#ef4444;--cream:#fff1d6;--sand:#f3d9a6;--dim:#5d5470}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--ink);font:800 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.big,button{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0}
+p{margin:0}
+button,input,select{font-size:17px;color:var(--ink)}
+button{min-height:48px;padding:8px 18px;border:3px solid var(--ink);border-radius:14px;background:var(--gold);box-shadow:0 4px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button.quiet{background:var(--sand)}
+button[aria-pressed=true]{background:var(--teal);color:#fff}
+:focus-visible{outline:4px solid #4aa3ff;outline-offset:2px}
+input,select{width:100%;min-height:48px;padding:8px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-family:inherit;font-weight:800}
+.av{display:block;width:var(--s,48px);height:var(--s,48px);border-radius:50%;border:3px solid var(--ink);background:url(mascots.webp) calc(var(--c)*100%/7) calc(var(--r)*50%)/800% 300%;flex:none;position:relative}
+.av.crowned::after{content:"";position:absolute;left:24%;top:-24%;width:52%;height:40%;background:var(--crown) center/contain no-repeat}
+.av.plain.crowned{filter:saturate(1.25) contrast(1.1)}
+
+/* the lobby */
+#lobby{height:100%;overflow:auto;background:var(--night)}
+#lobby .poster{position:relative;height:min(32vh,300px);overflow:hidden;border-bottom:4px solid var(--ink)}
+#lobby .poster>svg{position:absolute;inset:0;width:100%;height:100%}
+#lobby h1{position:absolute;inset:auto 0 18px;text-align:center;color:var(--gold);font-size:clamp(46px,13vw,104px);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
+#lobby .poster .av{position:absolute;left:50%;top:12%;--s:clamp(76px,14vh,120px);margin-left:calc(var(--s)/-2)}
+#lobby .in{background:var(--cream);min-height:62%;padding:22px max(16px,calc(50vw - 520px)) 40px;display:grid;gap:22px}
+#lobby .how{font-size:17px;max-width:62ch}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+#pick button{padding:4px;background:none;border-color:transparent;box-shadow:none;display:grid;justify-items:center;gap:3px;font:800 14px/1.1 Nunito,sans-serif}
+#pick .av{--s:50px}
+#pick button[aria-pressed=true]{background:var(--gold);border-color:var(--ink);color:var(--ink)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.set label{display:grid;gap:4px}
+#go{font-size:26px;min-height:62px}
+
+/* the game */
+#game{height:100%;display:grid;grid-template-rows:auto minmax(190px,1fr) auto}
+#game.show{grid-template-rows:auto minmax(0,1fr) clamp(210px,40%,340px)}
+#top{display:flex;gap:12px;align-items:center;justify-content:space-between;color:#fff;background:var(--ink);padding:8px 14px;font-size:15px}
+#top b{color:var(--gold);font-weight:900}
+#top button{min-height:38px;padding:2px 12px;font-size:15px;box-shadow:none}
+#top #mine{display:flex;gap:7px;align-items:center;padding:2px 12px 2px 4px;background:#fff;border-radius:99px}#mine .av{border-width:2px}#top #mine b{color:var(--ink);font-size:19px}
+#stage{position:relative;overflow:hidden;background:var(--night)}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.seat{position:absolute;transform:translate(-50%,-50%);transition:left .5s,top .5s}
+.throne{position:absolute;transform:translate(-50%,-56%)}
+.throne svg{display:block;width:100%}
+.who{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:13px;line-height:1.15;text-align:center;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 1px 3px var(--ink)}
+.who b{display:block;color:var(--gold);font-size:15px;font-weight:900}
+button.idle+.who b{display:inline;margin-left:5px;color:#fff}
+.seat.me .av{outline:4px solid #fff}
+.seat.ready::after{content:"";position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);background:#5fd35f}
+.seat.out .av{filter:grayscale(1) brightness(.6)}
+.plate{position:absolute;transform:translateX(-50%);display:grid;justify-items:center;gap:4px;width:max-content}
+.hp{position:relative;width:118px;height:22px;border:3px solid var(--ink);border-radius:99px;background:#3b3360;overflow:hidden}
+.hp i{position:absolute;inset:0 auto 0 0;background:#3fae5a;transition:width .25s}
+.hp.low i{background:var(--red)}
+.hp b{position:absolute;inset:0;text-align:center;color:#fff;font:900 14px/16px Nunito,sans-serif;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;font-size:14px;line-height:1.45;white-space:nowrap}
+button.chip{min-height:36px;box-shadow:none;font:800 15px/1.2 Nunito,sans-serif;border-radius:99px;background:#fff}
+#mine{white-space:nowrap}
+.face{display:block;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}.face:active{transform:none;box-shadow:none}
+.seat.dim{opacity:.35}
+.pips{display:flex;gap:4px;align-items:center}
+.pips i{display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:99px;font:800 13px/1 Nunito,sans-serif;background:#3b3360;color:#fff}
+.pips .past{min-width:9px;width:9px;height:9px;padding:0;font-size:0;opacity:.6}.pips .now{background:var(--gold);color:var(--ink)}
+.bubble,.answer{position:absolute;z-index:7;pointer-events:none;border:3px solid var(--ink);background:#fff;text-align:center;font:400 18px/1.1 "Lilita One",sans-serif}
+.bubble{transform:translate(-50%,-100%);padding:6px 14px;border-radius:14px;max-width:min(300px,80vw);width:max-content;font-size:clamp(24px,3.4vw,34px)}
+.bubble.royal{background:var(--gold);transform:translate(-50%,-85%)}
+.bubble{z-index:8}
+.answer{transform:translate(-50%,-100%);padding:7px 16px;border-radius:12px;font-size:clamp(20px,4.6vw,30px);min-width:90px;width:max-content;max-width:46vw}
+.answer small{display:block;font:800 14px/1.25 Nunito,sans-serif;color:var(--dim)}
+.big-say{font-size:20px;padding-top:14px;text-align:center}
+.calls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 14px}
+.call{display:flex;flex-wrap:wrap;gap:8px}.call q{flex:1 0 100%;display:flex;gap:8px;align-items:center;quotes:none;font:400 24px/1.1 "Lilita One",sans-serif}.call button{flex:1;min-height:44px}
+.fly{position:absolute;left:0;top:0;pointer-events:none;z-index:6}
+.fly.word{z-index:8;padding:6px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;font:400 clamp(24px,3.4vw,34px)/1.1 "Lilita One",sans-serif;white-space:nowrap}
+.snap{position:absolute;z-index:9;width:110px;pointer-events:none;opacity:0}.snap svg{display:block}
+.fly svg{width:100%;height:100%;display:block}
+.pop{position:absolute;transform:translate(-50%,-50%);z-index:8;pointer-events:none;font:400 24px/1 "Lilita One",sans-serif;color:var(--gold);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap}
+.pop.dmg{color:#ff8f7a;font-size:30px}
+.pop.hit{color:#fff;font-size:44px}
+.guard{position:absolute;border:7px solid #bfe9ff;border-radius:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;opacity:0}
+.guard.shield{border-width:12px;background:#bfe9ff99}
+#shout{position:absolute;left:0;right:0;top:57%;z-index:9;text-align:center;color:#fff;background:var(--red);border-block:5px solid var(--ink);padding:12px 14px;font-size:clamp(25px,6vw,50px);transform:translateY(-50%) rotate(-2deg) scale(1.04)}
+#shout small{display:block;font:800 16px/1.3 Nunito,sans-serif}
+#shout.good{background:var(--gold);color:var(--ink)}
+#panel{grid-auto-rows:max-content;background:var(--cream);border-top:5px solid var(--ink);padding:0 max(16px,calc(50vw - 460px)) 14px;display:grid;align-content:start;gap:10px;overflow:auto;max-height:66vh;min-height:190px}
+#time{height:12px;margin-inline:calc(50% - 50vw);overflow:hidden;background:var(--sand)}
+#time i{display:block;height:100%;width:100%;background:var(--teal);transform-origin:0 50%}
+#time.low i{background:var(--red)}
+#time.low{animation:throb .5s infinite alternate}
+@keyframes throb{to{filter:brightness(1.35)}}
+.ask{font-size:clamp(26px,5vw,38px);text-wrap:balance}
+.groups{display:flex;flex-wrap:wrap;gap:8px 18px}
+.group h3{font:900 14px/1.3 Nunito,sans-serif;color:var(--dim);margin-bottom:3px}.g-ban h3{color:#a51616}
+.group>div,.sprung{display:flex;flex-wrap:wrap;gap:7px}
+.tile{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;border:3px solid var(--ink);border-radius:13px;background:#fff;color:var(--ink);font-size:17px;line-height:1.15;text-align:left;transition:transform .12s}
+.tile>b{display:grid;place-items:center;min-width:38px;height:36px;padding:0 5px;border-radius:8px;background:var(--ink);color:#fff;font:400 23px/1 "Lilita One",sans-serif}
+.tile svg{width:30px;height:30px;display:block}.tile>b:has(svg){background:none}
+.tile small{display:block;font-size:14px;line-height:1.2}
+.tile s{text-decoration-thickness:4px;text-decoration-color:#ff8f7a}
+.tile.ban{background:#ffd0d0}.tile.ban>b:not(:has(svg)){background:var(--red)}
+.tile.bounty{background:var(--gold)}.tile.quest>b{background:#177a3a}.tile.own>b:not(:has(svg)){background:#147670}
+.tile.on{background:#5fd35f;transform:scale(1.05)}
+.tile.broken{background:var(--red);color:#fff;transform:scale(1.05)}
+.tile.snapped{background:#ffd0d0;animation:snap .4s}.tile.open{background:#c9f2c9}
+@keyframes snap{30%{transform:scale(1.25) rotate(-4deg)}60%{transform:scale(.95) rotate(3deg)}}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:3px 14px;border:3px dashed var(--dim);border-radius:13px;color:var(--dim);font:400 19px/1.1 "Lilita One",sans-serif}
+.slot.next{border-color:var(--ink);color:var(--ink);background:var(--sand)}
+.slot.full{border:3px solid var(--ink);color:var(--ink);background:#fff;box-shadow:none;font-size:22px}
+.slot em{font:800 14px/1 Nunito,sans-serif;color:#b51f1f}
+#send small{display:block;font:900 14px/1.1 Nunito,sans-serif}#send{min-width:112px}
+.secret{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.secret b{font:400 26px/1 "Lilita One",sans-serif}
+.traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.traps button{display:flex;gap:12px;align-items:center;text-align:left;font-size:21px}.traps svg{width:52px;flex:none}.traps small{display:block;font:800 14px/1.3 Nunito,sans-serif}
+form.row{position:sticky;bottom:-14px;z-index:2;padding:4px 0 6px;background:var(--cream);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.say{min-height:1.4em;color:var(--dim)}
+.say.no{color:#b51f1f}
+.no{color:#b51f1f}
+.suspects{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.suspects button{display:flex;gap:10px;align-items:center;text-align:left;padding:5px 12px 5px 6px;font-size:20px}
+.suspects small{display:block;font:800 14px/1.2 Nunito,sans-serif}
+/* the words, big: while they are thrown, and on the board after a round */
+.king-line{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;font-size:18px;padding-top:8px}.king-line b{font:400 22px/1.1 "Lilita One",sans-serif;margin-right:12px}
+#log{display:flex;flex-wrap:wrap;gap:12px 22px}.line.now{flex:0 0 100%}
+.line{display:grid;grid-template-columns:44px auto;justify-content:start;gap:12px;align-items:start;opacity:.8}.line.now{opacity:1}
+.nobody{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font:400 26px/1 "Lilita One",sans-serif}
+.by{display:block;font-weight:900;font-size:16px;line-height:1.2}
+.words{display:flex;flex-wrap:wrap;gap:6px 8px}
+.w{padding:3px 12px 4px;border:3px solid var(--ink);border-radius:13px;background:#fff;font:400 24px/1.1 "Lilita One",sans-serif;overflow-wrap:anywhere}
+.now .w{font-size:clamp(30px,5vw,42px)}
+.w small{display:block;font:800 14px/1.2 Nunito,sans-serif}
+.w.crit{background:var(--gold)}.w.trap{background:#ffd0d0}.w.shield{background:#d6f0ff}.w.none{background:none;border-style:dashed}
+.board{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:8px}
+.board li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;padding:8px 10px;border-radius:16px;background:#fff7e8}.board li.me{background:var(--sand)}
+.board .why{display:block;color:var(--dim);font-size:14px;margin-top:3px}
+.sum{font:400 26px/1 "Lilita One",sans-serif;text-align:right}.sum em{display:block;font:900 17px/1.2 Nunito,sans-serif;color:#177a3a}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opts button{font-size:16px;min-height:44px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cards button{display:grid;align-content:start;gap:6px;padding:12px 8px;min-height:138px;background:#fff;text-align:center;font-size:20px}
+.cards .pic{display:grid;place-items:center;height:48px;font-style:normal}.cards .pic svg{height:48px}.cards .pic b{font-size:34px;font-weight:400}
+.cards small{font:800 14px/1.25 Nunito,sans-serif}
+.cards .votes{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:26px}
+.cards .av{--s:24px;border-width:2px}
+#sheet{position:absolute;inset:0;z-index:12;display:grid;place-items:center;padding:14px;background:#17122bb8}
+#sheet>div{width:min(620px,100%);max-height:100%;overflow:auto;background:var(--cream);border:5px solid var(--ink);border-radius:22px;padding:18px;display:grid;gap:12px}
+#sheet.wide>div{width:min(980px,100%)}
+#sheet h2{font-size:30px}#sheet h3{font-size:20px}
+#sheet #next,#sheet #again{position:sticky;bottom:0;z-index:2}
+#sheet #time{margin:-4px 0 0;border-radius:9px}
+.cards button:disabled{opacity:1}
+.cards button[aria-pressed=true]{background:var(--teal)}
+.tally{display:grid;gap:4px;list-style:none;margin:0;padding:0}
+.tally li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 10px;border-radius:12px;font-size:18px}.tally li.me{background:var(--sand)}
+/* the whole screen, when something changes */
+#moment{position:absolute;inset:0;z-index:14;display:grid;place-items:center;padding:16px;overflow:auto;background:var(--teal);animation:drop .22s ease-out}
+#moment>div{display:grid;justify-items:center;gap:12px;width:min(760px,100%);text-align:center;color:#fff}
+#moment.gold,#moment.ask-it{background:var(--gold)}#moment.gold>div,#moment.ask-it>div{color:var(--ink)}
+#moment.curse{background:#5b1235}#moment.twist{background:var(--plum)}
+#moment h2{font-size:clamp(38px,8vw,76px);text-wrap:balance;animation:punch .45s .1s backwards}
+#moment .kick{font:900 20px/1.2 Nunito,sans-serif}
+#moment .small{font-size:clamp(18px,2.6vw,23px);line-height:1.35;max-width:32ch;max-width:min(46ch,100%)}
+#moment .art svg{display:block;height:clamp(84px,17vh,140px)}#moment .art{animation:flip .6s backwards}
+.steps{list-style:none;counter-reset:n;margin:4px 0;padding:0;display:grid;gap:9px;width:min(560px,100%)}
+.steps li{counter-increment:n;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;padding:9px 14px 9px 9px;border:3px solid var(--ink);border-radius:15px;background:var(--cream);color:var(--ink);text-align:left;font-size:clamp(18px,2.4vw,21px);line-height:1.2;animation:slide .35s backwards}
+.steps li::before{content:counter(n);display:grid;place-items:center;height:40px;border-radius:10px;background:var(--ink);color:#fff;font:400 23px/1 "Lilita One",sans-serif}
+.steps li:nth-child(1){animation-delay:.35s}.steps li:nth-child(2){animation-delay:.75s}.steps li:nth-child(3){animation-delay:1.15s}
+#gotit{min-width:220px;font-size:22px}#read{width:220px;height:8px;border-radius:9px;background:#17122b33;overflow:hidden}#read i{display:block;height:100%;background:var(--ink);transform-origin:0 50%}
+#moment .sprung{justify-content:center}
+.voters{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;font-size:18px}.voters span{margin-left:6px}
+.deal{display:flex;gap:12px}.deal i{padding:26px 18px;border:4px solid var(--ink);border-radius:16px;background:var(--gold);color:var(--ink);font:400 24px/1 "Lilita One",sans-serif;animation:deal .5s calc(.3s + var(--i)*.35s) backwards}
+@keyframes drop{from{opacity:0}}@keyframes punch{from{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}}
+@keyframes flip{from{transform:rotateY(180deg) scale(.4)}}@keyframes slide{from{transform:translateX(-24px);opacity:0}}@keyframes deal{from{transform:translateY(-70vh) rotate(-30deg)}}
+/* who is this, and the walkthrough */
+#about{position:absolute;inset:0;z-index:13;display:grid;place-items:center;padding:14px;background:#17122b99}
+#about>div{width:min(460px,100%);max-height:100%;overflow:auto;padding:18px;border:5px solid var(--ink);border-radius:22px;background:var(--cream);display:grid;gap:14px}
+#about header{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}#about h2{font-size:28px}
+#about ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}#about li{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;font-size:18px;line-height:1.2}
+#about li b{display:grid;place-items:center;font:400 27px/1 "Lilita One",sans-serif}#about li svg{width:42px;display:block}#about small{display:block;font-size:15px;color:var(--dim)}
+#spot{position:fixed;z-index:15;border:4px solid var(--gold);border-radius:18px;box-shadow:0 0 0 200vmax #17122bb0;pointer-events:none}#spot:not(.block){box-shadow:none}
+#coach{position:fixed;z-index:16;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 24px));padding:14px 16px;border:4px solid var(--ink);border-radius:18px;background:#fff;display:grid;gap:10px;font-size:19px;line-height:1.3}
+#coach button{justify-self:end}
+.check{display:flex;gap:12px;align-items:center;font-size:19px}.check input{width:28px;height:28px;min-height:0;flex:none;accent-color:var(--teal)}
+#wheel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:min(100%,440px,94vw);aspect-ratio:1;cursor:pointer}
+#wheel svg{position:absolute;inset:0;width:100%;height:100%}
+#wheel .num,#middle,.mark{position:absolute;transform:translate(-50%,-50%)}
+#wheel .num{color:#fff;font-size:14px}
+#middle{left:50%;top:50%;font:400 clamp(34px,9vw,64px)/1 "Lilita One",sans-serif}
+.mark.me .av{outline:4px solid #fff}.mark.me{z-index:2}
+.mark.won{z-index:3;transform:translate(-50%,-50%) scale(1.5);transition:transform .3s}
+.mark.won::before{content:"";position:absolute;z-index:1;left:20%;top:-34%;width:60%;height:46%;background:var(--crown) center/contain no-repeat}
+.hand{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4}.hand.on{opacity:1}
+.hand::before{content:"";position:absolute;left:50%;top:14%;width:44px;height:34px;margin-left:-22px;background:var(--crown) center/contain no-repeat}
+.pickn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}#pickn{padding:0;border:0;background:none;accent-color:var(--teal)}
+[hidden]{display:none!important}
+.idle{animation:bob 2.4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+@media(max-width:480px){.pips{gap:2px}.pips i{min-width:19px;height:19px;font-size:12px;padding:0}#top{gap:6px;padding-inline:10px}.place{display:none}#top #mine span:not(.place){display:none}.tile{font-size:15px;padding:2px 9px 2px 3px}.groups,.group>div,.slots{gap:5px}.slot{min-height:36px;font-size:17px}.slot.full{font-size:18px}.tile>b{min-width:32px;height:30px;font-size:19px}.deal i{padding:22px 12px;font-size:20px}.board li{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:8px}.board .av{--s:36px!important}.cards button{font-size:17px}}
+@media(max-height:740px){#panel{gap:7px}.ask{font-size:25px}}
+@media(max-height:700px){.cards button{min-height:112px}#game{grid-template-rows:auto minmax(170px,1fr) auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<main id="lobby">
+  <div class="poster"><i class="av" id="face"></i><h1>Overthrown</h1></div>
+  <div class="in">
+    <p class="how">The king hides an answer. Everyone else throws words at the throne. Every word does damage, and guessing the king's answer does a lot more. Land the last blow and you're the king.</p>
+    <section><h2>Pick your mascot</h2><div id="pick"></div></section>
+    <div class="set">
+      <label>Players<select id="players"></select></label>
+      <label>Rounds<select id="rounds"><option>4<option>6<option selected>8<option>10</select></label>
+      <label>Timer<select id="pace"><option value="0.6">Quick<option value="1" selected>Normal<option value="2">Relaxed</select></label>
+      <label>You start as<select id="as"><option value="spin">Spin for it<option value="king">The king<option value="crowd">The crowd</select></label>
+      <label>Match number<input id="seed" inputmode="numeric" maxlength="9"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="learn" checked>Show me how to play first (two practice rounds)</label>
+    <button id="go">Start</button>
+    <p class="say">The other players are scripted. The same match number always deals the same questions. Drawings are placeholders. 9 or more players means two kings, and every word hits both.</p>
+  </div>
+</main>
+<main id="game" hidden>
+  <div id="top"><span id="round"></span><button type="button" id="mine"></button><button class="quiet" id="quit">Leave</button></div>
+  <div id="stage"></div>
+  <div id="panel"></div>
+</main>
+<script src="rules.js"></script>
+<script src="bots.js"></script>
+<script src="content.js"></script>
+<script src="page.js"></script>
+</body></html>

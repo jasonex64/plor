@@ -1,0 +1,168 @@
+# M47 — Overthrown, the boss battle live game (working name)
+
+**Status:** in review: 47a, the rules and a playable mock, now its third version, built from what the human said after playing the second (the game has to explain itself). Waits on the human: playing it, and the word to go on. No migration.
+
+## Goal
+3 to 16 friends in a live room fight over one throne: the king hides an answer to a question, and everyone else throws answers at it to take the crown.
+
+## Who uses it / what breaks without it
+- Used by: a group of friends in a live room (M33's rooms), each on their own phone or computer. 47a is used by the human alone, to judge the game before it is built.
+- Breaks without it: the live rooms stop at 8 players and two games; the human asked for a third and a bigger one (2026-12-26).
+
+## The human's words (2026-12-26)
+- **The idea:** "kind of based off of like King of Tokyo, where you have like a king in the middle and everyone's trying to take him down. But we're going to use some of the word prompts"; "the lobby should have like a bigger cap, like maybe 16 players max"; "if a player is able to successfully guess the boss's answer to the prompt, then they'll either become the new boss or deal some damage and then eventually become the new boss".
+- **Harder for a king who stays:** "each round the collective masses, either individually or as a group, will either vote for like an advantage or some sort of way to make it easier to catch the boss. Like for example, his answer can't have the letter A in it [...] Or maybe he gets less time to answer, and then if he doesn't answer, it's like autofill".
+- **The king's tools:** "maybe you can shield yourself from one specific player".
+- **Points:** "each round you're the king, you get points, and then you get points for, you know, successfully taking over. [...] we can have bonuses for just like answering prompts using like the rarity system [...] So it's not like you don't earn anything unless you correctly catch them".
+- **Movement:** "the attacks are being launched at the boss, and then he's deflecting them and see if he's getting hit by it. And then there should be like a usurping animation where one of the masses takes over the position of the king".
+- **The ramp, in place of Claude's clues between waves:** "the first round, the "king" should probably be able to avoid detection, and after all it could have multiple people throwing answers at once. maybe the longer the king goes undefeated the prompts become more narrow and then add more waves. 2a, 3a, 4a." (2a: whoever lands the last hit takes the throne. 3a: mascots picked in the lobby. 4a: the crowd votes on one curse together.)
+- **16 players:** "a 15 on one sounds too much so maybe do like 2 bosses but then idk how they would interact w each other".
+- **After Claude's first two-king idea (a guess every wave, a hit steals a heart):** "we need a proper point tally system that makes sense, and what u said about the kings going after each other is a bit confusing. since if they both match, then do they both hit each other? how would one deal damage without gettign retaliated from one prompt".
+- **Waiting:** "I just want to make sure there's not too much idle time, like waiting time for the players that aren't the king and just in general. [...] people should be all writing stuff at the same time, deciding stuff at the same time. There shouldn't be a long wait for someone."
+- **Characters:** "16 simply drawn mascot characters that u can pick from in the lobby screen, and each character has a "transformed" version of them when they're the king"; later "make 20 so that ppl have a few more options". The drawings are made apart from this ticket.
+
+After playing the first version (2026-12-26):
+- **Bots and difficulty:** "the bots are playing pretty inhumanly"; the restrictions make it "hella hard for me to even come up with it".
+- **Points:** "you're earning points based off the rarity of the answers that you're giving. It means that like a lot of times you're often better just not even trying to guess what the king is guessing"; "you should have like point incentives for the questions, so then it's like a choice of [...] do I go try and be greedy for these extra points by trying to fulfill this condition, knowing that other people can fulfill that condition as well".
+- **Sameness:** "the rounds are a bit too samey. [...] all the other games, like we have some sort of twist somewhere in the middle".
+- **The reveal:** "everyone locks in their answer. Then after some suspense, the king's answer should be revealed. And then each person chucks their thing one by one and sees if it does damage. And then there needs to be a little bit more time in between like the next question."
+- **King perks:** "maybe you can shield against someone, or another benefit they can pick is like suggest obscure answers for me. Or it can be like pick the next question"; the shielded player "should not be able to know that they're being targeted. It should be like a surprise."
+- **Health and upgrades:** "if anyone in the crowd matches each other, then the king will get some extra points. And maybe instead of just hearts [...] the king should have a health bar, and then answers deal damage to it regardless. And so that way there's no way where like one person can be the king forever. [...] players can say like, oh, I want my common answers to deal more damage [...] you can have like points awarded for being the king longer, and maybe the king focuses on defense [...] Or maybe not a letter, it could be like a fragment".
+- **More decisions:** "you can force a strict prompt [...] days of the week. You only have 7, right?"; "you give players like individual objectives that they can fall back on"; "a hidden one where you don't actually get to see who's throwing what, and then the king [...] gets to take a look at a random answer, and he's like, okay, who threw it?"; "You just want the game to be very engaging, more than like anything. You want to have more decisions."
+- **The first king:** "there should be like a little mechanic at the start to like pick the king rather than just randomly selecting someone. [...] guess a number, and the number is randomly generated, and it's like whoever's closest can get the first king spot. Although technically that's not really evenly chanced, because picking the middle is probably better than picking the ends."
+- **Two kings:** "it shouldn't necessarily be like half is attacking one, half is attacking the other. It should just be like both of them are on barrage, so it should just be like twice as often a king is getting replaced [...] The only thing that needs to change is when you're doing game mechanics where you're trying to guess what one king is doing, you just guess both of them instead."
+
+After playing the second version (2026-12-26):
+- **The trap:** "the trap being laid out isnt really clear visually for the players"; "the trap lowkey makes no sense because if everyone knows your bounty, then they are incentivised to try and catch you [...] and now u have to set two traps that BOTH fit this bounty criteria".
+- **Words:** "answers should be shown text wise a lot bigger and bolder font [...] as well as a slight delay that shows the lingering results after each throw from the audience so people can actually see what other people wrote and potentially talk about it in their call"; "the after round 1 needs to show the words that people typed".
+- **The curse and the limits:** "the curse should show a small animation screen so everyone can see what was chosen including the king. and then the restrictions shouldnt just be shown as an footnote under the text bar, it should be clear and obvious".
+- **Upgrades:** "when i picked 'words with on get increased power' and then go to the typing screen to write something the bonus isnt showing anywhere so im not reminded to go for it"; "maybe there should be a way u can click on yourself and a pop up menu appears that shows ur upgrades".
+- **Changes nobody announced:** "all of a sudden we have to write two prompts but theres' no transition to this game state"; who threw it: "all of a sudden i have to click someone's name and i literally dont understand whats going on"; "to a human they have to see it visually".
+- **A tutorial:** "there should also be a tutorial that can be skipped in the main lobby when setting up and if it's not skipped there should be a guided walkthrough sample".
+
+## Source
+- No outside source: the rules are the human's words above and Claude's design from them, tested in made-up matches (Evidence).
+- The answers are Plor's own researched lists, `content/lists/` (M23).
+- `docs/research/mocks/36a/` is the pattern for the mock: rules as a plain script with tests, and a page that loads it.
+
+## The rules
+`docs/research/mocks/47a/rules.js` is the rules in full, `rules.test.mjs` what they promise.
+- **A round:** one question with two bounties, an easy one (+1) and a narrow one (+3). The king hides an answer and traps one of the two bounties while everyone else picks 1, 2, then 3 words, more the longer the king has lasted. Everyone locks in, the king's answer is shown, and the words fly one by one.
+- **The trap:** every word that fits the trapped bounty bounces off that king, but for the king's exact answer. The crowd knows one of the two is trapped, not which, so a bounty is a hint and a risk. It is set with one tap.
+- **Damage:** every word does 1 damage, plus the bounties it fits and the thrower's upgrades, and the thrower scores what it does. The king's own answer does 5 more, plus the bounty the king went for. Rare words pay nothing extra by themselves.
+- **The throne** goes to whoever empties the health bar, 8 health for each player in the crowd. Health stays down between rounds. A king is paid 1, 2, 3, then 4 a round for standing, plus the bounty if no guess at the answer gets through (a shield stops one), 1 for each trapped word (2 at most), and 1 for each word more than one player threw (2 at most).
+- **Spin for the crown:** everyone picks a number on a wheel of 100 and the closest is the first king. 100 is next to 1, so no number is better than another.
+- **Two kings from 9 players:** every word hits both, and a word pays its thrower once, for the most it did. The second king starts on half health, so they don't fall together every time. Nobody takes both crowns. Kings don't attack each other.
+- **Twists** in every second round, none twice: the king strikes back (the crowd hides, the kings throw; kings are paid only for who they find, and lose no health), tall tale (the king's clue may be a lie), gold rush (bounties pay triple and the king has to go for one), who threw it? (one anonymous word, everyone names the thrower; from 5 players). The last round doubles everything.
+- **Between rounds,** all at once: each player picks an upgrade to keep, or the crowd votes one curse for the next round (never on a new king): no letter X, half the time, the answer's length shown, whether it fits a bounty shown, one more throw, or a strict question such as a day of the week. A king secretly picks one of three perks: shield, whispers, your question, double down, copycats, armor, patch up.
+- **Quests:** from round 3, each player has a small secret goal a round for 3 points.
+- **Explaining itself:** whatever is new gets the whole screen before it happens (a twist and its steps, more words to throw, the curse that won, the first time as king, the first quest). Where a player types, the limits, bounties, quest and upgrades are tiles that light up when the typed word fits. After every round a board shows what everyone wrote. Tapping a face shows what that player has. The lobby offers two practice rounds first.
+- **Everyone scores alone.** Most points after the last round wins.
+
+## Acceptance criteria
+47a:
+- [x] The rules run without a page, and the same seed and moves give the same match.
+- [x] A king's answer is guessed more often the longer they last, and more often when they go for a bounty than when they play safe.
+- [x] No king lasts for ever: a finished reign is about 2.5 to 3 rounds.
+- [x] With two kings, a king falls about twice as often as with one.
+- [x] No number on the opening wheel wins more often than another.
+- [x] A king and a member of the crowd earn about the same a round.
+- [x] A person can play whole matches against scripted players, as king and as crowd, with one king and with two, on a phone and a computer, with no page error.
+- [ ] The human has played it and said whether to build it.
+
+47b, the game in real rooms, and 47c, the look with the final drawings: written once 47a is approved.
+
+## Out of scope
+- Anything in the app, and rooms of 16: rooms are capped at 8 by the database (one of eight colours a seat, `20261225020000_live_rooms.sql`), so 47b needs a migration, proposed to the human first.
+- The final drawings. The mock's mascots and arena are placeholders.
+
+## Numbers
+Every value is in `N`, `docs/research/mocks/47a/rules.js`.
+| Value | Used for | Origin |
+|---|---|---|
+| 16 players at most | the room | human, 2026-12-26: "maybe 16 players max" |
+| 3 players at least | the room | Claude: with 2 there is no crowd |
+| 9 players | the second king | Claude, told to the human 2026-12-26 |
+| 8 health a crowd player | a reign | the human's health bar; Claude, simulated: a finished reign of about 2.6 to 3.1 rounds |
+| half health | the second king's start | Claude, so that two kings with the same damage don't always fall together |
+| 1 to 100 | the opening wheel | the human's "guess a number"; joining the ends is Claude's answer to "picking the middle is probably better" |
+| 1, 2, 3 | throws by the king's round | the human's ramp ("add more waves"), all at once now |
+| 1; 5 | a word's damage; more for the king's answer | the human's "answers deal damage to it regardless"; Claude, simulated |
+| 1, 2, 3, 4; 2; 1 a word, 2 at most | standing; the throne; the trap | the human's "points awarded for being the king longer"; Claude, simulated |
+| +1, +3 | bounties, for the king and for the crowd's words | the human's "point incentives for the questions"; Claude, simulated |
+| +1 to +5 | upgrades | the human's "I want my common answers to deal more damage"; the values are Claude's guess |
+| 3; 2 and 4, 3; 6 suspects | a quest; who threw it, the players', the king's and the thrower's pay; the line-up | Claude's guess, simulated |
+| 1 a matched word, 2 at most; 2 and 6 with the copycats perk | the king's pay when the crowd doubles up | the human's "if anyone in the crowd matches each other"; Claude, simulated: without the caps a king of 16 earned 10.0 a round to the crowd's 6.8 |
+| x3; x2 | bounties in a gold rush; everything in the last round | Claude's guess, simulated; the last round doubling keeps the leader from being safe |
+| 2; 3 to 5 throws; 2, 2 | a tall tale's right call, or the king's pay for a wrong one; the king's throws in a strike; staying hidden, and the king's pay for each player found | Claude's guess, simulated |
+| 1 off a word; a quarter; 3 answers | the armor, patch up and whispers perks | Claude's guess |
+| round 3 | the first quests | Claude, so that a new player meets one thing at a time |
+| 3 cards; half | cards to pick from; the "Hurry up" curse's time | Claude's guess |
+| 12 to 40, 4 to 11 | common answers that fit the easy and the narrow bounty | Claude, read off the 42 lists: every one has both |
+| 5 players | who threw it | the review: with 3 there is one suspect |
+| 45, 30, 25, 25, 20, 15, 30 seconds | writing, a clue's round, naming the thrower, the break, the wheel, reading an explanation, the board after a round | the human's "a little bit more time in between"; the lobby scales them |
+| 3 of 4 players, 15 seconds | the last ones to lock in | Claude, told to the human 2026-12-26 (6 seconds in the first version) |
+| 4 letters | one typo forgiven | `TYPO_MIN_LETTERS`, `src/config/tunables.ts` |
+| 8 rounds | a match | Claude's guess; the lobby changes it |
+
+## Plan
+47a:
+1. Rules as `rules.js` → verify: `npx vitest run docs/research/mocks/47a` passes.
+2. Points → verify: made-up matches keep a king's and the crowd's pay a round within about 20%. Winners who had nearly always been king would disprove the table.
+3. The mock page → verify: Playwright clicks through whole matches at phone and desktop size with no page error.
+4. The game explains itself (third version) → verify: the same matches show a full screen before each twist, curse and change in words thrown, and the walkthrough reaches the match.
+
+## Removes
+From the first version of the mock: hearts, waves, stacked curses, pay for rare words, split crowds and kings attacking each other. From the second: the trap word, the points list in the break, the thrown fruit. Nothing from the app.
+
+---
+*Fill in the sections below at the end.*
+
+## Source diff
+| Source says | We built | Why different |
+|---|---|---|
+| "maybe the longer the king goes undefeated the prompts become more narrow and then add more waves" | more throws a round, and one voted curse at a time | after playing it, the restrictions were "hella hard" |
+| "using like the rarity system" | rare words pay only with an upgrade or a quest | after playing it, rarity pay made guessing the king pointless |
+| "maybe you can shield yourself", and a trap word of Claude's | the shield as asked; the trap is on a bounty, not a word | after playing it: a king with a known bounty would need two traps |
+| "guess a number [...] whoever's closest" | the same, on a wheel whose ends meet | the human saw that the middle would be the better pick |
+| "make 20 so that ppl have a few more options" | 16 mascots in the mock, from the first sheet | the 20 aren't drawn yet, and which are in the cast is being settled with the drawings |
+
+## Evidence
+47a, 2026-12-26:
+- **The mock:** a private page, https://claude.ai/artifact/RhPq4jwCWz9B8GGskgkKxL (source `docs/research/mocks/47a/`).
+- `npx vitest run docs/research/mocks/47a`: 37 passed. `npx eslint docs/research/mocks/47a`: clean.
+- **Made-up matches** (`node docs/research/mocks/47a/sim.mjs 200`: seeds 1 to 200 at each size, bots from `bots.js`; how much a bot knows is a guess, matched to the October survey, where 10 of 110 answers matched the host's):
+
+| Players | King's answer guessed, 1st, 2nd, later rounds | Greedy, safe king guessed | Points a round, king, crowd | Kings who fall a match | Winners who had been king | The leader before the last round won |
+|---|---|---|---|---|---|---|
+| 4 | 10, 27, 33% | 26, 5% | 5.3, 5.4 | 2.4 | 78% | 62% |
+| 8 | 17, 38, 46% | 37, 7% | 6.8, 5.2 | 2.6 | 63% | 55% |
+| 9 | 26, 35, 47% | 40, 9% | 6.7, 7.7 | 5.8 | 73% | 49% |
+| 12 | 26, 45, 53% | 43, 11% | 7.2, 7.6 | 5.8 | 54% | 41% |
+| 16 | 30, 50, 63% | 52, 12% | 7.6, 7.8 | 5.9 | 53% | 41% |
+
+  At 8 players a king earns about 30% more a round than the crowd, over the plan's 20%; the other sizes are within it. Left for the human's playing to settle.
+- **Playwright, by clicks** (a throwaway script, not in the repo, with the page's timers run four times as fast), whole four-round matches to the final scores, no page or console error, no sideways scroll: 1280 × 720 with 16 (as king), 390 × 780 with 12, 375 × 667 with 5 (as king), and 390 × 780 with 6 through the walkthrough and the wheel first. The page checks after each round that the points it listed add up to the score, and logs an error if not.
+- Not checked: real people, a real phone, and movement beyond still frames.
+
+## Review
+The third version, blocking findings and how each was fixed:
+  1. In the walkthrough a word could be thrown during the explaining steps, which left the player locked in with nothing left to do. The box now opens when it is their turn.
+  2. After an extra ammo curse the page said "There's a new king" when the same king still sat there. It now gives the real reason for fewer words.
+  3. In the last round the tiles for bounties and upgrades, and the "extra" for guessing the king, showed undoubled numbers. They show what is paid.
+- Fixed too: tapping a face while words flew gave away the final health; a first-time king in King strikes back got the wrong introduction; two timer bars in who threw it; four unused styles.
+- After the fixes, whole matches again with no page error: 390 × 780 with 6 through the walkthrough, 390 × 780 with 8 as king, 1280 × 720 with 12 as king.
+
+The second version, blocking findings and how each was fixed:
+  1. Four card texts were wrong: Copycats, Double down (it doubles for the guesser too), the trap in the last round, and the bounty with a shield (in this ticket). Reworded.
+  2. The king was paid for a doubled-up word only with a perk, against the human's words. Every king is now, and the perk pays more; standing pays one less and the trap has a cap to keep the points level.
+  3. A strike pays nothing for standing, and a dozen numbers had no origin here. Both are written down.
+- Fixed too: a king could change the answer on screen after it was locked, during a tall tale; the winning curse could disagree with the votes shown; who threw it had one suspect with 3 players.
+
+The first version:
+- Blocking findings and how each was fixed:
+  1. "You start as: The crowd" could still seat the person as the second king (11% of matches at 10 players). `newMatch` takes `last`, and a test checks both choices over 100 seeds a size.
+  2. The page said an answer could still be changed when locking it ended the wave. It now says it can be changed until everyone is in.
+  3. The simulated numbers had no script. `sim.mjs` prints the table, and the tests play their matches with it.
+- Fixed too: a word could be thrown for points again and again once a king was done; the king couldn't change the hidden answer with two kings; a resize during the throws redrew the stage; the last round's points weren't broken down; the lobby skipped some sizes.
+- Deferred to ROADMAP "Next revision": one item, the shared clock under "Hurry up".
