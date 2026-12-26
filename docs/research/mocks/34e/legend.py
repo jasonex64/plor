@@ -10,6 +10,7 @@ from flat_a import ring, RG, MASK, star
 from flat_b import st, ci, bee
 from flat_d import uri, rc, donut
 from flat_e import el, p
+from styles_2 import ddefs, dcss, dshape, dsvg, DRING, circ_d, scal, dclaw
 
 L = []
 def addl(i, name, css, dec): L.append(dict(id='fl-' + i, no='L' + str(len(L) + 1), name=name, tier='Legendary', css=css, dec=dec))
@@ -147,7 +148,98 @@ addl('nebula', 'Nebula',
      + svg('bottom:-20px;left:4px', 26, 18, spiral) + svg('bottom:-19px;right:10px', 44, 14, comet)
      + svg('top:-19px;left:36%', 14, 14, star(7, 7, 6.500, '#fff')) + svg('bottom:-18px;right:38%', 12, 12, star(6, 6, 5.500, '#fff4c2')))
 
+# ---------- Phoenix ----------
+P1, P2, P3, PK = '#e2483d', '#f08a24', '#f6c445', '#a82a22'
+def wing():
+    return (p('M0 20C4 8 18 1 40 0C52 0 64 3 72 8C66 8 62 10 60 13C56 11 51 12 49 15C45 13 40 14 38 17C34 15 29 16 27 19C22 17 12 18 0 20Z', P1)
+            + p('M2 20C6 11 18 5 38 4C48 4 56 6 62 9C57 9 54 10.500 52 13C48 11.500 44 12.500 42 15C38 13.500 34 14.500 32 17C28 15.500 22 16.500 20 19C14 18 8 18.500 2 20Z', P2)
+            + p('M4 20C8 13 18 9 34 8C40 8 46 9 50 11C46 11 44 12 42 14C38 13 35 14 33 16C29 15 26 16 24 18C18 17.500 10 18.500 4 20Z', P3)
+            + st('M8 18C16 10 28 6 44 5M12 19C20 13 30 10 42 9.500', PK, .7))
+phead = (p('M5 20C2 11 8 4 17 4C24 4 28 8 28 12L35 14.500L28 16.500C26 19 22 20 16 20Z', P2) + p('M28 12L35 14.500L28 16.500Z', GK) + p('M5 20C4 14 7 10 10 8C9 13 12 18 16 20Z', P1)
+         + p('M13 5C10 1 8 0 4 0C7 2 8 4 9 7ZM10 7C6 4 3 3.500 0 4.500C3 5.500 5 8 6 11ZM17 4C16 1 15 0 12 -.5C14 1.500 14 3 14 5Z', P1) + ci(22, 11, 1.800, '#2b2b3a') + ci(22.500, 10.500, .6, '#fff') + ci(4, .5, 1.200, P3) + ci(.800, 4.500, 1.100, P3))
+plume = lambda a, n, c: g(0, 10, a, p(f'M0 0C{f(n*.3)} -5 {f(n*.7)} -5 {f(n)} 0C{f(n*.7)} 4.500 {f(n*.3)} 3.500 0 0Z', c) + st(f'M2 0H{f(n*.7)}', P3, .8) + ci(n * .82, -.3, 2.800, P3) + ci(n * .82, -.3, 1.500, '#3f8fd0') + ci(n * .82, -.3, .7, PK))
+ptail = plume(-9, 58, P1) + plume(8, 54, P1) + plume(0, 68, P2)
+pfeather = ''.join(p(f'M{x} 9C{x+.5} {9-h*.6} {x+2.500} {9-h} {x+4} {9-h}C{x+5.500} {9-h*.7} {x+6.500} {9-h*.3} {x+6} 9Z', c) + st(f'M{x+3} 9L{x+3.800} {f(10.500-h)}', P3, .7)
+                   for x, h, c in ((0, 7, P1), (6, 9, P2), (12, 6, P1), (18, 8, P2)))
+ember = ''.join(ci(x, y, r, c) for x, y, r, c in ((3, 9, 1.300, P3), (9, 4, .9, P2), (15, 10, 1.100, P1), (22, 5, 1.400, P3), (29, 9, .8, P2), (35, 3, 1.100, P3), (41, 8, 1.300, P1)))
+pfire = lambda: ''.join(g(x, 20 - 34 * k, 0, flame(k)) for x, k in ((0, .5), (9, .36), (-4, .28)))
+sun = ci(10, 10, 6, P3) + ci(10, 10, 3.800, '#fff4c2') + ''.join(g(10, 10, a, p('M7.500 -1.300L10 0L7.500 1.300Z', P2)) for a in range(0, 360, 30))
+addl('phoenix', 'Phoenix',
+     band('phoenix', (PK, P1, P2, P3, '#fff4c2', P3, P2, P1, P2, P3, '#fff4c2', P3, P2, P1, PK)) + hair('phoenix', 'h1', 8, 1.500, P2) + hair('phoenix', 'h2', 1.500, 1, P3)
+     + run('phoenix', 't1', 'top', 18.500, 9, uri(24, 9, pfeather), 30) + run('phoenix', 't2', 'bottom', 18.500, 9, uri(24, 9, pfeather), 30, flip=True),
+     sp('t1', 't2', 'h1') + RG + sp('h2')
+     + svg('top:-20px;left:calc(50% + 12px)', 70, 21, wing()) + svg('top:-20px;right:calc(50% + 12px);transform:scaleX(-1)', 70, 21, wing())
+     + svg('top:-19px;left:calc(50% - 16px)', 36, 21, phead)
+     + svg('bottom:-20px;left:calc(50% + 2px)', 70, 20, ptail) + svg('bottom:-20px;right:calc(50% + 2px);transform:scaleX(-1)', 70, 20, ptail)
+     + svg('bottom:-17px;left:calc(50% - 10px)', 20, 20, sun)
+     + svg('top:-20px;left:-6px', 22, 20, pfire()) + svg('top:-20px;right:-6px;transform:scaleX(-1)', 22, 20, pfire())
+     + svg('bottom:-20px;left:-6px;transform:scaleY(-1)', 22, 20, pfire()) + svg('bottom:-20px;right:-6px;transform:scale(-1)', 22, 20, pfire())
+     + svg('top:-19px;left:22px', 44, 13, ember) + svg('top:-19px;right:22px;transform:scaleX(-1)', 44, 13, ember)
+     + svg('bottom:-19px;left:22px;transform:scaleY(-1)', 44, 13, ember) + svg('bottom:-19px;right:22px;transform:scale(-1)', 44, 13, ember))
+
+# ---------- Champion ----------
+LG, LD, CR, CB = '#49b369', '#2f7d5b', '#e2483d', '#3f8fd0'
+laurel = st('M0 8H28', LD, 1.300) + ''.join(fl(x, 8, -35, 7.500, c) + fl(x + 2, 8, 35, 4, LD) for x, c in ((1, LG), (8, LD), (15, LG), (22, LD))) + ci(13, 7, 1.200, GO)
+def spray():
+    b = st('M4 22C4 10 10 4 24 4', LD, 1.800)
+    for x, y, a, n, c in ((5, 19, -150, 8, LG), (5, 14, -160, 9, LD), (7, 10, -135, 8, LG), (11, 7.500, -115, 7, LD), (16, 6, -95, 6, LG), (21, 5.500, -70, 6, LD),
+                          (7, 17, -30, 7, LD), (9, 12, -40, 7, LG), (13, 8, -50, 7, LD), (18, 6, 20, 6, LG)):
+        b += fl(x, y, a, n, c)
+    return b + ci(4, 4, 2.600, GK) + ci(4, 4, 1.600, GO) + ci(3.500, 3.500, .5, GL)
+trophy = sc(p('M7 2H23V10C23 16 19 19 15 19C11 19 7 16 7 10Z', GO) + p('M7 2H13V18C9.500 16.500 7 14 7 10Z', GL) + st('M7 5H3C3 10 5 12 8 12M23 5H27C27 10 25 12 22 12', GD, 2.200)
+            + rc(13.500, 18, 3, 4, GD) + rc(9, 21.500, 12, 4, GK, 1) + rc(7, 0, 16, 3, GD, 1) + star(15, 9, 4, '#fff6c9', .45, 5), .62)
+podium = (star(8, 12, 5, GO, .45, 5) + star(19, 8, 3.500, GL, .45, 5) + g(29.500, 0, 0, trophy) + star(59, 8, 3.500, GL, .45, 5) + star(70, 12, 5, GO, .45, 5)
+          + st('M2 5L6 3M72 3L76 5M12 4V1.500M66 4V1.500', GO, 1.200))
+def medal(c):
+    return p('M3 0H9L11 9H7Z', c) + p('M17 0H11L9 9H13Z', '#fff') + p('M14 0H11L9 9H11Z', c) + ci(10, 13, 6, GD) + ci(10, 13, 4.600, GO) + star(10, 13, 3, '#fff6c9', .45, 5)
+banner = (p('M0 3L8 3L8 13L0 13L3.500 8Z', CR) + p('M92 3L84 3L84 13L92 13L88.500 8Z', CR) + rc(6, 1, 80, 11, '#c8342f', 2) + rc(8, 0, 76, 11, CR, 2) + st('M12 2.500H80M12 8.500H80', '#fff6c9', .8)
+          + ''.join(star(x, 5.500, 2.200, GO, .45, 5) for x in (20, 33, 59, 72)) + ci(46, 5.500, 4.500, GD) + ci(46, 5.500, 3.400, GO) + star(46, 5.500, 2.300, '#fff6c9', .45, 5))
+conf = ''.join(g(x, y, a, rc(-2.500, -1, 5, 2, c, 1)) for x, y, a, c in ((4, 5, 30, CR), (13, 9, -40, CB), (22, 4, 70, GO), (31, 9, 10, LG), (40, 5, -25, CR), (49, 9, 55, CB), (57, 4, -60, GO))) + ci(9, 3, 1, GO) + ci(27, 8, 1, CB) + ci(45, 3, 1, LG)
+addl('champ', 'Champion',
+     band('champ', (GD, GL, GO, GK, GO, GL, GD, GL, GO, GK, GO, GL, GD)) + hair('champ', 'h1', 8, 1.500, LD) + hair('champ', 'h2', 1.500, 1, GL)
+     + run('champ', 't1', 'top', 19.500, 12, uri(28, 12, laurel), 30) + run('champ', 't2', 'bottom', 19.500, 12, uri(28, 12, laurel), 30, flip=True),
+     sp('t1', 't2', 'h1') + RG + sp('h2')
+     + svg('top:-17px;left:-7px', 30, 28, spray()) + svg('top:-17px;right:-7px;transform:scaleX(-1)', 30, 28, spray())
+     + svg('bottom:-17px;left:-7px;transform:scaleY(-1)', 30, 28, spray()) + svg('bottom:-17px;right:-7px;transform:scale(-1)', 30, 28, spray())
+     + svg('top:-20px;left:calc(50% - 39px)', 78, 21, podium) + svg('bottom:-19px;left:calc(50% - 46px)', 92, 14, banner)
+     + svg('bottom:-20px;left:30px', 20, 20, medal(CB)) + svg('bottom:-20px;right:30px', 20, 20, medal(CR))
+     + svg('top:-19px;left:26px', 60, 13, conf) + svg('top:-19px;right:26px;transform:scaleX(-1)', 60, 13, conf))
+
+# ---------- Dragon (doodle, his pick of style) ----------
+DR, DY, DO = '#e0434f', '#f2c94c', '#f08a24'
+D = 'fl-dragon'
+def dhead():
+    fire = lambda x, y, k: (dshape(D, 'M0 8C6 2 12 0 20 2.500C17 4.500 18 6 24 6C19 8.500 18 10 22 12.500C14 14 6 13.500 0 8Z', (0, 0, 24, 14), DO, 2.400, f'translate({x} {y}) scale({k})')
+                            + dshape(D, 'M3 8C7 5 10 4.500 14 5.500C12 7 13 8 16 8C12 10 8 10.500 3 8Z', (2, 4, 17, 11), DY, 2, f'translate({x} {y}) scale({k})'))
+    return (fire(41, 3, 1) + fire(64, 5, .8) + fire(83, 7, .6)
+            + dshape(D, 'M3 18C1 11 7 5 15 5L19 1L21 6C28 6 35 9 41 12.500L39 17C33 18 28 16 24 18Z', (1, 1, 42, 19), DR, 2.600)
+            + dshape(D, 'M10 7L6 0L15 4.500Z', (5, 0, 16, 8), DY, 2) + f'<path d="{circ_d(22, 10.500, 1.400)}" fill="var(--text)"/><path d="M36 13l.1 .1M28 17l1.500 2.500l1.500-2.500M33 17l1.500 2.500l1.500-2.500"/>')
+def dwing():
+    return (dshape(D, 'M2 18C6 7 16 2 30 1C38 1 44 3.500 46 7C42 7 40 9 40 12.500C36 10 32 11 31 14.500C27 12 23 13 22 17C17 14.500 10 15.500 2 18Z', (0, 0, 48, 19), DR, 2.600)
+            + '<path d="M30 1L40 12.500M30 1L31 14.500M30 1L22 17" stroke-width="1.500"/>')
+def dtail2():
+    return (dshape(D, 'M2 5C12 0 18 11 28 6C33 3.500 37 6.500 40 10L36 13C33 9 31 8 28 10C18 15 11 5 4 8.500Z', (0, 0, 42, 15), DR, 2.600)
+            + dshape(D, 'M35 9L53 10.500L43 18Z', (34, 8, 54, 19), DR, 2.400)
+            + ''.join(dshape(D, f'M{x} {y}l3 -5l3 5Z', (x, y - 5, x + 6, y), DY, 2) for x, y in ((6, 5), (15, 7), (25, 6.500))))
+def dhoard():
+    c = lambda x, y: f'M{x} {y}a6.500 2.800 0 1 0 13 0a6.500 2.800 0 1 0 -13 0Z'
+    b = ''.join(dshape(D, c(x, y), (x, y - 3, x + 13, y + 3), DY, 2) for x, y in ((2, 14), (13, 14.500), (24, 14), (8, 9.500), (19, 9.500), (13, 5)))
+    return (b + dshape(D, 'M46 3L52 9L46 16L40 9Z', (40, 3, 52, 16), '#3f8fd0', 2) + dshape(D, 'M60 6L65 11L60 16L55 11Z', (55, 6, 65, 16), '#49b369', 2)
+            + '<path d="M40 9H52M55 11H65M34 2v5M31.500 4.500h5M69 3v4M67 5h4" stroke-width="1.300"/>')
+_m = 'radial-gradient(circle at 7px 0,#000 4.600px,#0000 5px) 0 0/14px 9px round no-repeat'
+dscal = (scal.replace('se-dragon', D).replace('left:34px;right:34px', 'left:112px;right:56px').replace('left:26px;right:40px', 'left:116px;right:98px')
+         + f'.f-{D} .sf{{height:9px;background:{DR};opacity:.75;filter:url(#{D}-c);-webkit-mask:{_m};mask:{_m}}}\n'
+         + f'.f-{D} .sf1{{left:112px;right:56px;top:-15px;transform:scaleY(-1)}}\n.f-{D} .sf2{{left:116px;right:98px;bottom:-15px}}\n'
+         + f'.f-{D} .cg{{inset:-7px;border:4px solid {DY};border-radius:12px;opacity:.8;filter:url(#{D}-c)}}\n')
+_c2 = dclaw(D)
+addl('dragon', 'Dragon', dcss(D, '#e0535c', dscal),
+     sp('cg') + DRING + '<span class="dec sf sf1"></span><span class="dec sf sf2"></span>' + sp('scl', 'scb')
+     + dsvg('top:-19px;left:-6px', 100, 21, dhead()) + dsvg('top:-19px;right:-6px', 48, 20, dwing())
+     + dsvg('bottom:-14px;left:-8px;transform:scaleY(-1)', 38, 28, _c2) + dsvg('bottom:-14px;right:-8px;transform:scale(-1)', 38, 28, _c2)
+     + dsvg('bottom:-19px;left:36px', 72, 19, dhoard()) + dsvg('bottom:-19px;right:36px', 56, 20, dtail2()))
+L[-1]['defs'] = ddefs(D)
+
 FRAMES = [fit(x) for x in L]
 REDRAWN = {x['name']: x for x in FRAMES}
 if __name__ == '__main__':
-    build('L1', 1, FRAMES, 'Legendaries, drawn again', 'Gilded, Molten, Cherry blossom, Honeycomb and Nebula with more to them. Light on top, dark below.')
+    build('L1', 1, FRAMES, 'Legendaries, drawn again', 'Gilded, Molten, Cherry blossom, Honeycomb, Nebula, Phoenix, Champion and Dragon with more to them. Light on top, dark below.')
