@@ -1,0 +1,9 @@
+/* A reaction's drawing (src/app/emotes.tsx), on the middle of its line of text: 22px, or the size its place gives,
+   as on the page the human picked the set from (2026-12-25: "Let's do Doodle for now."). */
+.emote {
+  display: inline-block;
+  width: var(--emote, 22px);
+  height: var(--emote, 22px);
+  vertical-align: middle;
+  overflow: visible;
+}

@@ -11,11 +11,11 @@ import type { LiveRoom } from "@/live/state";
 import { useBotCheck } from "../bot-check";
 import { liveErrorText } from "../messages";
 import { Btn, Field } from "./parts";
-import { cleanCode, cleanName, keepName, lastName } from "./rooms";
+import { cleanCode, cleanName, keepName, lastName, startName } from "./rooms";
 import styles from "./live.module.css";
 
-type Profile = { signedIn: boolean; username?: string | null };
-// name: what the name field starts from, the last name used on this browser, or the username without what a name can't hold.
+type Profile = { signedIn: boolean; displayName?: string | null; username?: string | null };
+// name: what the name field starts from (./rooms.ts, startName).
 type Visitor = { signedIn: boolean; name: string };
 
 // Who is asking, from the profile route every page uses: whether to run the bot check, and what the name field starts
@@ -29,7 +29,7 @@ export function useVisitor(siteKey: string) {
     let left = false;
     api<Profile>("/api/profile", { method: "GET" }).then(
       (reply) => {
-        if (!left) setVisitor({ signedIn: reply.signedIn, name: lastName() || cleanName(reply.username ?? "") });
+        if (!left) setVisitor({ signedIn: reply.signedIn, name: startName(reply, lastName()) });
       },
       (err) => {
         if (!left) setError(liveErrorText(err));
