@@ -71,7 +71,7 @@ Second round (2026-11-24):
 
 23d's first round (2026-11-25, after #310 merged and the human's own lists load onto plor.app):
 40. Which look 23d builds the screens in: "App's own look first (Recommended)". A style of its own comes later as its own ticket, once the human has judged M20 20m's mocks.
-41. What the play screen shows of the answers already given on a question: "Just the last one". Not the recommended option (a growing list): the player cannot check what they have already typed.
+41. What the play screen shows of the answers already given on a question: "Just the last one". Not the recommended option (a growing list): the player cannot check what they have already typed. *Replaced 2026-12-26 by M44's answer 8 (`docs/milestones/M44-bigger-game-screens.md`): the radio lists the question's answers under their tiers.*
 42. What the result shows of the answers missed: "A sample of each rarity".
 43. The share text: "Score and squares (Recommended)". One row of coloured squares per question, one square per answer by rarity, no words.
 

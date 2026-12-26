@@ -5,16 +5,17 @@
 // given and the ones missed, and Share. Game (src/app/game.tsx) hands over to it when today's state says `format: 4`. The server decides every
 // move, so this screen holds only the state it was last given and the last thing typed's outcome; a reload or a second tab
 // reads the same run from the server (answer 32), and a tab that is behind is brought up to date by asking again.
-// The three screens wear the game's own look, the sticker album (src/app/album.tsx; docs/milestones/M20-20o-game-looks.md,
-// 20o-2): what is drawn comes from the run's points and its answers' tiers, as this screen already holds them.
+// The start card and the result wear the sticker album (src/app/album.tsx; docs/milestones/M20-20o-game-looks.md, 20o-2)
+// and the play screen the radio (src/app/radio.tsx; docs/milestones/M44-bigger-game-screens.md, 44c): what is drawn
+// comes from the run's points and its answers' tiers, as this screen already holds them.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { Tier } from "@/content/puzzle";
 import type { ClockAnswer, ClockState, MissedQuestion } from "@/game/clock-state";
 import { clockShareText } from "@/game/share";
 import { api, ApiError } from "@/lib/api-client";
-import { Album, Doodle, PAGE, PageArt, Samples, StickerRow } from "./album";
-import { albumStep } from "./album-step";
+import { Album, Doodle, Samples, StickerRow } from "./album";
+import { albumStep, type AlbumStep } from "./album-step";
 import { GuestPeek } from "./guest-peek";
 import { ButtonLink } from "./button-link";
 import { Banner, BigScore, Facts, pointsText, ResetCountdown } from "./game";
@@ -22,6 +23,7 @@ import { Countdown } from "./countdown-bar";
 import { answersText, addedText, TIER_WORD } from "./clock-text";
 import { CLOCK_STEPS, HowToPlay } from "./how-to-play";
 import { PlayFrame } from "./play-frame";
+import { Lamps, PAGE, Radio, RadioSet, station } from "./radio";
 import { ShareResult } from "./share";
 import { errorText } from "./messages";
 import { startBody, runRoutes, type RunFamily } from "./run-routes";
@@ -131,31 +133,31 @@ export function ClockGame({
   }
 
   const leave = () => router.push("/", { transitionTypes: BACK });
-  // The look's page is a step fancier at each of its thresholds of points (src/app/album-step.ts).
+  // One step for each threshold of points the run has reached (src/app/album-step.ts): a signal lamp lit on the radio in
+  // play, and the album's page a step fancier on the result.
   const step = albumStep(run.points);
 
   if (playing)
     return (
-      <Album step={step}>
+      <Radio step={step}>
         <PlayFrame steps={CLOCK_STEPS} out="Back to Today" onLeave={leave} className={PAGE}>
           {error && <p role="alert">{error}</p>}
           <Play
             key={run.question!.index}
             run={run}
+            step={step}
             busy={busy}
             onAnswer={answer}
             onNext={() => void send(routes.next, { index: run.question!.index })}
             onFinish={() => void send(routes.finish)}
             onTimeUp={() => load()}
           />
-          <PageArt gap />
-          <StickerRow tiers={run.answers.map((a) => a.tier)} />
         </PlayFrame>
-      </Album>
+      </Radio>
     );
   return (
     <div className={game.game}>
-      <Album sheet step={step}>
+      <Album step={step}>
         {/* One card, as the other games' (docs/milestones/M20-design-rules-and-clean-up.md, 20n-4). */}
         <Banner date={run.date} page>
           {run.status === "not_started" ? (
@@ -188,10 +190,12 @@ export function ClockGame({
   );
 }
 
-// The full-screen play: the clock, the question's place and the running points, the prompt, one input in one place, the
-// last thing typed's outcome with the count of this question's answers beside it, and Next or Finish.
+// The full-screen play: on the card the question's place, the signal lamps and the running points, the prompt, the clock,
+// one input in one place, the last thing typed's outcome with the count of this question's answers beside it, and Next or
+// Finish; beside the card the radio's set, where each answer of this question is listed as a station on its tier's band.
 function Play({
   run,
+  step,
   busy,
   onAnswer,
   onNext,
@@ -199,6 +203,7 @@ function Play({
   onTimeUp,
 }: {
   run: ClockState;
+  step: AlbumStep;
   busy: boolean;
   onAnswer: (text: string) => Promise<Outcome | null>;
   onNext: () => void;
@@ -207,9 +212,12 @@ function Play({
 }) {
   const question = run.question!;
   const last = question.index === run.total - 1;
-  const given = run.answers.filter((a) => a.index === question.index).length;
+  const given = run.answers.filter((a) => a.index === question.index);
   const [text, setText] = useState("");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  // What the set draws from: the changes to the box since the last answer landed, and a count of the outcomes.
+  const [typed, setTyped] = useState(0);
+  const [beat, setBeat] = useState(0);
   // A ref, not state: two Enters in one tick must see it. The input stays enabled, so it keeps focus through a send.
   const sending = useRef(false);
 
@@ -223,6 +231,8 @@ function Play({
       const result = await onAnswer(sent);
       if (result) {
         setOutcome(result);
+        setBeat((n) => n + 1);
+        if (result.kind === "accepted") setTyped(0);
         setText((now) => (now === text ? "" : now));
       }
     } finally {
@@ -232,71 +242,83 @@ function Play({
 
   return (
     <div className={`${kit.card} ${kit.soft} ${styles.play}`}>
-      <p className={`${kit.head} ${styles.head}`}>
-        <span className={`${kit.chip} ${kit.dark} ${styles.place}`}>
-          Question {question.index + 1} of {run.total}
-        </span>
-        <Doodle of="loops" />
-        <span className={`${kit.chip} ${styles.points}`}>{pointsText(run.points)}</span>
-      </p>
-      <h2 className={`${game.prompt} ${styles.question}`}>{question.prompt}</h2>
-      {/* Keyed by each state the server sent, so the count restarts from that state's own time left; at zero the server is
-          asked again and decides (the same as the other games'). */}
-      <div className={styles.clock}>
-        <Countdown key={`${question.index}:${run.msLeft}`} msLeft={run.msLeft!} onTimeUp={onTimeUp} />
+      <div className={styles.cols}>
+        <div className={styles.panel}>
+          <p className={`${kit.head} ${styles.head}`}>
+            <span className={`${kit.chip} ${kit.dark} ${styles.place}`}>
+              Question {question.index + 1} of {run.total}
+            </span>
+            <Lamps step={step} />
+            <span className={`${kit.chip} ${styles.points}`}>{pointsText(run.points)}</span>
+          </p>
+          <h2 className={`${game.prompt} ${styles.question}`}>{question.prompt}</h2>
+          {/* Keyed by each state the server sent, so the count restarts from that state's own time left; at zero the server is
+              asked again and decides (the same as the other games'). */}
+          <div className={styles.clock}>
+            <Countdown key={`${question.index}:${run.msLeft}`} msLeft={run.msLeft!} onTimeUp={onTimeUp} />
+          </div>
+          <form onSubmit={submit} className={styles.entry}>
+            <label>
+              Your answer
+              <input
+                value={text}
+                autoFocus
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="send"
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setTyped((n) => n + 1);
+                }}
+              />
+            </label>
+          </form>
+          <div className={styles.last}>
+            {/* Always on the page, its text put in: a polite live region, so each outcome is announced. */}
+            <p role="status" aria-label="Last answer" className={styles.outcome}>
+              <Said outcome={outcome} />
+            </p>
+            <span className={`${kit.chip} ${styles.count}`}>{answersText(given.length)}</span>
+          </div>
+          {last ? (
+            <button type="button" className={kit.primary} disabled={busy} onClick={onFinish}>
+              Finish
+            </button>
+          ) : (
+            <button type="button" className={kit.primary} disabled={busy} onClick={onNext}>
+              Next question
+            </button>
+          )}
+        </div>
+        <RadioSet
+          stations={given.map((a) => ({ id: a.answer.id, name: a.answer.name, tier: a.tier, mhz: station(a.answer.name, a.tier) }))}
+          typed={typed}
+          beat={beat}
+          heard={!outcome ? null : outcome.kind === "accepted" ? outcome.answer.tier : "static"}
+          fresh={outcome?.kind === "accepted" ? outcome.answer.answer.id : null}
+        />
       </div>
-      <form onSubmit={submit} className={styles.entry}>
-        <label>
-          Your answer
-          <input
-            value={text}
-            autoFocus
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="send"
-            onChange={(e) => setText(e.target.value)}
-          />
-        </label>
-      </form>
-      <div className={styles.last}>
-        {/* Always on the page, its text put in: a polite live region, so each outcome is announced. */}
-        <p role="status" aria-label="Last answer" className={styles.outcome}>
-          <Said outcome={outcome} />
-        </p>
-        <span className={`${kit.chip} ${styles.count}`}>{answersText(given)}</span>
-      </div>
-      {last ? (
-        <button type="button" className={kit.primary} disabled={busy} onClick={onFinish}>
-          Finish
-        </button>
-      ) : (
-        <button type="button" className={kit.primary} disabled={busy} onClick={onNext}>
-          Next question
-        </button>
-      )}
     </div>
   );
 }
 
 function Said({ outcome }: { outcome: Outcome | null }) {
   if (!outcome) return null;
-  // The look: a refusal is written in the red pen, and an accepted answer is a sticker of its tier's kind, keyed by the
-  // answer so each new one is stuck on afresh.
+  // The look: a refusal is written in red on the glass, and an accepted answer is read out on it: its name, its tier,
+  // the seconds it added and its points.
   if (outcome.kind === "repeat") return <span className={styles.refused}>Already said</span>;
   if (outcome.kind === "miss") return <span className={styles.refused}>Not on the list</span>;
   const { answer, tier, addedMs, points } = outcome.answer;
   return (
-    <span key={answer.id} className={styles.stuck} data-tier={tier}>
-      <span className={styles.label}>
-        <span className={styles.name}>{answer.name}</span>
-        <span className={kit.chip} data-tier={tier}>
-          {TIER_WORD[tier]}
-        </span>
-        <span>{addedText(addedMs)}</span>
-        <span>+{pointsText(points)}</span>
+    <span className={styles.heard}>
+      <span className={styles.name}>{answer.name}</span>
+      <span className={kit.chip} data-tier={tier}>
+        {TIER_WORD[tier]}
       </span>
+      <span>{addedText(addedMs)}</span>
+      <span>+{pointsText(points)}</span>
     </span>
   );
 }
@@ -316,7 +338,7 @@ function End({ run, focus }: { run: ClockState; focus: boolean }) {
         <Doodle of="burst" />
       </div>
       <Facts facts={[answersText(run.answers.length)]} />
-      <StickerRow tiers={run.answers.map((a) => a.tier)} kept />
+      <StickerRow tiers={run.answers.map((a) => a.tier)} />
       <div id="result" className={game.result}>
         <h2 ref={heading} tabIndex={-1}>
           Your answers
