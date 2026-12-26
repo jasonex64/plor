@@ -40,6 +40,10 @@ So the ocean, the sky and the picture are out of the mock, Offbeat is titled Spe
 
 So in the mock the cut paper pieces are paler with dark letters, wider, with smaller knobs and less tilt; and the radio's bands are the common, uncommon and rare frequency, each answer a station with a spot on the dial, a needle that slides to the newest one, and a screen whose waveform swells as the player types, jumps in the tier's colour on an answer and breaks into static on a miss.
 
+7. 2026-12-25, answering "Good to build these two into the app, or more tweaks first?" (Speed Dial as the radio, Fragments as cut paper): "yes but the titles "common frequency, uncommon frequency" we can do better than that for naming, and it should be like a HZ range for each of the tiers (just for flavor) and there should be a dial somewhere on the screen and mechanically just for the flavor as well if that makes sense but fragments looks fine but the bonus should look like a puzzle piece as well and then using the letter should reflect as you're typing if that makes sense"
+
+So the two to build are **Speed Dial as the radio** and **Fragments as cut paper**. In the mock the radio's bands are now Top 40 (88 to 96 MHz), B-Sides (96 to 104) and Pirate Radio (104 to 108), an answer's station sits inside its band's range, and a dial beside the screen turns to the newest station and rocks as the player types. Fragments' bonus letter is a pink piece; a typed word with that letter in it turns the letter's piece pink and makes the bonus piece jump and show +50.
+
 ## To ask before a design is proposed
 - Which setup each game takes, and Offbeat's new name (its own change: the name is in the app, the rules, the share text and the database's game row is `offbeat`).
 - Offbeat: whether the page turns to a clean one at each question or keeps every sticker of the run; whether the page still gets fancier at 100, 175 and 250 points.

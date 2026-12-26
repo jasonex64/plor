@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Speed Dial and Fragments, big screens</title>
-<meta name="claude:search" content="A playable mock of two daily word game screens, Speed Dial (was Offbeat) and Fragments, each drawn more than one way to fill the window. Speed Dial as an open sticker album, a night drive with a lane for each tier of answer, and a radio where each tier is a frequency band, every answer a station, and a waveform moves as you play; Fragments as marker on squared paper and as cut paper, where every letter is an odd-shaped piece that lands as you type and snaps together on Enter. Switch games with the tabs at the top and setups with the A, B and C buttons beside them, then type answers to see each one react.">
+<meta name="claude:search" content="A playable mock of two daily word game screens, Speed Dial (was Offbeat) and Fragments, each drawn more than one way to fill the window. Speed Dial as an open sticker album, a night drive with a lane for each tier of answer, and a radio where each tier is a named band with its range in MHz, every answer a station, a dial turns to it and a waveform moves as you play; Fragments as marker on squared paper and as cut paper, where every letter is an odd-shaped piece that lands as you type and snaps together on Enter. Switch games with the tabs at the top and setups with the A, B and C buttons beside them, then type answers to see each one react.">
 <style>
 /* M43 43a, mock. Layout idea: each game is one big thing that reacts to play, the controls on one side and what you've
    collected on the other; two columns from 760px, one below. Three setups a game, picked by data-setup. */
@@ -170,7 +170,9 @@ button { cursor: pointer; }
   --pen: #d9480f; --on-pen: #fff; --red: #b3200b; --track: #2b1a1026; --button: #2b1a10; --soft: #ffffff1f; --hand: "Lilita One", var(--body);
 }
 .radio { gap: 10px; padding: 14px; background: #1d1410; box-shadow: inset 0 0 0 4px #c9a66b; }
-.scope { position: relative; flex: none; height: 76px; border-radius: 12px; overflow: hidden; background: linear-gradient(#ffffff0d 1px, #0000 1px) 0 50% / 100% 19px, linear-gradient(90deg, #ffffff0d 1px, #0000 1px) 0 0 / 19px 100%, #0f0b08; box-shadow: inset 0 0 0 2px #3a2a1e; }
+.deck { display: flex; align-items: center; gap: 12px; flex: none; }
+.dial { flex: none; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 50% 13%, #ff3b1f 0 4px, #0000 5px), radial-gradient(circle, #e9d3a6 0 44%, #0000 45%), repeating-conic-gradient(#c9a66b 0 6deg, #8a6a3a 6deg 12deg); box-shadow: 0 3px 0 #000000a0, inset 0 0 0 2px #5c4424; transition: rotate 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.scope { position: relative; flex: 1; min-width: 0; height: 76px; border-radius: 12px; overflow: hidden; background: linear-gradient(#ffffff0d 1px, #0000 1px) 0 50% / 100% 19px, linear-gradient(90deg, #ffffff0d 1px, #0000 1px) 0 0 / 19px 100%, #0f0b08; box-shadow: inset 0 0 0 2px #3a2a1e; }
 .scope canvas { display: block; width: 100%; height: 100%; }
 .scope p { position: absolute; left: 12px; top: 6px; margin: 0; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #ffcf8a; }
 .needle { position: absolute; top: 96px; bottom: 10px; left: 88%; width: 3px; border-radius: 2px; background: #ff3b1f; box-shadow: 0 0 10px #ff3b1f; pointer-events: none; transition: left 0.55s cubic-bezier(0.3, 1.4, 0.5, 1); }
@@ -280,7 +282,7 @@ button { cursor: pointer; }
   color-scheme: light; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); --bg: var(--grain), #3b6a8f; --ink: #fff4dc; --edge: #0000; --card: #fbf1dc; --faint: #d5e3ee;
   --hl: #ffc93c; --on-hl: #2c2a35; --clock: #fff4dc; --red: #ffb9ad; --rule: #d9ccb0; --soft: #ffffff24; --r: 8px; --hand: "Lilita One", var(--body);
 }
-[data-setup="b"] .word:has(svg) { width: 100%; height: 100%; }
+[data-setup="b"] .word:has(svg) { width: 100%; height: 66%; align-self: end; }
 .word svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pc { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 3px 0 #0000003d); }
 .pc path { fill: var(--c); stroke: #00000024; stroke-width: 1.5; stroke-linejoin: round; }
@@ -294,7 +296,23 @@ button { cursor: pointer; }
 @keyframes snap { 0% { transform: translate(calc(var(--dx) * 1.6px), calc(var(--dy) * 2px)) rotate(var(--rot)); } }
 [data-setup="b"] .slip.done .word { animation: pop 0.3s ease-out 0.42s; }
 [data-setup="b"] .fscore { padding: 4px 14px 2px; border-radius: 7px; background: #f26b5b; color: #fff; transform: rotate(3deg); box-shadow: 0 3px 0 #0000003d; }
-[data-setup="b"] .bonus { right: 0; top: -12px; border-radius: 50%; background: #f59ac0; color: #2c2a35; transform: rotate(8deg); box-shadow: 0 3px 0 #0000003d; }
+.bonus svg { display: none; }
+.bonus span { position: relative; }
+[data-setup="b"] .slip { height: 190px; }
+[data-setup="b"] .bonus b { font-size: 1.5rem; }
+@container (min-width: 760px) {
+  [data-setup="b"] .slip { height: 250px; }
+  #fragments[data-setup="b"] .bonus { top: -30px; width: 104px; height: 92px; }
+  [data-setup="b"] .bonus b { font-size: 2.5rem; }
+}
+[data-setup="b"] .bonus { right: 4px; top: 0; width: 74px; height: 66px; color: #2c2a35; transform: rotate(7deg); transition: transform 0.22s cubic-bezier(0.3, 1.9, 0.5, 1); }
+[data-setup="b"] .bonus svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 0 #0000003d); }
+[data-setup="b"] .bonus path { fill: #ffbad8; stroke: #00000024; stroke-width: 1.5; transition: fill 0.2s; }
+[data-setup="b"] .bonus span { translate: -5px 0; }
+/* The word on the slip has the bonus letter in it: the bonus piece jumps and says what it pays. */
+[data-setup="b"] .slip.bonus-in .bonus { transform: rotate(-5deg) scale(1.2); }
+[data-setup="b"] .slip.bonus-in .bonus path { fill: #ff7fb6; }
+[data-setup="b"] .slip.bonus-in .bonus::after { content: "+50"; position: absolute; right: -10px; top: -12px; padding: 2px 8px 0; border-radius: 6px; background: var(--hl); color: var(--on-hl); font-family: var(--hand); font-size: 1.125rem; line-height: 1.2; box-shadow: 0 2px 0 #0000003d; animation: pop 0.3s ease-out; }
 [data-setup="b"] .need { left: 0; top: -8px; padding: 4px 10px 2px; border-radius: 6px; background: var(--hl); color: var(--on-hl); font-size: 1.25rem; transform: rotate(-3deg); box-shadow: 0 3px 0 #0000003d; }
 [data-setup="b"] .pts { right: 0; bottom: -12px; }
 [data-setup="b"] .line::before, [data-setup="b"] .line i { top: 7px; height: 12px; border-radius: 3px; }
@@ -375,7 +393,7 @@ button { cursor: pointer; }
     <div class="cols">
       <div class="left">
         <div class="slip" id="f-slip">
-          <p class="bonus">bonus<b id="f-bonus">j</b></p>
+          <p class="bonus"><svg viewBox="-4 -4 104 92" aria-hidden="true"><path id="f-bonus-shape"/></svg><span>bonus<b id="f-bonus">j</b></span></p>
           <p class="need" id="f-need">needs <b></b></p>
           <p class="word" id="f-word"></p>
           <p class="pts" id="f-pts"></p>
@@ -463,12 +481,18 @@ const COLLECT = {
   // The radio: each tier is a frequency band, each answer a station on it, under a screen that shows the signal.
   c(stuck, fresh) {
     const [env] = place("radio", {}, stuck, fresh), last = stuck[stuck.length - 1];
-    for (const zone of env.children) zone.firstChild.textContent = `${TIER[zone.dataset.tier].word} frequency · +${TIER[zone.dataset.tier].points}`;
-    for (const chip of env.querySelectorAll(".crit")) chip.append(el("small", null, station(chip.textContent)));
-    const scope = el("div", "scope"), screen = el("canvas");
+    for (const zone of env.children) {
+      const t = zone.dataset.tier;
+      zone.firstChild.textContent = `${BAND[t].name} · ${BAND[t].from} to ${BAND[t].to} MHz · +${TIER[t].points}`;
+      for (const chip of zone.querySelectorAll(".crit")) chip.append(el("small", null, station(chip.textContent, t)));
+    }
+    const deck = el("div", "deck"), scope = el("div", "scope"), screen = el("canvas"), dial = el("i", "dial");
     screen.id = "o-wave";
-    scope.append(screen, el("p", null, last ? `Tuned in · ${station(last.name)} FM` : "Scanning…"));
-    env.prepend(scope);
+    dial.id = "o-dial";
+    dial.style.rotate = dialAt + "deg";
+    scope.append(screen, el("p", null, last ? `Tuned in · ${station(last.name, last.tier)} MHz` : "Scanning…"));
+    deck.append(scope, dial);
+    env.prepend(deck);
     env.append(el("i", "needle"));
     return [env];
   },
@@ -491,7 +515,11 @@ function place(scene, names, stuck, fresh) {
   return [env];
 }
 // A made-up spot on the dial for an answer, always the same for the same answer.
-const station = (name) => (88 + ([...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 200, 7)) / 10).toFixed(1);
+const BAND = { common: { name: "Top 40", from: 88, to: 96 }, uncommon: { name: "B-Sides", from: 96, to: 104 }, rare: { name: "Pirate Radio", from: 104, to: 108 } };
+const station = (name, tier) => (BAND[tier].from + ([...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % ((BAND[tier].to - BAND[tier].from) * 10), 7)) / 10).toFixed(1);
+// The dial's turn for a spot on the band: 88 is hard left, 108 hard right.
+const turnFor = (mhz) => ((mhz - 88) / 20) * 270 - 135;
+let dialAt = turnFor(88);
 // The radio's needle slides from where it stood to the newest station.
 let needleAt = null;
 function tune() {
@@ -502,7 +530,14 @@ function tune() {
   if (needleAt != null) { needle.style.left = needleAt + "px"; void needle.offsetWidth; }
   if (to != null) needle.style.left = to + "px";
   needleAt = to;
+  // The dial was drawn where it last stood; now it turns to the newest station.
+  const last = o.stuck[o.index][o.stuck[o.index].length - 1], dial = $("o-dial");
+  void dial.offsetWidth;
+  dialAt = turnFor(last ? station(last.name, last.tier) : 88);
+  dial.style.rotate = dialAt + "deg";
 }
+// Typing rocks the dial a little either side of where it stands.
+function rock() { const dial = $("o-dial"); if (dial) dial.style.rotate = dialAt + (Math.random() - 0.5) * 30 + "deg"; }
 // The signal on the radio's screen: a calm line that swells as you type, jumps in the tier's colour on an answer and
 // breaks into static on a miss.
 const LIT = { common: "#ffb54d", uncommon: "#63cdb6", rare: "#ff5c3c" };
@@ -579,7 +614,7 @@ $("o-form").addEventListener("submit", (e) => {
   kick(1, LIT[tier]);
   drawOffbeat(a);
 });
-$("o-answer").addEventListener("input", () => kick(0.45));
+$("o-answer").addEventListener("input", () => { kick(0.45); rock(); });
 $("o-next").addEventListener("click", () => {
   needleAt = null;
   if (o.index === QUESTIONS.length - 1) Object.assign(o, { index: 0, points: 0, secs: START_SECS, stuck: [[], [], []] });
@@ -614,6 +649,7 @@ function knob(x1, y1, x2, y2, side, c) {
   const P = (t, d) => `${(x1 + (x2 - x1) * t + side * d * len).toFixed(1)} ${(y1 + (y2 - y1) * t).toFixed(1)}`;
   return `L${P(c - 0.13, 0)}C${P(c - 0.05, 0.03)} ${P(c - 0.17, 0.17)} ${P(c, 0.17)}C${P(c + 0.17, 0.17)} ${P(c + 0.05, 0.03)} ${P(c + 0.13, 0)}L${x2} ${y2}`;
 }
+$("f-bonus-shape").setAttribute("d", `M12 0L96 0${knob(96, 0, 96, 84, -1, 0.5)}L12 84${knob(12, 84, 12, 0, -1, 0.5)}Z`);
 const PH = 84, PAPER = ["#ff9d8c", "#84d9cb", "#cdb9f7", "#aede8a", "#ffbad8", "#a3c8ff"];
 // The word as cut paper pieces in a row, no two the same shape, each one's knob in its neighbour's side. Until the word
 // counts (open) its ends have knobs too and the typed pieces lie loose; gone: letters just deleted, which drop off.
@@ -634,7 +670,7 @@ function pieces(word, frag, into, from, open, gone = "") {
     const ls = open || i > 0 ? L.side : 0, rs = open || i < n - 1 ? R.side : 0;
     const mid = (L.x + R.x) / 2;
     const g = SVG("g", { class: ["pc", has && "has", open && "loose", i >= n ? "off" : i >= from && "on", !open && "snap"].filter(Boolean).join(" ") });
-    g.style.cssText = `--c:${has ? "var(--hl)" : PAPER[i % PAPER.length]};--dx:${off[i] - spread / 2};--dy:${has ? 0 : (rnd(i, 9) - 0.5) * 12};--rot:${has ? 0 : (rnd(i, 10) - 0.5) * 5}deg;--k:${Math.abs(i - (n - 1) / 2)}`;
+    g.style.cssText = `--c:${has ? "var(--hl)" : c === BONUS && i < n ? "#ff7fb6" : PAPER[i % PAPER.length]};--dx:${off[i] - spread / 2};--dy:${has ? 0 : (rnd(i, 9) - 0.5) * 12};--rot:${has ? 0 : (rnd(i, 10) - 0.5) * 5}deg;--k:${Math.abs(i - (n - 1) / 2)}`;
     g.append(
       SVG("path", { d: `M${L.tx} ${L.ty}Q${mid} ${(L.ty + R.ty) / 2 + (rnd(i, 8) - 0.5) * 16} ${R.tx} ${R.ty}${knob(R.tx, R.ty, R.bx, R.by, rs, R.c)}Q${mid} ${(L.by + R.by) / 2 + (rnd(i, 11) - 0.5) * 16} ${L.bx} ${L.by}${knob(L.bx, L.by, L.tx, L.ty, ls, 1 - L.c)}Z` }),
       SVG("text", { x: mid + 5 * ((ls > 0) - (rs < 0)), y: 19 + (L.ty + R.ty + L.by + R.by) / 4 }, c),
@@ -662,6 +698,7 @@ function drawSlip() {
   need.querySelector("b").textContent = frag;
   $("f-slip").classList.toggle("out", out);
   $("f-slip").classList.toggle("done", !!f.done);
+  $("f-slip").classList.toggle("bonus-in", (f.done ? f.done.word ?? "" : typed).includes(BONUS));
   $("f-pts").textContent = f.done?.word ? "+" + f.done.points : "";
 }
 function drawFragments(freshLetters) {
