@@ -6,7 +6,7 @@
 import { useCallback, useState } from "react";
 import { LIVE_HERE_MS } from "@/config/tunables";
 import type { FriendsRoom, OpenRoom, RoomInvite } from "@/live/friends";
-import { api } from "@/lib/api-client";
+import { api, lastRead } from "@/lib/api-client";
 import { ButtonLink } from "./button-link";
 import kit from "./kit.module.css";
 import styles from "./live-friends.module.css";
@@ -22,7 +22,7 @@ export const roomNow = ({ players, started }: OpenRoom) => `${players} ${players
 
 // onInvitesChanged: one was ignored here, so the Live tab's number is read again (src/app/home.tsx).
 export function LiveFriends({ onInvitesChanged }: { onInvitesChanged: () => void }) {
-  const [live, setLive] = useState<Rooms | null>(null);
+  const [live, setLive] = useState<Rooms | null>(() => lastRead<Rooms>("/api/live/friends"));
   const [error, setError] = useState<string | null>(null);
   const read = useCallback(() => {
     api<Rooms>("/api/live/friends", { method: "GET" }).then(

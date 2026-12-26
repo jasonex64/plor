@@ -7,7 +7,7 @@ import type { Days } from "./today-cards";
 
 const fragments = (status: SubstringRun["status"], total = 0) => ({ date: "2026-12-24", status, score: status === "finished" ? { total } : null }) as SubstringRun;
 const tilt = (status: LetterValuesRun["status"], points = 0) => ({ date: "2026-12-24", status, points }) as LetterValuesRun;
-const offbeat = (status: "not_started" | "in_progress" | "over", points = 0): Days["offbeat"] => ({ run: { status, points, date: "2026-12-24", msToReset: 5000 } });
+const offbeat = (status: "not_started" | "in_progress" | "over", points = 0): Days["offbeat"] => ({ run: { status, points, date: "2026-12-24", msToReset: 5000, total: 3, answers: [] } });
 
 describe("the front page's tiles", () => {
   it("are the games with a day, in the app's order, each with where the run stands", () => {

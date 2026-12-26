@@ -2,19 +2,10 @@
 // docs/research/mocks/m28/balance.html): painted letter blocks on a red board that a small bird balances on its head. The
 // wrapper marks a screen with data-look="toy" and carries the look's colours and font (toy.module.css), light or dark by
 // the theme's color-scheme; inside it the kit's pieces draw in the look's colours, as in the other two looks.
-import localFont from "next/font/local";
 import type { CSSProperties, ReactNode } from "react";
+import { lilitaOne } from "./look-fonts";
 import { boardAngle, landsAt, tileRows, type LetterValue } from "./tilt-notes";
 import styles from "./toy.module.css";
-
-// The look's display font, Lilita One (SOURCES.md, Google Fonts), a file in the repo with its OFL licence beside it, and
-// asked for only by this game's screens (`preload: false`; src/app/doodle.tsx says why).
-const lilitaOne = localFont({
-  src: "./fonts/LilitaOne-latin.woff2",
-  weight: "400",
-  variable: "--font-toy",
-  preload: false,
-});
 
 // sheet: out of the play frame the look is a panel in the page; in play it covers the window, as the frame inside it does.
 export function Toy({ sheet = false, children }: { sheet?: boolean; children: ReactNode }) {
@@ -255,7 +246,7 @@ export function Way({ total, target }: { total: number; target: number }) {
   );
 }
 
-// The game's band on its card on Today and the front page (src/app/game.tsx, Band), as Fragments' has one (src/app/doodle.tsx,
+// The game's band on its card on Today and the front page (src/app/banner.tsx, Band), as Fragments' has one (src/app/doodle.tsx,
 // BAND): the class that gives the band the look's colours and none of the theme's slots, and its two drawings, a painted
 // block at one end and the bird at the other.
 export const BAND = styles.band;

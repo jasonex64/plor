@@ -1,4 +1,5 @@
-import { ShopTab, Signed } from "../../home";
+import { Signed } from "../../home";
+import { ShopTab } from "../../tabs/shop";
 import { Slide } from "../../slide";
 
 // The shop of frames, opened from the coin in the top bar or sidebar (docs/milestones/M34-dabloons.md, 34d).

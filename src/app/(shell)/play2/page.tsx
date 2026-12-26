@@ -1,4 +1,5 @@
-import { FragmentsTab, Signed } from "../../home";
+import { Signed } from "../../home";
+import { FragmentsTab } from "../../tabs/fragments";
 import { GuestPlay } from "../../guest-play";
 import { Slide } from "../../slide";
 

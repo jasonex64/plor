@@ -457,6 +457,11 @@
   rotate: var(--a);
 }
 
+.band > .mini {
+  /* Again, over the band's own rule for what it holds (game.module.css, .band > *), whichever stylesheet loads first. */
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+}
+
 .mini::before {
   content: "";
   display: block;

@@ -119,13 +119,15 @@ test("a group is made on the Groups tab and joined by its link", async ({ browse
   async function openLive(url: string) {
     // Leave the page first, so the old page's channel can't be the one waited on (as live-board.e2e.ts's openBoard).
     await creator.goto("about:blank");
-    const socket = creator.waitForEvent("websocket", (ws) => ws.url().includes("/realtime/v1"));
-    await creator.goto(url);
-    const ws = await socket;
-    await ws.waitForEvent("framereceived", {
-      predicate: (f) => String(f.payload).includes("phx_reply") && String(f.payload).includes('"status":"ok"') && String(f.payload).includes("board:"),
+    // Listened for from the socket's opening, as openBoard (players.ts): the reply can come before the page has finished loading.
+    const joined = creator.waitForEvent("websocket", (ws) => ws.url().includes("/realtime/v1")).then(async (ws) => {
+      await ws.waitForEvent("framereceived", {
+        predicate: (f) => String(f.payload).includes("phx_reply") && String(f.payload).includes('"status":"ok"') && String(f.payload).includes("board:"),
+      });
+      return ws;
     });
-    return ws;
+    await creator.goto(url);
+    return joined;
   }
   await openLive(groupUrl);
   const creatorThread = creator.getByRole("region", { name: "Comments" });

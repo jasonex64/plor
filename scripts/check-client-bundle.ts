@@ -51,4 +51,26 @@ console.log(
     ? `CLIENT BUNDLE OK: ${all.length} files, ${PATTERNS.length} patterns, ${checkedValues} env values (${SERVER_ENV.filter((n) => process.env[n]).join(", ") || "none set"})`
     : `CLIENT BUNDLE LEAKS: ${leaks}`,
 );
-process.exitCode = leaks === 0 ? 0 : 1;
+
+// Each page's own code stays its own (docs/milestones/M46-faster-site.md): until then one shared file imported every page's
+// screen, so every player downloaded all of them, admin's too, before any page showed. An address only one page's code calls, or
+// words only it shows, stands for that code, and must be in the scripts its page asks for and in none of the others'.
+const OWN = {
+  "admin/puzzles.html": "/api/admin/puzzles/",
+  "friends.html": "/api/friends/remove",
+  "play.html": "Next question",
+  "shop.html": "/api/shop/buy",
+};
+const PAGES = ["index.html", "live.html", "me.html", ...Object.keys(OWN)];
+let mixed = 0;
+for (const page of PAGES) {
+  const asked = new Set(readFileSync(join(PRERENDERED, page), "utf8").match(/static\/chunks\/[^"\\]+\.js/g));
+  const code = [...asked].map((file) => readFileSync(join(".next", file), "utf8")).join("\n");
+  for (const [owner, sign] of Object.entries(OWN)) {
+    if (code.includes(sign) === (page === owner)) continue;
+    console.error(page === owner ? `PAGE CODE: ${sign} is not in ${page}'s scripts; this check looks for it there` : `PAGE CODE: ${page} loads ${owner}'s code (${sign})`);
+    mixed++;
+  }
+}
+if (mixed === 0) console.log(`PAGE CODE OK: ${PAGES.length} pages, ${Object.keys(OWN).length} pages' own code`);
+process.exitCode = leaks + mixed === 0 ? 0 : 1;

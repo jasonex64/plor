@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { GroupTab, Signed } from "../../../home";
+import { Signed } from "../../../home";
+import { GroupTab } from "../../../tabs/groups";
 import { PageSkeleton } from "../../../skeleton";
 import { Slide } from "../../../slide";
 

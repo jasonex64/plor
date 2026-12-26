@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import "./look-fonts";
 import "./globals.css";
 import "./schemes.css";
+import { EARLY_SCRIPT } from "@/lib/early";
 import { KeepTheme } from "./keep-theme";
 import { SIGNED_IN_SCRIPT } from "./signed-in";
 import { THEME_SCRIPT } from "./theme";
@@ -28,13 +30,15 @@ const font = localFont({
 
 // The theme a player picked is applied before the first paint from this browser's copy (src/app/theme.ts), so <html>'s
 // data-theme may differ from the server's render, which suppressHydrationWarning accepts (Next.js, "Preventing flash
-// before hydration"). The sign-in mark is applied the same way (src/app/signed-in.ts).
+// before hydration"). The sign-in mark is applied the same way (src/app/signed-in.ts), and the page's first
+// reads of the API start there too (src/lib/early.ts).
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={font.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SIGNED_IN_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
       </head>
       <body>
         <KeepTheme />
