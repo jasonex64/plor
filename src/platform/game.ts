@@ -3,10 +3,11 @@
 // (DECISIONS.md: Game 1), the name players see, and its address. The ID never changes ("Keep it (Recommended)"); the
 // name and the address change freely, and the route folder, `src/app/(shell)/play/`, is renamed by hand with the
 // address ("Rename by hand at N1"). Each game's address is its name, so a link says which game it opens once there are
-// several (14c-6, answers 12 and 13); game 1 is "Offbeat" at /play (human, 2026-11-14: "Offbeat and Fragments"; it
-// carried the placeholder "Game 1" before, 2026-11-10; docs/milestones/M16-16f-the-shared-pieces.md, 16f-2). No imports,
-// so the scripts can load it as the app does.
-export const GAME = { id: "offbeat", name: "Offbeat", path: "/play" } as const;
+// several (14c-6, answers 12 and 13); game 1 is "Speed Dial" at /play (human, 2026-12-25: "For offbeat, I'm gonna rename
+// it to like speed dial"). It was "Offbeat" from 2026-11-14 (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2), and the
+// code, its comments, the tables and the docs still call it that, as its ID does: only what a player or an admin reads takes the name
+// from here. No imports, so the scripts can load it as the app does.
+export const GAME = { id: "offbeat", name: "Speed Dial", path: "/play" } as const;
 
 // The ID under the name the queries use.
 export const GAME_ID = GAME.id;

@@ -127,6 +127,8 @@ test("a hovered button lifts 2px, and stays put under reduced motion", async ({ 
       // Pressed, it drops in 80ms, as before 14b-10b (answer 14: "then press as now"); released, it eases back in 200ms.
       await page.mouse.down();
       expect(await start.evaluate((b) => getComputedStyle(b).transitionDuration)).toBe("0.08s, 0.08s");
+      // Let go off the button, so nothing is clicked: a click starts the run, which takes the button away before it is read.
+      await page.mouse.move(0, 0);
       await page.mouse.up();
       expect(await start.evaluate((b) => getComputedStyle(b).transitionDuration)).toBe("0.2s, 0.2s");
     }

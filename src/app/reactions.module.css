@@ -1,6 +1,6 @@
 /* Reactions behind a ⋯ (docs/milestones/M14-14b-13-reactions-menu.md). */
 
-/* The reactions used, as small text under a comment's words (answer 2), at the 13px the chips had (14b-8b,
+/* The reactions used, as a small drawing (emotes.tsx) and its count under a comment's words (answer 2), the count at the 13px the chips had (14b-8b,
    mockup 3's .reacts). Each keeps the chips' room, so the player's own can take the tint and an accent edge (answer 6)
    without the others moving. */
 .summary {
@@ -121,12 +121,16 @@
   width: 44px;
   height: 44px;
   padding: 0;
+  /* As on the page the human picked the drawings from (emotes.module.css). */
+  --emote: 30px;
 }
 
 /* The player's own, pressed: filled with the accent (docs/milestones/M14-14b-19-controls-layout-and-state.md, answer 7), and said by
    aria-pressed, not colour alone. */
 .pick[aria-pressed="true"] {
   background: var(--accent);
+  /* The drawing's outside line, so it shows on the accent. */
+  color: var(--on-accent);
 }
 
 /* Delete or Report, full width under the emoji, at the fields' 12px inset (globals.css). */

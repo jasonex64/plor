@@ -6,7 +6,7 @@
 // has bought is worn from the collection on Me (collection.tsx).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FRAME_PRICES, SHOP } from "@/config/tunables";
-import { FOUNDER_FRAME, FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
+import { FRAMES, SPECIAL_FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
 import { ButtonLink } from "./button-link";
 import type { Shop } from "@/dabloons/shop";
 import { api } from "@/lib/api-client";
@@ -16,7 +16,8 @@ import { Folded } from "./fold";
 import { FrameArt, framed } from "./frame";
 import { FramePreview } from "./frame-preview";
 import kit from "./kit.module.css";
-import { BOX, CORNER, PETAL, PETALS } from "./logo-shape";
+import { Icon } from "./logo";
+import { BOX, CORNER } from "./logo-shape";
 import { errorText } from "./messages";
 import { CoinTabs } from "./missions";
 import { useOpen } from "./open";
@@ -48,33 +49,24 @@ export function TierChip({ tier, named = true, children }: { tier: Tier; named?:
   );
 }
 
-// The red of the seal on the founder's frame (docs/research/mocks/34e/founder.py, `shrine('founder', …)`, its `red`).
-const SEAL = "#d2463c";
-
-// The founder's frame is a tier of its own, and its symbol is the frame's own seal: Plor's petals stamped in red (the
-// human, 2026-12-25: "The founder should just have like a founder tier, and then instead of a legendary like icon like
-// the rest of them, the icon should just be like the plur stamp"). The petals are the logo's, in the logo's 64 box.
-export function FounderChip({ named = true, children }: { named?: boolean; children?: ReactNode }) {
-  const { turns, about, scale, from, at } = PETALS;
+// The special frames are a tier of their own, under Plor's logo in place of a rarity's symbol (the human, 2026-12-26:
+// "rename \"founder\" tier to just \"special\" tier (special will just be like all the unusual frames) and it will have the
+// plor logo as the symbol for rarity").
+export function SpecialChip({ named = true, children }: { named?: boolean; children?: ReactNode }) {
   return (
-    <span className={`${kit.chip} ${styles.tier}`} data-tier="founder">
+    <span className={`${kit.chip} ${styles.tier}`} data-tier="special">
       <svg className={styles.seal} width="16" height="16" viewBox={`0 0 ${BOX} ${BOX}`} aria-hidden="true">
-        <rect width={BOX} height={BOX} rx={CORNER} fill={SEAL} />
-        <g fill="#fff" transform={`translate(${at[0]} ${at[1]}) scale(${scale}) translate(${-from[0]} ${-from[1]})`}>
-          {turns.map((deg) => (
-            <path key={deg} d={PETAL} transform={`rotate(${deg} ${about[0]} ${about[1]})`} />
-          ))}
-        </g>
+        <Icon corner={CORNER} />
       </svg>
-      {named && "Founder"}
+      {named && "Special"}
       {children}
     </span>
   );
 }
 
-// A frame's tier wherever one is shown: a rarity's chip, or the founder's (34h).
+// A frame's tier wherever one is shown: a rarity's chip, or Special's (34k).
 export function FrameChip({ frame, tier }: { frame: FrameId; tier: Tier }) {
-  return frame === FOUNDER_FRAME ? <FounderChip /> : <TierChip tier={tier} />;
+  return SPECIAL_FRAMES.includes(frame) ? <SpecialChip /> : <TierChip tier={tier} />;
 }
 
 // The catalog's order, the dearest first, as the day's roll goes (rotation.ts).
@@ -240,20 +232,22 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
         // until it is pressed, so the page draws only the frames looked at.
         <section aria-label="All frames" className={kit.card}>
           <h2>All frames</h2>
-          <p className={styles.note}>Any of these but the founder&apos;s can turn up in your daily {SHOP.slots}.</p>
-          <Folded title="Founder" inCard chip={<FounderChip named={false}>Not for sale</FounderChip>}>
-            <ul className={styles.goods} aria-label="Founder frames">
-              <li>
-                {sample(FOUNDER_FRAME, "Founder")}
-                <div className={styles.act}>
-                  <b>Founder</b>
-                  <FounderChip named={false}>{shop.owned.includes(FOUNDER_FRAME) ? "Owned" : "Not for sale"}</FounderChip>
-                </div>
-              </li>
+          <p className={styles.note}>Any of these but the special ones can turn up in your daily {SHOP.slots}.</p>
+          <Folded title="Special" inCard chip={<SpecialChip named={false}>Not for sale</SpecialChip>}>
+            <ul className={styles.goods} aria-label="Special frames">
+              {FRAMES.filter((f) => SPECIAL_FRAMES.includes(f.id)).map((f) => (
+                <li key={f.id}>
+                  {sample(f.id, f.name)}
+                  <div className={styles.act}>
+                    <b>{f.name}</b>
+                    <SpecialChip named={false}>{shop.owned.includes(f.id) ? "Owned" : "Not for sale"}</SpecialChip>
+                  </div>
+                </li>
+              ))}
             </ul>
           </Folded>
           {TIERS.map((tier) => {
-            const all = FRAMES.filter((f) => f.tier === tier && f.id !== FOUNDER_FRAME);
+            const all = FRAMES.filter((f) => f.tier === tier && !SPECIAL_FRAMES.includes(f.id));
             return (
               <Folded
                 key={tier}

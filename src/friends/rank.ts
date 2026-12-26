@@ -3,3 +3,10 @@
 export function ranked<T extends { name: string; username: string }>(entries: T[], score: (e: T) => number): T[] {
   return entries.sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name) || a.username.localeCompare(b.username));
 }
+
+// A player's place on a board: one more than the players with more points, so players level on points share it and the
+// next place is skipped, 1, 1, 3 (human, 2026-12-25: "make sure ties are accounted for as just the same number"), as the
+// weekly dabloons are paid (src/dabloons/dabloons.ts).
+export function placeOf(entries: { points: number }[], entry: { points: number }): number {
+  return entries.filter((e) => e.points > entry.points).length + 1;
+}

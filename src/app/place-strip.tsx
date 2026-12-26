@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import type { TodayBoard } from "@/friends/leaderboard";
+import { placeOf } from "@/friends/rank";
 import { api } from "@/lib/api-client";
 import { GAMES, type GameRecord } from "@/platform/game";
 import { ButtonLink } from "./button-link";
@@ -30,8 +31,8 @@ export function PlaceStrip() {
         asked.flatMap((a) => {
           if (a.status === "rejected") return [];
           const { game, board } = a.value;
-          const place = board.entries.findIndex((e) => e.you) + 1;
-          return board.open && place > 0 && board.entries.length > 1 ? [{ id: game.id, name: game.name, place, of: board.entries.length }] : [];
+          const mine = board.entries.find((e) => e.you);
+          return board.open && mine && board.entries.length > 1 ? [{ id: game.id, name: game.name, place: placeOf(board.entries, mine), of: board.entries.length }] : [];
         }),
       );
       const failed = asked.find((a) => a.status === "rejected");

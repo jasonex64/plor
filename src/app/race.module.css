@@ -70,7 +70,7 @@
   fill: var(--accent);
 }
 
-/* The List's first-place badge (kit.module.css .badge.hot), at the leader's end. */
+/* The kit's accent badge (kit.module.css .badge.hot), at the leader's end. */
 .badge {
   fill: var(--accent);
   stroke: var(--ink);

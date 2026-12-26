@@ -1,13 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { LIVE_DRAWING_MAX_POINTS, LIVE_DRAWING_MAX_STROKES } from "@/config/tunables";
 import type { Drawing, LiveMessage, LivePlayer } from "@/live/state";
-import { artStale, cleanCode, cleanName, extendStroke, inkLeft, inOrder, messagesSince, newestId, padPoint, seatFree, startStroke } from "./rooms";
+import { artStale, cleanCode, cleanName, extendStroke, inkLeft, inOrder, messagesSince, newestId, padPoint, seatFree, startName, startStroke } from "./rooms";
 
 // docs/milestones/M33-33b-rooms.md, "What a player can do" and "How a player without an account is let in".
 describe("cleanName", () => {
   it("keeps letters and digits, 12 at most", () => {
     expect(cleanName("Ro bin_99!")).toBe("Robin99");
     expect(cleanName("abcdefghijklmnop")).toBe("abcdefghijkl");
+  });
+  it("keeps an accented letter as its plain letter", () => {
+    expect(cleanName("Zo\u00eb Ann")).toBe("ZoeAnn");
+  });
+});
+
+// The human, 2026-12-25: "if you're signed in and set a display name in ur account, the default should be that (u can edit in
+// the lobby) and if not itll be username".
+describe("startName", () => {
+  it("is a signed-in player's display name, whatever name this browser used last", () => {
+    expect(startName({ displayName: "Jason L", username: "jason_64" }, "Oldname")).toBe("JasonL");
+  });
+  it("is the username with no display name, or one with nothing a room's name can hold", () => {
+    expect(startName({ displayName: null, username: "jason_64" }, "Oldname")).toBe("jason64");
+    expect(startName({ displayName: "\u5c71\u7530", username: "jason_64" }, "Oldname")).toBe("jason64");
+  });
+  it("is the last name used on this browser for someone with no account", () => {
+    expect(startName({}, "Oldname")).toBe("Oldname");
+    expect(startName({}, "")).toBe("");
   });
 });
 

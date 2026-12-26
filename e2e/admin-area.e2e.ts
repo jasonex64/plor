@@ -96,7 +96,7 @@ test("the admin is warned until tomorrow has every game", async ({ browser }) =>
   await page.goto("/admin/puzzles");
   const first = page.getByRole("complementary", { name: "What needs you" }).getByRole("link").first();
   await expect(first).toContainText(TOMORROW_WARNING);
-  await expect(first).toContainText(/Missing\s*Offbeat\s*Fragments\s*Tilt\s*A missed game picks its own puzzle\./);
+  await expect(first).toContainText(/Missing\s*Speed Dial\s*Fragments\s*Tilt\s*A missed game picks its own puzzle\./);
   const look = await first.evaluate((el) => {
     const probe = document.createElement("span");
     probe.style.color = "var(--danger)";
@@ -110,7 +110,7 @@ test("the admin is warned until tomorrow has every game", async ({ browser }) =>
   const days = page.getByRole("navigation", { name: "Days" });
   await expect(days.getByRole("button")).toHaveCount(8);
   await expect(days.getByRole("button", { pressed: true })).toHaveCount(1);
-  await expect(days.getByRole("button", { name: new RegExp(`^${dayText(tomorrow)}`) })).toHaveText(/Offbeat Empty.*Fragments Empty.*Tilt Empty/);
+  await expect(days.getByRole("button", { name: new RegExp(`^${dayText(tomorrow)}`) })).toHaveText(/Speed Dial Empty.*Fragments Empty.*Tilt Empty/);
 
   const phone = await admin(browser, "tp", { width: 360, height: 800 });
   await phone.goto("/admin/puzzles");

@@ -5,7 +5,7 @@
 import { expect as patiently, test, type Browser, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { RUN, signInAndPick } from "./players";
-import { LIVE_HERE_MS } from "../src/config/tunables";
+import { LIVE_HERE_MS, LIVE_NAME_MAX_LENGTH } from "../src/config/tunables";
 import { localStack } from "../scripts/slot.ts";
 
 // A page that misses a "changed" catches up when it next asks, at most LIVE_HERE_MS later, so everything is waited for that
@@ -121,6 +121,36 @@ test("eight friends, two of them signed in, share a room as it happens, and a ni
 
   // No screen is wider than its window.
   for (const p of [page, ninth]) expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+// The human, 2026-12-25: "if you're signed in and set a display name in ur account, the default should be that (u can edit in
+// the lobby) and if not itll be username".
+test("a signed-in player's name starts as their display name, or their username, and can be changed in the lobby", { tag: "@visual" }, async ({ page }) => {
+  await from(page, newIp());
+  const name = `ln${test.info().project.name === "phone" ? "p" : ""}`;
+  await page.goto("/");
+  await signInAndPick(page, name);
+  // Of the page on screen: the app keeps the one it left in the document, hidden.
+  const field = page.getByLabel("Your name").filter({ visible: true });
+  await page.goto("/live/biggest-fan");
+  await expect(field).toHaveValue(`${name}${RUN}`.slice(0, LIVE_NAME_MAX_LENGTH));
+
+  await DB.query("update private.profile set display_name = 'Zo\u00eb Ann' where username = $1", [`${name}${RUN}`]);
+  for (const game of ["planted", "biggest-fan"]) {
+    await page.goto(`/live/${game}`);
+    await expect(field).toHaveValue("ZoeAnn");
+  }
+  await page.getByRole("button", { name: "Make a room" }).click();
+  await expect(page).toHaveURL(/\/live\/[A-Z]{4}$/);
+  codes.push(page.url().slice(-4));
+  await expect(seat(page, "ZoeAnn")).toBeVisible();
+  await field.fill("Zed");
+  await field.press("Enter");
+  await expect(seat(page, "Zed")).toBeVisible();
+
+  // The next room starts from the account again, not from the last room's name.
+  await page.goto("/live/biggest-fan");
+  await expect(field).toHaveValue("ZoeAnn");
 });
 
 test("someone who closes the page comes back to their seat, and someone the host removes can't", { tag: "@visual" }, async ({ page, browser }) => {

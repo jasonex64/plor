@@ -124,8 +124,8 @@ describe("the live board over HTTP", () => {
     // Starting c's run sent at least one message, so the count is a real measure.
     expect(before.sent).toBeGreaterThan(0);
 
-    // A run's clock starts at 20 seconds (private.clock_start_ms): 21 seconds back is past it.
-    await db.query("update private.run set started_at = started_at - interval '21 seconds' where user_id = $1 and puzzle_date = $2::date", [
+    // A run's clock starts at 3 minutes (private.clock_start_ms): 181 seconds back is past it.
+    await db.query("update private.run set started_at = started_at - interval '181 seconds' where user_id = $1 and puzzle_date = $2::date", [
       players.c.userId,
       today,
     ]);

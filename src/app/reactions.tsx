@@ -9,6 +9,7 @@ import { LONG_PRESS_MS, REACTIONS } from "@/config/tunables";
 import type { Emoji, Reactions as ReactionsData } from "@/reactions/reactions";
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "./dismiss";
+import { Emote } from "./emotes";
 import kit from "./kit.module.css";
 import styles from "./reactions.module.css";
 
@@ -33,7 +34,7 @@ export function Reactions({ reactions }: { reactions: ReactionsData }) {
             <Used mine={mine} who={[...(mine ? ["You"] : []), ...names]}>
               {/* Keyed by how often its count has grown, so each new reaction pops it in again (14b-10b, answer 12). */}
               <span key={grown[emoji] ?? 0} className={grown[emoji] ? `${styles.emoji} ${kit.pop}` : styles.emoji}>
-                {emoji}
+                <Emote emoji={emoji} />
               </span>
               {` ${count}`}
               {mine && <span className="sr-only">, yours</span>}
@@ -179,7 +180,7 @@ export function ReactMenu({
                 const mine = reactions?.mine === emoji;
                 return (
                   <button key={emoji} type="button" className={styles.pick} aria-pressed={mine} onClick={pick(() => onReact(mine ? null : emoji))}>
-                    {emoji}
+                    <Emote emoji={emoji} />
                   </button>
                 );
               })}

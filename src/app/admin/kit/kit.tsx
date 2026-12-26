@@ -11,7 +11,8 @@ import { Dropdown } from "../../dropdown";
 import { Fold } from "../../fold";
 import { FRAMES } from "@/dabloons/frames";
 import { FrameArt, framed } from "../../frame";
-import { PlaceBadge } from "../../place-badge";
+import { Avatar } from "../../avatar";
+import { Placed } from "../../place-badge";
 import { Reactions } from "../../reactions";
 import type { Reactions as ReactionsData } from "@/reactions/reactions";
 import { Looks } from "./looks";
@@ -164,14 +165,16 @@ export function Kit() {
           <span className={`${kit.chip} ${kit.safe}`}>Safe</span>
         </div>
       </Piece>
-      <Piece name="Badge" when="A place or a count in a round badge; the first is the accent one. On a board the top three stand out: a crown, then ribbon tails.">
+      <Piece name="Badge" when="A place or a count in a round badge; the first is the accent one. On a board the avatar wears it: a crown for the first, then a small number, the second and third with ribbon tails.">
         <div className={kit.chips}>
           <span className={`${kit.badge} ${kit.hot}`} data-place="1" />
           <span className={kit.badge} data-place="2" />
         </div>
         <div className={`${kit.chips} ${styles.places}`}>
           {PLACES.map((place) => (
-            <PlaceBadge key={place} place={place} />
+            <Placed key={place} place={place}>
+              <Avatar name="Sam" />
+            </Placed>
           ))}
         </div>
       </Piece>

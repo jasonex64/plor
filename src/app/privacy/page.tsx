@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GAME } from "@/platform/game";
 import { ButtonLink } from "../button-link";
 
 export const metadata: Metadata = { title: "Plor privacy policy" };
@@ -29,7 +30,7 @@ export default function Privacy() {
             round_word, round_reject and letter_guess; docs/milestones/M28-letter-values.md, 28d, for Tilt's words here and its notes
             below. */}
         <li>
-          <strong>Your games:</strong> each day you play, the answers you gave and when. In Offbeat, also how rare each
+          <strong>Your games:</strong> each day you play, the answers you gave and when. In {GAME.name}, also how rare each
           answer was and the time and points it earned; if you type an answer that isn&apos;t on our list, we keep what
           you typed (up to 40 characters) so a person can review it. In Fragments, a word that isn&apos;t accepted
           isn&apos;t kept, only when you tried it. In Tilt, a word that isn&apos;t accepted isn&apos;t kept at all.
