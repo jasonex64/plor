@@ -56,8 +56,15 @@ export type Station = { id: string; name: string; tier: Tier; mhz: number };
 const DIAL = { sweep: 270, rock: 15 };
 const along = (mhz: number) => (mhz - SCALE.from) / (SCALE.to - SCALE.from);
 
-// The signal's colour for each tier, the bands' own (docs/research/mocks/44a/big-screens.html, `LIT`).
-const LIT: Record<Tier, string> = { common: "#ffb54d", uncommon: "#63cdb6", rare: "#ff5c3c" };
+// The custom property that holds each tier's colour for the question in play (radio.module.css, .channel), which the
+// line on the screen is drawn in: read from the page, so the colours are written once.
+const LIT: Record<Tier, string> = { common: "--c", uncommon: "--u", rare: "--r" };
+// The class that carries a question's three colours; the play screen sets it with data-channel on what holds both the
+// card and the set (src/app/clock-game.tsx).
+export const CHANNEL = styles.channel;
+// How many sets of colours there are (radio.module.css, .channel and its data-channel 1 and 2;
+// docs/milestones/M44-bigger-game-screens.md, 44d, criterion 8).
+export const CHANNELS = 3;
 
 // The line on the screen (docs/research/mocks/44a/big-screens.html, `wave`, `kick` and `drawWave`): how tall it is at
 // rest, as typing swells it and as an answer lands; how fast its height nears where it is headed and falls back to
@@ -134,12 +141,12 @@ function paint(canvas: HTMLCanvasElement, wave: Wave, still: boolean) {
 // typed: how many times the box has changed since the last answer landed. beat: counts the outcomes, so each is
 // drawn once. heard: the last outcome, an accepted answer's tier or "static" for one refused. fresh: the station that
 // has just landed, if any. retune: the player has just moved on to this question, so the set changes station as it
-// opens: static on the line, the dial spun once round, the needle run along the scale and back, the bands flipping
-// through colours (the human, 2026-12-26: "an animation like chanign the channel"; docs/milestones/M44-bigger-game-screens.md, 44d).
+// opens: static on the line, the dial spun once round, the needle run along the scale and back, the bands in the new
+// question's colours (the human, 2026-12-26: "an animation like chanign the channel"; docs/milestones/M44-bigger-game-screens.md, 44d).
 export function RadioSet({ stations, typed, beat, heard, fresh, retune }: { stations: Station[]; typed: number; beat: number; heard: Tier | "static" | null; fresh: string | null; retune: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   // Changing station, the line starts as static, as tall as typing makes it.
-  const wave = useRef<Wave>({ amp: WAVE.calm, to: retune ? WAVE.typing : WAVE.calm, hue: LIT.common, noise: retune ? WAVE.static : 0, t: 0, frame: 0 });
+  const wave = useRef<Wave>({ amp: WAVE.calm, to: retune ? WAVE.typing : WAVE.calm, hue: "", noise: retune ? WAVE.static : 0, t: 0, frame: 0 });
   const redraw = useRef(() => {});
 
   // The line runs while the page shows; for a player who asks for less motion it is drawn once at each change.
@@ -155,6 +162,8 @@ export function RadioSet({ stations, typed, beat, heard, fresh, retune }: { stat
       if (!line.frame) frame();
     };
     redraw.current = again;
+    // At rest the line is the first band's colour.
+    line.hue ||= getComputedStyle(canvas.current!).getPropertyValue(LIT.common).trim();
     // With less motion asked for, a new station opens on the calm line, not on a still of the static.
     if (still.matches) Object.assign(line, { to: WAVE.calm, noise: 0 });
     again();
@@ -184,7 +193,7 @@ export function RadioSet({ stations, typed, beat, heard, fresh, retune }: { stat
       line.noise = WAVE.static;
     } else {
       line.to = WAVE.heard;
-      line.hue = LIT[heard];
+      line.hue = getComputedStyle(canvas.current!).getPropertyValue(LIT[heard]).trim();
     }
     redraw.current();
   }, [beat, heard]);

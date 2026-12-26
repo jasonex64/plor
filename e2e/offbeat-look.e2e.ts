@@ -43,22 +43,28 @@ const stations = (page: Page) => look(page).locator('[data-radio="station"]').ev
 const turn = (page: Page) => look(page).locator('[data-radio="dial"]').evaluate((el) => parseFloat((el as HTMLElement).style.rotate));
 const needle = (page: Page) => look(page).locator('[data-radio="needle"]').evaluate((el) => Number((el as HTMLElement).style.getPropertyValue("--at")));
 const line = (page: Page) => look(page).locator('[data-radio="line"]').evaluate((el) => (el as HTMLCanvasElement).toDataURL());
-// How many of the line's pixels are the rare band's red (src/app/radio.tsx, LIT: #ff5c3c), give or take its glow.
-const redInLine = (page: Page) =>
+// How many of the line's pixels are the rare band's colour for the question in play (src/app/radio.module.css,
+// .channel's --r), give or take its glow.
+const rareInLine = (page: Page) =>
   look(page)
     .locator('[data-radio="line"]')
     .evaluate((el) => {
       const canvas = el as HTMLCanvasElement;
+      const hex = getComputedStyle(canvas).getPropertyValue("--r").trim();
+      // The colour's red, green and blue, from its six hex digits.
+      const want = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
       const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
-      let red = 0;
-      // Red over 200 of 255 with green under 130 and blue under 110 is that red and no other colour the set draws.
-      for (let i = 0; i < data.length; i += 4) if (data[i] > 200 && data[i + 1] < 130 && data[i + 2] < 110 && data[i + 3] > 200) red += 1;
-      return red;
+      let found = 0;
+      // Within 40 of 255 on each of the three is that colour and no other the set draws on its screen.
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && want.every((part, c) => Math.abs(data[i + c] - part) < 40)) found += 1;
+      return found;
     });
-// The set, and whether its dial, its needle and its first band have an animation of their own: the change of station.
+// The fills of the three bands, top to bottom.
+const bandFills = (page: Page) => look(page).locator('[data-radio="set"] li[data-tier]:not([data-radio])').evaluateAll((bands) => bands.map((el) => getComputedStyle(el).backgroundColor));
+// The set, and whether its dial and its needle have an animation of their own: the change of station.
 const radioSet = (page: Page) => look(page).locator('[data-radio="set"]');
 const retuning = (page: Page) =>
-  radioSet(page).evaluate((el) => ['[data-radio="dial"]', '[data-radio="needle"]', "li[data-tier]"].map((part) => getComputedStyle(el.querySelector(part)!).animationName !== "none"));
+  radioSet(page).evaluate((el) => ['[data-radio="dial"]', '[data-radio="needle"]'].map((part) => getComputedStyle(el.querySelector(part)!).animationName !== "none"));
 // The signal lamps that are lit.
 const lamps = (page: Page) => look(page).locator('[data-radio="lamps"] [data-on="true"]').count();
 const outcome = (page: Page) => page.getByRole("status", { name: "Last answer" });
@@ -251,14 +257,18 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
   // Next question: the bands clear, the question's own; the step stays, the run's own.
+  const first = await bandFills(page);
   await next.click();
   await expect(page.getByRole("heading", { name: "Name a fruit", exact: true })).toBeVisible();
   expect(await step(page)).toBe("1");
   expect(await stations(page)).toEqual([]);
-  // The set changes station as the question opens: the dial is given its spin, the needle its run and the bands
-  // their flip of colours (the human, 2026-12-26: "an animation like chanign the channel").
+  // The set changes station as the question opens: the dial is given its spin and the needle its run (the human,
+  // 2026-12-26: "an animation like chanign the channel"), and the bands are in three new colours ("no like 3 new
+  // colors"), none of them one of the first question's.
   await expect(radioSet(page)).toHaveAttribute("data-retune", "true");
-  expect(await retuning(page)).toEqual([true, true, true]);
+  expect(await retuning(page)).toEqual([true, true]);
+  const second = await bandFills(page);
+  expect(new Set([...first, ...second]).size).toBe(6);
   for (const [text, points] of [["apple", 155], ["banana", 165]] as const) {
     await say(page, text);
     await expect(page.getByText(`${points} points`, { exact: true })).toBeVisible();
@@ -277,9 +287,10 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   expect(await step(page)).toBe("2");
   expect(await lamps(page)).toBe(2);
   expect(await stations(page)).toEqual(["common", "common", "uncommon"]);
-  // A question opened by a reload changes no station.
+  // A question opened by a reload changes no station, and is in the same colours.
   await expect(radioSet(page)).not.toHaveAttribute("data-retune");
-  expect(await retuning(page)).toEqual([false, false, false]);
+  expect(await retuning(page)).toEqual([false, false]);
+  expect(await bandFills(page)).toEqual(second);
   await say(page, "mango");
   await expect(page.getByText("215 points", { exact: true })).toBeVisible();
   expect(await step(page)).toBe("2");
@@ -293,7 +304,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   expect(await lamps(page)).toBe(3);
   expect(await moving(page)).toBe(0);
   // The line is drawn once, in the rare band's red, and stays as drawn.
-  expect(await redInLine(page)).toBeGreaterThan(0);
+  expect(await rareInLine(page)).toBeGreaterThan(0);
   const still = await line(page);
   await page.waitForTimeout(300);
   expect(await line(page)).toBe(still);
@@ -308,7 +319,8 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await next.click();
   await expect(page.getByRole("heading", { name: "Name a color", exact: true })).toBeVisible();
   await expect(radioSet(page)).toHaveAttribute("data-retune", "true");
-  expect(await retuning(page)).toEqual([false, false, false]);
+  expect(await retuning(page)).toEqual([false, false]);
+  expect(new Set([...first, ...second, ...(await bandFills(page))]).size).toBe(9);
   expect(await moving(page)).toBe(0);
   const calm = await line(page);
   await page.waitForTimeout(300);

@@ -234,25 +234,57 @@
   list-style: none;
 }
 
+/* A question's three colours, one a tier, each a pale top and a full colour, read by the bands, the scale, the line on
+   the screen (radio.tsx) and the last answer's label (clock-game.module.css). The first question's are the mock's
+   amber, teal and red, which the start card and the result keep; the second's and third's are this ticket's judgement
+   (44d; the human, 2026-12-26: "no like 3 new colors"), each light enough for the set's dark writing at 4.5 to 1. A
+   run with more questions goes round the three again (clock-game.tsx). */
+.channel {
+  --c-lit: #ffe0a0;
+  --c: #ffb54d;
+  --u-lit: #c8f5e6;
+  --u: #63cdb6;
+  --r-lit: #ffb199;
+  --r: #ff5c3c;
+}
+
+.channel[data-channel="1"] {
+  --c-lit: #e6f6ae;
+  --c: #b5dc4e;
+  --u-lit: #cfe6ff;
+  --u: #74b4ff;
+  --r-lit: #ffd0e8;
+  --r: #ff7ab8;
+}
+
+.channel[data-channel="2"] {
+  --c-lit: #c9f4fb;
+  --c: #5cd0e6;
+  --u-lit: #e2d8ff;
+  --u: #b29bff;
+  --r-lit: #ffd6b3;
+  --r: #ff8f3d;
+}
+
 .set [data-tier="common"],
 .sample [data-tier="common"],
 .dialled [data-tier="common"] {
-  --lit: #ffe0a0;
-  --lit2: #ffb54d;
+  --lit: var(--c-lit, #ffe0a0);
+  --lit2: var(--c, #ffb54d);
 }
 
 .set [data-tier="uncommon"],
 .sample [data-tier="uncommon"],
 .dialled [data-tier="uncommon"] {
-  --lit: #c8f5e6;
-  --lit2: #63cdb6;
+  --lit: var(--u-lit, #c8f5e6);
+  --lit2: var(--u, #63cdb6);
 }
 
 .set [data-tier="rare"],
 .sample [data-tier="rare"],
 .dialled [data-tier="rare"] {
-  --lit: #ffb199;
-  --lit2: #ff5c3c;
+  --lit: var(--r-lit, #ffb199);
+  --lit2: var(--r, #ff5c3c);
 }
 
 .band {
@@ -494,27 +526,15 @@
 
 /* Changing station (radio.tsx, retune; 44d: never drawn, this ticket's judgement): as the next question opens the dial
    spins once round and the needle runs to the scale's end and back in 0.7s, the length of the static on the line, and
-   the bands wear each other's colours in turn, 0.2s each, before each lands on its own after 0.6s. Nothing dims or
-   brightens (the human, 2026-12-26: "i dont really like how it blinks like going dark multiple times", then "can we
-   just have it like flip colors or something rather than the brightness"). */
+   the bands are at once in the new question's three colours (.channel, below). Nothing dims, brightens or blinks (the
+   human, 2026-12-26: "i dont really like how it blinks like going dark multiple times", "can we just have it like flip
+   colors or something rather than the brightness", "no like 3 new colors"). */
 .retune .dial {
   animation: spin 0.7s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
 
 .retune .needle {
   animation: sweep 0.7s ease-in-out;
-}
-
-.retune .band {
-  animation: flip-a 0.6s linear;
-}
-
-.retune .band:nth-child(2) {
-  animation-name: flip-b;
-}
-
-.retune .band:nth-child(3) {
-  animation-name: flip-c;
 }
 
 @keyframes spin {
@@ -529,50 +549,6 @@
   }
 }
 
-/* Each band wears the other two bands' colours in turn (.set [data-tier], above), a third of the time each, then its
-   own: a custom property in keyframes changes at once, not gradually. */
-@keyframes flip-a {
-  0%,
-  33% {
-    --lit: #c8f5e6;
-    --lit2: #63cdb6;
-  }
-
-  34%,
-  66% {
-    --lit: #ffb199;
-    --lit2: #ff5c3c;
-  }
-}
-
-@keyframes flip-b {
-  0%,
-  33% {
-    --lit: #ffb199;
-    --lit2: #ff5c3c;
-  }
-
-  34%,
-  66% {
-    --lit: #ffe0a0;
-    --lit2: #ffb54d;
-  }
-}
-
-@keyframes flip-c {
-  0%,
-  33% {
-    --lit: #ffe0a0;
-    --lit2: #ffb54d;
-  }
-
-  34%,
-  66% {
-    --lit: #c8f5e6;
-    --lit2: #63cdb6;
-  }
-}
-
 /* Nothing of the look moves for a player who asks for less (WCAG 2.2 2.3.3; MDN prefers-reduced-motion); the line on
    the screen is drawn once at each change (radio.tsx). */
 @media (prefers-reduced-motion: reduce) {
@@ -584,8 +560,7 @@
 
   .fresh,
   .retune .dial,
-  .retune .needle,
-  .retune .band {
+  .retune .needle {
     animation: none;
   }
 }

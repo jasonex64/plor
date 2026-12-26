@@ -21,7 +21,7 @@ import { Countdown } from "./countdown-bar";
 import { answersText, addedText, TIER_WORD } from "./clock-text";
 import { CLOCK_STEPS, HowToPlay } from "./how-to-play";
 import { PlayFrame } from "./play-frame";
-import { Bands, Dialled, Lamps, PAGE, Radio, RadioSet, station } from "./radio";
+import { Bands, CHANNEL, CHANNELS, Dialled, Lamps, PAGE, Radio, RadioSet, station } from "./radio";
 import { ShareResult } from "./share";
 import { errorText } from "./messages";
 import { startBody, runRoutes, type RunFamily } from "./run-routes";
@@ -250,7 +250,7 @@ function Play({
   }
 
   return (
-    <div className={`${kit.card} ${kit.soft} ${styles.play}`}>
+    <div className={`${kit.card} ${kit.soft} ${styles.play} ${CHANNEL}`} data-channel={question.index % CHANNELS}>
       <div className={styles.cols}>
         <div className={styles.panel}>
           <p className={`${kit.head} ${styles.head}`}>

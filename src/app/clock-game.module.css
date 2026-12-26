@@ -248,16 +248,17 @@ h2.question {
 
 .heard [data-tier] {
   border-radius: 6px;
-  background: var(--radio-amber);
+  /* The band's colour for the question in play (radio.module.css, .channel). */
+  background: var(--c);
   color: var(--radio-dark);
 }
 
 .heard [data-tier="uncommon"] {
-  background: #63cdb6;
+  background: var(--u);
 }
 
 .heard [data-tier="rare"] {
-  background: #ff5c3c;
+  background: var(--r);
 }
 
 /* "Already said" and "Not on the list": in a pale red on the glass, shaken once as it arrives (mock E3's eNo, 340ms). */
