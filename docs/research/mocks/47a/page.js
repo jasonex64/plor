@@ -3,63 +3,21 @@ const R = globalThis.Overthrown, B = globalThis.OverthrownBots, C = globalThis.O
 const NAMES = ["Egg", "Slime", "Toast", "Mushroom", "Potato", "Frog", "Rock", "Toaster", "Duck", "Cat", "Bomb", "Corn", "Milk", "Bear", "Sushi", "Noodles", "Cheese", "Cone", "Octopus", "Moon", "TV", "Washer", "Fishbowl", "Sock", "Volcano"];   // in the order of mascots.webp, 5 by 5
 // Every rule is one short line. Whatever else it needs to say is a picture beside it.
 const CURSES = {
-  letter: (c) => `No ${caps(c.letters)}`, must: () => "Must use 2 set letters", hurry: () => "Half the time to hide", mouth: () => "One more hint", lips: () => "Shows their bounty", ammo: () => "Everyone throws 1 more", strict: () => "Only a few answers fit"
+  letter: (c) => `No ${caps(c.letters)}`, must: () => "Use 2 set letters", hurry: () => "Half the time", mouth: () => "One more hint", lips: () => "Shows their bounty", ammo: () => "1 more throw each", strict: () => "Few answers fit"
 };
 const $ = (id) => document.getElementById(id), STILL = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const pt = (n) => (n * R.N.show).toLocaleString("en-US");   // every point, damage and health on screen goes through here
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const L = 'stroke="#17122b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
-const uri = (svg) => `url('data:image/svg+xml,${encodeURIComponent(svg)}')`;
-const ns = 'xmlns="http://www.w3.org/2000/svg"';
-document.documentElement.style.setProperty("--crown", uri(`<svg ${ns} viewBox="0 0 80 62"><path d="M11 55 5 17l20 14L40 6l15 25 20-14-6 38z" fill="#ffc22e" stroke="#000" stroke-width="6" stroke-linejoin="round"/></svg>`));
-const icon = (body) => `<svg viewBox="0 0 60 60" aria-hidden="true">${body}</svg>`;
-const ICONS = {
-  trap: icon(`<path d="M4 14h52v8L47 34l-8-11-9 12-9-12-8 11L4 22zM4 52h52v-7l-9-10-8 9-9-9-9 9-8-9-9 10z" fill="#aab3c8" stroke="#17122b" stroke-width="4" stroke-linejoin="round"/>`),
-  crown: icon(`<path d="M8 48 5 17l14 12L30 9l11 20 14-12-3 31z" fill="#ffc22e" ${L}/><circle cx="30" cy="38" r="4" fill="#ef4444"/>`),
-  letter: icon(`<rect x="7" y="7" width="46" height="46" rx="10" fill="#fff" ${L}/><path d="m20 42 10-25 10 25M24 34h12" fill="none" ${L}/><path d="M11 49 49 11" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>`),
-  must: icon(`<rect x="4" y="15" width="25" height="30" rx="6" fill="#fff" ${L}/><rect x="31" y="15" width="25" height="30" rx="6" fill="#fff" ${L}/><path d="m10 38 6-16 6 16M12 33h9M38 22v16h5q7 0 7-8t-7-8z" fill="none" stroke="#17122b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`),
-  hurry: icon(`<circle cx="30" cy="33" r="21" fill="#fff" ${L}/><path d="M30 20v13l9 6M24 6h12" fill="none" ${L}/>`),
-  mouth: icon(`<path d="M5 25c12-16 38-16 50 0-4 28-46 28-50 0z" fill="#ef4444" ${L}/><path d="M12 24c10-6 26-6 36 0l-4 6H16z" fill="#fff" ${L}/>`),
-  lips: icon(`<path d="M6 12h48v29H32L18 53V41H6z" fill="#fff" ${L}/><path d="M30 18v11M30 35v.5" fill="none" ${L}/>`),
-  ammo: icon(`<rect x="7" y="8" width="34" height="24" rx="7" fill="#ffc22e" ${L}/><rect x="18" y="27" width="34" height="24" rx="7" fill="#fff" ${L}/><path d="M35 33v12M29 39h12" fill="none" ${L}/>`),
-  strict: icon(`<rect x="7" y="11" width="46" height="42" rx="7" fill="#fff" ${L}/><path d="M7 24h46M19 6v10M41 6v10" fill="none" ${L}/><circle cx="21" cy="37" r="4" fill="#ef4444"/><circle cx="37" cy="37" r="4" fill="#17122b"/>`),
-  strike: icon(`<path d="m13 47 32-37 7-2-1 8-32 37z" fill="#dfe6f2" ${L}/><path d="m9 34 17 16M7 53l9-9" fill="none" ${L}/>`),
-  tale: icon(`<path d="M5 9h50v31H31L18 53V40H5z" fill="#fff" ${L}/><path d="M23 19c1-8 15-7 14 1-1 5-7 4-7 9M30 34v.5" fill="none" ${L}/>`),
-  gold: icon(`<circle cx="30" cy="30" r="23" fill="#ffc22e" ${L}/><path d="m30 16 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff1d6" stroke="#17122b" stroke-width="3" stroke-linejoin="round"/>`),
-  masks: icon(`<path d="M5 18c16-7 34-7 50 0 1 22-14 29-25 20C19 47 4 40 5 18z" fill="#93306a" ${L}/><ellipse cx="19" cy="27" rx="6" ry="4.5" fill="#fff"/><ellipse cx="41" cy="27" rx="6" ry="4.5" fill="#fff"/>`),
-  last: icon(`<path d="M31 4 9 34h17l-4 22 26-33H31z" fill="#ffc22e" ${L}/>`),
-  auction: icon(`<path d="m17 22 14-14 13 13-14 14z" fill="#ffc22e" ${L}/><path d="m35 26 18 18" fill="none" stroke="#17122b" stroke-width="8" stroke-linecap="round"/><path d="M6 52h28" fill="none" stroke="#17122b" stroke-width="7" stroke-linecap="round"/>`),
-  dare: icon(`<rect x="5" y="18" width="28" height="28" rx="6" fill="#fff" ${L} transform="rotate(-12 19 32)"/><rect x="29" y="24" width="26" height="26" rx="6" fill="#ef4444" ${L} transform="rotate(10 42 37)"/><circle cx="15" cy="37" r="3"/><circle cx="23" cy="27" r="3"/><circle cx="42" cy="37" r="3.5" fill="#fff"/>`),
-  quest: icon(`<path d="M12 7h36v46H12z" fill="#fff1d6" ${L}/><path d="m21 31 7 8 13-18" fill="none" ${L}/>`),
-  shield: icon(`<path d="M30 5 52 12v17c0 14-9 22-22 27C17 51 8 43 8 29V12z" fill="#bfe9ff" ${L}/>`),
-  heart: icon(`<path d="M30 53C8 37 4 27 7 18c4-11 18-11 23 0 5-11 19-11 23 0 3 9-1 19-23 35z" fill="#ef4444" ${L}/>`),
-  half: icon(`<circle cx="30" cy="33" r="21" fill="#fff" ${L}/><path d="M30 33V12a21 21 0 0 1 0 42z" fill="#ef4444" ${L}/><path d="M24 5h12" fill="none" ${L}/>`),
-  blind: icon(`<path d="M4 30q26-32 52 0-26 32-52 0z" fill="#fff" ${L}/><circle cx="30" cy="30" r="8"/><path d="M10 52 50 8" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>`),
-  eye: icon(`<path d="M4 30q26-32 52 0-26 32-52 0z" fill="#fff" ${L}/><circle cx="30" cy="30" r="8"/>`),
-  crowd: icon(`<circle cx="16" cy="25" r="11" fill="#5b8def" ${L}/><circle cx="44" cy="25" r="11" fill="#5fd35f" ${L}/><circle cx="30" cy="37" r="14" fill="#ffc22e" ${L}/><path d="M25 35v2M35 35v2" fill="none" ${L}/>`),
-  go: icon(`<path d="M6 22h26V9l23 21-23 21V38H6z" fill="#fff" ${L}/>`),
-  up: icon(`<path d="M30 5 53 30H40v24H20V30H7z" fill="#5fd35f" ${L}/>`)
-};
+// The drawings are files in art/, one a name: a new drawing replaces the file and nothing here changes.
+const ic = (id, alt = "") => `<img class="ic" src="art/icons/${id}.svg" alt="${esc(alt)}">`;
+const GO = `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 22h26V9l23 21-23 21V38H6z" fill="#fff" ${L}/></svg>`;
 // Pictures in place of small print: a row of icons, faces, words and numbers. With a label, a screen reader gets that instead; without one it reads the row.
 const pics = (label, ...parts) => `<div class="pics"${label ? ` role="img" aria-label="${esc(label)}"` : ""}>${parts.join("")}</div>`;
 const aloud = (text) => `<span class="vh">${esc(text)}</span>`;   // for a screen reader only: what a picture shows
 const num = (text, cls = "") => `<b class="num ${cls}">${text}</b>`;
 const wd = (text) => `<i class="wd">${esc(text)}</i>`;
-const THRONE = `<svg viewBox="0 0 200 230"><path d="M40 60c-20-8-18-34 2-32 6 0 10 4 12 8 6-16 24-10 28-4C84 6 116 6 118 32c4-6 22-12 28 4 2-4 6-8 12-8 20-2 22 24 2 32v90H40z" fill="#ffc22e" ${L}/><path d="M60 70h80v80H60z" fill="#ef4444" ${L}/><rect x="18" y="130" width="164" height="46" rx="16" fill="#ffc22e" ${L}/><circle cx="38" cy="152" r="10" fill="#ef4444" ${L}/><circle cx="162" cy="152" r="10" fill="#ef4444" ${L}/><path d="M34 176h132l8 44H26z" fill="#e59b16" ${L}/></svg>`;
 const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
-const ARENA = `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <rect width="1200" height="800" fill="#1b1650"/><circle cx="600" cy="120" r="105" fill="#ffeeb0"/><circle cx="565" cy="95" r="14" fill="#f3d98c"/><circle cx="640" cy="150" r="20" fill="#f3d98c"/>
-  <g fill="#4b2a80"><path d="M40 90c10-34 60-36 78-10 40-14 70 14 60 34H20c-14-10 0-26 20-24zM900 60c14-30 60-30 76-6 36-12 68 8 60 30H880c-10-12 4-24 20-24z"/></g>
-  <g fill="#7a2f86" ${L}><path d="M150 330V190h70v140z"/><path d="m185 182 10-76 24 8-26 66 70 22-8 24-68-28-28 66-24-10 34-66-70-22 8-24z"/><path d="M330 330V170l45-60 45 60v160z"/><path d="M790 330V150h-14v-34h24v16h20v-16h24v16h20v-16h24v34h-14v180z"/><path d="M990 320l-26 14v-60l22-24c0-70 20-120 44-140 24 20 44 70 44 140l22 24v60l-26-14z"/></g>
-  <g fill="#ffc22e" ${L}><path d="M362 190h26v36h-26zM822 190h26v36h-26z"/><circle cx="1030" cy="200" r="15"/></g>
-  <path d="M0 300q600 90 1200 0v260H0z" fill="#0f3a4a"/>
-  <g fill="#1f9a94" ${L}>${rep(3, (i) => `<path d="M-10 ${300 + i * 82}q610 90 1220 0v24q-610 90-1220 0z"/>`)}${rep(9, (i) => `<path d="M${20 + i * 142} 300h22v270h-22z"/>`)}</g>
-  <path d="M0 250q300 110 600 40t600-40" fill="none" ${L}/>
-  ${rep(20, (i) => { const x = 20 + i * 61, y = 262 + 42 * Math.sin((i + 1) / 21 * Math.PI * 1.02) + (i % 2) * 3; return `<path d="M${x} ${y}h40l-20 38z" fill="${["#ffc22e", "#ef4444", "#5b8def"][i % 3]}" ${L}/>`; })}
-  <path d="M0 520q600-60 1200 0v280H0z" fill="#93306a"/><path d="M0 520q600-60 1200 0" fill="none" ${L}/>
-  <g fill="#b9518d">${[[90, 640, 60], [330, 740, 44], [820, 700, 70], [1090, 620, 50], [560, 600, 36]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r / 3}"/>`).join("")}</g>
-</svg>`;
-
 // --- one match ---
 let m = null, me = 0, list = null, pace = 1, live = 0, tally = [], waiting = null, moving = false;   // moving: throws are in the air, so a resize waits for the redraw after them
 // Every pause goes through here, so leaving a match stops its loop: a sleep from an old match never comes back.
@@ -68,41 +26,79 @@ const faces = [];   // which mascot each player wears
 let kinds = [];     // and what kind of player each bot is, from STYLES in bots.js
 const name = (p, mid = false) => (p === me ? (mid ? "you" : "You") : NAMES[faces[p]]);
 const both = (ps, mid = false) => ps.map((p, i) => (p === me && (mid || i) ? "you" : name(p))).join(" and ");   // `mid`: inside a sentence
-const kings = (mid) => both(m.kings.map((k) => k.p), mid);
 const word = (i) => list[i][0];
-const av = (p, size, crowned = false) => mug(faces[p], size, crowned);
+const av = (p, size, crowned = false) => mug(faces[p], size, crowned && (m.kings.find((k) => k.p === p)?.seat ? "crowned second" : "crowned"));   // each throne has its own crown
 const who = (p, size, crowned = false) => av(p, size, crowned) + aloud(name(p));   // a face with no name beside it
 function mug(f, size, crowned = false) {
-  return `<i class="av${crowned ? " crowned" : ""}" style="--c:${f % 5};--r:${Math.floor(f / 5)};--s:${size}px"></i>`;
+  return `<i class="av ${crowned === true ? "crowned" : crowned || ""}" style="--c:${f % 5};--r:${Math.floor(f / 5)};--s:${size}px"></i>`;
 }
 
 // --- the stage ---
 let spots = {}, typing = false;   // typing: the kings are hiding an answer
+// The arena is one drawing, 1600 wide, whose floor is in the same place on every screen. Everything stands on a point of it.
 function place() {
-  const { clientWidth: W, clientHeight: H } = $("stage"), S = m.kings.length;
-  spots = { W, H, rows: 1, mask: { x: W / 2, y: H + 10, size: 60 } };   // mask: where throws come from when nobody may see who
-  m.kings.forEach((k, s) => { const w = W / S, size = Math.round(Math.max(58, Math.min(150, w * 0.42, H * 0.27))); spots[k.p] = { x: w * (s + 0.5), y: size * 0.8 + Math.max(24, H * 0.05), size }; });
-  const crowd = R.crowd(m), cols = W > crowd.length * 84 ? crowd.length : Math.ceil(crowd.length / 2), cell = Math.min(96, (W - 10) / cols), rows = spots.rows = Math.ceil(crowd.length / cols);
-  const small = Math.round(Math.min(62, cell - 6, H * (rows > 1 ? 0.125 : 0.18)));
+  const { clientWidth: W, clientHeight: H } = $("stage"), wide = W >= 900 && W > H * 1.15, S = wide ? Math.max(W / 1600, H / 900) : Math.max(W / 1600, Math.min(W / 780, H / 1500));
+  const dx = W / 2 - 800 * S, low = H < 760, dy = wide ? H - 950 * S : H * (low ? 0.61 : 0.53) - 740 * S, at = (x, y) => ({ x: x * S + dx, y: y * S + dy });
+  spots = { W, H, S, wide, world: at(0, -700), thrones: [], mask: { x: W / 2, y: H + 10, size: 60 } };   // mask: where throws come from when nobody may see who
+  const gap = m?.kings.length > 1 ? 165 : 0;
+  m?.kings.forEach((k, s) => {
+    const x = 800 + (s ? gap : -gap), size = Math.round(148 * S);
+    spots.thrones.push({ ...at(x - 135, 390), width: 270 * S, bar: { ...at(x, 632), width: Math.max(gap ? 100 : 120, 196 * S) } });
+    spots[k.p] = { ...at(x, 526), size };
+  });
+  if (!m?.kings.length) return;
+  const crowd = R.crowd(m), n = crowd.length;
   crowd.forEach((p, i) => {
-    const row = Math.floor(i / cols), n = Math.min(cols, crowd.length - row * cols);
-    spots[p] = { x: W / 2 + (i % cols - (n - 1) / 2) * cell, y: H * (rows > 1 ? 0.67 + row * 0.2 : 0.76), size: small, tight: cell < 64, narrow: cell < 120 };
+    if (wide) {   // both sides of the throne, in one row or two
+      const half = Math.ceil(n / 2), left = i < half, j = left ? i : i - half, rows = half > 3 ? 2 : 1, per = Math.ceil(half / rows), row = Math.floor(j / per), c = j % per;
+      const x = (row ? 125 : 85) + c * (n > 8 ? 118 : 142), y = rows > 1 ? (row ? 822 : 655) - c * 10 : 760 - c * 18;
+      spots[p] = { x: left ? x * S : W - x * S, y: at(0, y).y, size: Math.round(Math.min(104 * S, 96)), cell: (n > 8 ? 118 : 142) * S, tight: 118 * S < 92 };
+    } else {   // rows in front of it, down to where the person types
+      const per = low ? Math.max(4, Math.ceil(n / 2)) : n > 8 ? 5 : 4, rows = Math.ceil(n / per), row = Math.floor(i / per), inRow = Math.min(per, n - row * per), top = at(0, low ? 850 : 930).y, step = Math.min(104, (H - 134 - top) / Math.max(1, rows - 1));
+      spots[p] = { x: W / 2 + (i % per - (inRow - 1) / 2) * W / per * 0.96, y: top + row * step, size: Math.round(Math.min(W / per * 0.6, 64, step - 24)), cell: W / per * 0.96, tight: true };
+    }
   });
 }
 function plate(k, left = k.health) {
   return `<div class="hp${left <= k.full * 0.3 ? " low" : ""}" role="img" aria-label="${pt(left)} of ${pt(k.full)} health"><i style="width:${100 * left / k.full}%"></i><b>${pt(left)}</b></div>`;
 }
+// What a king is held to, as badges beside the throne that everyone sees, and their own power, which only they see.
+// A badge carries the letters or the number that count, and `data` lights it up when a typed word breaks or meets it.
+const badge = (k, id, tag, label, data = "") => `<button type="button" class="badge" data-seat="${k.p}"${data} aria-label="${esc(label)}">${ic(id)}${tag ? `<b>${tag}</b>` : ""}</button>`;
+function curses(k) {
+  if (m.twist === "strike") return [];   // the kings hide nothing, so nothing holds them
+  const t = R.tells(m, k, list), out = [], greedy = m.bounties.filter((_, i) => t.greedy?.[i]);
+  if (k.banned.length) out.push(badge(k, "letter", `<s>${caps(k.banned).replaceAll(", ", " ")}</s>`, `No ${caps(k.banned)}`, ` data-l="${k.banned.join("")}"`));
+  if (k.must) out.push(badge(k, "must", k.must.toUpperCase(), `Must have ${k.must.toUpperCase()} in it`, ` data-m="${k.must}"`));
+  if (R.has(k, "mouth")) out.push(badge(k, "mouth", "+1", "One more hint"));
+  if (R.has(k, "lips")) out.push(badge(k, "lips", t.greedy ? (greedy.length ? greedy.map((b) => pays(b)).join(" ") : "None") : "?", t.greedy ? (greedy.length ? `Went for ${greedy.map(askText).join(" and ")}` : "Went for no bounty") : "Shows their bounty"));
+  if (R.has(k, "hurry")) out.push(badge(k, "hurry", "", CURSES.hurry()));
+  if (R.has(k, "ammo")) out.push(badge(k, "ammo", "+1", CURSES.ammo()));
+  if (m.strict) out.push(badge(k, "strict", list.length, `${list.length} possible answers`));
+  if (m.twist === "gold") out.push(badge(k, "bounty", "!", "Has to fit a bounty"));
+  return out;
+}
+function powers(k) {
+  if (!k.perk || k.perk === "pick" || k.perk === "heal" || (k.p !== me && k.perk !== "clock") || m.twist === "strike") return [];
+  return [badge(k, k.perk, { shield: () => av(k.shield, 30), double: () => "×2", bet: () => (k.bet ? "Yes" : "No"), armor: () => "-" + pt(R.N.armor) }[k.perk]?.() || "", perkText(k))];
+}
+function docks(k) {
+  const { bar } = spots.thrones[k.seat], y = spots[k.p].y, one = m.kings.length < 2, dock = (side, x, all) => (all.length ? `<div class="dock ${side}${all.length > 3 && one ? " two" : ""}" style="${side === "left" ? `right:${spots.W - x}px` : `left:${x}px`};top:${y}px;--b:${Math.round(Math.max(48, 84 * spots.S))}px">${all.join("")}</div>` : "");
+  if (!one) return dock(k.seat ? "right" : "left", bar.x + (k.seat ? 1 : -1) * (bar.width / 2 + 4), [...curses(k), ...powers(k)]);
+  return dock("left", bar.x - bar.width / 2 - 8, curses(k)) + dock("right", bar.x + bar.width / 2 + 8, powers(k));
+}
 function draw() {
   place();
-  const st = $("stage");
-  st.classList.toggle("low", spots.H < (spots.rows > 1 ? 390 : 300));   // names and scores on one line
-  if (!st.firstChild) st.innerHTML = ARENA + '<div id="cast"></div>';
+  const st = $("stage"), { world, S } = spots;
+  if (!st.firstChild) st.innerHTML = '<img id="world" src="art/arena.svg" alt=""><div id="cast"></div>';
+  $("world").style.cssText = `width:${1600 * S}px;transform:translate(${world.x}px,${world.y}px)`;
+  if (!m?.kings.length) return;
   $("cast").innerHTML = m.kings.map((k) => {
-    const { x, y, size } = spots[k.p];
-    return `<div class="throne" style="left:${x}px;top:${y}px;width:${size * 1.75}px">${THRONE}</div><div class="plate" id="plate${k.seat}" style="left:${x}px;top:${y + size * 0.68}px">${plate(k)}</div>`;
+    const { x, y, width, bar } = spots.thrones[k.seat];
+    return `<img class="throne" src="art/throne${k.seat ? 2 : ""}.svg" alt="" style="left:${x}px;top:${y}px;width:${width}px"><div class="plate" id="plate${k.seat}" style="left:${bar.x}px;top:${bar.y}px;width:${bar.width}px">${plate(k)}</div>${docks(k)}`;
   }).join("") + m.score.map((score, p) => {
-    const { x, y, size, tight, narrow } = spots[p], k = m.kings.find((q) => q.p === p);
-    return `<div class="seat${p === me ? " me" : ""}" id="seat${p}" style="left:${x}px;top:${y}px;${k ? "z-index:3" : ""}"><button type="button" class="face${k ? " idle" : ""}" data-seat="${p}" aria-label="About ${esc(name(p, true))}">${av(p, size, !!k)}${k && typing && p !== me ? '<span class="typing" role="img" aria-label="Typing"><i></i><i></i><i></i></span>' : ""}</button><div class="who">${(tight || (narrow && st.classList.contains("low"))) && p !== me ? "" : esc(name(p))}<b>${pt(score)}</b></div></div>`;
+    const { x, y, size, tight } = spots[p], k = m.kings.find((q) => q.p === p);
+    return `<div class="seat${p === me ? " me" : ""}${k ? " king" : ""}" id="seat${p}" style="left:${x}px;top:${y}px"><button type="button" class="face${k ? " idle" : ""}" data-seat="${p}" aria-label="About ${esc(name(p, true))}">${av(p, size, !!k)}${k && typing && p !== me ? '<span class="typing" role="img" aria-label="Typing"><i></i><i></i><i></i></span>' : ""}</button><div class="who">${tight || k ? "" : esc(name(p))}<b>${pt(score)}</b></div></div>`;
   }).join("");
   const mine = m.score[me], rank = 1 + m.score.filter((s) => s > mine).length;
   $("round").innerHTML = `<span class="pips" role="img" aria-label="Round ${m.round} of ${m.rounds}">${rep(m.rounds, (i) => `<i class="${i + 1 < m.round ? "past" : i + 1 === m.round ? "now" : ""}">${i + 1 === m.rounds ? "×2" : m.twists[i + 1] ? "?" : i + 1}</i>`)}</span>`;
@@ -116,7 +112,7 @@ function put(cls, html, x, y) {
   return e;
 }
 function pop(p, text, cls = "") {
-  const { x, y, size } = spots[p], up = m.kings.some((k) => k.p === p), e = put("pop " + cls, esc(text), up ? Math.min(spots.W - 60, x + size * 0.95) : x, up ? y : y - size * 0.55);   // beside a king, whose answer hangs overhead
+  const { x, y, size } = spots[p], e = put("pop " + cls, esc(text), Math.max(60, Math.min(spots.W - 60, x)), y - size * 0.45);
   if (!STILL) e.animate([{ transform: "translate(-50%,-10%) scale(.4)" }, { transform: "translate(-50%,-60%) scale(1.15)", offset: 0.2 }, { transform: "translate(-50%,-70%)", offset: 0.75 }, { transform: "translate(-50%,-130%)", opacity: 0 }], { duration: 1300, fill: "forwards", easing: "ease-out" });
   setTimeout(() => e.remove(), 1300);
 }
@@ -142,7 +138,7 @@ async function fly(from, to, kind, text) {
   g.style.width = g.style.height = b.size * 1.25 + "px";
   flash(g);
 }
-const snap = (p) => { if (!STILL) flash(put("snap", ICONS.trap, spots[p].x, spots[p].y)); };
+const snap = (p) => { if (!STILL) flash(put("snap", ic("trap"), spots[p].x, spots[p].y)); };
 function flash(g) {
   g.animate([{ opacity: 1, transform: "translate(-50%,-50%) scale(.6)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1.25)", offset: 0.25 }, { opacity: 1, transform: "translate(-50%,-50%)", offset: 0.75 }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.1)" }], { duration: 800 });
   setTimeout(() => g.remove(), 800);
@@ -190,79 +186,99 @@ async function usurp(e) {
   }
 }
 
-// --- the moments: anything that changes the rules gets a card over the arena before it happens ---
+// --- the sign: the question, the hints, the bounties and the scores all hang on it, over the arena ---
+const flip = [{ transform: "perspective(700px) rotateX(0)" }, { transform: "perspective(700px) rotateX(88deg)", offset: 0.45 }, { transform: "perspective(700px) rotateX(0)" }];
+// What the sign says, and the bounties hanging under it. It drops in if it was up, and turns over if it said something else.
+function sign(html, flags = "", cls = "") {
+  const e = $("sign"), was = $("paper").innerHTML, up = e.classList.contains("up");
+  $("paper").innerHTML = html; $("flags").innerHTML = flags; e.className = cls;
+  if (STILL || was === html) return;
+  if (cls === "tall") $("board").animate([{ clipPath: "inset(-30px -30px 90% -30px)" }, { clipPath: "inset(-30px)" }], { duration: 480, easing: "ease-out" });
+  else if (up) e.animate([{ transform: "translate(-50%,-130%)" }, { transform: "translate(-50%,5%)", offset: 0.55 }, { transform: "translate(-50%,-3%)", offset: 0.78 }, { transform: "translate(-50%,0)" }], { duration: 620, easing: "ease-out" });
+  else $("board").animate(flip, { duration: 380 });
+}
+const corner = (id = null) => { $("corner").innerHTML = id ? ic(id) : ""; };   // the badge on the sign's corner
+const raise = () => { $("sign").className = "up"; $("paper").innerHTML = $("flags").innerHTML = ""; corner(); hand(); };
+// What the person does goes at the bottom of the screen.
+function hand(html = "") {
+  $("hand").innerHTML = html;
+  if (html && !STILL) $("hand").animate([{ transform: "translate(-50%,60%)", opacity: 0 }, { transform: "translate(-50%,0)", opacity: 1 }], { duration: 220, easing: "ease-out" });
+}
+// The fuse along the top of the sign burns down with the clock. `left` is 1 to 0, null when nothing is timed.
+function fuse(left = null, low = false) {
+  $("time").hidden = left === null;
+  $("time").style.setProperty("--t", Math.max(0, left || 0)); $("time").classList.toggle("low", low);
+}
+// A badge comes up big in the middle, then flies to where it stays: the sign's corner or beside a throne.
+async function splash(id, title, to) {
+  const e = document.createElement("div");
+  e.id = "splash"; e.innerHTML = `${ic(id)}<h2>${esc(title)}</h2>`; e.setAttribute("role", "status");
+  $("game").append(e);
+  const art = e.firstChild;
+  if (!STILL) { art.animate([{ transform: "scale(.1) rotate(-200deg)" }, { transform: "scale(1.15) rotate(8deg)", offset: 0.65 }, { transform: "none" }], { duration: 520, easing: "ease-out" }); e.lastChild.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1.06)", offset: 0.7 }, { transform: "none" }], { duration: 300, delay: 420, fill: "backwards" }); }
+  await wait(1500);
+  const a = art.getBoundingClientRect();
+  e.remove();
+  const at = to(), b = at?.getBoundingClientRect();
+  if (!at || STILL) return;
+  at.animate([{ transform: `translate(${a.x + a.width / 2 - b.x - b.width / 2}px,${a.y + a.height / 2 - b.y - b.height / 2}px) scale(${a.width / b.width})` }, { transform: "scale(1.25)", offset: 0.8 }, { transform: "none" }], { duration: 480, easing: "ease-in-out" });
+  await wait(480);
+}
+// --- the moments: anything that changes the rules goes on the sign before it happens ---
 const seen = new Set();   // what this person has had explained in this match
-// `steps` are cards, each a picture and a few words. With `gate` it stays until everyone has tapped, or the time to read runs out.
-async function moment({ cls = "", art = "", title, steps = [], html = "", gate = false, ms = 2800 }) {
-  $("moment")?.remove();
-  $("game").insertAdjacentHTML("beforeend", `<div id="moment" class="${cls}" role="${gate ? "dialog" : "status"}"><div>${art ? `<div class="art">${art}</div>` : ""}<h2>${esc(title)}</h2>${html}${steps.length ? `<ol class="steps">${steps.map(([pic, text]) => `<li><i>${pic}</i>${esc(text)}</li>`).join("")}</ol>` : ""}${gate ? `<button id="gotit">Got it</button><div id="read"><i></i></div>` : ""}</div></div>`);
+// `steps` are a picture and a few words each. With `gate` it stays until everyone has tapped, or the time to read runs out.
+async function moment({ art = "", title, steps = [], html = "", gate = false, ms = 2800 }) {
+  const was = $("corner").innerHTML;
+  if (art) corner(art);
+  sign(`<div id="moment" ${gate ? `role="dialog" aria-label="${esc(title)}"` : 'role="status"'}><h2>${esc(title)}</h2>${html}${steps.length ? `<ol class="steps">${steps.map(([pic, text]) => `<li><i>${pic}</i>${esc(text)}</li>`).join("")}</ol>` : ""}</div>`);
+  hand(gate ? '<button id="gotit">Got it</button>' : "");
   if (gate) {
-    const done = clock(R.N.readSecs, lockTimes(m.score.map((_, p) => p), R.N.readSecs), true, "read");
+    const done = clock(R.N.readSecs, lockTimes(m.score.map((_, p) => p), R.N.readSecs), true);
     $("gotit").addEventListener("click", () => { $("gotit").disabled = true; $("gotit").textContent = "Waiting for the others"; waiting?.(); });
-    $("gotit").focus();
+    $("gotit").focus({ preventScroll: true });
     await done;
-    unready();
+    unready(); hand();
   } else await wait(ms);
-  $("moment")?.remove();
+  $("corner").innerHTML = was;
 }
 
-// --- the panel ---
-const ASKS = { start: (x) => `Starts with ${x.toUpperCase()}`, words: (x) => (x === 2 ? "Two words" : "One word"), double: () => "A double letter, like tt", short: (x) => `${x} letters or fewer`, long: (x) => `${x} letters or more`, parity: (x) => (x ? "Odd number of letters" : "Even number of letters"), rare: () => "A rare answer" };
+// --- what hangs on the sign, and what the person types ---
+const ASKS = { start: (x) => `Starts with ${x.toUpperCase()}`, words: (x) => (x === 2 ? "Two words" : "One word"), double: () => "Double letter", short: (x) => `${x} letters or less`, long: (x) => `${x}+ letters`, parity: (x) => (x ? "Odd length" : "Even length"), rare: () => "Rare answer" };
 const askText = (b) => ASKS[b.kind](b.x);
-// One rule, big enough to read at a glance. `data` marks it, so a typed word that fits lights it up.
-const tile = (cls, big, text, data = "", more = "") => `<div class="tile ${cls}"${data}><b>${big}</b><span>${text}</span>${more}</div>`;
-const group = (label, face, tiles) => (tiles.length ? `<section class="group" aria-label="${esc(label)}">${face}${tiles.join("")}</section>` : "");   // a face or icon says whose they are
-const UPS = {   // what it is, and the same in as few words as fit where you type
-  common: [() => "Common answers", () => "Common"], deep: [() => "Uncommon and rare answers", () => "Not common"], piece: [(x) => `Answers with "${x.toUpperCase()}" in them`, (x) => `Has ${x.toUpperCase()}`],
-  words: [() => "Answers of 2+ words", () => "2+ words"], long: [() => "Answers of 10+ letters", () => "10+ letters"], greedy: [() => "Answers that fit a bounty", () => "Fits a bounty"], sharp: [() => "Guessing the king's answer", () => "King's answer"]
+// Its picture. The letter to start with and a single word are drawn here, because the drawings can't know them.
+const askPic = (b) => (b.kind === "start" ? boxes(`${b.x}__`) : b.kind === "words" && b.x === 1 ? '<i class="one"></i>' : ic("word-" + ({ words: "two", parity: b.x ? "odd" : "even" }[b.kind] || b.kind)));
+const UPS = {
+  common: () => "Common answers", deep: () => "Not common", piece: (x) => `Has ${x.toUpperCase()} in it`, words: () => "2+ words", long: () => "10+ letters", greedy: () => "Fits a bounty", sharp: () => "The king's answer"
 };
 const nextWorth = () => (m.twists[m.round + 1] === "last" ? R.N.last : 1);   // a perk is picked in the break, for the round after it
 const betText = () => `${R.alike(m)}+ players on the same word?`;
 // A perk as the king wears it this round. A picked question shows itself.
-const perkText = (k) => (k.perk === "shield" ? `${name(k.shield)}'s throws bounce off` : k.perk === "bet" ? `${betText()} ${k.bet ? "Yes" : "No"}` : PERKS[k.perk][1]());
+const perkText = (k) => (k.perk === "shield" ? `${name(k.shield)}'s throws bounce off` : k.perk === "bet" ? `${betText()} ${k.bet ? "Yes" : "No"}` : PERKS[k.perk]());
 const caps = (letters) => letters.map((c) => c.toUpperCase()).join(", ");
-const QUESTS = {
-  long: "A word of 12 letters or more", short: "A word of 4 letters or fewer", rare: "An answer that isn't common",
-  twin: "Match someone else's word", solo: "2 words nobody else throws", letter: "2 words, same first letter"
+const QUESTS = { long: "12+ letters", short: "4 letters or less", rare: "Not common", twin: "Match someone", solo: "2 nobody else has", letter: "2, same first letter" };
+const PERKS = {
+  shield: () => "Block one player", whisper: () => "Get 3 rare answers", pick: () => "Pick the next question", double: () => "Bounty pays double",
+  bet: () => `Bet on a match: +${pt(R.N.bet * nextWorth())}`, steel: () => "Trapped words bounce off", leech: () => "Trapped words heal you",
+  clock: () => "They get half the time", armor: () => "Every word hits softer", heal: () => `Heal ${100 * R.N.heal}%`
 };
-const PERKS = {   // its picture, and what it does
-  shield: [ICONS.shield, () => "Block one player"], whisper: [ICONS.lips, () => "Get 3 rare answers"], pick: [ICONS.tale, () => "Pick the next question"], double: [num("×2") + ICONS.gold, () => "Your bounty pays you or your guesser double"],
-  bet: [ICONS.dare, () => `Bet on a match: +${pt(R.N.bet * nextWorth())}`], steel: [ICONS.trap + ICONS.shield, () => "Trapped words bounce off"], leech: [ICONS.trap + ICONS.heart, () => "Trapped words heal you"],
-  clock: [ICONS.half, () => "They get half the time"], armor: [num("-" + pt(R.N.armor)), () => "Every word hits softer"], heal: [ICONS.heart, () => `Heal ${100 * R.N.heal}%`]
-};
-// What the king is held to, in the same words for the king and for everyone guessing.
-function limits() {
-  if (m.twist === "strike") return [];   // the kings hide nothing, so nothing holds them
-  const out = [], many = m.kings.length > 1;
-  for (const k of m.kings) {
-    const t = R.tells(m, k, list), mine = k.p === me, add = (big, text, data = "") => out.push(tile("ban", big, (many ? who(k.p, 28, true) : "") + text, data));
-    if (k.banned.length) add(`<s>${caps(k.banned).replaceAll(", ", " ")}</s>`, "Banned", ` data-l="${k.banned.join("")}"`);
-    if (k.must) add(k.must.toUpperCase(), "Must be in it", ` data-m="${k.must}"`);
-    if (R.has(k, "mouth") && R.hints(m, k)) add("+1", "Hint");
-    if (R.has(k, "lips")) { const on = m.bounties.filter((_, i) => t.greedy?.[i]); add(ICONS.eye, mine ? "They see your bounty" : !t.greedy ? "Will show the bounty" : on.length ? `Went for ${on.map((b) => pays(b)).join(" and ")}` : "No bounty"); }
-    if (R.has(k, "hurry")) add(ICONS.half, "Half the time");
-  }
-  if (m.twist === "gold") out.push(tile("ban", ICONS.gold, "Has to fit a bounty"));
-  if (m.strict) out.push(tile("ban", list.length, "possible answers"));
-  return out;
-}
 const pays = (b, k = null) => "+" + pt((b.pay + (k?.perk === "double" ? b.once : 0)) * R.worth(m));   // what a bounty adds, for one king or for anyone
-const MAYBE = `<i class="maybe" role="img" aria-label="Maybe trapped">${ICONS.trap}?</i>`;   // on both bounties: one of them is trapped
-const bountyTiles = (k, more = "") => m.bounties.map((b, i) => tile("bounty", pays(b, k), esc(askText(b)), ` data-b="${i}"`, more));
-function mineTiles(k) {   // your own bonuses
-  if (m.twist === "strike") return [k ? tile("own", "+" + pt(R.N.caught), "Each player you find") : tile("own", "+" + pt(R.N.safe), "Not found")];
-  if (k) return k.perk && k.perk !== "pick" && k.perk !== "heal" ? [tile("own", PERKS[k.perk][0], k.perk === "double" ? "Your bounty" : esc(perkText(k)))] : [];
-  return [...(m.under[me] ? [tile("own", "+" + pt(m.under[me] * R.worth(m)), "Every word")] : []), ...(m.low.includes(me) ? [tile("own", "+" + pt(R.N.slayer * R.worth(m)), "Guess the king as they fall")] : []), ...(m.quests[me] ? [tile("quest", "+" + pt(R.N.quest * R.worth(m)), QUESTS[m.quests[me]], ' data-q="1"')] : []),
-    ...m.upgrades[me].map((u, i) => tile("own", "+" + pt(R.UPGRADES[u.id].more * R.worth(m)), esc(UPS[u.id][1](u.x)), ` data-u="${i}"`))];
+// The two bounties, hanging under the sign: what it takes, and what it pays. As buttons they are picked with a tap.
+const flags = ({ k = null, maybe = false, attr = null, more = () => "" } = {}) => m.bounties.map((b, i) => `<${attr ? `button type="button" ${attr(i)}` : "div"} class="flag" data-b="${i}"><span class="top">${askPic(b)}<b>${pays(b, k)}</b></span><span class="what">${esc(askText(b))}</span>${maybe ? `<i class="maybe" role="img" aria-label="Maybe trapped">${ic("trap")}?</i>` : ""}${more(b, i)}</${attr ? "button" : "div"}>`).join("");
+const question = (more = "") => `<h2 class="ask">${esc(C.ask[m.topic])}</h2>${more}`;
+// Your own bonuses, over where you type: each lights up when the word being typed earns it.
+function gear() {
+  if (m.twist === "strike") { const king = R.isKing(m, me); return `<div class="gear">${mineBadge("strike", "+" + pt(king ? R.N.caught : R.N.safe), king ? "Each player you find" : "Not found")}</div>`; }
+  const pay = (n) => "+" + pt(n * R.worth(m)), all = [
+    ...(m.quests[me] ? [`<button type="button" class="badge quest" data-seat="${me}" data-q="1" aria-label="${esc(`${QUESTS[m.quests[me]]} ${pay(R.N.quest)}`)}">${ic("quest")}<span>${QUESTS[m.quests[me]]}<b>${pay(R.N.quest)}</b></span></button>`] : []),
+    ...(m.under[me] ? [mineBadge("underdog", pay(m.under[me]), "Every word")] : []), ...(m.low.includes(me) ? [mineBadge("slayer", pay(R.N.slayer), "Guess the king as they fall")] : []),
+    ...m.upgrades[me].map((u, i) => mineBadge(u.id, u.id === "piece" ? u.x.toUpperCase() : pay(R.UPGRADES[u.id].more), `${UPS[u.id](u.x)} ${pay(R.UPGRADES[u.id].more)}`, ` data-u="${i}"`))];
+  return all.length ? `<div class="gear">${all.join("")}</div>` : "";
 }
-function panel(html, k = null) {   // k: the king who is asked; true for the crowd. Both show the question and every rule that counts now
-  const hunted = m.twist !== "strike", q = k === true ? null : k;
-  $("panel").innerHTML = `<div id="time"><i></i></div>` + (k ? `<h2 class="ask">${esc(C.ask[m.topic])}</h2>${hunted && !q ? '<div id="hints"></div><div class="opts" id="ideas"></div>' : ""}<div class="groups">${group("The king's limits", ICONS.crown, limits())}${group("Bounties", ICONS.gold, bountyTiles(q, hunted && !q ? MAYBE : ""))}${group("Only for you", av(me, 38, !!q), mineTiles(q))}</div>` : "") + html;
-}
+const mineBadge = (id, tag, label, data = "") => `<button type="button" class="badge" data-seat="${me}"${data} aria-label="${esc(label.includes(tag) ? label : `${label} ${tag}`)}">${ic(id)}<b>${esc(tag)}</b></button>`;
 // Runs the clock. Resolves once everyone is in (waiting() locks the human) or time is up. When most are in, the last few get
 // only a little longer, unless `calm`. `ready` are the bots' lock times.
 // `alone`: only the bots are waited for, and nothing hurries them.
-function clock(secs, ready = {}, calm = false, bar = "time", alone = false) {
+function clock(secs, ready = {}, calm = false, alone = false) {
   const id = live, bots = { ...ready }, all = Object.keys(bots).length + 1, t0 = performance.now();
   let end = t0 + secs * 1000 * pace, mine = alone, short = false;
   return new Promise((ok) => {
@@ -279,9 +295,8 @@ function clock(secs, ready = {}, calm = false, bar = "time", alone = false) {
       if (mine && !alone) seat(me)?.classList.add("ready");
       const locked = inNow.length + mine;
       if (!calm && !short && R.rushed(locked, all)) { short = true; end = Math.min(end, now + R.N.lastFew[1] * 1000 * pace); }
-      const line = $(bar);
-      if (line) { line.firstChild.style.transform = `scaleX(${Math.max(0, (end - now) / (secs * 1000 * pace))})`; line.classList.toggle("low", !calm && end - now < 6000); }
-      if (now >= end || locked === all) { waiting = null; ok(); } else setTimeout(tick, 60);
+      fuse((end - now) / (secs * 1000 * pace), !calm && end - now < 6000);
+      if (now >= end || locked === all) { waiting = null; fuse(); ok(); } else setTimeout(tick, 60);
     };
     tick();
   });
@@ -308,9 +323,8 @@ function volley(plans, draft, move, mineK) {
       const inNow = Object.keys(ready).filter((p) => t > ready[p]);
       for (const p of inNow) seat(p)?.classList.add("ready");
       seat(me)?.classList.toggle("ready", mine);
-      const line = $("time");
-      if (line) { line.firstChild.style.transform = `scaleX(${Math.max(0, 1 - t / secs)})`; line.classList.toggle("low", secs - t < 6000); }
-      if (t >= secs || (mine && inNow.length === Object.keys(ready).length)) ok(); else setTimeout(tick, 60);
+      fuse(1 - t / secs, secs - t < 6000);
+      if (t >= secs || (mine && inNow.length === Object.keys(ready).length)) { fuse(); ok(); } else setTimeout(tick, 60);
     };
     tick();
   });
@@ -320,35 +334,35 @@ const oops = (text) => { if ($("oops")) $("oops").textContent = text; };   // wh
 // A text box for one answer. `check` gives the reason a word can't be used. What the typed word fits lights up as it is typed.
 // `price` gives what the button adds, the kings who can't be hiding it, and what is wrong with it.
 function box(label, button, check, lock, price = null, into = []) {
-  $("panel").insertAdjacentHTML("beforeend", `<p id="oops" role="alert"></p><form class="row"><div class="typed"><input id="word" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="${esc(label)}" placeholder="${esc(label)}"><span id="cant"></span></div><button id="send">${esc(button)}</button></form>`);
+  $("hand").insertAdjacentHTML("beforeend", `<p id="oops" role="alert"></p><form class="type"><div class="typed"><input id="word" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="${esc(label)}" placeholder="${esc(label)}"><span id="cant"></span></div><button id="send">${esc(button)}</button></form>`);
   const light = () => {
     const text = R.norm($("word").value), i = R.find(list, text), on = (e) => { const d = e.dataset, u = m.upgrades[me][d.u];
       return i >= 0 && (d.b ? R.fits(m.bounties[d.b], list, i) : d.m ? text.includes(d.m) : d.q ? R.QUESTS[m.quests[me]].done(list, [...into, i], [...into, i]) : u ? R.UPGRADES[u.id].on(m, list, i, u.x, false) : false); };
-    document.querySelectorAll("#panel .tile").forEach((e) => { e.classList.toggle("on", on(e)); e.classList.toggle("broken", [...(e.dataset.l || "")].some((c) => text.includes(c))); });
+    document.querySelectorAll("#game .flag, #game .badge").forEach((e) => { e.classList.toggle("on", on(e)); e.classList.toggle("broken", [...(e.dataset.l || "")].some((c) => text.includes(c))); });
     const { tag = "", cant = [], no = "" } = price && i >= 0 ? price(i) : {};
     $("send").innerHTML = `${esc(button)}${tag ? ` ${tag}` : ""}`; oops(no);
     $("cant").innerHTML = cant.map((k) => `<i class="cant" role="img" aria-label="Not ${esc(name(k.p, true))}'s answer">${av(k.p, 34, true)}</i>`).join("");
   };
   $("word").addEventListener("input", light);
-  $("panel").querySelector("form").addEventListener("submit", (ev) => {
+  $("hand").querySelector("form").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const text = $("word").value, i = R.find(list, text), no = !text.trim() ? "Type an answer first" : i < 0 ? `"${text.trim()}" isn't on the list` : check(i) && `${word(i)} ${check(i)}`;
     if (no) { oops(no); $("word").select(); return; }
     $("word").value = ""; light();
     lock(i);
   });
-  if (matchMedia("(hover:hover)").matches) $("word").focus();
+  if (matchMedia("(hover:hover)").matches) $("word").focus({ preventScroll: true });
 }
 // Several words, one after another. `into` holds them, so whatever is in when time runs out still counts.
-function askWords(into, n, label, button, k, head = "", worth = null, chips = null) {
-  panel(`${head}<div class="slots" id="mine-list"></div>`, k);
+function askWords(into, n, label, button, worth = null, chips = null) {
+  hand(`${gear()}<div class="words-in"><div class="slots" id="mine-list"></div><div id="ideas"></div></div>`);
   const tag = (i) => esc(word(i)) + (worth ? ` <em>${worth(i).tag}</em>` : "");
   const show = () => {
     oops("");
-    const full = into.length >= n, form = $("panel").querySelector("form");
+    const full = into.length >= n, form = $("hand").querySelector("form");
     $("mine-list").hidden = n < 2 && !into.length;
     $("mine-list").classList.toggle("done", full);
-    if (form.hidden !== full) { form.hidden = full; if (!full && matchMedia("(hover:hover)").matches) $("word").focus(); }   // all in: only the words are left, to tap and take back
+    if (form.hidden !== full) { form.hidden = full; if (!full && matchMedia("(hover:hover)").matches) $("word").focus({ preventScroll: true }); }   // all in: only the words are left, to tap and take back
     $("mine-list").innerHTML = into.map((i, j) => `<button type="button" class="slot full" data-j="${j}" aria-label="Take back ${esc(word(i))}">${tag(i)} <b aria-hidden="true">×</b></button>`).join("") + rep(Math.max(0, n - into.length), (i) => `<span class="slot${i ? "" : " next"}">${into.length + i + 1}</span>`);
     $("mine-list").querySelectorAll("[data-j]").forEach((b) => b.addEventListener("click", () => { into.splice(+b.dataset.j, 1); show(); }));
     chips?.(put);
@@ -365,15 +379,16 @@ function askWords(into, n, label, button, k, head = "", worth = null, chips = nu
 // What a word is worth to its thrower, and the kings who can't be hiding it.
 const dmg = (i) => ({ tag: `+${pt(R.damage(m, me, list, i) * R.worth(m))}`, cant: m.kings.filter((k) => R.problem(m, k, list, i) || ruled(k, i)) });
 const clueText = (c) => (c.kind === "start" ? `My answer starts with ${c.x.toUpperCase()}` : `My answer has ${c.x} letters`);
+const clueShort = (c) => (c.kind === "start" ? `Starts with ${c.x.toUpperCase()}` : `Has ${c.x} letters`);
 // What everyone knows of a hidden answer: a box for each letter, filled in as the hints come.
 let stage = 0, thrownAt = {};   // hints out so far this round, and how many were out when each of the person's words was thrown
-const boxes = (shape) => `<span class="shape" role="img" aria-label="${esc([...shape].map((c) => (c === "_" ? "blank" : c === " " ? "space" : c)).join(", "))}">${shape.split(" ").map((w) => `<span>${[...w].map((c) => `<i class="${c === "_" ? "" : "got"}">${c === "_" ? "" : esc(c.toUpperCase())}</i>`).join("")}</span>`).join("")}</span>`;
+const boxes = (shape) => `<span class="shape" style="--n:${Math.max(...shape.split(" ").map((w) => w.length))}" role="img" aria-label="${esc([...shape].map((c) => (c === "_" ? "blank" : c === " " ? "space" : c)).join(", "))}">${shape.split(" ").map((w) => `<span>${[...w].map((c) => `<i class="${c === "_" ? "" : "got"}">${c === "_" ? "" : esc(c.toUpperCase())}</i>`).join("")}</span>`).join("")}</span>`;
 const ruled = (k, i) => { const x = R.seen(k, list); return !!x && !R.matches(x, word(i)); }, rules = (i) => m.kings.every((k) => ruled(k, i));   // the hints rule this word out
 // Each king with the hints about them, and what guessing them adds: it drops one step with every hint, so all the steps show.
 // Only this part changes when a hint comes, so typing isn't lost.
 function clueBoard() {
   if (!$("hints")) return;
-  $("hints").innerHTML = m.kings.map((k) => { const x = R.seen(k, list), n = R.hints(m, k); return `<div>${av(k.p, 40, true)}${x ? boxes(x) : wd("?")}<span class="ladder" role="img" aria-label="Guess it for ${pt(R.N.crit[k.hinted] * R.worth(m))} more">${rep(n + 1, (i) => num("+" + pt(R.N.crit[i] * R.worth(m)), i < k.hinted ? "past" : i === k.hinted ? "now" : ""))}</span></div>`; }).join("");
+  $("hints").innerHTML = m.kings.map((k) => { const x = R.seen(k, list), n = R.hints(m, k); return `<div>${m.kings.length > 1 ? av(k.p, 36, true) : ""}${x ? boxes(x) : wd("?")}<span class="ladder" role="img" aria-label="Guess it for ${pt(R.N.crit[k.hinted] * R.worth(m))} more">${rep(n + 1, (i) => num("+" + pt(R.N.crit[i] * R.worth(m)), i < k.hinted ? "past" : i === k.hinted ? "now" : ""))}</span></div>`; }).join("");
 }
 // The words thought of while the king was hiding, to throw with one tap. The hints cross out what can't be it.
 function jotted(ideas, draft, lock) {
@@ -381,19 +396,22 @@ function jotted(ideas, draft, lock) {
   $("ideas").innerHTML = ideas.map((i) => `<button type="button" class="chip${rules(i) ? " out" : ""}" data-idea="${i}"${draft.is.includes(i) ? " disabled" : ""}>${esc(word(i))}</button>`).join("");
   $("ideas").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => lock(+b.dataset.idea)));
 }
-function askThrows(draft, ideas = [], head = "") {
+function askThrows(draft, ideas = []) {
   const two = m.kings.length > 1;
-  askWords(draft.is, m.throws, two ? "What are the kings hiding?" : `What's ${name(m.kings[0].p)} hiding?`, "Throw", true, head, dmg, (lock) => jotted(ideas, draft, lock));
+  sign(question('<div id="hints"></div>'), flags({ maybe: true }));
+  askWords(draft.is, m.throws, two ? "Their answer?" : `${name(m.kings[0].p)}'s answer?`, "Throw", dmg, (lock) => jotted(ideas, draft, lock));
   clueBoard();
 }
 function askCall(draft, ideas) {   // tall tale: call each clue, and throw
-  askThrows(draft, ideas, `<div class="calls">${m.kings.map((k, j) => `<div class="call" data-k="${j}" role="group" aria-label="${esc(name(k.p))}'s clue"><q>${av(k.p, 34)}${esc(clueText(k.clue))}</q><button type="button" class="quiet" data-c="1">True ${num("+" + pt(R.N.call * R.worth(m)))}</button><button type="button" class="quiet" data-c="0">Lie ${num("+" + pt(R.N.call * R.worth(m)))}</button></div>`).join("")}</div>`);
-  $("panel").querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => { draft.calls[b.parentNode.dataset.k] = b.dataset.c === "1"; b.parentNode.querySelectorAll("[data-c]").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
+  askThrows(draft, ideas);
+  $("hints").outerHTML = `<div class="pics">${wd("?")}${num("+" + pt(R.N.crit[0] * R.worth(m)), "good")}</div><div class="calls">${m.kings.map((k, j) => `<div class="call" data-k="${j}" role="group" aria-label="${esc(name(k.p))}'s clue"><q>${av(k.p, 34)}${esc(clueShort(k.clue))}</q><button type="button" class="quiet" data-c="1">True</button><button type="button" class="quiet" data-c="0">Lie</button></div>`).join("")}</div>`;
+  $("board").querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => { draft.calls[b.parentNode.dataset.k] = b.dataset.c === "1"; b.parentNode.querySelectorAll("[data-c]").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
 }
 // While the king hides: the crowd writes down as many ideas as it can, to throw once the answer is in.
 const IDEAS = 8;
 function askIdeas(ideas) {
-  panel("", true);
+  sign(question(), flags());
+  hand(gear() + '<div class="words-in"><div id="ideas"></div></div>');
   const show = () => {
     $("ideas").innerHTML = ideas.map((i) => `<button type="button" class="chip" data-idea="${i}" aria-label="Remove ${esc(word(i))}">${esc(word(i))} <b aria-hidden="true">×</b></button>`).join("");
     $("ideas").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { ideas.splice(ideas.indexOf(+b.dataset.idea), 1); show(); }));
@@ -403,26 +421,36 @@ function askIdeas(ideas) {
 // The king's turn: hide, and in a tall tale the clue. The trap comes while the crowd throws.
 function askHide(k, move, then) {
   const tips = k.perk === "whisper" ? (move.tips ??= R.whisper(m, k, list)) : [], lock = (i) => { move.answer = i; then(); };
-  panel(`${tips.length ? `<div class="opts">${ICONS.lips}${tips.map((i) => `<button type="button" class="chip" data-tip="${i}">${esc(word(i))}</button>`).join("")}</div>` : ""}`, k);
-  $("panel").querySelectorAll("[data-tip]").forEach((b) => b.addEventListener("click", () => lock(+b.dataset.tip)));
+  sign(question(), flags({ k }));
+  hand(tips.length ? `<div class="opts">${ic("whisper")}${tips.map((i) => `<button type="button" class="chip" data-tip="${i}">${esc(word(i))}</button>`).join("")}</div>` : "");
+  $("hand").querySelectorAll("[data-tip]").forEach((b) => b.addEventListener("click", () => lock(+b.dataset.tip)));
   box("Your secret answer", "Hide it", (i) => R.problem(m, k, list, i), lock, (i) => {
     const no = R.problem(m, k, list, i), pay = m.bounties.reduce((n, b) => n + (R.fits(b, list, i) ? b.pay + (k.perk === "double" ? b.once : 0) : 0), 0) * R.worth(m);
     return { tag: pay && !no ? `+${pt(pay)}` : "", no: no ? `${word(i)} ${no}` : "" };
   });
 }
-const hiding = (move) => `<div class="pics">${av(me, 44, true)}${wd(word(move.answer))}</div>`;
+const hiding = (move) => boxes(R.norm(word(move.answer)));
 // While the crowd throws: the king puts letters in line to give away, one a hint, and traps one of the two bounties with a tap.
 function askTrap(k, move) {
-  const pay = num(`+${pt(R.N.trap[0] * R.worth(m))} to ${pt(R.N.trap[1] * R.worth(m))}`) + (k.perk === "steel" ? ICONS.shield : k.perk === "leech" ? ICONS.heart : ""), open = R.hidden(k, list).length, need = Math.min(Math.max(0, R.hints(m, k) - 1), Math.max(0, open - 1));
+  const icon = ["steel", "leech"].includes(k.perk) ? k.perk : "trap", need = Math.min(Math.max(0, R.hints(m, k) - 1), Math.max(0, R.hidden(k, list).length - 1));
   move.queue = []; move.need = need;
-  $("panel").innerHTML = `<div id="time"><i></i></div><h2 class="ask still">${need ? `Give away ${need > 1 ? `${need} letters` : "a letter"}` : "You're hiding"}</h2><div id="mine-word"></div><div id="given"></div>${k.dared ? "" : `<button type="button" class="quiet dare" id="dare" aria-pressed="false">${ICONS.dare}<span>Double or nothing</span>${pics("Double pay if nobody guesses you, nothing if somebody does", num("Safe ×2", "good"), num("Guessed 0", "bad"))}</button>`}<h2 class="ask still">Trap a bounty</h2><div class="traps">${m.bounties.map((b, i) => `<button type="button" class="quiet" data-t="${i}">${ICONS.trap}<span>${esc(askText(b))}</span>${pics("", R.fits(b, list, move.answer) ? av(me, 34, true) + aloud("Your answer fits") : "", pay)}</button>`).join("")}</div>`;
+  sign(question(`<div id="mine-word"></div><p class="do">${need ? `${ic("hint")}Give away ${need > 1 ? `${need} letters` : "a letter"}` : R.hints(m, k) ? `${ic("hint")}They see the length` : `${ic("nohint")}No hints`}</p>`), flags({ k, attr: (i) => `data-t="${i}"`, more: (b) => (R.fits(b, list, move.answer) ? av(me, 34, true) + aloud("Your answer fits") : "") }));
+  hand(`<p class="do" id="totrap">${ic(icon)}Tap a bounty to trap it</p>${k.dared ? "" : `<button type="button" class="quiet dare" id="dare" aria-pressed="false">${ic("dare")}<span>Double or nothing</span>${pics("Double pay if nobody guesses you, nothing if somebody does", num("Safe ×2", "good"), num("Guessed 0", "bad"))}</button>`}`);
   giveaway(k, move);
   $("dare")?.addEventListener("click", () => { move.dare = !move.dare; $("dare").setAttribute("aria-pressed", move.dare); });
-  $("panel").querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => {
+  $("flags").querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => {
     move.trap = +b.dataset.t;
-    $("panel").querySelectorAll("[data-t]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    $("flags").querySelectorAll(".jaws").forEach((x) => x.remove());
+    $("flags").querySelectorAll("[data-t]").forEach((x) => { x.setAttribute("aria-pressed", x === b); x.classList.toggle("shut", x === b); });
+    shut(b, icon);
+    $("totrap").innerHTML = `${ic(icon)}Each word it catches ${num(`+${pt(R.N.trap[0] * R.worth(m))}`, "good")}`;
     waiting?.();
   }));
+}
+// A trap closes on a bounty.
+function shut(flag, icon = "trap") {
+  flag.insertAdjacentHTML("beforeend", `<span class="jaws">${ic(icon, "Trapped")}</span>`);
+  if (!STILL) flag.lastChild.animate([{ transform: "translate(-50%,-50%) scale(2.4) rotate(-30deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(.85)", offset: 0.6 }, { transform: "translate(-50%,-50%)" }], { duration: 340 });
 }
 // The king's own answer, a box a letter. Gold ones are out; numbered ones are next in line.
 function giveaway(k, move) {
@@ -430,14 +458,14 @@ function giveaway(k, move) {
   const text = R.norm(word(k.answer)), open = R.hidden(k, list), left = move.need - k.letters.length;
   move.queue = move.queue.filter((i) => open.includes(i)).slice(0, Math.max(0, left));
   let at = 0;
-  $("mine-word").innerHTML = `<div class="shape">${text.split(" ").map((w) => { const out = `<span>${[...w].map((c, j) => { const i = at + j, q = move.queue.indexOf(i); return `<button type="button" class="${k.letters.includes(i) ? "got" : q >= 0 ? "next" : ""}" data-at="${i}"${left > 0 && open.includes(i) ? "" : " disabled"} aria-label="${esc(c)}${q >= 0 ? `, number ${q + 1} in line` : ""}">${esc(c.toUpperCase())}${q >= 0 ? `<small>${q + 1}</small>` : ""}</button>`; }).join("")}</span>`; at += w.length + 1; return out; }).join("")}</div>`;
-  $("given").innerHTML = R.hints(m, k) ? pics("", aloud("They will see"), ICONS.crowd, ICONS.eye, boxes([...text].map((c, i) => (c === " " || k.letters.includes(i) || move.queue.includes(i) ? c : "_")).join(""))) : pics("", ICONS.crowd, ICONS.blind, num("No hints"));
+  $("mine-word").innerHTML = `<div class="shape" style="--n:${Math.max(...text.split(" ").map((w) => w.length))}">${text.split(" ").map((w) => { const out = `<span>${[...w].map((c, j) => { const i = at + j, q = move.queue.indexOf(i); return `<button type="button" class="${k.letters.includes(i) ? "got" : q >= 0 ? "next" : ""}" data-at="${i}"${left > 0 && open.includes(i) ? "" : " disabled"} aria-label="${esc(c)}${q >= 0 ? `, number ${q + 1} in line` : ""}">${esc(c.toUpperCase())}${q >= 0 ? `<small>${q + 1}</small>` : ""}</button>`; }).join("")}</span>`; at += w.length + 1; return out; }).join("")}</div>`;
   $("mine-word").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.at, q = move.queue.indexOf(i); if (q >= 0) move.queue.splice(q, 1); else { if (move.queue.length >= left) move.queue.pop(); move.queue.push(i); } giveaway(k, move); }));
 }
 function askClue(k, move) {
   move.clues = R.clues(m, { ...k, answer: move.answer }, list);
-  $("panel").innerHTML = `<div id="time"><i></i></div><h2 class="ask">What do you tell them?</h2>${hiding(move)}${tile("own", "+" + pt(R.N.call * R.worth(m)), `Each player you fool, up to ${pt(R.N.fooled * R.worth(m))}`)}<div class="opts">${move.clues.map((c, i) => `<button type="button" class="quiet" data-i="${i}">${c.real ? "True" : "Lie"}: ${esc(clueText(c))}</button>`).join("")}</div>`;
-  $("panel").querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => { move.clue = move.clues[+b.dataset.i]; $("panel").querySelectorAll("[data-i]").forEach((x) => x.setAttribute("aria-pressed", x === b)); waiting?.(); }));
+  sign(`<h2 class="ask">What do you tell them?</h2>${hiding(move)}`);
+  hand(`<div class="cards">${move.clues.map((c, i) => `<button type="button" data-i="${i}">${num(c.real ? "True" : "Lie", c.real ? "good" : "bad")}<span>${esc(clueShort(c))}</span></button>`).join("")}</div>`);
+  $("hand").querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => { move.clue = move.clues[+b.dataset.i]; $("hand").querySelectorAll("[data-i]").forEach((x) => x.setAttribute("aria-pressed", x === b)); waiting?.(); }));
 }
 
 // --- the reveal ---
@@ -445,54 +473,49 @@ let said = [];   // this round's words by player, for the board after it: [{ i, 
 const add = (p, why, pts) => { if (pts) tally[p][why] = (tally[p][why] || 0) + pts; };
 const bubble = (p, text, cls = "") => { const { x, y, size } = spots[p]; return put("bubble " + cls, esc(text), Math.max(90, Math.min(spots.W - 90, x)), y - size * 0.62); };
 const nudge = (p) => { if (!STILL && p !== null) seat(p).animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-50%,-50%) scale(1.35)", offset: 0.4 }, { transform: "translate(-50%,-50%) scale(1.15)" }], { duration: 420 }); };
-// While things fly the panel keeps one height, so the stage under them doesn't move.
-function theatre(on) { $("game").classList.toggle("show", on); if (on) unready(); draw(); moving = on; }
-// The words thrown so far, the newest on top and biggest. It stays up while the rest are thrown.
+function theatre(on) { if (on) { unready(); hand('<div id="log" aria-live="polite"></div>'); } draw(); moving = on; }
+// The words of whoever is throwing now, big, at the bottom. The last word of everyone before them stays over their heads.
 function entry(p, who) {
-  document.querySelector("#log .now")?.classList.remove("now");
-  $("log").insertAdjacentHTML("afterbegin", `<div class="line now">${p === null ? `<i class="nobody">?</i>` : av(p, 44, R.isKing(m, p))}<div><span class="by">${esc(who)}</span><div class="words"></div></div></div>`);
-  $("log").scrollTop = 0;
+  $("log").innerHTML = `<div class="line now">${p === null ? `<i class="nobody">?</i>` : av(p, 52, R.isKing(m, p))}<div><span class="by">${esc(who)}</span><div class="words"></div></div></div>`;
   const line = $("log").firstChild.querySelector(".words");
   return (text, kind, tag) => line.insertAdjacentHTML("beforeend", `<span class="w ${kind}">${esc(text)}${tag}</span>`);
 }
 // What became of a word, in marks big enough to read at a glance: its points, the trap, and how many threw it.
 const mark = (text, cls = "") => `<b class="${cls}">${text}</b>`;
 const kindOf = (w) => (w.kind === "crit" ? "crit" : w.hits.some((h) => h.caught) ? "trap" : w.kind);
-const marks = (w, n) => (w.kind === "crit" ? mark("Got it!") : "") + (w.kind === "shield" ? mark("Shielded") : "") + mark(w.pts ? "+" + pt(w.pts) : "0") + (w.hits.some((h) => h.caught) ? mark(ICONS.trap, "pic") : "") + (n > 1 ? mark("×" + n) : "") + (w.drawn ? mark("random") : "");
+const marks = (w, n) => (w.kind === "crit" ? mark("Got it!") : "") + (w.kind === "shield" ? mark("Shielded") : "") + mark(w.pts ? "+" + pt(w.pts) : "0") + (w.hits.some((h) => h.caught) ? mark(ic("trap"), "pic") : "") + (n > 1 ? mark("×" + n) : "") + (w.drawn ? mark("random") : "");
+// The word that did the most stays over its thrower's head, with everything the throw paid.
+function linger(e) {
+  const best = [...e.words].sort((a, b) => b.pts - a.pts)[0];
+  if (best) seat(e.p).insertAdjacentHTML("beforeend", `<div class="said ${kindOf(best)}" style="max-width:${spots[e.p].cell}px">${esc(word(best.i))}<b>+${pt(e.pts + e.questPts)}</b></div>`);
+}
+const answers = (shown) => `<div id="both">${m.kings.map((k) => `<div class="pics">${av(k.p, 48, true)}${boxes(shown ? R.norm(word(k.answer)) : R.seen(k, list) || "???")}</div>`).join("")}</div>`;
 async function drum() {   // the wait before the answer, then the trap springs
-  panel('<h2 class="ask">What was the answer?</h2>');
+  sign(`<h2 class="ask reveal">${m.kings.length > 1 ? "The answers" : "The answer"}</h2>${answers(false)}`, flags());
   for (const k of m.kings) if (!STILL) seat(k.p).animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-52%,-50%) rotate(-3deg)" }, { transform: "translate(-48%,-50%) rotate(3deg)" }, { transform: "translate(-50%,-50%)" }], { duration: 170, iterations: 8 });
   for (const k of m.kings) if (k.dare) await shout(`${name(k.p)} went double or nothing`, pics("", num("Safe ×2", "good"), num("Guessed 0", "bad")), false, 2600);
-  const cards = m.kings.map((k) => { const { x, y, size } = spots[k.p]; return put("answer", "?", x, Math.max(60, y - size * 0.42)); });
-  await wait(1700);
-  m.kings.forEach((k, s) => {
-    const won = m.bounties.filter((b) => R.fits(b, list, k.answer));
-    cards[s].innerHTML = `${esc(word(k.answer))}${won.map((b) => num(pays(b, k))).join("")}`;
-    cards[s].style.top = Math.max(cards[s].offsetHeight + 4, parseFloat(cards[s].style.top)) + "px";   // a long answer stays on the stage
-    if (!STILL) cards[s].animate([{ transform: "translate(-50%,-100%) scaleX(0)" }, { transform: "translate(-50%,-100%) scale(1.25)", offset: 0.5 }, { transform: "translate(-50%,-100%)" }], { duration: 380, easing: "ease-out" });
-  });
-  panel(`<h2 class="ask">The answer: ${m.kings.map((k) => esc(word(k.answer))).join(" and ")}</h2>`);
-  await wait(2000);
-  panel(`<h2 class="ask">And the trap was on...</h2><div class="sprung">${m.bounties.map((b, i) => `<div class="tile bounty" data-t="${i}"><b>${pays(b)}</b><span>${esc(askText(b))}</span><i class="by-king"></i></div>`).join("")}</div>`);
+  await wait(1500);
+  sign(`<h2 class="ask reveal">${m.kings.length > 1 ? "The answers" : "The answer"}</h2>${answers(true)}`, flags());
+  await wait(700);
+  m.bounties.forEach((b, i) => { const by = m.kings.filter((k) => R.fits(b, list, k.answer)), f = $("flags").children[i]; if (by.length) { f.classList.add("on"); f.insertAdjacentHTML("beforeend", `<span class="fits">${by.map((k) => av(k.p, 34, true)).join("")}</span>`); } });
   await wait(1300);
-  document.querySelectorAll(".sprung .tile").forEach((e) => {
-    const by = m.kings.filter((k) => k.trap === +e.dataset.t);
-    e.classList.add(by.length ? "snapped" : "open");
-    e.querySelector("b").innerHTML = by.length ? ICONS.trap : e.querySelector("b").innerHTML;
-    e.querySelector(".by-king").innerHTML = by.map((k) => av(k.p, 34, true)).join("");
-  });
-  await wait(2400);
+  for (const [i, f] of [...$("flags").children].entries()) {
+    const by = m.kings.filter((k) => k.trap === i);
+    if (!by.length) continue;
+    f.classList.remove("on"); f.classList.add("shut");
+    shut(f, by.length < 2 && ["steel", "leech"].includes(by[0].perk) ? by[0].perk : "trap");
+  }
+  await wait(2000);
 }
 async function show(events, typed = {}) {   // typed: how many words each player came up with; the rest were drawn for them
   const masked = m.twist === "masks", late = [];   // masked: who threw what, and what it paid, waits for the guessing
   const count = (i) => events.filter((e) => e.words.some((w) => w.i === i)).length, total = events.reduce((n, e) => n + e.words.length, 0) || 1;
   // One player at a time: their words come up big, fly one by one, and stay up while everyone reads them.
-  const step = Math.max(480, Math.min(1000, 22000 / total)), linger = Math.max(600, Math.min(1500, 10000 / events.length));
-  panel(`<p class="king-line">${m.kings.map((k) => `${av(k.p, 34, true)}<b>${esc(word(k.answer))}</b>`).join(" ")}</p><div id="log" aria-live="polite"></div>`);
+  const step = Math.max(480, Math.min(1000, 22000 / total)), rest = Math.max(600, Math.min(1500, 10000 / events.length));
   for (const e of events) {
     const who = masked ? "mask" : e.p, crit = e.words.some((w) => w.kind === "crit");
     e.words.forEach((w, n) => { w.drawn = n >= (typed[e.p] ?? Infinity); w.tag = marks(w, count(w.i)); said[e.p].push(w); });
-    if (!e.words.length) { entry(masked ? null : e.p, masked ? "Somebody" : name(e.p))("Nothing", "none", ""); await wait(linger); continue; }
+    if (!e.words.length) { entry(masked ? null : e.p, masked ? "Somebody" : name(e.p))("Nothing", "none", ""); await wait(rest); continue; }
     if (crit) await wait(700);
     if (!masked) nudge(e.p);
     const put1 = entry(masked ? null : e.p, masked ? "Somebody" : name(e.p)), air = [];
@@ -516,7 +539,8 @@ async function show(events, typed = {}) {   // typed: how many words each player
     if (masked) late.push(pay); else pay();
     add(e.p, "quest", e.questPts);
     add(e.p, crit ? "guessed the king" : "damage", e.pts);
-    await wait(linger);
+    await wait(rest);
+    if (!masked) linger(e);
   }
   await wait(500);
   if (masked) { await whoThrew(events); for (const pay of late) pay(); await wait(900); }
@@ -533,7 +557,7 @@ async function show(events, typed = {}) {   // typed: how many words each player
   }
   const lost = m.kings.filter((k) => !k.health), stands = m.kings.filter((k) => k.health);
   for (const k of m.kings) if (k.dare) await shout(k.found ? `${name(k.p)} lost it all` : `${name(k.p)} doubled up`, num(k.found ? `-${pt(k.lostPts)}` : `+${pt(k.darePts)}`), !k.found, 2600);
-  if (stands.length) await shout(`${both(stands.map((k) => k.p))} still ${stands.length > 1 || stands[0].p === me ? "stand" : "stands"}`, pics("", ...stands.filter((k) => k.kept + k.won).map((k) => who(k.p, 40, true) + num("+" + pt(k.kept + k.won)) + (k.won ? ICONS.gold : ""))), true, 2400);
+  if (stands.length) await shout(`${both(stands.map((k) => k.p))} still ${stands.length > 1 || stands[0].p === me ? "stand" : "stands"}`, pics("", ...stands.filter((k) => k.kept + k.won).map((k) => who(k.p, 40, true) + num("+" + pt(k.kept + k.won)) + (k.won ? ic("bounty") : ""))), true, 2400);
   if (lost.length) await shout(`${both(lost.map((k) => k.p))} ${lost.length > 1 || lost[0].p === me ? "go" : "goes"} down`, lost.length < 2 && lost[0].guessers.length ? pics("", ...lost[0].guessers.map((p) => who(p, 40)), wd(word(lost[0].answer))) : "", false, 2400);
 }
 // Who threw it: one word and a few suspects, everyone guesses at once, then the answer.
@@ -541,23 +565,24 @@ let tapped = null;   // set while a tap on a face means something other than "wh
 async function whoThrew(events) {
   const shown = R.mask(m, events), guess = {}, king = R.isKing(m, me);
   if (!shown) return;
-  await moment({ cls: "gold", art: ICONS.masks, title: `Who threw "${word(shown.i)}"?`, html: shown.p === me ? pics("You did", av(me, 84)) : num("+" + pt(R.N.accuse[king ? 1 : 0])), ms: 3200 });
+  await moment({ art: "masks", title: `Who threw "${word(shown.i)}"?`, html: shown.p === me ? pics("You did", av(me, 84)) : num("+" + pt(R.N.accuse[king ? 1 : 0])), ms: 3200 });
   const done = clock(R.N.accuseSecs, lockTimes(m.score.map((_, p) => p), R.N.accuseSecs));
   const pickable = shown.suspects.filter((p) => p !== me);
   for (const p of m.score.keys()) seat(p).classList.toggle("dim", !shown.suspects.includes(p));
-  if (shown.p === me) { panel(`<h2 class="ask">They're guessing who threw ${esc(word(shown.i))}</h2><div class="sprung">${tile("own", "+" + pt(R.N.suspect), m.kings.length > 1 ? "If no king taps you" : "If the king misses")}</div>`); waiting?.(); }
+  if (shown.p === me) { sign(`<h2 class="ask">They're guessing who threw ${esc(word(shown.i))}</h2>${pics("", num("+" + pt(R.N.suspect)), wd(m.kings.length > 1 ? "If no king taps you" : "If the king misses"))}`); waiting?.(); }
   else {
-    const ups = (p) => m.upgrades[p].map((u) => tile("own", "+" + pt(R.UPGRADES[u.id].more), esc(UPS[u.id][1](u.x)))).join("");
-    panel(`<h2 class="ask">Tap who threw "${esc(word(shown.i))}"</h2><div class="suspects">${pickable.map((p) => `<button type="button" class="quiet" data-p="${p}">${av(p, 44)}<span>${esc(name(p))}</span>${ups(p)}</button>`).join("")}</div>`);
-    tapped = (p) => { if (!pickable.includes(p)) return; guess[me] = p; $("panel").querySelectorAll("[data-p]").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.p === p)); waiting?.(); };
-    $("panel").querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => tapped?.(+b.dataset.p)));
+    const ups = (p) => m.upgrades[p].map((u) => ic(u.id, UPS[u.id](u.x))).join("");
+    sign(`<h2 class="ask">Tap who threw "${esc(word(shown.i))}"</h2>`);
+    hand(`<div class="suspects">${pickable.map((p) => `<button type="button" class="quiet" data-p="${p}">${av(p, 44)}<span>${esc(name(p))}</span>${ups(p)}</button>`).join("")}</div>`);
+    tapped = (p) => { if (!pickable.includes(p)) return; guess[me] = p; $("hand").querySelectorAll("[data-p]").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.p === p)); waiting?.(); };
+    $("hand").querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => tapped?.(+b.dataset.p)));
   }
   await done;
   tapped = null; unready();
   document.querySelectorAll(".dim").forEach((e) => e.classList.remove("dim"));
   for (const p of m.score.keys()) if (p !== shown.p && p !== me) guess[p] = B.accuse(m, p, list, shown);
   const { out, safe } = R.accuse(m, shown, guess), knew = m.kings.filter((k) => out.some((e) => e.p === k.p && e.right));
-  panel(`<h2 class="ask">"${esc(word(shown.i))}" was ${esc(name(shown.p, true))}</h2><div class="suspects">${out.filter((e) => e.right).map((e) => `<div class="tile">${av(e.p, 36, R.isKing(m, e.p))}<span>${esc(name(e.p))} knew</span>${num("+" + pt(e.pts))}</div>`).join("") || '<div class="tile"><span>Nobody knew</span></div>'}</div>`);
+  hand(); sign(`<h2 class="ask">"${esc(word(shown.i))}" was ${esc(name(shown.p, true))}</h2><div class="suspects">${out.filter((e) => e.right).map((e) => `<div class="tile">${av(e.p, 36, R.isKing(m, e.p))}<span>${esc(name(e.p))} knew</span>${num("+" + pt(e.pts))}</div>`).join("") || '<div class="tile"><span>Nobody knew</span></div>'}</div>`);
   nudge(shown.p);
   for (const e of out) if (e.pts) { pop(e.p, "+" + pt(e.pts)); add(e.p, "knew who", e.pts); }
   if (safe) { pop(shown.p, "+" + pt(R.N.suspect)); add(shown.p, "got away", R.N.suspect); }
@@ -565,7 +590,7 @@ async function whoThrew(events) {
 }
 // King strikes back: each king's words fly out one at a time, and find whoever hid them.
 async function showStrike(events, thrown) {
-  panel(`<h2 class="ask">${R.isKing(m, me) ? "Who did you find?" : "Did they find you?"}</h2><div id="log" aria-live="polite"></div>`);
+  sign(`<h2 class="ask">${R.isKing(m, me) ? "Who did you find?" : "Did they find you?"}</h2>`);
   for (const e of events) said[e.p].push({ i: e.i, kind: e.by.length ? "trap" : "word", tag: mark(e.by.length ? "Caught" : "Safe") });
   await wait(900);
   for (const [j, k] of m.kings.entries()) {
@@ -579,7 +604,7 @@ async function showStrike(events, thrown) {
         seat(e.p).classList.add("out"); pop(e.p, "Caught!", "hit"); splat(e.p);
         pop(k.p, "+" + pt(R.N.caught)); add(k.p, "caught " + name(e.p, true), R.N.caught);
       }));
-      const tag = mark(got.length ? `Caught ${esc(both(got.map((e) => e.p), true))}` : "Nobody");
+      const tag = got.length ? mark(`Caught ${esc(both(got.map((e) => e.p), true))}`) : "";
       put1(word(i), got.length ? "crit" : "none", tag);
       said[k.p].push({ i, kind: got.length ? "crit" : "none", tag });
       await wait(m.kings.length > 1 ? 700 : 1100);
@@ -588,43 +613,40 @@ async function showStrike(events, thrown) {
   const safe = events.filter((e) => !e.by.length);
   for (const e of safe) { pop(e.p, "+" + pt(e.pts)); add(e.p, "stayed hidden", e.pts); }
   const caught = events.length - safe.length;
-  await shout(caught ? `${caught} of ${events.length} caught` : "Nobody got caught", safe.length ? pics("", ICONS.blind, aloud("Not found:"), ...safe.map((e) => who(e.p, 34))) : "", !caught, 3000);
+  await shout(caught ? `${caught} of ${events.length} caught` : "Nobody got caught", safe.length ? pics("", ic("nohint"), aloud("Not found:"), ...safe.map((e) => who(e.p, 34))) : "", !caught, 3000);
 }
 
-function sheet(html) {
-  $("sheet")?.remove();
-  $("game").insertAdjacentHTML("beforeend", `<div id="sheet" role="dialog" aria-modal="true"><div>${html}</div></div>`);
-}
 const ranked = () => m.score.map((_, p) => p).sort((a, b) => m.score[b] - m.score[a] || a - b);
 const made = (p) => Object.values(tally[p]).reduce((a, b) => a + b, 0);
 // What paid besides the words, whose points are on them.
-const WHY = { quest: "quest", "called it": "tale", trap: "trap", "matched words": "crowd", bet: "dare", "fooled them": "tale", "still king": "crown", bounty: "gold", "double or nothing": "dare", "knew who": "masks", "got away": "masks", "stayed hidden": "blind", "took the throne": "crown", "giant slayer": "strike", "last crown": "crown" };
+const WHY = { quest: "quest", "called it": "tale", trap: "trap", "matched words": "word-twin", bet: "bet", "fooled them": "tale", "still king": "crown", bounty: "bounty", "double or nothing": "dare", "knew who": "masks", "got away": "masks", "stayed hidden": "nohint", "took the throne": "crown", "giant slayer": "slayer", "last crown": "crown" };
 // After every round: what everyone wrote, big, with what it did and who made what. It stays until everyone is ready.
 async function board(button = "Ready") {
-  sheet(`<div id="time"><i></i></div><h2>${esc(C.ask[m.topic])}</h2><ol class="board">${ranked().map((p) => {
-    const why = Object.entries(tally[p]).filter(([w]) => w !== "damage" && w !== "guessed the king").map(([w, n]) => `<span>${ICONS[WHY[w]] || ICONS.strike}${esc(w[0].toUpperCase() + w.slice(1))} <b>+${pt(n)}</b></span>`).join(""), k = m.kings.some((x) => x.p === p);
+  sign(`<h2 class="ask">${num(`Round ${m.round}`)}<span>${esc(C.ask[m.topic])}</span></h2><ol class="board">${ranked().map((p) => {
+    const why = Object.entries(tally[p]).filter(([w]) => w !== "damage" && w !== "guessed the king").map(([w, n]) => `<span>${ic(WHY[w] || "strike")}${esc(w[0].toUpperCase() + w.slice(1))} <b>+${pt(n)}</b></span>`).join(""), k = m.kings.some((x) => x.p === p);
     return `<li class="${p === me ? "me" : ""}">${av(p, 56, k)}<div class="by">${esc(name(p))}</div><div class="sum">${pt(m.score[p])}${made(p) ? `<em>+${pt(made(p))}</em>` : ""}</div><div class="words">${said[p].length ? said[p].map((w) => `<span class="w ${w.kind === "secret" ? "crit" : w.hits ? kindOf(w) : w.kind}">${esc(word(w.i))}${w.tag}</span>`).join("") : '<span class="w none">Nothing</span>'}</div>${why ? `<div class="why">${why}</div>` : ""}</li>`;
-  }).join("")}</ol><button id="next">${esc(button)}</button>`);
-  $("sheet").classList.add("wide");
+  }).join("")}</ol>`, "", "tall");
+  hand(`<button id="next">${esc(button)}</button>`);
   const done = clock(R.N.boardSecs, lockTimes(m.score.map((_, p) => p), R.N.boardSecs), true);
   $("next").addEventListener("click", () => { $("next").textContent = "Waiting for the others"; $("next").disabled = true; waiting?.(); });
   await done;
-  unready();
-  $("sheet").remove();
+  unready(); raise();
 }
 // The break's picks, on one clock: the crowd's curse or upgrades, and the king's secret perk. Then the curse is shown to everyone.
 async function rest() {
   const mine = m.kings.find((k) => k.p === me), deck = R.curses(m), perks = m.kings.map((k) => R.perks(m, k)), gifts = mine ? perks[mine.seat] : [];
   const ups = m.score.map((_, p) => (R.isKing(m, p) || deck.length ? [] : R.upgrades(m, p)));
   const picks = deck.length ? Object.fromEntries(R.crowd(m).map((p) => [p, B.vote(m, deck)])) : {}, cursed = m.kings.filter((k) => k.reign);
-  const card = (id, art, title, off) => `<button type="button" id="${id}"${off ? " disabled" : ""}><i class="pic">${art}</i><span>${esc(title)}</span><span class="votes"></span></button>`;
-  const vote = deck.length ? `<h${mine ? 3 : 2}>${mine ? "The crowd is picking" : "Pick"} a curse to stick on ${both(cursed.map((k) => k.p), true)}</h${mine ? 3 : 2}><div class="cards">${deck.map((c, i) => card("card" + i, ICONS[c.id], CURSES[c.id](c), mine)).join("")}</div>` : "";
-  const gift = gifts.length ? `<h2>Pick a perk for next round</h2><div class="cards">${gifts.map((id) => card("perk-" + id, PERKS[id][0], PERKS[id][1]())).join("")}</div><h3 id="argsay"></h3><div class="opts" id="arg"></div>` : "";
-  const gear = ups[me].length ? `<h2>Pick an upgrade to keep</h2><div class="cards">${ups[me].map((u, i) => card("up" + i, `<b>+${pt(R.UPGRADES[u.id].more)}</b>`, UPS[u.id][0](u.x))).join("")}</div>` : "";
-  if (!vote && !gift && !gear) await moment({ cls: "gold", art: ICONS.crown, title: "The crowd is picking upgrades", ms: 2600 });
-  else sheet(`<div id="time"><i></i></div>${gift}${gear}${vote}<button id="next">Ready</button>`);
-  if ($("sheet")) {
-    const cast = (p, i) => { document.querySelector(`#sheet [data-v="${p}"]`)?.remove(); $("card" + i)?.querySelector(".votes").insertAdjacentHTML("beforeend", `<span data-v="${p}">${av(p, 24)}</span>`); };
+  const card = (id, art, title, off) => `<button type="button" class="card" id="${id}"${off ? " disabled" : ""}>${art}<span>${esc(title)}</span><span class="votes"></span></button>`;
+  const deal = deck.length ? `<div class="cards">${deck.map((c, i) => card("card" + i, ic(c.id), CURSES[c.id](c), mine)).join("")}</div>` : "", on = both(cursed.map((k) => k.p), true);
+  const gift = gifts.length ? `<div class="opts" id="arg"></div><div class="cards">${gifts.map((id) => card("perk-" + id, ic(id), PERKS[id]())).join("")}</div>` : "";
+  const gear = ups[me].length ? `<div class="cards">${ups[me].map((u, i) => card("up" + i, `${ic(u.id)}${num("+" + pt(R.UPGRADES[u.id].more))}`, UPS[u.id](u.x))).join("")}</div>` : "";
+  const busy = deal || gift || gear;
+  if (!busy) await moment({ art: "upgrade", title: "The crowd is picking upgrades", ms: 2600 });
+  else {   // a king sees the crowd's vote on the sign, over their own cards
+    sign(gift ? `<h2 class="ask">Pick a power</h2>${deal ? `<h2>The crowd picks your curse</h2>${deal}` : ""}` : mine ? `<h2 class="ask">The crowd picks your curse</h2>${deal}` : `<h2 class="ask">${deal ? `Curse ${on}` : "Pick an upgrade"}</h2>`);
+    hand(`${gift || gear || (mine ? "" : deal)}<button id="next">Ready</button>`);
+    const cast = (p, i) => { document.querySelector(`.votes [data-v="${p}"]`)?.remove(); $("card" + i)?.querySelector(".votes").insertAdjacentHTML("beforeend", `<span data-v="${p}">${av(p, 24)}</span>`); };
     const times = lockTimes(m.score.map((_, p) => p), R.N.breakSecs);
     delete picks[me];
     if (deck.length) for (const [p, i] of Object.entries(picks)) wait(Math.min(times[p], 1500 + 500 * Object.keys(picks).indexOf(p))).then(() => cast(+p, i));
@@ -636,9 +658,8 @@ async function rest() {
     if (gift) for (const id of gifts) $("perk-" + id).addEventListener("click", () => {
       gifts.forEach((x) => $("perk-" + x).setAttribute("aria-pressed", x === id));
       const opts = id === "shield" ? R.crowd(m).map((p) => [p, name(p)]) : id === "pick" ? R.questions(m).map((t) => [t, C.ask[t]]) : id === "bet" ? [[true, "Yes"], [false, "No"]] : [];
-      $("argsay").textContent = id === "bet" ? betText() : "";
       choose(id, opts[0]?.[0]);
-      $("arg").innerHTML = opts.map(([v, text], i) => `<button type="button" class="quiet" aria-pressed="${!i}" data-v="${esc(v)}">${esc(text)}</button>`).join("");
+      $("arg").innerHTML = (id === "bet" ? `<p class="do">${esc(betText())}</p>` : "") + opts.map(([v, text], i) => `<button type="button" class="quiet" aria-pressed="${!i}" aria-label="${esc(text)}">${id === "shield" ? av(v, 40) : esc(text)}</button>`).join("");
       $("arg").querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => { choose(id, opts[i][0]); $("arg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
     });
     $("next").addEventListener("click", () => { $("next").textContent = "Waiting for the others"; $("next").disabled = true; waiting?.(); });
@@ -646,55 +667,62 @@ async function rest() {
     unready();
     ups.forEach((u, p) => { if (u.length) R.upgrade(m, p, u[p === me ? up : B.vote(m, u)]); });
     m.kings.forEach((k, j) => { const pick = k.p === me ? chosen : perks[j].length ? B.perk(m, k, perks[j]) : null; if (pick) R.perk(m, k, ...pick); });
-    $("sheet").remove();
-  } else {
+    raise();
+  }
+  if (!busy) {
     ups.forEach((u, p) => { if (u.length) R.upgrade(m, p, u[B.vote(m, u)]); });
     m.kings.forEach((k, j) => { if (k.p !== me && perks[j].length) R.perk(m, k, ...B.perk(m, k, perks[j])); });
   }
   if (deck.length) {
     const won = R.vote(m, deck, Object.values(picks), C.strict), voters = Object.entries(picks).filter(([, i]) => deck[i] === won).map(([p]) => +p);
-    draw();
-    await moment({ cls: "curse", art: ICONS[won.id], title: CURSES[won.id](won), html: pics(`On ${both(cursed.map((k) => k.p), true)}, picked by ${both(voters)}`, ...voters.map((p) => av(p, 38)), ICONS.go, ...cursed.map((k) => av(k.p, 84, true))), ms: 4200 });
+    draw(); raise();
+    await splash(won.id, CURSES[won.id](won), () => $("cast").querySelector(`.badge img[src$="/${won.id}.svg"]`));
+    await moment({ art: won.id, title: CURSES[won.id](won), html: pics(`On ${on}, picked by ${both(voters)}`, ...voters.map((p) => av(p, 38)), GO, ...cursed.map((k) => av(k.p, 64, true))), ms: 3000 });
+    raise();
   }
 }
 
 const TWISTS = {
-  strike: { name: "The king strikes back", crowd: () => [[ICONS.blind, "Now you hide an answer"], [ICONS.strike, `${m.kings.length > 1 ? "Each" : "The"} king throws ${R.hunts(m)} words`], [num("+" + pt(R.N.safe)), "If they don't find you"]], king: () => [[ICONS.crowd, "Everyone else hides an answer"], [ICONS.strike, `You throw ${R.hunts(m)} words`], [num("+" + pt(R.N.caught)), "Each player you find"]] },
-  tale: { name: "Tall tale", crowd: () => [[ICONS.tale, "The king gives a clue"], [ICONS.lips, "It might be a lie"], [num("+" + pt(R.N.call)), "Call it right"]], king: () => [[ICONS.crown, "Hide your answer"], [ICONS.tale, "Give a clue, true or a lie"], [num("+" + pt(R.N.call)), "Each player you fool"]] },
-  gold: { name: "Gold rush", crowd: () => [[num("×" + R.N.rush), "Bounties pay triple"], [ICONS.crown, "The king has to fit one"]], king: () => [[num("×" + R.N.rush), "Bounties pay triple"], [ICONS.crown, "You have to fit one"]] },
-  masks: { name: "Who threw it?", crowd: () => [[ICONS.masks, "Nobody sees who throws what"], [wd("?"), "One word gets held up"], [num("+" + pt(R.N.accuse[0])), "Tap who threw it"]], king: () => [[ICONS.masks, "You won't see who throws what"], [wd("?"), "One word gets held up"], [num("+" + pt(R.N.accuse[1])), "Tap who threw it"]] },
-  auction: { name: "Bounty auction", crowd: () => [[ICONS.gold, "Vote for a bounty"], [num("×2"), "The winner pays double"], [ICONS.crown, `Then the ${m.kings.length > 1 ? "kings hide" : "king hides"}`]], king: () => [[ICONS.gold, "Vote for a bounty"], [num("×2"), "The winner pays double"], [ICONS.crown, "Then you hide"]] },
-  last: { name: "Last stand", crowd: () => [[num("×2"), "All damage and points"], [num("+" + pt(R.N.finale)), "Wear a crown at the end"]], king: () => [[num("×2"), "All damage and points"], [num("+" + pt(R.N.finale)), "Keep the crown to the end"]] }
+  strike: { name: "The king strikes back", crowd: () => [[ic("nohint"), "Now you hide an answer"], [ic("strike"), `${m.kings.length > 1 ? "Kings throw" : "The king throws"} ${R.hunts(m)} words`], [num("+" + pt(R.N.safe)), "If they don't find you"]], king: () => [[ic("word-solo"), "Everyone else hides an answer"], [ic("strike"), `You throw ${R.hunts(m)} words`], [num("+" + pt(R.N.caught)), "Each player you find"]] },
+  tale: { name: "Tall tale", crowd: () => [[ic("tale"), "The king gives a clue"], [ic("whisper"), "It might be a lie"], [num("+" + pt(R.N.call)), "Call it right"]], king: () => [[ic("crown"), "Hide your answer"], [ic("tale"), "Give a clue, true or a lie"], [num("+" + pt(R.N.call)), "Each player you fool"]] },
+  gold: { name: "Gold rush", crowd: () => [[num("×" + R.N.rush), "Bounties pay triple"], [ic("crown"), "The king has to fit one"]], king: () => [[num("×" + R.N.rush), "Bounties pay triple"], [ic("crown"), "You have to fit one"]] },
+  masks: { name: "Who threw it?", crowd: () => [[ic("masks"), "Throws are secret"], [wd("?"), "One word gets held up"], [num("+" + pt(R.N.accuse[0])), "Tap who threw it"]], king: () => [[ic("masks"), "Throws are secret"], [wd("?"), "One word gets held up"], [num("+" + pt(R.N.accuse[1])), "Tap who threw it"]] },
+  auction: { name: "Bounty auction", crowd: () => [[ic("bounty"), "Vote for a bounty"], [num("×2"), "The winner pays double"], [ic("crown"), `Then the ${m.kings.length > 1 ? "kings hide" : "king hides"}`]], king: () => [[ic("bounty"), "Vote for a bounty"], [num("×2"), "The winner pays double"], [ic("crown"), "Then you hide"]] },
+  last: { name: "Last stand", crowd: () => [[num("×2"), "All damage and points"], [num("+" + pt(R.N.finale)), "End with the crown"]], king: () => [[num("×2"), "All damage and points"], [num("+" + pt(R.N.finale)), "End with the crown"]] }
 };
-// Everything that is different this round, each thing on its own, before the question.
+// Everything that is different this round, each thing on its own, on the sign before the question.
 let bans = {};   // the letters each king was shown to be without
 let before = { throws: 1 };   // last round: words thrown, and the longest king with their rounds
 async function news(mineK) {
   const strike = m.twist === "strike", long = [...m.kings].sort((a, b) => b.reign - a.reign)[0];
-  if (mineK && !strike && !seen.has("king")) await moment({ cls: "gold", art: ICONS.crown, title: "You're the king", steps: [[ICONS.blind, "Hide an answer nobody will guess"], [ICONS.trap, "Trap a bounty"], [num("+" + pt(R.N.stay[0])), "Survive, and it goes up every round"]], gate: true });
+  if (mineK && !strike && !seen.has("king")) await moment({ art: "crown", title: "You're the king", steps: [[ic("nohint"), "Hide a hard answer"], [ic("trap"), "Trap a bounty"], [num("+" + pt(R.N.stay[0])), "Survive the round"]], gate: true });
   if (mineK && !strike) seen.add("king");
-  if (m.twist) await moment({ cls: "twist", art: ICONS[m.twist], title: TWISTS[m.twist].name, steps: TWISTS[m.twist][mineK ? "king" : "crowd"](), gate: true });
+  if (m.twist) {
+    await splash(m.twist, TWISTS[m.twist].name, () => { corner(m.twist); return $("corner").firstChild; });
+    await moment({ art: m.twist, title: TWISTS[m.twist].name, steps: TWISTS[m.twist][mineK ? "king" : "crowd"](), gate: true });
+  }
   if (m.twist === "auction") await bidding();
   if (!strike && !m.strict) for (const k of m.kings) {   // a letter ban that has gained a letter since it was last on screen
-    if (k.banned.length > (bans[k.p] ?? Infinity)) await moment({ cls: "curse", art: ICONS.letter, title: `No ${caps(k.banned)}`, html: pics("", who(k.p, 84, true), num("+1")), ms: 3400 });
+    if (k.banned.length > (bans[k.p] ?? Infinity)) await moment({ art: "letter", title: `No ${caps(k.banned)}`, html: pics("", who(k.p, 84, true), num("+1")), ms: 3400 });
     bans[k.p] = k.banned.length || undefined;
   }
-  if (!mineK && m.kings.some((k) => k.perk === "clock") && !strike) await moment({ cls: "ammo", art: ICONS.half, title: "Half the time!", html: who(m.kings.find((k) => k.perk === "clock").p, 84, true), ms: 2800 });
-  if (!mineK && !strike && m.under[me] && !seen.has("under")) { seen.add("under"); await moment({ cls: "teal", art: ICONS.up, title: `You're behind, so +${pt(m.under[me] * R.worth(m))} a word`, ms: 3600 }); }
-  if (!mineK && !strike && m.low.includes(me) && !seen.has("slayer")) { seen.add("slayer"); await moment({ cls: "teal", art: ICONS.strike, title: "Guess the king as they fall", html: pics("", av(me, 84), ICONS.go, av(me, 84, true), num("+" + pt(R.N.slayer * R.worth(m)))), ms: 4200 }); }
-  if (m.strict) await moment({ cls: "ammo", art: ICONS.strict, title: `Only ${C.lists[m.topic].length} answers`, html: `<div class="deal"><i style="--i:0">1 word each</i></div>`, ms: 3200 });
+  if (!mineK && m.kings.some((k) => k.perk === "clock") && !strike) await moment({ art: "clock", title: "Half the time!", html: who(m.kings.find((k) => k.perk === "clock").p, 84, true), ms: 2800 });
+  if (!mineK && !strike && m.under[me] && !seen.has("under")) { seen.add("under"); await moment({ art: "underdog", title: `You're behind, so +${pt(m.under[me] * R.worth(m))} a word`, ms: 3600 }); }
+  if (!mineK && !strike && m.low.includes(me) && !seen.has("slayer")) { seen.add("slayer"); await moment({ art: "slayer", title: "Guess the king as they fall", html: pics("", av(me, 84), GO, av(me, 84, true), num("+" + pt(R.N.slayer * R.worth(m)))), ms: 4200 }); }
+  if (m.strict) await moment({ art: "strict", title: `Only ${C.lists[m.topic].length} answers`, html: `<div class="deal"><i style="--i:0">1 word each</i></div>`, ms: 3200 });
   else if (!strike && m.throws !== before.throws) {
     const n = m.throws, ammo = m.kings.some((k) => R.has(k, "ammo"));   // why: a king with a crown for each round survived, and the curse
-    await moment({ cls: "ammo", title: `${mineK ? "Everyone throws" : "You throw"} ${n} word${n > 1 ? "s" : ""} now`, html: pics(`${name(long.p)}: ${long.reign} survived${ammo ? ", extra ammo" : ""}`, av(long.p, 72, true), rep(long.reign, () => ICONS.crown), ammo ? ICONS.ammo : "") + `<div class="deal">${rep(n, (i) => `<i style="--i:${i}">${i + 1}</i>`)}</div>`, ms: 4200 });
+    await moment({ title: `${mineK ? "Everyone throws" : "You throw"} ${n} word${n > 1 ? "s" : ""} now`, html: pics(`${name(long.p)}: ${long.reign} survived${ammo ? ", extra ammo" : ""}`, av(long.p, 72, true), rep(long.reign, () => ic("crown")), ammo ? ic("ammo") : "") + `<div class="deal">${rep(n, (i) => `<i style="--i:${i}">${i + 1}</i>`)}</div>`, ms: 4200 });
   }
   if (!strike && !m.strict) before = { throws: m.throws, p: long.p, reign: long.reign };
-  if (!mineK && m.quests[me] && !seen.has("quest")) { seen.add("quest"); await moment({ cls: "teal", art: ICONS.quest, title: "Your secret quest", html: `<div class="sprung">${tile("quest", "+" + pt(R.N.quest * R.worth(m)), QUESTS[m.quests[me]])}</div>`, gate: true }); }
+  if (!mineK && m.quests[me] && !seen.has("quest")) { seen.add("quest"); await moment({ art: "quest", title: "Your secret quest", html: pics("", wd(QUESTS[m.quests[me]]), num("+" + pt(R.N.quest * R.worth(m)), "good")), gate: true }); }
 }
 // Bounty auction: everyone votes at once, the kings too, and the bounty with the most votes pays double.
 async function bidding() {
   const votes = m.score.map((_, p) => (p === me ? null : B.bid(m))), times = lockTimes(votes.map((_, p) => p), R.N.bidSecs), done = clock(R.N.bidSecs, times);
-  const cast = (p) => { document.querySelector(`#panel [data-v="${p}"]`)?.remove(); $("bid" + votes[p])?.querySelector(".votes").insertAdjacentHTML("beforeend", `<span data-v="${p}">${av(p, 28, R.isKing(m, p))}</span>`); };
-  panel(`<h2 class="ask">${esc(C.ask[m.topic])}</h2><h2 class="ask still">Which one pays double?</h2><div class="bids">${m.bounties.map((b, i) => `<button type="button" class="quiet" id="bid${i}"><b>${pays(b)}</b><span>${esc(askText(b))}</span><span class="votes"></span></button>`).join("")}</div>`);
+  const cast = (p) => { document.querySelector(`.votes [data-v="${p}"]`)?.remove(); $("bid" + votes[p])?.querySelector(".votes").insertAdjacentHTML("beforeend", `<span data-v="${p}">${av(p, 28, R.isKing(m, p))}</span>`); };
+  sign(question('<p class="do">Tap the one that pays double</p>'), flags({ attr: (i) => `id="bid${i}"`, more: () => '<span class="votes"></span>' }));
+  hand();
   m.bounties.forEach((_, i) => $("bid" + i).addEventListener("click", () => { votes[me] = i; cast(me); m.bounties.forEach((_, j) => $("bid" + j).setAttribute("aria-pressed", j === i)); waiting?.(); }));
   for (const p in times) wait(Math.min(times[p], 900 + 350 * p)).then(() => cast(+p));
   await done;
@@ -702,7 +730,7 @@ async function bidding() {
   for (const p of votes.keys()) if (votes[p] !== null) cast(p);
   await wait(900);
   const won = R.auction(m, votes);
-  await moment({ cls: "gold", art: ICONS.auction, title: askText(m.bounties[won]), html: pics("", num("×2"), ICONS.go, num(pays(m.bounties[won]))), ms: 3000 });
+  await moment({ art: "auction", title: askText(m.bounties[won]), html: pics("", num("×2"), GO, num(pays(m.bounties[won]))), ms: 3000 });
 }
 async function round() {
   save();
@@ -711,14 +739,15 @@ async function round() {
   R.startRound(m, C.lists);
   list = C.lists[m.topic];
   const words = kinds.map((s) => B.know(m, list, s)), everyone = m.score.map((_, p) => p), crowd = R.crowd(m), mineK = m.kings.find((k) => k.p === me);
-  panel(`<h2 class="ask">${mineK ? "You're the king" : `${kings()} ${m.kings.length > 1 ? "are" : "is"} on the throne`}</h2>`);
+  raise();
   draw();
   await wait(700);
   await news(mineK);
   if (m.twist === "strike") {
     const n = R.hunts(m), mine = [], done = clock(R.N.writeSecs, lockTimes(everyone, R.N.writeSecs));
-    if (mineK) askWords(mine, n, "Someone's hiding this", "Throw", mineK);
-    else askWords(mine, 1, "Your secret answer", "Hide it", true);
+    sign(question());
+    if (mineK) askWords(mine, n, "Someone's hiding this", "Throw");
+    else askWords(mine, 1, "Your secret answer", "Hide it");
     await done;
     const hides = crowd.map((p) => ({ p, i: p === me ? mine[0] ?? null : B.hide(m, null, list, words[p], kinds[p]) })), thrown = m.kings.map((k) => (k.p === me ? mine : B.hunt(m, k, list, words[k.p], kinds[k.p])));
     theatre(true);
@@ -759,22 +788,22 @@ async function hunt(words, everyone, crowd, mineK) {
   stage = 0; thrownAt = {}; typing = true; draw();
   for (const k of m.kings) if (k.p !== me) { R.hide(m, k, list, B.hide(m, k, list, words[k.p], kinds[k.p])); if (tale) k.clue = B.clue(m, R.clues(m, k, list)); }
   const secs = Math.max(...m.kings.map((k) => R.hideSecs(m, k))), ready = Object.fromEntries(m.kings.filter((k) => k.p !== me).map((k) => [k.p, (0.4 + 0.3 * Math.random()) * R.hideSecs(m, k) * 1000 * pace]));
-  const first = clock(mineK ? R.hideSecs(m, mineK) : secs, ready, true, "time", !mineK);
-  if (mineK) askHide(mineK, move, () => { if (tale) askClue(mineK, move); else { panel(hiding(move)); waiting?.(); } });
+  const first = clock(mineK ? R.hideSecs(m, mineK) : secs, ready, true, !mineK);
+  if (mineK) askHide(mineK, move, () => { if (tale) askClue(mineK, move); else { sign(question(hiding(move)), flags({ k: mineK })); hand(); waiting?.(); } });
   else askIdeas(ideas);
   await first;
   typing = false; unready(); draw();
   if (mineK) {
-    $("panel").inert = true;   // the word is in, or was drawn for them: the box stays shut until the traps
+    $("hand").inert = true;   // the word is in, or was drawn for them: the box stays shut until the traps
     R.hide(m, mineK, list, move.answer ?? null);
     move.answer = mineK.answer;
     if (tale) mineK.clue = move.clue || B.clue(m, R.clues(m, mineK, list));
   }
-  if (tale) for (const k of m.kings) await moment({ cls: "gold", art: who(k.p, 96, true), title: `"${clueText(k.clue)}"`, ms: m.kings.length > 1 ? 2600 : 3200 });
-  else await shout(mineK ? "They throw now" : "Throw now", pics("", R.stages(m) ? ICONS.eye : ICONS.blind, num(R.stages(m) ? "Hints coming" : "No hints")), true, 1500);
+  if (tale) for (const k of m.kings) { const b = bubble(k.p, clueText(k.clue), "royal"); await wait(m.kings.length > 1 ? 2600 : 3200); b.remove(); }
+  else await shout(mineK ? "They throw now" : "Throw now", pics("", ic(R.stages(m) ? "hint" : "nohint"), num(R.stages(m) ? "Hints coming" : "No hints")), true, 1500);
   const plans = Object.fromEntries(crowd.filter((p) => p !== me).map((p) => [p, B.plan(m, m.throws, kinds[p])]));
   const half = $("word")?.value;   // a word still being typed isn't lost
-  $("panel").inert = false;
+  $("hand").inert = false;
   if (mineK) askTrap(mineK, move); else if (tale) askCall(draft, ideas); else askThrows(draft, ideas);
   if (!mineK && half) { $("word").value = half; $("word").dispatchEvent(new Event("input")); }
   await volley(plans, draft, move, mineK);
@@ -793,15 +822,15 @@ async function hunt(words, everyone, crowd, mineK) {
 function about(p) {
   const k = m.kings.find((x) => x.p === p), rows = [], row = (big, text, off = false) => rows.push(`<li${off ? ' class="off"' : ""}><b>${big}</b><span>${esc(text)}</span></li>`);
   if (k) {
-    if (k.reign) row(ICONS.crown, `${k.reign} round${k.reign > 1 ? "s" : ""} survived`);
-    for (const c of k.curses) row(ICONS[c.id], c.id === "letter" ? `No ${caps(k.banned.length ? k.banned : c.letters)}` : CURSES[c.id](c));
-    if (p === me && k.perk) row(PERKS[k.perk][0], perkText(k));
+    if (k.reign) row(ic("crown"), `${k.reign} round${k.reign > 1 ? "s" : ""} survived`);
+    for (const c of k.curses) row(ic(c.id), c.id === "letter" ? `No ${caps(k.banned.length ? k.banned : c.letters)}` : CURSES[c.id](c));
+    if (p === me && k.perk) row(ic(k.perk), perkText(k));
   }
-  if (p === me && !k && m.quests?.[me]) row("+" + pt(R.N.quest * R.worth(m)), QUESTS[m.quests[me]]);
-  if (m.low?.includes(p) && !k) row("+" + pt(R.N.slayer * R.worth(m)), "Guess the king as they fall");
-  if (m.under[p]) row("+" + pt(m.under[p] * R.worth(m)), "Every word");
-  for (const u of m.upgrades[p]) row("+" + pt(R.UPGRADES[u.id].more * R.worth(m)), `${UPS[u.id][0](u.x)}${k ? ", off as king" : ""}`, !!k);   // an upgrade rests while its player is king
-  if (!rows.length) row(ICONS.up, "No upgrades yet");
+  if (p === me && !k && m.quests?.[me]) row(ic("quest") + "+" + pt(R.N.quest * R.worth(m)), QUESTS[m.quests[me]]);
+  if (m.low?.includes(p) && !k) row(ic("slayer") + "+" + pt(R.N.slayer * R.worth(m)), "Guess the king as they fall");
+  if (m.under[p]) row(ic("underdog") + "+" + pt(m.under[p] * R.worth(m)), "Every word");
+  for (const u of m.upgrades[p]) row(ic(u.id) + "+" + pt(R.UPGRADES[u.id].more * R.worth(m)), `${UPS[u.id](u.x)}${k ? ", off as king" : ""}`, !!k);   // an upgrade rests while its player is king
+  if (!rows.length) row(ic("upgrade"), "No upgrades yet");
   $("about")?.remove();
   $("game").insertAdjacentHTML("beforeend", `<div id="about"><div role="dialog" aria-label="About ${esc(name(p, true))}"><header>${av(p, 56, !!k)}<h2>${esc(name(p))}</h2>${moving ? "" : `<b class="num">${pt(m.score[p])}</b>`}</header>${k && !moving ? plate(k) : ""}<ul>${rows.join("")}</ul><button id="close">Close</button></div></div>`);
   $("about").addEventListener("click", (e) => { if (e.target.id === "about" || e.target.id === "close") $("about").remove(); });
@@ -820,8 +849,10 @@ async function opener() {
   const n = R.N.wheel, two = R.thrones(m.score.length) > 1, at = (v, r) => { const a = v / n * 2 * Math.PI; return `left:${50 + r * Math.sin(a)}%;top:${50 - r * Math.cos(a)}%`; };
   moving = true;   // there are no thrones to draw yet
   $("round").innerHTML = $("mine").innerHTML = "";
-  $("stage").innerHTML = `${ARENA}<div id="cast"><div id="wheel"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="80" fill="#93306a" ${L}/><circle cx="100" cy="100" r="50" fill="#ffc22e" ${L}/>${rep(n, (i) => `<path d="M100 ${i % 5 ? 26 : 23}v${i % 5 ? 4 : 10}" transform="rotate(${i / n * 360} 100 100)" stroke="#fff1d6" stroke-width="${i % 5 ? 1.2 : 2.4}"/>`)}</svg>${[n, n / 4, n / 2, n * 3 / 4].map((v) => `<b class="num" style="${at(v, 30)}">${v}</b>`).join("")}<b id="middle">?</b><i class="hand" id="hand"></i></div></div>`;
-  panel(`<div class="ask"><h2>Pick a number, ${two ? "the closest two get crowns" : "closest gets the crown"}</h2></div><div class="pickn"><input type="range" id="pickn" min="1" max="${n}" aria-label="Your number"><button id="lock">Lock in</button></div>`);
+  draw();
+  $("cast").innerHTML = `<div id="wheel"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="80" fill="#93306a" ${L}/><circle cx="100" cy="100" r="50" fill="#ffc22e" ${L}/>${rep(n, (i) => `<path d="M100 ${i % 5 ? 26 : 23}v${i % 5 ? 4 : 10}" transform="rotate(${i / n * 360} 100 100)" stroke="#fff1d6" stroke-width="${i % 5 ? 1.2 : 2.4}"/>`)}</svg>${[n, n / 4, n / 2, n * 3 / 4].map((v) => `<b class="num" style="${at(v, 30)}">${v}</b>`).join("")}<b id="middle">?</b><i class="arrow" id="arrow"></i></div>`;
+  sign(`<h2 class="ask">Pick a number, ${two ? "the closest two get crowns" : "closest gets the crown"}</h2>`);
+  hand(`<div class="pickn"><input type="range" id="pickn" min="1" max="${n}" aria-label="Your number"><button id="lock">Lock in</button></div>`);
   let mine = 1 + Math.floor(Math.random() * n), locked = false;
   const mark = (p, v, cls = "") => $("wheel").insertAdjacentHTML("beforeend", `<div class="mark ${cls}" id="mark${p}" style="${at(v, 45)}">${av(p, 34)}</div>`);
   const show = (v) => { if (locked) return; mine = v; $("pickn").value = v; $("middle").textContent = v; $("mark" + me)?.remove(); mark(me, v, "me"); };
@@ -833,45 +864,46 @@ async function opener() {
   await done;
   locked = true;
   const picks = m.score.map((_, p) => (p === me ? mine : B.wheel(m))), won = R.spin(m, picks);
-  panel("");
+  hand();
   $("middle").textContent = "";
   picks.forEach((v, p) => { if (p !== me) mark(p, v); });
   await wait(1100);
-  $("hand").classList.add("on");
-  if (!STILL) $("hand").animate([{ transform: "rotate(0)" }, { transform: `rotate(${3 * 360 + won.at / n * 360}deg)` }], { duration: 4200, fill: "forwards", easing: "cubic-bezier(.12,.6,.1,1)" });
-  else $("hand").style.transform = `rotate(${won.at / n * 360}deg)`;
+  $("arrow").classList.add("on");
+  if (!STILL) $("arrow").animate([{ transform: "rotate(0)" }, { transform: `rotate(${3 * 360 + won.at / n * 360}deg)` }], { duration: 4200, fill: "forwards", easing: "cubic-bezier(.12,.6,.1,1)" });
+  else $("arrow").style.transform = `rotate(${won.at / n * 360}deg)`;
   await wait(4500);
   $("middle").textContent = won.at;
   const best = m.kings.map((k) => k.p);
   for (const p of best) $("mark" + p).classList.add("won");
   await wait(900);
   await shout(`${both(best)} ${best.length > 1 || best[0] === me ? "take" : "takes"} the ${best.length > 1 ? "crowns" : "crown"}`, pics("", ...best.map((p) => who(p, 48, true) + num(picks[p]))), true, 2800);
-  $("stage").innerHTML = ""; moving = false;
+  moving = false;
 }
 async function match() {
   live++; moving = false; tapped = null; before = { throws: 1 }; bans = {}; seen.clear(); typing = false;
-  $("game").classList.remove("show"); $("moment")?.remove(); $("about")?.remove();
-  $("lobby").hidden = true; $("game").hidden = false; $("stage").innerHTML = ""; $("sheet")?.remove();
+  $("splash")?.remove(); $("about")?.remove();
+  $("lobby").hidden = true; $("game").hidden = false; $("stage").innerHTML = ""; $("hand").inert = false; fuse(); raise();
   if (!m.kings.length) { save(); await opener(); }
   while (!R.matchOver(m)) await round();
   const top = Math.max(...m.score), winners = m.score.flatMap((s, p) => (s === top ? [name(p)] : []));
   draw();
-  sheet(`<h2>${esc(winners.join(" and "))} ${winners.length > 1 || winners[0] === "You" ? "win" : "wins"} with ${pt(top)}</h2><ol class="tally">${ranked().map((p) => `<li class="${p === me ? "me" : ""}">${av(p, 40, R.isKing(m, p))}<span>${esc(name(p))}</span><span class="sum">${pt(m.score[p])}</span></li>`).join("")}</ol><button id="again">Back to the lobby</button>`);
+  sign(`<h2 class="ask">${esc(winners.join(" and "))} ${winners.length > 1 || winners[0] === "You" ? "win" : "wins"} with ${pt(top)}</h2><ol class="tally">${ranked().map((p) => `<li class="${p === me ? "me" : ""}">${av(p, 40, R.isKing(m, p))}<span>${esc(name(p))}</span><span class="sum">${pt(m.score[p])}</span></li>`).join("")}</ol>`, "", "tall");
+  hand('<button id="again">Back to the lobby</button>');
   $("again").addEventListener("click", lobby);
 }
 
 // --- how to play: a slideshow, before the first match and behind the ? on every screen. The clock keeps running behind it. ---
 const plus = (n) => num("+" + pt(n)), king = (size = 92) => mug(3, size, true), rows = (...r) => r.map((x) => `<div class="pics">${x.join("")}</div>`).join("");
 const SLIDES = [   // one line each, and a picture of it
-  ["The king hides an answer", () => rows([wd("Name a pizza topping")], [king(), ICONS.go, wd("?")])],
+  ["The king hides an answer", () => rows([wd("Name a pizza topping")], [king(), GO, wd("?")])],
   ["Everyone else throws words to hurt the king", () => rows([mug(0, 64), wd("bacon"), num("-50", "bad")], [mug(5, 64), wd("olives"), num("-50", "bad")]) + '<div class="hp"><i style="width:55%"></i></div>'],
   ["Guess the king's answer for way more", () => rows([king(72), boxes("p____")], [mug(0, 72), wd("pesto"), num("+" + pt(R.N.crit[2] + 1), "good")])],
-  ["Kings earn more each round, but give more hints", () => rows(...["?", "_____", "p____"].map((x, i) => [ICONS.crown, num(i + 1), num("+" + pt(R.N.stay[i]), "good"), i ? boxes(x) : wd(x)]))],
-  ["Bounties pay extra, but a trapped one pays the king too", () => rows([num("+" + pt(R.N.small[0])), wd("Starts with P")], [num("+" + pt(R.N.big[0])), wd("Two words"), ICONS.trap], [ICONS.go, king(64), num("+" + pt(R.N.trap[0]), "good")])],
-  ["No health left? Whoever guessed the king takes over", () => '<div class="hp"><i style="width:0"></i></div>' + rows([king(), ICONS.go, mug(0, 92, true)])],
-  ["Nobody guessed? Last place takes over", () => rows([mug(12, 64), num("900")], [mug(7, 64), num("650")], [mug(0, 64, true), num("200"), ICONS.go, ICONS.crown])],
-  ["After each round, power up or curse the king", () => rows([ICONS.up, plus(1), wd("Common")], [ICONS.letter, wd("No A, I, R"), king(56)])],
-  ["The last round counts double, most points wins", () => rows([num("×2"), ICONS.last], [mug(0, 92, true), plus(R.N.finale)])]
+  ["Kings earn more each round, but give more hints", () => rows(...["?", "_____", "p____"].map((x, i) => [ic("crown"), num(i + 1), num("+" + pt(R.N.stay[i]), "good"), i ? boxes(x) : wd(x)]))],
+  ["Bounties pay extra, but a trapped one pays the king too", () => rows([num("+" + pt(R.N.small[0])), wd("Starts with P")], [num("+" + pt(R.N.big[0])), wd("Two words"), ic("trap")], [GO, king(64), num("+" + pt(R.N.trap[0]), "good")])],
+  ["No health left? Whoever guessed the king takes over", () => '<div class="hp"><i style="width:0"></i></div>' + rows([king(), GO, mug(0, 92, true)])],
+  ["Nobody guessed? Last place takes over", () => rows([mug(12, 64), num("900")], [mug(7, 64), num("650")], [mug(0, 64, true), num("200"), GO, ic("crown")])],
+  ["After each round, power up or curse the king", () => rows([ic("upgrade"), plus(1), wd("Common")], [ic("letter"), wd("No A, I, R"), king(56)])],
+  ["The last round counts double, most points wins", () => rows([num("×2"), ic("last")], [mug(0, 92, true), plus(R.N.finale)])]
 ];
 function slides(then = null) {
   if ($("help")) return;
@@ -896,8 +928,8 @@ document.querySelectorAll(".ask-help").forEach((b) => b.addEventListener("click"
 let mascot = 0;
 function lobby() {
   live++; m = null; save();
-  for (const id of ["sheet", "moment", "about"]) $(id)?.remove();
-  $("game").classList.remove("show"); $("game").hidden = true; $("lobby").hidden = false;
+  for (const id of ["splash", "about"]) $(id)?.remove();
+  $("game").hidden = true; $("lobby").hidden = false;
   $("seed").value = 1 + Math.floor(Math.random() * 999999);
 }
 function choose(i) {
@@ -905,7 +937,7 @@ function choose(i) {
   document.querySelectorAll("#pick button").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
   $("face").style.cssText = `--c:${i % 5};--r:${Math.floor(i / 5)}`;
 }
-document.querySelector(".poster").insertAdjacentHTML("afterbegin", ARENA);
+document.querySelector(".poster").insertAdjacentHTML("afterbegin", '<img src="art/arena.svg" alt="">');
 $("pick").innerHTML = NAMES.map((n, i) => `<button type="button"><i class="av" style="--c:${i % 5};--r:${Math.floor(i / 5)}"></i>${n}</button>`).join("");
 document.querySelectorAll("#pick button").forEach((b, i) => b.addEventListener("click", () => choose(i)));
 $("players").innerHTML = Array.from({ length: R.N.players[1] - R.N.players[0] + 1 }, (_, i) => { const n = i + R.N.players[0]; return `<option value="${n}"${n === 8 ? " selected" : ""}>${n}${R.thrones(n) > 1 ? ", 2 kings" : ""}`; }).join("");
@@ -923,7 +955,6 @@ function begin() {
 }
 $("go").addEventListener("click", () => { if ($("learn").checked) slides(begin); else begin(); });
 let raf = 0;
-// The stage is whatever the panel leaves, so it is drawn again when its size changes.
 new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const st = $("stage"); if (m?.kings.length && !moving && !$("game").hidden && (st.clientWidth !== spots.W || st.clientHeight !== spots.H)) draw(); }); }).observe($("stage"));
 
 // A new version of this page picks the match up from the start of its round.

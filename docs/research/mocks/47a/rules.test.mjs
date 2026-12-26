@@ -176,6 +176,14 @@ test("words the crowd doubles up on pay the king 1 each, 2 at most", () => {
   }
 });
 
+test("nobody throws a word: betting that no word will match doesn't pay, and nothing else about the throws does", () => {
+  const m = start(4), k = m.kings[0];
+  R.perk(m, k, "bet", false);
+  R.hide(m, k, LIST, at("apple"));
+  R.land(m, LIST, R.crowd(m).map((p) => ({ p, is: [], calls: [] })));
+  assert.deepEqual([k.betPts, k.copyPts, k.trapPts], [0, 0, 0]);
+});
+
 test("the bet perk: 4 for calling right whether enough of the crowd throws the same word", () => {
   assert.deepEqual([3, 6, 7, 9, 12, 13, 16].map((n) => R.alike(start(n))), [2, 2, 3, 3, 3, 4, 4]);   // the crowd is the players without the kings
   for (const [bet, same, pay] of [[true, 3, 4], [true, 2, 0], [false, 3, 0], [false, 2, 4]]) {

@@ -331,7 +331,7 @@ globalThis.Overthrown = (() => {
     const matched = [...new Set(thrown)].filter((i) => thrown.indexOf(i) !== thrown.lastIndexOf(i)).length;
     for (const [j, k] of m.kings.entries()) {
       k.copyPts = x * Math.min(N.copy[1], N.copy[0] * matched);
-      k.betPts = k.perk === "bet" && k.bet === thrown.some((i) => thrown.filter((o) => o === i).length >= alike(m)) ? N.bet * x : 0;
+      k.betPts = k.perk === "bet" && thrown.length && k.bet === thrown.some((i) => thrown.filter((o) => o === i).length >= alike(m)) ? N.bet * x : 0;
       k.foolPts = Math.min(out.filter((e) => e.calls[j] === false).length * N.call, N.fooled) * x;
       k.kept = k.health ? by(N.stay, k.reign) * x : 0;
       k.won = k.found ? 0 : stake(m, k, list) * x;
