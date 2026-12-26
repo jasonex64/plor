@@ -76,15 +76,15 @@ const missesOf = async (client: PoolClient, userId: string) =>
   (await client.query<{ n: number }>("select count(*)::int as n from private.missed_answer where user_id = $1", [userId])).rows[0].n;
 
 describe("a player's run on a clock as plor_app", () => {
-  it("starts with 20 seconds, adds each tier's time less 5% an answer, ignores repeats and misses, never goes back, and Finish ends it", async () => {
+  it("starts with 3 minutes, adds each tier's time less 5% an answer, ignores repeats and misses, never goes back, and Finish ends it", async () => {
     await onClockDay(async ({ client, today, day }) => {
       const userId = await newPlayer(client);
       expect(await clockState(client, userId)).toMatchObject({ format: 4, status: "not_started", question: null, answers: [], missed: null });
 
       const started = await startClock(client, userId);
       expect(started).toMatchObject({ status: "in_progress", total: 3, question: { index: 0, prompt: "Name an animal" }, points: 0, missed: null });
-      expect(started.msLeft).toBeGreaterThan(19000);
-      expect(started.msLeft).toBeLessThanOrEqual(20000);
+      expect(started.msLeft).toBeGreaterThan(179000);
+      expect(started.msLeft).toBeLessThanOrEqual(180000);
       // The state holds no later prompt and no answer, before or after the player's own.
       expect(JSON.stringify(started)).not.toMatch(/fruit|color|fish|horse/);
 
@@ -92,8 +92,8 @@ describe("a player's run on a clock as plor_app", () => {
       const dog = await answerClockRun(client, userId, 0, "Dog");
       expect(dog).toMatchObject({ notInList: false, repeat: false });
       expect(dog.run.answers).toEqual([{ index: 0, answer: { id: name("dog", 0), name: "dog" }, tier: "common", addedMs: 3000, points: 10 }]);
-      expect(dog.run.msLeft).toBeGreaterThan(22000);
-      expect(dog.run.msLeft).toBeLessThanOrEqual(23000);
+      expect(dog.run.msLeft).toBeGreaterThan(182000);
+      expect(dog.run.msLeft).toBeLessThanOrEqual(183000);
 
       const cat = await answerClockRun(client, userId, 0, "cat");
       expect(cat.run.answers[1]).toMatchObject({ tier: "uncommon", addedMs: 4750, points: 25 });
@@ -163,10 +163,10 @@ describe("a player's run on a clock as plor_app", () => {
       const userId = await newPlayer(client);
       await startClock(client, userId);
       await answerClockRun(client, userId, 0, "dog");
-      // 20 s + 3 s of the answer: 21 s gone leaves 2 s, so the run is live and takes one more answer, which adds 4.75 s.
-      await startedAgo(client, "run", "user_id", userId, "21 seconds");
+      // 180 s + 3 s of the answer: 181 s gone leaves 2 s, so the run is live and takes one more answer, which adds 4.75 s.
+      await startedAgo(client, "run", "user_id", userId, "181 seconds");
       expect((await answerClockRun(client, userId, 0, "cat")).run).toMatchObject({ status: "in_progress", points: 35 });
-      // 7.75 s of ends the clock at 27.75 s; 8 more gone passes it.
+      // 7.75 s of ends the clock at 187.75 s; 8 more gone passes it.
       await startedAgo(client, "run", "user_id", userId, "8 seconds");
       const before = await missesOf(client, userId);
       const late = await answerClockRun(client, userId, 0, "horde");
@@ -213,7 +213,7 @@ describe("a guest's run on a clock as plor_app", () => {
     await onClockDay(async ({ client }) => {
       const hash = newHash();
       await startGuestClockRun(client, hash);
-      await startedAgo(client, "guest_run", "token_hash", hash, "21 seconds");
+      await startedAgo(client, "guest_run", "token_hash", hash, "181 seconds");
       expect((await answerGuestClock(client, hash, 0, "dog")).run).toMatchObject({ status: "over", answers: [], msLeft: null });
     });
   });

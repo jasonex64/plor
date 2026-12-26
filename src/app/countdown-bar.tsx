@@ -9,7 +9,7 @@ import type { CSSProperties } from "react";
 import { useCountdown } from "./countdown";
 import styles from "./countdown-bar.module.css";
 
-// The bar runs from the time left when this showed, as the run doesn't carry a whole round's length and the 20 seconds
+// The bar runs from the time left when this showed, as the run doesn't carry a whole round's length and the starting times
 // have one home, the database (DECISIONS.md, Config and tunables); a resumed one's bar starts full. Callers key it by
 // the state the server sent, so a retry restarts the count from the server's own time left.
 // The share of the bar left is also the row's --left, and data-low marks the last seconds, for a game's own look to draw
