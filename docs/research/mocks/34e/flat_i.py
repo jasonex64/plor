@@ -221,4 +221,4 @@ frame(50, [hair(8, 1.500, G), band([N, T, M, T, N, T, M, T, N, T, M, T, N], 7), 
  corner('tl', 43, 27, tlb, 7, 5), corner('tr', 43, 27, flip(43, tlb), 7, 5), corner('bl', 45, 25, biplane, 5, 6), corner('br', 45, 25, flip(45, biplane), 5, 6), mid('top', 73, 29, ship, 9), mid('bottom', 76, 27, comp, 7)])
 if __name__=='__main__':
     from kit import build
-    build('F8',126,[FRAMES[n] for n in sorted(FRAMES)],'15 of the 50 named by GPT')
+    build('N1',126,[FRAMES[n] for n in sorted(FRAMES)],'15 of the 50 named by GPT')
