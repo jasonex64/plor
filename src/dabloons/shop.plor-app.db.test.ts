@@ -9,7 +9,7 @@ import { getPlayer } from "@/friends/players";
 import { getMe } from "@/game/me";
 import { GAME, OVERALL } from "@/platform/game";
 import { collectDabloons } from "./dabloons";
-import { FOUNDER_FRAME, FRAMES, type FrameId } from "./frames";
+import { FRAMES, type FrameId } from "./frames";
 import { buyFrame, getShop, wearFrame } from "./shop";
 import { localStack } from "../../scripts/slot.ts";
 
@@ -117,21 +117,23 @@ describe("buying a frame", () => {
 // 34h: the founder's frame is a row that cost nothing, as the migration writes it.
 describe("the founder's frame", () => {
   it("is never sold, whatever the player has", async () => {
-    const { id } = await player(priceOf(FOUNDER_FRAME));
-    await expect(buyFrame(app, id, FOUNDER_FRAME)).rejects.toMatchObject({ code: "frame_not_offered" });
+    const { id } = await player(priceOf("founder"));
+    await expect(buyFrame(app, id, "founder")).rejects.toMatchObject({ code: "frame_not_offered" });
+    // 34k: nor is Knitted scarf, the other special frame.
+    await expect(buyFrame(app, id, "knittedscarf")).rejects.toMatchObject({ code: "frame_not_offered" });
     expect((await getShop(app, id)).owned).toEqual([]);
   });
 
   it("given for nothing, takes nothing off the balance and is worn like any other", async () => {
     const { id } = await player(40);
-    await admin.query("insert into private.dabloon_purchase (user_id, frame, price) values ($1, $2, 0)", [id, FOUNDER_FRAME]);
-    expect(await getShop(app, id)).toMatchObject({ balance: 40, owned: [FOUNDER_FRAME], worn: null });
-    expect((await wearFrame(app, id, FOUNDER_FRAME)).worn).toBe(FOUNDER_FRAME);
+    await admin.query("insert into private.dabloon_purchase (user_id, frame, price) values ($1, $2, 0)", [id, "founder"]);
+    expect(await getShop(app, id)).toMatchObject({ balance: 40, owned: ["founder"], worn: null });
+    expect((await wearFrame(app, id, "founder")).worn).toBe("founder");
   });
 
   it("is not worn by a player it was not given to", async () => {
     const { id } = await player(0);
-    await expect(wearFrame(app, id, FOUNDER_FRAME)).rejects.toMatchObject({ code: "frame_not_owned" });
+    await expect(wearFrame(app, id, "founder")).rejects.toMatchObject({ code: "frame_not_owned" });
   });
 });
 

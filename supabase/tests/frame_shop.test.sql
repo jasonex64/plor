@@ -6,7 +6,7 @@ begin;
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000034b1', 's1@example.test'),
@@ -24,6 +24,10 @@ select throws_ok($$insert into private.dabloon_purchase (user_id, frame, price)
 -- 34h: but the founder's frame, which is given.
 select lives_ok($$insert into private.dabloon_purchase (user_id, frame, price)
   values ('00000000-0000-0000-0000-0000000034b2', 'founder', 0)$$, 'the founder''s frame costs nothing');
+select lives_ok($$insert into private.dabloon_purchase (user_id, frame, price)
+  values ('00000000-0000-0000-0000-0000000034b2', 'knittedscarf', 0)$$, 'nor does Knitted scarf, the other special frame');
+select throws_ok($$insert into private.dabloon_purchase (user_id, frame, price)
+  values ('00000000-0000-0000-0000-0000000034b2', 'gilded', 0)$$, '23514', null, 'a frame that is not special is never free');
 select throws_ok($$insert into private.dabloon_purchase (user_id, frame, price)
   values ('00000000-0000-0000-0000-0000000034b1', 'founder', -1)$$, '23514', null, 'and nothing costs less');
 select lives_ok($$update private.profile set frame = 'ticket' where user_id = '00000000-0000-0000-0000-0000000034b1'$$,
