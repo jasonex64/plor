@@ -224,6 +224,64 @@
 
 /* The bands (the mock's .zone): a lit strip a tier, amber, teal and red, its name and its stretch of the scale at its
    top and its stations under them. They share what is left of the set's height. */
+/* The presets (radio.tsx; 44e, this ticket's judgement of "a score somewhere"): a row of the set's buttons, one a
+   question. A question played, and the one in play, is lit in its own first colour (.channel, below); one not reached
+   is unlit glass. The one in play wears the brass of the set's rim. */
+.presets {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preset {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 2px solid #0000;
+  border-radius: 10px;
+  background: linear-gradient(var(--c-lit), var(--c)) var(--c);
+  color: var(--radio-dark);
+  font-size: var(--text-note);
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.preset b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--radio-dark);
+  color: #ffe9bf;
+  font-family: var(--radio-display);
+  font-weight: 400;
+}
+
+.preset[data-state="on"] {
+  border-color: var(--radio-brass);
+  box-shadow: 0 0 0 2px var(--radio-cabinet) inset;
+}
+
+.preset[data-state="ahead"] {
+  background: var(--radio-glass);
+  border-color: #ffcf8a33;
+}
+
+.preset[data-state="ahead"] b {
+  background: none;
+  border: 2px solid #ffcf8a66;
+  color: var(--radio-glow);
+}
+
 .bands {
   flex: 1;
   display: flex;

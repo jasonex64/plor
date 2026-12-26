@@ -61,6 +61,11 @@ const rareInLine = (page: Page) =>
     });
 // The fills of the three bands, top to bottom.
 const bandFills = (page: Page) => look(page).locator('[data-radio="set"] li[data-tier]:not([data-radio])').evaluateAll((bands) => bands.map((el) => getComputedStyle(el).backgroundColor));
+// The set's presets, one a question: its state and what it says (44e).
+const presets = (page: Page) =>
+  look(page)
+    .locator('[data-radio="presets"] > li')
+    .evaluateAll((items) => items.map((el) => `${el.getAttribute("data-state")}: ${(el as HTMLElement).innerText.replace(/\s+/g, " ").trim()}`));
 // The set, and whether its dial and its needle have an animation of their own: the change of station.
 const radioSet = (page: Page) => look(page).locator('[data-radio="set"]');
 const retuning = (page: Page) =>
@@ -258,6 +263,9 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
 
   // Next question: the bands clear, the question's own; the step stays, the run's own.
   const first = await bandFills(page);
+  // The presets: the question in play builds as it is answered, the ones after it are unlit (the human, 2026-12-26:
+  // "it keeps a score somewhere of what the previous questions got u score wise and number of hits").
+  expect(await presets(page)).toEqual(["on: Question 1 145 pts 6 hits", "ahead: Question 2 not reached", "ahead: Question 3 not reached"]);
   // While the server is still answering, the question being left changes no station (the 44d review's finding).
   let answer = () => {};
   const held = new Promise<void>((done) => (answer = done));
@@ -278,6 +286,11 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await expect(radioSet(page)).toHaveAttribute("data-retune", "true");
   expect(await retuning(page)).toEqual([true, true]);
   const second = await bandFills(page);
+  // The question left keeps its score on its preset, in its own colour, not the new question's.
+  expect(await presets(page)).toEqual(["played: Question 1 145 pts 6 hits", "on: Question 2 0 pts 0 hits", "ahead: Question 3 not reached"]);
+  const lit = (nth: number) => look(page).locator('[data-radio="presets"] > li').nth(nth).evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await lit(0)).toBe(first[0]);
+  expect(await lit(1)).toBe(second[0]);
   expect(new Set([...first, ...second]).size).toBe(6);
   for (const [text, points] of [["apple", 155], ["banana", 165]] as const) {
     await say(page, text);
@@ -301,6 +314,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await expect(radioSet(page)).not.toHaveAttribute("data-retune");
   expect(await retuning(page)).toEqual([false, false]);
   expect(await bandFills(page)).toEqual(second);
+  expect(await presets(page)).toEqual(["played: Question 1 145 pts 6 hits", "on: Question 2 45 pts 3 hits", "ahead: Question 3 not reached"]);
   await say(page, "mango");
   await expect(page.getByText("215 points", { exact: true })).toBeVisible();
   expect(await step(page)).toBe("2");
