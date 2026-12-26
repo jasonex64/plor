@@ -1,7 +1,7 @@
 // What a game's own look is held to, read from the page as drawn (docs/milestones/M20-20o-game-looks.md, criteria 5 and
 // 6): every text at 4.5 to 1 against what is behind it (WCAG 2.2 1.4.3), and no decoration over what the player reads or
 // presses. A look marks itself with data-look and each free-standing decoration with an attribute of its own: Fragments' doodle
-// with data-doodle, Offbeat's album with data-album, Tilt's toy with data-toy.
+// with data-doodle and, in play, its cut paper with data-cutpaper, Offbeat's album with data-album, Tilt's toy with data-toy.
 import { expect, type Locator } from "@playwright/test";
 
 // The texts inside `look` whose contrast is under 4.5 to 1, each with its colours. A text is every text node that
@@ -101,7 +101,7 @@ export async function expectFlat(look: Locator): Promise<void> {
 // No decoration's box crosses a protected thing's (criterion 5): the look has at least one decoration on the screen,
 // so the check isn't of nothing, and each protected thing is on show. mark: the attribute the look's decorations carry.
 // And nothing is raised but what can be pressed (expectFlat).
-export async function expectUncovered(look: Locator, kept: Locator[], mark: "data-doodle" | "data-album" | "data-toy" = "data-doodle"): Promise<void> {
+export async function expectUncovered(look: Locator, kept: Locator[], mark: "data-doodle" | "data-cutpaper" | "data-album" | "data-toy" = "data-doodle"): Promise<void> {
   const decorations = look.locator(`[${mark}]`).filter({ visible: true });
   expect(await decorations.count()).toBeGreaterThan(0);
   await expectFlat(look);

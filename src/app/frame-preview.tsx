@@ -11,7 +11,7 @@ import { useBackdropClose } from "./backdrop";
 import { FrameArt, framed } from "./frame";
 import styles from "./frame-preview.module.css";
 import kit from "./kit.module.css";
-import { FrameChip, HowToGet } from "./shop";
+import { FrameChip, HowToGet } from "./frame-chips";
 
 // The made-up players a sample board has above and below the player's own row, and its points: the shop's sample row has
 // 150 (docs/research/mocks/34d/index.html), the others 30 either side of it (docs/milestones/M34-dabloons.md, 34g, Numbers).

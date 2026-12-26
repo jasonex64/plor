@@ -1,6 +1,8 @@
 import styles from "../front-hero.module.css";
-import { PlayFirst, Signed, TodayTab } from "../home";
+import { Signed } from "../home";
 import { Petals } from "../logo";
+import { PlayFirst } from "../tabs/play-first";
+import { TodayTab } from "../tabs/today";
 import { Slide } from "../slide";
 
 // The introduction is static, so it is in the served HTML before any script runs: Google's brand verification rejected

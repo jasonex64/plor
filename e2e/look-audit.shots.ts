@@ -365,7 +365,7 @@ test("the look audit: every screen, at both sizes, in each theme", async ({ brow
         await friendsBoard.getByRole("radiogroup", { name: "Period" }).getByRole("radio", { name: "Last week", exact: true }).check();
         await expect(friendsBoard.getByRole("alert")).toHaveCount(0);
       });
-      await shoot(page, look, "groups", visit(page, "/groups", seen(page.getByRole("region", { name: "Groups", exact: true }))));
+      await shoot(page, look, "groups", visit(page, "/groups", seen(page.getByRole("heading", { name: "Book Club" }))));
       await shoot(page, look, "group", visit(page, `/groups/${groupId}`, seen(page.getByRole("heading", { name: "Book Club" }))));
       await boardShots(page, look, "Group leaderboard", "group-board", [
         ["last-week-list", "Last week", false],

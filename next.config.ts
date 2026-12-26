@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   // (next.config.js "devIndicators").
   devIndicators: { position: "top-left" },
   partialPrefetching: true,
+  // Each page loads close to only its own styles: by default Turbopack merged every game's into one file that every page waited for
+  // (next.config.js "cssChunking"; docs/milestones/M46-faster-site.md).
+  experimental: { cssChunking: "graph" },
   // These routes read content files at request time, so the files must be in their server traces (next.config.js "output",
   // outputFileTracingIncludes). A day of Offbeat is built from the lists, with the bank's wording (M23 23e-1): drafted, changed and
   // approved by an admin, or filled in on the first read of a day nobody approved (src/game/fill-today.ts).

@@ -4,7 +4,6 @@
 // docs/research/mocks/33a/favorites-scribble.html): wobbly wax lines with the paper's grain, a slow soft wiggle that stops
 // under prefers-reduced-motion, muted decor, and a player's drawing in the same crayon wherever it shows. The geometry is
 // src/app/live/crayon-lines.ts; the classes are src/app/live/live.module.css.
-import localFont from "next/font/local";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Drawing } from "@/live/state";
 import {
@@ -28,14 +27,8 @@ import {
   type ObjName,
   type Stroke,
 } from "./crayon-lines";
+import { gochiHandLive, patrickHand } from "../look-fonts";
 import styles from "./live.module.css";
-
-// The mock's two fonts (docs/research/mocks/33a/favorites-scribble.html, --disp and --body): Gochi Hand, which Offbeat's
-// album has already (src/app/album.tsx), and Patrick Hand, each a file in the repo with its OFL licence beside it
-// (src/app/fonts/; SOURCES.md, Google Fonts), loaded here as the other looks load theirs, with `preload: false`
-// (node_modules/next/dist/docs/01-app/03-api-reference/02-components/font.md) so only a live page fetches them.
-const gochiHand = localFont({ src: "../fonts/GochiHand-latin.woff2", weight: "400", variable: "--font-live-display", preload: false });
-const patrickHand = localFont({ src: "../fonts/PatrickHand-latin.woff2", weight: "400", variable: "--font-live-body", preload: false });
 
 let textures: { grain: string; fibre: string } | null = null;
 // Paper tooth for the wax, and fibres for the paper: two small tiles made once
@@ -97,7 +90,7 @@ export function Paper({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div ref={sheet} className={`${gochiHand.variable} ${patrickHand.variable} ${styles.frame}`}>
+    <div ref={sheet} className={`${gochiHandLive.variable} ${patrickHand.variable} ${styles.frame}`}>
       {children}
     </div>
   );

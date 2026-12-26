@@ -17,7 +17,7 @@ import {
 import { ApiError } from "@/lib/api-client";
 
 // What Fragments says while it has no approved day (docs/milestones/M23-23f-the-switch.md, answer 70); Offbeat, on a day with no
-// puzzle, says "There's no puzzle today." (src/app/game.tsx, 23f-3b).
+// puzzle, says "There's no puzzle today." (src/app/banner.tsx, 23f-3b).
 export const PAUSED_NOTE = "Plor is being rebuilt. Back soon.";
 
 // What the player reads for each error code the API or the sign-in redirects can return.
