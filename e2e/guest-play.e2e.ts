@@ -228,16 +228,31 @@ test("the front page shows the sign-in form only at /?sign-in", async ({ page })
   await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toHaveCount(0);
 });
 
-// M27 27b (docs/milestones/M27-front-page.md): the signed-out front page is one line saying what Plor is, the day once,
-// then a tile for each game in the game's colour all over, with its emblem and name, a picture, one line, Play and How
-// to play; then "Better with friends" with the link to sign in, and when the next puzzles start. At /?sign-in the form
-// is first, above the tiles, and holds the page's one raised button (M20, answer 47).
-test("the signed-out front page is one line, the day once, a tile for each game, then friends with Sign in and the countdown", { tag: "@visual" }, async ({ page }) => {
+// M27 27b and 27c (docs/milestones/M27-front-page.md): the signed-out front page is the logo with Sign in beside it, a
+// headline and one line saying what Plor is, the day once with the time to the next puzzles, then a tile for each game
+// in the game's colour all over, with its emblem and name, a picture, one line, Play and How to play; then "Better with
+// friends" with the link to sign in beside a drawn board, and the live games. At /?sign-in the form is above the tiles
+// and holds the page's one raised button (M20, answer 47).
+test("the signed-out front page is the logo, a headline, the day once, a tile for each game, then friends with Sign in and the live games", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
-  const line = page.getByText("Plor is a small site with three daily word games.");
+  const line = page.getByText("Everyone gets the same puzzles. Play right now, no account needed.");
+  // The heading is the logo, the word read and not drawn as text; Sign in is at the right end of its line.
+  const heading = page.getByRole("heading", { level: 1, name: "Plor", exact: true });
+  const logo = heading.locator("svg[data-logo]");
+  await expect(logo).toBeVisible();
+  await expect(logo.locator("[data-petal]")).toHaveCount(3);
+  expect(await heading.locator(".site-name > span").evaluate((word) => getComputedStyle(word).fontSize)).toBe("0px");
+  const topSignIn = page.getByRole("link", { name: "Sign in", exact: true });
+  await expect(topSignIn).toHaveAttribute("href", "/?sign-in");
+  const [logoBox, signInBox] = [(await logo.boundingBox())!, (await topSignIn.boundingBox())!];
+  expect(signInBox.x).toBeGreaterThan(logoBox.x + logoBox.width);
+  expect(signInBox.y).toBeLessThan(logoBox.y + logoBox.height);
+  expect(signInBox.y + signInBox.height).toBeGreaterThan(logoBox.y);
+  await expect(page.getByText("Three word games.")).toBeVisible();
+  const live = page.getByRole("region", { name: "Friends over? Play live", exact: true });
   const tiles = [GAME, SUBSTRINGS].map((game) => [page.getByRole("region", { name: game.name, exact: true }), game] as const);
   const friends = page.getByRole("region", { name: "Better with friends", exact: true });
-  const next = page.getByRole("region", { name: "Next puzzles in", exact: true });
+  const next = page.getByRole("timer");
   const signIn = friends.getByRole("link", { name: "Sign in to see how your friends did", exact: true });
   const raised = page.locator("a[class*='primary'], button[class*='primary']").filter({ visible: true });
   const top = async (el: Locator) => (await el.boundingBox())!.y;
@@ -265,11 +280,17 @@ test("the signed-out front page is one line, the day once, a tile for each game,
   // The day is on the page once.
   await expect(page.getByText(/^\w+day \d{1,2} \w+$/)).toHaveCount(1);
   await expect(signIn).toHaveAttribute("href", "/?sign-in");
-  await expect(next.getByRole("timer")).toHaveText(/^\d{1,2}:\d\d:\d\d$/);
-  // The friends' rows are a drawing: no names, no points, nothing read out.
+  await expect(next).toHaveText(/^Next puzzles in \d{1,2}:\d\d:\d\d$/);
+  // The board beside the words is a drawing: its four rows are there, two in frames, and nothing of it is read out.
   await expect(friends.getByRole("list")).toHaveCount(0);
-  // Down the page: the line, the tiles, friends with Sign in, the countdown.
-  const order = [await top(line), await top(tiles[0][0]), await top(friends), await top(next)];
+  await expect(friends.locator("ol > li")).toHaveCount(4);
+  await expect(friends.locator("ol > li[data-frame]")).toHaveCount(2);
+  await expect(friends.locator("[aria-hidden='true'] ol")).toHaveCount(1);
+  // The live games, each with its way in, and the card to join a room.
+  await expect(live.getByRole("link", { name: "Play", exact: true })).toHaveCount(2);
+  await expect(live.getByRole("region", { name: "Join a room", exact: true })).toBeVisible();
+  // Down the page: the line, the countdown, the tiles, friends with Sign in, the live games.
+  const order = [await top(line), await top(next), await top(tiles[0][0]), await top(friends), await top(live)];
   expect(order).toEqual([...order].sort((a, b) => a - b));
   // The one raised button is the first game's Play; the other tiles' are flat and as wide.
   await expect(raised).toHaveCount(1);

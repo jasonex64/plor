@@ -1,6 +1,6 @@
 # M27 — The front page, redesigned
 
-**Status:** 27a and 27b done: mock D is the signed-out front page, reviewed, merged in #351 on the human's word (2026-12-24: "yes", to "it's ready whenever you say merge it"). Today (signed in) is unchanged; the same tiles there would be a new sub-ticket, not started.
+**Status:** 27a and 27b done (#351). 27c, the signed-out page as a landing page, is done (#400): built after the human's "looks good" to its mock and merged on their "ok go" (2026-12-25). Today (signed in) is unchanged; the same tiles there would be a new sub-ticket, not started.
 
 ## Goal
 The signed-out front page and signed-in Today get one new look whose first job is a stranger playing in one tap, chosen by the human from three mock directions before any of it is built into the app.
@@ -42,6 +42,7 @@ Where two answers meet, as Claude reads them (for the human to correct):
 ## Sub-tickets
 - **27a, three mock directions** (this approval).
 - **27b, mock D built into the signed-out front page** (below; the human, 2026-12-24: "Yes, you can build it. It looks fine for now.").
+- **27c, the signed-out page as a landing page** (below; the human, 2026-12-25, of its mock: "looks good").
 - **Later, if the human asks:** the same tiles on Today. Not started.
 
 ## 27a, the design proposed by Claude from the answers
@@ -95,6 +96,35 @@ Where two answers meet, as Claude reads them (for the human to correct):
 
 **Removes:** the three "How X works" sections and `SignInBelow`; `playText` and "Play without an account"; the `family` and `raise` props of `TodayCards`, `TodayBanner`, `ClockTodayBanner`, `FragmentsBanner`, `TiltBanner`; the signed-out half of `e2e/look-bands.e2e.ts` and of `text-size.e2e.ts`'s heading test, and `feel.e2e.ts`'s served-heading line, whose subjects are gone.
 
+## 27c, the signed-out page as a landing page
+**Who uses this:** every visitor who is not signed in. **What breaks without it:** the page shows "Plor" as a plain heading in the body font, with no logo, and reads less finished than the signed-in site.
+
+**The human's words it follows (2026-12-25, quoted):** "the website screen when you're not logged in just looks way less polished than the when you do log in. Like, the word plur doesn't even have like the watermark and the right font, and yeah, there should be like it should be more of like a little bit more landing pagey, but not like too AI landing pagey. You know what I mean?"; and, shown the mock (`docs/research/mocks/27c/`) and asked whether it was the right direction to build or what should change: "looks good".
+
+**No rounds of questions were asked** (CLAUDE.md, "Ask before designing"): the human reacts to pictures faster than to questions on this page (27a's history), so one mock was drawn from their earlier answers and they were asked about it. Their words on it are the approval.
+
+**Source:** the mock as the human saw it (`docs/research/mocks/27c/build.mjs`, `lp.css`: plor.app's own signed-out HTML and style rules, with the new parts added); DESIGN.md, "The logo" and "Without an account"; M20 answers 45 to 47 (one raised button); M32 answers 3 and 4 (the logo); M33 33e (the Live tab's tiles); M34 34d and 34e (frames round a board's row).
+
+**Assumptions (Claude's, unverified with the human):** "watermark" is the logo's mark; "looks good" covers the mock's wording (the headline and the two short lines are Claude's); the logo replaces the plain word on every signed-out page that has the shell's heading, not only `/`, since it is one heading; the link under "Better with friends" keeps 27b's words, "Sign in to see how your friends did", where the mock said "Sign in".
+
+**What it is,** down the page: the logo as the page's heading with a flat "Sign in" at the right end of its line; the headline "Three word games. New every day." over the logo's three petals, large and at 10% of the accent, and one line under it; the day and "Next puzzles in h:mm:ss" as two chips; 27b's tiles, unchanged; "Better with friends": two sentences and the link to sign in, beside a card drawn as the Leaderboard draws a board, four rows with places, faces, names and points, two of them in frames from the shop; "Friends over? Play live": one line, then the Live tab's own two tiles and its card to join a room; the footer, with "New puzzles at midnight Pacific, every day." beside its two buttons.
+
+**Plan**
+1. The logo in the shell's heading, the word read and not drawn → verify: `e2e/guest-play.e2e.ts`'s front-page test reads the heading's name "Plor", its logo with three petals, and the word at no size.
+2. The headline and line, static, in the served page → verify: `e2e/feel.e2e.ts`, "the pages' static text is served without JavaScript", and `e2e/headings-invites.e2e.ts` read the new line.
+3. Sign in beside the logo, the two chips, the board and the live games (`front-page.tsx`, `front-page.module.css`) → verify: `npm run lint` and `npm test` exit 0; the front-page test reads each.
+4. The page as a visitor sees it, at phone and desktop size, light and dark → verify: the front-page test passes at both sizes on CI; screenshots looked at.
+5. Docs: DESIGN.md, ROADMAP row, this ticket, HANDOFF → verify: `git diff --stat` lists them.
+
+**Acceptance criteria (27c)**
+- The signed-out heading is the logo, named "Plor" for screen readers, with "Sign in" to `/?sign-in` on its line. (The front-page test.)
+- The headline and line are in the served HTML. (`feel.e2e.ts`, `headings-invites.e2e.ts`.)
+- The day is on the page once and the countdown is one chip; exactly one raised button, the first unplayed game's Play, in a phone's first screen. (The front-page test.)
+- The board is a drawing: four rows, two framed, nothing of it read out. The live games' two Plays and Join a room are on the page. (The front-page test.)
+- Signed in, nothing changes. (`look.e2e.ts`, `logo.e2e.ts`, `headings-invites.e2e.ts`.)
+
+**Removes:** the "Next puzzles in" card and its "Midnight Pacific, every day." line, the friends card's blank rows with game icons (`.under`, `.face`, `.name`, `.icons`, `.clock`, `.note`, `.date` in `front-page.module.css`), and the static sentence "Plor is a small site with three daily word games…" on `/`.
+
 ## Out of scope
 - Any change to the app (27b onward).
 - Today's layout (answer 5).
@@ -108,6 +138,12 @@ Where two answers meet, as Claude reads them (for the human to correct):
 | 390 × 844, 1280 × 720 | The mock sizes | CLAUDE.md, Testing (`@visual`) |
 | "cks" | Fragments' sample | The front page's own words as built (`src/app/home.tsx`) |
 | Offbeat's sample question and its answers | Offbeat's sample | A placeholder in the mocks. The real one is a number 27b must ask the human for |
+| 2.25rem, 2.75rem; 700px | 27c: the logo's height as the signed-out heading, and from which width | `docs/research/mocks/27c/lp.css`, `.lp-logo` (36px, 44px) and its media query |
+| `clamp(2.5rem, 9vw, 4.25rem)`, 1.02, -0.01em; 30ch; 14px | 27c: the headline's size, line height and letter spacing; the line under it and its gap | The same file, `.lp-hero h1`, `.lp-sub` |
+| 28px 0 12px; 56px 0 28px | 27c: the room above and below the headline, and from 700px | The same file, `.lp-hero` |
+| 150px, 300px; 10%; -8px, 40px | 27c: the petals behind the headline, their tint and their place from the right | The same file, `.lp-mark` |
+| 28px, 44px; 1fr to 1.4fr; 32px; 36ch | 27c: the room over each band; the words beside the board; their gap; a band's line | The same file, `.lp-band`, `.lp-live`, `.lp-say` (the page's own 16px gap is taken off the first two) |
+| 412, 388, 351 | 27c: the drawn board's points | `docs/research/mocks/27c/build.mjs`, `board`; made up |
 | 640px, 900px | 27b: the page widths where tiles go two and three across | `docs/research/mocks/27a/d-tidied.html`, its two media queries |
 | 35%, 15%, 25% | 27b: the raised button's edge, a tile's other button, and it under the pointer | The same mock: `#00000059`, `#ffffff26`, `#ffffff40` |
 | 2.25rem; 30px | 27b: the tile's emblem; its name | The mock; `--text-display`, the scale's step above the mock's 1.75rem |
@@ -144,6 +180,11 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
 | Mock D: the friends card has a "Today" chip and a "you — play to join them" row | 27b: neither | The day is on the page once (the human); the row was more words on a page with "too much text" |
 | Mock D: Privacy policy and About Plor in the countdown card | 27b: they stay in the page's footer | The shell's footer already has both; a second pair would be two ways to one place |
 | Mock D: tiles with no points | 27b: a finished tile shows the visitor's own points | The card showed it before; it is their own run, not a friend's. The human's to change |
+| Mock 27c: the names mossy, quietfox, dee and points on the board | 27c: the same | 27b's review held that a made-up name would read as a real player. The human approved the mock with names; the card is hidden from screen readers and links nowhere; no player had one of the three as a username or display name on 2026-12-25 (Evidence). A later sign-up could take one: ROADMAP |
+| Mock 27c: "Sign in" under "Better with friends" | 27c: "Sign in to see how your friends did" | 27b's words say what signing in gives; the plain "Sign in" is beside the logo |
+| Mock 27c: a "Fri 25 Dec" chip on the drawn board | 27c: none | The day is on the page once, in the chip over the tiles (the human, 2026-12-24: "it should be somewhere on the screen that shows one time") |
+| DESIGN.md, the text scale: every text 30px or less (M20 answers 60 to 64) | 27c: the headline is 40px to 68px | The mock the human approved; one module, listed in `font-sizes.test.ts` beside the game screens' |
+| M32 (DESIGN.md, The logo): the signed-out front page keeps the plain word | 27c: the logo | The human, 2026-12-25: "the word plur doesn't even have like the watermark and the right font" |
 
 ## Evidence
 - The pages (private to the human): A, the desk, https://claude.ai/artifact/GFkzWwT2vhiGJFXpcgTLY2; B, the poster, https://claude.ai/artifact/RYFeNqFzvu13LbzNsTujwC; C, the shelf, https://claude.ai/artifact/9zwWZGzfFLt9dvXED3YkgS. Sources: `docs/research/mocks/27a/` (`a-desk.html`, `b-poster.html`, `c-shelf.html`, with `kit.css` and `kit.js`, which they share; the fonts are `src/app/fonts/`'s). Each page's top bar switches the page, the theme, two or three games, and a day with no puzzle; a state has a link (`#today-night-3-none`).
@@ -172,6 +213,9 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
 - 2026-12-24, 27b after the review: `npx tsc --noEmit -p .`, `npm run lint` exit 0; `npm test` 3028 passed; locally, the front page's test and "the sign-in form only at /?sign-in" 6 passed (each twice, both sizes), and `paused-note`, `buttons` and `text-size`'s front-page tests passed. CI on #351 is the check for the guest runs.
 - 2026-12-24, 27b after merging main (M30's Filled kit, M32's logo, M29, 28e): `npx tsc --noEmit -p .`, `npm run lint` exit 0; `npm test` 3454 passed; locally 41 browser tests in guest-play, paused-note, buttons, text-size, feel, look-bands, kit and logo: 35 passed, and the 6 that failed are the guest runs that need Cloudflare's bot check. The page was looked at again at both sizes in the Filled look.
 - Not done: the `reviewer` agent has not seen the mocks; the agent looked at about a third of the 42 pictures, not all; no real phone.
+- 2026-12-25, 27c: the mock, private to the human: https://claude.ai/artifact/E4tRsEsQA73A7CGR8z3Yaf. `npm run lint` exit 0; `npm test`, 93 files, 4044 passed; `npx tsc --noEmit -p .` reports only the route types `next dev` or a build writes (`PageProps`, `LayoutProps`, `RouteContext`), none in a changed file. The cloud container could not pull the local stack's images (its network refuses the registry's blob host), so no browser test ran there: CI is the check. Instead `next dev` ran with the signed-out page's `/api` reads answered by plor.app's own (recorded from its page, GET only), and the page was looked at by the agent at 1280 × 720 and 390 × 844, light and dark, at `/`, `/?sign-in` and `/live`; the front-page test's new locators were each read against it (one heading, the logo 44px tall at desktop size and 36px on a phone, the word at 0px, Sign in on the logo's line, one timer, four rows, two framed, two Plays, Join a room, the day once, one raised button ending 711px down at desktop size and 622px on a phone, after the review's fixes). The names: `select count(*) filter (where lower(username::text) in ('mossy','quietfox','dee')), count(*) filter (where lower(display_name::text) in (…)) from private.profile` on the hosted database through the connector gave 0 and 0 of 20 players.
+- 2026-12-26, 27c on CI: the first e2e run failed 4 shards on one cause, `getByLabel("Code")` in the sign-in helper (`e2e/players.ts`) and `e2e/headings-invites.e2e.ts` now also matching the front page's "Room code" field, fixed with `{ exact: true }`; the second failed one test, `e2e/offbeat-look.e2e.ts`'s count of one new font on Offbeat's screens, since the front page's live tile is in the same Gochi Hand file, fixed by signing in through a page of its own. On `2d34c9bd` every check passed: `check`, `db`, `secrets` and e2e shards 1 to 4, https://github.com/jasonex64/plor/actions/runs/51871805670, with its `e2e-videos` artifact (the front page's is `guest-play.e2e.ts`'s first test, at phone and desktop size). `db` failed once before on `src/app/api/admin/puzzles/draft/route.db.test.ts`'s `beforeAll` (10 s hook limit, a file this PR doesn't touch) and passed on its one re-run: ROADMAP.
+- 2026-12-26, 27c after `main`'s M46 (#412) and M44 44b (#414): merged in, the signed-out section read from `src/app/tabs/play-first.tsx` and the day's bands from `src/app/banner.tsx` as on `main`. `npm run lint` clean; `npm test`: 97 files, 4018 passed; `npx next build` compiled; `npm run check:client-bundle`: "CLIENT BUNDLE OK: 431 files, 5 patterns, 0 env values (none set)" and "PAGE CODE OK: 7 pages, 4 pages' own code".
 
 ## Review
 - Blocking findings and how each was fixed:
@@ -181,4 +225,5 @@ Nothing: 27a adds mock sources and this ticket and changes no code.
   - 27b: DESIGN.md still put looks' bands and Tilt's card on the front page. Fixed.
   - 27b (found by the phone run of the front page's test after the review, not by the reviewer): on a phone, "Sign in to see how your friends did" is far down the page and the form opened out of view above. Fixed: the form scrolls itself into view when it opens (`PlayFirst`, `src/app/home.tsx`); the test's `toBeInViewport` failed three times of three before and passes after.
   - 27b: nothing could fail for "Result with the visitor's own points". Fixed: both guest runs in `e2e/guest-play.e2e.ts` now read the points on the tile.
+  - 27c (reviewer, 2026-12-25), six blocking, all fixed: `e2e/look-bands.e2e.ts` would find a game look's font loaded on Today, since the signed-out page it signs in from now draws the live tiles (Today is now checked in a document of its own); the branch was behind main and no browser test had run on the build (main merged in; CI is the check, and HANDOFF said so wrongly); the day was on the page twice, in a chip on the drawn board (removed); the heading kept an empty line of about 51px under the logo (the word and logo are flex items without the shell; the headline's room is the mock's again); `styles.show` had no rule (removed); the footer's 16rem and the headline's 12px had no origin (the footer has no number now; the headline's room is the mock's; Numbers has 27c's rows).
 - Deferred to ROADMAP "Next revision": 27b's five non-blocking findings, under "From M27 27b's review".

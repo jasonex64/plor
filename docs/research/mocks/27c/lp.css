@@ -1,0 +1,28 @@
+/* M27 27c mock: only the landing page's own rules. Everything else is the site's. */
+body { margin: 0; }
+.lp { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+.lp-top { display: flex; align-items: center; justify-content: space-between; }
+.lp-logo { height: 36px; width: auto; display: block; color: var(--text); }
+.lp-top a, .lp-say a, .lp-links a { margin: 0; }
+.lp-hero { position: relative; isolation: isolate; padding: 28px 0 12px; }
+.lp-hero h1 { margin: 0; font-size: clamp(2.5rem, 9vw, 4.25rem); line-height: 1.02; font-weight: 800; letter-spacing: -0.01em; }
+.lp-sub { margin: 14px 0 0; max-width: 30ch; font-size: var(--text-subheading); color: var(--muted); }
+.lp-when { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+/* The logo's petals, large and quiet, behind the headline's right side. */
+.lp-mark { position: absolute; z-index: -1; right: -8px; top: 50%; translate: 0 -50%; width: 150px; height: 150px; fill: var(--accent); opacity: 0.1; }
+.lp-band, .lp-live { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; }
+.lp-say h2 { margin: 0 0 6px; font-size: var(--text-display); line-height: 1.15; }
+.lp-say p { margin: 0 0 12px; max-width: 36ch; color: var(--muted); }
+.lp-show h3 { margin: 0; font-size: var(--text-heading); }
+.lp-board { margin: 0; padding: 0; list-style: none; }
+.lp-name { font-weight: 700; } .lp-points { font-weight: 800; }
+.lp-foot { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: var(--text-note); }
+.lp-links { display: flex; gap: 8px; }
+@media (min-width: 700px) {
+  .lp { padding-top: 28px; gap: 20px; }
+  .lp-logo { height: 44px; }
+  .lp-hero { padding: 56px 0 28px; }
+  .lp-mark { width: 300px; height: 300px; right: 40px; }
+  .lp-band { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; margin-top: 44px; }
+  .lp-live { margin-top: 44px; }
+}

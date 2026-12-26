@@ -31,7 +31,7 @@ test("a guest's front page says there is no puzzle today", { tag: "@visual" }, a
   await expect(card.getByText(NO_PUZZLE)).toBeVisible();
   await expect(card.getByText(COUNTDOWN)).toBeVisible();
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Next puzzles in", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("timer")).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Sign in to see how your friends did", exact: true })).toBeVisible();
 });
 
