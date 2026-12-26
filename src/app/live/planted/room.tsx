@@ -191,6 +191,25 @@ function Lobby({ live, room, siteKey }: { live: Live; room: Room; siteKey: strin
       first
       side={
         <>
+          {removing && (
+            <Note>
+              <h3>Remove {removing.name}?</h3>
+              <div className={styles.row}>
+                <Btn quiet onClick={() => setRemoving(null)}>
+                  Keep
+                </Btn>
+                <Btn
+                  go
+                  onClick={() => {
+                    void room.remove(removing.id);
+                    setRemoving(null);
+                  }}
+                >
+                  Remove
+                </Btn>
+              </div>
+            </Note>
+          )}
           <Code code={live.code} onError={room.fail} />
           {hosting ? (
             <Btn go disabled={!enough} onClick={() => void room.start()}>
@@ -228,25 +247,6 @@ function Lobby({ live, room, siteKey }: { live: Live; room: Room; siteKey: strin
         </>
       }
     >
-      {removing && (
-        <Note>
-          <h3>Remove {removing.name}?</h3>
-          <div className={styles.row}>
-            <Btn quiet onClick={() => setRemoving(null)}>
-              Keep
-            </Btn>
-            <Btn
-              go
-              onClick={() => {
-                void room.remove(removing.id);
-                setRemoving(null);
-              }}
-            >
-              Remove
-            </Btn>
-          </div>
-        </Note>
-      )}
       <FrontPage>
         <Photo label="Players">
           {seats.map((player) => (
@@ -361,20 +361,15 @@ function Staff({ match, me, scores, gains }: { match: PlantedView; me: number; s
     </ul>
   );
 }
-// What each player made from the sentence under review.
-function gainsOf({ review }: PlantedView): Record<string, number> {
-  const gains: Record<string, number> = { [review!.writer]: review!.got };
-  for (const [reader, from] of Object.entries(review!.from)) gains[reader] = from.reader;
-  for (const [id, bonus] of Object.entries(review!.rival ?? {})) gains[id] = (gains[id] ?? 0) + bonus;
-  return gains;
-}
-
 // The match's part of the page: the hook that holds the draft and ends the clock, and the scores as far as shown.
 function Playing({ live, room, match, arrived }: { live: Live; room: Room; match: PlantedView; arrived: number }) {
   const hold = usePlanted(room, match, live.me, arrived);
   const shown = useBeats(match, arrived);
   const told = match.review?.beats[shown - 1]?.k === "tally";
   const scores = shownScores(match, match.review === null || told);
+  // What each made from the sentence under review: the scores with it, less those without.
+  const before = told ? shownScores(match, false) : null;
+  const gains = before && Object.fromEntries(match.players.map((p) => [p.id, scores[p.id] - before[p.id]]));
   return (
     <>
       <main className={styles.stage}>
@@ -382,7 +377,7 @@ function Playing({ live, room, match, arrived }: { live: Live; room: Room; match
         <PlantedMatch live={live} room={room} match={{ ...match, players: match.players.map((p) => ({ ...p, score: scores[p.id] })) }} hold={hold} shown={shown} />
       </main>
       {/* The scores between rounds and at the end are the page itself. */}
-      {match.phase !== "board" && match.phase !== "end" && <Staff match={match} me={live.me} scores={scores} gains={told ? gainsOf(match) : null} />}
+      {match.phase !== "board" && match.phase !== "end" && <Staff match={match} me={live.me} scores={scores} gains={gains} />}
     </>
   );
 }

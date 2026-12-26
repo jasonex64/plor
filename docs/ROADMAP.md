@@ -886,4 +886,5 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] Planted: a code word in single quotes isn't counted, and a curly apostrophe splits a word in two for tapping (`src/live/planted/rules.ts`, `pieces`). Found in M36 36b (review, 2026-12-25).
 - [ ] Planted: a kudos tapped just as the reading step closes is dropped without a message. Found in M36 36b (review, 2026-12-25).
 - [ ] Planted: the secrecy test stops at a review, so nothing checks that one sentence's review hides the next sentence's marks. Found in M36 36b (review, 2026-12-25).
+- [ ] Planted on a phone: a player still at work, or whose clipping is being read, shows only by the missing tick or a faded face (`planted.module.css`, `.wide`). Found in M36 36d (review, 2026-12-26).
 - [ ] `src/app/live/planted/use-planted.ts` repeats `use-match.ts`'s `ASK_AFTER_MS`. Found in M36 36b (review, 2026-12-25).

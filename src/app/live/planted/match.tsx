@@ -246,7 +246,14 @@ function Write({ ctx }: { ctx: Ctx }) {
           if (writer !== me) {
             return (
               <Strip player={p} label={p.name} className={styles.empty}>
-                {p.in ? "is done" : <Scribble />}
+                {p.in ? (
+                  "is done"
+                ) : (
+                  <>
+                    <span className={styles.vh}>is writing</span>
+                    <Scribble />
+                  </>
+                )}
               </Strip>
             );
           }
@@ -365,7 +372,7 @@ function Guess({ ctx }: { ctx: Ctx }) {
       side={
         <>
           <Lead prop="lens">Which word was planted?</Lead>
-          <p className={styles.extra}>
+          <p className={guess.canClean ? undefined : styles.extra}>
             Tap {guess.taps > 1 ? "the two words" : "the one word"} in each taped sentence.{guess.canClean ? " One player this round is clean: no word at all." : ""}
           </p>
           <div className={styles.picks}>

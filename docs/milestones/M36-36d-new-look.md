@@ -59,5 +59,7 @@ The line-drawn tools and their dot shading, tally marks, the scores in the heade
 - The whole match: CI, on the PR.
 
 ## Review
-- Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+The `reviewer` agent, in a fresh context, on `origin/main...HEAD` (2026-12-26).
+- Blocking findings and how each was fixed: the staff's "+n" added up a sentence's points a second time, with no test. It is now the difference of `shownScores` with and without the sentence (`play.ts`), which `play.test.ts` covers.
+- Fixed as well: the rival bonus and "one player is clean" are said on a phone too; a writer at work is said to screen readers; the front page's picture of all eight is hidden from them; "Remove?" stands in the panel, first on a phone; the panel is never too narrow for the bot check; the sentence's outline is thicker while typed in.
+- Deferred to ROADMAP "Next revision": on a phone a player still at work shows only by the missing tick.

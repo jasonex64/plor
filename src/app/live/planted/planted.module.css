@@ -293,7 +293,8 @@
   margin: 0 auto;
   padding: 16px 32px 34px;
   display: grid;
-  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  /* the least is the bot check's 300px in the panel's 22px of padding */
+  grid-template-columns: minmax(0, 1.62fr) minmax(344px, 1fr);
   gap: 34px;
   align-items: center;
 }
@@ -539,6 +540,9 @@
 /* the player's own sentence, typed in its place: the field lies over the same text, whose code words are marked */
 .mat .live {
   outline: 3px solid var(--marker);
+}
+.mat .live:focus-within {
+  outline-width: 5px;
 }
 .mat .typing {
   scroll-margin: 70px 0 60px;
@@ -1146,7 +1150,7 @@
     display: inline;
   }
   .mat .typing {
-    scroll-margin-bottom: 260px;
+    scroll-margin-bottom: 320px;
   }
   .mat .staff {
     order: -1;
@@ -1216,9 +1220,14 @@
     font-size: 19px;
   }
   .mat .bar .lead .prop,
-  .mat .bar .rival,
+  .mat .bar .rival .face,
   .mat .bar .extra {
     display: none;
+  }
+  .mat .bar .rival {
+    border: 0;
+    padding: 0;
+    font-size: 14px;
   }
   .mat .bar .words {
     grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));

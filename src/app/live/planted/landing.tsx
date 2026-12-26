@@ -103,6 +103,7 @@ function Front({ children }: { children: ReactNode }) {
       <main className={styles.stage}>
         <Desk on="gluepot" first side={children}>
           <FrontPage>
+            <div aria-hidden="true">
             <Photo>
               {STAFF.map((player) => (
                 <li key={player.id}>
@@ -110,6 +111,7 @@ function Front({ children }: { children: ReactNode }) {
                 </li>
               ))}
             </Photo>
+            </div>
           </FrontPage>
         </Desk>
       </main>
