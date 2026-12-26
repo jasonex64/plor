@@ -239,7 +239,171 @@ addl('dragon', 'Dragon', dcss(D, '#e0535c', dscal),
      + dsvg('bottom:-19px;left:36px', 72, 19, dhoard()) + dsvg('bottom:-19px;right:36px', 56, 20, dtail2()))
 L[-1]['defs'] = ddefs(D)
 
+# ======================= The next seven (shown as pictures first; not in REDRAWN until the human says so) =======================
+_FIRST = len(L)
+rays = lambda x, y, r0, r1, n, c, w=1: ''.join(g(x, y, k * 360 / n, st(f'M0 {f(-r0)}V{f(-r1)}', c, w)) for k in range(n))
+
+# ---------- Brass works ----------
+BR, BRL, BRD, BRK, BRC = '#c8962e', '#f0cf7a', '#8a5f1b', '#4a3312', '#c8693a'
+def gear(x, y, R, n, c=BR, c2=BRD):
+    return (''.join(g(x, y, k * 360 / n, rc(-R * .2, -R * 1.280, R * .4, R * .5, c, .5)) for k in range(n)) + ci(x, y, R, c) + ci(x, y, R * .66, c2) + ci(x, y, R * .46, c)
+            + ci(x, y, R * .2, BRK) + ci(x - R * .3, y - R * .3, R * .12, BRL))
+cogs = gear(7, 7, 4.500, 8) + gear(18.500, 8.500, 3, 6, BRC, '#8f4423') + gear(29, 6.500, 4.500, 8, BRL, BR) + gear(40, 8.500, 3, 6) + ''.join(ci(x, 13, .8, BRK) for x in (2, 13, 24, 35, 44))
+pipe = (rc(0, 3, 44, 5, BRC, 2.500) + rc(0, 3.800, 44, 1.200, '#e89a6b', .6) + ''.join(rc(x, 1.500, 3, 8, BRD, 1) + ci(x + 1.500, 3, .6, BRL) + ci(x + 1.500, 8, .6, BRL) for x in (6, 20, 35)) + ci(13, 5.500, .8, BRK) + ci(28, 5.500, .8, BRK))
+def cluster():
+    return gear(11, 11, 8, 10) + gear(24.500, 7.500, 4.500, 8, BRC, '#8f4423') + gear(7, 24, 4, 7, BRL, BR) + ci(20, 19, 1.300, BRK) + ci(27, 15, 1, BRK)
+gauge = (rc(4, 16, 4, 5, BRD) + rc(28, 16, 4, 5, BRD) + ci(18, 10.500, 10, BRD) + ci(18, 10.500, 8.500, BR) + ci(18, 10.500, 7, '#fff8e6') + rays(18, 10.500, 5, 6.500, 12, BRK, .7)
+         + st('M18 10.500L22.500 6', '#d43a4a', 1.200) + ci(18, 10.500, 1.300, BRK) + p('M11 10.500A7 7 0 0 1 14 4.800L15 6A5.500 5.500 0 0 0 12.500 10.500Z', '#49b369') + p('M25 10.500A7 7 0 0 0 22 4.800L21 6A5.500 5.500 0 0 1 23.500 10.500Z', '#d43a4a'))
+valve = (rc(0, 9, 60, 5, BRC, 2.500) + rc(0, 9.800, 60, 1.200, '#e89a6b', .6) + rc(26, 5, 8, 12, BRD, 1.500) + donut(30, 6, 6, 4, '#d43a4a') + st('M24 6H36M30 0V12', '#d43a4a', 1.200) + ci(30, 6, 1.500, BRK)
+         + rc(8, 7, 3, 9, BRD, 1) + rc(49, 7, 3, 9, BRD, 1))
+steam = ci(5, 9, 3, '#e3e9ee') + ci(9, 6, 3.500, '#eef2f5') + ci(13, 8.500, 2.500, '#e3e9ee') + ci(8, 2.500, 1.800, '#eef2f5')
+addl('brass', 'Brass works',
+     band('brass', (BRD, BRL, BR, BRK, BR, BRL, BRD, BRL, BR, BRK, BR, BRL, BRD)) + hair('brass', 'h1', 8, 1.500, BRK) + hair('brass', 'h2', 1.500, 1, BRL)
+     + run('brass', 't1', 'top', 20, 14, uri(46, 14, cogs), 34) + run('brass', 't2', 'bottom', 18, 11, uri(44, 11, pipe), 34),
+     sp('t1', 't2', 'h1') + RG + sp('h2')
+     + svg('top:-20px;left:-8px', 30, 30, cluster()) + svg('top:-20px;right:-8px;transform:scaleX(-1)', 30, 30, cluster())
+     + svg('bottom:-20px;left:-8px;transform:scaleY(-1)', 30, 30, cluster()) + svg('bottom:-20px;right:-8px;transform:scale(-1)', 30, 30, cluster())
+     + svg('top:-20px;left:calc(50% - 18px)', 36, 21, gauge) + svg('bottom:-20px;left:calc(50% - 30px)', 60, 18, valve)
+     + svg('top:-20px;left:26%', 16, 12, steam) + svg('top:-20px;right:26%;transform:scaleX(-1)', 16, 12, steam))
+
+# ---------- Marquee ----------
+MQ, MQD, MQY, MQW, MQG = '#d93a3a', '#a02323', '#ffd84d', '#fff6c9', '#e9b423'
+bulbs = ''.join(ci(x, 4, 3.200, MQG) + ci(x, 4, 2.300, c) + ci(x - .7, 3.300, .7, '#fff') for x, c in ((4, MQY), (12, MQW), (20, MQY), (28, MQW)))
+chev = rc(0, 0, 20, 6, MQD) + st('M0 5L5 1L10 5L15 1L20 5', MQG, 1.100) + ci(5, 4.500, .7, MQY) + ci(15, 4.500, .7, MQY)
+def bigstar():
+    return rays(13, 13, 8, 12.500, 16, MQY, .9) + star(13, 13, 10, MQG, .45, 5) + star(13, 13, 7.500, MQY, .45, 5) + star(13, 13, 3.500, MQW, .45, 5)
+fan = (''.join(g(30, 21, a, p('M-4.500 0L0 -19.500L4.500 0Z', c)) for a, c in ((-66, MQ), (-44, MQG), (-22, MQ), (0, MQG), (22, MQ), (44, MQG), (66, MQ)))
+       + p('M14 21A16 16 0 0 1 46 21Z', MQD) + p('M18 21A12 12 0 0 1 42 21Z', MQG) + star(30, 14.500, 5.500, MQW, .45, 5) + ''.join(ci(x, 20, 1, MQY) for x in (17, 22, 38, 43)))
+ticket = lambda c: p('M0 0H22V3.500A2 2 0 0 0 22 7.500V11H0V7.500A2 2 0 0 0 0 3.500Z', c) + st('M15 1.500V9.500', '#ffffffaa', .8) + star(7.500, 5.500, 3, MQW, .45, 5)
+tickets = g(4, 5, -10, ticket(MQG)) + g(30, 1, 8, ticket(MQ)) + g(17, 4, 0, ticket('#3f8fd0'))
+addl('marquee', 'Marquee',
+     band('marquee', (MQD, MQ, '#f06a5a', MQ, MQD, MQ, '#f06a5a', MQ, MQD)) + hair('marquee', 'h1', 8, 1.500, MQG) + hair('marquee', 'h2', 1.500, 1, MQY)
+     + run('marquee', 't1', 'top', 19, 8, uri(32, 8, bulbs), 30) + run('marquee', 't2', 'bottom', 19, 8, uri(32, 8, bulbs), 30)
+     + run('marquee', 't3', 'top', 12.500, 6, uri(20, 6, chev), 26) + run('marquee', 't4', 'bottom', 12.500, 6, uri(20, 6, chev), 26, flip=True),
+     sp('t3', 't4', 't1', 't2', 'h1') + RG + sp('h2')
+     + svg('top:-20px;left:-8px', 26, 26, bigstar()) + svg('top:-20px;right:-8px', 26, 26, bigstar())
+     + svg('bottom:-20px;left:-8px', 26, 26, bigstar()) + svg('bottom:-20px;right:-8px', 26, 26, bigstar())
+     + svg('top:-20px;left:calc(50% - 30px)', 60, 21, fan) + svg('bottom:-19px;left:calc(50% - 28px)', 56, 17, tickets))
+
+# ---------- Fireworks ----------
+FN, FP, FG = '#2b3a8c', '#6b3fa0', '#ffd84d'
+FC = ('#ff5a5a', '#ffd84d', '#4fd1ff', '#7be07b', '#ff8ad0', '#ffa24d', '#b48cff')
+def burst(x, y, r, c, n=12, c2=None):
+    return (''.join(g(x, y, k * 360 / n, st(f'M0 {f(-r*.38)}V{f(-r)}', c, max(.8, r * .13)) + ci(0, -r, r * .1 + .5, c2 or c)) for k in range(n))
+            + ''.join(g(x, y, k * 360 / n + 180 / n, st(f'M0 {f(-r*.25)}V{f(-r*.6)}', c2 or c, .7)) for k in range(n)) + ci(x, y, r * .16, '#fff'))
+sky = (burst(8, 8, 7, FC[0], 10, FC[1]) + burst(24, 6, 5, FC[2], 10) + burst(38, 9, 6.500, FC[4], 10, '#fff') + burst(53, 6, 5, FC[3], 10) + burst(66, 8.500, 6.500, FC[5], 10, FC[1])
+       + ''.join(star(x, y, 1.500, '#fff') for x, y in ((16, 13), (31, 14), (46, 3), (60, 14))))
+city = (''.join(rc(x, 14 - h, w, h, c) for x, w, h, c in ((0, 6, 7, FN), (6, 5, 11, FP), (11, 7, 5, FN), (18, 4, 9, FP), (22, 8, 6, FN), (30, 5, 12, FP), (35, 6, 8, FN), (41, 7, 4, FP), (48, 4, 10, FN), (52, 8, 6, FP)))
+        + ''.join(rc(x, y, 1.200, 1.200, FG) for x, y in ((2, 9), (4, 11), (7.500, 5), (8.500, 9), (13, 11), (19.500, 7), (25, 10), (31.500, 4), (32, 8), (37, 8), (38.500, 11), (49.500, 6), (55, 10)))
+        + st('M30.500 2V-1', FG, .8))
+def rocket(c):
+    return (st('M3 20C5 15 6 12 10 8', '#ffd84d', 1.200) + ''.join(ci(x, y, .8, FG) for x, y in ((2, 17), (6, 16), (5, 12))) + g(13, 5, 40, rc(-2, -5, 4, 9, c, 1) + p('M-2 -5L0 -9L2 -5Z', '#fff') + p('M-2 4L-4 6V2ZM2 4L4 6V2Z', FG)))
+def corner():
+    return burst(13, 13, 11, FC[1], 14, '#fff') + burst(13, 13, 5.500, FC[0], 8)
+addl('fire', 'Fireworks',
+     band('fire', (FN, FP, '#ff5aa0', FP, FN, '#3f8fd0', FN, FP, '#ff5aa0', FP, FN)) + hair('fire', 'h1', 8, 1.500, FG) + hair('fire', 'h2', 1.500, 1, '#ffd84dcc')
+     + run('fire', 't1', 'top', 19, 16, uri(74, 16, sky), 30) + run('fire', 't2', 'bottom', 19, 14, uri(60, 14, city), 30),
+     sp('t1', 't2', 'h1') + RG + sp('h2')
+     + svg('top:-19px;left:-8px', 26, 26, corner()) + svg('top:-19px;right:-8px', 26, 26, corner())
+     + svg('bottom:-20px;left:-6px', 20, 21, rocket(FC[0])) + svg('bottom:-20px;right:-6px;transform:scaleX(-1)', 20, 21, rocket(FC[2]))
+     + svg('top:-19px;left:calc(50% - 13px)', 26, 26, burst(13, 12, 11, FC[4], 16, FG) + burst(13, 12, 5, '#fff', 8))
+     + svg('bottom:-20px;left:calc(50% - 10px)', 20, 20, burst(10, 10, 8.500, FC[2], 12, '#fff')))
+
+# ---------- Disco ----------
+DSC = ('#ff4fa3', '#b455e0', '#4d7cf3', '#2fd1e0', '#49d17a', '#ffd84d', '#ff8a3d')
+def ball(r):
+    c = r + 4
+    b = rays(c, c, r + 1, r + 4, 12, '#ffffffcc', .9) + ci(c, c, r, '#aab4c4') + ci(c, c, r - .6, '#d7deea')
+    for k in range(-2, 3):
+        b += st(f'M{f(c - r + abs(k) * r * .12)} {f(c + k * r * .36)}H{f(c + r - abs(k) * r * .12)}', '#8d98ab', .6)
+        b += f'<ellipse cx="{f(c)}" cy="{f(c)}" rx="{f(abs(k) * r * .36 + .01)}" ry="{f(r - .5)}" fill="none" stroke="#8d98ab" stroke-width=".6"/>'
+    return b + ''.join(rc(c + dx * r, c + dy * r, r * .26, r * .26, col) for dx, dy, col in ((-.5, -.5, '#fff'), (.15, -.2, DSC[3]), (-.3, .25, DSC[0]), (.35, .3, DSC[5]), (-.05, -.75, DSC[1])))
+eq = ''.join(rc(x * 4 + .5, 12 - h, 3, h, DSC[x % 7], .8) + rc(x * 4 + .5, 10.500 - h, 3, 1, '#fff', .5) for x, h in enumerate((4, 7, 10, 6, 9, 5, 8, 11, 7, 4, 6, 9)))
+floor = ''.join(rc(x * 8, 0, 7.400, 5, DSC[(x * 3) % 7], 1) + rc(x * 8 + 1, .8, 2, 1, '#ffffff88', .5) for x in range(7)) + ''.join(p(f'M{x*8-1} 6H{x*8+6.400}L{x*8+7.400} 11H{x*8-2.500}Z', DSC[(x * 3 + 4) % 7]) for x in range(7))
+vinyl = ci(10, 10, 9.500, '#22222c') + donut(10, 10, 7.500, 7, '#44445a') + donut(10, 10, 5.500, 5, '#44445a') + ci(10, 10, 3.500, DSC[0]) + ci(10, 10, 1, '#fff') + p('M10 .5A9.500 9.500 0 0 1 17 3.500L10 10Z', '#ffffff22')
+notes = (g(4, 2, 0, st('M3 9V1L9 0V7', DSC[0], 1.300) + ci(1.700, 9, 1.800, DSC[0]) + ci(7.700, 7.500, 1.800, DSC[0])) + g(22, 3, 10, st('M3 8V1', DSC[3], 1.300) + ci(1.700, 8, 1.800, DSC[3]) + p('M3 1C6 2 6 4 5 5.500', DSC[3]))
+         + star(17, 4, 3, DSC[5]) + star(34, 8, 2.500, DSC[1]) + star(40, 3, 3.500, DSC[3]))
+addl('disco', 'Disco',
+     band('disco', DSC + DSC[:1] + DSC[1:] + DSC[:1]) + hair('disco', 'h1', 8, 1.500, DSC[5]) + hair('disco', 'h2', 1.500, 1, '#ffffffcc')
+     + run('disco', 't1', 'top', 19, 12, uri(48, 12, eq), 34) + run('disco', 't2', 'bottom', 19, 11, uri(56, 11, floor), 34),
+     sp('t1', 't2', 'h1') + RG + sp('h2')
+     + svg('top:-19px;left:-8px', 26, 26, ball(9)) + svg('top:-19px;right:-8px', 26, 26, ball(9))
+     + svg('bottom:-18px;left:-7px', 20, 20, vinyl) + svg('bottom:-18px;right:-7px', 20, 20, vinyl)
+     + svg('top:-19px;left:calc(50% - 15px)', 30, 30, st('M15 0V4', '#8d98ab', 1) + g(0, 0, 0, sc(ball(9), 1.150)), )
+     + svg('top:-20px;left:22%', 44, 13, notes) + svg('top:-20px;right:22%;transform:scaleX(-1)', 44, 13, notes))
+
+# ---------- Lanterns ----------
+LAR, LAO, LAY, LAK, LAG = '#d8382f', '#f08a24', '#ffd84d', '#7a1f1a', '#e9b423'
+def lant(x, y, k, c, c2):
+    return g(x, y, 0, sc(st('M0 -9V-6.500', LAK, 1) + rc(-3, -7, 6, 2, LAG, .8) + el(0, 0, 5.500, 6, c) + el(0, 0, 3, 6, c2) + st('M0 -5.500V5.500', c, .9) + el(-2.500, -1.500, 1, 2.500, '#ffffff66')
+                             + rc(-3, 5, 6, 2, LAG, .8) + st('M0 7V11', LAR, 1.100) + ci(0, 7.800, 1, LAG) + st('M-1 11V13M1 11V13', LAR, .8), k))
+string = st('M0 2C12 6 24 6 36 2C48 6 60 6 72 2', LAK, 1) + lant(9, 10, .62, LAR, '#f06a5a') + lant(27, 10, .62, LAO, LAY) + lant(45, 10, .62, LAY, '#fff1a8') + lant(63, 10, .62, LAR, '#f06a5a') + star(18, 2, 1.500, LAY) + star(54, 2, 1.500, LAY)
+lotus = lambda x, y, k: g(x, y, 0, sc(p('M-8 0C-7 -5 -3 -6 0 -2C3 -6 7 -5 8 0Z', '#f48fb1') + p('M-4 0C-4 -6 0 -9 0 -9C0 -9 4 -6 4 0Z', '#f8bbd0') + p('M-2 0C-2 -4 0 -5.500 0 -5.500C0 -5.500 2 -4 2 0Z', LAY) + el(0, .5, 9, 1.500, '#49b369'), k))
+water = (st('M0 9C4 7.500 8 7.500 12 9C16 10.500 20 10.500 24 9C28 7.500 32 7.500 36 9C40 10.500 44 10.500 48 9', '#5aa9e6', 1.100) + st('M4 12C8 11 12 11 16 12M28 12C32 11 36 11 40 12', '#8cc8f2', .9)
+         + lotus(12, 7, .55) + g(34, 7.500, 0, rc(-3, -5, 6, 5, LAO, 1) + rc(-2, -4, 4, 3, LAY, .6) + el(0, .3, 5, 1.200, LAK)) + star(24, 3, 1.500, LAY) + star(44, 4, 1.200, LAY))
+def knot():
+    return (st('M13 0V3', LAK, 1.200) + p('M13 3L17 7L13 11L9 7Z', LAR) + p('M13 5L15 7L13 9L11 7Z', LAG) + g(13, 19, 0, sc(el(0, 0, 5.500, 6, LAR) + el(0, 0, 3, 6, '#f06a5a') + st('M0 -5.500V5.500', LAR, .9) + rc(-3, -7, 6, 2, LAG, .8) + rc(-3, 5, 6, 2, LAG, .8)
+            + el(-2.500, -1.500, 1, 2.500, '#ffffff66'), 1.150)) + st('M13 27V30', LAR, 1.200))
+moon = ci(15, 11, 9, '#fff1a8') + ci(15, 11, 7.500, '#ffe27a') + ci(12, 8, 1.500, '#ffd84d') + ci(18, 13, 2, '#ffd84d') + p('M0 20C6 13 11 16 15 14C20 12 24 16 30 20Z', '#3b2a5a') + p('M9 20L15 12L21 20Z', LAK) + p('M6 15H24L21 13H9Z', LAR)
+addl('lantern', 'Lanterns',
+     band('lantern', (LAK, LAR, LAO, LAY, LAO, LAR, LAK, LAR, LAO, LAY, LAO, LAR, LAK)) + hair('lantern', 'h1', 8, 1.500, LAG) + hair('lantern', 'h2', 1.500, 1, LAY)
+     + run('lantern', 't1', 'top', 20, 19, uri(72, 19, string), 28) + run('lantern', 't2', 'bottom', 19.500, 14, uri(48, 14, water), 28),
+     sp('t1', 't2', 'h1') + RG + sp('h2')
+     + svg('top:-19px;left:-8px', 26, 30, knot()) + svg('top:-19px;right:-8px', 26, 30, knot())
+     + svg('top:-20px;left:calc(50% - 15px)', 30, 20, moon)
+     + svg('bottom:-19px;left:-6px', 24, 14, lotus(12, 11, 1.200)) + svg('bottom:-19px;right:-6px', 24, 14, lotus(12, 11, 1.200))
+     + svg('bottom:-19px;left:calc(50% - 14px)', 28, 15, lotus(14, 12, 1.400)))
+
+# ---------- Synthwave ----------
+SWP, SWV, SWC, SWY, SWO, SWK = '#ff4fa3', '#8a4fe0', '#2fd1e0', '#ffd84d', '#ff8a3d', '#2a1a4a'
+sunw = (p('M2 20A16 16 0 0 1 34 20Z', SWY) + p('M4.200 13A16 16 0 0 1 31.800 13L34 20H2Z', SWO) + p('M2.500 17H33.500L34 20H2Z', SWP)
+        + st('M5 10.500H31M3.500 13.500H32.500M2.500 16.500H33.500', SWK, .9))
+mtn = (p('M0 14L8 4L13 9L20 1L28 10L33 6L40 14Z', SWK) + st('M0 14L8 4L13 9L20 1L28 10L33 6L40 14', SWC, 1) + st('M8 4L9 14M20 1L18 14M20 1L24 14M33 6L32 14M13 9L13 14', SWP, .7)
+       + star(3, 3, 1.500, '#fff') + star(27, 2.500, 1.200, SWY) + star(37, 2, 1.500, '#fff'))
+grid = (rc(0, 0, 40, 13, SWK) + ''.join(st(f'M0 {y}H40', SWP, .8) for y in (1, 3.500, 7, 12)) + ''.join(st(f'M{20 + (x - 20) * .55} 0L{20 + (x - 20) * 1.600} 13', SWC, .8) for x in (0, 8, 16, 24, 32, 40)) + rc(0, 0, 40, 1, SWC))
+def palm():
+    return (st('M12 30C12 22 13 16 15 11', '#3b2a5a', 2.200) + ''.join(g(15, 11, a, p('M0 0C4 -4 9 -4 13 -1C9 -2 5 -1 0 0Z', c)) for a, c in ((-150, SWV), (-110, SWP), (-70, SWV), (-25, SWP), (15, SWV), (-190, SWP))) + ci(15, 11, 1.500, SWK))
+car = (p('M2 12L5 7H13L17 3H31L37 8L44 9V13H2Z', SWP) + p('M18 4.500H24V8H14.500ZM25.500 4.500H30.500L34 8H25.500Z', SWC) + rc(2, 12, 42, 2, SWV, 1) + ci(11, 14, 3.500, SWK) + ci(11, 14, 1.500, SWC) + ci(35, 14, 3.500, SWK) + ci(35, 14, 1.500, SWC)
+       + rc(41, 9.500, 3, 1.500, SWY, .5) + st('M-6 11H0M-4 13.500H1', SWC, .8))
+tape = (rc(0, 0, 30, 18, SWK, 2.500) + rc(1.500, 1.500, 27, 15, SWV, 2) + rc(4, 4, 22, 8, '#fff1a8', 1.500) + ci(10, 8, 2.500, SWK) + ci(20, 8, 2.500, SWK) + ci(10, 8, 1, '#fff') + ci(20, 8, 1, '#fff') + rc(12.500, 7, 5, 2, SWK)
+        + p('M7 16.500L9 13.500H21L23 16.500Z', SWK) + st('M5 5.500H9M21 5.500H25', SWP, 1))
+tri = st('M10 1L19 17H1Z', SWC, 1.300) + st('M10 6L15 15H5Z', SWP, 1.100)
+addl('synth', 'Synthwave',
+     band('synth', (SWC, SWV, SWP, SWO, SWY, SWO, SWP, SWV, SWC, SWV, SWP, SWO, SWY, SWO, SWP, SWV, SWC)) + hair('synth', 'h1', 8, 1.500, SWC) + hair('synth', 'h2', 1.500, 1, SWP)
+     + run('synth', 't1', 'top', 19.500, 14, uri(40, 14, mtn), 30) + run('synth', 't2', 'bottom', 19, 13, uri(40, 13, grid), 30),
+     sp('t1', 't2', 'h1') + RG + sp('h2')
+     + svg('top:-20px;left:calc(50% - 18px)', 36, 20, sunw)
+     + svg('top:-17px;left:-8px', 30, 30, palm()) + svg('top:-17px;right:-8px;transform:scaleX(-1)', 30, 30, palm())
+     + svg('bottom:-19px;left:24px', 46, 18, car) + svg('bottom:-19px;right:24px', 30, 18, tape)
+     + svg('bottom:-19px;left:calc(50% - 10px)', 20, 18, tri))
+
+# ---------- Treasure hoard ----------
+THR, THB, THE, THV = '#d43a4a', '#3f8fd0', '#49b369', '#8a4fe0'
+def cut(x, y, c, k=1): return g(x, y, 0, sc(p('M-4 -2L-2 -5H2L4 -2L0 5Z', c) + p('M-4 -2H4L0 5Z', '#00000022') + p('M-2 -5H2L1 -2H-1Z', '#ffffff88') + p('M-4 -2H-1L0 5Z', '#ffffff33'), k))
+coin = lambda x, y, r=3.500: ci(x, y, r, GD) + ci(x, y, r - .8, GO) + ci(x - r * .25, y - r * .25, r * .3, GL)
+gems = (st('M0 6H44', GD, 1.200) + ''.join(ci(x, 6, 1.500, GO) for x in (2, 13, 24, 35)) + cut(7.500, 6, THR) + cut(18.500, 6, THB) + cut(29.500, 6, THE) + cut(40.500, 6, THV) + star(13, 1.500, 1.300, '#fff6c9') + star(35, 1.500, 1.300, '#fff6c9'))
+pile = (''.join(coin(x, y) for x, y in ((4, 9), (11, 10), (18, 9), (25, 10), (32, 9), (39, 10), (7.500, 5.500), (14.500, 6), (22, 5), (29, 6), (36, 5.500), (18, 2.500), (26, 2)))
+        + cut(11, 3, THR, .6) + cut(33, 2.500, THB, .6) + ci(41, 4.500, 1.300, '#fdf6ec') + ci(2, 5, 1.300, '#fdf6ec'))
+chest = (p('M2 13H28V25H2Z', '#8a4b1f') + p('M2 13C2 5 8 2 15 2C22 2 28 5 28 13Z', '#a65f2a') + st('M2 13H28M9 3.500V25M21 3.500V25', GO, 1.800) + rc(1, 12, 28, 2.500, GO, 1) + rc(12.500, 11, 5, 6, GD, 1) + ci(15, 14.500, 1.200, GK)
+         + ''.join(coin(x, y, 2.300) for x, y in ((6, 11), (11, 9.500), (17, 10), (23, 11))) + cut(14, 7.500, THR, .7) + cut(21, 8, THE, .6) + rays(15, 10, 7, 9, 9, '#fff6c9', .8))
+crown2 = (p('M2 20L0 7L8 12L13 3L20 10L27 3L32 12L40 7L38 20Z', GO) + p('M2 20L0 7L8 12L13 3L20 10V20Z', GL) + rc(2, 17.500, 36, 4.500, GD, 1.500) + ci(0, 6.500, 1.800, GD) + ci(40, 6.500, 1.800, GD) + ci(13, 3, 2, THR) + ci(27, 3, 2, THB)
+          + cut(20, 14, THR, .9) + cut(9, 19.500, THE, .45) + cut(31, 19.500, THV, .45))
+goblet = p('M3 2H19C19 9 15 12 11 12C7 12 3 9 3 2Z', GO) + p('M3 2H9V11.500C5.500 10 3 7 3 2Z', GL) + rc(9.500, 11.500, 3, 5, GD) + rc(5, 16, 12, 3, GK, 1.500) + rc(2, 0, 18, 3, GD, 1.500) + cut(11, 6.500, THR, .6)
+sabres = (g(30, 10, 28, rc(-22, -1, 40, 2, '#dfe6ea', 1) + rc(18, -3, 2, 6, GD, 1) + rc(20, -1.200, 6, 2.400, GK, 1)) + g(30, 10, -28, rc(-18, -1, 40, 2, '#dfe6ea', 1) + rc(-20, -3, 2, 6, GD, 1) + rc(-26, -1.200, 6, 2.400, GK, 1))
+          + g(30, 10, 0, sc(p('M0 -8L7 -3L0 9L-7 -3Z', GD) + p('M0 -6.500L5.500 -2.500L0 7L-5.500 -2.500Z', THR) + p('M0 -6.500L0 7L-5.500 -2.500Z', '#f7a3ab'), 1)))
+pearls = ''.join(ci(x, 3 + 4 * math.sin(x / 40 * math.pi), 1.400, '#fdf6ec') + ci(x - .4, 2.600 + 4 * math.sin(x / 40 * math.pi), .5, '#fff') for x in range(2, 40, 4))
+addl('hoard', 'Treasure hoard',
+     band('hoard', (GD, GL, GO, GK, GO, GL, GD, GL, GO, GK, GO, GL, GD)) + hair('hoard', 'h1', 8, 1.500, GK) + hair('hoard', 'h2', 1.500, 1, GL)
+     + run('hoard', 't1', 'top', 19.500, 12, uri(44, 12, gems), 34) + run('hoard', 't2', 'bottom', 19.500, 14, uri(44, 14, pile), 30, flip=True),
+     sp('t1', 't2', 'h1') + RG + sp('h2')
+     + svg('top:-19px;left:-8px', 30, 26, chest) + svg('top:-20px;right:-8px', 40, 22, crown2)
+     + svg('bottom:-19px;left:-6px', 22, 19, goblet) + svg('bottom:-19px;right:-6px', 22, 19, goblet)
+     + svg('top:-18px;left:calc(50% - 30px)', 60, 20, sabres)
+     + svg('top:-19px;left:22%', 40, 9, pearls) + svg('top:-19px;right:22%', 40, 9, pearls))
+
 FRAMES = [fit(x) for x in L]
-REDRAWN = {x['name']: x for x in FRAMES}
+REDRAWN = {x['name']: x for x in FRAMES[:_FIRST]}
+NEXT = {x['name']: x for x in FRAMES[_FIRST:]}
 if __name__ == '__main__':
-    build('L1', 1, FRAMES, 'Legendaries, drawn again', 'Gilded, Molten, Cherry blossom, Honeycomb, Nebula, Phoenix, Champion and Dragon with more to them. Light on top, dark below.')
+    build('L1', 1, FRAMES[:_FIRST], 'Legendaries, drawn again', 'Gilded, Molten, Cherry blossom, Honeycomb, Nebula, Phoenix, Champion and Dragon with more to them. Light on top, dark below.')
+    build('L2', 1, FRAMES[_FIRST:], 'Legendaries, the next seven', 'Brass works, Marquee, Fireworks, Disco, Lanterns, Synthwave and Treasure hoard with more to them. Not in the app.')
