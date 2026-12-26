@@ -11,7 +11,7 @@ export function play(players, seed, styles = Array(players).fill("casual")) {
   const S = styles.map((id) => B.STYLES[id]);
   const m = R.newMatch({ players, seed, topics: Object.keys(C.lists).filter((t) => !C.strict.includes(t)) });
   R.spin(m, m.score.map(() => B.wheel(m)));
-  const log = { found: [], kingPay: [], crowdPay: [], reigns: [], kings: new Set(m.kings.map((k) => k.p)), before: null, half: null, greedy: [], blank: [], quests: [], falls: 0, sprung: [], reigning: [], words: [], crowns: [], dares: [] };
+  const log = { found: [], kingPay: [], crowdPay: [], reigns: [], kings: new Set(m.kings.map((k) => k.p)), before: null, half: null, greedy: [], blank: [], quests: [], falls: 0, sprung: [], reigning: [], words: [], hits: [], crowns: [], dares: [] };
   while (!R.matchOver(m)) {
     if (m.round === m.rounds - 1) log.before = m.score.slice();
     if (m.round === m.rounds / 2) log.half = m.score.slice();
@@ -23,17 +23,17 @@ export function play(players, seed, styles = Array(players).fill("casual")) {
     else {
       for (const k of m.kings) R.hide(m, k, list, B.hide(m, k, list, known[k.p], S[k.p]));
       for (const k of m.kings) { R.trap(m, k, B.trap(m)); if (B.dare(m, k)) R.dare(m, k); }
-      const tale = m.twist === "tale", throws = crowd.map((p) => ({ p, is: B.guess(m, p, list, known[p], tale ? 1 : m.throws, [], [], S[p]) }));
-      if (tale) {
-        for (const k of m.kings) k.clue = B.clue(m, R.clues(m, k, list));
-        for (const s of throws) { s.calls = m.kings.map(() => B.call(m)); s.is.push(...B.guess(m, s.p, list, known[s.p], m.throws - 1, s.is, m.kings.flatMap((k, j) => (s.calls[j] ? [k.clue] : [])), S[s.p])); }
-      }
+      const tale = m.twist === "tale";
+      if (tale) for (const k of m.kings) k.clue = B.clue(m, R.clues(m, k, list));
+      else B.hints(m, list);
+      const throws = crowd.map((p) => { const calls = tale ? m.kings.map(() => B.call(m)) : []; return { p, calls, ...B.guess(m, p, list, known[p], B.plan(m, m.throws, S[p]), m.kings.flatMap((k, j) => (calls[j] ? [k.clue] : [])), S[p]) }; });
       throws.forEach((s) => { log.blank.push(!s.is.length); R.fill(m, list, s.is, m.throws); });
       const events = R.land(m, list, throws), shown = m.twist === "masks" ? R.mask(m, events) : null;
       if (shown) R.accuse(m, shown, Object.fromEntries(m.score.flatMap((_, p) => (p === shown.p ? [] : [[p, B.accuse(m, p, list, shown)]]))));
       events.forEach((e) => { if (m.quests[e.p]) log.quests.push(e.questPts > 0); });
       if (m.twist !== "last") for (const k of m.kings) log.reigning.push({ curses: k.curses.map((c) => c.id), strict: m.strict, banned: k.banned.length, must: Boolean(k.must), perk: k.perk, found: k.found, reign: k.reign, p: k.p, before: start[k.p] });
       for (const e of events) for (const w of e.words) log.words.push([list[w.i][1], R.bounty(m, list, w.i) > 0, w.kind, w.pts / R.worth(m)]);
+      for (const p of crowd) log.hits.push([styles[p], m.kings.some((k) => k.guessers.includes(p))]);
       for (const k of m.kings) if (k.dare) log.dares.push([!k.found, k.darePts || k.lostPts]);
       m.kings.forEach((k) => log.sprung.push(k.trapPts / R.worth(m)));
       m.kings.forEach((k, i) => { if (m.twist !== "last") log.found.push([reign[i], k.found]); const b = R.bounty(m, list, k.answer); log.greedy.push([b > 0, k.found]); });

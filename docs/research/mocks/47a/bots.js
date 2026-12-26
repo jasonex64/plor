@@ -4,14 +4,14 @@ globalThis.OverthrownBots = (() => {
   // The kinds of player. know: the chance they know a common, uncommon or rare answer. ideas: how many come to mind before
   // time is up, half when hurried. blank: nothing comes to mind at all. slope: how much the best known come first. pick: the
   // word they would rather use: any the rules reward, the obvious one, the obscure one, or no thought given. seek: the chance
-  // they find an answer for a bounty or a hint when they look for one. read: the chance they feel what a king would hide, if they know it.
+  // they find an answer for a bounty or a hint when they look for one. wait: the chance they save a word for the last hint. read: the chance they feel what a king would hide, if they know it.
   const STYLES = {
-    casual: { know: [0.8, 0.2, 0.01], ideas: [3, 8], blank: 0.05, slope: 1.5, pick: "smart", seek: 0.6, read: 0 },
-    beginner: { know: [0.5, 0.02, 0], ideas: [1, 3], blank: 0.25, slope: 1.5, pick: "obvious", seek: 0.2, read: 0 },
-    expert: { know: [0.98, 0.8, 0.3], ideas: [6, 12], blank: 0, slope: 0.7, pick: "obscure", seek: 0.9, read: 0 },
-    random: { know: [0.8, 0.2, 0.01], ideas: [3, 8], blank: 0.05, slope: 0.7, pick: "any", seek: 0, read: 0 },
-    reader: { know: [0.8, 0.2, 0.01], ideas: [3, 8], blank: 0.05, slope: 1.5, pick: "smart", seek: 0.8, read: 0.35 },
-    misreader: { know: [0.8, 0.2, 0.01], ideas: [3, 8], blank: 0.05, slope: 1.5, pick: "smart", seek: 0.6, read: -1 }   // -1: also misses every hint
+    casual: { know: [0.8, 0.2, 0.01], ideas: [3, 8], blank: 0.05, slope: 1.5, pick: "smart", seek: 0.6, wait: 0.35, read: 0 },
+    beginner: { know: [0.5, 0.02, 0], ideas: [1, 3], blank: 0.25, slope: 1.5, pick: "obvious", seek: 0.2, wait: 0.2, read: 0 },
+    expert: { know: [0.98, 0.8, 0.3], ideas: [6, 12], blank: 0, slope: 0.7, pick: "obscure", seek: 0.9, wait: 0.4, read: 0 },
+    random: { know: [0.8, 0.2, 0.01], ideas: [3, 8], blank: 0.05, slope: 0.7, pick: "any", seek: 0, wait: 0.33, read: 0 },
+    reader: { know: [0.8, 0.2, 0.01], ideas: [3, 8], blank: 0.05, slope: 1.5, pick: "smart", seek: 0.8, wait: 0.5, read: 0.35 },
+    misreader: { know: [0.8, 0.2, 0.01], ideas: [3, 8], blank: 0.05, slope: 1.5, pick: "smart", seek: 0.6, wait: 0.35, read: -1 }   // -1: also misses every hint
   };
 
   // What each player knows of a list, best known answers first.
@@ -47,25 +47,41 @@ globalThis.OverthrownBots = (() => {
     const greedy = can.filter((i) => R.bounty(m, list, i));
     return odd(greedy.length && R.roll(m) < 0.5 ? greedy : can);
   }
-  // `n` different words from player p: what the hints about any king say first, then the bounties and p's upgrades. `skip` are
-  // already thrown, `clues` the ones p believes.
-  function guess(m, p, list, known, n, skip = [], clues = [], s = STYLES.casual) {
-    const hints = clues.map((c) => (i) => (c.kind === "start" ? R.norm(list[i][0])[0] === c.x : R.size(list[i][0]) === c.x));
-    for (const k of m.kings) {
-      const t = R.tells(m, k, list);
-      if (t.size !== undefined) hints.push((i) => R.size(list[i][0]) === t.size);
-      if (t.greedy) hints.push((i) => m.bounties.every((b, j) => R.fits(b, list, i) === t.greedy[j]));
-    }
-    if (s.read < 0) hints.length = 0;
-    const id = m.quests[p], quest = (i) => Boolean(id) && R.QUESTS[id].done(list, [i], []);
-    const legal = (i) => !skip.includes(i) && m.kings.some((k) => !R.problem(m, k, list, i));
-    const open = known.filter(legal), from = ideas(m, open, s, [...bounties(m, list), ...hints, ...hints, (i) => R.damage(m, p, list, i) > R.N.word, quest], R.writeSecs(m) / R.N.writeSecs);
-    if (s.pick === "obvious" || s.pick === "any") return from.slice(0, n);
-    const felt = [...new Set(m.kings.flatMap((k) => (known.includes(k.answer) && !skip.includes(k.answer) && R.roll(m) < s.read ? [k.answer] : [])))];
+  // When player p throws each of their words: how many hints are out by then. Some wait for the last one, some don't.
+  const plan = (m, n, s = STYLES.casual) => Array.from({ length: n }, () => (R.roll(m) < s.wait ? R.stages(m) : Math.floor(R.roll(m) * (R.stages(m) + 1)))).sort((a, b) => a - b);
+  // A word from player p for each time in `at`, all different: what the hints out by then say first, then the bounties and p's
+  // upgrades. `clues` are the ones p believes in a tall tale. A player can run out of ideas, so fewer words come back.
+  function guess(m, p, list, known, at, clues = [], s = STYLES.casual) {
+    const id = m.quests[p], quest = (i) => Boolean(id) && R.QUESTS[id].done(list, [i], []), share = R.writeSecs(m) / R.N.writeSecs;
+    const open = known.filter((i) => m.kings.some((k) => !R.problem(m, k, list, i)));
+    const from = ideas(m, open, s, [...bounties(m, list), (i) => R.damage(m, p, list, i) > R.N.word, quest], share), out = { is: [], at: [] };   // thought of while the king hides
+    const felt = m.kings.flatMap((k) => (known.includes(k.answer) && R.roll(m) < s.read ? [k.answer] : []));
     from.push(...felt.filter((i) => !from.includes(i)));
-    const rank = (i) => (felt.includes(i) ? 99 : 0) + (s.pick === "obscure" && list[i][1] ? 4 : 0) + hints.filter((f) => f(i)).length * 2 + (R.bounty(m, list, i) ? 1 : 0) + R.damage(m, p, list, i) / 2 + (quest(i) ? 1 : 0) + R.roll(m) * 2;
-    return from.map((i) => [i, rank(i)]).sort((a, b) => b[1] - a[1]).slice(0, n).map(([i]) => i);
+    if (!from.length) return out;
+    const told = clues.map((c) => (i) => (c.kind === "start" ? R.norm(list[i][0])[0] === c.x : R.size(list[i][0]) === c.x));
+    for (const k of m.kings) { const t = R.tells(m, k, list); if (t.greedy) told.push((i) => m.bounties.every((b, j) => R.fits(b, list, i) === t.greedy[j])); }
+    let last = -1;
+    for (const n of at) {
+      const shapes = m.kings.map((k) => R.seen(k, list, n)).filter(Boolean), hints = s.read < 0 ? [] : [...told, ...shapes.map((x) => (i) => R.matches(x, list[i][0]))];
+      if (n !== last) for (const f of hints) if (R.roll(m) < s.seek * share) { const i = think(m, open.filter((x) => f(x) && !out.is.includes(x)), s); if (i !== null && !from.includes(i)) from.push(i); }   // a look at each new hint
+      last = n;
+      const left = from.filter((i) => !out.is.includes(i)), suits = (i) => hints.filter((f) => f(i)).length;
+      if (!left.length) break;
+      const rank = (i) => (felt.includes(i) ? 99 : 0) + (s.pick === "obscure" && list[i][1] ? 4 : 0) + suits(i) * 4 + (R.bounty(m, list, i) ? 1 : 0) + R.damage(m, p, list, i) / 2 + (quest(i) ? 1 : 0) + R.roll(m) * 2;
+      const easy = s.pick === "obvious" || s.pick === "any";   // they only sometimes check their word against the hints
+      const i = easy ? (R.roll(m) < 0.5 && left.find(suits)) || left[0] : left.map((x) => [x, rank(x)]).sort((x, y) => y[1] - x[1])[0][0];
+      out.is.push(i); out.at.push(n);
+    }
+    return out;
   }
+  // The letter a king gives next: the better of two they think of, by how many common answers it still leaves.
+  function letter(m, k, list) {
+    const can = R.shuffle(m, R.hidden(k, list)).slice(0, 2), t = [...R.norm(list[k.answer][0])], now = R.seen(k, list);
+    if (!now) return null;
+    const left = (at) => { const x = [...now]; x[at] = t[at]; return list.filter((w) => !w[1] && R.matches(x.join(""), w[0])).length; };
+    return can.sort((a, b) => left(b) - left(a))[0] ?? null;
+  }
+  const hints = (m, list) => { for (const k of m.kings) while (R.hint(m, k, list, letter(m, k, list))); };   // all of them, for a match with no person in it
   const wheel = (m) => 1 + Math.floor(R.roll(m) * R.N.wheel);
   const trap = (m) => Math.floor(R.roll(m) * m.bounties.length);
   const bid = (m) => Number(R.roll(m) < 0.5);
@@ -86,5 +102,5 @@ globalThis.OverthrownBots = (() => {
   }
   const call = (m) => R.roll(m) < 0.5;
   const hunt = (m, k, list, known, s = STYLES.casual) => { const out = new Set(); for (let i = 0; i < 40 && out.size < R.hunts(m); i++) out.add(think(m, R.roll(m) < s.seek ? known.filter((x) => R.bounty(m, list, x)) : known, s)); out.delete(null); return [...out]; };
-  return { STYLES, wheel, know, hide, guess, trap, bid, dare, vote, perk, clue, call, accuse, hunt };
+  return { STYLES, wheel, know, hide, plan, guess, letter, hints, trap, bid, dare, vote, perk, clue, call, accuse, hunt };
 })();
