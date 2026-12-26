@@ -44,7 +44,7 @@ it("stars a group and a friend as plor_app, which can change no other column of 
   expect((await app.query("select current_user as role")).rows[0].role).toBe("plor_app");
   const group = await createGroup(app, a, "Star Club");
   await setGroupStar(app, a, group.id, true);
-  expect(await listGroups(app, a)).toEqual([{ id: group.id, name: "Star Club", starred: true }]);
+  expect(await listGroups(app, a)).toEqual([{ id: group.id, name: "Star Club", starred: true, members: 1 }]);
 
   await app.query("insert into private.friendship (user_a, user_b) values ($1, $2)", [a, b]);
   await setFavourite(app, b, a, true);

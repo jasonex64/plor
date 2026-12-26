@@ -6,7 +6,7 @@ import { asked, finishClockRun } from "./game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, play, sent, signInAndPick, befriend, playToEnd, commentBox, postButton } from "./players";
+import { RUN, play, sent, signInAndPick, befriend, playToEnd, commentBox, postButton, pick } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -91,11 +91,14 @@ test("one leaderboard card switches between yesterday and this week, for friends
   await expect(card.getByText(/^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}$/)).toBeVisible();
   await expect(card.getByRole("heading")).not.toContainText(GAME.name);
   await expect(card.getByRole("radiogroup", { name: "Game" }).getByRole("radio", { name: GAME.name })).toBeChecked();
-  await expect(card.getByLabel("Board").locator("option")).toHaveText(["Friends", "Owls"]);
-  // A dropdown with the kit's own arrow, in the text's colour, not the browser's (M20 answer 39).
-  const picker = card.getByLabel("Board");
-  expect(await picker.evaluate((el) => getComputedStyle(el).appearance)).toBe("none");
-  expect(await picker.evaluate((el) => getComputedStyle(el.parentElement!, "::after").backgroundColor)).toBe(await picker.evaluate((el) => getComputedStyle(el).color));
+  // A drop-down with the kit's own arrow, in the text's colour, not the browser's (M20 answer 39), and the site's own list (M42).
+  const picker = card.getByRole("combobox", { name: "Board" });
+  await expect(picker).toHaveText("Friends");
+  expect(await picker.evaluate((el) => getComputedStyle(el, "::after").backgroundColor)).toBe(await picker.evaluate((el) => getComputedStyle(el).color));
+  await picker.click();
+  await expect(card.getByRole("option")).toHaveText(["Friends", "Owls"]);
+  await picker.press("Escape");
+  await expect(card.getByRole("option")).toHaveCount(0);
 
   const friendsWeek = page.waitForRequest((r) => path(r.url()) === "/api/leaderboard");
   await card.getByRole("radio", { name: "This week" }).check();
@@ -103,7 +106,7 @@ test("one leaderboard card switches between yesterday and this week, for friends
   await expect(card.getByRole("region", { name: "This week" }).getByRole("listitem")).toHaveText([`tb${RUN} (you): 0 points`]);
 
   const groupWeek = page.waitForRequest((r) => path(r.url()) === "/api/groups/leaderboard");
-  await card.getByLabel("Board").selectOption({ label: "Owls" });
+  await pick(card, "Board", "Owls");
   await groupWeek;
   const groupYesterday = page.waitForRequest((r) => path(r.url()) === "/api/leaderboard/yesterday" && new URL(r.url()).searchParams.has("group"));
   await card.getByRole("radio", { name: "Yesterday" }).check();

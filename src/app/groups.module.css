@@ -1,0 +1,61 @@
+/* A group's page, its name card (groups.tsx; docs/milestones/M42-menus-and-group-page.md, layout A). */
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.top > :first-child {
+  flex: 1;
+}
+
+.about {
+  display: flex;
+  align-items: center;
+  gap: 12px 14px;
+}
+
+.about p {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-note);
+}
+
+.about button {
+  margin-top: 0;
+  margin-bottom: 4px;
+}
+
+/* The first members' avatars, each over the one before, so the avatar's own clear tint is laid on the card here. */
+.faces {
+  display: flex;
+}
+
+.faces a {
+  border: 3px solid var(--surface);
+  background: var(--surface);
+}
+
+.faces a + a {
+  margin-left: -12px;
+}
+
+@media (max-width: 479px) {
+  .faces a:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* A group's first letter beside its name in the list of groups; "+" beside New group. */
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  background: var(--soft-strong);
+  font-size: var(--text-note);
+  font-weight: 700;
+}

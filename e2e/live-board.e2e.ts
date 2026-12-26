@@ -82,7 +82,7 @@ test("a friend's run shows up live, with no spoiler", async ({ browser }) => {
   // (docs/milestones/M22-todays-board.md, answer 3): neither played yesterday.
   const leaderboard = watcher.getByRole("region", { name: "Leaderboard" });
   await expect(leaderboard.getByRole("radio", { name: "Today" })).toBeChecked();
-  await expect(leaderboard.getByLabel("Board")).toHaveValue("");
+  await expect(leaderboard.getByRole("combobox", { name: "Board" })).toHaveText("Friends");
   await leaderboard.getByRole("radio", { name: "Yesterday" }).check();
   const yesterday = leaderboard.getByRole("region", { name: "Yesterday" });
   await expect(yesterday.getByRole("listitem")).toHaveText([`${playerName}: 0 points`, `${watcherName} (you): 0 points`]);

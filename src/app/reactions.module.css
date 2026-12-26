@@ -80,6 +80,13 @@
   }
 }
 
+/* A page's own ⋯ (a group's; docs/milestones/M42-menus-and-group-page.md): always shown, a flat button's fill in a circle. */
+.menu > .more.shown {
+  --fill: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  opacity: 1;
+}
+
 /* The popover: the kit's card, right under the ⋯ with their right edges lined up (approved placement), over the rows
    below it. Scoped above the kit's .card, with a hairline round it, as it floats (M30), and less padding, which
    its items have of their own. */
@@ -134,6 +141,26 @@
   padding: 0 12px;
   font-weight: 700;
   text-align: left;
+}
+
+/* A step that can't be undone, in the danger colour, under a hairline that sets it off from the others. */
+.action.final {
+  color: var(--danger);
+}
+
+.action:not(.final) + .final {
+  position: relative;
+  margin-top: 13px;
+}
+
+.action:not(.final) + .final::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 4px;
+  left: 4px;
+  height: 1px;
+  background: var(--line);
 }
 
 @media (hover: hover) {
