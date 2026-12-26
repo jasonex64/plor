@@ -40,7 +40,7 @@ input,select{width:100%;min-height:48px;padding:8px 14px;border:3px solid var(--
 #go{font-size:26px;min-height:62px}
 
 /* the game */
-#game{height:100%;display:grid;grid-template-rows:auto minmax(170px,1fr) clamp(246px,34%,274px)}
+#game{height:100%;display:grid;grid-template-rows:auto minmax(170px,1fr) clamp(270px,34%,290px)}
 #top{display:flex;gap:12px;align-items:center;justify-content:space-between;color:#fff;background:var(--ink);padding:8px 14px;font-size:15px}
 #top b{color:var(--gold);font-weight:900}
 #top button{min-height:36px;padding:2px 12px;font-size:15px;box-shadow:none}
@@ -78,7 +78,8 @@ button.chip{min-height:36px;box-shadow:none;font:800 15px/1.2 Nunito,sans-serif;
 .answer{transform:translate(-50%,-100%);padding:7px 16px;border-radius:12px;font-size:clamp(20px,4.6vw,30px);min-width:90px;width:max-content;max-width:46vw}
 .answer small{display:block;font:800 14px/1.25 Nunito,sans-serif;color:var(--dim)}
 .big-say{font-size:20px;padding-top:14px;text-align:center}
-#panel .call{flex-wrap:nowrap}.call q{flex:1}.call button{padding-inline:14px}
+.calls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px}
+#panel .call{gap:6px}.call q{flex:1 0 100%;display:flex;gap:6px;align-items:center;quotes:none}.call button{flex:1;padding:2px 8px;min-height:40px}
 .call q{font:400 18px/1.1 "Lilita One",sans-serif;color:var(--ink)}
 .fly{position:absolute;left:0;top:0;width:44px;height:44px;pointer-events:none;z-index:6}
 .fly svg{width:100%;height:100%;display:block}
@@ -110,7 +111,7 @@ form.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .suspects button{display:flex;gap:8px;align-items:center;text-align:left;padding:4px 12px 4px 6px}
 .suspects small{display:block;font:800 13px/1.2 Nunito,sans-serif}
 .kit{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--dim);font-size:14px}
-.list .clash{background:#d6f0ff}.list .hit,.list .crit{background:var(--gold)}.list .trap{background:#ffd0d0}.list .shield{background:#d6f0ff}
+.list .hit,.list .crit{background:var(--gold)}.list .trap{background:#ffd0d0}.list .shield{background:#d6f0ff}
 .opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .opts button{font-size:16px;min-height:44px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -133,6 +134,17 @@ form.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .tally .why{color:var(--dim);font-size:14px;line-height:1.25}
 .tally .plus{color:#177a3a}
 .tally .sum{font:400 22px/1 "Lilita One",sans-serif;text-align:right}
+#wheel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:min(100%,440px,94vw);aspect-ratio:1;cursor:pointer}
+#wheel svg{position:absolute;inset:0;width:100%;height:100%}
+#wheel .num,#middle,.mark{position:absolute;transform:translate(-50%,-50%)}
+#wheel .num{color:#fff;font-size:14px}
+#middle{left:50%;top:50%;font:400 clamp(34px,9vw,64px)/1 "Lilita One",sans-serif}
+.mark.me .av{outline:4px solid #fff}.mark.me{z-index:2}
+.mark.won{z-index:3;transform:translate(-50%,-50%) scale(1.5);transition:transform .3s}
+.mark.won::before{content:"";position:absolute;z-index:1;left:20%;top:-34%;width:60%;height:46%;background:var(--crown) center/contain no-repeat}
+.hand{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4}.hand.on{opacity:1}
+.hand::before{content:"";position:absolute;left:50%;top:14%;width:44px;height:34px;margin-left:-22px;background:var(--crown) center/contain no-repeat}
+.pickn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}#pickn{padding:0;border:0;background:none;accent-color:var(--teal)}
 [hidden]{display:none!important}
 .idle{animation:bob 2.4s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-4px)}}
@@ -151,11 +163,11 @@ form.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
       <label>Players<select id="players"></select></label>
       <label>Rounds<select id="rounds"><option>4<option>6<option selected>8<option>10</select></label>
       <label>Timer<select id="pace"><option value="0.6">Quick<option value="1" selected>Normal<option value="2">Relaxed</select></label>
-      <label>You start as<select id="as"><option value="crowd">The crowd<option value="king">The king<option value="any">Random</select></label>
+      <label>You start as<select id="as"><option value="spin">Spin for it<option value="king">The king<option value="crowd">The crowd</select></label>
       <label>Match number<input id="seed" inputmode="numeric" maxlength="9"></label>
     </div>
     <button id="go">Start the match</button>
-    <p class="say">The other players are scripted. The same match number always deals the same questions. Drawings are placeholders. 9 or more players means two kings.</p>
+    <p class="say">The other players are scripted. The same match number always deals the same questions. Drawings are placeholders. 9 or more players means two kings, and every word hits both.</p>
   </div>
 </main>
 <main id="game" hidden>
