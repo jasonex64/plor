@@ -106,7 +106,7 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 - [ ] *Dropped with 21b (answer 18):* only the five sign-in files use the real sign-in; the admin key never appears in a file, a commit or CI's log (answer 5).
 - [x] e2e runs on four machines and the required `e2e` check passes only when all do (answers 6 and 15).
 - [x] `main` still runs the full suite after each merge (answer 4): run 51497057007 started all four shards on #350's merge commit.
-- [ ] 21d: e2e on a pull request at least 20% under the 15.0 minutes it took, with every test still run and `check`, `db`, `e2e` and `secrets` all reporting.
+- [x] 21d: e2e on a pull request at least 20% under the 15.0 minutes it took, with every test still run and `check`, `db`, `e2e` and `secrets` all reporting.
 - [x] Evidence records the e2e job's time before (the #237 table) and after each sub-ticket.
 
 ## Out of scope
@@ -153,7 +153,9 @@ Each sub-ticket is its own pull request from `m21-faster-e2e`, merged before the
 **21c, four machines (2026-12-24 UTC).** Before: the last 46 green e2e runs took a median 24.8 minutes, 32.4 at most; the newest, run 49912657670, spent 22.6 of its 25 in 285 tests on one worker. After, run 51493019178 at `c4389d5`: 71, 71, 73 and 70 tests, 285 in all, every one passed on its first try; the shards took 7.1, 7.7, 6.9 and 6.2 minutes, and `e2e` was green 8.0 minutes after the first shard started. Hypothesis (8 to 10 minutes; wrong if a shard took over 11 or a test needed another file to have run first) held. The joined `e2e-videos` artifact is 47,052,586 bytes, kept until 2027-01-07.
 A failed shard: with a test that fails on purpose (`1214fcb`, reverted in the next commit), run 51494444056 had shards 1 to 3 green and shard 4 red, the `e2e` job logged `shards: failure` and failed, and the joined videos were still made.
 
-**21d, six machines by time.** CI times to be filled in from #404's run before it merges.
+**21d, six machines by time (2026-12-26 UTC).** Before, 28 green runs on 2026-12-25: e2e a median 15.0 minutes, its slowest shard 14.5. Four shards' logs at `c9ab8fc` (run times 8.3, 10.5, 6.5 and 10.0 minutes) held 102 parts, 1,914 seconds. The hypothesis held in part: `live-match.e2e.ts` alone is 264 seconds and `planted.e2e.ts` 109, but the rest is spread over 98 parts, so the split was the fix, not a few tests.
+After, run 51867769951 at `0b3db30`: shards 1 to 6 took 8.6, 8.6, 7.2, 7.4, 7.6 and 7.7 minutes, 41% under the slowest shard before, and 43 + 58 + 62 + 55 + 55 + 68 = 341 tests passed, the whole list, none retried. `check` 1.2 minutes, `db` 3.8, one of each per commit; `secrets` twice.
+The wait for a free machine is outside these times, and that night it was longer than the run: 64 of the last 152 pull request e2e runs were for a push a newer one had already replaced, and 188 `ci` runs repeated a pull request's own. A run's machine time is about the same (47 minutes for the six shards, 46 for the four), so what frees machines is dropping those. A workflow-wide cancel made the new run wait for the old run's `e2e` job, which always runs, to get a machine (runs 51866624298 and 51867429041); with the cancel on the shards, #404's next push had its shards in line within a minute (runs 51867556314 and 51867769951).
 
 ## Evidence, earlier
 **The Next.js upgrade (answer 7).** `main` has `"next": "16.4.5"` (#235, merge commit `0f577d9`). In slot 3 on this branch, 2026-11-16, after `npm ci`: `npx next --version` → `Next.js v16.4.5`; `npx playwright test --project=chromium e2e/admin-area.e2e.ts` → `4 passed (45.3s)`. On 16.4.2 the same command ended `Error: Process from config.webServer was not able to start. Exit code: 1` at the upgrade notice (2026-11-16, slot 2). Hypothesis held: the notice was the cause.
