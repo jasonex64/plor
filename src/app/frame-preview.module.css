@@ -31,6 +31,13 @@
   font-size: var(--text-heading);
 }
 
+/* The frame's line of flavor text, said aside, spaced as the samples' headings are. */
+.flavor {
+  margin: 14px 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
 .where {
   margin: 14px 0 0;
   font-size: var(--text-body);

@@ -3,7 +3,7 @@
 // How a frame is shown wherever there is one: its rarity's chip, and the player's own row in it. Apart from the shop's screen
 // (shop.tsx), so Me's collection and the preview don't load that with them (docs/milestones/M46-faster-site.md).
 import type { ReactNode } from "react";
-import { SPECIAL_FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
+import { SPECIAL_FRAMES, SPECIAL_HOW, type FrameId, type Tier } from "@/dabloons/frames";
 import { Avatar } from "./avatar";
 import { FrameArt, framed } from "./frame";
 import kit from "./kit.module.css";
@@ -57,7 +57,7 @@ export function FrameChip({ frame, tier }: { frame: FrameId; tier: Tier }) {
 }
 
 // A picture of the player's row on a board in a frame, its points made up (docs/research/mocks/34d/index.html).
-export function FrameSample({ frame, name }: { frame: FrameId; name: string }) {
+function FrameSample({ frame, name }: { frame: FrameId; name: string }) {
   return (
     <div aria-hidden="true" {...framed(`${kit.row} ${kit.board}`, frame)}>
       <Avatar name={name} />
@@ -66,4 +66,27 @@ export function FrameSample({ frame, name }: { frame: FrameId; name: string }) {
       <FrameArt frame={frame} />
     </div>
   );
+}
+
+// A frame's picture; the whole of it is the button that tries the frame on (frame-preview.tsx).
+export function FrameLook({ frame, title, name, onLook }: { frame: FrameId; title: string; name: string; onLook: (frame: FrameId) => void }) {
+  return (
+    <div className={styles.sample}>
+      <FrameSample frame={frame} name={name} />
+      <button type="button" className={styles.look} onClick={() => onLook(frame)}>
+        <span className="sr-only">Preview {title}</span>
+      </button>
+    </div>
+  );
+}
+
+// How a special frame is got, in a box under its picture (34l; the human, 2026-12-26: "there should be a little
+// detail/description box for each of the special frames for how u cna get it").
+export function HowToGet({ frame }: { frame: FrameId }) {
+  const how = SPECIAL_HOW[frame];
+  return how ? (
+    <p className={styles.how}>
+      <b>How to get it</b> {how}
+    </p>
+  ) : null;
 }

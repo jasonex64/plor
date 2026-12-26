@@ -114,9 +114,17 @@
   text-align: center;
 }
 
-/* A real value, so in ink: the line's pencil is for what the player did. */
+/* Real values, so in ink: the line's pencil is for what the player did. */
 .worth {
+  min-height: 1.3em;
+  max-width: none;
+  margin: 0;
   color: var(--toy-ink);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .done {
@@ -185,7 +193,7 @@
   color: #fff;
 }
 
-/* A real value, given, revealed or shown by a win, is in the key's own ink; only a note is pencilled. */
+/* A real value, given, revealed, worked out or shown by a win, is in the key's own ink; only a note is pencilled. */
 .key > .told {
   color: inherit;
 }

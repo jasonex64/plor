@@ -2,7 +2,8 @@
 
 // A frame tried on before it is bought (docs/milestones/M34-dabloons.md, 34g; the human, 2026-12-25: "clicking a frame should
 // show examples of how it looks on a mock leaderboard and bio/other places where it can go"): a modal <dialog> (MDN <dialog>,
-// SOURCES.md) with the two places a frame shows, a board and the card that heads a profile, both made up but for the name.
+// SOURCES.md) with the two places a frame shows, a board and the card that heads a profile, both made up but for the name,
+// under the frame's line of flavor text and, for a special frame, how it is got (34l). The collection opens it too.
 import { useEffect, useId, useRef } from "react";
 import { FRAMES, type FrameId } from "@/dabloons/frames";
 import { Avatar } from "./avatar";
@@ -10,7 +11,7 @@ import { useBackdropClose } from "./backdrop";
 import { FrameArt, framed } from "./frame";
 import styles from "./frame-preview.module.css";
 import kit from "./kit.module.css";
-import { FrameChip } from "./frame-chips";
+import { FrameChip, HowToGet } from "./frame-chips";
 
 // The made-up players a sample board has above and below the player's own row, and its points: the shop's sample row has
 // 150 (docs/research/mocks/34d/index.html), the others 30 either side of it (docs/milestones/M34-dabloons.md, 34g, Numbers).
@@ -44,6 +45,8 @@ export function FramePreview({ frame, name, onClose }: { frame: FrameId | null; 
               ×
             </button>
           </div>
+          <p className={styles.flavor}>{shown.flavor}</p>
+          <HowToGet frame={shown.id} />
           <div className={styles.stage}>
             <h3 className={styles.where}>On a leaderboard</h3>
             <ul className={`${kit.rows} ${styles.board}`} aria-label="Sample leaderboard">
