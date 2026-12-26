@@ -137,14 +137,14 @@ test("the comment box and the pickers are 16px, and follow the browser's text si
   const picker = page.getByRole("combobox").first();
   expect(await box.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
   expect(await picker.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
-  // Any field, not only these two: a textarea and a select with no class of their own (Insights' day picker is one).
+  // Any text box, not only this one: a textarea with no class of its own.
   expect(
     await page.evaluate(() => {
-      const fields = [document.createElement("textarea"), document.createElement("select")];
+      const fields = [document.createElement("textarea")];
       document.querySelector("main")!.append(...fields);
       return fields.map((f) => getComputedStyle(f).fontSize);
     }),
-  ).toEqual(["16px", "16px"]);
+  ).toEqual(["16px"]);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
   await page.reload();

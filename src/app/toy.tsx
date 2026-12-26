@@ -34,7 +34,7 @@ const TILE = { step: 35, row: 49, width: 33, face: 45, base: 48, letterAt: 21, p
 // the same scale (docs/milestones/M28-letter-values.md, 28e, Numbers).
 const SIGN = { half: 54, top: -10, height: 38, nameAt: 28, nameBase: 15, totalAt: 20, totalBase: 20 } as const; // docs/milestones/M28-letter-values.md, 28e
 const LIFT = 16; // docs/milestones/M28-letter-values.md, 28e
-const BOX = { middle: 180, top: 264, half: 95, height: 36, step: 60, chip: 54, chipHeight: 26, chipAt: 4, letterIn: 17, numberIn: 38, base: 21 } as const; // docs/milestones/M28-letter-values.md, 28e
+const BOX = { middle: 180, top: 264, half: 95, height: 58, step: 54, blockAt: 5 } as const; // docs/milestones/M28-letter-values.md, 28h
 
 type Known = (letter: string) => LetterValue | null;
 
@@ -43,9 +43,27 @@ type Known = (letter: string) => LetterValue | null;
 export type Step = "held" | "landing" | "down";
 
 // A block's plate says where its number is from (28e): purple when it was given, paper when a win or a miss told it, a dashed slip when
-// it is the player's own note, and a dark hollow when there is none. hop: the blocks jump one after another, for a win.
+// it is the player's own note, and a dark hollow when there is none.
 const PLATE = { given: "givenPlate", told: "plate", note: "slip" } as const;
 const NUMBER = { given: "givenNumber", note: "pencilled" } as const;
+function Block({ letter, x, y, value }: { letter: string; x: number; y: number; value: LetterValue | null }) {
+  const middle = x + TILE.width / 2;
+  return (
+    <>
+      <rect className={styles.base} x={x} y={y} width={TILE.width} height={TILE.base} rx="6" />
+      <rect className={styles.face} x={x} y={y} width={TILE.width} height={TILE.face} rx="6" />
+      <rect className={value === null ? styles.hollow : styles[PLATE[value.from]]} x={x + TILE.plateIn} y={y + TILE.plateAt} width="27" height="17" rx="4" />
+      <text className={styles.letter} x={middle} y={y + TILE.letterAt}>
+        {letter.toUpperCase()}
+      </text>
+      <text className={value === null || value.from === "told" ? styles.number : `${styles.number} ${styles[NUMBER[value.from]]}`} x={middle} y={y + TILE.numberAt}>
+        {value?.value}
+      </text>
+    </>
+  );
+}
+
+// A word's blocks standing on the board. hop: they jump one after another, for a win.
 function Tiles({ word, centre, paint, known, hop = false }: { word: string; centre: number; paint: "clue" | "guess"; known: Known; hop?: boolean }) {
   const rows = tileRows(word);
   const scale = Math.min(1, SCENE.fullRows / rows.length);
@@ -55,21 +73,11 @@ function Tiles({ word, centre, paint, known, hop = false }: { word: string; cent
         [...row].map((letter, i) => {
           const x = i * TILE.step - (row.length * TILE.step) / 2 + 1;
           const y = (r - rows.length) * TILE.row;
-          const middle = x + TILE.width / 2;
-          const value = known(letter);
           // Its turn to land: the bottom row's blocks first, each row from the left (28g).
           const lands = landsAt(rows.slice(r + 1).join("").length + i, word.length);
           return (
             <g key={`${r}-${i}`} className={hop ? styles.hop : styles.tile} style={hop ? ({ "--turn": i } as CSSProperties) : ({ "--lands": `${lands}s` } as CSSProperties)}>
-              <rect className={styles.base} x={x} y={y} width={TILE.width} height={TILE.base} rx="6" />
-              <rect className={styles.face} x={x} y={y} width={TILE.width} height={TILE.face} rx="6" />
-              <rect className={value === null ? styles.hollow : styles[PLATE[value.from]]} x={x + TILE.plateIn} y={y + TILE.plateAt} width="27" height="17" rx="4" />
-              <text className={styles.letter} x={middle} y={y + TILE.letterAt}>
-                {letter.toUpperCase()}
-              </text>
-              <text className={value === null || value.from === "told" ? styles.number : `${styles.number} ${styles[NUMBER[value.from]]}`} x={middle} y={y + TILE.numberAt}>
-                {value?.value}
-              </text>
+              <Block letter={letter} x={x} y={y} value={known(letter)} />
             </g>
           );
         }),
@@ -115,29 +123,42 @@ function Between({ total, target }: { total: number | null; target: number }) {
   );
 }
 
-// The box the bird stands on, holding the day's given letters, each with what it's worth.
+// The box the bird stands on, holding the day's given letters as the board's own blocks (28h), painted purple with the number on
+// paper, so letter and number can't be read as one. A ball and a ring tower stand beside it, for the eye only.
 function GivenBox({ given }: { given: Record<string, number> }) {
   const letters = Object.keys(given).sort();
   return (
     <>
-      <ellipse className={styles.floor} cx="180" cy="300" rx="130" ry="9" />
+      <ellipse className={styles.floor} cx="180" cy="322" rx="172" ry="10" />
+      <Toys />
       <rect className={styles.plankBase} x={BOX.middle - BOX.half} y={BOX.top} width={BOX.half * 2} height={BOX.height + 2} rx="8" />
       <rect className={styles.plank} x={BOX.middle - BOX.half} y={BOX.top} width={BOX.half * 2} height={BOX.height - 1} rx="8" />
       {letters.map((letter, i) => {
-        const x = BOX.middle + (i - (letters.length - 1) / 2) * BOX.step - BOX.chip / 2;
-        const y = BOX.top + BOX.chipAt;
+        const x = BOX.middle + (i - (letters.length - 1) / 2) * BOX.step - TILE.width / 2;
         return (
           <g key={letter} className={styles.givenBlock}>
-            <rect className={styles.face} x={x} y={y} width={BOX.chip} height={BOX.chipHeight} rx="6" />
-            <text className={styles.letter} x={x + BOX.letterIn} y={y + BOX.base}>
-              {letter.toUpperCase()}
-            </text>
-            <text className={styles.number} x={x + BOX.numberIn} y={y + BOX.base}>
-              {given[letter]}
-            </text>
+            <Block letter={letter} x={x} y={BOX.top + BOX.blockAt} value={{ value: given[letter], from: "told" }} />
           </g>
         );
       })}
+    </>
+  );
+}
+
+// The toys on the floor either side of the box (28h), in the board's red and the bird's cream, never a colour that says whose a
+// letter is. The ball rolls a little as the bird looks at it (toy.module.css, "While it waits").
+function Toys() {
+  return (
+    <>
+      <g className={styles.ball}>
+        <circle className={styles.plank} cx="45" cy="306" r="17" />
+        <path className={styles.body} d="M31 296q14 9 28 0l3 8q-17 12-34 0z" />
+      </g>
+      <path className={styles.plankBase} d="M312 276h6v46h-6z" />
+      <rect className={styles.plank} x="292" y="311" width="46" height="12" rx="6" />
+      <rect className={styles.body} x="296" y="299" width="38" height="12" rx="6" />
+      <rect className={styles.plank} x="300" y="287" width="30" height="12" rx="6" />
+      <circle className={styles.collar} cx="315" cy="278" r="6" />
     </>
   );
 }
@@ -168,7 +189,7 @@ export function Balance({
   const angle = step === "landing" ? 0 : boardAngle(guess.total ?? 0, target);
   const level = guess.total === target;
   return (
-    <svg className={step === "down" ? styles.scene : `${styles.scene} ${styles[step]}`} viewBox="0 -18 360 330" role="img" aria-label={label}>
+    <svg className={step === "down" ? styles.scene : `${styles.scene} ${styles[step]}`} viewBox="0 -12 360 346" role="img" aria-label={label}>
       <GivenBox given={given} />
       <Sign centre={SCENE.left} name="goal" total={String(target)} look="clue" />
       <Between total={guess.total} target={target} />
@@ -214,9 +235,11 @@ function Bird({ look, up = false, happy }: { look: number; up?: boolean; happy: 
       <path className={styles.body} d="M146 264v-30a34 34 0 0 1 68 0v30z" />
       <path className={styles.collar} d="M146 252h68v12h-68z" />
       <g className={styles.eyes} style={{ transform: `translate(${look * SCENE.look}px, ${up ? -SCENE.look : 0}px)` }}>
-        <circle cx="168" cy="226" r="4" />
-        <circle cx="192" cy="226" r="4" />
-        {happy ? <path className={styles.smile} d="M171 235q9 9 18 0" /> : <path className={styles.beak} d="M173 233h14l-7 9z" />}
+        <g className={styles.gaze}>
+          <circle className={styles.eye} cx="168" cy="226" r="4" />
+          <circle className={styles.eye} cx="192" cy="226" r="4" />
+          {happy ? <path className={styles.smile} d="M171 235q9 9 18 0" /> : <path className={styles.beak} d="M173 233h14l-7 9z" />}
+        </g>
       </g>
     </>
   );

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import pg, { Pool } from "pg";
 import { expectFits } from "./fits";
-import { RUN, signInAndPick } from "./players";
+import { RUN, signInAndPick, pick } from "./players";
 import { parseList } from "../src/content/list";
 import { ensureResearched, removeResearched } from "../src/test/research-lists";
 import { loadResearch } from "../scripts/base.ts";
@@ -165,17 +165,18 @@ test("an admin gives an answer another tier and takes it back, and dismisses or 
   await page.getByLabel("Part of an answer’s name").fill("king bed");
   const all = page.getByRole("region", { name: "All answers" });
   const king = all.getByRole("row", { name: "king bed", exact: true });
-  await expect(king.getByLabel("Tier of king bed")).toHaveValue("common");
-  await king.getByLabel("Tier of king bed").selectOption("rare");
+  const tier = king.getByRole("combobox", { name: "Tier of king bed" });
+  await expect(tier).toHaveText("common");
+  await pick(king, "Tier of king bed", "rare");
   await expect(king).toContainText("Was common");
-  await expect(king.getByLabel("Tier of king bed")).toHaveValue("rare");
+  await expect(tier).toHaveText("rare");
   const changes = page.getByRole("region", { name: "Changed by you" });
   await expect(changes.getByRole("row", { name: "king bed", exact: true })).toBeVisible();
   const waiting = await DB.query<{ kind: string; tier: string }>("select kind, tier from private.list_edit where category = 'bed' order by id");
   expect(waiting.rows).toEqual([{ kind: "tier", tier: "rare" }]);
   await king.getByRole("button", { name: /^Undo/ }).click();
   await expect(king).not.toContainText("Was common");
-  await expect(king.getByLabel("Tier of king bed")).toHaveValue("common");
+  await expect(tier).toHaveText("common");
   await expect(changes).toHaveCount(0);
 
   // The texts typed on no list, most players first: dismiss one, add the other.

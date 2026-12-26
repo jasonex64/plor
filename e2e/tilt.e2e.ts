@@ -202,7 +202,7 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   expect([...fonts]).toEqual([new URL(localStack().appUrl).host]);
 });
 
-// After the free misses (28f). A and N are given, so Z is the only letter "zan" can reveal.
+// After the free misses (28f). B is told by the free misses' totals, so "zqzqb" reveals Z or Q, as the day has it, and its total tells the other.
 test("a miss after the free ones costs points and reveals a letter, which can't be noted any more", { tag: "@visual" }, async ({ page }, info) => {
   await addDay();
   const name = `tiltr${info.project.name[0]}`;
@@ -220,13 +220,13 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   await letter(page, "z").click();
   const marks = game(page).getByRole("group", { name: "Notes for z" });
   await marks.getByRole("button", { name: "4" }).click();
-  await guess(page, "zan");
+  await guess(page, "zqzqb");
   await expect(guesses(page)).toHaveCount(6);
   await expect(game(page).getByText("★ 950 points")).toBeVisible();
-  // Said once under the word box, kept in the list, and on the letter's key in place of the note.
-  await expect(game(page).getByRole("status")).toHaveText("zan weighs 9, too low. Z is worth 5");
-  await expect(game(page).getByRole("status").getByText("Z is worth 5", { exact: true })).toBeVisible();
-  await expect(guesses(page).last()).toHaveText("6 zan revealed Z 5 9");
+  // Said once, kept in the list, and on the letter's key in place of the note.
+  await expect(game(page).getByRole("status")).toHaveText(/^zqzqb weighs 30, too high\. (Z is worth 5, Q is worth 9|Q is worth 9, Z is worth 5)$/);
+  const kept = /^6 zqzqb revealed (Z 5|Q 9) 30\s*$/;
+  await expect(guesses(page).last()).toHaveText(kept);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Z 5", { exact: true })).toBeVisible();
   await expect(letter(page, "z")).toHaveCount(0);
   await expect(marks).toHaveCount(0);
@@ -238,8 +238,62 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   expect(await sideways(page)).toBe(0);
 
   await page.reload();
-  await expect(guesses(page).last()).toHaveText("6 zan revealed Z 5 9");
+  await expect(guesses(page).last()).toHaveText(kept);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Z 5", { exact: true })).toBeVisible();
+});
+
+// What the totals already tell (28h): "zqzqb" less "zqqz" is B, though Z and Q aren't known; then "zan", whose A and N are given, is
+// Z, which leaves only Q in both of the others.
+test("a letter the totals give away fills itself in, and says so", { tag: "@visual" }, async ({ page }, info) => {
+  await addDay();
+  await page.goto("/");
+  await signInAndPick(page, `tiltw${info.project.name[0]}`);
+  await page.goto(LETTER_VALUES.path);
+  await start(page).click();
+  const keys = game(page).getByRole("group", { name: "Letters" });
+  const status = game(page).getByRole("status");
+  await guess(page, "zqqz");
+  await expect(status).toHaveText("zqqz weighs 28, too high.");
+  await waited();
+  await guess(page, "zqzqb");
+  await expect(status).toHaveText("zqzqb weighs 30, too high. B is worth 2");
+  await expect(keys.getByText("B 2", { exact: true })).toBeVisible();
+  await expect(letter(page, "b")).toHaveCount(0);
+  await expect(letter(page, "z")).toHaveAccessibleName("z, no notes");
+  await waited();
+  await guess(page, "zan");
+  await expect(status).toHaveText("zan weighs 9, too low. Z is worth 5, Q is worth 9");
+  // Shown over the board, not under the word box.
+  const said = game(page).locator("p[aria-hidden=true]", { hasText: "Z is worth 5, Q is worth 9" });
+  await expect(said).toBeVisible();
+  const [line, board] = [(await said.boundingBox())!, (await game(page).getByRole("img", { name: /^triangle weighs 16\./ }).boundingBox())!];
+  expect(line.y + line.height).toBeLessThanOrEqual(board.y);
+  await expect(keys.getByText("Q 9", { exact: true })).toBeVisible();
+  // The next word's total takes them in.
+  await page.getByLabel("Your word").fill("zq");
+  await expect(game(page).getByRole("img", { name: /^triangle weighs 16\./ }).getByText("14", { exact: true })).toBeVisible();
+  expect(await lowInBoth(page)).toEqual(NONE_LOW);
+  await expectFlat(look(page));
+
+  await page.reload();
+  await expect(guesses(page)).toHaveCount(3);
+  await expect(keys.getByText("Z 5", { exact: true })).toBeVisible();
+});
+
+// While it waits for a guess (28h). Reduce motion's stillness is the next test's.
+test("the bird looks around while the board waits, and watches the word while one is typed", { tag: "@visual" }, async ({ page }, info) => {
+  await addDay();
+  await page.goto("/");
+  await signInAndPick(page, `tilti${info.project.name[0]}`);
+  await page.goto(LETTER_VALUES.path);
+  await start(page).click();
+  const idle = () => look(page).evaluate((el) => [...new Set(el.getAnimations({ subtree: true }).filter((a) => a.effect!.getComputedTiming().iterations === Infinity).map((a) => (a as CSSAnimation).animationName.replace(/^.*(glance|blink|roll).*$/, "$1")))].sort());
+  await expect(page.getByLabel("Your word")).toBeVisible();
+  expect(await idle()).toEqual(["blink", "glance", "roll"]);
+  await page.getByLabel("Your word").fill("z");
+  await expect.poll(idle).toEqual([]);
+  await page.getByLabel("Your word").fill("");
+  await expect.poll(idle).toEqual(["blink", "glance", "roll"]);
 });
 
 test("the board turns with a guess, and not at all with Reduce motion on", { tag: "@visual" }, async ({ page }, info) => {
@@ -248,15 +302,16 @@ test("the board turns with a guess, and not at all with Reduce motion on", { tag
   await signInAndPick(page, `tiltm${info.project.name[0]}`);
   await page.goto(LETTER_VALUES.path);
   await start(page).click();
-  const turning = () => look(page).evaluate((el) => el.getAnimations({ subtree: true }).length);
+  // The bird's idling goes on whatever the board does (the test before), so it counts only with Reduce motion on.
+  const moving = () => look(page).evaluate((el) => el.getAnimations({ subtree: true }).map((a) => a.effect!.getComputedTiming().iterations));
   await guess(page, "zbzb");
   await expect(guesses(page)).toHaveCount(1);
-  expect(await turning()).toBeGreaterThan(0);
+  expect((await moving()).filter((times) => times !== Infinity).length).toBeGreaterThan(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await waited();
   await guess(page, "zqzqb");
   await expect(guesses(page)).toHaveCount(2);
-  expect(await turning()).toBe(0);
+  expect(await moving()).toEqual([]);
 });
 
 // The beat between a word landing and its total (28e), with the page's clock held so nothing depends on how fast it runs.

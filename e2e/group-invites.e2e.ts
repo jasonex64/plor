@@ -3,7 +3,7 @@
 // the Groups tab and joins or declines there.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { befriend, openCard, RUN, signInAndPick } from "./players";
+import { befriend, openCard, RUN, signInAndPick, openInvite } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -41,8 +41,7 @@ test("a friend and a player looked up are invited to a group, and join or declin
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
   const groupUrl = page.url();
-  await openCard(page, "Invite players");
-  const card = page.getByRole("region", { name: "Invite players", exact: true });
+  const card = await openInvite(page);
   const rows = card.getByRole("list", { name: "Players to invite" }).getByRole("listitem");
   const palRow = rows.filter({ hasText: `${pal}${RUN}` });
   await expect(rows).toHaveCount(1);
@@ -91,7 +90,7 @@ test("a friend and a player looked up are invited to a group, and join or declin
   // Back on the group's page both are off the list: one joined, one said no.
   await page.reload();
   await expect(page.getByRole("region", { name: "Members", exact: true }).locator("summary")).toHaveText("Members2 members");
-  await openCard(page, "Invite players");
+  await openInvite(page);
   await expect(card.getByText("All your friends are in this group.")).toBeVisible();
   await friend.context().close();
   await stranger.context().close();

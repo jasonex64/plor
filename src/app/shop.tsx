@@ -1,12 +1,12 @@
 "use client";
 
 // /shop, opened from the coin (docs/milestones/M34-dabloons.md, 34d and 34e): today's few frames round the player's own row,
-// a press on one tries it on (frame-preview.tsx), under them every frame there is by rarity (34g), and
-// one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off. What the player
-// has bought is worn from the collection on Me (collection.tsx).
+// each under its name, rarity and price (34l), a press on one tries it on (frame-preview.tsx), under them every frame there
+// is by rarity (34g), and one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off.
+// A frame bought is not worn until its Wear is pressed (34l), here or in the collection on Me (collection.tsx).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FRAME_PRICES, SHOP } from "@/config/tunables";
-import { FRAMES, SPECIAL_FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
+import { FRAMES, SPECIAL_FRAMES, SPECIAL_HOW, type FrameId, type Tier } from "@/dabloons/frames";
 import { ButtonLink } from "./button-link";
 import type { Shop } from "@/dabloons/shop";
 import { api } from "@/lib/api-client";
@@ -97,6 +97,29 @@ export function FrameSample({ frame, name }: { frame: FrameId; name: string }) {
   );
 }
 
+// A frame's picture; the whole of it is the button that tries the frame on (frame-preview.tsx).
+export function FrameLook({ frame, title, name, onLook }: { frame: FrameId; title: string; name: string; onLook: (frame: FrameId) => void }) {
+  return (
+    <div className={styles.sample}>
+      <FrameSample frame={frame} name={name} />
+      <button type="button" className={styles.look} onClick={() => onLook(frame)}>
+        <span className="sr-only">Preview {title}</span>
+      </button>
+    </div>
+  );
+}
+
+// How a special frame is got, in a box under its picture (34l; the human, 2026-12-26: "there should be a little
+// detail/description box for each of the special frames for how u cna get it").
+export function HowToGet({ frame }: { frame: FrameId }) {
+  const how = SPECIAL_HOW[frame];
+  return how ? (
+    <p className={styles.how}>
+      <b>How to get it</b> {how}
+    </p>
+  ) : null;
+}
+
 // A double tap, or a key held down, is one press, not the two that buy (docs/milestones/M34-dabloons.md, Numbers).
 const ONE_PRESS_MS = 500;
 
@@ -159,29 +182,14 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
             setAsking(true);
           }}
         >
-          {ask ? (
-            `Buy for ${cost}?`
-          ) : (
-            <>
-              <Coin size={20 /* docs/research/mocks/34d/index.html */} />
-              {cost}
-            </>
-          )}
-          <span className="sr-only"> dabloons, {title}</span>
+          {ask ? `Buy for ${cost}?` : "Buy"}
+          <span className="sr-only"> {title}</span>
         </button>
       </>
     );
   }
 
-  // A frame's picture; the whole of it is the button that tries the frame on.
-  const sample = (id: FrameId, title: string) => (
-    <div className={styles.sample}>
-      <FrameSample frame={id} name={name} />
-      <button type="button" className={styles.look} onClick={() => setLook(id)}>
-        <span className="sr-only">Preview {title}</span>
-      </button>
-    </div>
-  );
+  const sample = (id: FrameId, title: string) => <FrameLook frame={id} title={title} name={name} onLook={setLook} />;
 
   return (
     <section aria-label="Shop" className={styles.shop}>
@@ -203,12 +211,19 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
           <ul className={styles.goods}>
             {FRAMES.filter((f) => shop.today.includes(f.id)).map((f) => (
               <li key={f.id}>
-                {sample(f.id, f.name)}
-                <div className={styles.act}>
+                {/* Its name, rarity and price over its picture (34l; the human, 2026-12-26: "title of the frame and rarity
+                    and cost should go above the image"). */}
+                <div className={styles.head}>
                   <b>{f.name}</b>
                   <TierChip tier={f.tier} />
-                  {action(f.id, f.name, FRAME_PRICES[f.tier], shop)}
+                  <span className={styles.price}>
+                    <Coin size={20 /* docs/research/mocks/34d/index.html */} />
+                    {FRAME_PRICES[f.tier].toLocaleString("en-US")}
+                    <span className="sr-only"> dabloons</span>
+                  </span>
                 </div>
+                {sample(f.id, f.name)}
+                <div className={styles.act}>{action(f.id, f.name, FRAME_PRICES[f.tier], shop)}</div>
               </li>
             ))}
           </ul>
@@ -232,16 +247,17 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
         // until it is pressed, so the page draws only the frames looked at.
         <section aria-label="All frames" className={kit.card}>
           <h2>All frames</h2>
-          <p className={styles.note}>Any of these but the special ones can turn up in your daily {SHOP.slots}.</p>
+          <p className={styles.note}>Special frames are never sold. Any other can turn up in your daily {SHOP.slots}.</p>
           <Folded title="Special" inCard chip={<SpecialChip named={false}>Not for sale</SpecialChip>}>
             <ul className={styles.goods} aria-label="Special frames">
               {FRAMES.filter((f) => SPECIAL_FRAMES.includes(f.id)).map((f) => (
                 <li key={f.id}>
-                  {sample(f.id, f.name)}
-                  <div className={styles.act}>
+                  <div className={styles.head}>
                     <b>{f.name}</b>
                     <SpecialChip named={false}>{shop.owned.includes(f.id) ? "Owned" : "Not for sale"}</SpecialChip>
                   </div>
+                  {sample(f.id, f.name)}
+                  <HowToGet frame={f.id} />
                 </li>
               ))}
             </ul>
@@ -265,11 +281,11 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
                 <ul className={styles.goods} aria-label={`${TIER_NAMES[tier]} frames`}>
                   {all.map((f) => (
                     <li key={f.id}>
-                      {sample(f.id, f.name)}
-                      <div className={styles.act}>
+                      <div className={styles.head}>
                         <b>{f.name}</b>
                         {shop.owned.includes(f.id) && <span className={kit.chip}>Owned</span>}
                       </div>
+                      {sample(f.id, f.name)}
                     </li>
                   ))}
                 </ul>
