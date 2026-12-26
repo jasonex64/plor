@@ -1,0 +1,177 @@
+/* Fragments in play, as cut paper (src/app/cut-paper.tsx; docs/milestones/M44-bigger-game-screens.md, 44b). Drawn art
+   keeps its own colours (DECISIONS.md, Styling, and the 2026-11-28 entry), declared once here. The blue paper, the cream
+   sheet, the ink, the yellow and the pieces' papers are the mock's (docs/research/mocks/44a/big-screens.html, Fragments'
+   setup B). The mock drew no dark version: the backing paper a step darker is this ticket's judgement, and the papers
+   laid on it are the same in both, as paper is. Where the mock's colours read under 4.5 to 1 they are changed (44b,
+   Numbers): writing on the coral and the pink is the ink, not white, and the warning writing on the blue is paler. */
+.look {
+  --paper-back: light-dark(#3b6a8f, #1e3a52);
+  /* A darker sheet of the same blue, for what opens over the page and for a button cut into it. */
+  --paper-deep: light-dark(#2c5271, #173046);
+  --paper-cream: #fbf1dc;
+  --paper-light: #fff4dc;
+  --paper-ink: #2c2a35;
+  /* Quieter writing on the cream. */
+  --paper-faint: #6b6256;
+  --paper-rule: #d9ccb0;
+  --paper-yellow: #ffc93c;
+  --paper-yellow-deep: #b98a1f;
+  --paper-coral: #ff9d8c;
+  /* A used letter's square (the mock's .abc .used). */
+  --paper-teal: #35a79c;
+  --paper-pink: #ffbad8;
+  --paper-hot: #ff7fb6;
+  /* A warning written on the blue. */
+  --paper-warn: #ffe0d8;
+  /* The edge a piece of paper shows below it: not a shadow, as nothing here that can't be pressed casts one (DESIGN.md,
+     Rules), but the paper's own thickness, drawn. */
+  --paper-edge: #0000003d;
+  --paper-display: var(--font-cutpaper), sans-serif;
+  /* The paper's grain (the mock's --grain): fine noise at 13%. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* The kit's pieces read the theme's slots, so inside the look they draw in the look's colours: the page the blue
+     paper, what opens over it the deeper blue, writing the light cream, the main button the yellow on its own darker
+     edge. A flat button is cut into the paper, a darker fill with no outline, so the cream still reads on it. */
+  --bg: var(--paper-back);
+  --surface: var(--paper-deep);
+  --text: var(--paper-light);
+  --ink: var(--paper-light);
+  --muted: var(--paper-light);
+  --line: #fff4dc66;
+  --edge: var(--paper-light);
+  --accent: var(--paper-yellow);
+  --on-accent: var(--paper-ink);
+  --under: var(--paper-yellow-deep);
+  --soft: #00000024;
+  --soft-strong: #0000003d;
+  --fill: #00000024;
+  --danger: var(--paper-warn);
+  --line-button: 1.5px solid transparent;
+  --line-main: 2px solid transparent;
+  --r-button: 8px;
+  --r-small: 8px;
+  /* It covers the window, as the play frame inside it does (play-frame.module.css, .frame). */
+  position: fixed;
+  inset: 0;
+  background-color: var(--paper-back);
+  color: var(--paper-light);
+}
+
+/* The focus ring in the light cream: the accent is the yellow, the round's own letters' (WCAG 2.2 2.4.7, 1.4.11). */
+.look :focus-visible {
+  outline-color: var(--paper-light);
+}
+
+/* The play frame as the paper, with its grain. */
+.look .page {
+  background: var(--paper-grain), var(--paper-back);
+}
+
+/* The word in pieces (cut-paper.tsx, Pieces): the drawing fills its place and keeps its shape, so a long word's pieces
+   are smaller. */
+.pieces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.piece {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* A piece: its paper with a hairline edge (the mock's .pc path), its thickness 3 units below, and its letter in the
+   look's font. */
+.piece path,
+.piece rect {
+  fill: var(--paper);
+}
+
+.piece path {
+  stroke: #00000024;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.piece .under {
+  fill: var(--paper-edge);
+  stroke: none;
+  transform: translateY(3px);
+}
+
+.piece text {
+  fill: var(--paper-ink);
+  font-family: var(--paper-display);
+  text-anchor: middle;
+}
+
+/* Loose, a piece lies a little off the row; a typed one lands, a deleted one drops off, and when the word counts they
+   snap together from the middle out (the mock's land, drop and snap, with their times and curves). */
+.loose {
+  transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) rotate(var(--rot));
+}
+
+.on {
+  animation: land 260ms cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.off {
+  animation: drop 220ms ease-in forwards;
+}
+
+.snap {
+  animation: snap 400ms cubic-bezier(0.3, 1.9, 0.5, 1) calc(var(--k) * 28ms) both;
+}
+
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1px + 46px), -34px) rotate(26deg) scale(0.5);
+  }
+}
+
+@keyframes drop {
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1px + 8px), 46px) rotate(24deg) scale(0.6);
+  }
+}
+
+@keyframes snap {
+  0% {
+    transform: translate(calc(var(--dx) * 1.6px), calc(var(--dy) * 2px)) rotate(var(--rot));
+  }
+}
+
+/* The scraps at a round's foot: three small pieces with the pieces' hairline. */
+.scraps {
+  flex: none;
+  width: 120px;
+  height: 36px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.scraps path {
+  fill: var(--paper);
+  stroke: #00000024;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+/* Nothing of the look moves for a player who asks for less (WCAG 2.2 2.3.3): a typed piece is there, a deleted one is
+   gone. */
+@media (prefers-reduced-motion: reduce) {
+  .on,
+  .snap {
+    animation: none;
+  }
+
+  .off {
+    display: none;
+    animation: none;
+  }
+}

@@ -17,8 +17,9 @@ export const patrickHand = localFont({ src: "./fonts/PatrickHand-latin.woff2", w
 // Caveat Brush: Fragments' doodle (DECISIONS.md, 2026-11-28).
 export const caveatBrush = localFont({ src: "./fonts/CaveatBrush-latin.woff2", weight: "400", variable: "--font-doodle", preload: false });
 
-// Lilita One: Tilt's toy.
+// Lilita One: Tilt's toy, and Fragments in play as cut paper (DECISIONS.md, 2026-12-26).
 export const lilitaOne = localFont({ src: "./fonts/LilitaOne-latin.woff2", weight: "400", variable: "--font-toy", preload: false });
+export const lilitaOnePaper = localFont({ src: "./fonts/LilitaOne-latin.woff2", weight: "400", variable: "--font-cutpaper", preload: false });
 
 // Planted's five (DECISIONS.md, 2026-12-25, "Planted's look has five fonts").
 const plantedHead = localFont({ src: "./fonts/AbrilFatface-latin.woff2", weight: "400", variable: "--font-planted-head", preload: false });

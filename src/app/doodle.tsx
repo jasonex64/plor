@@ -6,37 +6,31 @@ import type { ReactNode } from "react";
 import { caveatBrush } from "./look-fonts";
 import styles from "./doodle.module.css";
 
-// sheet: out of the play frame the look is a sheet of squared paper around the game's card, held by a strip of tape. In
-// play it covers the window as the frame inside it does, and the paper is the frame itself (PAGE, below).
-export function Doodle({ sheet = false, children }: { sheet?: boolean; children: ReactNode }) {
+// The look is a sheet of squared paper around the game's card, held by a strip of tape. A run in play is not in it: that
+// screen is cut paper (src/app/cut-paper.tsx; docs/milestones/M44-bigger-game-screens.md, 44b).
+export function Doodle({ children }: { children: ReactNode }) {
   return (
-    <div data-look="doodle" className={`${caveatBrush.variable} ${styles.look} ${sheet ? `${styles.paper} ${styles.sheet}` : styles.cover}`}>
-      {sheet && <i aria-hidden="true" data-doodle="tape" className={styles.tape} />}
+    <div data-look="doodle" className={`${caveatBrush.variable} ${styles.look} ${styles.paper} ${styles.sheet}`}>
+      <i aria-hidden="true" data-doodle="tape" className={styles.tape} />
       {children}
     </div>
   );
 }
 
-// The squared paper as the play frame's own page (src/app/play-frame.tsx), its column as wide as mock D's phone.
-export const PAGE = `${styles.paper} ${styles.page}`;
-
 // The look's free-standing drawings, each for the eye only and marked data-doodle, so a test can hold them clear of what
-// the player reads and presses (e2e/fragments-look.e2e.ts). The strokes are the marker's and the highlighter's
+// the player reads and presses (e2e/fragments-look.e2e.ts). The strokes are the marker's
 // (doodle.module.css); the shapes are drawn for this look in mock D's hand (answer 140).
 const DRAWINGS = {
   // An arrow curling down to the left, toward Start.
-  arrow: { box: "0 0 72 44", marker: "M68 8C50 2 28 10 8 24M8 24l12-1M8 24l5-11", highlight: null },
+  arrow: { box: "0 0 72 44", marker: "M68 8C50 2 28 10 8 24M8 24l12-1M8 24l5-11" },
   // Three short rays, beside the score.
-  rays: { box: "0 0 40 44", marker: "M2 22L6 6M10 28L24 14M14 38L32 34", highlight: null },
-  // A star over a swipe of highlighter and a pencil squiggle, at the foot of a round.
-  star: { box: "0 0 120 36", marker: "M96 5l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1zM6 22c8-8 12 8 20 0s12 8 20 0 12 8 20 0", highlight: "M82 20h28" },
+  rays: { box: "0 0 40 44", marker: "M2 22L6 6M10 28L24 14M14 38L32 34" },
 };
 
 export function Drawing({ of }: { of: keyof typeof DRAWINGS }) {
   const drawing = DRAWINGS[of];
   return (
     <svg aria-hidden="true" data-doodle={of} className={`${styles.drawing} ${styles[of]}`} viewBox={drawing.box}>
-      {drawing.highlight && <path className={styles.highlight} d={drawing.highlight} />}
       <path d={drawing.marker} />
     </svg>
   );
@@ -44,7 +38,7 @@ export function Drawing({ of }: { of: keyof typeof DRAWINGS }) {
 
 // The game's band on its card on Today and the front page (src/app/banner.tsx, Band; 20o-3): the class that gives the band
 // the look's colours and none of the theme's slots, and its two drawings, a squiggle in the pink highlighter and a star
-// in the yellow, the shapes of a round's foot (DRAWINGS.star) cut to the band's ends.
+// in the yellow, the shapes that stood at a round's foot before 44b, cut to the band's ends.
 export const BAND = styles.band;
 
 export function BandArt() {
