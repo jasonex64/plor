@@ -4,7 +4,7 @@
 // first where the stack has no base, as CI's fresh stack) and removes every row it made. A second test (23e-2) gives an answer
 // another tier and takes that back, and dismisses and adds the texts players typed on a clock day that no list has.
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import pg, { Pool } from "pg";
 import { expectFits } from "./fits";
 import { RUN, signInAndPick, pick } from "./players";
@@ -36,8 +36,25 @@ async function clean() {
 }
 
 // Every row of an open list has its parts at one height and in the same places as every other row, whichever card it is in (the human,
-// 2026-12-26: "all should be lined up properly"). Read at once, so nothing moves between two rows.
+// 2026-12-26: "all should be lined up properly"), at the page's own size and at the two wider layouts': a 700px window, and one with room for a
+// single line under the columns' names (lists.module.css, .answers).
 async function expectLinedUp(page: Page) {
+  const size = page.viewportSize()!;
+  await expectRowsLinedUp(page);
+  await page.setViewportSize({ width: 700, height: 900 });
+  await expectRowsLinedUp(page);
+  await page.setViewportSize({ width: 1720, height: 900 });
+  await expectRowsLinedUp(page);
+  const table = page.getByRole("region", { name: "All answers" });
+  const left = async (cell: Locator) => Math.round((await cell.boundingBox())!.x);
+  const row = table.getByRole("row").nth(1);
+  for (const [i, name] of ["Answer", "Tier", "Tags", "Change"].entries())
+    expect(await left(row.getByRole("cell").nth(i)), name).toBe(await left(table.getByRole("columnheader", { name, exact: true })));
+  await page.setViewportSize(size);
+}
+
+// Read at once, so nothing moves between two rows.
+async function expectRowsLinedUp(page: Page) {
   const seen = await page.getByRole("row").evaluateAll((rows) => {
     const places: Record<string, string[]> = {};
     const crooked: string[] = [];
