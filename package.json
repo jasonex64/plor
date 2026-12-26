@@ -23,6 +23,7 @@
     "schemes": "node scripts/schemes.ts",
     "verify": "node scripts/verify.ts",
     "test:e2e": "playwright test",
+    "e2e:split": "node scripts/e2e-split.ts",
     "look-audit": "playwright test --config playwright.look-audit.config.ts"
   },
   "dependencies": {

@@ -35,6 +35,8 @@ Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It hol
 **2026-12-25, the code word session (cloud, `claude/project-thread-ruyri8`). M36, Planted: 36b, the game in real rooms, is merged (#380) and live. 36c (`docs/milestones/M36-36c-more-clippings.md`): 96 clippings and twelve lines for late players, in one PR with no migration; merged (#385). Clippings and words are in `src/live/planted/content.ts` (add a clipping at the end), numbers in `src/config/tunables.ts`. Next: the human's feedback from playing with friends. There is no formatter in this repo: `npx prettier --write` rewraps every file it is given. Nothing left running.**
 
 
+**2026-12-25, the faster-checks session (cloud, `claude/project-thread-o08ts0`). M21 21d (`docs/milestones/M21-faster-e2e.md`), in #404: e2e on six machines split by time, `check` and `db` once per commit, and a newer push to a pull request stops the runs it replaces. When the shards drift apart, refresh `e2e/times.json` with `npm run e2e:split -- times <logs>`. Waits on the human: the word to merge. Nothing left running.**
+
 **2026-12-25, the sounds session (cloud, `claude/project-thread-wtcz4d`). M28 28g, Tilt's sounds (`docs/milestones/M28-letter-values.md`, answers 13 to 15): merged (#373; "Yes, merge when green"), no migration. Not tried on a real phone. Later, if they ask: an ending sound (four are on the private listening page), and sounds for other games the same way (`src/app/tilt-sound.ts`). Nothing left running.**
 
 **2026-12-24, the dabloons session (cloud, `claude/project-thread-r0s9hh`). M34, a currency (`docs/milestones/M34-dabloons.md`): 34b, earning, and 34c, the weekly pay, are merged and live (PRs #363, #364); the first weekly payout is Monday 2026-12-28. 34d, the shop of frames, is approved ("Yes, build it") and built in PR #365. The human said to put it live (2026-12-25: "Yeah, just make it live."). It is merged (#365) and live. The frames' art may still be swapped for painted art in its own session; the shop stays the same (`src/app/frame-art.tsx`). Nothing left running.**
@@ -65,7 +67,7 @@ Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It hol
 - The rest is under ROADMAP's "For the human".
 
 **How things work**
-- Before a PR, run the e2e files your change touches; CI runs the whole suite on four machines (M21, answer 17).
+- Before a PR, run the e2e files your change touches; CI runs the whole suite on six machines (M21, answers 17 and 19).
 - **Every merge to `main` is published on plor.app**, and applies its migrations. Say what it does to plor.app before asking to merge.
 - A colour theme sets only the slots, and its `--surface` must read as different from its `--bg`, since cards have no outline (M30).
 - A session that changes a file in a verify skill's coverage table reruns that check before calling the work done (DECISIONS.md, Formal verification).
