@@ -1,7 +1,7 @@
 // The daily shop's rolls (docs/milestones/M34-dabloons.md, 34e).
 import { expect, it } from "vitest";
 import { SHOP } from "@/config/tunables";
-import { FOUNDER_FRAME, FRAMES, type FrameId } from "./frames";
+import { FRAMES, SPECIAL_FRAMES, type FrameId } from "./frames";
 import { todaysFrames } from "./rotation";
 
 const tierOf = (id: FrameId) => FRAMES.find((f) => f.id === id)!.tier;
@@ -36,13 +36,13 @@ it("gives a slot whose tier has nothing left to the next cheaper tier, then a de
   expect(noLegendary).toHaveLength(SHOP.slots);
   const onlyLegendary = todaysFrames("a", "2026-12-25", FRAMES.filter((f) => f.tier !== "legendary").map((f) => f.id));
   expect(onlyLegendary.map(tierOf)).toEqual(Array(SHOP.slots).fill("legendary"));
-  const all = FRAMES.map((f) => f.id).filter((id) => id !== FOUNDER_FRAME);
+  const all = FRAMES.map((f) => f.id).filter((id) => !SPECIAL_FRAMES.includes(id));
   expect(todaysFrames("a", "2026-12-25", all.slice(2)).toSorted()).toEqual(all.slice(0, 2).toSorted());
   expect(todaysFrames("a", "2026-12-25", all)).toEqual([]);
 });
 
-// 34h: 2,000 days of five, with every legendary but the founder's owned, so a legendary roll has only it to give.
-it("never offers the founder's frame", () => {
-  const owned = FRAMES.filter((f) => f.tier === "legendary" && f.id !== FOUNDER_FRAME).map((f) => f.id);
-  for (let day = 0; day < 2000; day++) expect(todaysFrames("a", `day ${day}`, owned)).not.toContain(FOUNDER_FRAME);
+// 34h and 34k: 2,000 days of five, with every legendary and epic owned but the special ones, so those rolls have only them to give.
+it("never offers a special frame", () => {
+  const owned = FRAMES.filter((f) => (f.tier === "legendary" || f.tier === "epic") && !SPECIAL_FRAMES.includes(f.id)).map((f) => f.id);
+  for (let day = 0; day < 2000; day++) for (const id of todaysFrames("a", `day ${day}`, owned)) expect(SPECIAL_FRAMES).not.toContain(id);
 });
