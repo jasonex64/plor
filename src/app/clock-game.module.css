@@ -8,7 +8,7 @@
    Baloo 2, inherited (DECISIONS.md, 2026-11-28). Every size of text is one of the kit's (kit.module.css;
    src/app/font-sizes.test.ts), the nearest to the mock's. */
 
-/* Before the run: the rules, three short lines, 4px apart, read from the left as the game's card reads, with one sticker
+/* Before the run: the rules, four short lines, 4px apart, read from the left as the game's card reads, with one sticker
    of each kind stuck beside them. */
 .intro {
   display: flex;
@@ -46,7 +46,7 @@ div.play {
 }
 
 /* The cream card (the mock's .leaf:first-child: the card's colour, 24px corners): the question's place, the lamps and
-   the points, the question, the clock, the box, the last answer, and the count beside the main button. The kit's
+   the points, the question, the clock, the box, the last answer, the count, and the move-on line beside the main button. The kit's
    pieces inside it draw in the card's colours. */
 .panel {
   --text: var(--radio-ink);
@@ -183,8 +183,8 @@ h2.question {
 
 /* The last answer's place and the count of this question's answers. The place is a strip of the set's dark glass, the
    card's width and 48px deep with nothing in it, so Next and Finish don't move when the first answer lands; it is
-   always on the page, as it is the live region each outcome is read from. The count shares the line under it with the
-   main button. */
+   always on the page, as it is the live region each outcome is read from. The count has the line under it, and the
+   move-on line (.hint) shares the next with the main button. */
 .last {
   display: contents;
 }

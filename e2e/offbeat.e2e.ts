@@ -66,7 +66,7 @@ test("Play opens the game screen: the day, the rules, Start and How to play", as
   const game = page.getByRole("region", { name: GAME.name, exact: true });
   // "Saturday 24 October".
   await expect(game.getByText(/^[A-Z][a-z]+day \d{1,2} [A-Z][a-z]+$/)).toBeVisible();
-  // The rules in three lines, with no number typed into them but the questions'.
+  // The rules in four lines, with no number typed into them but the questions'.
   await expect(game.getByText("3 questions, one clock.")).toBeVisible();
   await expect(game.getByText("Every answer adds time.")).toBeVisible();
   await expect(game.getByText("Rarer answers add more time and more points.")).toBeVisible();
