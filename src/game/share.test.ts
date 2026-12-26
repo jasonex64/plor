@@ -90,6 +90,7 @@ describe("letterValuesShareText", () => {
   const won = (totals: number[], points: number): LetterValuesRun => ({
     date: "2026-12-25",
     status: "won",
+    top: 7,
     clue: "triangle",
     target: 16,
     given: { a: 2, n: 2, t: 2 },
@@ -100,6 +101,10 @@ describe("letterValuesShareText", () => {
 
   it("points the way each guess had to go and ends on the win and the points, and gives nothing else away", () => {
     expect(letterValuesShareText(won([14, 30, 16], 900))).toBe(`${LETTER_VALUES.name} · Dec 25\n⬆️⬇️🟩 900`);
+  });
+
+  it("has no square for a run that ran out of guesses, and says 0", () => {
+    expect(letterValuesShareText({ ...won([14, 30], 0), status: "lost" })).toBe(`${LETTER_VALUES.name} · Dec 25\n⬆️⬇️ 0`);
   });
 
   it("starts a new line every 10 guesses", () => {

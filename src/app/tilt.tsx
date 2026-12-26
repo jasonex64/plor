@@ -2,11 +2,11 @@
 
 // Tilt's screen (docs/milestones/M28-letter-values.md, 28c), in its own look, the wooden toy (src/app/toy.tsx): the board, the word
 // box, the 26 letters with the player's notes, and the guesses. The server judges each guess and says its total; the page
-// is sent a value that isn't given only once a miss reveals it or the run is won, and works out what the totals already tell. No clock, so the run waits as long as the player likes.
+// is sent a value that isn't given only once a miss reveals it or the run is over, and works out what the totals already tell. No clock, so the run waits as long as the player likes; it ends with a win or the last guess.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import type { GuessOutcome, LetterValuesRun } from "@/game/letter-values-state";
-import { freeMissesLeft } from "@/game/letter-values-scoring";
+import { freeMissesLeft, guessesLeft } from "@/game/letter-values-scoring";
 import { letterValuesShareText } from "@/game/share";
 import { tryKey } from "@/game/substring-try";
 import { ApiError, api } from "@/lib/api-client";
@@ -28,7 +28,7 @@ import { SideColumn } from "./side-column";
 import { lessMotion } from "./shown";
 import { LoadingStatus } from "./skeleton";
 import { BACK } from "./slide";
-import { ALPHABET, VALUES, keepNotes, letterValue, listed, loadNotes, noted, runningTotal, toggleNote, toldValues, type GuessOrder, type Notes } from "./tilt-notes";
+import { ALPHABET, keepNotes, letterValue, listed, loadNotes, noted, runningTotal, toggleNote, toldValues, valuesTo, type GuessOrder, type Notes } from "./tilt-notes";
 import { hopping, keepSoundOn, landing as landingHits, loadSoundOn, play, tipping, typing, wakeSound, type Hit } from "./tilt-sound";
 import styles from "./tilt.module.css";
 import { Balance, StartBalance, Toy, Way, type Step } from "./toy";
@@ -139,17 +139,17 @@ export function TiltGame({
     }
   };
 
-  // The frame stays up after a win made here until Done or the ×, so the board is seen to level out; a page opened on a won
+  // The frame stays up after a win or a last guess made here until Done or the ×, so the board is seen to answer it; a page opened on an over
   // run goes straight to its result.
   const playing = run?.status === "in_progress";
   // Each is kept as the day it is true of, as the app keeps this page when the player leaves it and it can open on a new day.
   const [seenOn, setSeenOn] = useState<string | null>(null);
   const [doneOn, setDoneOn] = useState<string | null>(null);
   if (playing && seenOn !== run.date) setSeenOn(run.date);
-  const done = run?.status === "won" && doneOn === run.date;
-  const inFrame = playing || (run?.status === "won" && seenOn === run.date && !done);
+  const over = run?.status === "won" || run?.status === "lost";
+  const done = over && doneOn === run.date;
+  const inFrame = playing || (over && seenOn === run.date && !done);
   useEffect(() => onPlaying(inFrame), [onPlaying, inFrame]);
-  const over = run?.status === "won";
   useEffect(() => onOver?.(over), [onOver, over]);
 
   const game = (
@@ -239,7 +239,7 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
     setWhy(WHY[outcome] ?? null);
     // A word sent too quickly stays, to send again; any other leaves the box empty, unless they've typed on since.
     if (outcome !== "locked") setText((now) => (now === sent ? "" : now));
-    // Gone from the page once the run is won.
+    // Gone from the page once the run is over.
     box.current?.focus({ preventScroll: true });
   }
 
@@ -286,22 +286,24 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   };
 
   const won = run.status === "won";
+  const over = won || run.status === "lost";
   const told = useMemo(() => toldValues(run), [run]);
   const known = (letter: string) => letterValue(letter, run.given!, told, notes);
-  // The letters the last guess told, by a reveal or by its total; a win tells them all at once, so it has none to point out.
+  // The letters the last guess told, by a reveal or by its total; the run's end tells them all at once, so it has none to point out.
   const fresh = useMemo(() => {
     const before = toldValues({ ...run, guesses: run.guesses.slice(0, -1) });
     return Object.keys(told).filter((letter) => before[letter] === undefined);
   }, [run, told]);
   const target = run.target!;
   const last = run.guesses.at(-1);
-  // None to speak of once won, or once the day is over and a win earns nothing.
-  const free = won || run.points === 0 ? 0 : freeMissesLeft(run.guesses.length);
-  // Letters typed on while the winning word was being judged don't count for anything.
-  const typed = won ? "" : tryKey(text);
+  // None to speak of once the run is over, or once the day is over and a win earns nothing.
+  const free = over || run.points === 0 ? 0 : freeMissesLeft(run.guesses.length);
+  const left = guessesLeft(run.guesses.length);
+  // Letters typed on while the last word was being judged don't count for anything.
+  const typed = over ? "" : tryKey(text);
   const step: Step = typed ? "held" : landing !== null ? "landing" : "down";
-  const over = typed || (landing ?? "");
-  const guess = over || !last ? { word: over, total: null, running: runningTotal(over, (letter) => known(letter)?.value ?? null) } : { word: tryKey(last.word), total: last.total, running: "" };
+  const above = typed || (landing ?? "");
+  const guess = above || !last ? { word: above, total: null, running: runningTotal(above, (letter) => known(letter)?.value ?? null) } : { word: tryKey(last.word), total: last.total, running: "" };
   const compared = last && (last.total === target ? "balanced" : last.total < target ? "too low" : "too high");
   const lastSaid = last && `${last.word} weighs ${last.total}, ${compared}.`;
   const worth = fresh.map((letter) => `${letter.toUpperCase()} is worth ${told[letter]}`).join(", ");
@@ -315,6 +317,11 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
         {free > 0 && (
           <p className={styles.free}>
             {free} free {free === 1 ? "miss" : "misses"}
+          </p>
+        )}
+        {free === 0 && !over && (
+          <p className={styles.free}>
+            {left} {left === 1 ? "guess" : "guesses"} left
           </p>
         )}
         <p className={styles.points}>
@@ -342,7 +349,7 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
             </p>
           )}
           <Balance clue={run.clue!} target={target} guess={guess} step={step} given={run.given!} known={known} cheer={won && onDone !== null} label={`${run.clue} weighs ${target}. ${lastSaid ?? ""}`.trim()} />
-          {!won && (
+          {!over && (
             <form onSubmit={submit} className={styles.form}>
               {/* Phones shouldn't change what's typed, and the keyboard waits for a tap, as it would cover the letters. */}
               <input
@@ -370,24 +377,29 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
           {/* Why a guess didn't count is shown; how a counted one went, and what it told, is on the page already, so it is only read out. All of it once it is told: while a word lands the line is empty. */}
           <p role="status" className={styles.why}>
             {why ??
-              (landing === null && (
+              (landing === null && (run.status === "lost" ? (
+                <>
+                  <span className="sr-only">{lastSaid} </span>
+                  Out of guesses. Here is what every letter was worth.
+                </>
+              ) : (
                 <span className="sr-only">
                   {lastSaid}{" "}
                   {worth}
                 </span>
-              ))}
+              )))}
           </p>
-          {won && onDone && (
+          {over && onDone && (
             <p className={styles.done}>
               <button type="button" className={kit.primary} autoFocus onClick={onDone}>
                 Done
               </button>
             </p>
           )}
-          {won && !onDone && share && <ShareResult text={letterValuesShareText(run)} />}
+          {over && !onDone && share && <ShareResult text={letterValuesShareText(run)} />}
         </div>
         <div>
-          <Letters given={run.given!} told={told} fresh={fresh} notes={notes} onMark={mark} />
+          <Letters top={run.top} given={run.given!} told={told} fresh={fresh} notes={notes} onMark={mark} />
           {/* Nothing to sort with one guess. */}
           {run.guesses.length > 1 && (
             <div role="radiogroup" aria-label="Sort guesses" className={`${switches.switch} ${styles.sort}`}>
@@ -419,9 +431,9 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   );
 }
 
-// The 26 letters: one given, or told by the game, shows its value, any other its notes, and a tap on it opens 1 to 9 to
-// note. Once the run is won all show their values and none can be noted. The letters just told pop.
-function Letters({ given, told, fresh, notes, onMark }: { given: Record<string, number>; told: Record<string, number>; fresh: string[]; notes: Notes; onMark: (letter: string, value: number) => void }) {
+// The 26 letters: one given, or told by the game, shows its value, any other its notes, and a tap on it opens what it can be worth to
+// note. Once the run is over all show their values and none can be noted. The letters just told pop.
+function Letters({ top, given, told, fresh, notes, onMark }: { top: number; given: Record<string, number>; told: Record<string, number>; fresh: string[]; notes: Notes; onMark: (letter: string, value: number) => void }) {
   const [open, setOpen] = useState<string | null>(null);
   const real = (letter: string) => letterValue(letter, given, told, {});
   return (
@@ -447,7 +459,7 @@ function Letters({ given, told, fresh, notes, onMark }: { given: Record<string, 
       </div>
       {open !== null && real(open) === null && (
         <div role="group" aria-label={`Notes for ${open}`} className={styles.marks}>
-          {VALUES.map((value) => (
+          {valuesTo(top).map((value) => (
             <button key={value} type="button" aria-pressed={(notes[open] ?? []).includes(value)} onClick={() => onMark(open, value)}>
               {value}
             </button>

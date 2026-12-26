@@ -23,7 +23,7 @@ export function substringShareText(run: SubstringRun): string {
 }
 
 // Tilt's share (docs/milestones/M28-letter-values.md, 28d): one arrow a guess, the way to go as the game shows it, a line of
-// SHARE_SQUARES_PER_LINE at most, the win, and the points. No word, total or letter's value.
+// SHARE_SQUARES_PER_LINE at most, the win if there was one, and the points. No word, total or letter's value.
 export function letterValuesShareText(run: LetterValuesRun): string {
   const marks = run.guesses.map(({ total }) => (total === run.target ? SURVIVED : total < run.target! ? "⬆️" : "⬇️"));
   const lines = Array.from({ length: Math.ceil(marks.length / SHARE_SQUARES_PER_LINE) }, (_, row) => marks.slice(row * SHARE_SQUARES_PER_LINE, (row + 1) * SHARE_SQUARES_PER_LINE).join(""));
