@@ -8,12 +8,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ResearchList } from "../src/content/list.ts";
 import { normalize } from "../src/content/puzzle.ts";
 import { thingId } from "../src/content/thing-id.ts";
+import { ensureResearched, removeResearched } from "../src/test/research-lists.ts";
 import { loadResearch } from "./base.ts";
 import { localStack } from "./slot.ts";
 
-// The planner settings are for a stack whose answer tables an earlier test emptied: Postgres then plans the load and the removal for empty
-// tables, compares every row with every other, and passes the hooks' minute. No nested loops and no whole-table reads keep both to seconds.
-const db = new pg.Client({ connectionString: localStack().databaseUrl, options: "-c enable_nestloop=off -c enable_seqscan=off" });
+const db = new pg.Client({ connectionString: localStack().databaseUrl });
 beforeAll(() => db.connect());
 afterAll(() => db.end());
 
@@ -26,20 +25,11 @@ const answerId = (key: string, name: string) => thingId("research", `${key}/${no
 // On a stack with no base loaded, the lists as `load all` would load and define them; taken out again after.
 // Loading and removing 42 lists each take longer than vitest's 10 s for a hook on a busy CI machine, so both get a minute.
 const LISTS_HOOK_MS = 60_000;
-let loadedHere = false;
+let loaded: string[] = [];
 beforeAll(async () => {
-  const { rows } = await db.query("select key from private.category where key = any($1)", [KEYS]);
-  if (rows.length === KEYS.length) return;
-  loadedHere = true;
-  await loadResearch(db, KEYS.map(file));
-  for (const key of KEYS) await db.query("select private.define_category($1, $1, 'research', $1, null)", [key]);
+  loaded = await ensureResearched(localStack().databaseUrl, KEYS);
 }, LISTS_HOOK_MS);
-afterAll(async () => {
-  if (!loadedHere) return;
-  await db.query("delete from private.category where key = any($1)", [KEYS]);
-  await db.query("delete from private.thing where id in (select thing_id from private.thing_source where source = 'research' and split_part(source_id, '/', 1) = any($1))", [KEYS]);
-  await db.query("delete from private.base_log where (action = 'import' and actor = 'source:research' and detail ->> 'snapshot' = 'lists') or (action = 'define_category' and detail ->> 'key' = any($1))", [KEYS]);
-}, LISTS_HOOK_MS);
+afterAll(() => removeResearched(db, loaded), LISTS_HOOK_MS);
 
 describe("a researched category's members", () => {
   it.each(KEYS)("%s has exactly the answers of its list file", async (key) => {

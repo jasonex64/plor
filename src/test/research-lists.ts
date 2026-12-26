@@ -15,7 +15,13 @@ export async function ensureResearched(databaseUrl: string, categories: string[]
     const missing = categories.filter((c) => !have.rows.some((r) => r.key === c));
     if (missing.length === 0) return [];
     const lists = missing.map((c) => parseList(`${LISTS_DIR}/${c}.json`, readFileSync(`content/${LISTS_DIR}/${c}.json`, "utf8"), null).list!);
-    await loadResearch(db, lists);
+    // One list to a transaction, and a count of the tables after the first. Autovacuum counts them at any minute, and sees only
+    // committed rows: on tables an earlier test emptied, or halfway through one big load, it finds none, and Postgres then plans
+    // the rest of the import for no rows at all. All 42 lists take 8 s; planned like that they take minutes.
+    for (const [i, list] of lists.entries()) {
+      await loadResearch(db, [list]);
+      if (i === 0) await db.query("analyze private.thing, private.thing_source, private.thing_alias, private.fact");
+    }
     for (const c of missing) await db.query("select private.define_category($1, $1, 'research', $1, null)", [c]);
     return missing;
   } finally {
