@@ -1,6 +1,6 @@
 # M27 — The front page, redesigned
 
-**Status:** 27a and 27b done (#351). 27c, the signed-out page as a landing page, is built in PR #400 after the human's "looks good" to its mock (2026-12-25); it waits on their word to merge. Today (signed in) is unchanged; the same tiles there would be a new sub-ticket, not started.
+**Status:** 27a and 27b done (#351). 27c, the signed-out page as a landing page, is done (#400): built after the human's "looks good" to its mock and merged on their "ok go" (2026-12-25). Today (signed in) is unchanged; the same tiles there would be a new sub-ticket, not started.
 
 ## Goal
 The signed-out front page and signed-in Today get one new look whose first job is a stranger playing in one tap, chosen by the human from three mock directions before any of it is built into the app.
