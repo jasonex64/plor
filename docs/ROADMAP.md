@@ -106,7 +106,7 @@ Status: `planned` → `in progress` → `in review` → `done`. The table is in 
 | M40 | Draft days on the site | An admin drafts, changes and approves every game's days up to a week ahead on the Puzzles page, and a day nobody approved fills itself (human, 2026-12-25: "draft days perhaps a week in advance, make changes, and etc. all from the site"; "Build it, and auto-fill missed days") | built, in review; one migration, `20261225220000`, and a security change (the site may publish today's missing puzzle) | `docs/milestones/M40-draft-days-on-the-site.md` |
 | M41 | Clear the old imported answers | The live database drops the WordNet and Wikidata answers no game reads, about 300 MB of the 500 plor shares with riftmate (human, 2026-12-25: "yes", to looking into it) | done: 41a (#393), the live rows are gone, 165 of 500 MB used; 41b (#397), the import scripts are out of the repo | `docs/milestones/M41-clear-old-answers.md` |
 | M43 | A faster admin area | An admin approves several Offbeat lists at once without opening them, opens a day's list from the day, and tries an answer by the game's own rule (human, 2026-12-25: "I should be able to just click approve without having to open the list") | done (2026-12-25, #407); one migration, `20261226010000`, and a security change (one read-only function) | `docs/milestones/M43-faster-admin.md` |
-| M44 | Offbeat and Fragments fill the screen | Both games' play screens are 430px columns on any window; they are rebuilt to fill it around one big thing that reacts to play, as Tilt's board does (human, 2026-12-25) | 44a done (PR 401): a playable mock, from which the human picked Speed Dial as a radio and Fragments as cut paper (2026-12-25, "yes"). 44b (Fragments) being built, 44c (Speed Dial) not started | `docs/milestones/M44-bigger-game-screens.md` |
+| M44 | Offbeat and Fragments fill the screen | Both games' play screens are 430px columns on any window; they are rebuilt to fill it around one big thing that reacts to play, as Tilt's board does (human, 2026-12-25) | 44a done (PR 401): a playable mock, from which the human picked Speed Dial as a radio and Fragments as cut paper (2026-12-25, "yes"). 44b, Fragments in play as cut paper, built and in review; 44c (Speed Dial) not started | `docs/milestones/M44-bigger-game-screens.md` |
 
 Tickets get written when their milestone comes up, so they don't go stale.
 
@@ -157,6 +157,11 @@ Each item needs its own ticket. Earlier, longer text is in git at commit `4dc43a
 
 ## Next revision (deferred)
 These are non-blocking items found during work or review. Record each one here **before** acting on it. Items get pulled into a milestone on purpose; nobody fixes them on the side. **Keep only what someone will act on:** a cosmetic detail, a test nit, a race milliseconds wide or a comment that can't mislead is closed, not parked. The 2026-10-22 triage (Design review, 4) closed or merged most of the earlier items; the full earlier list is in git at commit `c9d2733`. Items are grouped by where they belong.
+
+**From M44 44b's review** (2026-12-26)
+- [ ] In Fragments' play screen the "needs dk" tag is read by a screen reader even while the word holds the letters, and the bonus piece's "+120" appears with no announcement (`src/app/substrings.tsx`, `Round`, `Bonus`).
+- [ ] `e2e/fragments-look.e2e.ts` finds "the letters" by the tag's text, which is at opacity 0 when not needed; the pieces are held clear and their font checked beside it, but the dark version's contrast with the tag and the lit bonus piece showing is not measured.
+- [ ] Typing a word with an input method (IME composition) on Fragments' pieces is untested.
 
 **From M27 27b's review** (2026-12-24)
 - [ ] On signed-out `/`, a failed read of a guest's game states replaces the whole front page with the error, the link to sign in included (`src/app/front-page.tsx`); before 27b the link was drawn apart.

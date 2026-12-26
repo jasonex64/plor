@@ -1,7 +1,7 @@
 /* Fragments' own look, the marker doodle (src/app/doodle.tsx; docs/milestones/M20-20o-game-looks.md, 20o-1). Drawn art
    keeps its own colours (DECISIONS.md, Styling, and the 2026-11-28 entry): they are declared once here, each in a light
    and a dark version picked by the theme's own color-scheme (MDN light-dark(); globals.css sets color-scheme on every
-   theme), and the screens name them (substrings.module.css). The light values, the two wobbly outlines, the blob and the
+   theme), and the screens name them (substrings.module.css). The light values, the two wobbly outlines and the
    squared paper are mock D's (docs/research/mocks/20m/d-fragments-doodle.html, its :root and .phone). The dark values were
    never drawn: they are this ticket's judgement (answer 140), a page of dark sketchbook paper drawn on in chalk and gel
    pen, each text held to 4.5 to 1 by e2e/fragments-look.e2e.ts. The game's band on its card on Today and the front page
@@ -21,19 +21,16 @@
   /* The yellow highlighter as a fill, the same in both versions, and the writing on it, which stays dark. */
   --doodle-highlighter: #ffe14a;
   --doodle-on-highlighter: light-dark(#3f1d44, #2a1230);
-  /* A highlighter's swipe behind the marker's own writing: on dark paper the yellow and the pink sink in, so the chalk
+  /* A highlighter's swipe behind the marker's own writing: on dark paper the yellow sinks in, so the chalk
      still reads on them. */
   --doodle-swipe: light-dark(#ffe14a, #7d5f00);
-  --doodle-pink-swipe: light-dark(#ffa9cd, #7a2f55);
   /* The pink highlighter where nothing is written on it (the tape). */
   --doodle-pink: light-dark(#ffa9cd, #ff8fc0);
-  /* The pencil, the red pen, and the eraser's rubber. */
+  /* The pencil and the red pen. */
   --doodle-pencil: light-dark(#5e5a55, #b9b0a8);
   --doodle-red: light-dark(#c3251c, #ff8a7a);
-  --doodle-eraser: #f39bb0;
   --doodle-wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
   --doodle-wobble-2: 15px 225px 15px 255px / 255px 15px 225px 15px;
-  --doodle-blob: 50% 46% 52% 44% / 48% 54% 44% 52%;
   /* A highlighter's stroke end (mock D, mark). */
   --doodle-stroke-end: 3px 8px 4px 9px;
   /* The small wobble of the keys in mock D (.kr b). */
@@ -71,8 +68,7 @@
 }
 
 /* Squared paper with a red margin line (mock D, .phone): 18px squares in 1px lines, the margin 9px in and 2px wide. */
-.look.paper,
-.look .paper {
+.look.paper {
   background:
     linear-gradient(90deg, transparent 9px, var(--doodle-margin) 9px 11px, transparent 11px),
     linear-gradient(var(--doodle-grid) 1px, transparent 1px) 0 0 / 100% 18px,
@@ -80,19 +76,7 @@
     var(--doodle-paper);
 }
 
-/* In play the look covers the window, as the play frame inside it does (play-frame.module.css, .frame). */
-.cover {
-  position: fixed;
-  inset: 0;
-}
-
-/* In the play frame the page's column is mock D's phone at its widest, 430px (.phone), so a round reads as one page of
-   a notebook on a computer too. */
-.look .page > div {
-  max-width: 430px;
-}
-
-/* Out of the frame (answer 140: the start card and the result were never drawn): a sheet of the paper around the game's
+/* The start card and the result (answer 140: never drawn): a sheet of the paper around the game's
    card, a pencil line for its edge, 20px clear at the top for the tape and at the left for
    the margin line. */
 .sheet {
@@ -128,11 +112,6 @@
   pointer-events: none;
 }
 
-.highlight {
-  stroke: var(--doodle-swipe);
-  stroke-width: 14;
-}
-
 .arrow {
   width: 72px;
   height: 44px;
@@ -141,11 +120,6 @@
 .rays {
   width: 40px;
   height: 44px;
-}
-
-.star {
-  width: 120px;
-  height: 36px;
 }
 
 /* The game's band on its card on Today and the signed-out front page (src/app/game.tsx, Band; docs/milestones/
