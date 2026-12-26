@@ -301,6 +301,13 @@ const GEAR_ART: TabArt = {
   fill: <path d={GEAR_PATH} />,
   cut: <circle cx="12" cy="12" r="3" />,
 };
+// The admin pages' shield; its check is cut out of the solid one (docs/milestones/M43-faster-admin.md).
+const SHIELD_PATH = "M12 3 5 5.8v5.4c0 4.4 2.9 8 7 9.8 4.1-1.8 7-5.4 7-9.8V5.8z";
+const SHIELD_ART: TabArt = {
+  outline: <path d={`${SHIELD_PATH}M9 12l2.2 2.2L15.2 10`} />,
+  fill: <path d={SHIELD_PATH} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />,
+  cut: <path d="M8.6 12l2.4 2.4L15.4 10" fill="none" stroke="#000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />,
+};
 const GEAR = icon(GEAR_ART.outline);
 
 // Rendered into <body>, beside the page's <main>, so the navigation isn't inside the main landmark (M14 14a-1
@@ -327,6 +334,7 @@ export function Shell({ lost, admin, profile, streak, requests, groupInvites, ro
   onSignedOut: () => void;
 }) {
   const path = usePathname();
+  const inAdmin = !lost && (path === "/admin" || path.startsWith("/admin/"));
   const sidebar = useMinWidth(768); // docs/milestones/M14-14a-1-shell.md, Numbers (768px)
   useBodyFlag("shell", true);
   const nav = useRef<HTMLElement>(null);
@@ -384,7 +392,8 @@ export function Shell({ lost, admin, profile, streak, requests, groupInvites, ro
           })}
         </ul>
         {admin && (
-          <Link href="/admin" className={`${styles.admin} ${kit.hover}`} aria-current={!lost && (path === "/admin" || path.startsWith("/admin/")) ? "true" : undefined}>
+          <Link href="/admin" className={inAdmin ? `${styles.admin} ${kit.hover} ${styles.on}` : `${styles.admin} ${kit.hover}`} aria-current={inAdmin ? "true" : undefined}>
+            <TabIcon art={SHIELD_ART} />
             Admin
           </Link>
         )}

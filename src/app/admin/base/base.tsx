@@ -8,6 +8,7 @@ import type { ThingView } from "@/admin/base";
 import { api } from "@/lib/api-client";
 import { errorText } from "../../messages";
 import admin from "../admin.module.css";
+import { Icon } from "../icons";
 import kit from "../../kit.module.css";
 
 export function AnswerBase() {
@@ -34,6 +35,7 @@ export function AnswerBase() {
     <>
       <form onSubmit={search} className={admin.search}>
         <label className={admin.field}>
+          <Icon name="search" />
           <span className="sr-only">Name or alias</span>
           <input value={query} placeholder="Name or alias" onChange={(e) => setQuery(e.target.value)} />
         </label>
