@@ -34,6 +34,14 @@
   }
 }
 
+/* On the narrowest phones a rarity's chip is packed closer, so the name beside it keeps its line (M48). */
+@media (max-width: 359px) {
+  summary > .tier {
+    gap: 3px;
+    padding-inline: 6px;
+  }
+}
+
 .name {
   overflow: hidden;
   text-overflow: ellipsis;

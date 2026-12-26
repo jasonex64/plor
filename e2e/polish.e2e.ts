@@ -39,7 +39,8 @@ const wrongs = (page: Page) =>
 test("no page scrolls sideways, and no button, name or heading takes two lines or is thin, from 320px to 1440px", { tag: "@visual" }, async ({ page }) => {
   test.slow();
   await page.goto("/");
-  const widths = [320, 390, 768, 1280, 1440];
+  // 305 is a 320px window less a 15px scrollbar, which some browsers take from the page.
+  const widths = [305, 320, 390, 768, 1280, 1440];
   const check = async (path: string, open?: () => Promise<void>) => {
     await page.goto(path);
     await expect(page.locator("[data-loading]")).toHaveCount(0);
