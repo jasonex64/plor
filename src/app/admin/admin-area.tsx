@@ -1,7 +1,7 @@
 "use client";
 
-// The admin area in Plor's shell (docs/milestones/M14-14b-2b-2-admin-build.md, 14b-2b-2a; round 10): the page's name
-// under a small Admin; the sub-tabs in two groups split by a line, the first with what waits in each (human,
+// The admin area in Plor's shell (docs/milestones/M14-14b-2b-2-admin-build.md, 14b-2b-2a; round 10; M43-faster-admin.md): the
+// page's name; the sub-tabs, each with its icon, in two groups split by a line, the first with what waits in each (human,
 // 2026-10-26: "Drop the labels, keep the divider (Recommended)"); on phones one menu and a row of what's waiting; from
 // 1200px what needs the admin in the right column ("What needs you, always (Recommended)"). The counts come from the
 // admin APIs the pages already use, and again whenever a page changes something.
@@ -10,12 +10,14 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import type { ReportedComment, ReportedProfile } from "@/admin/reports";
 import { api } from "@/lib/api-client";
 import { ButtonLink } from "../button-link";
+import { GameIcon } from "../game-icons";
 import kit from "../kit.module.css";
 import { errorText, messageFor } from "../messages";
 import { useDismiss } from "../dismiss";
 import { useMinWidth } from "../min-width";
 import { SideColumn } from "../side-column";
 import { AnswerBase } from "./base/base";
+import { Icon, type AdminIcon } from "./icons";
 import { dayText, whenText } from "../day-text";
 import { Kit } from "./kit/kit";
 import { Lists } from "./lists/lists";
@@ -30,7 +32,7 @@ export type AdminPage = "puzzles" | "reports" | "lists" | "live" | "base" | "kit
 
 // What waits for the admin: the days of the coming week that lack a game (and the first), reported comments and
 // profiles (when each was first reported, the oldest first), the days after today that have every game (and the last), the warning when
-// tomorrow lacks one (14b-6f), and the researched lists nobody has looked through (M23 23b-2).
+// tomorrow lacks one (14b-6f), and the researched lists not approved (M23 23b-2).
 type Counts = { open: string[]; ahead: string[]; reports: string[]; unseen: number; warning: ReturnType<typeof tomorrowWarning> };
 
 const TO_DO: { page: AdminPage; name: string; count: (c: Counts) => number }[] = [
@@ -87,7 +89,8 @@ function Area({ page }: { page: AdminPage }) {
   return (
     <div className={styles.area}>
       <div className={styles.head}>
-        <span className={styles.eyebrow}>Admin</span>
+        {/* From 768px the page's own heading says Admin just above (globals.css, .page-name). */}
+        {!wide && <span className={styles.eyebrow}>Admin</span>}
         <h2 className={styles.title}>{NAMES[page]}</h2>
       </div>
       {wide ? <SubTabs page={page} counts={counts} /> : <PhoneMenu page={page} counts={counts} />}
@@ -128,6 +131,7 @@ function Count({ n }: { n: number }) {
 function SubTabs({ page, counts }: { page: AdminPage; counts: Counts | null }) {
   const tab = (p: AdminPage, name: string, count?: number): ReactNode => (
     <Link key={p} href={`/admin/${p}`} className={p === page ? `${styles.tab} ${styles.on}` : styles.tab} aria-current={p === page ? "page" : undefined}>
+      <Icon name={p} />
       {name}
       {count !== undefined && <Count n={count} />}
     </Link>
@@ -158,13 +162,15 @@ function PhoneMenu({ page, counts }: { page: AdminPage; counts: Counts | null })
     ? [
         { href: "/admin/puzzles", n: counts.open.length, one: "day", many: "days" },
         { href: "/admin/reports", n: counts.reports.length, one: "report", many: "reports" },
-        { href: "/admin/lists", n: counts.unseen, one: "list to read", many: "lists to read" },
+        { href: "/admin/lists", n: counts.unseen, one: "list to approve", many: "lists to approve" },
       ].filter((w) => w.n > 0)
     : [];
   const item = (p: AdminPage, name: string, count?: number) => (
     <li key={p}>
       <Link href={`/admin/${p}`} className={styles.menuItem} aria-current={p === page ? "page" : undefined}>
-        {name}
+        <span className={styles.menuName}>
+          <Icon name={p} /> {name}
+        </span>
         {count !== undefined && <Count n={count} />}
       </Link>
     </li>
@@ -173,7 +179,7 @@ function PhoneMenu({ page, counts }: { page: AdminPage; counts: Counts | null })
     <nav ref={nav} aria-label="Admin" className={styles.phone}>
       <button type="button" ref={button} className={styles.menuButton} aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>
-          {NAMES[page]}
+          <Icon name={page} /> {NAMES[page]}
           {current && counts && <Count n={current.count(counts)} />}
         </span>
         <span aria-hidden="true">▾</span>
@@ -235,32 +241,58 @@ function NeedsYouSkeleton() {
 function NeedsYou({ counts }: { counts: Counts }) {
   const first = counts.reports[0];
   const { warning } = counts;
-  const rows: { href: string; n: number | null; what: string; more: string; danger?: boolean }[] = [
+  const rows: { icon: AdminIcon; href: string; n: number | null; what: string; more: ReactNode; danger?: boolean }[] = [
     // When tomorrow lacks a game's puzzle, the days-ahead row is this warning, at the top in the danger colour (design 7;
     // answers 27 and 28), with no number: how many days are ahead says nothing about tomorrow.
-    ...(warning ? [{ href: "/admin/puzzles", n: null, what: warning.what, more: warning.todo, danger: true }] : []),
+    ...(warning ? [
+          {
+            icon: "warning" as const,
+            href: "/admin/puzzles",
+            n: null,
+            what: warning.what,
+            more: (
+              <>
+                <span className={styles.missing}>
+                  <span>Missing</span>
+                  {warning.missing.map((g) => (
+                    <span key={g.id}>
+                      <GameIcon game={g.id} />
+                      <span className="sr-only"> {g.name}</span>
+                    </span>
+                  ))}
+                </span>
+                A missed game picks its own puzzle.
+              </>
+            ),
+            danger: true,
+          },
+        ] : []),
     {
+      icon: "puzzles",
       href: "/admin/puzzles",
       n: counts.open.length,
       what: counts.open.length === 1 ? "day to fill" : "days to fill",
       more: counts.open.length ? `Next: ${dayText(counts.open[0])}` : "The week ahead is ready",
     },
     {
+      icon: "reports",
       href: "/admin/reports",
       n: counts.reports.length,
       what: counts.reports.length === 1 ? "report to look at" : "reports to look at",
       more: first ? `First reported ${whenText(first)}` : "None",
     },
     {
+      icon: "lists",
       href: "/admin/lists",
       n: counts.unseen,
-      what: counts.unseen === 1 ? "list to look through" : "lists to look through",
-      more: "Researched answers, doubtful ones first",
+      what: counts.unseen === 1 ? "list to approve" : "lists to approve",
+      more: counts.unseen ? "Tick the ones that look fine" : "All approved",
     },
     ...(warning
       ? []
       : [
           {
+            icon: "ready" as const,
             href: "/admin/puzzles",
             n: counts.ahead.length,
             what: counts.ahead.length === 1 ? "day approved ahead" : "days approved ahead",
@@ -276,8 +308,12 @@ function NeedsYou({ counts }: { counts: Counts }) {
         {rows.map((r, i) => (
           <li key={i}>
             <Link href={r.href} className={r.danger ? `${kit.row} ${styles.need} ${kit.danger}` : `${kit.row} ${styles.need}`}>
-              <b className={styles.needNumber}>{r.n}</b>
-              <span className={styles.needWhat}>{r.what}</span>
+              <span className={styles.needIcon}>
+                <Icon name={r.icon} />
+              </span>
+              <span className={styles.needWhat}>
+                {r.n} {r.what}
+              </span>
               <span className={styles.muted}>{r.more}</span>
             </Link>
           </li>
