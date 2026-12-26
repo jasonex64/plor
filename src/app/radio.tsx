@@ -134,8 +134,8 @@ function paint(canvas: HTMLCanvasElement, wave: Wave, still: boolean) {
 // typed: how many times the box has changed since the last answer landed. beat: counts the outcomes, so each is
 // drawn once. heard: the last outcome, an accepted answer's tier or "static" for one refused. fresh: the station that
 // has just landed, if any. retune: the player has just moved on to this question, so the set changes station as it
-// opens: static on the line, the dial spun once round, the needle run along the scale and back, the bands lighting up one
-// after another (the human, 2026-12-26: "an animation like chanign the channel"; docs/milestones/M44-bigger-game-screens.md, 44d).
+// opens: static on the line, the dial spun once round, the needle run along the scale and back, the bands flipping
+// through colours (the human, 2026-12-26: "an animation like chanign the channel"; docs/milestones/M44-bigger-game-screens.md, 44d).
 export function RadioSet({ stations, typed, beat, heard, fresh, retune }: { stations: Station[]; typed: number; beat: number; heard: Tier | "static" | null; fresh: string | null; retune: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   // Changing station, the line starts as static, as tall as typing makes it.

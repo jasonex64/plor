@@ -494,8 +494,9 @@
 
 /* Changing station (radio.tsx, retune; 44d: never drawn, this ticket's judgement): as the next question opens the dial
    spins once round and the needle runs to the scale's end and back in 0.7s, the length of the static on the line, and
-   the bands light up once, one after another, from dim: no blinking (the human, 2026-12-26: "i dont really like how
-   it blinks like going dark multiple times"). */
+   the bands wear each other's colours in turn, 0.2s each, before each lands on its own after 0.6s. Nothing dims or
+   brightens (the human, 2026-12-26: "i dont really like how it blinks like going dark multiple times", then "can we
+   just have it like flip colors or something rather than the brightness"). */
 .retune .dial {
   animation: spin 0.7s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
@@ -505,15 +506,15 @@
 }
 
 .retune .band {
-  animation: light 0.4s ease-out backwards;
+  animation: flip-a 0.6s linear;
 }
 
 .retune .band:nth-child(2) {
-  animation-delay: 0.15s;
+  animation-name: flip-b;
 }
 
 .retune .band:nth-child(3) {
-  animation-delay: 0.3s;
+  animation-name: flip-c;
 }
 
 @keyframes spin {
@@ -528,9 +529,47 @@
   }
 }
 
-@keyframes light {
-  from {
-    opacity: 0.35;
+/* Each band wears the other two bands' colours in turn (.set [data-tier], above), a third of the time each, then its
+   own: a custom property in keyframes changes at once, not gradually. */
+@keyframes flip-a {
+  0%,
+  33% {
+    --lit: #c8f5e6;
+    --lit2: #63cdb6;
+  }
+
+  34%,
+  66% {
+    --lit: #ffb199;
+    --lit2: #ff5c3c;
+  }
+}
+
+@keyframes flip-b {
+  0%,
+  33% {
+    --lit: #ffb199;
+    --lit2: #ff5c3c;
+  }
+
+  34%,
+  66% {
+    --lit: #ffe0a0;
+    --lit2: #ffb54d;
+  }
+}
+
+@keyframes flip-c {
+  0%,
+  33% {
+    --lit: #ffe0a0;
+    --lit2: #ffb54d;
+  }
+
+  34%,
+  66% {
+    --lit: #c8f5e6;
+    --lit2: #63cdb6;
   }
 }
 
