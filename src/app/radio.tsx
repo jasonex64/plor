@@ -1,0 +1,241 @@
+"use client";
+
+// Speed Dial in play, as a radio (docs/milestones/M44-bigger-game-screens.md, 44c; the mock, docs/research/mocks/44a/
+// big-screens.html, Speed Dial's setup C): a walnut set with a dial, a screen that shows the signal as a moving line, a
+// scale from 88 to 108 with a needle, and three lit bands, one a tier, where each answer of the question in play is
+// listed as a station. The wrapper marks the screen with data-look="radio" and carries the look's colours and font (radio.module.css);
+// inside it the kit's pieces draw in the look's colours, as in the other looks. The start card and the result still wear
+// the sticker album (src/app/album.tsx) until they are drawn in this look.
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import type { Tier } from "@/content/puzzle";
+import type { AlbumStep } from "./album-step";
+import { TIER_WORD } from "./clock-text";
+import { lilitaOneRadio } from "./look-fonts";
+import styles from "./radio.module.css";
+
+// The look covers the window, as the play frame inside it does. step: how many of the set's signal lamps the run's
+// points have lit (src/app/album-step.ts), which the lamps and the tests read.
+export function Radio({ step, children }: { step: AlbumStep; children: ReactNode }) {
+  return (
+    <div data-look="radio" data-step={step} className={`${lilitaOneRadio.variable} ${styles.look}`}>
+      {children}
+    </div>
+  );
+}
+
+// The wood as the play frame's own page (src/app/play-frame.tsx).
+export const PAGE = styles.page;
+
+const TIERS: Tier[] = ["common", "uncommon", "rare"];
+
+// The bands, one a tier, each with its name and its stretch of the scale in MHz, for flavour only (human, 2026-12-25:
+// "it should be like a HZ range for each of the tiers (just for flavor)"; the names and ranges are the mock's,
+// docs/research/mocks/44a/big-screens.html, `BAND`).
+const BAND: Record<Tier, { name: string; from: number; to: number }> = {
+  common: { name: "Top 40", from: 88, to: 96 },
+  uncommon: { name: "B-Sides", from: 96, to: 104 },
+  rare: { name: "Pirate Radio", from: 104, to: 108 },
+};
+const SCALE = { from: BAND.common.from, to: BAND.rare.to };
+
+// A made-up spot on its tier's band for an answer, to a tenth of a MHz, always the same for the same answer
+// (docs/research/mocks/44a/big-screens.html, `station`).
+export function station(name: string, tier: Tier): number {
+  const { from, to } = BAND[tier];
+  const tenths = [...name].reduce((hash, letter) => (hash * 31 + letter.charCodeAt(0)) % ((to - from) * 10), 7);
+  return from + tenths / 10;
+}
+
+export type Station = { id: string; name: string; tier: Tier; mhz: number };
+
+// The dial's turn for a spot on the scale: its start hard left, its end hard right, 270 degrees apart; and how far
+// typing rocks it either side of where it stands (docs/research/mocks/44a/big-screens.html, `turnFor` and `rock`, whose
+// rock is up to 15 degrees by chance; here it is 15 one way, then the other).
+const DIAL = { sweep: 270, rock: 15 };
+const along = (mhz: number) => (mhz - SCALE.from) / (SCALE.to - SCALE.from);
+
+// The signal's colour for each tier, the bands' own (docs/research/mocks/44a/big-screens.html, `LIT`).
+const LIT: Record<Tier, string> = { common: "#ffb54d", uncommon: "#63cdb6", rare: "#ff5c3c" };
+
+// The line on the screen (docs/research/mocks/44a/big-screens.html, `wave`, `kick` and `drawWave`): how tall it is at
+// rest, as typing swells it and as an answer lands; how fast its height nears where it is headed and falls back to
+// rest; how fast static dies away; how fast it runs; its width and glow; and the two waves it is made of.
+const WAVE = {
+  calm: 0.12,
+  typing: 0.45,
+  heard: 1,
+  static: 0.9,
+  near: 0.18,
+  rest: 0.035,
+  fade: 0.93,
+  run: 0.05,
+  runMore: 0.14,
+  width: 3,
+  glow: 10,
+  step: 3,
+  edge: 8,
+  first: { share: 0.6, turns: 24, speed: 2.1 },
+  second: { share: 0.4, turns: 9, speed: 1.3 },
+  noise: 0.5,
+};
+
+type Wave = { amp: number; to: number; hue: string; noise: number; t: number; frame: number };
+
+// A number from 0 to 1 that is always the same for the same spot and moment, for the static, where the mock's is by
+// chance (docs/research/mocks/44a/big-screens.html, `rnd`, as src/app/cut-paper.tsx has it).
+const rnd = (i: number, k: number) => {
+  const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+// One frame of the line. still: the player asked for less motion, so the line is drawn where it was headed and stays.
+function paint(canvas: HTMLCanvasElement, wave: Wave, still: boolean) {
+  const [width, height, ratio] = [canvas.clientWidth, canvas.clientHeight, devicePixelRatio];
+  if (canvas.width !== Math.round(width * ratio)) {
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+  }
+  const pen = canvas.getContext("2d")!;
+  pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+  pen.clearRect(0, 0, width, height);
+  if (still) wave.amp = wave.to;
+  else {
+    wave.amp += (wave.to - wave.amp) * WAVE.near;
+    wave.to += (WAVE.calm - wave.to) * WAVE.rest;
+    wave.t += WAVE.run + wave.amp * WAVE.runMore;
+  }
+  pen.lineWidth = WAVE.width;
+  pen.lineJoin = "round";
+  pen.strokeStyle = wave.hue;
+  pen.shadowColor = wave.hue;
+  pen.shadowBlur = WAVE.glow;
+  pen.beginPath();
+  for (let x = 0; x <= width; x += WAVE.step) {
+    const u = x / width;
+    const swell = Math.sin(Math.PI * u) * wave.amp * (height / 2 - WAVE.edge);
+    const shape = Math.sin(u * WAVE.first.turns + wave.t * WAVE.first.speed) * WAVE.first.share + Math.sin(u * WAVE.second.turns - wave.t * WAVE.second.speed) * WAVE.second.share;
+    const y = height / 2 + swell * shape + (rnd(x, wave.t) - 1 / 2) * wave.noise * height * WAVE.noise;
+    if (x) pen.lineTo(x, y);
+    else pen.moveTo(x, y);
+  }
+  pen.stroke();
+  if (still) {
+    wave.to = WAVE.calm;
+    wave.noise = 0;
+  } else wave.noise *= WAVE.fade;
+}
+
+// The set: the dial, the screen, the scale with its needle and the three bands with this question's stations. The
+// bands list the answers given on this question, each under its tier and in the alphabet's order within it (human,
+// 2026-12-26: "the guesses should be listed and sorted/categorized"; docs/milestones/M44-bigger-game-screens.md, answer
+// 8, which replaces M23's answer 41). The dial, the screen and the scale are for the eye only.
+// typed: how many times the box has changed since the last answer landed. beat: counts the outcomes, so each is
+// drawn once. heard: the last outcome, an accepted answer's tier or "static" for one refused. fresh: the station that
+// has just landed, if any.
+export function RadioSet({ stations, typed, beat, heard, fresh }: { stations: Station[]; typed: number; beat: number; heard: Tier | "static" | null; fresh: string | null }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const wave = useRef<Wave>({ amp: WAVE.calm, to: WAVE.calm, hue: LIT.common, noise: 0, t: 0, frame: 0 });
+  const redraw = useRef(() => {});
+
+  // The line runs while the page shows; for a player who asks for less motion it is drawn once at each change.
+  useEffect(() => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const line = wave.current;
+    const frame = () => {
+      line.frame = 0;
+      paint(canvas.current!, line, still.matches);
+      if (!still.matches) line.frame = requestAnimationFrame(frame);
+    };
+    const again = () => {
+      if (!line.frame) frame();
+    };
+    redraw.current = again;
+    again();
+    still.addEventListener("change", again);
+    addEventListener("resize", again);
+    return () => {
+      cancelAnimationFrame(line.frame);
+      line.frame = 0;
+      still.removeEventListener("change", again);
+      removeEventListener("resize", again);
+    };
+  }, []);
+
+  // Typing swells the line.
+  useEffect(() => {
+    if (typed === 0) return;
+    wave.current.to = Math.max(wave.current.to, WAVE.typing);
+    redraw.current();
+  }, [typed]);
+
+  // An answer jumps it in its tier's colour; one refused breaks it into static.
+  useEffect(() => {
+    if (beat === 0 || !heard) return;
+    const line = wave.current;
+    if (heard === "static") {
+      line.to = Math.max(line.to, WAVE.typing);
+      line.noise = WAVE.static;
+    } else {
+      line.to = WAVE.heard;
+      line.hue = LIT[heard];
+    }
+    redraw.current();
+  }, [beat, heard]);
+
+  // The newest station is the last answer given; the bands list theirs by name.
+  const tuned = stations.at(-1);
+  const listed = [...stations].sort((a, b) => a.name.localeCompare(b.name));
+  const at = tuned ? along(tuned.mhz) : 0;
+  const rock = typed === 0 ? 0 : typed % 2 ? DIAL.rock : -DIAL.rock;
+  return (
+    <div data-radio="set" className={styles.set}>
+      <div aria-hidden="true" className={styles.deck}>
+        <i data-radio="dial" className={styles.dial} style={{ rotate: `${(at - 1 / 2) * DIAL.sweep + rock}deg` }} />
+        <div className={styles.scope}>
+          <canvas ref={canvas} data-radio="line" />
+          <p>{tuned ? `Tuned in · ${tuned.mhz.toFixed(1)} MHz` : "Scanning…"}</p>
+        </div>
+      </div>
+      <div aria-hidden="true" className={styles.scale}>
+        {TIERS.map((tier) => (
+          <span key={tier} data-tier={tier} style={{ flexGrow: BAND[tier].to - BAND[tier].from }} />
+        ))}
+        <i data-radio="needle" className={styles.needle} style={{ "--at": at } as CSSProperties} />
+      </div>
+      <ul aria-label="Your answers" className={styles.bands}>
+        {TIERS.map((tier) => (
+          <li key={tier} className={styles.band} data-tier={tier}>
+            <p>
+              <b>{BAND[tier].name}</b>
+              <span>
+                {TIER_WORD[tier]} · {BAND[tier].from} to {BAND[tier].to} MHz
+              </span>
+            </p>
+            <ul aria-label={BAND[tier].name}>
+              {listed
+                .filter((s) => s.tier === tier)
+                .map((s) => (
+                  <li key={s.id} data-radio="station" data-tier={tier} className={s.id === fresh ? `${styles.station} ${styles.fresh}` : styles.station}>
+                    {s.name}
+                    <small aria-hidden="true">{s.mhz.toFixed(1)}</small>
+                  </li>
+                ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// The set's three signal lamps, one lit for each threshold of points the run has reached (src/app/album-step.ts: 100,
+// 175 and 250, as the album's page was dressed; docs/milestones/M44-bigger-game-screens.md, 44c).
+export function Lamps({ step }: { step: AlbumStep }) {
+  return (
+    <span role="img" aria-label={`Signal ${step} of ${TIERS.length}`} data-radio="lamps" className={styles.lamps}>
+      {TIERS.map((tier, i) => (
+        <i key={tier} data-on={i < step} />
+      ))}
+    </span>
+  );
+}

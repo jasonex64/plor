@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is built and in review; 44c (Speed Dial) is not started.
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is built and in review in its own PR.
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -43,12 +43,15 @@ So in the mock the cut paper pieces are paler with dark letters, wider, with sma
 7. 2026-12-25, answering "Good to build these two into the app, or more tweaks first?" (Speed Dial as the radio, Fragments as cut paper): "yes but the titles "common frequency, uncommon frequency" we can do better than that for naming, and it should be like a HZ range for each of the tiers (just for flavor) and there should be a dial somewhere on the screen and mechanically just for the flavor as well if that makes sense but fragments looks fine but the bonus should look like a puzzle piece as well and then using the letter should reflect as you're typing if that makes sense"
 
 So the two to build are **Speed Dial as the radio** and **Fragments as cut paper**. In the mock the radio's bands are now Top 40 (88 to 96 MHz), B-Sides (96 to 104) and Pirate Radio (104 to 108), an answer's station sits inside its band's range, and a dial beside the screen turns to the newest station and rocks as the player types. Fragments' bonus letter is a pink piece; a typed word with that letter in it turns the letter's piece pink and makes the bonus piece jump and show +50.
+8. 2026-12-26, after the pictures of the built radio, whose stations showed a frequency and no answer: "the tuned in looks okay for now but the guesses should be listed and sorted/categorized but yes looks good to build".
+   - Settled: the radio lists the answers given on the question in play, by name, each under its tier's band. This replaces M23's answer 41 ("Just the last one") for the play screen, and the frequencies-only pick the coordinating session had made.
+   - This ticket's judgement: within a band the answers are in the alphabet's order, so one already said is quick to find.
 
 ## What is settled, and what is asked
 - Settled by the mock the human said yes to: which setup each game takes; Fragments shows the rounds' list in play (letters of rounds to come stay hidden); the radio starts each question with clear bands.
 - The name: Speed Dial, the human's (answer 5). The rename in the app is another session's work and not this ticket's.
 - Whether the new looks also take each game's start card, result and card on Today: yes, after the play screens. That was the project's coordinating session's choice (2026-12-26), told to the human, who can say otherwise; it is not the human's own word.
-- For 44c, to ask before it starts: whether the radio gets anything for 100, 175 and 250 points, as the album's page does now.
+- For 44c: whether the radio gets anything for 100, 175 and 250 points, as the album's page did, was settled as three signal lamps (44c, below).
 
 ## Sub-tickets
 - **44a, the mock** (PR 401): done.
@@ -63,7 +66,7 @@ Each gets its acceptance criteria, numbers, plan and removes written here before
 44a: the mock opens with no page error at 1280 × 720 and 390 × 844 and its computer size needs no scroll (run 2026-12-26: no error; 670 of 670px). It removes nothing: no file in `src/` is changed. 44b's and 44c's are written before their code.
 
 ## 44b, Fragments in play as cut paper
-**Status:** built, in review.
+**Status:** done, PR 414, merged 2026-12-26 on the human's "yes" (answer 8's message).
 
 **Source:** the mock the human said yes to (answers 5 to 7; `docs/research/mocks/44a/big-screens.html`, Fragments' setup B), WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md), and DESIGN.md's rule that only what can be pressed is raised.
 
@@ -110,3 +113,72 @@ The doodle's play screen: `substrings.module.css`'s play rules (the slips, the t
 | A "+points" tag on the slip at a round's end | None | The sentence under the slip and the round's line beside it both say the points |
 | Deleted letters drop only while something is still typed | The same | - |
 | The rounds list shows the open round's letters | Only played rounds show letters | The open round's letters are on the slip; twice on the page would break how tests and screen readers find them |
+
+## 44c, Speed Dial in play as the radio
+**Status:** built, in review in its own PR.
+
+**Source:** the mock the human said yes to (answers 5 to 7; `docs/research/mocks/44a/big-screens.html`, Speed Dial's setup C), answer 8 on listing the answers given, which replaces M23's answer 41 (`docs/milestones/M23-offbeat-on-a-clock.md`: "Just the last one"), M20 20o's steps at 100, 175 and 250 points (`src/config/tunables.ts`, `ALBUM_STEP_POINTS`), WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md), and DESIGN.md's rule that only what can be pressed is raised.
+
+**Who uses this / what breaks without it:** every Speed Dial player, signed in or a guest. Without it the play screen stays a 430px column on any window, which the human called small and less polished than Tilt (answer 1).
+
+**Assumptions and choices made without the human** (each the coordinating session's pick on the human's behalf, 2026-12-26, told to the human and easy to change):
+- The start card and the result keep the sticker album until they are drawn as the radio (play screens first), so for now Speed Dial shows two looks and loads two fonts.
+- The run's points light **three signal lamps** at 100, 175 and 250 points, where the album's page was dressed a step at each.
+- A station at first showed its spot on the scale and never the answer, to keep M23's answer 41; the human then asked for the answers listed (answer 8), so a station now shows its answer with its frequency beside it.
+- How a run is started, judged and timed is not touched, so the TLA+ model of a run isn't rechecked.
+
+### Acceptance criteria
+1. In play the screen fills the play frame's 960px, not 430px: at 1280 × 720 the set is beside the card and nothing needs a scroll; at 390 × 844 the card is first and the set under it, so the box and the last answer stay above a phone's keyboard.
+2. Each accepted answer of the question in play lights one station on its tier's band (Top 40, B-Sides, Pirate Radio, each with its stretch of MHz), listed by name in the alphabet's order within its band, its frequency beside it (answer 8); the bands clear at the next question; a reload shows the same stations.
+3. A lamp is lit at 100, 175 and 250 points, read from the run's points, so a reload shows the same and a lamp never goes out in a run.
+4. The dial turns to the newest station and rocks as the player types; the line on the screen swells on typing, jumps in the tier's colour on an answer and breaks into static on a refusal.
+5. The play screen is marked `data-look="radio"`; the question and the points are in Lilita One and the controls are not; every text is at 4.5 to 1 in the light and the dark version; nothing of it moves with Reduce motion on; no decoration covers what is read or pressed.
+6. What the play screen said before, it still says: `e2e/clock.e2e.ts` passes, changed only where it held that no answer stays on the screen (answer 8), with the last answer's line reading as before ("dogCommon+3 s+10 points", "Already said", "Not on the list").
+7. The start card and the result are the album as before, the result with a sticker for each of the run's answers.
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| Walnut, cream card, ink, dark glass, brass, the bands' amber, teal and red, the 70px dial, the 76px screen, the grid, 24px corners, two columns from 760px, dial 0.5s and needle 0.55s with a spring, station tunes in over 0.5s | the look | the mock, setup C |
+| Top 40 88 to 96, B-Sides 96 to 104, Pirate Radio 104 to 108 MHz; an answer's spot from its name; the dial's 270 degrees; the line's heights, speeds and two waves | the set | the mock (`BAND`, `station`, `turnFor`, `wave`, `drawWave`) |
+| The dial rocks 15 degrees one way, then the other | typing | the mock rocked up to 15 degrees by chance; fixed so the same typing draws the same screen |
+| Lamps at 100, 175 and 250 points | the score | `ALBUM_STEP_POINTS` (M20 20o, answer 126 and mock E3) |
+| Wood `#3d2415` to `#24140b`, card `#2e1f16` with cream writing, in the dark version | dark themes | this ticket's judgement: the mock drew none |
+| Main button amber `#ffb54d` with ink on it | contrast | the mock's white on orange `#d9480f` is under 4.5 to 1 |
+| Question and points at the kit's 30px and 24px | type | the kit's scale (`src/app/font-sizes.test.ts`); the mock's were larger in two columns |
+| Screen 96px tall in two columns | fills the set's height | this ticket's judgement |
+| Lamps 14px, 6px apart, lit over 0.3s; a band at least 58px deep; the question's place at least 70px, 110px in two columns | room | this ticket's judgement: the mock has no lamps, and its bands and question took their height from a taller page |
+
+### Plan
+1. The look and the set (`src/app/radio.tsx`, `radio.module.css`) → verify: `npx tsc --noEmit` and `npx eslint src/app`.
+2. The play screen in `src/app/clock-game.tsx` and `clock-game.module.css` → verify: `npx playwright test clock.e2e` (criterion 6).
+3. `e2e/offbeat-look.e2e.ts` holds criteria 1 to 5 and 7 at both sizes → verify: `npx playwright test offbeat-look`.
+4. Remove what play left behind in the album → verify: `npx tsc --noEmit`, and steps 2 and 3 again.
+
+### Evidence (2026-12-26, the cloud container, local stack)
+- `npx tsc --noEmit`, `npm run lint`: clean. `npx vitest run src/app/font-sizes.test.ts src/app/colors.test.ts`: 2899 passed.
+- `npx playwright test offbeat-look clock.e2e e2e/play2`: 23 passed, 4 failed; the 4 are the two guest tests at both sizes, which can't run in the cloud (the bot check's host is blocked); CI runs them.
+- `npx playwright test feel controls-and-state buttons how-to-play e2e/look.e2e look-bands player-screens paused-note`: 60 passed (before the review's fixes, which touch none of what they read but the countdown, run again with `play2` above).
+- The `reviewer` agent's blocking findings are fixed (the focus ring on the card, the countdown's unread `--left`, three rows of the Source diff, tests for criteria 1, 4 and 5, numbers' origins, a DESIGN.md cite); the rest are in ROADMAP's "Next revision".
+- After answer 8 (the answers listed on their bands): `npx tsc --noEmit` and `npx eslint src/app e2e` clean; `npx playwright test offbeat-look clock.e2e`: 14 passed, 4 failed, the same four guest tests.
+- Pictures at 1280 × 720 and 390 × 844, light and dark: `/mnt/project-files/game-screens/speed-dial-app-*.png`.
+
+### Removes
+The album's play screen: `clock-game.module.css`'s play rules (the page's parts, the oval round the points, the pen's strokes under the question, the tally-mark clock, the hatched box, the dashed slot, the big sticker of the last answer, the squiggle under a refusal) and their keyframes; `album.tsx`'s `PAGE`, its `sheet` option, `PageArt`'s `gap`, the gap and loops doodles, `StickerRow`'s `kept` option, and everything that drew itself on or landed while a player watched (the `from` step, `fresh`, `landing`, the landing's swell), since an album is now only ever opened at a fixed step; `album.module.css`'s `.cover`, the play frame's 430px column, `.gap`, `.loops`, the row under the page, the draw-on and landing rules with their keyframes and the reduced-motion block that stilled them.
+
+### Source diff
+| Source says | We built | Why different |
+|---|---|---|
+| Stations lie on a band in the order given | In the alphabet's order within the band | One already said is quick to find (answer 8: "sorted") |
+| The needle runs down over the bands to the newest station's label | A scale from 88 to 108 under the screen, the needle at the newest station's number | Its place is then the station's own number, not where a label happened to wrap |
+| The set and its bands glow and cast shadows | Flat, a brass line round the set | Nothing but a button casts a shadow (DESIGN.md, Rules) |
+| Band titles "Top 40 · Common +10" | "Top 40" with "Common · 88 to 96 MHz" | The points are judged in SQL and said without numbers (`clock-game.tsx`, the rules); the human asked for a range a tier (answer 7) |
+| White on the orange main button and points pill | Ink on amber; the points on a pill of dark glass | 4.5 to 1 |
+| The dial rocks and the static crackles by chance | The same amounts, worked out from what was typed | The same play draws the same screen, so it can be tested |
+| A light version only | Darker wood and a dark card in dark themes | Every look has both |
+| No sign of the run's score steps | Three signal lamps | The coordinating session's pick (above) |
+| The last answer is a line of plain text on the card | A strip of dark glass: the name, the tier on a label of its band's colour, the seconds and the points | The live region and its words are M23's (criterion 6); the strip is this ticket's judgement |
+| Larger question and points in two columns | The kit's 30px and 24px | The kit's scale |
+| The clock reads minutes and seconds ("2:41") | The seconds, "NN seconds left", on the shared countdown | The clock's words are M23's and both games' (criterion 6; `src/app/countdown-bar.tsx`) |
+| A "+4s" pops beside the clock on an answer | None | The last answer's line already says the seconds it added |
+| The screen is left of the dial | The dial is first | The dial then sits over the scale's low end, where it starts; this ticket's judgement |
