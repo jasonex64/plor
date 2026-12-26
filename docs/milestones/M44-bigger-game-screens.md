@@ -213,7 +213,8 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 | Band dial 28px, scale 30 by 12px, scraps 30 by 26px, each 8 or 9px in | Today's bands | fit the 46px `game.module.css` keeps at each end |
 | A wash of white at 8% by day and black at 22% by night over the band's colour | the band's two versions | this ticket's judgement; the old bands changed their hatch between versions |
 | Lamps at 100, 175 and 250 points | the result | `ALBUM_STEP_POINTS`, as 44c |
-| 0.7s for the dial's spin and the needle's run; lime, sky and pink for the second question, aqua, violet and orange for the third | this ticket's judgement: three more sets apart from amber, teal and red, each at 4.5 to 1 under the set's dark writing (`e2e/offbeat-look.e2e.ts`) | changing station | this ticket's judgement: about as long as the static takes to die away (`WAVE.fade`) |
+| 0.7s for the dial's spin and the needle's run | changing station | this ticket's judgement: about as long as the static takes to die away (`WAVE.fade`) |
+| lime, sky and pink for the second question, aqua, violet and orange for the third | a question's colours | this ticket's judgement: three more sets apart from amber, teal and red, each above 4.5 to 1 under the set's dark writing `#2b1a10` (lowest 5.44, computed by the review) |
 
 ### Plan
 1. The radio out of a run (`radio.tsx`, `radio.module.css`, `clock-game.tsx`) → verify: `npx tsc --noEmit`; `npx playwright test offbeat-look e2e/clock.e2e`.

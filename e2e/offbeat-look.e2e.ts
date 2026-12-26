@@ -258,7 +258,17 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
 
   // Next question: the bands clear, the question's own; the step stays, the run's own.
   const first = await bandFills(page);
+  // While the server is still answering, the question being left changes no station (the 44d review's finding).
+  let answer = () => {};
+  const held = new Promise<void>((done) => (answer = done));
+  await page.route("**/api/run/next", async (route) => {
+    await held;
+    await route.continue();
+  }, { times: 1 });
   await next.click();
+  await expect(page.getByRole("heading", { name: "Name an animal", exact: true })).toBeVisible();
+  await expect(radioSet(page)).not.toHaveAttribute("data-retune");
+  answer();
   await expect(page.getByRole("heading", { name: "Name a fruit", exact: true })).toBeVisible();
   expect(await step(page)).toBe("1");
   expect(await stations(page)).toEqual([]);

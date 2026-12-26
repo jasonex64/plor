@@ -163,6 +163,7 @@ These are non-blocking items found during work or review. Record each one here *
 **From M44 44d** (2026-12-26)
 - [ ] `src/app/album-step.ts`, `albumStep`, `AlbumStep` and `ALBUM_STEP_POINTS` keep the album's name though only the radio's lamps read them now; a rename touches `clock-game.tsx`, `radio.tsx`, the test and the tunable.
 - [ ] 44d's review: no browser test holds criterion 4 (Fragments' points on a yellow strip, a round's letters on a yellow scrap) or criterion 2's slab round the cream card; the look tests read `data-look`, contrast and what is covered.
+- [ ] 44d's second review (the station change): DESIGN.md's line cites into `radio.tsx` and `radio.module.css` are stale again (`Lamps`, `RadioSet`'s end, the lamps' CSS); the first question's colours are written twice in `radio.module.css` (`.channel` and the tiers' fallbacks, which the start card and result use); no browser test reads contrast on the third question's colours.
 
 **From M44 44c's review** (2026-12-26)
 - [ ] The radio's teal `#63cdb6` and red `#ff5c3c` are written in `radio.tsx` (the canvas line), `radio.module.css` and `clock-game.module.css`, and `#ff9d87` in `clock-game.module.css`, not once as the looks' colours are meant to be.

@@ -131,9 +131,10 @@ export function ClockGame({
   }
 
   const leave = () => router.push("/", { transitionTypes: BACK });
-  // Whether this player pressed Next question here: the radio then changes station as the next question opens (the
-  // human, 2026-12-26: "an animation like chanign the channel"). A reload opens the question with nothing moving.
-  const [moved, setMoved] = useState(false);
+  // The question this player last pressed Next question on here: the radio changes station as a later question opens
+  // (the human, 2026-12-26: "an animation like chanign the channel"), not while the one being left still shows. A
+  // reload opens the question with nothing moving.
+  const [left, setLeft] = useState<number | null>(null);
   // One step for each threshold of points the run has reached (src/app/album-step.ts): a signal lamp lit on the radio, in
   // play and on the result.
   const step = albumStep(run.points);
@@ -149,9 +150,9 @@ export function ClockGame({
             step={step}
             busy={busy}
             onAnswer={answer}
-            retune={moved}
+            retune={left !== null && run.question!.index !== left}
             onNext={() => {
-              setMoved(true);
+              setLeft(run.question!.index);
               void send(routes.next, { index: run.question!.index });
             }}
             onFinish={() => void send(routes.finish)}

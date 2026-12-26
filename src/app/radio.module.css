@@ -526,7 +526,7 @@
 
 /* Changing station (radio.tsx, retune; 44d: never drawn, this ticket's judgement): as the next question opens the dial
    spins once round and the needle runs to the scale's end and back in 0.7s, the length of the static on the line, and
-   the bands are at once in the new question's three colours (.channel, below). Nothing dims, brightens or blinks (the
+   the bands are at once in the new question's three colours (.channel, above). Nothing dims, brightens or blinks (the
    human, 2026-12-26: "i dont really like how it blinks like going dark multiple times", "can we just have it like flip
    colors or something rather than the brightness", "no like 3 new colors"). */
 .retune .dial {
