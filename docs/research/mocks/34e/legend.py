@@ -239,7 +239,7 @@ addl('dragon', 'Dragon', dcss(D, '#e0535c', dscal),
      + dsvg('bottom:-19px;left:36px', 72, 19, dhoard()) + dsvg('bottom:-19px;right:36px', 56, 20, dtail2()))
 L[-1]['defs'] = ddefs(D)
 
-# ======================= The next seven (shown as pictures first; not in REDRAWN until the human says so) =======================
+# ======================= The next seven (the human, 2026-12-26: "run the next legendary ones too") =======================
 _FIRST = len(L)
 rays = lambda x, y, r0, r1, n, c, w=1: ''.join(g(x, y, k * 360 / n, st(f'M0 {f(-r0)}V{f(-r1)}', c, w)) for k in range(n))
 
@@ -293,16 +293,26 @@ def burst(x, y, r, c, n=12, c2=None):
             + ''.join(g(x, y, k * 360 / n + 180 / n, st(f'M0 {f(-r*.25)}V{f(-r*.6)}', c2 or c, .7)) for k in range(n)) + ci(x, y, r * .16, '#fff'))
 sky = (burst(8, 8, 7, FC[0], 10, FC[1]) + burst(24, 6, 5, FC[2], 10) + burst(38, 9, 6.500, FC[4], 10, '#fff') + burst(53, 6, 5, FC[3], 10) + burst(66, 8.500, 6.500, FC[5], 10, FC[1])
        + ''.join(star(x, y, 1.500, '#fff') for x, y in ((16, 13), (31, 14), (46, 3), (60, 14))))
-city = (''.join(rc(x, 14 - h, w, h, c) for x, w, h, c in ((0, 6, 7, FN), (6, 5, 11, FP), (11, 7, 5, FN), (18, 4, 9, FP), (22, 8, 6, FN), (30, 5, 12, FP), (35, 6, 8, FN), (41, 7, 4, FP), (48, 4, 10, FN), (52, 8, 6, FP)))
-        + ''.join(rc(x, y, 1.200, 1.200, FG) for x, y in ((2, 9), (4, 11), (7.500, 5), (8.500, 9), (13, 11), (19.500, 7), (25, 10), (31.500, 4), (32, 8), (37, 8), (38.500, 11), (49.500, 6), (55, 10)))
-        + st('M30.500 2V-1', FG, .8))
+# Along the bottom, other kinds of firework (the human, 2026-12-26: "i dont rlly like the city motif just have more firework types"):
+# a fountain, a pinwheel, a willow shell and a sparkler.
+def fountain(x, c, c2):
+    return (p(f'M{x-2.500} 14L{x} 8L{x+2.500} 14Z', FP) + rc(x - 2.500, 12.500, 5, 1.500, FG) + ''.join(st(f'M{x} 8Q{f(x+dx*.5)} {f(1+abs(dx)*.2)} {x+dx} {f(4+abs(dx)*.5)}', c if k % 2 else c2, .9) for k, dx in enumerate((-6, -3.500, -1.200, 1.200, 3.500, 6)))
+            + ''.join(ci(x + dx, y, .7, c2) for dx, y in ((-6.500, 8), (-4, 3), (0, 1), (4, 3), (6.500, 8))))
+def pinwheel(x, y):
+    return (st(f'M{x} {y}V14', '#8d98ab', 1) + ''.join(g(x, y, a, st('M0 -1.500C3 -2.500 4.500 -1 5 1.500', c, 1.200) + ci(5, 1.500, .8, '#fff')) for a, c in ((0, FC[0]), (90, FC[1]), (180, FC[2]), (270, FC[3])))
+            + rays(x, y, 5.500, 7, 8, FG, .7) + ci(x, y, 1.300, '#fff'))
+def willow(x, y, c):
+    return ''.join(st(f'M{x} {y}Q{f(x+dx*.6)} {f(y-4)} {x+dx} {f(y+5-abs(dx)*.2)}', c, .9) + ci(x + dx, y + 5.500 - abs(dx) * .2, .7, FG) for dx in (-7, -4.500, -2, 2, 4.500, 7)) + ci(x, y, 1, '#fff')
+def sparkler(x):
+    return g(x, 14, 12, st('M0 0V-8', '#8d98ab', .9) + rays(0, -9, 1, 4.500, 10, FG, .7) + rays(0, -9, 1.500, 3, 5, '#fff', .7) + ci(0, -9, 1, '#fff'))
+ground = fountain(8, FC[1], FC[5]) + pinwheel(23, 6.500) + willow(39, 5, FC[4]) + sparkler(52) + fountain(64, FC[2], FC[3]) + willow(79, 5, FC[6]) + sparkler(92)
 def rocket(c):
     return (st('M3 20C5 15 6 12 10 8', '#ffd84d', 1.200) + ''.join(ci(x, y, .8, FG) for x, y in ((2, 17), (6, 16), (5, 12))) + g(13, 5, 40, rc(-2, -5, 4, 9, c, 1) + p('M-2 -5L0 -9L2 -5Z', '#fff') + p('M-2 4L-4 6V2ZM2 4L4 6V2Z', FG)))
 def corner():
     return burst(13, 13, 11, FC[1], 14, '#fff') + burst(13, 13, 5.500, FC[0], 8)
 addl('fire', 'Fireworks',
      band('fire', (FN, FP, '#ff5aa0', FP, FN, '#3f8fd0', FN, FP, '#ff5aa0', FP, FN)) + hair('fire', 'h1', 8, 1.500, FG) + hair('fire', 'h2', 1.500, 1, '#ffd84dcc')
-     + run('fire', 't1', 'top', 19, 16, uri(74, 16, sky), 30) + run('fire', 't2', 'bottom', 19, 14, uri(60, 14, city), 30),
+     + run('fire', 't1', 'top', 19, 16, uri(74, 16, sky), 30) + run('fire', 't2', 'bottom', 19.500, 14, uri(98, 14, ground), 30),
      sp('t1', 't2', 'h1') + RG + sp('h2')
      + svg('top:-19px;left:-8px', 26, 26, corner()) + svg('top:-19px;right:-8px', 26, 26, corner())
      + svg('bottom:-20px;left:-6px', 20, 21, rocket(FC[0])) + svg('bottom:-20px;right:-6px;transform:scaleX(-1)', 20, 21, rocket(FC[2]))
@@ -402,8 +412,7 @@ addl('hoard', 'Treasure hoard',
      + svg('top:-19px;left:22%', 40, 9, pearls) + svg('top:-19px;right:22%', 40, 9, pearls))
 
 FRAMES = [fit(x) for x in L]
-REDRAWN = {x['name']: x for x in FRAMES[:_FIRST]}
-NEXT = {x['name']: x for x in FRAMES[_FIRST:]}
+REDRAWN = {x['name']: x for x in FRAMES}
 if __name__ == '__main__':
     build('L1', 1, FRAMES[:_FIRST], 'Legendaries, drawn again', 'Gilded, Molten, Cherry blossom, Honeycomb, Nebula, Phoenix, Champion and Dragon with more to them. Light on top, dark below.')
-    build('L2', 1, FRAMES[_FIRST:], 'Legendaries, the next seven', 'Brass works, Marquee, Fireworks, Disco, Lanterns, Synthwave and Treasure hoard with more to them. Not in the app.')
+    build('L2', 1, FRAMES[_FIRST:], 'Legendaries, the next seven', 'Brass works, Marquee, Fireworks, Disco, Lanterns, Synthwave and Treasure hoard with more to them.')
