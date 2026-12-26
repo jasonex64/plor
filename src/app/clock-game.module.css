@@ -214,6 +214,18 @@ h2.question {
   font-size: var(--text-note);
 }
 
+/* Beside the main button, what it is for: you can move on and the clock comes with you (the human, 2026-12-26). In
+   the card's ink at the note's size, bold, so it is read without being looked for. */
+.hint {
+  grid-column: 1;
+  max-width: none;
+  margin: 0;
+  color: var(--radio-ink);
+  font-size: var(--text-note);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
 .panel > button {
   grid-column: 2;
   justify-self: end;

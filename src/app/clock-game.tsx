@@ -170,6 +170,8 @@ export function ClockGame({
                   </p>
                   <p>Every answer adds time.</p>
                   <p>Rarer answers add more time and more points.</p>
+                  {/* The human, 2026-12-26: a player spent the whole clock on one question, not knowing they could move on. */}
+                  <p>Stuck? Go to the next question. The clock comes with you.</p>
                 </div>
                 <Samples />
               </div>
@@ -281,6 +283,9 @@ function Play({
             </p>
             <span className={`${kit.chip} ${styles.count}`}>{answersText(given.length)}</span>
           </div>
+          {/* Said on the screen itself, where the button is, as the rules before the run are skipped (the human, 2026-12-26:
+              "they dont know they can swtich qudestions i had a person just do all of the time on one question"). */}
+          <p className={styles.hint}>{last ? "Last question. Keep going until the clock runs out." : "Stuck? Move on. The clock comes with you."}</p>
           {last ? (
             <button type="button" className={kit.primary} disabled={busy} onClick={onFinish}>
               Finish
