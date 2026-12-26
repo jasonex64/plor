@@ -34,7 +34,7 @@ export const TILT_STEPS = [
   `Every letter is worth 1 to ${LETTER_VALUES_DAY.maxValue}, the same all day. You see what the day's word adds up to, and what ${LETTER_VALUES_DAY.given} letters are worth.`,
   "Find another word that adds up to the same. An arrow up means go higher, down means go lower. Guess as often as you like. The day's word with its letters mixed up doesn't count.",
   "When your guesses give a letter's value away, it fills itself in. Tap any other letter to note what it might be worth. Notes stay on this device and cost nothing.",
-  `Your first ${LETTER_VALUES_POINTS.freeMisses} misses are free: win by then for ${LETTER_VALUES_POINTS.first.toLocaleString("en-US")} points. Each miss after that takes off ${LETTER_VALUES_POINTS.step}, down to ${LETTER_VALUES_POINTS.floor}, but shows what one of its letters is worth, if there's one you don't know. After midnight a win earns nothing.`,
+  `Your first ${LETTER_VALUES_POINTS.freeMisses} misses are free: win by then for ${LETTER_VALUES_POINTS.first.toLocaleString("en-US")} points. Each miss after that takes off ${LETTER_VALUES_POINTS.step}, down to ${LETTER_VALUES_POINTS.floor}, but shows what a letter is worth: one of your word's, or another if you know those. After midnight a win earns nothing.`,
 ];
 
 // steps: the game's four (CLOCK_STEPS, GAME_2_STEPS, TILT_STEPS).

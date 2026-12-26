@@ -130,11 +130,12 @@ describe.each(SIDES)("%s's run of Tilt", (_name, sideOf) => {
       const { run } = await guessLetterValues(d.client, side, d.today, "zqzqb");
       expect(run.guesses.at(-1)).toMatchObject({ word: "zqzqb", total: 30 });
       expect([{ letter: "z", value: 5 }, { letter: "q", value: 9 }]).toContainEqual(run.guesses.at(-1)!.revealed);
-      // The page works the other one out, and the database knows that it does: the next miss doesn't reveal it.
+      // The page works the other one out, and the database knows that it does: the next miss, with no letter of its own left, reveals
+      // one from outside it (28i). A miss that costs points always tells something.
       expect(toldValues(run)).toEqual({ b: 2, z: 5, q: 9 });
       await waited(d);
       const again = await guessLetterValues(d.client, side, d.today, "zan");
-      expect(again.run.guesses.at(-1)).toEqual({ word: "zan", total: 9, revealed: null });
+      expect(again.run.guesses.at(-1)).toEqual({ word: "zan", total: 9, revealed: { letter: expect.stringMatching(/^[eoishrdlucmfwyp]$/), value: 2 } });
       expect(run).toMatchObject({ status: "in_progress", points: 950, given: { a: 2, n: 2, t: 2 }, values: null });
       await waited(d);
       const won = await guessLetterValues(d.client, side, d.today, "zqa");
