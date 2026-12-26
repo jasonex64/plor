@@ -2,8 +2,8 @@
 
 // Game 2's screen (docs/milestones/M14-14c-9-plain-game-2.md, Plan 1): the round as 16d-2 built it
 // (docs/milestones/M16-16d-playing-it.md), inside 14c-8's play frame, as cut paper (src/app/cut-paper.tsx;
-// docs/milestones/M44-bigger-game-screens.md, 44b); the start card and the result wear the marker doodle
-// (src/app/doodle.tsx; docs/milestones/M20-20o-game-looks.md, 20o-1). Each round: its letters, the clock and a box that stays usable through the lockout, as the
+// docs/milestones/M44-bigger-game-screens.md, 44b); the start card and the result are a sheet of the same paper
+// (44d). Each round: its letters, the clock and a box that stays usable through the lockout, as the
 // server enforces it and a player can still type (M16 16b, answer 6). Between rounds the next letters stay hidden until Next
 // starts the clock (16d, answer 5). The top row's running score, each word's points and the end's score come from the server
 // (16e); the end shows each round's word, and examples for one missed.
@@ -15,8 +15,7 @@ import { ApiError, api } from "@/lib/api-client";
 import { substringShareText } from "@/game/share";
 import { SUBSTRINGS } from "@/platform/game";
 import { Countdown } from "./countdown-bar";
-import { CutPaper, PAGE, Pieces, Scraps } from "./cut-paper";
-import { Doodle, Drawing } from "./doodle";
+import { CutPaper, PAGE, Pieces, Sample, Scraps } from "./cut-paper";
 import { GAME_2_STEPS, HowToPlay } from "./how-to-play";
 import kit from "./kit.module.css";
 import { Band, BigScore } from "./banner";
@@ -164,7 +163,7 @@ export function SubstringsScreen({
             <button type="button" className={kit.primary} disabled={starting} onClick={() => void startRun()}>
               Start
             </button>
-            <Drawing of="arrow" />
+            <Sample />
           </div>
           <HowToPlay steps={GAME_2_STEPS} />
         </>
@@ -177,8 +176,8 @@ export function SubstringsScreen({
       )}
     </section>
   );
-  // In play the frame is a page of blue paper (44b); out of a run the card lies on a sheet of the doodle's squared paper
-  // (20o-1).
+  // In play the frame is a page of blue paper (44b); out of a run the card is a cream sheet on a sheet of the same blue
+  // (44d).
   return inFrame ? (
     <CutPaper>
       <PlayFrame steps={GAME_2_STEPS} out={test ? "Back to Puzzles" : "Back to Today"} onLeave={test ? test.onLeave : () => router.push("/", { transitionTypes: BACK })} className={PAGE}>
@@ -188,7 +187,7 @@ export function SubstringsScreen({
     </CutPaper>
   ) : (
     <>
-      <Doodle>{card}</Doodle>
+      <CutPaper sheet>{card}</CutPaper>
       {/* Under a guest's result (docs/milestones/M18-guest-play.md, answer 2). */}
       {run?.status === "finished" && family === "guest" && <GuestPeek />}
     </>
@@ -485,7 +484,7 @@ function Results({ run, focus, share }: { run: SubstringRun; focus: boolean; sha
         </h3>
         <div className={styles.big}>
           <BigScore points={score.total} />
-          <Drawing of="rays" />
+          <Scraps />
         </div>
         <dl className={styles.score}>
           <dt>Words</dt>

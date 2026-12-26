@@ -1,9 +1,9 @@
-// Fragments' looks. The start card and the result wear the marker doodle, marked data-look="doodle"
-// (docs/milestones/M20-20o-game-looks.md, 20o-1); a run in play is cut paper, marked data-look="cutpaper"
-// (docs/milestones/M44-bigger-game-screens.md, 44b; the look is docs/research/mocks/44a/big-screens.html, Fragments' setup
-// B). Each is in a light and a dark version by the theme's color-scheme; the round's letters are in the look's own font
+// Fragments' look, cut paper (docs/milestones/M44-bigger-game-screens.md, 44b and 44d; the look is docs/research/mocks/
+// 44a/big-screens.html, Fragments' setup B), marked data-look="cutpaper" on every screen of the game: out of a run a
+// sheet of the blue paper round the game's cream card, in play the whole window. It is in a light and a dark version by
+// the theme's color-scheme; the round's letters are in the look's own font
 // and the buttons are not; no decoration covers what the player reads or presses; every text is at 4.5 to 1 in both
-// versions; nothing moves for a player who asks for less motion; and the fonts come from the app's own host, asked for
+// versions; nothing moves for a player who asks for less motion; and the font comes from the app's own host, asked for
 // only once a Fragments screen is open. The day and its words are this file's own, as the real list isn't in git (as play2.e2e.ts).
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
@@ -18,7 +18,7 @@ const WORDS = ["adkb", "admb"];
 let today = "";
 
 const game = (page: Page) => page.getByRole("region", { name: SUBSTRINGS.name, exact: true });
-// The one look on the screen: the doodle out of a run, cut paper in play.
+// The one look on the screen.
 const look = (page: Page) => page.locator("[data-look]").filter({ visible: true });
 const wears = (page: Page) => look(page).getAttribute("data-look");
 const paper = (page: Page) => look(page).evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -59,7 +59,7 @@ test.afterAll(async () => {
   await DB.end();
 });
 
-test("Fragments' start card and result wear the doodle and its play screen cut paper, light and dark, with the look's font on the letters and nothing covered", { tag: "@visual" }, async ({ page }) => {
+test("Fragments' start card, play screen and result wear cut paper, light and dark, with the look's font on the letters and nothing covered", { tag: "@visual" }, async ({ page }) => {
   test.slow();
   await addDay();
   await page.emulateMedia({ colorScheme: "light" });
@@ -79,17 +79,19 @@ test("Fragments' start card and result wear the doodle and its play screen cut p
   const start = game(page).getByRole("button", { name: "Start", exact: true });
   await expect(start).toBeVisible();
   await expect(look(page)).toHaveCount(1);
-  expect(await wears(page)).toBe("doodle");
+  expect(await wears(page)).toBe("cutpaper");
   await expect(look(page).getByRole("button", { name: "Start", exact: true })).toBeVisible();
-  await expectUncovered(look(page), [start, game(page).getByRole("button", { name: "How to play" }), game(page).getByText(/7 rounds\./)]);
+  // A word in pieces beside Start, the round's letters the yellow ones, for the eye.
+  await expect(look(page).locator('[data-cutpaper="sample"] [data-letter]')).toHaveCount(5);
+  await expect(look(page).locator('[data-cutpaper="sample"] [data-held]')).toHaveCount(2);
+  await expectUncovered(look(page), [start, game(page).getByRole("button", { name: "How to play" }), game(page).getByText(/7 rounds\./)], "data-cutpaper");
   const light = await paper(page);
   await page.emulateMedia({ colorScheme: "dark" });
   const dark = await paper(page);
   expect(dark).not.toBe(light);
-  // The dark version is dark: its paper is nearer black than white, and the light one's nearer white.
+  // The dark version's backing paper is the darker of the two; the cream sheet on it is the same in both, as paper is.
   const lightness = (rgb: string) => Math.max(...rgb.match(/\d+/g)!.slice(0, 3).map(Number));
-  expect(lightness(light)).toBeGreaterThan(200);
-  expect(lightness(dark)).toBeLessThan(80);
+  expect(lightness(dark)).toBeLessThan(lightness(light));
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
   // The play screen: the round's letters in the look's font, which the page has loaded, and a button in the app's own.
@@ -172,9 +174,9 @@ test("Fragments' start card and result wear the doodle and its play screen cut p
   const heading = game(page).getByRole("heading", { name: "Your score" });
   await expect(heading).toBeVisible();
   await expect(look(page)).toHaveCount(1);
-  expect(await wears(page)).toBe("doodle");
+  expect(await wears(page)).toBe("cutpaper");
   await expect(look(page).getByRole("heading", { name: "Your score" })).toBeVisible();
-  await expectUncovered(look(page), [heading, game(page).getByText(/^\d+ points$/), game(page).getByRole("definition").last(), game(page).getByRole("list", { name: "Your rounds" })]);
+  await expectUncovered(look(page), [heading, game(page).getByText(/^\d+ points$/), game(page).getByRole("definition").last(), game(page).getByRole("list", { name: "Your rounds" })], "data-cutpaper");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
   // The rounds' words start at one edge and their points end at one, at every size; the score and the rounds are side by
@@ -193,15 +195,14 @@ test("Fragments' start card and result wear the doodle and its play screen cut p
   }
   await page.setViewportSize(size);
 
-  // Every font came from the app's own host, and Fragments' screens asked for two more than Today had: the doodle's and
-  // the cut paper's, until the start card and the result are cut paper too (44b, Out of scope).
+  // Every font came from the app's own host, and Fragments' screens asked for one more than Today had: the cut paper's.
   const host = new URL(localStack().appUrl).host;
   expect([...fonts].map((url) => new URL(url).host).filter((from) => from !== host)).toEqual([]);
-  expect(fonts.size - before).toBe(2);
+  expect(fonts.size - before).toBe(1);
 });
 
 // A guest's game is the same screen (src/app/guest-game.tsx), so it wears the looks too.
-test("a guest's Fragments wears the doodle, and cut paper in play", { tag: "@visual" }, async ({ page }) => {
+test("a guest's Fragments wears cut paper, out of a run and in play", { tag: "@visual" }, async ({ page }) => {
   await addDay();
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto(SUBSTRINGS.path);
