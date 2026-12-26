@@ -5,6 +5,14 @@
   display: grid;
   gap: 16px;
   grid-template-areas:
+    "game"
+    "cards"
+    "feed";
+}
+
+/* Where the shell doesn't draw Back beside the heading: a guest's page and a test run. */
+.screen:has(> .back:not([hidden])) {
+  grid-template-areas:
     "back"
     "game"
     "cards"
@@ -48,7 +56,7 @@
 
 .heading {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: min(1.25rem, 5.6vw);
   line-height: 1.1;
 }
 
@@ -62,17 +70,14 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
+  white-space: nowrap;
 }
 
-/* Three stats side by side: the number above, its label below, a thin --line between neighbours (14b-15, answer 1). */
+/* Three stats side by side: the number above, its label below. */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
-}
-
-.stats > div + div {
-  border-left: 1px solid var(--line);
 }
 
 .stats div {
@@ -83,6 +88,7 @@
 }
 
 .stats dt {
+  white-space: nowrap;
   color: var(--muted);
   font-size: 0.75rem;
 }
@@ -114,25 +120,30 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
-  align-items: end;
-  height: 86px;
 }
 
 .bars > div {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 3px;
-  height: 100%;
+  gap: 4px;
+  min-width: 0;
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.plot {
+  display: flex;
+  align-items: flex-end;
+  width: min(100%, 36px);
+  height: 64px;
 }
 
 .bars i {
-  display: block;
-  width: 100%;
-  border-radius: 3px;
+  flex: 1;
+  border-radius: 6px 6px 2px 2px;
   background: var(--accent);
 }
 

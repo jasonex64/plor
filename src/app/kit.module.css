@@ -35,6 +35,13 @@
   margin-top: 16px;
 }
 
+/* On phones the heading is only read, so the first card is not a second one. */
+@media (max-width: 767px) {
+  :global(main) > :global(h1) + .card {
+    margin-top: 0;
+  }
+}
+
 /* The one tinted card on a screen (mockup 3's .tile.soft), its tint laid over the card's own surface, so it is a card and not
    a stain on the page (M30). */
 .soft {
@@ -48,10 +55,16 @@
   margin: 0;
 }
 
+/* A link drawn as a button is as wide as its words, not a bar across its card. */
+:where(.card) > :where(a) {
+  align-self: flex-start;
+}
+
 /* A card's heading, 24px (14b-10, answer 10). */
 .card > h2,
 .head > h2 {
   font-size: 1.5rem;
+  line-height: 1.2;
 }
 
 /* A heading with something beside it, such as a chip (mockup 3's .row.between); the chip drops under the heading when
@@ -117,13 +130,57 @@
   transition: transform var(--quick) var(--ease);
 }
 
-.fold[open] > summary::after {
+.fold[open]:not([data-closing]) > summary::after {
   transform: rotate(180deg);
+}
+
+/* What it opens rolls down from under the heading and back up (fold.tsx, Unfurled): a grid's one row from none to its own
+   height, clipped only while it moves, so a focus ring or a frame's drawing shows whole once it is open. */
+.unfurled {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-top: 10px;
+  animation: unfurl var(--unfurl) var(--ease);
+}
+
+.unfurled[data-closing] {
+  animation: furl var(--quick) var(--ease) both;
+}
+
+@keyframes unfurl {
+  from {
+    grid-template-rows: 0fr;
+    margin-top: 0;
+    overflow: clip;
+    opacity: 0;
+  }
+
+  to {
+    overflow: clip;
+  }
+}
+
+@keyframes furl {
+  from {
+    overflow: clip;
+  }
+
+  to {
+    grid-template-rows: 0fr;
+    margin-top: 0;
+    overflow: clip;
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fold > summary::after {
     transition: none;
+  }
+
+  .unfurled,
+  .unfurled[data-closing] {
+    animation: none;
   }
 }
 
@@ -131,7 +188,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 10px;
+  min-width: 0;
+  min-height: 0;
 }
 
 .folded > :where(h3, p) {
@@ -213,8 +271,7 @@
   margin-top: 6px;
 }
 
-/* A fact as a chip (mockup 3's .chip), and its dark and safe kinds. Its text wraps rather than push the page
-   sideways when it can't fit (14b-17, answer 6). Soft-filled, the theme's tint with no outline (M20 20n-8, the human's
+/* A fact as a chip (mockup 3's .chip), and its dark and safe kinds, its words on one line (M48). Soft-filled, the theme's tint with no outline (M20 20n-8, the human's
    pick; 20n-9): the 1.5px border stays, clear, so a chip is the size it was and still has an edge where the system
    draws its own colours. The badge below keeps its ink (answer 112). */
 .chip {
@@ -228,6 +285,7 @@
   color: var(--text);
   font-size: 0.75rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .chips {
@@ -240,6 +298,11 @@
 /* A form laid out as a row: its button lines up with the field, not with the field's label above it. */
 form.chips {
   align-items: flex-end;
+}
+
+/* The field's label is one line, so where the two don't fit side by side the button goes under. */
+form.chips > label {
+  white-space: nowrap;
 }
 
 .dark {
@@ -407,9 +470,24 @@ button.link {
   }
 }
 
+/* What floats over the page (a drop-down's list, a ⋯ menu) goes out quicker than it came in, a little back toward its button
+   (presence.ts). */
+.float[data-closing] {
+  animation: leave 140ms ease-in both;
+  pointer-events: none;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pop,
-  .fade {
+  .fade,
+  .float[data-closing] {
     animation: none;
   }
 }

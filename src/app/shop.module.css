@@ -9,8 +9,8 @@
    (docs/research/mocks/34d/index.html). */
 .goods {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 0 56px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 24px 48px;
   margin: 0;
   padding: 0 12px;
   list-style: none;
@@ -21,6 +21,17 @@
   flex-direction: column;
   justify-content: flex-end;
   min-width: 0;
+}
+
+/* The word beside a count, where there is room for it beside the rarity's name; a screen reader always has it. */
+@media (max-width: 359px) {
+  .wide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .name {
@@ -37,6 +48,13 @@
   justify-content: flex-end;
   gap: 10px;
 }
+
+/* Close under its own picture, and well clear of the next frame's name. */
+.act > button {
+  min-width: 88px;
+  margin-block: 0;
+}
+
 
 /* Over a frame's picture: its name, its rarity, and its price at the far end (34l). */
 .head {

@@ -19,7 +19,7 @@ export default function About() {
     <main className="reading">
       <h1>About Plor</h1>
       <p>
-        Plor is a small site with a daily word game. Everyone gets the same puzzle each day, and a new one starts at
+        Plor is a small site with three daily word games. Everyone gets the same puzzles each day, and new ones start at
         midnight Pacific time. Play with your friends, compare your scores each week, and talk about the day&apos;s
         answers.
       </p>

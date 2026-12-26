@@ -348,6 +348,17 @@ h2.question {
   gap: 8px;
 }
 
+/* A missed line keeps its names beside their tier, the tiers one width, however many lines the names take. */
+.missed .given li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.missed .given li > :first-child {
+  justify-self: start;
+}
+
 /* What a question's answers missed, under the answers given: a small label, a line per tier and the count of the rest, 4px
    apart as the answers given are. */
 .missed {

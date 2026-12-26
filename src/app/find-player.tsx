@@ -4,16 +4,17 @@
 // and 25): a text field with suggestions, as the WAI-ARIA APG Combobox's list autocomplete with automatic selection
 // ("About This Pattern", item 3). The players whose names start with what's typed are listed, the first selected;
 // Down and Up move through them and wrap; Enter or leaving the field takes the selected one; Escape closes the list,
-// then clears the field. The pick is the board's, so a tap on a graph shows here too.
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+// then clears the field and rolls it up. The pick is the board's, so a tap on a graph shows here too.
+import { useId, useState, type KeyboardEvent } from "react";
 import { Avatar } from "./avatar";
+import { useOpen } from "./open";
 import styles from "./race.module.css";
+import { SearchRow } from "./search-row";
 
 export type Findable = { key: string; name: string };
 
 export function FindPlayer({ players, picked, onPick }: { players: Findable[]; picked: string | null; onPick: (key: string | null) => void }) {
   const id = useId();
-  const input = useRef<HTMLInputElement>(null);
   const pickedName = players.find((p) => p.key === picked)?.name ?? "";
   const [text, setText] = useState(pickedName);
   // The pick this field last showed: a pick made elsewhere (a tap) puts its name in the field.
@@ -23,6 +24,7 @@ export function FindPlayer({ players, picked, onPick }: { players: Findable[]; p
     setText(pickedName);
   }
   const [open, setOpen] = useState(false);
+  const [searching, setSearching] = useOpen();
   const [active, setActive] = useState(0);
   const typed = text.trim().toLowerCase();
   const matches = typed ? players.filter((p) => p.name.toLowerCase().startsWith(typed)) : [];
@@ -40,6 +42,8 @@ export function FindPlayer({ players, picked, onPick }: { players: Findable[]; p
   function type(value: string) {
     const exact = players.find((p) => p.name.toLowerCase() === value.trim().toLowerCase()) ?? null;
     setText(value);
+    // Emptied by hand it stays a field, whatever opened it.
+    setSearching(true);
     setOpen(true);
     setActive(0);
     setShown(exact?.key ?? null);
@@ -62,22 +66,21 @@ export function FindPlayer({ players, picked, onPick }: { players: Findable[]; p
       event.preventDefault();
       pick(matches[active]);
     } else if (event.key === "Escape") {
-      if (listed) setOpen(false);
-      else pick(null);
+      // The list first; with none open, the row rolls up and lets go of the pick (search-row.tsx).
+      if (!listed) return;
+      event.preventDefault();
+      setOpen(false);
     }
   }
 
   return (
     <div>
-      <label htmlFor={`${id}-field`} className={styles.findLabel}>
-        Find a player
-      </label>
-      <div className={styles.field}>
+      <SearchRow label="Find a player" open={searching || text !== ""} onOpen={(to) => (setSearching(to), to || pick(null))} empty={text === ""}>
         <input
-          ref={input}
-          id={`${id}-field`}
           type="text"
           role="combobox"
+          aria-label="Find a player"
+          placeholder="A name on this board"
           autoComplete="off"
           aria-expanded={listed}
           aria-controls={listed ? `${id}-list` : undefined}
@@ -89,22 +92,7 @@ export function FindPlayer({ players, picked, onPick }: { players: Findable[]; p
           onKeyDown={key}
           onBlur={() => (listed ? pick(matches[active]) : setOpen(false))}
         />
-        {text !== "" && (
-          <button
-            type="button"
-            className={styles.clear}
-            aria-label="Clear"
-            onClick={() => {
-              pick(null);
-              input.current?.focus();
-            }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        )}
-      </div>
+      </SearchRow>
       {listed && (
         <ul id={`${id}-list`} role="listbox" aria-label="Players" className={styles.options}>
           {matches.map((p, i) => (
@@ -126,7 +114,7 @@ export function FindPlayer({ players, picked, onPick }: { players: Findable[]; p
       )}
       {typed && text !== pickedName && matches.length === 0 && <p className={styles.none}>No player called “{text}” here.</p>}
       <p id={`${id}-hint`} className={styles.hint}>
-        Or choose someone&apos;s line on a graph. You&apos;ll see them in both weeks.
+        Or tap a line on the graph.
       </p>
     </div>
   );

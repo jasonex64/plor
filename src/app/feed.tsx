@@ -269,23 +269,25 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
   }
   return (
     <section aria-label="Feed" className={kit.card}>
-      <h2 ref={heading} tabIndex={-1}>
-        Feed
-      </h2>
+      <div className={kit.head}>
+        <h2 ref={heading} tabIndex={-1}>
+          Feed
+        </h2>
+        {joined && (
+          // The box posts to the friends thread only (M11 H2 (a)), so it says so (M12 12f, F5).
+          <PostBox
+            label="Comment to friends"
+            draft={draft}
+            onDraft={(text) => {
+              setDraft(text);
+              setRefused(null);
+            }}
+            refused={refused}
+            onPost={post}
+          />
+        )}
+      </div>
       {shown && !joined && <p>Finish one of today&apos;s games to join in.</p>}
-      {joined && (
-        // The box posts to the friends thread only (M11 H2 (a)), so it says so (M12 12f, F5).
-        <PostBox
-          label="Comment to your friends"
-          draft={draft}
-          onDraft={(text) => {
-            setDraft(text);
-            setRefused(null);
-          }}
-          refused={refused}
-          onPost={post}
-        />
-      )}
       {shown && items.length === 0 && <p>No comments yet.</p>}
       {items.length > 0 && (
         // One list under one name, whose articles hold everything, the date lines included (APG Feed).
@@ -348,7 +350,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
       {error && (
         <p role="alert">
           {error}{" "}
-          <button type="button" onClick={() => (feed ? addPage() : void readFirst("replace"))}>
+          <button type="button" onClick={() => (next !== null ? addPage() : void readFirst(feed ? "merge" : "replace"))}>
             Try again
           </button>
         </p>

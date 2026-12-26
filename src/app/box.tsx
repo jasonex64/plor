@@ -5,13 +5,16 @@
 // tap on the dimmed page. Focus goes back to what opened it. first: where the focus starts, if not on the ×.
 import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { useBackdropClose } from "./backdrop";
-import kit from "./kit.module.css";
+import { CloseButton } from "./close-button";
 import styles from "./post-box.module.css";
+import { settled } from "./presence";
 
 export function Box({ title, onClose, first, children }: { title: string; onClose: () => void; first?: RefObject<HTMLElement | null>; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
-  const backdrop = useBackdropClose(onClose);
+  // Every way to close it closes the dialog itself; the page takes it away once it has gone (presence.ts).
+  const close = () => dialog.current!.close();
+  const backdrop = useBackdropClose(close);
   useLayoutEffect(() => {
     const box = dialog.current!;
     box.showModal();
@@ -20,15 +23,13 @@ export function Box({ title, onClose, first, children }: { title: string; onClos
     return () => box.close();
   }, [first]);
   return (
-    <dialog ref={dialog} aria-labelledby={heading} className={styles.dialog} onClose={(e) => !e.currentTarget.open && onClose()} {...backdrop}>
+    <dialog ref={dialog} aria-labelledby={heading} className={styles.dialog} onClose={({ currentTarget: box }) => !box.open && void settled(box).then(onClose)} {...backdrop}>
       <div className={styles.box}>
         <div className={styles.top}>
           <h2 id={heading} className={styles.title}>
             {title}
           </h2>
-          <button type="button" className={kit.close} aria-label="Close" onClick={onClose}>
-            ×
-          </button>
+          <CloseButton onClick={close} />
         </div>
         {children}
       </div>

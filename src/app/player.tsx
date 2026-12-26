@@ -101,7 +101,7 @@ export function PlayerPage({ username, onRequestsChanged }: { username: string; 
     ),
     friend: (
       <>
-        <span className={kit.grow}>You&apos;re friends.</span>
+        <span className={kit.grow} style={{ whiteSpace: "nowrap" }}>You&apos;re friends.</span>
         {action("Remove", "/api/friends/remove", `Remove ${player.name} as a friend?`)}
         {action("Block", "/api/friends/block", blockQuestion(player.name))}
       </>

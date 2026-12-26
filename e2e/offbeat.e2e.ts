@@ -86,11 +86,11 @@ test("Your Offbeat counts the run once it's over, and yesterday's answers say to
   const stat = (label: string) => stats.locator("div", { has: page.getByText(label, { exact: true }) }).locator("dd");
   await expect(stat("day streak")).toHaveText("0");
   await expect(stat("best score")).toHaveText("–");
-  await expect(stat("avg. points a day")).toHaveText("–");
+  await expect(stat("daily average")).toHaveText("–");
   await expect(stats).not.toContainText(/survived|full runs/);
   const chart = stats.getByRole("img");
-  // Seven days, today last and not scored yet; the six before it not scored (23f-2, answer 66).
-  await expect(chart).toHaveAttribute("aria-label", /^([A-Z][a-z]{2} not scored, ){6}[A-Z][a-z]{2} not scored yet$/);
+  // Nothing to draw until a day has a score (M48).
+  await expect(chart).toHaveCount(0);
 
   const yesterday = page.getByRole("region", { name: "Yesterday's answers" });
   // Yesterday's three questions, with no players to count (the answers themselves are yesterday-clock.e2e.ts's).
@@ -102,9 +102,9 @@ test("Your Offbeat counts the run once it's over, and yesterday's answers say to
   await expect(page.getByText("0 points", { exact: true })).toBeVisible();
   // Today's run counts now in the streak; its points only once the day closes (M09 D9), so the rest still has none.
   await expect(stat("day streak")).toHaveText("1");
-  await expect(stat("avg. points a day")).toHaveText("–");
+  await expect(stat("daily average")).toHaveText("–");
   await expect(stat("best score")).toHaveText("–");
-  await expect(chart).toHaveAttribute("aria-label", /, [A-Z][a-z]{2} not scored yet$/);
+  await expect(chart).toHaveCount(0);
 
   // A closed day with points in the ledger: the best score, the average a day and the chart's bar say them.
   const { rows: made } = await DB.query<{ id: string }>("select id from auth.users where email = $1", [`${RUN}-ob@example.test`]);
@@ -120,7 +120,7 @@ test("Your Offbeat counts the run once it's over, and yesterday's answers say to
   }
   await page.goto("/play");
   await expect(stat("best score")).toHaveText("340");
-  await expect(stat("avg. points a day")).toHaveText("340");
+  await expect(stat("daily average")).toHaveText("340");
   await expect(chart).toHaveAttribute("aria-label", /, [A-Z][a-z]{2} 340, [A-Z][a-z]{2} not scored yet$/);
 
   // Opened again on the finished run, the stats load with the page and not again once the run's state arrives
@@ -158,14 +158,14 @@ test("Your Offbeat and Me show the best score, the average points a day and a ch
   const stats = page.getByRole("region", { name: `Your ${GAME.name}` });
   const stat = (label: string) => stats.locator("div", { has: page.getByText(label, { exact: true }) }).locator("dd");
   await expect(stat("best score")).toHaveText("340");
-  await expect(stat("avg. points a day")).toHaveText("340");
+  await expect(stat("daily average")).toHaveText("340");
   await expect(stats.getByRole("img")).toHaveAttribute("aria-label", /, [A-Z][a-z]{2} 340, [A-Z][a-z]{2} not scored yet$/);
   await expect(stats).not.toContainText(/survived|full runs/);
 
   await page.goto("/me");
   const card = page.getByRole("region", { name: GAME.name, exact: true });
   await expect(card.locator("div", { has: page.getByText("best score", { exact: true }) }).locator("dd")).toHaveText("340");
-  await expect(card.locator("div", { has: page.getByText("avg. points a day", { exact: true }) }).locator("dd")).toHaveText("340");
+  await expect(card.locator("div", { has: page.getByText("daily average", { exact: true }) }).locator("dd")).toHaveText("340");
   await expect(card).not.toContainText(/survived|full runs/);
   // The calendar is this month's, so on the 1st yesterday's day is last month's and isn't on it: nothing played yet.
   const first = (await DB.query<{ first: boolean }>("select extract(day from private.today()) = 1 as first")).rows[0].first;

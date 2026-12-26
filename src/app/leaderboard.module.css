@@ -14,6 +14,8 @@
   padding: 3px;
   border-radius: var(--r-button);
   background: var(--fill);
+  /* Lighter than the strip in a dark theme too, where the card's own surface is the darker of the two. */
+  --on-fill: light-dark(var(--surface), color-mix(in srgb, var(--text) 16%, var(--surface)));
 }
 
 .choice {
@@ -26,6 +28,7 @@
   border-radius: calc(var(--r-button) - 3px);
   color: var(--muted);
   font-size: var(--text-note);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -44,10 +47,44 @@
 }
 
 .on {
-  /* Lighter than the strip in a dark theme too, where the card's own surface is the darker of the two. */
-  background: light-dark(var(--surface), color-mix(in srgb, var(--text) 24%, var(--surface)));
+  background: var(--on-fill);
   color: var(--text);
   font-weight: 700;
+}
+
+/* The chosen part's fill slides from the last choice to the new one (docs/milestones/M48-visual-audit.md, answer 1), one box the
+   strip anchors to its chosen part (MDN CSS anchor positioning). A browser without anchors fills the new choice at once. */
+@supports (anchor-scope: --on) {
+  .switch {
+    position: relative;
+    anchor-scope: --on;
+  }
+
+  .switch::before {
+    content: "";
+    position: absolute;
+    top: anchor(--on top);
+    left: anchor(--on left);
+    width: anchor-size(--on width);
+    height: anchor-size(--on height);
+    border-radius: calc(var(--r-button) - 3px);
+    background: var(--on-fill);
+    transition:
+      left var(--unfurl) var(--ease),
+      width var(--unfurl) var(--ease);
+  }
+
+  .on {
+    anchor-name: --on;
+    background: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch::before,
+  .more::after {
+    transition: none;
+  }
 }
 
 /* More, which opens the board's other switch (M25 25b): a flat button at the card's left, an arrow after its word that
@@ -65,14 +102,15 @@
   height: 22px;
   background: currentColor;
   mask: var(--chevron) center / contain no-repeat;
+  transition: transform var(--quick) var(--ease);
 }
 
 .more[aria-expanded="true"]::after {
   transform: rotate(180deg);
 }
 
-/* The weekly board's note and each week (mockup 3's Friends leaderboard): the muted line, the week's 16px heading over
-   its rows, as far apart as the mockup's card spaces them. */
+/* The weekly board's note and each week (mockup 3's Friends leaderboard): the muted line and
+   the week's rows, as far apart as the mockup's card spaces them. */
 .note {
   color: var(--muted);
   font-size: var(--text-caption);
@@ -84,8 +122,12 @@
   gap: 10px;
 }
 
-.week h3 {
-  font-size: var(--text-body);
+/* The day or week a board shows, at its heading's end: a quiet label. */
+.day {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* A board's row keeps its name whole beside the points, and the points drop under it, still at the right, when the two

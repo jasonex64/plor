@@ -29,7 +29,7 @@ import kit from "./kit.module.css";
 import styles from "./shell.module.css";
 import { Logo } from "./logo";
 import { GAME, LETTER_VALUES, SUBSTRINGS } from "@/platform/game";
-import { FORWARD } from "./slide";
+import { FORWARD, TAB } from "./slide";
 import { applyTheme } from "./theme";
 import { markToPlay } from "./to-play";
 
@@ -388,7 +388,7 @@ export function Shell({ lost, admin, profile, streak, requests, groupInvites, ro
             const here = lost ? undefined : current(path, tab.href, sidebar);
             return (
               <li key={tab.href} className={tab.wide && styles.wide}>
-                <Link href={tab.href} aria-current={here} className={here ? `${styles.tab} ${kit.hover} ${styles.on}` : `${styles.tab} ${kit.hover}`}>
+                <Link href={tab.href} transitionTypes={TAB} aria-current={here} className={here ? `${styles.tab} ${kit.hover} ${styles.on}` : `${styles.tab} ${kit.hover}`}>
                   <TabIcon art={tab.art} />
                   {/* One part, so on a phone, where the icon is above, the count stays on the name's line. */}
                   <span>
@@ -403,7 +403,7 @@ export function Shell({ lost, admin, profile, streak, requests, groupInvites, ro
           })}
         </ul>
         {admin && (
-          <Link href="/admin" className={inAdmin ? `${styles.admin} ${kit.hover} ${styles.on}` : `${styles.admin} ${kit.hover}`} aria-current={inAdmin ? "true" : undefined}>
+          <Link href="/admin" transitionTypes={TAB} className={inAdmin ? `${styles.admin} ${kit.hover} ${styles.on}` : `${styles.admin} ${kit.hover}`} aria-current={inAdmin ? "true" : undefined}>
             <TabIcon art={SHIELD_ART} />
             Admin
           </Link>

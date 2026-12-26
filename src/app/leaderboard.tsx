@@ -7,7 +7,7 @@
 // a List / Graph switch shows each week as a race instead, with Find a player over both. Since M16 16e-2 a Game switch
 // picks game 1's board or game 2's, and since 16e-3b the overall one, list only, by Sum or Average
 // (docs/milestones/M16-16e-points-and-boards.md, answers 23, 29 and 33).
-import { useEffect, useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import type { Leaderboard as Board, Day, LeaderboardEntry, OverallBoard, OverallEntry, OverallWeek, TodayBoard, Week } from "@/friends/leaderboard";
 import { placeOf, ranked } from "@/friends/rank";
 import { api, lastRead } from "@/lib/api-client";
@@ -22,8 +22,10 @@ import { GameIcon } from "./game-icons";
 import styles from "./leaderboard.module.css";
 import { dayText } from "./day-text";
 import { FindPlayer } from "./find-player";
+import { Unfurled } from "./fold";
 import { errorText } from "./messages";
 import { useOpen } from "./open";
+import { usePresence } from "./presence";
 import { Race, RaceTable, hiddenText } from "./race";
 import raceStyles from "./race.module.css";
 import { Line, Skeleton } from "./skeleton";
@@ -93,6 +95,8 @@ export function Leaderboard({
   // Game and Period show; the board's other switch is behind More, closed on each visit
   // (docs/milestones/M25-less-on-the-page.md, 25b, answers 3, 7 and 13).
   const [more, setMore] = useOpen();
+  const morePart = useRef<HTMLDivElement>(null);
+  const moreShown = usePresence(more, morePart);
   const name = useId();
   const countName = useId();
   const periodName = useId();
@@ -108,10 +112,16 @@ export function Leaderboard({
     latestToday(api<{ board: TodayBoard }>(ofGame(todayPath, game), { method: "GET" }), (r) => (setToday(r.board), setTodayError(null)), (err) => setTodayError(errorText(err)));
   }, [todayPath, game, latestToday]);
 
+  const shownWeek = period === "this" ? board?.thisWeek : board?.lastWeek;
+  const shownDay = period === "today" ? today && dayText(today.date) : shownWeek && fromText(shownWeek.from);
   const others = board ? board.thisWeek.entries.filter((e) => !e.you).map((e) => ({ key: e.username, name: e.name })) : [];
   return (
     <section aria-label={title} className={kit.card}>
-      <h2>{title}</h2>
+      {/* The day the board shows at the heading's end, as Today's card has it; the switch under it says which. */}
+      <div className={kit.head}>
+        <h2>{title}</h2>
+        {shownDay && <span className={styles.day}>{shownDay}</span>}
+      </div>
       <GameSwitch
         value={game}
         onChange={(id) => {
@@ -136,27 +146,29 @@ export function Leaderboard({
       )}
       {/* The overall board is a list (answer 33): Sum or Average in the place of List or Graph. List or Graph is a week's
           (the graph is the week's race), so Today has neither. */}
-      {!more ? null : overall ? (
-        <div role="radiogroup" aria-label="Count" className={styles.switch}>
-          {([false, true] as const).map((a) => (
-            <label key={String(a)} className={average === a ? `${styles.choice} ${styles.on}` : styles.choice}>
-              <input type="radio" name={countName} checked={average === a} onChange={() => setAverage(a)} />
-              {a ? "Average" : "Sum"}
-            </label>
-          ))}
-        </div>
-      ) : (
-        period !== "today" && (
-          // Today's period switch, once more (answer 3).
-          <div role="radiogroup" aria-label="View" className={styles.switch}>
-            {([false, true] as const).map((g) => (
-              <label key={String(g)} className={graph === g ? `${styles.choice} ${styles.on}` : styles.choice}>
-                <input type="radio" name={name} checked={graph === g} onChange={() => setGraph(g)} />
-                {g ? "Graph" : "List"}
-              </label>
-            ))}
-          </div>
-        )
+      {(overall || period !== "today") && moreShown && (
+        <Unfurled part={morePart} closing={!more}>
+          {overall ? (
+            <div role="radiogroup" aria-label="Count" className={styles.switch}>
+              {([false, true] as const).map((a) => (
+                <label key={String(a)} className={average === a ? `${styles.choice} ${styles.on}` : styles.choice}>
+                  <input type="radio" name={countName} checked={average === a} onChange={() => setAverage(a)} />
+                  {a ? "Average" : "Sum"}
+                </label>
+              ))}
+            </div>
+          ) : (
+            // Today's period switch, once more (answer 3).
+            <div role="radiogroup" aria-label="View" className={styles.switch}>
+              {([false, true] as const).map((g) => (
+                <label key={String(g)} className={graph === g ? `${styles.choice} ${styles.on}` : styles.choice}>
+                  <input type="radio" name={name} checked={graph === g} onChange={() => setGraph(g)} />
+                  {g ? "Graph" : "List"}
+                </label>
+              ))}
+            </div>
+          )}
+        </Unfurled>
       )}
       {graph && !overall && period !== "today" && board && <FindPlayer players={others.sort((a, b) => a.name.localeCompare(b.name))} picked={picked} onPick={setPicked} />}
       {period !== "today" && <p className={styles.note}>Weeks run Monday to Sunday. A day&apos;s points count once that day is over, so Sunday&apos;s arrive on Monday.</p>}
@@ -165,10 +177,6 @@ export function Leaderboard({
       {overall && <p className={styles.note}>{average ? "Your average score out of 100, per game played." : "Each day adds your score out of 100 in each game."}</p>}
       {period === "today" && today && (
         <section aria-label="Today" className={styles.week}>
-          <div className={kit.head}>
-            <h3>Today</h3>
-            <span className={kit.chip}>{dayText(today.date)}</span>
-          </div>
           <TodayStandings board={today} game={game} average={average} />
         </section>
       )}
@@ -210,6 +218,9 @@ function GamesToJoin() {
 // A board's address for one game; the board's own may name its group already.
 const ofGame = (path: string, game: Choice) => `${path}${path.includes("?") ? "&" : "?"}game=${game}`;
 
+// "From 21 Dec": a week always starts on a Monday, so the day's name is left out and the line fits beside the heading on a phone.
+const fromText = (date: string) => `From ${dayText(date).split(" ").slice(1).join(" ")}`;
+
 const BOARD_PERIODS = { today: "Today", this: "This week", last: "Last week" } as const;
 
 // The card's periods, each by its name (M22, answer 3).
@@ -237,6 +248,8 @@ export function LeaderboardCard() {
   // A new choice clears the last one's rows and error, so they aren't shown under the new label while it loads, or
   // for good if it fails (docs/milestones/M14-14b-2c-review-items.md, item 13).
   function choose(next: { period?: "today" | "yesterday" | "week"; group?: string | null; game?: Choice }) {
+    // The board already picked, picked again: nothing would be read, so nothing is cleared.
+    if (next.group === group) return;
     if (next.period !== undefined) setPeriod(next.period);
     if (next.group !== undefined) setGroup(next.group);
     if (next.game !== undefined) setGame(next.game);
@@ -272,7 +285,7 @@ export function LeaderboardCard() {
       {/* Mockup 3's card: the heading with the day it shows as a chip (M14 14b-8b). */}
       <div className={kit.head}>
         <h2>Leaderboard</h2>
-        {(today || day || week) && <span className={kit.chip}>{today ? dayText(today.date) : day ? dayText(day.date) : `From ${dayText(week!.from)}`}</span>}
+        {(today || day || week) && <span className={styles.day}>{today ? dayText(today.date) : day ? dayText(day.date) : fromText(week!.from)}</span>}
       </div>
       <div role="radiogroup" aria-label="Period" className={styles.switch} style={{ "--choices": 3 } as CSSProperties}>
         {(["today", "yesterday", "week"] as const).map((p) => (
@@ -283,13 +296,16 @@ export function LeaderboardCard() {
         ))}
       </div>
       <GameSwitch value={game} onChange={(id) => choose({ game: id })} />
-      {/* Named for screen readers; mockup 3 shows the picker alone. "" is the friends board: a group's ID is never empty. */}
-      <Dropdown
-        label="Board"
-        value={group ?? ""}
-        choices={[{ value: "", name: "Friends" }, ...groups.map((g) => ({ value: g.id, name: g.name }))]}
-        onPick={(value) => choose({ group: value === "" ? null : value })}
-      />
+      {/* Named for screen readers; mockup 3 shows the picker alone. Only for a player in a group, as a
+          list of one is no choice (M48). "" is the friends board: a group's ID is never empty. */}
+      {groups.length > 0 && (
+        <Dropdown
+          label="Board"
+          value={group ?? ""}
+          choices={[{ value: "", name: "Friends" }, ...groups.map((g) => ({ value: g.id, name: g.name }))]}
+          onPick={(value) => choose({ group: value === "" ? null : value })}
+        />
+      )}
       <section aria-label={label}>
         {today && <TodayStandings board={today} game={game} average={false} />}
         {day && <Entries entries={day.entries} places={game === OVERALL.id} />}
@@ -350,25 +366,25 @@ function Standings(props: { label: string; week: Week; graph: boolean; picked: s
   // Last week's friends board is empty for a viewer who joined this week with no older friends (M19 19c): no race.
   const empty = week.entries.length === 0;
   const drawn = graph && week.days > 0 && !empty;
+  const tablePart = useRef<HTMLDivElement>(null);
+  const tableShown = usePresence(table && drawn, tablePart);
   return (
     <section aria-label={label} className={styles.week}>
-      <div className={kit.head}>
-        <h3>{label}</h3>
-        <div className={raceStyles.tools}>
-          <span className={kit.chip}>From {dayText(week.from)}</span>
-          {drawn && (
-            <button type="button" className={kit.link} aria-expanded={table} onClick={() => setTable(!table)}>
-              {table ? "Hide standings" : "Show standings"}
-            </button>
-          )}
-        </div>
-      </div>
       {(!graph || empty) && <Entries entries={week.entries} />}
       {graph && week.days === 0 && <p className={raceStyles.empty}>The first points arrive Tuesday, once Monday is over.</p>}
       {drawn && <Race label={label} week={week} picked={picked} onPick={onPick} />}
       {drawn && week.hidden.length > 0 && <p className={styles.note}>{hiddenText(week.hidden)}</p>}
       {drawn && <RaceTable label={label} week={week} />}
-      {drawn && table && <Entries entries={week.entries} />}
+      {drawn && (
+        <button type="button" className={`${kit.link} ${styles.more}`} aria-expanded={table} onClick={() => setTable(!table)}>
+          {table ? "Hide standings" : "Show standings"}
+        </button>
+      )}
+      {tableShown && (
+        <Unfurled part={tablePart} closing={!table || !drawn}>
+          <Entries entries={week.entries} />
+        </Unfurled>
+      )}
     </section>
   );
 }
@@ -379,10 +395,6 @@ function OverallStandings({ label, week, average }: { label: string; week: Overa
   const entries = average ? ranked(week.entries.map((e) => ({ ...e, points: e.average })), (e) => e.points) : week.entries;
   return (
     <section aria-label={label} className={styles.week}>
-      <div className={kit.head}>
-        <h3>{label}</h3>
-        <span className={kit.chip}>From {dayText(week.from)}</span>
-      </div>
       <Entries entries={entries} places />
     </section>
   );

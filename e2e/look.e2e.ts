@@ -83,13 +83,13 @@ test("a button presses down onto its shadow, and doesn't move under reduced moti
   }
 });
 
-test("the tab bar and the sidebar are ruled with a hairline, and the current item is a fill", async ({ browser }) => {
+test("the tab bar and the sidebar are not ruled off from the page, and the current item is a fill", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await page.goto("/");
   await signInAndPick(page, "lk");
-  const line = await slot(page, "--line");
   const nav = page.getByRole("navigation", { name: "Main" });
-  expect(await nav.evaluate((el) => `${getComputedStyle(el).borderTopWidth} ${getComputedStyle(el).borderTopColor}`)).toBe(`1px ${line}`);
+  // Fewer lines (M48): the bars take the page's own colour.
+  expect(await nav.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
 
   // The gear is an icon, not one of the kit's buttons: held down, it neither moves nor gains a shadow (14b-8a review).
   const gear = page.getByRole("button", { name: "Settings" });
@@ -101,26 +101,24 @@ test("the tab bar and the sidebar are ruled with a hairline, and the current ite
   await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  expect(await nav.evaluate((el) => `${getComputedStyle(el).borderRightWidth} ${getComputedStyle(el).borderRightColor}`)).toBe(`1px ${line}`);
+  expect(await nav.evaluate((el) => getComputedStyle(el).borderRightWidth)).toBe("0px");
   const current = nav.getByRole("link", { name: "Today" });
   expect(await look(current)).toEqual({ border: `2px ${CLEAR}`, corners: "12px", shadow: "none" });
-  expect(await current.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(CLEAR);
+  await expect.poll(() => current.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(CLEAR);
 });
 
-test("a card takes the kit's corners, flat with no outline, and a chip its soft fill", async ({ browser }) => {
+test("a card takes the kit's corners, flat with no outline, and its day is a quiet line", async ({ browser }) => {
   // From 768px: phones have no leaderboard card on Today (M16 16f-5, answer 19).
   const page = await (await browser.newContext({ viewport: { width: 768, height: 1024 } })).newPage();
   await page.goto("/");
   await signInAndPick(page, "lc");
   const card = page.getByRole("region", { name: "Leaderboard" });
   expect(await look(card)).toEqual({ border: `0px ${CLEAR}`, corners: "20px", shadow: "none" });
-  // The card's date chip, once its scores have loaded.
-  const chip = card.getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ \w+$|^From /).first();
-  await expect(chip).toBeVisible();
-  // Soft-filled since M20 20n-9: the 1.5px edge is still there, clear (Chromium floors it to 1px), and the fill is the
-  // theme's tint, not the card's.
-  expect(await look(chip)).toEqual({ border: "1px rgba(0, 0, 0, 0)", corners: "999px", shadow: "none" });
-  expect(await chip.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(await card.evaluate((el) => getComputedStyle(el).backgroundColor));
+  // The card's day, once its scores have loaded.
+  const day = card.getByText(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ \w+$|^From /).first();
+  await expect(day).toBeVisible();
+  // No box of its own: it isn't pressed (M48).
+  expect(await day.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(CLEAR);
 });
 
 // Signed in, Today starts with the game: the introduction is gone (answer 12); since M20 20k-3 the game's card is white
@@ -161,19 +159,11 @@ test("Me's header, totals and days, and /streak's own rank, in the kit", async (
   expect(await header.evaluate((el) => getComputedStyle(el).flexDirection)).toBe("row");
   expect(await look(header)).toEqual({ border: `0px ${CLEAR}`, corners: "20px", shadow: "none" });
   expect(await header.locator("[data-initial]").evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
-  // 14b-15: the totals are cells on their card, centred, with a thin cross of --line between them; the card is
+  // 14b-15: the totals are cells on their card, centred, with no line between them (M48); the card is
   // the screen's one tinted card (docs/milestones/M14-14b-15-stats-on-the-card.md, answers 1, 3, 5, 6 and 7).
   const totals = page.getByRole("region", { name: "All games" });
   const cells = totals.locator("dl > div");
   await expect(cells).toHaveCount(4);
-  const line = await page.evaluate(() => {
-    const probe = document.createElement("span");
-    probe.style.color = "var(--line)";
-    document.body.append(probe);
-    const c = getComputedStyle(probe).color;
-    probe.remove();
-    return c;
-  });
   const sides = (i: number) =>
     cells.nth(i).evaluate((el) => {
       const s = getComputedStyle(el);
@@ -181,9 +171,7 @@ test("Me's header, totals and days, and /streak's own rank, in the kit", async (
     });
   const none = "0px rgb(26, 26, 24)";
   expect(await sides(0)).toEqual({ left: none, top: none, corners: "0px", fill: "rgba(0, 0, 0, 0)", align: "center" });
-  expect(await sides(1)).toMatchObject({ left: `1px ${line}`, top: none });
-  expect(await sides(2)).toMatchObject({ left: none, top: `1px ${line}` });
-  expect(await sides(3)).toMatchObject({ left: `1px ${line}`, top: `1px ${line}` });
+  for (const i of [1, 2, 3]) expect(await sides(i)).toMatchObject({ left: none, top: none });
   const tinted = await page.evaluate(() => {
     const probe = document.createElement("span");
     probe.style.backgroundColor = "var(--soft-card)";
@@ -199,7 +187,8 @@ test("Me's header, totals and days, and /streak's own rank, in the kit", async (
   await page.goto("/streak");
   const own = page.locator("li[aria-current]");
   await expect(own).toContainText("Your rank");
-  expect(await own.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(tinted);
+  // Lit from behind its flower, in the same tint (M48).
+  expect(await own.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/^radial-gradient/);
 });
 
 // 14b-8d: the admin area's current sub-tab is drawn as the sidebar's current item, a page's section is the kit's card,

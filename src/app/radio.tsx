@@ -68,7 +68,7 @@ export const CHANNELS = 3;
 
 // The line on the screen (docs/research/mocks/44a/big-screens.html, `wave`, `kick` and `drawWave`): how tall it is at
 // rest, as typing swells it and as an answer lands; how fast its height nears where it is headed and falls back to
-// rest; how fast static dies away; how fast it runs; its width and glow; and the two waves it is made of.
+// rest; how fast static dies away; how fast it runs; its width and glow; the room over it for the screen's words (one 12px line and 8px under the screen's edge, Claude's choice: M48); and the two waves it is made of.
 const WAVE = {
   calm: 0.12,
   typing: 0.45,
@@ -83,6 +83,7 @@ const WAVE = {
   glow: 10,
   step: 3,
   edge: 8,
+  top: 20,
   first: { share: 0.6, turns: 24, speed: 2.1 },
   second: { share: 0.4, turns: 9, speed: 1.3 },
   noise: 0.5,
@@ -113,6 +114,7 @@ function paint(canvas: HTMLCanvasElement, wave: Wave, still: boolean) {
     wave.to += (WAVE.calm - wave.to) * WAVE.rest;
     wave.t += WAVE.run + wave.amp * WAVE.runMore;
   }
+  const tall = height - WAVE.top;
   pen.lineWidth = WAVE.width;
   pen.lineJoin = "round";
   pen.strokeStyle = wave.hue;
@@ -121,9 +123,9 @@ function paint(canvas: HTMLCanvasElement, wave: Wave, still: boolean) {
   pen.beginPath();
   for (let x = 0; x <= width; x += WAVE.step) {
     const u = x / width;
-    const swell = Math.sin(Math.PI * u) * wave.amp * (height / 2 - WAVE.edge);
+    const swell = Math.sin(Math.PI * u) * wave.amp * (tall / 2 - WAVE.edge);
     const shape = Math.sin(u * WAVE.first.turns + wave.t * WAVE.first.speed) * WAVE.first.share + Math.sin(u * WAVE.second.turns - wave.t * WAVE.second.speed) * WAVE.second.share;
-    const y = height / 2 + swell * shape + (rnd(x, wave.t) - 1 / 2) * wave.noise * height * WAVE.noise;
+    const y = WAVE.top + tall / 2 + swell * shape + (rnd(x, wave.t) - 1 / 2) * wave.noise * tall * WAVE.noise;
     if (x) pen.lineTo(x, y);
     else pen.moveTo(x, y);
   }

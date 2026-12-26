@@ -7,7 +7,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useBodyFlag } from "./body-flag";
 import { HowToPlay } from "./how-to-play";
-import kit from "./kit.module.css";
+import { CloseButton } from "./close-button";
 import styles from "./play-frame.module.css";
 
 // steps: the game's How to play steps. out: what the × says to screen readers and where it goes ("Back to Today", "Back to Puzzles"); onLeave: what it does.
@@ -27,9 +27,7 @@ export function PlayFrame({ steps, out, onLeave, className, children }: { steps:
       <div className={styles.inner}>
         <div className={styles.top}>
           <HowToPlay steps={steps} />
-          <button ref={leave} type="button" className={kit.close} aria-label={out} onClick={onLeave}>
-            ×
-          </button>
+          <CloseButton ref={leave} label={out} onClick={onLeave} />
         </div>
         {children}
       </div>

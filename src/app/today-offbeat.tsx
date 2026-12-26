@@ -7,6 +7,7 @@ import { Banner, BigScore, Facts, ResetCountdown } from "./banner";
 import { ButtonLink } from "./button-link";
 import { answersText } from "./clock-text";
 import game from "./game.module.css";
+import { CLOCK_STEPS, HowToPlay } from "./how-to-play";
 import kit from "./kit.module.css";
 import { FORWARD } from "./slide";
 import { markToPlay } from "./to-play";
@@ -26,6 +27,7 @@ export function ClockTodayBanner({ run, main }: { run: OffbeatCardRun; main: boo
           <ButtonLink href="/play" transitionTypes={FORWARD} className={play}>
             Play
           </ButtonLink>
+          <HowToPlay steps={CLOCK_STEPS} />
         </>
       )}
       {run.status === "in_progress" && (

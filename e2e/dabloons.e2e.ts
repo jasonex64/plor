@@ -117,9 +117,9 @@ test("a week's missions show together, each by its name", { tag: "@visual" }, as
   );
   await page.reload();
   // Another week's is a pop-up of its own.
-  await expect(popup(page)).toContainText("You got 50 dabloons: mission done, Win a live game.");
+  await expect(popup(page)).toContainText("You got 50 dabloons: live mission done, Win a game.");
   await page.getByText("+50", { exact: true }).first().click();
-  await expect(popup(page)).toContainText("You got 80 dabloons: missions done, Finish 2 live games and Finish a live game with 5 or more players.");
+  await expect(popup(page)).toContainText("You got 80 dabloons: live missions done, Finish 2 games and Finish with 5+ players.");
   await expect(page.getByText("+80", { exact: true })).toBeInViewport({ ratio: 1 });
   // It stays 4 s and its last coin lands about 1 s later (docs/milestones/M34-dabloons.md, Numbers).
   await expect(popup(page)).toHaveCount(0, { timeout: 10_000 });

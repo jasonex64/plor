@@ -17,7 +17,7 @@ import { errorText } from "./messages";
 import { MISSION_NAMES } from "./mission-names";
 import styles from "./missions.module.css";
 import { Line, Skeleton } from "./skeleton";
-import { FORWARD } from "./slide";
+import { FORWARD, TAB } from "./slide";
 
 const TABS = [
   { href: "/missions", name: "Missions" },
@@ -29,7 +29,7 @@ export function CoinTabs({ here }: { here: "/missions" | "/shop" }) {
   return (
     <nav aria-label="Dabloons" className={`${switches.switch} ${styles.tabs}`}>
       {TABS.map(({ href, name }) => (
-        <Link key={href} href={href} aria-current={href === here ? "page" : undefined} className={href === here ? `${switches.choice} ${styles.tab} ${switches.on}` : `${switches.choice} ${styles.tab}`}>
+        <Link key={href} href={href} transitionTypes={TAB} aria-current={href === here ? "page" : undefined} className={href === here ? `${switches.choice} ${styles.tab} ${switches.on}` : `${switches.choice} ${styles.tab}`}>
           {name}
         </Link>
       ))}
@@ -74,8 +74,8 @@ export function MissionsScreen() {
         <>
           <section aria-label="This week" className={kit.card}>
             <div className={kit.head}>
-              <h2>This week</h2>
-              <span className={styles.note}>{now.left === 1 ? "Last day" : `${now.left} days left`}</span>
+              <h2>Live games</h2>
+              <span className={styles.note}>{now.left === 1 ? "Last day this week" : `${now.left} days left this week`}</span>
             </div>
             <ul className={kit.rows}>
               {now.missions.map(({ id, have, need, pay }) => (
@@ -95,14 +95,14 @@ export function MissionsScreen() {
                 </li>
               ))}
             </ul>
-            <ButtonLink href="/live">Live games</ButtonLink>
+            <ButtonLink href="/live">Play live</ButtonLink>
           </section>
           {now.daily && (
             <section aria-label="Today" className={kit.card}>
-              <h2>Today</h2>
+              <h2>Daily games</h2>
               <ul className={kit.rows}>
                 <li className={`${kit.row} ${styles.mission}`}>
-                  <b className={kit.grow}>Finish a daily game</b>
+                  <b className={kit.grow}>Finish one game</b>
                   <Pay amount={now.daily.pay} done={now.daily.played.length > 0} />
                 </li>
                 {now.daily.allGames !== null && (

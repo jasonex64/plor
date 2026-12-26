@@ -17,7 +17,7 @@
   border: var(--line-field);
   background: var(--surface);
   font-size: var(--text-body);
-  font-weight: 400;
+  font-weight: 500;
   text-align: left;
 }
 
@@ -68,7 +68,7 @@
   background: var(--surface);
   color: var(--text);
   font-size: var(--text-body);
-  font-weight: 400;
+  font-weight: 500;
   list-style: none;
   transform-origin: top;
   /* The 6px it slides down as it opens (@keyframes open), so it is measured where it ends. */
@@ -129,7 +129,7 @@
   display: block;
   color: var(--muted);
   font-size: var(--text-caption);
-  font-weight: 400;
+  font-weight: 500;
 }
 
 /* On the tint, muted text falls under 4.5:1 in some of the borrowed schemes, so there it is the text's colour. */
@@ -138,17 +138,7 @@
 }
 
 .apart {
-  margin-top: 13px;
-}
-
-.apart::before {
-  content: "";
-  position: absolute;
-  top: -7px;
-  right: 4px;
-  left: 4px;
-  height: 1px;
-  background: var(--line);
+  margin-top: 10px;
 }
 
 /* As a card's title (a group's name): the page's 30px, no outline, as wide as its name, with a list of its own width. */

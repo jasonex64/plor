@@ -5,7 +5,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool, type PoolClient } from "pg";
 import { fixtureClockDay, fixtureId, loadFixtureBase } from "../src/test/answer-fixture";
-import { RUN, signInAndPick } from "./players";
+import { RUN, openFind, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -177,10 +177,12 @@ test("the Friends leaderboard switches to each week's race; a tap or Find picks 
   expect((await lines(last)).filter(([c, w]) => c === TEXT && w === "2px")).toHaveLength(1);
   // Picking them again clears them.
   await page.mouse.click(box.x + ben.x, box.y + ben.y - 3);
-  await expect(find).toHaveValue("");
+  await expect(find).toHaveCount(0);
 
   // Find a player (APG Combobox, list autocomplete with automatic selection): the first suggestion selected, Down and
   // Up wrap, Enter takes it.
+  await openFind(board(page));
+  await expect(find).toBeFocused();
   await find.fill("b");
   const list = board(page).getByRole("listbox", { name: "Players" });
   await expect(list.getByRole("option")).toHaveText(["Bea", "Ben"]);
@@ -206,26 +208,28 @@ test("the Friends leaderboard switches to each week's race; a tap or Find picks 
     await pick(page, "Last week");
     await expect(last).toBeVisible();
   }
-  // Escape closes the list, then clears the field.
+  // Escape closes the list, then clears the field and rolls it up.
   await find.fill("c");
   await expect(list.getByRole("option")).toHaveText(["Cleo"]);
   await find.press("Escape");
   await expect(list).toHaveCount(0);
   await expect(find).toHaveValue("c");
   await find.press("Escape");
-  await expect(find).toHaveValue("");
-  // Leaving the field takes the selected suggestion; a name nobody has says so; ✕ clears.
+  await expect(find).toHaveCount(0);
+  await expect(board(page).getByRole("button", { name: "Find a player" })).toBeFocused();
+  // Leaving the field takes the selected suggestion; a name nobody has says so; × clears it and rolls it up.
+  await openFind(board(page));
   await find.fill("cl");
   await find.press("Tab");
   await expect(find).toHaveValue("Cleo");
   expect(await texts(last)).toContain("Cleo 21");
   await find.fill("zz");
   await expect(board(page)).toContainText("No player called “zz” here.");
-  await board(page).getByRole("button", { name: "Clear" }).click();
-  await expect(find).toHaveValue("");
-  await expect(find).toBeFocused();
+  await board(page).getByRole("button", { name: "Close search" }).click();
+  await expect(find).toHaveCount(0);
+  await expect(board(page).getByRole("button", { name: "Find a player" })).toBeFocused();
 
-  // Show standings: beside the date chip, 44px, the week's ranked rows under the graph, where a frame is worn (M34 34i).
+  // Show standings: under the graph, 44px, the week's ranked rows under the graph, where a frame is worn (M34 34i).
   const show = week(page, "Last week").getByRole("button", { name: "Show standings" });
   await expect(show).toHaveAttribute("aria-expanded", "false");
   expect((await show.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -270,6 +274,7 @@ test("a name typed in full that starts others picks it and still lists them all"
   await board(page).getByRole("button", { name: "More", exact: true }).click();
   await board(page).getByRole("radiogroup", { name: "View" }).getByText("Graph", { exact: true }).click();
   const find = board(page).getByRole("combobox", { name: "Find a player" });
+  await openFind(board(page));
   await find.fill("Be");
   const last = week(page, "Last week").getByRole("img");
   await expect.poll(() => texts(last)).toContain("Be 21");

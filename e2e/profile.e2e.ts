@@ -4,7 +4,7 @@
 // friend's fuller profile, reached from the friends list too.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { befriend, openCard, RUN, signInAndPick } from "./players";
+import { RUN, befriend, openCard, openFind, signInAndPick } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 
@@ -29,9 +29,9 @@ const tab = (page: Page) => page.getByRole("navigation", { name: "Main" }).getBy
 const you = (page: Page) => page.getByRole("region", { name: "You and this player" });
 async function find(page: Page, typed: string) {
   const card = page.getByRole("region", { name: "Find a player" });
-  await openCard(page, "Find a player");
+  await openFind(page);
   await card.getByLabel("Their exact username").fill(typed);
-  await card.getByRole("button", { name: "Find" }).click();
+  await card.getByRole("button", { name: "Find", exact: true }).click();
 }
 
 test("a player is found by username, sent a request from their profile, and shows more once a friend", { tag: "@visual" }, async ({ page, browser }) => {
@@ -74,10 +74,10 @@ test("a player is found by username, sent a request from their profile, and show
   expect(tops[0]).toBeGreaterThanOrEqual(words.y + words.height);
   await you(other).getByRole("button", { name: "Accept" }).click();
 
-  // Friends now: the calendar and the last days' chart show, and the tab's count is gone.
+  // Friends now: the calendar shows, no chart until a day has a score to draw (M48), and the tab's count is gone.
   await expect(you(other)).toContainText("You're friends.");
   await expect(other.getByRole("region", { name: "Calendar" })).toBeVisible();
-  await expect(other.getByText("Points, last 7 days")).toBeVisible();
+  await expect(other.getByText("Points, last 7 days")).toHaveCount(0);
   await expect(other.getByText(/^Playing since /)).toBeVisible();
   await expect(tab(other)).toHaveAccessibleName("Friends");
 

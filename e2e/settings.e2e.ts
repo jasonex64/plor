@@ -4,7 +4,7 @@
 // account. The account's own controls in it are in account.e2e.ts.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, signInAndPick } from "./players";
+import { RUN, signInAndPick, still } from "./players";
 import { fixedWidth } from "./fixed-width";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME } from "../src/platform/game";
@@ -91,7 +91,8 @@ test("from 768px the sidebar's Settings opens a side panel", async () => {
   const sheet = sheetOf(page);
   await expect(sheet).toBeVisible();
   expect(await isModal(page)).toBe(true);
-  // At the right edge of the width a fixed bar gets (fixed-width.ts).
+  // At the right edge of the width a fixed bar gets (fixed-width.ts), once it has slid in (M48).
+  await still(page);
   expect(await sheet.boundingBox()).toEqual({ x: (await fixedWidth(page)) - 440, y: 0, width: 440, height: 900 });
   await expect(sheet.getByRole("link", { name: "Privacy policy" })).toBeVisible();
   await page.mouse.click(500, 450);
