@@ -8,7 +8,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { GAME } from "../src/platform/game";
-import { answerBox, finishClockRun, say } from "./game";
+import { answerBox, asked, finishClockRun, say } from "./game";
 import { removePuzzle, todayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 import { RUN, befriend, openBoard, signInAndPick } from "./players";
@@ -50,7 +50,7 @@ async function playRun(page: Page): Promise<void> {
   // An accepted answer: its name, tier, the seconds it added and its points; the score moves. The first answer adds
   // its tier's whole time.
   await say(page, "dog");
-  await expect(outcome(page)).toHaveText("dogCommon+3 s+10 points");
+  await expect(outcome(page)).toHaveText("dogCommon+1.5 s+10 points");
   await expect(chip(page, "10 points")).toBeVisible();
   await expect(chip(page, "1 answer")).toBeVisible();
 
@@ -119,10 +119,9 @@ async function playRun(page: Page): Promise<void> {
   const rows = page.locator("#result").getByRole("listitem");
   await expect(page.locator("#result").getByRole("heading", { name: "Your answers" })).toBeFocused();
   await expect(rows.filter({ hasText: "Name an animal" })).toContainText("2 answers · 35 points");
-  await expect(rows.filter({ hasText: "Name an animal" })).toContainText("dogCommon");
-  await expect(rows.filter({ hasText: "Name an animal" })).toContainText("catUncommon");
-  await expect(rows.filter({ hasText: "Name a fruit" })).toContainText("cherryRare");
-  await expect(rows.filter({ hasText: "Name a color" })).toContainText("redCommon");
+  await expect(rows.filter({ hasText: "Name an animal" })).toContainText(/You gotCommondogUncommoncat/);
+  await expect(rows.filter({ hasText: "Name a fruit" })).toContainText("You gotRarecherry");
+  await expect(rows.filter({ hasText: "Name a color" })).toContainText("You gotCommonred");
   // What was missed, never what was given, and the rest counted: the list's size less the answers given and the ones shown.
   await expect(rows.filter({ hasText: "Name an animal" })).toContainText("You missedCommonbearUncommon");
   await expect(rows.filter({ hasText: "Name an animal" })).toContainText("and 4 more");
@@ -172,8 +171,8 @@ test("a run whose clock reaches zero shows its end without a tap", { tag: "@visu
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await say(page, "dog");
   await expect(chip(page, "10 points")).toBeVisible();
-  // The clock's 3 minutes and the 3 seconds the answer added are private.clock_start_ms and clock_added_ms: 175 seconds back leaves
-  // 8 less the time since, so the page loads a run still in play and the end comes from its own count reaching zero.
+  // The clock's 3 minutes and the 1.5 seconds the answer added are private.clock_start_ms and clock_added_ms: 175 seconds back leaves
+  // 6.5 less the time since, so the page loads a run still in play and the end comes from its own count reaching zero.
   await DB.query("update private.run set started_at = started_at - interval '175 seconds' where user_id = (select id from auth.users where email = $1)", [
     `${RUN}-ck2@example.test`,
   ]);
@@ -212,6 +211,105 @@ test("with a phone keyboard open, the input and the last answer are inside the v
   }
 });
 
+// Typing faster than the server answers (the human, 2026-12-26: "sometimes ur previous answer lingers if u type too fast and
+// press enter"): Enter empties the box at once, a second Enter waits its turn behind the first, what is being typed is left
+// alone when the replies land, and an answer that never reached the server is back in the box to send again.
+test("typing on while an answer is being sent keeps every answer apart", { tag: "@visual" }, async ({ page }) => {
+  await page.goto("/");
+  await signInAndPick(page, "ck8");
+  await page.goto(GAME.path);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(heading(page, "Name an animal")).toBeVisible();
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const sent: string[] = [];
+  await page.route("**/api/**/answer", async (route) => {
+    sent.push(route.request().postDataJSON().text);
+    await held;
+    await route.continue();
+  });
+  await answerBox(page).pressSequentially("dog");
+  await page.keyboard.press("Enter");
+  await expect(answerBox(page)).toHaveValue("");
+  await page.keyboard.type("cat");
+  await page.keyboard.press("Enter");
+  await expect(answerBox(page)).toHaveValue("");
+  await page.keyboard.type("bea");
+  // One at a time, in the order typed: the second is not sent until the first is answered.
+  expect(sent).toEqual(["dog"]);
+  await expect(page.getByRole("button", { name: "Next question", exact: true })).toBeDisabled();
+  release();
+  await expect(chip(page, "2 answers")).toBeVisible();
+  expect(sent).toEqual(["dog", "cat"]);
+  await expect(answerBox(page)).toHaveValue("bea");
+  await expect(page.getByRole("button", { name: "Next question", exact: true })).toBeEnabled();
+
+  // The connection drops: the answer comes back to the box.
+  await page.unroute("**/api/**/answer");
+  await page.route("**/api/**/answer", (route) => route.abort());
+  await page.keyboard.type("r");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alert").filter({ hasText: /./ })).toBeVisible();
+  await expect(answerBox(page)).toHaveValue("bear");
+  await page.unroute("**/api/**/answer");
+  await page.keyboard.press("Enter");
+  await expect(chip(page, "3 answers")).toBeVisible();
+  await expect(answerBox(page)).toHaveValue("");
+});
+
+// A long run of answers (the human, 2026-12-26: "it doesnt fit in the little box thing", "lets have everythign line up
+// properly"): the state the server sends is given more answers than the fixture's lists hold, and each stays inside its
+// band in play; on the result the names stand in shared columns, given and missed alike.
+const MANY = [
+  ...["turquoise", "lavender", "crimson", "burgundy", "rainbow", "white", "black", "cyan", "magenta", "mustard", "teal", "navy blue", "chartreuse", "periwinkle", "ultramarine"].map((name) => ({ name, tier: "common", points: 10 })),
+  ...["bone", "jade", "carrot orange", "wisteria", "teak", "azure", "sage green", "mediterranean blue-green"].map((name) => ({ name, tier: "uncommon", points: 25 })),
+].map(({ name, ...rest }) => ({ index: 0, answer: { id: `many-${name}`, name }, addedMs: 1000, ...rest }));
+
+test("many answers fit their bands in play and line up on the result", { tag: "@visual" }, async ({ page }) => {
+  await page.goto("/");
+  await signInAndPick(page, "ck9");
+  await page.goto(GAME.path);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(heading(page, "Name an animal")).toBeVisible();
+  await page.route("**/api/**", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const body = await response.json().catch(() => null);
+    if (!body?.run?.answers) return route.fulfill({ response });
+    await route.fulfill({ response, json: { ...body, run: { ...body.run, answers: MANY } } });
+  });
+  await page.reload();
+  const stations = page.locator('[data-radio="station"]');
+  await expect(stations).toHaveCount(MANY.length);
+  const spilled = await stations.evaluateAll((els) =>
+    els
+      .filter((el) => {
+        const [own, band] = [el.getBoundingClientRect(), el.closest("ul[aria-label='Your answers'] > li")!.getBoundingClientRect()];
+        return own.bottom > band.bottom || own.right > band.right || own.top < band.top;
+      })
+      .map((el) => el.textContent),
+  );
+  expect(spilled).toEqual([]);
+
+  await page.getByRole("button", { name: "Next question", exact: true }).click();
+  await asked(page, "Name a fruit");
+  await page.getByRole("button", { name: "Next question", exact: true }).click();
+  await asked(page, "Name a color");
+  await page.getByRole("button", { name: "Finish", exact: true }).click();
+  await expect(page.locator("#result")).toBeVisible();
+  await page.reload();
+  const row = page.locator("#result > ol > li").first();
+  await expect(row.locator("[data-answer]").filter({ hasText: "turquoise" })).toBeVisible();
+  // The left edges of the names, given and missed: no more of them than there are columns.
+  const edges = await row.locator("[data-answer]").evaluateAll((els) => [...new Set(els.map((el) => Math.round(el.getBoundingClientRect().left)))].length);
+  expect(edges).toBe(page.viewportSize()!.width > 700 ? 3 : 2);
+  // Every tier's label starts at one edge and is one width.
+  const labels = await row.locator("[data-tier]").evaluateAll((els) => [...new Set(els.map((el) => [el.getBoundingClientRect().left, el.getBoundingClientRect().width].map(Math.round).join()))]);
+  expect(labels).toHaveLength(1);
+  // Nothing runs past the card.
+  expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
 // Today's date as the share text writes it.
 const shareDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -243,13 +341,13 @@ test("two players see the same missed answers, and Share copies the run as squar
   // whichever that is; the rare ones in the day's own (the fixture's: cherry, then the extras it carries); the rest counted.
   for (const prompt of ["Name a fruit", "Name a color"]) expect(await rowText(first, prompt)).toBe(await rowText(second, prompt));
   const fruit = await rowText(first, "Name a fruit");
-  expect(fruit).toMatch(/Common\s*(apple, banana|banana, apple)/);
-  expect(fruit).toMatch(/Uncommon\s*(kiwi, mango|mango, kiwi)/);
-  expect(fruit).toMatch(/Rare\s*cherry, plum, peach/);
+  expect(fruit).toMatch(/Common\s*(apple\s+banana|banana\s+apple)/);
+  expect(fruit).toMatch(/Uncommon\s*(kiwi\s+mango|mango\s+kiwi)/);
+  expect(fruit).toMatch(/Rare\s*cherry\s+plum\s+peach/);
   expect(fruit).toContain("and 3 more");
   // Question 1: the one who gave dog is shown bear as the only common answer missed; the other is shown both.
   expect(await rowText(first, "Name an animal")).toMatch(/Common\s*bear\s/);
-  expect(await rowText(second, "Name an animal")).toMatch(/Common\s*(bear, dog|dog, bear)/);
+  expect(await rowText(second, "Name an animal")).toMatch(/Common\s*(bear\s+dog|dog\s+bear)/);
 
   // Share copies the score and a line of squares per question, no answer; then the page's own link.
   await first.locator("#result").getByRole("button", { name: "Share", exact: true }).click();

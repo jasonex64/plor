@@ -60,6 +60,8 @@ export function ClockGame({
   const routes = runRoutes(family);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // A Next or Finish on its way: an answer typed meanwhile stays in the box, as it could land after the move.
+  const [moving, setMoving] = useState(false);
   const playing = run.status === "in_progress";
   const over = run.status === "over";
   // Whether this screen saw the run in play, so its end takes focus as the play frame leaves (WCAG 2.2 2.4.3); a run found
@@ -130,6 +132,12 @@ export function ClockGame({
     return { kind: "accepted", answer: reply.run.answers[reply.run.answers.length - 1] };
   }
 
+  async function move(path: string, body?: unknown) {
+    setMoving(true);
+    await send(path, body);
+    setMoving(false);
+  }
+
   const leave = () => router.push("/", { transitionTypes: BACK });
   // The question this player last pressed Next question on here: the radio changes station as a later question opens
   // (the human, 2026-12-26: "an animation like chanign the channel"), not while the one being left still shows. A
@@ -149,13 +157,14 @@ export function ClockGame({
             run={run}
             step={step}
             busy={busy}
+            moving={moving}
             onAnswer={answer}
             retune={left !== null && run.question!.index !== left}
             onNext={() => {
               setLeft(run.question!.index);
-              void send(routes.next, { index: run.question!.index });
+              void move(routes.next, { index: run.question!.index });
             }}
-            onFinish={() => void send(routes.finish)}
+            onFinish={() => void move(routes.finish)}
             onTimeUp={() => load()}
           />
         </PlayFrame>
@@ -206,6 +215,7 @@ function Play({
   step,
   retune,
   busy,
+  moving,
   onAnswer,
   onNext,
   onFinish,
@@ -215,6 +225,7 @@ function Play({
   step: AlbumStep;
   retune: boolean;
   busy: boolean;
+  moving: boolean;
   onAnswer: (text: string) => Promise<Outcome | null>;
   onNext: () => void;
   onFinish: () => void;
@@ -228,25 +239,34 @@ function Play({
   // What the set draws from: the changes to the box since the last answer landed, and a count of the outcomes.
   const [typed, setTyped] = useState(0);
   const [beat, setBeat] = useState(0);
-  // A ref, not state: two Enters in one tick must see it. The input stays enabled, so it keeps focus through a send.
-  const sending = useRef(false);
+  // The answers entered and not yet replied to, sent one at a time in the order typed: Enter empties the box at once, so
+  // typing on never joins the next answer to the last (the human, 2026-12-26: "ur previous answer lingers if u type too
+  // fast and press enter"). A ref, not state: two Enters in one tick must see it. waiting: how many, for the buttons.
+  const queue = useRef<string[]>([]);
+  const [waiting, setWaiting] = useState(0);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const sent = text.trim();
-    // busy: a Next or Finish on its way; an answer sent then could land after it and show the earlier question again.
-    if (sent === "" || sending.current || busy) return;
-    sending.current = true;
-    try {
+    const entered = text.trim();
+    if (entered === "" || moving) return;
+    setText("");
+    queue.current.push(entered);
+    setWaiting(queue.current.length);
+    // The first in the queue sends those that join behind it.
+    if (queue.current.length > 1) return;
+    while (queue.current.length > 0) {
+      const sent = queue.current[0];
       const result = await onAnswer(sent);
       if (result) {
         setOutcome(result);
         setBeat((n) => n + 1);
         if (result.kind === "accepted") setTyped(0);
-        setText((now) => (now === text ? "" : now));
+      } else {
+        // It did not land (the page says why): back in the box to send again, unless something newer is there.
+        setText((now) => (now === "" ? sent : now));
       }
-    } finally {
-      sending.current = false;
+      queue.current.shift();
+      setWaiting(queue.current.length);
     }
   }
 
@@ -296,11 +316,11 @@ function Play({
               "they dont know they can swtich qudestions i had a person just do all of the time on one question"). */}
           <p className={styles.hint}>{last ? "Last question. Keep going until the clock runs out." : "Stuck? Move on. The clock comes with you."}</p>
           {last ? (
-            <button type="button" className={kit.primary} disabled={busy} onClick={onFinish}>
+            <button type="button" className={kit.primary} disabled={busy || waiting > 0} onClick={onFinish}>
               Finish
             </button>
           ) : (
-            <button type="button" className={kit.primary} disabled={busy} onClick={onNext}>
+            <button type="button" className={kit.primary} disabled={busy || waiting > 0} onClick={onNext}>
               Next question
             </button>
           )}
@@ -374,16 +394,10 @@ function End({ run, focus }: { run: ClockState; focus: boolean }) {
                     {answersText(answers.length)} · {pointsText(answers.reduce((sum, a) => sum + a.points, 0))}
                   </span>
                   {answers.length > 0 && (
-                    <ul className={styles.given}>
-                      {answers.map((a) => (
-                        <li key={a.answer.id}>
-                          <span>{a.answer.name}</span>
-                          <span className={kit.chip} data-tier={a.tier}>
-                            {TIER_WORD[a.tier]}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className={styles.group}>
+                      <span className={game.small}>You got</span>
+                      <ByTier answers={answers.map((a) => ({ id: a.answer.id, name: a.answer.name, tier: a.tier })).sort((a, b) => a.name.localeCompare(b.name))} />
+                    </div>
                   )}
                   <Missed question={q} />
                 </div>
@@ -401,22 +415,37 @@ const TIERS: Tier[] = ["common", "uncommon", "rare"];
 
 // What the player missed on a question: up to three of each tier, the same for every player (answer 45), and the count of the rest.
 function Missed({ question }: { question: MissedQuestion }) {
-  const groups = TIERS.map((tier) => ({ tier, names: question.answers.filter((a) => a.tier === tier).map((a) => a.name) })).filter((g) => g.names.length > 0);
-  if (groups.length === 0 && question.more <= 0) return null;
+  if (question.answers.length === 0 && question.more <= 0) return null;
   return (
-    <div className={styles.missed}>
+    <div className={styles.group}>
       <span className={game.small}>You missed</span>
-      <ul className={styles.given}>
-        {groups.map((g) => (
+      <ByTier answers={question.answers} />
+      {question.more > 0 && <span className={game.small}>and {question.more} more</span>}
+    </div>
+  );
+}
+
+// Answers in a row per tier that has any: the tier's label, then the names in columns that every row on the result
+// shares, given and missed alike (the human, 2026-12-26: "lets have everythign line up properly").
+function ByTier({ answers }: { answers: { id: string; name: string; tier: Tier }[] }) {
+  return (
+    <ul className={styles.tiers}>
+      {TIERS.map((tier) => ({ tier, named: answers.filter((a) => a.tier === tier) }))
+        .filter((g) => g.named.length > 0)
+        .map((g) => (
           <li key={g.tier}>
             <span className={kit.chip} data-tier={g.tier}>
               {TIER_WORD[g.tier]}
             </span>
-            <span>{g.names.join(", ")}</span>
+            <ul aria-label={TIER_WORD[g.tier]}>
+              {g.named.map((a) => (
+                <li key={a.id} data-answer>
+                  {a.name}
+                </li>
+              ))}
+            </ul>
           </li>
         ))}
-      </ul>
-      {question.more > 0 && <span className={game.small}>and {question.more} more</span>}
-    </div>
+    </ul>
   );
 }
