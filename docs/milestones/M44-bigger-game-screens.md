@@ -202,7 +202,7 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 5. Today's band of each game wears the new look (`data-look-band="radio"`, `"cutpaper"`), light and dark, in the app's font, nothing in it moving or casting a shadow, no theme slot changed.
 6. Every text is at 4.5 to 1 in both versions; no decoration covers what is read or pressed; each game's screens ask for one look font, not two.
 7. The album and the doodle are gone from the code, with their fonts' declarations and Caveat Brush's file.
-8. When a player presses Next question, the radio changes station as the next question opens (the human, 2026-12-26: "wait for speed dial when u go next question si there like an animation like chanign the channel type shit"; the coordinating session read it as wanting one, not the human's own word): static on the line, the dial spun once round, the needle run to the scale's end and back, the bands flickering on, inside 0.7s. A question opened by a reload changes no station, and with Reduce motion on nothing moves and the line is calm (`e2e/offbeat-look.e2e.ts`).
+8. When a player presses Next question, the radio changes station as the next question opens (the human, 2026-12-26: "wait for speed dial when u go next question si there like an animation like chanign the channel type shit"; the coordinating session read it as wanting one, not the human's own word): static on the line, the dial spun once round, the needle run to the scale's end and back, inside 0.7s, and the bands lighting up once, one after another (first built as three flickers; the human, 2026-12-26: "i dont really like how it blinks like going dark multiple times"). A question opened by a reload changes no station, and with Reduce motion on nothing moves and the line is calm (`e2e/offbeat-look.e2e.ts`).
 
 ### Numbers
 | Value | Used for | Origin |
@@ -213,7 +213,7 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 | Band dial 28px, scale 30 by 12px, scraps 30 by 26px, each 8 or 9px in | Today's bands | fit the 46px `game.module.css` keeps at each end |
 | A wash of white at 8% by day and black at 22% by night over the band's colour | the band's two versions | this ticket's judgement; the old bands changed their hatch between versions |
 | Lamps at 100, 175 and 250 points | the result | `ALBUM_STEP_POINTS`, as 44c |
-| 0.7s for the dial's spin, the needle's run and the bands' three flickers | changing station | this ticket's judgement: about as long as the static takes to die away (`WAVE.fade`) |
+| 0.7s for the dial's spin and the needle's run; a band lights over 0.4s, each 0.15s after the one above | changing station | this ticket's judgement: about as long as the static takes to die away (`WAVE.fade`) |
 
 ### Plan
 1. The radio out of a run (`radio.tsx`, `radio.module.css`, `clock-game.tsx`) → verify: `npx tsc --noEmit`; `npx playwright test offbeat-look e2e/clock.e2e`.

@@ -493,8 +493,9 @@
 }
 
 /* Changing station (radio.tsx, retune; 44d: never drawn, this ticket's judgement): as the next question opens the dial
-   spins once round, the needle runs to the scale's end and back, and the bands flicker on, all inside 0.7s, the
-   length of the static on the line. */
+   spins once round and the needle runs to the scale's end and back in 0.7s, the length of the static on the line, and
+   the bands light up once, one after another, from dim: no blinking (the human, 2026-12-26: "i dont really like how
+   it blinks like going dark multiple times"). */
 .retune .dial {
   animation: spin 0.7s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
@@ -504,7 +505,15 @@
 }
 
 .retune .band {
-  animation: flicker 0.7s steps(1, end);
+  animation: light 0.4s ease-out backwards;
+}
+
+.retune .band:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.retune .band:nth-child(3) {
+  animation-delay: 0.3s;
 }
 
 @keyframes spin {
@@ -519,17 +528,9 @@
   }
 }
 
-@keyframes flicker {
-  0%,
-  30%,
-  55% {
+@keyframes light {
+  from {
     opacity: 0.35;
-  }
-
-  15%,
-  42%,
-  70% {
-    opacity: 1;
   }
 }
 

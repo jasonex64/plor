@@ -256,7 +256,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   expect(await step(page)).toBe("1");
   expect(await stations(page)).toEqual([]);
   // The set changes station as the question opens: the dial is given its spin, the needle its run and the bands
-  // their flicker (the human, 2026-12-26: "an animation like chanign the channel").
+  // their lighting up (the human, 2026-12-26: "an animation like chanign the channel").
   await expect(radioSet(page)).toHaveAttribute("data-retune", "true");
   expect(await retuning(page)).toEqual([true, true, true]);
   for (const [text, points] of [["apple", 155], ["banana", 165]] as const) {
