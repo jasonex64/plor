@@ -263,6 +263,8 @@ These are non-blocking items found during work or review. Record each one here *
 - `src/app/live/entry.tsx`: a name the server refuses is still what the next room's field starts from.
 - *Unverified:* a host whose tab has been hidden for some minutes may be slowed by the browser to one heartbeat a minute, and so lose the host's crown.
 
+**For M34** (34m's review, 2026-12-26): `legend.py` imports `ring` and names `HD` without using either; the ticket's 34m line describes one layout though Dragon, Cherry blossom and Nebula differ; `fireworks.json` grew from 35 KB to 79 KB and Brass works and Disco four to five times, repeated on every row that wears them, with no size limit recorded; Fireworks' last sparkler may lose under 1px at its tile's edge.
+
 **For M34** (34j's review, 2026-12-25): `measure.mjs` is not run by CI and no test guards the 12px side limit; it takes no `reducedMotion`, so a blinking piece can be faint when measured; a tucked wide piece reaches further into the row (Coffee's mug, 27.6px wide at `left:-8px`).
 
 **For M34** (34i's review, 2026-12-25)
