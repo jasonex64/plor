@@ -5,7 +5,7 @@
 // a grid, the chosen day below. A question's list opens in place of all that, which waits as it was, drafts included (M43-faster-admin.md).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/lib/api-client";
-import { GAMES, GAME_ID, LETTER_VALUES, SUBSTRINGS_ID } from "@/platform/game";
+import { GAME, GAMES, GAME_ID, LETTER_VALUES, SUBSTRINGS_ID } from "@/platform/game";
 import { errorText } from "../../messages";
 import { dayText } from "../../day-text";
 import { GameIcon } from "../../game-icons";
@@ -76,7 +76,7 @@ export function Puzzles({ onChanged }: { onChanged: () => void }) {
             const day = await rebuildClockDay(drafts, from);
             if (turn === rebuilt.current) setDrafts((d) => withRebuilt(d, from, day));
           } catch (err) {
-            failed.push(failure(`Offbeat, ${dayText(from.date)}`, err));
+            failed.push(failure(`${GAME.name}, ${dayText(from.date)}`, err));
           }
         }),
     );

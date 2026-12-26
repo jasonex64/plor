@@ -47,7 +47,7 @@ test("a missed day has filled itself, and an admin drafts and approves the week 
   await page.goto("/admin/puzzles");
   const days = page.getByRole("navigation", { name: "Days" }).getByRole("button");
   await expect(days).toHaveCount(8);
-  await expect(days.first()).toHaveText(/today.*Offbeat Filled.*Fragments Filled.*Tilt Filled/);
+  await expect(days.first()).toHaveText(/today.*Speed Dial Filled.*Fragments Filled.*Tilt Filled/);
   await expect(days.getByText("Empty")).toHaveCount(21);
 
   await page.getByRole("button", { name: "Draft the week" }).click();

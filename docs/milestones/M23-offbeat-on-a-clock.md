@@ -189,7 +189,7 @@ Chosen for last week's refusals where there were any (knot 6, bone 4, hat 3, bag
 | Value | Used for | Origin (source section / person + date) |
 |---|---|---|
 | 3 | Questions in a day | Human, 2026-11-23, answer 5 |
-| 20 s | The clock at Start | Human, 2026-11-23, answer 10 |
+| 180 s | The clock at Start (20 s until 23h) | Human, 2026-12-25, "I would say 3 minutes" (`M23-23h-three-minutes.md`); 20 s was answer 10 |
 | 3, 5, 8 s | Time a common, uncommon, rare answer adds | Human, 2026-11-23, answer 10; to tune |
 | 5% per accepted answer | How fast the added time shrinks | Human, 2026-11-23, answer 10 ("about 5%"); to tune |
 | 10, 25, 50 | Points for a common, uncommon, rare answer | Human, 2026-11-23, answer 11; to tune |

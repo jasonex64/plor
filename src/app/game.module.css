@@ -4,7 +4,7 @@
    through its padding (globals.css, --pad-card). */
 .banner {
   align-items: center;
-  /* The band at the top and Play, Continue or Result at the bottom (L25), so two cards side by side, one height since
+  /* The band at the top and Play, Continue or Result at the bottom (L25), so Today's cards, one height since
      inbox #246, hold their buttons level. */
   justify-content: space-between;
   text-align: center;

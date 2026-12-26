@@ -94,6 +94,7 @@ test("reactions sit behind each comment's ⋯, and its popover closes the APG di
   await expect(more).toHaveAttribute("aria-expanded", "true");
   const emojis = theirs.getByRole("group", { name: "Reactions" }).getByRole("button");
   await expect(emojis).toHaveText([...REACTIONS]);
+  for (const emoji of REACTIONS) await expect(emojis.locator(`svg[data-emote="${emoji}"]`)).toBeVisible();
   // Measured once it has popped in: mid-pop it's scaled down (kit .pop).
   const popover = emojis.first().locator("xpath=ancestor::*[@id][1]");
   await popover.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
@@ -155,6 +156,9 @@ test("reactions sit behind each comment's ⋯, and its popover closes the APG di
   await expect(page.getByRole("status").filter({ has: page.getByRole("button", { name: "Undo" }) })).toContainText("😂 added");
   const laugh = theirs.getByText(/^😂 1/);
   await expect(laugh).toHaveText("😂 1, yours");
+  // Drawn, not the device's emoji (src/app/emotes.tsx), there and in the toast.
+  await expect(laugh.locator('svg[data-emote="😂"]')).toBeVisible();
+  await expect(page.getByRole("status").locator('svg[data-emote="😂"]')).toBeVisible();
   expect(await laugh.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await soft(page));
   expect(await laugh.evaluate((el) => getComputedStyle(el).fontSize)).toBe("13px");
   expect(await laugh.locator("span").first().evaluate((el) => getComputedStyle(el).animationName)).not.toBe("none");

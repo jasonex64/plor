@@ -15,8 +15,7 @@ const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 // the local superuser.
 const ADMIN = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 1 });
 const PHONE = { width: 390, height: 844 };
-// Wide enough that Today's cards sit side by side (e2e/today-games.e2e.ts), beside the right column: their row needs
-// 560px (M20 answer 78) and is far past it here.
+// Wide enough for the right column beside Today.
 const WIDE = { width: 1920, height: 900 };
 const ROUNDS = ["qk", "qm", "qnp", "qrs", "qtv", "qwx", "qyz"];
 // A word for each round, as the keys score: the run's score is the scoring function's, from them.
