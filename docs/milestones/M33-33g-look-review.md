@@ -64,11 +64,13 @@ The sideways writing on held cards (`.spine`), the black board's light-on-dark s
 - `npx vitest run src/app/live src/app/dropdown-slots.test.ts`: all pass; the drop-down's test failed on `--chevron` before the move.
 - Every card of a nine-card hand pressed at 390 x 844 and 360 x 640: each raised itself and no other. A tap on the top of a raised card put it down again, in both rows.
 - Screenshots on a preview page fed by the real engine, which is not in the repo.
+- CI's first run failed the whole match at phone size: a long answer ("Chocolate chip cookies!!") was cut off on a played card 58px tall, whose two lines had room for one. A card needs 59px for that way of writing now, the places are a little nearer the hand so they have it, and an answer still too long takes its category's line, as on a shorter card. The browser test now reads the hand's cards too.
+- The browser test's own check, run on seven steps for four players with the longest answers: nothing wrong at 390 x 844 and 1280 x 720. At 375 x 667 and 360 x 640 it finds seats touching and long answers cut off, as it did before this ticket (screens with a cut answer: 40 of 56 before, 30 now).
 - The whole match: CI, on the PR.
 
 ## Review
 - Blocking findings and how each was fixed: 
   - A tap on the top of a raised card in the second row went to the card behind it. `raisedAt` (`match-layout.ts`) now gives it to the raised card, tested, and pressed on a page at 390 x 844, 375 x 667 and 360 x 640.
   - In a low window a raised card's long category and long answer could run into each other. It now grows to 80px before it is enlarged; looked at in the same three sizes.
-  - Not blocking, fixed too: the layout test's phone scene has the new hand's height.
+  - Not blocking, fixed too: the layout test's phone scenes have the heights measured with the new hand, 505 and 682px.
 - Deferred to ROADMAP "Next revision": on a phone of 360 x 640 with eight players, a played card still has only its writer's picture; from five held cards to four the two rows become a fan, and the table moves; the arrow keys' Up and Down do nothing in the two rows.

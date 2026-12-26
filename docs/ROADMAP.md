@@ -250,6 +250,7 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] DESIGN.md still cites old line numbers for the kit and `globals.css` on rows M30 didn't rewrite. Found in its review.
 
 **For M33** (33b's review, 2026-12-24; for 33c unless it says otherwise)
+- From 33g (2026-12-26): with eight players on a phone of 375 x 667 or 360 x 640 two seats touch and long answers are cut off on played cards, as before 33g (`src/app/live/match-layout.ts`; the check is `wrongs` in `e2e/live-match.e2e.ts`, which runs at 390 x 844 only).
 - From 33g (2026-12-26): on a 360 x 640 phone with eight players a played card has only its writer's picture, not the name (`src/app/live/match-layout.ts`, `spotsLayout`); from five held cards to four the two rows become a fan and the table moves (`handLayout`); Up and Down do nothing between the two rows (`match-hand.tsx`).
 - From 33f (2026-12-25): an invite reaches the tab at the next read, up to 30 s, not at once; a way to hide that you are in a room, if anyone asks; rejoining a seat with another account puts that account's name on the invites it sent.
 - From main's e2e run after #377 (2026-12-25): `e2e/look.e2e.ts:86` once read the sidebar's current item with no fill right after the page was widened from 390px, and passed on its retry; not explained.

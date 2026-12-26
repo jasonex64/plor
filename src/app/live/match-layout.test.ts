@@ -10,8 +10,8 @@ const pairs = <T>(list: T[]) => list.flatMap((a, i) => list.slice(i + 1).map((b)
 // The scenes the match is checked at (docs/milestones/M33-33c-match.md, acceptance: 390 x 844 and 1280 x 720): the
 // table's part of each screen, measured in the browser at those sizes with a hand and without (a reveal hides it).
 const SCENES = [
-  { name: "phone, playing", W: 382, H: 438 },
-  { name: "phone, reveal", W: 382, H: 690 },
+  { name: "phone, playing", W: 382, H: 505 },
+  { name: "phone, reveal", W: 382, H: 682 },
   { name: "desktop, playing", W: 1280, H: 440 },
   { name: "desktop, reveal", W: 1280, H: 640 },
 ];
@@ -47,6 +47,20 @@ describe("the table's layout", () => {
     }
   }
 
+  it("a short card has two lines at the smallest size for its answer, over its category and writer", () => {
+    // It was cut off in the browser test at 56px (docs/milestones/M33-33g-look-review.md, Evidence).
+    let short = 0;
+    for (let H = 380; H <= 700; H += 5) {
+      for (const n of TABLES) {
+        const L = sceneLayout(382, H, n - 1, { show: H > 500 ? "reveal" : "lay", dbl: false, whole: false, watching: false });
+        const S = spotsLayout(L.mid, n, false, H > 500);
+        if (S.way !== "short") continue;
+        short++;
+        expect(S.h - S.hh - 3 - 2 * S.tp - 27).toBeGreaterThanOrEqual(2 * 11 * 1.05 - 0.5);
+      }
+    }
+    expect(short).toBeGreaterThan(0);
+  });
   it("Pairs with 8 on a phone: an answer starts at a size that can be read, on two lines if it must", () => {
     // The mock wrote these as small as 9px (docs/milestones/M33-favorites-live-game.md, Evidence, "Weakest"); the
     // smallest the page writes is 11px (src/app/live/match-parts.tsx, SMALLEST).

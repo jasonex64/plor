@@ -78,8 +78,8 @@ export function sceneLayout(W: number, H: number, k: number, o: { show: Show; db
   const seats = stops.map((d) => path.at(d));
   let my = o.whole ? 0 : sh + (big ? 8 : 4);
   if (!o.whole && o.show) for (const [x, y] of seats) if (x + sw / 2 > mx && x - sw / 2 < W - mx) my = Math.max(my, y + sh / 2 + 2);
-  // docs/milestones/M33-33g-look-review.md, "Who played it, who wrote it": on a phone the places keep 24px off the hand, so a card has room for its writer.
-  const mid = { x: mx, y: my + sth, w: W - 2 * mx, h: H - 4 - my - sth, calm: Math.max(60, H - (big ? keep : 24) - my - sth) };
+  // docs/milestones/M33-33g-look-review.md, "Who played it, who wrote it": on a phone the places keep 10px off the hand, so a card has room for its writer.
+  const mid = { x: mx, y: my + sth, w: W - 2 * mx, h: H - 4 - my - sth, calm: Math.max(60, H - (big ? keep : 10) - my - sth) };
   const want: { name: DoodleName; d: number; size: number }[] = [{ name: "cat", d: path.len - 30, size: big ? 60 : 46 }];
   if (o.watching) want.push({ name: "plant", d: 30, size: big ? 60 : 46 });
   const along = Math.max(sw, sh);
@@ -154,10 +154,11 @@ export function spotsLayout(mid: Mid, n: number, duo: boolean, reveal: boolean):
       const wav = clamp(16, rk * 0.56, 32);
       ways.push({ way: "full", tp, rk, cfs, wav, f: fontFor(kw - 2 * tp, kh - 2 * tp - cfs * 1.15 - (reveal ? rk : wav) - 6, false) });
     }
-    if (kh >= 56 && kh < 78) {
-      // docs/milestones/M33-33g-look-review.md, "Who played it, who wrote it": two lines of 12px under the answer.
+    if (kh >= 59 && kh < 78) {
+      // docs/milestones/M33-33g-look-review.md, "Who played it, who wrote it": two lines of 12px under the answer, from 59px,
+      // where an answer still has two lines of its own at the smallest size.
       // It stands unless its answer would be too small to read, however much larger a strip would write it.
-      ways.push({ way: "short", tp: 5, rk: 28, cfs: 12, wav: 14, f: fontFor(kw - 10, kh - 10 - 27, false) });
+      ways.push({ way: "short", tp: 4, rk: 28, cfs: 12, wav: 14, f: fontFor(kw - 8, kh - 8 - 27, false) });
     }
     // docs/milestones/M33-33g-look-review.md, "Who played it, who wrote it": under 14px an answer takes the writer's line
     if (kh >= 36 && !(ways.length && ways[0].f >= 14)) {
