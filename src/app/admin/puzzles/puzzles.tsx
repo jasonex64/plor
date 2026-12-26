@@ -1,21 +1,24 @@
 "use client";
 
 // The puzzles page (docs/milestones/M06-puzzle-entry.md; M40-draft-days-on-the-site.md): today and the week ahead, with every game's day on
-// each. An admin drafts any that are empty, changes them, and approves them, one by one, a day at a time or the week at once. Laid out as
-// round 10 draws it (docs/milestones/M14-14b-2b-2-admin-build.md, criterion 4): the days as a row, the chosen day below.
-import { useCallback, useEffect, useState } from "react";
+// each. An admin drafts any that are empty, changes them, and approves them, one by one, a day at a time or the week at once. The days are
+// a grid, the chosen day below. A question's list opens in place of all that, which waits as it was, drafts included (M43-faster-admin.md).
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/lib/api-client";
-import { GAMES, GAME_ID, LETTER_VALUES, SUBSTRINGS_ID } from "@/platform/game";
+import { GAME, GAMES, GAME_ID, LETTER_VALUES, SUBSTRINGS_ID } from "@/platform/game";
 import { errorText } from "../../messages";
 import { dayText } from "../../day-text";
 import { GameIcon } from "../../game-icons";
 import admin from "../admin.module.css";
+import { Icon } from "../icons";
 import kit from "../../kit.module.css";
 import styles from "./puzzles.module.css";
 import { Line, Skeleton } from "../../skeleton";
+import { ListPage } from "../lists/list-page";
+import { useOpenList } from "../lists/open-list";
 import { daysOf, draftDates, listedDates, missingOn, type PuzzleDays } from "../puzzle-dates";
 import { ClockDay } from "./clock-day";
-import { approveDraft, draftDays, draftsOn, heldDays, NO_DRAFTS, withDraft, withoutDraft, type Draft, type Drafts, type GameId } from "./drafts";
+import { approveDraft, draftDays, draftsOn, heldDays, NO_DRAFTS, rebuildClockDay, withDraft, withoutDraft, withRebuilt, type Draft, type Drafts, type GameId } from "./drafts";
 import { Problems, useSending } from "./game-day";
 import { LetterValuesDay } from "./letter-values-day";
 import { SubstringDay } from "./substring-days";
@@ -57,6 +60,40 @@ export function Puzzles({ onChanged }: { onChanged: () => void }) {
   useEffect(() => void load(), [load]);
   const waiting = data ? draftsOn(drafts, listedDates(data)) : [];
   useLeaveWarning(waiting.length > 0);
+
+  const list = useOpenList();
+  // Each drafted day that asks a list just changed, on its own, so one that no longer works leaves the others. Only the last change's
+  // answers are kept: an earlier one's may come back later.
+  const rebuilt = useRef(0);
+  async function rebuild(category: string) {
+    const turn = ++rebuilt.current;
+    const failed: string[] = [];
+    await Promise.all(
+      Object.values(drafts[GAME_ID])
+        .filter((d) => d.picks.some((p) => p.category === category))
+        .map(async (from) => {
+          try {
+            const day = await rebuildClockDay(drafts, from);
+            if (turn === rebuilt.current) setDrafts((d) => withRebuilt(d, from, day));
+          } catch (err) {
+            failed.push(failure(`${GAME.name}, ${dayText(from.date)}`, err));
+          }
+        }),
+    );
+    if (turn === rebuilt.current) setFailures(failed);
+  }
+  if (list.open)
+    return (
+      <ListPage
+        category={list.open}
+        back="Back to the puzzles"
+        onBack={list.close}
+        onChanged={() => {
+          void rebuild(list.open!);
+          onChanged();
+        }}
+      />
+    );
 
   if (error) return <p role="alert">{error}</p>;
   if (!data || !chosen)
@@ -129,17 +166,19 @@ export function Puzzles({ onChanged }: { onChanged: () => void }) {
 
   return (
     <>
-      <div className={styles.week}>
-        <button type="button" className={admin.button} disabled={week.busy || empty.length === 0} onClick={draftWeek}>
-          Draft the week
-        </button>
-        <button type="button" className={`${kit.primary} ${admin.button}`} disabled={week.busy || waiting.length === 0} onClick={() => void approveAll(waiting)}>
-          Approve the week
-        </button>
+      <div className={admin.cardHead}>
+        <p className={`${admin.note} ${styles.about}`}>
+          {waiting.length > 0 ? `${waiting.length} not approved yet. They're only on this page: leave first and they're lost.` : "Draft the week fills every empty puzzle. Nothing is saved until you approve it."}
+        </p>
+        <div className={styles.week}>
+          <button type="button" className={admin.button} disabled={week.busy || empty.length === 0} onClick={draftWeek}>
+            <Icon name="draft" /> Draft the week
+          </button>
+          <button type="button" className={`${kit.primary} ${admin.button}`} disabled={week.busy || waiting.length === 0} onClick={() => void approveAll(waiting)}>
+            <Icon name="check" /> Approve the week
+          </button>
+        </div>
       </div>
-      <p className={admin.note}>
-        {waiting.length > 0 ? `${waiting.length} not approved yet. They're only on this page: leave first and they're lost.` : "Draft the week fills every empty puzzle. Nothing is saved until you approve it."}
-      </p>
       {week.note && <p role="status" className={styles.note}>{week.note}</p>}
       <Problems problems={failures} />
       <nav aria-label="Days" className={styles.days}>
@@ -163,12 +202,12 @@ export function Puzzles({ onChanged }: { onChanged: () => void }) {
         <h2 className={admin.cardTitle}>{dayText(date)}</h2>
         {onDay.length > 1 && (
           <button type="button" className={admin.button} disabled={week.busy} onClick={() => void approveAll(onDay)}>
-            Approve this day
+            <Icon name="check" /> Approve this day
           </button>
         )}
       </div>
       {/* By date, so a message or an open field stays with the day it was for. */}
-      <ClockDay key={`1-${date}`} {...gameProps(GAME_ID)} day={on(data.days)} />
+      <ClockDay key={`1-${date}`} {...gameProps(GAME_ID)} day={on(data.days)} onList={list.show} />
       <SubstringDay key={`2-${date}`} {...gameProps(SUBSTRINGS_ID)} day={on(data.substringDays)} />
       <LetterValuesDay key={`3-${date}`} {...gameProps(LETTER_VALUES.id)} day={on(data.letterValuesDays)} />
     </>
