@@ -123,7 +123,13 @@ test("an admin opens a question's list from the day, approves it there, and come
     await row(day, 2).getByRole("button", { name: "Open list of question 2" }).click();
     await page.getByLabel("Part of an answer’s name").fill(before[1].examples[0]);
     const answer = page.getByRole("region", { name: "All answers" }).getByRole("row", { name: new RegExp(`^${before[1].examples[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") });
-    await answer.getByRole("combobox").selectOption("common");
+    await answer.getByRole("combobox").click();
+    // The last row of the page: the whole list still shows, clear of a phone's tab bar.
+    for (const name of ["common", "rare"]) await answer.getByRole("option", { name, exact: true }).click({ trial: true });
+    const list = (await answer.getByRole("listbox").boundingBox())!;
+    const bar = await page.getByRole("navigation", { name: "Main" }).boundingBox();
+    if (page.viewportSize()!.width < 768) expect(list.y + list.height).toBeLessThanOrEqual(bar!.y);
+    await answer.getByRole("option", { name: "common", exact: true }).click();
     await expect(answer).toContainText("Was rare");
     await page.getByRole("button", { name: "Back to the puzzles" }).click();
     const common = Number(/^\d+/.exec(before[1].counts)![0]);
@@ -142,7 +148,10 @@ test("an admin swaps, rewords, moves and re-rolls the questions of a day on a cl
   for (const [i, category] of ["bread", "soup", "tool"].entries()) {
     const wanted = wordingOf(category);
     const at = async () => (await Promise.all([1, 2, 3].map(async (n) => (await shownRow(day, n)).name!.endsWith(`: ${wanted}`)))).indexOf(true);
-    if ((await at()) === -1) await day.getByRole("combobox", { name: "Swap question 3 for another list" }).selectOption(category);
+    if ((await at()) === -1) {
+      await day.getByRole("combobox", { name: "Swap question 3 for another list" }).click();
+      await day.locator(`[role="option"][data-value="${category}"]`).click();
+    }
     await expect.poll(at).toBeGreaterThanOrEqual(i);
     for (let from = await at(); from > i; from--) await day.getByRole("button", { name: `Move question ${from + 1} up` }).click();
     await expect(row(day, i + 1)).toHaveAttribute("aria-label", `Question ${i + 1}: ${wanted}`);
@@ -159,10 +168,16 @@ test("an admin swaps, rewords, moves and re-rolls the questions of a day on a cl
 
   // Swap question 2 (soup) for pasta, from the menu, which lists the lists the day does not hold, each with when it last appeared.
   const menu = day.getByRole("combobox", { name: "Swap question 2 for another list" });
-  const options = await menu.locator("option").allInnerTexts();
-  expect(options.some((t) => t.startsWith(`${wordingOf("soup")}, `))).toBe(false);
-  expect(options.filter((t) => t.startsWith(`${wordingOf("pasta")}, `))).toHaveLength(1);
-  await menu.selectOption((await menu.locator("option", { hasText: `${wordingOf("pasta")}, ` }).getAttribute("value"))!);
+  await menu.click();
+  const lists = day.getByRole("listbox", { name: "Swap question 2 for another list" });
+  // The list is wider than the small Swap button, and inside the window on a phone too.
+  const box = (await lists.boundingBox())!;
+  expect(box.width).toBeGreaterThan((await menu.boundingBox())!.width);
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await expect(lists.locator('[data-value="soup"]')).toHaveCount(0);
+  await expect(lists.locator('[data-value="pasta"]')).toHaveText(new RegExp(`^${wordingOf("pasta")} .+`));
+  await lists.locator('[data-value="pasta"]').click();
   await expect(row(day, 2)).toHaveAttribute("aria-label", `Question 2: ${wordingOf("pasta")}`);
   const pasta = await shownRow(day, 2);
 

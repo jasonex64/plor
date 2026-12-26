@@ -38,7 +38,7 @@
   gap: 10px;
 }
 
-.box > p {
+.box > :is(p, h3) {
   margin: 0;
 }
 

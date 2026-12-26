@@ -14,6 +14,9 @@
   --text-note: 0.875rem;
   --text-caption: 0.8125rem;
   --text-label: 0.75rem;
+  /* The arrow of whatever opens: a drop-down, a card, More (docs/milestones/M42-menus-and-group-page.md). A chevron as the
+     app's icons are drawn (a 2px round stroke; src/app/shell.tsx), used as a mask at 22px; it turns over while open. */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 /* A section as a card: a lighter surface than the page with the card's corners and no outline (M30), flat, as only what can be pressed has a
@@ -87,7 +90,7 @@
 }
 
 /* A card that is a heading until it is tapped (fold.tsx; M25 25c): the heading, its count at the card's right, then the
-   arrow that says the card opens, turned down while it is open; one control, 44px tall. The arrow is not read out: the
+   arrow that says the card opens, turned over while it is open; one control, 44px tall. The arrow is not read out: the
    summary says whether it is open itself. Open, its parts are 10px apart, as a card's are. */
 .fold > summary {
   display: flex;
@@ -108,12 +111,23 @@
 }
 
 .fold > summary::after {
-  content: "▸" / "";
-  color: var(--muted);
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: var(--chevron) center / contain no-repeat;
+  transition: transform var(--quick) var(--ease);
 }
 
 .fold[open] > summary::after {
-  content: "▾" / "";
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold > summary::after {
+    transition: none;
+  }
 }
 
 .folded {
@@ -440,33 +454,6 @@ button.link {
 /* On a board your own row is in bold on its tint, with no stripe (M30). */
 .board.you {
   font-weight: 700;
-}
-
-/* A dropdown with the kit's own arrow, not the browser's (docs/milestones/M20-design-rules-and-clean-up.md, answer 39):
-   on the label around a select. The arrow is a chevron drawn as the app's icons are (22px, a 2px round stroke;
-   src/app/shell.tsx), in the theme's text colour as the select's own text is (not the label's, which may be muted), inside the field's 12px padding and centred on its
-   44px height; the select leaves the chevron and the tabs' 8px gap clear on its right. */
-.select {
-  position: relative;
-  display: block;
-}
-
-.select::after {
-  content: "";
-  position: absolute;
-  right: 12px;
-  bottom: 11px;
-  width: 22px;
-  height: 22px;
-  background-color: var(--text);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
-  pointer-events: none;
-}
-
-.select select {
-  appearance: none;
-  width: 100%;
-  padding-right: 42px;
 }
 
 /* A row's star (a favourite friend, M24 24c): a mark with no border, at the buttons' one 44px, faint while empty and

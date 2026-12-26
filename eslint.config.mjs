@@ -4,6 +4,7 @@ import nextTs from "eslint-config-next/typescript";
 import failLoudly from "./eslint-rules/fail-loudly.mjs";
 import noInventedNumbers from "./eslint-rules/no-invented-numbers.mjs";
 import noSkippedTests from "./eslint-rules/no-skipped-tests.mjs";
+import noNativeSelect from "./eslint-rules/no-native-select.mjs";
 import noServiceRole from "./eslint-rules/no-service-role.mjs";
 
 const eslintConfig = defineConfig([
@@ -18,6 +19,7 @@ const eslintConfig = defineConfig([
           "fail-loudly": failLoudly,
           "no-invented-numbers": noInventedNumbers,
           "no-skipped-tests": noSkippedTests,
+          "no-native-select": noNativeSelect,
           "no-service-role": noServiceRole,
         },
       },
@@ -34,7 +36,7 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}"],
-    rules: { "local/no-invented-numbers": "error", "local/no-service-role": "error" },
+    rules: { "local/no-invented-numbers": "error", "local/no-native-select": "error", "local/no-service-role": "error" },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

@@ -8,7 +8,7 @@ import { Pool } from "pg";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, openCard, sent, signInAndPick, sharedLink, playToEnd, commentBox, postButton } from "./players";
+import { RUN, openCard, sent, signInAndPick, sharedLink, playToEnd, commentBox, postButton, pick, groupOption, openInvite } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 let puzzle: TodayPuzzle;
@@ -38,12 +38,10 @@ test("a group is made on the Groups tab and joined by its link", async ({ browse
   await expect(creator).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
   const groupUrl = creator.url();
   await expect(creator.getByRole("heading", { name: "Book Club" })).toBeVisible();
-  // How old it is, from the Pacific day it was made (inbox #233: "Started Nov 2").
+  // How old it is, from the Pacific day it was made (inbox #233: "Started Nov 2"), on the group's card (M42).
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
-  // Each part is a closed heading until tapped (M25 25d).
-  await openCard(creator, "Group");
-  await expect(creator.getByText(`Started ${today}`, { exact: true })).toBeVisible();
-  await openCard(creator, "Invite players");
+  await expect(creator.getByText(`1 member, started ${today}`, { exact: true })).toBeVisible();
+  await openInvite(creator);
   // Shared from a button, never shown (M14 14b-3, answer 9), on /g/ with a 10-character code.
   const link = await sharedLink(creator, creator.getByRole("button", { name: "Share group link" }));
   expect(link).toMatch(new RegExp(`^${localStack().appUrl}/g/[A-Za-z0-9_-]{10}$`));
@@ -94,7 +92,9 @@ test("a group is made on the Groups tab and joined by its link", async ({ browse
   await expect.poll(sections("aside[aria-label='Your circle'] section")).toEqual(["Friends today", "Leaderboard"]);
   const card = creator.getByRole("region", { name: GAME.name });
   await expect(card.getByRole("link", { name: "Play", exact: true })).toBeVisible();
-  await expect(creator.getByRole("region", { name: "Leaderboard" }).getByLabel("Board").locator("option")).toHaveText(["Friends", "Book Club"]);
+  const boards = creator.getByRole("region", { name: "Leaderboard" });
+  await boards.getByRole("combobox", { name: "Board" }).click();
+  await expect(boards.getByRole("option")).toHaveText(["Friends", "Book Club"]);
   const creatorFeed = creator.getByRole("region", { name: "Feed" });
   await expect(creatorFeed.getByText("No comments yet.")).toBeVisible();
   await expect(creatorFeed.getByText("Finish one of today's games to join in.")).toBeVisible();
@@ -161,8 +161,8 @@ test("a group is made on the Groups tab and joined by its link", async ({ browse
 });
 
 // The Groups tab opens a group at once (docs/milestones/M24-groups-tab-and-favourites.md, 24b; answers 9 to 11, 14, 15,
-// 17 and 18): the starred one, or with no star the first joined. The group's name is a dropdown of the player's groups
-// that ends with "New group…", and the star beside it makes the group the default, on the account.
+// 17 and 18): the starred one, or with no star the first joined. The group's name is a drop-down of the player's groups
+// that ends with "New group", and the ⋯ beside it makes the group the default, on the account (M42).
 test("the Groups tab opens the starred group, its name a dropdown that switches groups and starts one", { tag: "@visual" }, async ({ page, browser }) => {
   // The name of the phone run's player differs from the desktop run's, which can run at the same moment.
   const who = page.viewportSize()!.width < 768 ? "gsp" : "gsd";
@@ -176,56 +176,67 @@ test("the Groups tab opens the starred group, its name a dropdown that switches 
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
   const alphaUrl = page.url();
 
-  // The name is a dropdown: the player's groups, then "New group…", which opens the name box.
+  // The name is a drop-down: the player's groups, then "New group", which opens the name box.
   const card = page.getByRole("region", { name: "Group", exact: true });
-  // The card's one dropdown: a label's text includes its options', so it has no exact label to find it by.
-  const switcher = card.getByRole("combobox");
-  await expect(switcher.locator("option")).toHaveText(["Alpha", "New group…"]);
-  await switcher.selectOption({ label: "New group…" });
-  await card.getByLabel("New group's name").fill("Beta");
-  await card.getByRole("button", { name: "Create group" }).click();
+  const switcher = card.getByRole("combobox", { name: "Group", exact: true });
+  const groups = async (names: string[]) => {
+    await switcher.click();
+    await expect(card.getByRole("option")).toHaveText(names);
+    await switcher.press("Escape");
+  };
+  await groups(["AAlpha 1 member", "+New group"]);
+  await pick(card, "Group", "New group");
+  const box = page.getByRole("dialog", { name: "New group" });
+  await expect(box.getByLabel("New group's name")).toBeFocused();
+  // Escape closes it, back on the name; nothing was made.
+  await page.keyboard.press("Escape");
+  await expect(box).toHaveCount(0);
+  await expect(switcher).toBeFocused();
+  await pick(card, "Group", "New group");
+  await box.getByLabel("New group's name").fill("Beta");
+  await box.getByRole("button", { name: "Create group" }).click();
   await expect(page).not.toHaveURL(alphaUrl);
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
   const betaUrl = page.url();
   await expect(page.getByRole("heading", { name: "Beta" })).toBeVisible();
-  await expect(switcher.locator("option")).toHaveText(["Alpha", "Beta", "New group…"]);
+  await expect(box).toHaveCount(0);
+  await groups(["AAlpha 1 member", "BBeta 1 member", "+New group"]);
 
   // No star yet: the tab opens the first group joined, with its board, and no list to tap through.
   await page.goto("/groups");
   await expect(page.getByRole("heading", { name: "Alpha" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Group leaderboard" })).toBeVisible();
-  await expect(switcher).toHaveValue(alphaUrl.split("/").pop()!);
-  // The name and the star sit on one line, inside the card, at phone width too.
-  const star = card.getByRole("button", { name: "Open this group first", exact: true });
-  const [nameBox, starBox, cardBox] = [await switcher.boundingBox(), await star.boundingBox(), await card.boundingBox()];
+  await expect(switcher).toHaveText("Alpha");
+  // The name and the ⋯ sit on one line, inside the card, at phone width too.
+  const more = card.getByRole("button", { name: "Group options", exact: true });
+  const [nameBox, starBox, cardBox] = [await switcher.boundingBox(), await more.boundingBox(), await card.boundingBox()];
   expect(Math.abs(nameBox!.y + nameBox!.height / 2 - (starBox!.y + starBox!.height / 2))).toBeLessThan(2);
   expect(starBox!.x + starBox!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width);
   // At least WCAG 2.2's 24px target (2.5.8).
   expect(Math.min(starBox!.width, starBox!.height)).toBeGreaterThanOrEqual(24);
 
   // Choosing a group shows it.
-  await switcher.selectOption({ label: "Beta" });
+  await pick(card, "Group", /^Beta /);
   await expect(page).toHaveURL(betaUrl);
   await expect(page.getByRole("heading", { name: "Beta" })).toBeVisible();
 
   // The star makes Beta the default: after a reload, on the tab, and in a second browser signed in as the same player.
-  await star.click();
-  const filled = card.getByRole("button", { name: "Opens first", exact: true });
-  await expect(filled).toBeVisible();
-  await expect(switcher.locator("option")).toHaveText(["Alpha", "Beta ★", "New group…"]);
+  await groupOption(page, "Open this group first");
+  await expect(card.getByRole("status")).toHaveText("The Groups tab opens this group first now.");
+  const starred = ["AAlpha 1 member", "BBeta 1 member★Opens first", "+New group"];
+  await groups(starred);
   await page.reload();
-  await expect(filled).toBeVisible();
+  await groups(starred);
   await page.goto("/groups");
   await expect(page.getByRole("heading", { name: "Beta" })).toBeVisible();
   const second = await (await browser.newContext({ storageState: await page.context().storageState(), viewport: page.viewportSize() })).newPage();
   await second.goto("/groups");
   await expect(second.getByRole("heading", { name: "Beta" })).toBeVisible();
-  await expect(second.getByRole("button", { name: "Opens first", exact: true })).toBeVisible();
   await second.close();
 
-  // Tapping the filled star clears it (answer 17), and the tab is back to the first group joined.
-  await filled.click();
-  await expect(star).toBeVisible();
+  // Its other word clears it (answer 17), and the tab is back to the first group joined.
+  await groupOption(page, "Don't open this first");
+  await expect(card.getByRole("status")).toHaveText("This group no longer opens first.");
   await page.goto("/groups");
   await expect(page.getByRole("heading", { name: "Alpha" })).toBeVisible();
 });
@@ -233,10 +244,9 @@ test("the Groups tab opens the starred group, its name a dropdown that switches 
 // A group's page left open past midnight moves to the new day too (M11 H6): its board and thread start again, and the
 // page asks for the time to the next reset. The browser's clock is moved past the reset, as Today's test does.
 // Only the remount loads the board, and only the new day loads the group's details again.
-// M25 25d (docs/milestones/M25-less-on-the-page.md, answers 3, 10 and 13): a group's screen shows its name's dropdown
-// and the leaderboard; Group details (the Started line and the creator's rename), the thread and Members are closed
-// headings that open on a tap, closed again on each visit.
-test("a group's details, thread and members are closed headings that open on a tap", { tag: "@visual" }, async ({ page }) => {
+// M25 25d (docs/milestones/M25-less-on-the-page.md, answers 3, 10 and 13): a group's screen shows its card and the leaderboard;
+// the thread and Members are closed headings that open on a tap, closed again on each visit.
+test("a group's thread and members are closed headings that open on a tap", { tag: "@visual" }, async ({ page }) => {
   // The test runs at phone and desktop size at once, so each size has its own player.
   const size = page.viewportSize()!.width < 600 ? "p" : "d";
   await page.goto("/groups");
@@ -245,45 +255,32 @@ test("a group's details, thread and members are closed headings that open on a t
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
   const group = page.getByRole("region", { name: "Group", exact: true });
-  const details = group.locator("details");
   const thread = page.getByRole("region", { name: "Comments", exact: true });
   const members = page.getByRole("region", { name: "Members", exact: true });
-  const invitePlayers = page.getByRole("region", { name: "Invite players", exact: true }).locator("details");
 
-  // What shows: the dropdown and the leaderboard, then the closed headings, each a 44px control.
+  // What shows: the card and the leaderboard, then the closed headings, each a 44px control.
   await expect(group.getByRole("combobox", { name: "Group" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Group leaderboard" }).getByRole("radiogroup", { name: "Game" })).toBeVisible();
-  await expect(details.locator("summary")).toHaveText("Group details");
   await expect(thread.locator("summary")).toHaveText("Comments0 comments");
   await expect(members.locator("summary")).toHaveText("Members1 member");
-  for (const closed of [details, thread.locator("details"), invitePlayers, members.locator("details")]) {
+  for (const closed of [thread.locator("details"), members.locator("details")]) {
     await expect(closed).not.toHaveAttribute("open");
     expect((await closed.locator("summary").boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
-  await expect(page.getByText(/^Started /)).toHaveCount(0);
-  await expect(page.getByLabel("Group name")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Share group link" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Leave group" })).toHaveCount(0);
   await expect(thread.getByText(/^Finish one of today's/)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
   // Each opens on a tap, or Enter on it.
-  await openCard(page, "Invite players");
-  await expect(page.getByRole("button", { name: "Share group link" })).toBeVisible();
-  await details.locator("summary").click();
-  await expect(page.getByText(/^Started /)).toBeVisible();
-  await expect(page.getByLabel("Group name")).toHaveValue("Fold Club");
   await thread.locator("summary").click();
   await expect(thread.getByRole("button", { name: "Earlier day" })).toBeVisible();
   await members.locator("summary").focus();
   await page.keyboard.press("Enter");
   await expect(members.getByRole("listitem")).toHaveText([/\(creator\)$/]);
-  await expect(members.getByRole("button", { name: "Leave group" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
   // Closed again after a reload, and after leaving the tab and coming back.
   await page.reload();
-  for (const closed of [details, thread.locator("details"), invitePlayers, members.locator("details")]) await expect(closed).not.toHaveAttribute("open");
+  for (const closed of [thread.locator("details"), members.locator("details")]) await expect(closed).not.toHaveAttribute("open");
   await members.locator("summary").click();
   await expect(members.getByRole("listitem")).toHaveCount(1);
   const nav = page.getByRole("navigation", { name: "Main" });
@@ -293,6 +290,72 @@ test("a group's details, thread and members are closed headings that open on a t
   await expect(page).toHaveURL((url) => url.pathname.startsWith("/groups"));
   await expect(members.locator("summary")).toBeVisible();
   await expect(members.locator("details")).not.toHaveAttribute("open");
+});
+
+// M42 (docs/milestones/M42-menus-and-group-page.md, 42c): what the group's ⋯ holds. The creator renames, resets the link and
+// deletes; a member only leaves.
+test("a group's ⋯ renames, resets, leaves and deletes, the creator's powers only for the creator", { tag: "@visual" }, async ({ page, browser }) => {
+  test.slow(); // two sign-ins
+  const size = page.viewportSize()!;
+  const s = size.width < 768 ? "p" : "d";
+  await page.goto("/groups");
+  await signInAndPick(page, `gma${s}`);
+  await page.getByLabel("New group's name").fill("Menu Club");
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
+  const url = page.url();
+  const lines = (p: Page) => p.getByRole("region", { name: "Group", exact: true }).locator('[aria-expanded="true"] + div').getByRole("button");
+  await page.getByRole("button", { name: "Group options" }).click();
+  await expect(lines(page)).toHaveText(["Open this group first", "Rename group", "Reset invite link", "Leave group", "Delete group"]);
+  await page.keyboard.press("Escape");
+
+  // Rename: a refusal is said in the box, a new name is on the card and in its list.
+  await groupOption(page, "Rename group");
+  const box = page.getByRole("dialog", { name: "Rename group" });
+  await expect(box.getByLabel("Group name")).toHaveValue("Menu Club");
+  await box.getByLabel("Group name").fill("");
+  await box.getByRole("button", { name: "Rename", exact: true }).click();
+  await expect(box.getByRole("alert")).toBeVisible();
+  await box.getByLabel("Group name").fill("Menu Club Two");
+  await box.getByRole("button", { name: "Rename", exact: true }).click();
+  await expect(box).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Group", exact: true })).toHaveText("Menu Club Two");
+
+  // Reset: the old link stops, and the new one is what Invite shares.
+  const share = async () => {
+    const invite = await openInvite(page);
+    const link = await sharedLink(page, invite.getByRole("button", { name: "Share group link" }));
+    await invite.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(invite).toHaveCount(0);
+    return link;
+  };
+  const old = await share();
+  await groupOption(page, "Reset invite link");
+  await expect(page.getByRole("status").filter({ hasText: "New link made. The old one no longer works." })).toBeVisible();
+  const link = await share();
+  expect(link).not.toBe(old);
+
+  // A member sees no Rename, Reset or Delete, and leaves.
+  const member = await (await browser.newContext({ viewport: size })).newPage();
+  await member.goto(link);
+  await signInAndPick(member, `gmb${s}`);
+  await member.getByRole("button", { name: "Join group" }).click();
+  await expect(member).toHaveURL(url);
+  await expect(member.getByText(/^2 members, started /)).toBeVisible();
+  await member.getByRole("button", { name: "Group options" }).click();
+  await expect(lines(member)).toHaveText(["Open this group first", "Leave group"]);
+  member.once("dialog", (d) => void d.accept());
+  await lines(member).last().click();
+  await expect(member).toHaveURL((u) => u.pathname === "/");
+  await member.close();
+
+  await page.reload();
+  await expect(page.getByText(/^1 member, started /)).toBeVisible();
+  page.once("dialog", (d) => void d.accept());
+  await groupOption(page, "Delete group");
+  await expect(page).toHaveURL((u) => u.pathname === "/");
+  await page.goto("/groups");
+  await expect(page.getByText("No groups yet.")).toBeVisible();
 });
 
 test("the reset reloads a group's page", async ({ browser }) => {
@@ -327,7 +390,7 @@ test("Share copies on a computer and opens the share sheet on a phone", async ({
   await signInAndPick(computer, "shc");
   await computer.getByRole("region", { name: "Groups" }).getByLabel("New group's name").fill("Desk Set");
   await computer.getByRole("button", { name: "Create group" }).click();
-  await openCard(computer, "Invite players");
+  await openInvite(computer);
   const link = await sharedLink(computer, computer.getByRole("button", { name: "Share group link" }));
   expect(link).toMatch(/\/g\/[A-Za-z0-9_-]{10}$/);
   expect(await sheet(computer)).toEqual([]);
@@ -338,7 +401,7 @@ test("Share copies on a computer and opens the share sheet on a phone", async ({
   await signInAndPick(phone, "shp");
   await phone.getByRole("region", { name: "Groups" }).getByLabel("New group's name").fill("Pocket Set");
   await phone.getByRole("button", { name: "Create group" }).click();
-  await openCard(phone, "Invite players");
+  await openInvite(phone);
   await phone.getByRole("button", { name: "Share group link" }).click();
   await expect.poll(() => sheet(phone)).toEqual([{ text: "Join Pocket Set on Plor", url: expect.stringMatching(/\/g\/[A-Za-z0-9_-]{10}$/) }]);
   await expect(phone.getByText("Copied.")).toHaveCount(0);

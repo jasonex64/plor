@@ -486,10 +486,9 @@ label {
   --hover-fill: var(--soft);
 }
 
-/* The comment box and the pickers take the page's font (M14 14b-6d: one font for all text) at the inputs' 16px, so iOS
-   doesn't zoom into them either (docs/milestones/M14-14b-19-controls-layout-and-state.md). */
-textarea,
-select {
+/* The comment box takes the page's font (M14 14b-6d: one font for all text) at the inputs' 16px, so iOS
+   doesn't zoom into it either (docs/milestones/M14-14b-19-controls-layout-and-state.md). */
+textarea {
   font-family: inherit;
   font-size: 1rem;
 }
@@ -503,18 +502,16 @@ button {
 
 /* Fields keep an outline, in the control outline's colour, so a box to type in never looks like a button (M30). */
 input,
-textarea,
-select {
+textarea {
   color: var(--text);
   background: var(--surface);
   border: var(--line-field);
   border-radius: var(--r-small);
 }
 
-/* Fields and selects at the buttons' one height, 44px, so a button beside a field lines up with it
+/* Fields at the buttons' one height, 44px, so a button beside a field lines up with it
    (docs/milestones/M14-14b-10-calm-and-alive.md, answer 7). */
-input:not([type="checkbox"], [type="radio"]),
-select {
+input:not([type="checkbox"], [type="radio"]) {
   box-sizing: border-box;
   min-height: 44px;
   padding: 0 12px;

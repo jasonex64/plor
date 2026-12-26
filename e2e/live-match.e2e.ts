@@ -4,7 +4,7 @@
 // state is read from the database only to know whose turn it is. The rules are src/live/favorites/'s own tests'.
 import { expect as patiently, test, type Browser, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, signInAndPick } from "./players";
+import { RUN, signInAndPick, pick } from "./players";
 import { LIVE_HERE_MS } from "../src/config/tunables";
 import type { Match } from "../src/live/favorites/match";
 import { localStack } from "../scripts/slot.ts";
@@ -128,8 +128,8 @@ test("eight friends play a whole match while a ninth watches, one drops and come
 
   // The host sets the match up, and everyone else sees it, with nothing to change.
   // Slow: a turn is longer than a page that missed its start takes to catch up.
-  await host.getByLabel("Timer").selectOption({ label: "Slow" });
-  await host.getByLabel("Round 2").selectOption({ label: "Pairs" });
+  await pick(host, "Timer", "Slow");
+  await pick(host, "Round 2", "Pairs");
   await expect(page.getByLabel("Game settings")).toContainText("Pairs");
   await expect(page.getByRole("combobox")).toHaveCount(0);
   await expect(host.getByRole("list", { name: "Players" }).getByText("Hal")).toBeVisible();
@@ -277,8 +277,8 @@ test("a match nobody clicks in reaches its end by the clock, with what was half 
   // Both sizes in one run, with three at the table.
   await page.setViewportSize({ width: 1280, height: 720 });
   await friends[1].setViewportSize({ width: 390, height: 844 });
-  await page.getByLabel("Final").selectOption({ label: "Off" });
-  await page.getByLabel("Round 2").selectOption({ label: "Pairs" });
+  await pick(page, "Final", "Off");
+  await pick(page, "Round 2", "Pairs");
   await friends[0].emulateMedia({ reducedMotion: "reduce" });
   const moving = (p: Page) => p.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length + document.querySelectorAll("[data-f]").length);
   await expect(button(page, "Start")).toBeEnabled();

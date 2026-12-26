@@ -1,0 +1,83 @@
+html{background:var(--bg)}
+body{margin:0;font-family:Baloo,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text);line-height:1.4;overflow-x:clip}
+*{box-sizing:border-box}
+h2,h3{line-height:1.2}
+.ctl{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.ctl .switch{width:min(100%,430px)}
+.ctl .switch.t{width:min(100%,310px)}
+.wrap{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px;align-items:start}
+.wrap>*{min-width:0}
+.col{display:grid;gap:16px;min-width:0}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.say{margin:0;color:var(--muted);font-size:14px}
+.wrap>.say{grid-column:1/-1}
+[hidden]{display:none!important}
+button{font-family:inherit}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* the drop-down */
+.dd{position:relative;min-width:0}
+.ddb{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:0 12px;border:var(--line-field);border-radius:var(--r-small);background:var(--surface);font-size:16px;font-weight:400;text-align:left}
+.ddb>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddb .i{transition:transform var(--quick) var(--ease)}
+.ddb[aria-expanded=true] .i.c{transform:rotate(180deg)}
+.ddb[aria-expanded=true]{border-color:var(--accent)}
+.ddl{position:absolute;z-index:5;top:calc(100% + 6px);left:0;right:0;margin:0;padding:6px;list-style:none;max-height:min(340px,60vh);overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 10px 28px rgb(0 0 0/.16);transform-origin:top;animation:dd var(--quick) var(--ease)}
+@keyframes dd{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+.ddl li{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border-radius:10px;cursor:pointer}
+.ddl li.at{background:var(--soft)}
+.ddl li[aria-selected=true]{font-weight:700}
+.ddl li .g{flex:1;min-width:0;line-height:1.2}
+.ddl li small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.ddl li .i{color:var(--accent)}
+.ddl li.sep{margin-top:13px;position:relative}
+.ddl li.sep::before{content:"";position:absolute;left:4px;right:4px;top:-7px;height:1px;background:var(--line)}
+.ddl li.danger{color:var(--danger)}.ddl li.danger.at{background:var(--fill-danger)}
+.star1{color:var(--muted);font-size:15px}
+.tile{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft-strong);font-weight:700;font-size:15px}
+
+/* A: the name is the heading */
+.top{display:flex;align-items:flex-start;gap:8px}
+.name{flex:1;min-width:0}
+.name .ddb{border:0;background:none;padding:0 8px;margin-left:-8px;width:auto;max-width:calc(100% + 8px);display:inline-flex;font-size:30px;font-weight:800;line-height:1.15;min-height:48px}
+.name .ddl{right:auto;width:min(340px,calc(100vw - 68px))}
+@media(hover:hover){.name .ddb:hover{background:var(--soft)}}
+.ico{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:2px 0 0;padding:0;border-radius:50%;font-size:20px}
+.dd.opts .ddl{left:auto;right:0;width:250px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+.stack{display:flex}.stack .av{margin-left:-8px;box-shadow:0 0 0 3px var(--surface)}.stack .av:first-child{margin-left:0}
+.av{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--accent) var(--m,20%),var(--surface));font-weight:700;font-size:14px}
+.meta .w{flex:1 1 90px;color:var(--muted);font-size:15px}
+.meta .primary{margin-bottom:4px}
+
+/* B: a pill a group */
+.pills{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}
+.pills button{flex:none;display:flex;align-items:center;gap:8px;margin:0;padding:0 14px 0 6px;border-radius:999px;font-size:15px}
+.pills button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.pills .tile{width:30px;height:30px;border-radius:50%}
+.pills button[aria-pressed=true] .tile{background:color-mix(in srgb,var(--on-accent) 22%,transparent)}
+.pills button.new{padding:0 14px 0 10px}
+.title{margin:0;flex:1;min-width:0;font-size:30px;font-weight:800;padding-top:5px}
+
+.rows .row b{margin-left:auto;white-space:nowrap}
+.gi{color:var(--muted)}
+.say2{color:var(--muted);font-size:14px}
+dialog{width:min(440px,calc(100% - 32px));padding:18px;border:0;border-radius:20px;background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgba(10,10,10,.45)}
+dialog .hd{display:flex;align-items:center;justify-content:space-between}
+dialog h2{margin:0;font-size:24px}
+dialog form{display:grid;gap:10px;margin:0}
+dialog .r{display:flex;justify-content:flex-end;gap:8px}dialog .r button{margin-top:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;padding:10px 16px;border-radius:12px;background:var(--text);color:var(--bg);font-weight:700;max-width:calc(100% - 32px)}
+
+/* the live game's own drop-down, in its own paper and marker */
+.crayon{--text:#2a211c;--surface:#fffaf0;--line:#cbbfa8;--accent:#2a211c;--soft:#f2dfae;--muted:#5c5047;--edge:#2a211c;padding:16px;border-radius:20px;background:#f6efe0;color:#2a211c;font-family:Hand,Baloo,cursive;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.crayon h3{grid-column:1/-1;margin:0;font-weight:400;font-size:22px}
+.crayon .ddb,.crayon .ddl{font-family:inherit;font-size:19px;border:2.5px solid #2a211c;border-radius:14px 9px 16px 8px/9px 15px 8px 14px;box-shadow:none}
+.crayon .ddl li{border-radius:8px 12px 7px 11px}
+.crayon label,.crayon .l{font-size:16px;color:#5c5047;display:block;margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){.ddl{animation:none}.ddb .i{transition:none}}
+@media(max-width:479px){.stack .av:nth-child(n+4){display:none}}
+/* A card's arrow as the drop-down's chevron, in the two new layouts. */
+.new2 .fold>summary::after{content:"";width:22px;height:22px;background:var(--text);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform var(--quick) var(--ease)}
+.new2 .fold[open]>summary::after{transform:rotate(180deg)}

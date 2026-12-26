@@ -124,7 +124,8 @@ function useGrown(reactions: ReactionsData): Partial<Record<Emoji, number>> {
 }
 
 // An action under the emoji in the popover: a comment's Delete or Report.
-export type MenuAction = { name: string; run: () => void };
+// danger: a step that can't be undone, in the danger colour under a line (a group's Leave and Delete).
+export type MenuAction = { name: string; run: () => void; danger?: boolean };
 
 // The ⋯ at a comment's top right (answers 1, 3 and 5), a disclosure button (WAI-ARIA APG Disclosure): it shows
 // a popover right under it, of the set without counts (answer 8) when the player can react, then the actions. A pick
@@ -134,11 +135,17 @@ export function ReactMenu({
   reactions,
   onReact,
   actions = [],
+  shown = false,
+  disabled = false,
 }: {
   label: string;
   reactions?: ReactionsData;
   onReact?: (emoji: Emoji | null) => void;
   actions?: MenuAction[];
+  // The page's own menu, not a row's: its ⋯ always shows, on a button's fill (a group's page).
+  shown?: boolean;
+  // While an action of its own is on its way.
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -156,7 +163,8 @@ export function ReactMenu({
       <button
         ref={button}
         type="button"
-        className={styles.more}
+        className={shown ? `${styles.more} ${styles.shown}` : styles.more}
+        disabled={disabled}
         aria-label={label}
         aria-expanded={open}
         aria-controls={open ? panel : undefined}
@@ -179,7 +187,7 @@ export function ReactMenu({
             </div>
           )}
           {actions.map((a) => (
-            <button key={a.name} type="button" className={styles.action} onClick={pick(a.run)}>
+            <button key={a.name} type="button" className={a.danger ? `${styles.action} ${styles.final}` : styles.action} onClick={pick(a.run)}>
               {a.name}
             </button>
           ))}

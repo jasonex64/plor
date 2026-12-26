@@ -137,6 +137,25 @@ export async function openCard(page: Page, name: string): Promise<void> {
   if (!(await card.evaluate((d) => (d as HTMLDetailsElement).open))) await card.locator("summary").click();
 }
 
+// Picks from one of the site's drop-downs (src/app/dropdown.tsx; M42): its label, and the choice by its whole name, or a part.
+export async function pick(scope: Page | Locator, label: string, choice: string | RegExp): Promise<void> {
+  await scope.getByRole("combobox", { name: label, exact: true }).click();
+  await scope.getByRole("listbox", { name: label, exact: true }).getByRole("option", { name: choice, exact: true }).click();
+}
+
+// What a group's ⋯ holds (src/app/groups.tsx; M42): opened, and one of its lines pressed.
+export async function groupOption(page: Page, name: string): Promise<void> {
+  const card = page.getByRole("region", { name: "Group", exact: true });
+  await card.getByRole("button", { name: "Group options", exact: true }).click();
+  await card.getByRole("button", { name, exact: true }).click();
+}
+
+// The box a group's Invite opens (M42).
+export async function openInvite(page: Page): Promise<Locator> {
+  await page.getByRole("region", { name: "Group", exact: true }).getByRole("button", { name: "Invite", exact: true }).click();
+  return page.getByRole("dialog", { name: "Invite players", exact: true });
+}
+
 // Opens a page, the Friends tab unless another is named, and waits until its board channel has joined (Realtime
 // replies ok to the join). Today joins the channel too, for the feed.
 export async function openBoard(page: Page, path = "/friends"): Promise<void> {
