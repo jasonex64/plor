@@ -265,7 +265,7 @@ test("each game's card is a white card with its game's band, and once played the
       return color;
     }, name);
   const cardOf = (region: Locator) => region.locator("[class*='banner']").first();
-  const band = (region: Locator) => region.getByRole("heading", { level: 2, name: /^(Offbeat|Fragments)$/ }).locator("..");
+  const band = (region: Locator) => region.getByRole("heading", { level: 2, name: /^(Speed Dial|Fragments)$/ }).locator("..");
   const score = (region: Locator) => region.locator("[class*='score']").first();
   const fill = (el: Locator) => el.evaluate((e) => getComputedStyle(e).backgroundColor);
   // Before playing: white cards, each with its band.

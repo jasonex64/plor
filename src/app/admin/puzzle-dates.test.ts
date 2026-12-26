@@ -28,7 +28,7 @@ describe("the days the page lists", () => {
 
 describe("tomorrowWarning", () => {
   it("names the games tomorrow lacks, whatever other days hold", () => {
-    expect(tomorrowWarning(puzzles([TODAY, "2027-01-01"], ["2026-12-31"], []))).toEqual({ what: "Tomorrow isn't ready", todo: "No Offbeat, Tilt yet. A missed game picks its own puzzle." });
+    expect(tomorrowWarning(puzzles([TODAY, "2027-01-01"], ["2026-12-31"], []))).toEqual({ what: "Tomorrow isn't ready", todo: "No Speed Dial, Tilt yet. A missed game picks its own puzzle." });
   });
 
   it("is null when tomorrow has every game", () => {

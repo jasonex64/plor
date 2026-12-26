@@ -2,6 +2,8 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
+**2026-12-25, the rename session (cloud, `claude/project-thread-ju5hc4`). A quick fix, no ticket or migration: Offbeat is shown as Speed Dial everywhere (DECISIONS.md, 2026-12-25). Write `GAME.name` (`src/platform/game.ts`) in any new line a player or an admin reads, never either name. Its screen's new look is PR #401's. Waits on the human: the word to merge. Nothing left running.**
+
 **2026-12-25, the old-posts session (cloud, `claude/project-thread-3byl98`). A quick fix, no ticket or migration: comments of any day take reactions (DECISIONS.md, 2026-12-25), and the writing box is 560px wide with a 160px text box. PR #394 touches `src/app/feed.tsx`, `src/app/comments.tsx` and `src/comments/comments.ts` too, so whichever merges second may take a small conflict. In the cloud, the local stack starts with `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`. It merges on the human's "green" (#398). Nothing left running.**
 
 **2026-12-25, the database-space session (cloud, `claude/project-thread-79ukam`). M41 (`docs/milestones/M41-clear-old-answers.md`): 41a is merged (#393) and the old WordNet and Wikidata answers are gone from the live database: plor and riftmate use 165 of 500 MB. 41b, in its own PR with no migration, takes the scripts and files that imported them out of the repo; `npm run base` now loads the researched lists and the dictionary only. Waits on the human: the word to merge 41b. Nothing left running.**
