@@ -107,6 +107,21 @@ async function finishFragments(userId: string) {
   }
 }
 
+// A player's points for Offbeat on last week's Monday, as a run settled after its day.
+async function scoreLastWeek(userId: string, points: number) {
+  const client = await ADMIN.connect();
+  try {
+    await client.query("begin");
+    await client.query("set local session_replication_role = replica");
+    const monday = "date_trunc('week', $2::date::timestamp)::date - 7";
+    await client.query(`insert into private.run (user_id, game_id, puzzle_date) values ($1, 'offbeat', ${monday})`, [userId, today]);
+    await client.query(`insert into private.points_ledger (user_id, game_id, puzzle_date, points, bonus) values ($1, 'offbeat', ${monday}, $3, 0)`, [userId, today, points]);
+    await client.query("commit");
+  } finally {
+    client.release();
+  }
+}
+
 // Plays Offbeat's run on a clock from Today's card to its result, and leaves the player on Today.
 async function finishOffbeat(page: Page) {
   await playToEnd(page);
@@ -328,15 +343,16 @@ test("a board's rows have no outline, and your own row is tinted and bold", asyn
 // M20 20n-6a (inbox #268; answers 90 and 94 to 96): on a board, 1st's avatar wears a small crown and no number, the
 // rest a small number on its corner, 2nd's and 3rd's with two ribbon tails; the drawings are for the eye only and make no
 // row taller. The avatar starts the row, so the place takes no column (human, 2026-12-25: "just put the crown on the pfp
-// area so u save space").
-test("the avatar wears its place on a board: a crown on 1st, a number on the rest, ribbon tails on 2nd and 3rd", async ({ browser }) => {
+// area so u save space"). Players level on points share a place ("make sure ties are accounted for as just the same number").
+test("the avatar wears its place on a board: a crown on 1st, a number on the rest, ribbon tails on 2nd and 3rd, a tie sharing one", async ({ browser }) => {
   const page = await viewer(browser, "bvm", WIDE);
-  for (const name of ["bfm", "bfn", "bfo"]) await friendOf("bvm", name);
+  // Last week's Monday, with the viewer on nothing: 1st, 2nd, two level in 3rd, 5th.
+  for (const [name, points] of [["bfm", 900], ["bfn", 600], ["bfo", 300], ["bfp", 300]] as const) await scoreLastWeek((await friendOf("bvm", name)).id, points);
   await page.goto("/friends");
   const card = page.getByRole("region", { name: "Friends leaderboard", exact: true });
-  await card.getByRole("radiogroup", { name: "Period", exact: true }).getByText("This week", { exact: true }).click();
-  const places = card.getByRole("region", { name: "This week", exact: true }).locator("ol > li");
-  await expect(places).toHaveCount(4);
+  await card.getByRole("radiogroup", { name: "Period", exact: true }).getByText("Last week", { exact: true }).click();
+  const places = card.getByRole("region", { name: "Last week", exact: true }).locator("ol > li");
+  await expect(places).toHaveCount(5);
   const drawn = await places.evaluateAll((rows) =>
     rows.map((li) => {
       const badge = li.querySelector("[data-place]");
@@ -353,12 +369,13 @@ test("the avatar wears its place on a board: a crown on 1st, a number on the res
       };
     }),
   );
-  const height = drawn[3].height;
+  const height = drawn[4].height;
   expect(drawn).toEqual([
     { place: null, crown: true, tails: false, hidden: true, height, indent: 0 },
     { place: "2", crown: false, tails: true, hidden: true, height, indent: 0 },
     { place: "3", crown: false, tails: true, hidden: true, height, indent: 0 },
-    { place: "4", crown: false, tails: false, hidden: true, height, indent: 0 },
+    { place: "3", crown: false, tails: true, hidden: true, height, indent: 0 },
+    { place: "5", crown: false, tails: false, hidden: true, height, indent: 0 },
   ]);
   // The crown shows over the avatar's top and the tails under the number's foot, both inside the row.
   const box = (selector: string) => places.locator(selector).first().boundingBox();
@@ -390,7 +407,8 @@ test("Today says your place in each game you and a friend have finished, and the
   await page.reload();
   const line = strip.getByRole("link");
   await expect(line).toHaveCount(1);
-  await expect(line).toHaveText(new RegExp(`^${SUBSTRINGS.name}: (1st|2nd) of 2$`));
+  // Both finished with no word, so level on 0 points: they share 1st.
+  await expect(line).toHaveText(`${SUBSTRINGS.name}: 1st of 2`);
   await expect(line).toHaveAttribute("href", "/friends?board=substrings");
   // Under the cards, above the feed.
   const [cards, place, feed] = await Promise.all([page.getByRole("group", { name: "Today's games", exact: true }).boundingBox(), strip.boundingBox(), page.getByRole("region", { name: "Feed", exact: true }).boundingBox()]);

@@ -9,7 +9,7 @@
 // (docs/milestones/M16-16e-points-and-boards.md, answers 23, 29 and 33).
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import type { Leaderboard as Board, Day, LeaderboardEntry, OverallBoard, OverallEntry, OverallWeek, TodayBoard, Week } from "@/friends/leaderboard";
-import { ranked } from "@/friends/rank";
+import { placeOf, ranked } from "@/friends/rank";
 import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { GAME, GAMES, OVERALL } from "@/platform/game";
@@ -398,9 +398,9 @@ function OverallStandings({ label, week, average }: { label: string; week: Overa
 function Entries({ entries, places = false }: { entries: LeaderboardEntry[]; places?: boolean }) {
   return (
     <ol className={kit.rows}>
-      {entries.map((e, i) => (
+      {entries.map((e) => (
         <li key={e.username} {...framed(e.you ? `${kit.row} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.board} ${styles.entry}`, e.frame)}>
-          <Placed place={i + 1}>
+          <Placed place={placeOf(entries, e)}>
             <PlayerAvatar name={e.name} username={e.username} me={e.you} />
           </Placed>
           <PlayerName username={e.username} me={e.you} className={`${kit.grow} ${styles.name}`}>

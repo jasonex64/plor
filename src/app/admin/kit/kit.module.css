@@ -11,7 +11,7 @@
   color: var(--muted);
 }
 
-/* The board's place badges: room for the crown above and the tails below, which show outside the badge. */
+/* The board's place badges: room for the crown above and the tails below, which show outside the avatar. */
 .places {
   padding-block: 12px;
   gap: 16px;
