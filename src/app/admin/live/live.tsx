@@ -13,6 +13,7 @@ import kit from "../../kit.module.css";
 import { errorText } from "../../messages";
 import { Line, Skeleton } from "../../skeleton";
 import admin from "../admin.module.css";
+import { Icon } from "../icons";
 import { Table } from "../table";
 import styles from "./live.module.css";
 
@@ -69,7 +70,7 @@ export function LiveGames() {
       </div>
       {/* Stays in sight: a change can be made far down a long list. */}
       {error && (
-        <p role="alert" className={styles.error}>
+        <p role="alert" className={admin.error}>
           {error}
         </p>
       )}
@@ -111,6 +112,7 @@ function Search({ label, value, onChange }: { label: string; value: string; onCh
   return (
     <div className={admin.search}>
       <label className={admin.field}>
+        <Icon name="search" />
         <span className="sr-only">{label}</span>
         <input value={value} placeholder={label} onChange={(e) => onChange(e.target.value)} />
       </label>
@@ -127,7 +129,7 @@ function EditOrRemove({ name, busy, onEdit, onRemove }: { name: string; busy: bo
       {asking ? (
         <>
           <button type="button" className={`${kit.danger} ${admin.button}`} disabled={busy} onClick={onRemove}>
-            Yes, remove{hidden}
+            <Icon name="remove" /> Yes, remove{hidden}
           </button>
           <button type="button" className={admin.button} autoFocus onClick={() => setAsking(false)}>
             Cancel<span className="sr-only"> removing {name}</span>
@@ -136,10 +138,10 @@ function EditOrRemove({ name, busy, onEdit, onRemove }: { name: string; busy: bo
       ) : (
         <>
           <button type="button" className={admin.button} disabled={busy} onClick={onEdit}>
-            Edit{hidden}
+            <Icon name="edit" /> Edit{hidden}
           </button>
           <button type="button" className={admin.button} disabled={busy} onClick={() => setAsking(true)}>
-            Remove…{hidden}
+            <Icon name="remove" /> Remove…{hidden}
           </button>
         </>
       )}
@@ -220,13 +222,13 @@ function Suggestions({ rows, busy, change }: Part<Suggestion>) {
                     {editing !== s.text && (
                       <div className={admin.actions}>
                         <button type="button" className={admin.button} disabled={busy} onClick={() => void change({ action: "add_category", text: s.text, suggestion: s.text })}>
-                          Add<span className="sr-only"> {s.text}</span>
+                          <Icon name="add" /> Add<span className="sr-only"> {s.text}</span>
                         </button>
                         <button type="button" className={admin.button} disabled={busy} onClick={() => setEditing(s.text)}>
-                          Reword<span className="sr-only"> {s.text}</span>
+                          <Icon name="edit" /> Reword<span className="sr-only"> {s.text}</span>
                         </button>
                         <button type="button" className={admin.button} disabled={busy} onClick={() => void change({ action: "dismiss_suggestion", text: s.text })}>
-                          Dismiss<span className="sr-only"> {s.text}</span>
+                          <Icon name="close" /> Dismiss<span className="sr-only"> {s.text}</span>
                         </button>
                       </div>
                     )}
@@ -364,7 +366,7 @@ function Clippings({ rows, busy, change }: Part<ClippingRow>) {
       ) : (
         <div>
           <button type="button" className={admin.button} onClick={() => setEditing(NEW)}>
-            New clipping
+            <Icon name="add" /> New clipping
           </button>
         </div>
       )}

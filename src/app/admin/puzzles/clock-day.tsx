@@ -13,12 +13,11 @@ import type { ClockPick } from "@/content/clock-day";
 import { api } from "@/lib/api-client";
 import { GAME } from "@/platform/game";
 import admin from "../admin.module.css";
+import { Icon } from "../icons";
 import kit from "../../kit.module.css";
 import type { ClockDraftDay } from "./drafts";
 import { GameDay, useSending, type GameDayProps } from "./game-day";
 import styles from "./puzzles.module.css";
-
-const COLUMNS = ["#", "Question", "Change"];
 
 const move = <T,>(items: T[], from: number, to: number): T[] => {
   const out = [...items];
@@ -26,7 +25,8 @@ const move = <T,>(items: T[], from: number, to: number): T[] => {
   return out;
 };
 
-export function ClockDay(props: GameDayProps<DayView, ClockDraftDay>) {
+// onList: opens a question's list.
+export function ClockDay({ onList, ...props }: GameDayProps<DayView, ClockDraftDay> & { onList: (category: string) => void }) {
   const { date, day, draft, held, onDraft } = props;
   const sending = useSending();
   const [editing, setEditing] = useState<number | null>(null);
@@ -64,9 +64,10 @@ export function ClockDay(props: GameDayProps<DayView, ClockDraftDay>) {
         <Rows
           questions={draft.questions}
           unseen={draft.unseen}
+          onList={onList}
           actions={(q, i) => (
-            <div className={admin.actions}>
-              <label className={kit.select}>
+            <>
+              <label className={`${kit.select} ${styles.swap}`}>
                 <span className="sr-only">Swap question {i + 1} for another list</span>
                 <select
                   value=""
@@ -78,7 +79,7 @@ export function ClockDay(props: GameDayProps<DayView, ClockDraftDay>) {
                     .filter((m) => !draft.picks.some((p) => p.category === m.category))
                     .map((m) => (
                       <option key={m.category} value={m.category}>
-                        {m.prompt}, {m.when}{draft.unseen.includes(m.category) ? ", not looked through" : ""}
+                        {m.prompt}, {m.when}{draft.unseen.includes(m.category) ? ", not approved" : ""}
                       </option>
                     ))}
                 </select>
@@ -93,16 +94,8 @@ export function ClockDay(props: GameDayProps<DayView, ClockDraftDay>) {
                   setEditing(editing === i ? null : i);
                 }}
               >
-                Edit wording
+                <Icon name="edit" /> Edit wording
               </button>
-              <div className={styles.moves}>
-                <button type="button" className={admin.button} disabled={sending.busy || i === 0} aria-label={`Move question ${i + 1} up`} onClick={() => reorder(i, i - 1)}>
-                  Up
-                </button>
-                <button type="button" className={admin.button} disabled={sending.busy || i === draft.questions.length - 1} aria-label={`Move question ${i + 1} down`} onClick={() => reorder(i, i + 1)}>
-                  Down
-                </button>
-              </div>
               <button
                 type="button"
                 className={admin.button}
@@ -110,9 +103,21 @@ export function ClockDay(props: GameDayProps<DayView, ClockDraftDay>) {
                 aria-label={`Re-roll the rare examples of question ${i + 1}`}
                 onClick={() => change({ questions: draft.picks.map((p, j) => (j === i ? { ...p, reroll: p.reroll + 1 } : p)) })}
               >
-                Re-roll
+                <Icon name="roll" /> Re-roll
               </button>
-            </div>
+              <button type="button" className={`${admin.button} ${styles.square}`} disabled={sending.busy || i === 0} aria-label={`Move question ${i + 1} up`} onClick={() => reorder(i, i - 1)}>
+                <Icon name="up" />
+              </button>
+              <button
+                type="button"
+                className={`${admin.button} ${styles.square}`}
+                disabled={sending.busy || i === draft.questions.length - 1}
+                aria-label={`Move question ${i + 1} down`}
+                onClick={() => reorder(i, i + 1)}
+              >
+                <Icon name="down" />
+              </button>
+            </>
           )}
           below={(i) => (
             <>
@@ -145,72 +150,61 @@ export function ClockDay(props: GameDayProps<DayView, ClockDraftDay>) {
         />
       )}
       {day && draft && <h4 className={admin.cardTitle}>The approved day</h4>}
-      {day && <Rows questions={day.questions} />}
+      {day && <Rows questions={day.questions} onList={onList} />}
     </GameDay>
   );
 }
 
-// The questions as a table, as the page's other days are: a question's wording and list, its answers by tier, its six rare
-// examples, and what can be done to it when `actions` is given.
+// The questions, each with its wording, its list's answers by tier, its six rare examples, a way into the list and, when `actions` is
+// given, what else can be done to it.
 function Rows({
   questions,
   unseen,
+  onList,
   actions,
   below,
 }: {
   questions: ClockQuestionView[];
   unseen?: string[];
+  onList: (category: string) => void;
   actions?: (q: ClockQuestionView, i: number) => ReactNode;
   below?: (i: number) => ReactNode;
 }) {
-  const columns = actions ? COLUMNS : COLUMNS.slice(0, -1);
   return (
-    <table className={admin.table} role="table">
-      <thead role="rowgroup" className="sr-only-on-phones">
-        <tr role="row">
-          {columns.map((c) => (
-            <th key={c} role="columnheader">
-              {c}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody role="rowgroup">
-        {questions.map((q, i) => (
-          <tr role="row" key={q.category} aria-label={`Question ${i + 1}: ${q.prompt}`}>
-            <td role="cell" className={admin.muted} data-label="#">
-              {i + 1}
-            </td>
-            <td role="cell" className={styles.clockQuestion} data-label="Question">
-              <span className={admin.strong}>{q.prompt}</span>
-              <br />
-              <span className={admin.muted}>any {q.category.replaceAll("_", " ")}</span>
-              {unseen?.includes(q.category) && (
-                <>
-                  {" "}
-                  <span className={`${kit.chip} ${admin.decide}`}>List not looked through</span>
-                </>
-              )}
-              <p className={styles.counts}>
-                {q.common} common, {q.uncommon} uncommon, {q.rare} rare
-              </p>
-              <ul className={styles.examples} aria-label="Rare examples">
-                {q.examples.map((name) => (
-                  <li key={name} className={kit.chip}>
-                    {name}
-                  </li>
-                ))}
-              </ul>
-              {below?.(i)}
-            </td>
-            {actions && (
-              <td role="cell" data-label="Change">
-                {actions(q, i)}
-              </td>
+    <ol className={styles.questions}>
+      {questions.map((q, i) => (
+        <li key={q.category} aria-label={`Question ${i + 1}: ${q.prompt}`} className={styles.question}>
+          <span className={kit.badge} aria-hidden="true">
+            {i + 1}
+          </span>
+          <div className={styles.clockQuestion}>
+            <span className={admin.strong}>{q.prompt}</span>
+            {unseen?.includes(q.category) && (
+              <>
+                {" "}
+                <span className={`${kit.chip} ${admin.decide}`}>List not approved</span>
+              </>
             )}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+            <p className={`${admin.muted} ${styles.counts}`}>
+              {q.common} common, {q.uncommon} uncommon, {q.rare} rare
+            </p>
+            <ul className={styles.examples} aria-label="Rare examples">
+              {q.examples.map((name) => (
+                <li key={name} className={kit.chip}>
+                  {name}
+                </li>
+              ))}
+            </ul>
+            <div className={styles.changes}>
+              <button type="button" className={admin.button} onClick={() => onList(q.category)}>
+                <Icon name="lists" /> Open list<span className="sr-only"> of question {i + 1}</span>
+              </button>
+              {actions?.(q, i)}
+            </div>
+            {below?.(i)}
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }
