@@ -23,7 +23,7 @@ import { CLOCK_STEPS, GAME_2_STEPS, HowToPlay, TILT_STEPS } from "./how-to-play"
 import kit from "./kit.module.css";
 import { LiveGames } from "./live-games";
 import { PAGE_BACK } from "./page-back";
-import { PlaceBadge } from "./place-badge";
+import { Placed } from "./place-badge";
 import { SIGN_IN_HREF } from "./sign-in-open";
 import { FORWARD } from "./slide";
 import { markToPlay } from "./to-play";
@@ -155,8 +155,9 @@ function Friends({ signInOpen }: { signInOpen: boolean }) {
         <ol className={`${kit.rows} ${styles.rows}`}>
           {BOARD.map((row, i) => (
             <li key={row.name} {...framed(`${kit.row} ${kit.board}`, row.frame)}>
-              <PlaceBadge place={i + 1} />
-              <Avatar name={row.name} />
+              <Placed place={i + 1}>
+                <Avatar name={row.name} />
+              </Placed>
               <span className={`${kit.grow} ${styles.name}`}>{row.name}</span>
               <b>{row.points}</b>
               <FrameArt frame={row.frame} />
