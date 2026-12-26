@@ -12,7 +12,7 @@ globalThis.Overthrown = (() => {
     throws: [1, 2, 3],        // words each player throws in a king's 1st, 2nd and later rounds; the longest-standing king counts
     word: 1,                  // a word's damage before upgrades. Damage is also the thrower's points
     crit: [6, 5, 4, 3, 2],    // more for the king's own answer, by the hints about it that were out when it was thrown; the king's bounty on top if they went for one
-    hints: [1, 2, 3],         // hints about a king's answer while the crowd throws, in the king's 1st, 2nd and later rounds: its blanks, then a letter each time
+    hints: [0, 1, 2, 3],      // hints about a king's answer while the crowd throws, in the king's 1st, 2nd, 3rd and later rounds: its blanks, then a letter each time
     stay: [4, 5, 6, 7],       // a king's pay for still standing after their 1st, 2nd, 3rd and later rounds
     throne: 2,                // for taking it by guessing the king's answer
     slayer: 10, bottom: 0.25, // on top, for a player at the bottom; and that share of all players, rounded down but at least one, is the bottom
@@ -240,7 +240,7 @@ globalThis.Overthrown = (() => {
   }
 
   // Hints: the king hides first. Then, while the crowd throws, everyone gets hints about the answer: its blanks, then one more
-  // letter in its place each time, which the king picks. A guess pays less the more hints were out. None on a short list,
+  // letter in its place each time, which the king picks. A guess pays less the more hints were out. None about a new king, on a short list,
   // where the blanks alone would give it away, or in a tall tale, where the king's clue takes their place.
   const hints = (m, k) => (m.strict || m.twist === "tale" ? 0 : by(N.hints, k.reign) + (has(k, "mouth") ? 1 : 0));
   const stages = (m) => Math.max(...m.kings.map((k) => hints(m, k)));   // two kings: their hints come together, and one may have more

@@ -272,11 +272,11 @@ test("double or nothing: the king's whole round pays twice if nobody guesses it 
   }
 });
 
-test("hints: the blanks, then a letter at a time that the king picks; more the longer a king lasts, none on a short list or in a tall tale", () => {
+test("hints: the blanks, then a letter at a time that the king picks; none about a new king and one more each round they last, none on a short list or in a tall tale", () => {
   const m = start(4), [k] = m.kings, count = (reign, more = {}) => { Object.assign(m, { strict: false, twist: null }, more); k.reign = reign; return R.hints(m, k); };
-  assert.deepEqual([0, 1, 2, 5].map((n) => count(n)), [1, 2, 3, 3]);
+  assert.deepEqual([0, 1, 2, 5].map((n) => count(n)), [0, 1, 2, 3]);
   assert.deepEqual([count(5, { strict: true }), count(5, { twist: "tale" })], [0, 0]);
-  count(2);
+  count(3);
   const list = [["sour cream", 0], ["sort crews", 0], ["soup", 0], ["hot dogs", 0]];
   k.answer = 0;
   assert.equal(R.seen(k, list), null);
@@ -290,7 +290,7 @@ test("hints: the blanks, then a letter at a time that the king picks; more the l
   assert.equal(R.hint(m, k, list), false);   // that was the last one
   assert.deepEqual(["sour cream", "sort crews", "soup", "hot dogs"].map((x) => R.matches("____ c____", x)), [true, true, false, false]);
   const tiny = start(4), [q] = tiny.kings;
-  q.reign = 2; q.answer = 0;
+  q.reign = 3; q.answer = 0;
   for (let i = 0; i < 3; i++) R.hint(tiny, q, [["ox", 0]]);
   assert.equal(q.letters.length, 1);   // the last letter is never given away
 });
@@ -298,20 +298,26 @@ test("hints: the blanks, then a letter at a time that the king picks; more the l
 test("a guess pays 6 more before the first hint and 1 less after each, by the hints out when it was thrown", () => {
   const paid = [0, 1, 2, 3, undefined].map((n) => {
     const [m, k] = hid(4, "mango");
-    k.reign = 2;
+    k.reign = 3;
     while (R.hint(m, k, LIST));
     R.land(m, LIST, [{ ...shot(1, "mango"), at: [n] }, { ...shot(2, "coconut"), at: [n] }]);
     assert.equal(m.score[2], 1);   // any other word pays the same all round
     return m.score[1];
   });
   assert.deepEqual(paid, [7, 6, 5, 4, 4]);
+  const two = pair(["mango", "coconut"]), [fresh, old] = two.kings;   // one hint out, but none about the new king
+  old.reign = 1;
+  assert.deepEqual([R.hint(two, fresh, LIST), R.hint(two, old, LIST)], [false, true]);
+  const [p, q] = R.crowd(two);
+  R.land(two, LIST, [{ ...shot(p, "mango"), at: [1] }, { ...shot(q, "coconut"), at: [1] }]);
+  assert.deepEqual([two.score[p], two.score[q]], [7, 6]);
 });
 
 test("a bot's words fit the hints out when it throws them, never the ones to come", () => {
   let early = 0, late = 0;
   for (let seed = 1; seed <= 400; seed++) {
     const [m, k] = hid(4, "clementine", { seed }), B = globalThis.OverthrownBots, all = LIST.map((_, i) => i);
-    k.reign = 2; B.hints(m, LIST);
+    k.reign = 3; B.hints(m, LIST);
     early += B.guess(m, 1, LIST, all, [0]).is[0] === k.answer; late += B.guess(m, 1, LIST, all, [3]).is[0] === k.answer;
   }
   assert.ok(early < 60 && late > 160, `${early} ${late}`);
@@ -541,7 +547,7 @@ test("curses: a new king has none, the most voted card wins, it stays and more p
   assert.deepEqual(k.curses.map((c) => c.id), ["mouth", "hurry"]);
   assert.deepEqual([R.hideSecs(m, k), R.writeSecs(m)], [R.N.hideSecs / 2, R.N.writeSecs]);
   k.answer = at("breadfruit"); m.bounties = BOUNTIES;
-  assert.deepEqual([R.tells(m, k, LIST), R.hints(m, k)], [{}, 4]);   // third round of a reign, and the big mouth's
+  assert.deepEqual([R.tells(m, k, LIST), R.hints(m, k)], [{}, 3]);   // third round of a reign, and the big mouth's
   k.curses = [{ id: "lips" }]; k.perk = "clock";
   assert.deepEqual(R.tells(m, k, LIST), { greedy: [true, false] });
   assert.deepEqual([R.hideSecs(m, k), R.writeSecs(m)], [R.N.hideSecs, R.N.writeSecs / 2]);   // the perk rushes the crowd instead

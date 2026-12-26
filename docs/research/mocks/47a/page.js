@@ -375,7 +375,7 @@ const rules = (i) => m.kings.every((k) => { const x = R.seen(k, list); return x 
 function clueBoard() {
   if (!$("hints")) return;
   const total = R.stages(m), many = m.kings.length > 1;
-  $("hints").innerHTML = m.kings.map((k) => { const x = R.seen(k, list); return x ? `<div>${many ? av(k.p, 34, true) : ""}${boxes(x)}</div>` : ""; }).join("") + (total ? `<p><b>Guess the king for extra: ${reward(stage)}</b>${stage < total ? ` <span>After the next hint: ${reward(stage + 1)}</span>` : ""}</p>` : `<p><b>Guess the king for extra: ${reward(0)}</b>${m.strict ? " No hints this time" : ""}</p>`);
+  $("hints").innerHTML = m.kings.map((k) => { const x = R.seen(k, list); return x ? `<div>${many ? av(k.p, 34, true) : ""}${boxes(x)}</div>` : ""; }).join("") + (total ? `<p><b>Guess the king for extra: ${reward(stage)}</b>${stage < total ? ` <span>After the next hint: ${reward(stage + 1)}</span>` : ""}</p>` : `<p><b>Guess the king for extra: ${reward(0)}</b> <span>${m.strict || m.twist === "tale" ? "No hints this time" : "No hints about a new king"}</span></p>`);
 }
 // The words thought of while the king was hiding, to throw with one tap. The hints cross out what can't be it.
 function jotted(ideas, draft, lock) {
@@ -434,7 +434,7 @@ function giveaway(k, move) {
   move.queue = move.queue.filter((i) => open.includes(i)).slice(0, Math.max(0, left));
   let at = 0;
   $("mine-word").innerHTML = `<div class="shape">${text.split(" ").map((w) => { const out = `<span>${[...w].map((c, j) => { const i = at + j, q = move.queue.indexOf(i); return `<button type="button" class="${k.letters.includes(i) ? "got" : q >= 0 ? "next" : ""}" data-at="${i}"${left > 0 && open.includes(i) ? "" : " disabled"} aria-label="${esc(c)}${q >= 0 ? `, number ${q + 1} in line` : ""}">${esc(c.toUpperCase())}${q >= 0 ? `<small>${q + 1}</small>` : ""}</button>`; }).join("")}</span>`; at += w.length + 1; return out; }).join("")}</div>`;
-  $("given").textContent = !R.hints(m, k) ? (m.twist === "tale" ? "They only get your clue." : "No hints this round.") : left > 0 ? (move.queue.length < left ? "Tap the ones that help them least. Skip it and one is picked for you." : "Picked. They come out one at a time.") : k.hinted ? "That's all they get." : "They'll see how many letters it has, and nothing else.";
+  $("given").textContent = !R.hints(m, k) ? (m.twist === "tale" ? "They only get your clue." : k.reign || m.strict ? "No hints this round." : "No hints in your first round.") : left > 0 ? (move.queue.length < left ? "Tap the ones that help them least. Skip it and one is picked for you." : "Picked. They come out one at a time.") : k.hinted ? "That's all they get." : "They'll see how many letters it has, and nothing else.";
   $("mine-word").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.at, q = move.queue.indexOf(i); if (q >= 0) move.queue.splice(q, 1); else { if (move.queue.length >= left) move.queue.pop(); move.queue.push(i); } giveaway(k, move); }));
 }
 function askClue(k, move) {
@@ -682,7 +682,7 @@ let bans = {};   // the letters each king was shown to be without
 let before = { throws: 1 };   // last round: words thrown, and the longest king with their rounds
 async function news(mineK) {
   const strike = m.twist === "strike", long = [...m.kings].sort((a, b) => b.reign - a.reign)[0];
-  if (mineK && !strike && !seen.has("king")) await moment({ cls: "gold", art: ICONS.crown, title: "You're the king", steps: ["Hide an answer nobody will guess", "They get hints while they throw. You trap one of the bounties", "Survive the round. The longer you last, the more you make"], gate: true });
+  if (mineK && !strike && !seen.has("king")) await moment({ cls: "gold", art: ICONS.crown, title: "You're the king", steps: ["Hide an answer nobody will guess", "No hints in your first round. After that they get one more each round", "Survive the round. The longer you last, the more you make"], gate: true });
   if (mineK && !strike) seen.add("king");
   if (m.twist) await moment({ cls: "twist", art: ICONS[m.twist], kick: m.twist === "last" ? "" : "Twist", title: TWISTS[m.twist].name, steps: TWISTS[m.twist][mineK ? "king" : "crowd"](), gate: true });
   if (m.twist === "auction") await bidding(mineK);
@@ -783,7 +783,7 @@ async function hunt(words, everyone, crowd, mineK) {
     if (tale) mineK.clue = move.clue || B.clue(m, R.clues(m, mineK, list));
   }
   if (tale) for (const k of m.kings) await moment({ cls: "gold", art: av(k.p, 96, true), kick: `${name(k.p)} ${k.p === me ? "say" : "says"}`, title: `"${clueText(k.clue)}"`, small: mineK ? "" : "True, or a lie?", ms: m.kings.length > 1 ? 2600 : 3200 });
-  else { const long = !seen.has("hints"), many = m.kings.length > 1; seen.add("hints"); await moment({ cls: "ammo", art: ICONS.crown, title: mineK ? "They're throwing now" : many ? "The answers are in" : "The answer is in", small: m.strict ? "" : mineK ? R.hints(m, mineK) > 1 ? "They get hints as they go. Pick which letters, and set your trap." : "They get a hint soon. Set your trap." : long ? "Throw your words. Hints keep coming, but guessing early pays more." : "Start throwing", ms: long ? 3400 : 1600 }); }
+  else { const hints = R.stages(m) > 0, long = hints && !seen.has("hints"), many = m.kings.length > 1; if (hints) seen.add("hints"); await moment({ cls: "ammo", art: ICONS.crown, title: mineK ? "They're throwing now" : many ? "The answers are in" : "The answer is in", small: m.strict ? "" : mineK ? !R.hints(m, mineK) ? "No hints in your first round. Set your trap." : R.hints(m, mineK) > 1 ? "They get hints as they go. Pick which letters, and set your trap." : "They get a hint soon. Set your trap." : long ? "Throw your words. Hints keep coming, but guessing early pays more." : hints ? "Start throwing" : "Start throwing. No hints about a new king.", ms: long ? 3400 : 1600 }); }
   const plans = Object.fromEntries(crowd.filter((p) => p !== me).map((p) => [p, B.plan(m, m.throws, kinds[p])]));
   const half = $("word")?.value;   // a word still being typed isn't lost
   if (mineK) askTrap(mineK, move); else if (tale) askCall(draft, ideas); else askThrows(draft, ideas);
@@ -855,17 +855,17 @@ async function tutorial() {
   m.topics = ["pizza_topping", "ice_cream_flavor", "sport", "job"]; m.twists = {};
   $("lobby").hidden = true; $("game").hidden = false; $("stage").innerHTML = ""; $("sheet")?.remove(); $("quit").textContent = "Skip tutorial";
   const [k] = m.kings, king = esc(name(1)), fresh = (bounties) => { tally = m.score.map(() => ({})); said = m.score.map(() => []); R.startRound(m, C.lists); m.bounties = bounties.map((b) => ({ ...b, once: b.pay })); list = C.lists[m.topic]; };
-  // Round 1, in the crowd: the hints are already out, and only the king's answer is taken.
+  // Round 1, in the crowd: a king who has lasted, so the hints are already out, and only the king's answer is taken.
   fresh([{ kind: "start", x: "p", pay: 1 }, { kind: "short", x: 5, pay: 3 }]);
   k.full = 24; k.health = 6;   // low enough that the right answer always takes the crown
   let start = m.score.slice();
   const [mine] = at("pepperoni"), draft = { is: [], calls: [] };
-  R.hide(m, k, list, mine); R.trap(m, k, 1); Object.assign(k, { hinted: 3, letters: [0, 5] }); stage = 3; thrownAt = {};
+  R.hide(m, k, list, mine); R.trap(m, k, 1); Object.assign(k, { reign: 3, hinted: 3, letters: [0, 5] }); stage = 3; thrownAt = {};
   askThrows(draft); draw();
   document.querySelector("#panel form").inert = true;   // nothing to throw until it says so
   await coach(`This is ${king}, the king. ${king} is secretly hiding one answer to a question.`, "#seat1");
   await coach("This is the question. Everyone in the crowd types an answer, and all of them get thrown at the king.", "#panel .ask");
-  await coach("Hints show up here while you throw. The sooner you guess the answer, the more it pays.", "#hints");
+  await coach(`${king} has been king for a while, so you get hints. The sooner you guess the answer, the more it pays.`, "#hints");
   await coach(`This is ${king}'s health. Every word does damage. When it runs out, whoever guessed the answer is the new king.`, "#plate0");
   await coach("Bounties make a word worth more. But the king trapped one of these two, and you don't know which. A trapped word still hits, but it pays the king too.", ".g-bounty");
   const typed = clock(0);
@@ -887,10 +887,10 @@ async function tutorial() {
   start = m.score.slice();
   const move = {}, you = m.kings[0];
   let hid; const trapped = new Promise((ok) => { hid = ok; }), locked = clock(0);
-  askHide(you, move, () => { R.hide(m, you, list, move.answer); R.hint(m, you, list); askTrap(you, move); hid(); }); draw();
+  askHide(you, move, () => { R.hide(m, you, list, move.answer); askTrap(you, move); hid(); }); draw();
   coach("Now you hide an answer. The crowd is guessing, so skip the obvious ones. Type any ice cream flavor.", "#panel form", "");
   await trapped;
-  coach("They only see how many letters it has. Kings who last give away more. Now trap a bounty. Pick the one you think they'll go for. Every word that fits it pays you.", ".traps", "");
+  coach("You're a new king, so they get no hints. They get one more each round you last. Now trap a bounty. Pick the one you think they'll go for. Every word that fits it pays you.", ".traps", "");
   await locked;
   hush();
   R.trap(m, you, move.trap);
@@ -954,7 +954,7 @@ async function match() {
 const HELP = [
   ["crown", "The king hides first", "You write down ideas, then throw them. Most points wins."],
   ["strike", "Every word does damage", "Damage is points. Guessing the king's answer does a lot more."],
-  ["mouth", "Hints", `They come while you throw. A guess is worth ${pt(R.N.crit[0])} before the first one, and less after each.`],
+  ["mouth", "Hints", `None in a king's first round, then one more each round they last, up to 3. A guess is worth ${pt(R.N.crit[0])} before the first one, and less after each.`],
   ["up", "Take the throne", "When the king falls, whoever guessed the answer takes over. If nobody did, last place does."],
   ["gold", "Bounties", "Answers that fit one are worth more."],
   ["trap", "The trap", "A king traps one bounty. Words that fit it pay them."],
