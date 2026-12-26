@@ -4,6 +4,7 @@
 // board, the streak pill and Me's "All games" card (since 14b-15) take the soft tint; a stat's number shrinks to fit a phone (answer 23).
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
+import { short } from "./fits";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 import { RUN, sent, signInAndPick, befriend, openCard, playToEnd, commentBox, postButton } from "./players";
@@ -49,27 +50,6 @@ const shadowed = (page: Page) =>
     const stray = all.filter((el) => !pressable.includes(el)).map((el) => `${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 40)}"`);
     const controls = shown.filter((el) => el.tagName === "BUTTON" || (el.tagName === "A" && /button|primary/.test(String(el.className))));
     return { checked: controls.length, stray };
-  });
-
-// Buttons, links drawn as buttons (button-link.tsx, or the main action's), text fields and selects under 44px tall,
-// counting a raised button's edge below its face: a 40px face on a 4px edge is 44px in all (M20 answer 11).
-const short = (page: Page) =>
-  page.evaluate(() => {
-    const controls = [...document.querySelectorAll("button, a, input, select")].filter((el) => {
-      if (el.getClientRects().length === 0) return false;
-      if (el.tagName === "A") return /button|primary/.test(String(el.className));
-      if (el.tagName === "INPUT") return !["checkbox", "radio", "hidden"].includes((el as HTMLInputElement).type);
-      return true;
-    });
-    const drop = (el: Element) => {
-      const shadow = getComputedStyle(el).boxShadow;
-      return shadow === "none" ? 0 : parseFloat(shadow.replace(/^\w+\([^)]*\)\s*/, "").split(/\s+/)[1]);
-    };
-    const low = controls
-      .map((el) => ({ el, height: el.getBoundingClientRect().height + drop(el) }))
-      .filter(({ height }) => height < 43.5)
-      .map(({ el, height }) => `${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}" ${height}px`);
-    return { measured: controls.length, low };
   });
 
 // Controls each page must show before it's measured: the small kinds that were under 44px before 14b-10a.
