@@ -1,6 +1,6 @@
 # M33 33g — Biggest Fan, after GPT's review of its look
 
-**Status:** in review
+**Status:** done, merged on the human's "yes go ahead and merge" (2026-12-26)
 
 ## Goal
 Make Biggest Fan's hand, played cards and reveal easy to read on a phone, and fill a computer's screen, without changing its look or its rules.

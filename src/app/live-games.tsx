@@ -224,6 +224,8 @@ function ClippingArt() {
         <path d="M48 64L84 62L85 73L49 75Z" fill="#ffe98c" opacity="0.82" />
         <path d="M168 64L200 66L199 76L167 74Z" fill="#ffe98c" opacity="0.82" />
       </g>
+      {/* The pencil, one of the game's eight players (docs/milestones/M36-36d-new-look.md, "The art"). */}
+      <image href="/planted/pencil.webp" x="172" y="2" width="68" height="90" />
     </svg>
   );
 }

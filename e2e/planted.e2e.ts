@@ -1,4 +1,4 @@
-// A Planted match in real browsers (docs/milestones/M36-36b-match.md, Acceptance criteria): four friends make a room,
+// A Planted match in real browsers (docs/milestones/M36-36b-match.md and M36-36d-new-look.md, Acceptance criteria): four friends make a room,
 // set its clock and play a match from Start to its end by pressing what the page offers, three rounds of writing,
 // guessing and reviews that play by themselves; then they play again and nobody touches a thing, and the pages' own
 // clocks take that match to its end. The match's state is read from the database only to know the step and to end a
@@ -243,7 +243,7 @@ test(
               // of each sentence is circled, two in the double plant.
               if (i === 0 && n === 0 && round === 0)
                 await p
-                  .getByRole("button", { name: "That's nonsense" })
+                  .getByRole("button", { name: "Nonsense" })
                   .first()
                   .click();
               else {
@@ -265,9 +265,9 @@ test(
               ).toBeVisible();
             // One kudos a round, given while guessing.
             if (at === 0) {
-              await p.getByRole("button", { name: "★ Kudos" }).first().click();
+              await p.getByRole("button", { name: "Kudos" }).first().click();
               await expect(
-                p.getByRole("button", { name: "★ Kudos given" }),
+                p.getByRole("button", { name: "Kudos", pressed: true }),
               ).toHaveCount(1);
             }
             await button(p, "Lock in my guesses").click();
