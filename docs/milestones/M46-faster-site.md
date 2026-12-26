@@ -1,6 +1,6 @@
 # M46 — A faster site
 
-**Status:** in review (2026-12-26). One migration, `20261226013000_round_examples_index.sql`: one index, one function rewritten inside; removes nothing.
+**Status:** done (merged as #412 and live, 2026-12-26). One migration, `20261226013000_round_examples_index.sql`: one index, one function rewritten inside; removes nothing.
 
 ## Goal
 Pages open at least 20% faster, and a tap on a tab shows its page at once.
