@@ -71,7 +71,14 @@
   font-weight: 400;
   list-style: none;
   transform-origin: top;
+  /* The 6px it slides down as it opens (@keyframes open), so it is measured where it ends. */
+  scroll-margin-bottom: 6px;
   animation: open var(--quick) var(--ease);
+}
+
+.list[data-up] {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 
 @keyframes open {

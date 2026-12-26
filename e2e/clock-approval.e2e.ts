@@ -124,6 +124,11 @@ test("an admin opens a question's list from the day, approves it there, and come
     await page.getByLabel("Part of an answer’s name").fill(before[1].examples[0]);
     const answer = page.getByRole("region", { name: "All answers" }).getByRole("row", { name: new RegExp(`^${before[1].examples[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") });
     await answer.getByRole("combobox").click();
+    // The last row of the page: the whole list still shows, clear of a phone's tab bar.
+    for (const name of ["common", "rare"]) await answer.getByRole("option", { name, exact: true }).click({ trial: true });
+    const list = (await answer.getByRole("listbox").boundingBox())!;
+    const bar = await page.getByRole("navigation", { name: "Main" }).boundingBox();
+    if (page.viewportSize()!.width < 768) expect(list.y + list.height).toBeLessThanOrEqual(bar!.y);
     await answer.getByRole("option", { name: "common", exact: true }).click();
     await expect(answer).toContainText("Was rare");
     await page.getByRole("button", { name: "Back to the puzzles" }).click();

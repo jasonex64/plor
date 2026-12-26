@@ -47,12 +47,16 @@ export function Dropdown<T extends string>({
   const list = useRef<HTMLUListElement>(null);
   useDismiss(open, useCallback(() => setOpen(false), []), root, button);
   // A list wider than its button, opened near the window's right edge, moves left to keep the page's gutter (GUTTER). Opened
-  // low on the screen, the page scrolls until the list shows whole; a long list then scrolls to its choice.
+  // low on the screen, the page scrolls until the list shows whole, clear of a phone's tab bar (globals.css, scroll-padding);
+  // at the page's end, where it can't scroll that far, the list opens above its button. A long list then scrolls to its choice.
   useLayoutEffect(() => {
     if (!open) return;
     const over = list.current!.getBoundingClientRect().right - (document.documentElement.clientWidth - GUTTER);
     if (over > 0) list.current!.style.marginLeft = `${-over}px`;
     list.current!.scrollIntoView({ block: "nearest" });
+    const page = document.documentElement;
+    const end = page.clientHeight - (parseFloat(getComputedStyle(page).scrollPaddingBottom) || 0);
+    if (list.current!.getBoundingClientRect().bottom > end) list.current!.dataset.up = "";
     list.current!.querySelector("[data-at]")?.scrollIntoView({ block: "nearest" });
   }, [open]);
 
