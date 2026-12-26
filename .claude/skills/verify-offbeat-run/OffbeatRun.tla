@@ -8,7 +8,7 @@
 \* FALSE is the run without that lock: the trigger reads at one moment and the row lands at a later one, with only the
 \* primary keys in between. It is kept to show the rules need the lock (it breaks them; SKILL.md, "Run it").
 \*
-\* The clock is never stored: the run ends when the time passes its start plus 20 seconds plus what the accepted
+\* The clock is never stored: the run ends when the time passes its start plus 3 minutes plus what the accepted
 \* answers added. Here that is one flag, clockUp, which only Tick sets: an answer is accepted only before it, and an
 \* accepted answer moves the end later, so the flag stays down.
 \*

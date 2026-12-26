@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { createContext, Suspense, use, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { UNDO_SECONDS } from "@/config/tunables";
 import { createHolder, type Holder, type Toast } from "@/lib/hold";
+import { EmoteText } from "./emotes";
 import { errorText } from "./messages";
 import styles from "./undo.module.css";
 
@@ -86,7 +87,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
             {toast.held && (
               <p key={holds} className={styles.line}>
                 <span>
-                  {toast.held}
+                  <EmoteText text={toast.held} />
                   <span aria-hidden="true"> ·</span>
                 </span>
                 <button type="button" onClick={() => back(holder.undo)}>

@@ -218,30 +218,35 @@ test("from 1200px the game screen's feed column is there from the first paint, n
 
 // The countdown is a row under the prompt: the seconds number with the bar beside it (src/app/countdown-bar.tsx; docs/
 // milestones/M14-14c-9-plain-game-2.md, answers 7b and 10). The timer's text is the number and the words screen readers
-// hear; the bar is for the eye. The number's box holds two digits' room, so the bar keeps its place when the count goes
-// from two digits to one, and the prompt above doesn't move either.
-test("the countdown going from two digits to one doesn't move its row or the prompt", async ({ page }) => {
+// hear; the bar is for the eye. The number's box holds three digits' room, so the bar keeps its place when the count
+// loses a digit, and the prompt above doesn't move either.
+test("the countdown losing a digit doesn't move its row or the prompt", { tag: "@visual" }, async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await signInAndPick(page, "ck");
   await play(page);
   const clock = page.getByRole("timer").filter({ hasText: /seconds left/ });
   const prompt = page.getByRole("heading", { name: "Name an animal", exact: true });
-  await expect(clock).toHaveText(/^\d\d seconds left$/);
+  await expect(clock).toHaveText(/^\d{3} seconds left$/);
   await expectCountdown(page);
   const { track } = countdown(page);
-  const before = { prompt: (await prompt.boundingBox())!, clock: (await clock.boundingBox())!, track: (await track.boundingBox())!, scale: await fillScale(page) };
+  const places = async () => ({ prompt: (await prompt.boundingBox())!, clock: (await clock.boundingBox())!, track: (await track.boundingBox())!, scale: await fillScale(page) });
+  let before = await places();
   // Under the prompt, the number and the bar side by side.
   expect(before.clock.y).toBeGreaterThanOrEqual(before.prompt.y + before.prompt.height - 0.5);
   expect(Math.abs(before.track.y + before.track.height / 2 - (before.clock.y + before.clock.height / 2))).toBeLessThan(before.clock.height);
   expect(before.track.x).toBeGreaterThanOrEqual(before.clock.x + before.clock.width);
-  await page.clock.fastForward("00:12");
-  await expect(clock).toHaveText(/^\d seconds left$/);
-  const after = { prompt: (await prompt.boundingBox())!, clock: (await clock.boundingBox())!, track: (await track.boundingBox())!, scale: await fillScale(page) };
-  for (const part of ["prompt", "clock", "track"] as const)
-    for (const edge of ["x", "y", "width", "height"] as const) expect(Math.abs(after[part][edge] - before[part][edge]), `${part} ${edge}`).toBeLessThan(0.5);
-  // The bar drained as the seconds did.
-  expect(after.scale).toBeLessThan(before.scale);
+  // The clock starts at 180 seconds: 100 on, two digits are left, and 72 more, one.
+  for (const [pass, digits] of [["01:40", /^\d\d seconds left$/], ["01:12", /^\d seconds left$/]] as const) {
+    await page.clock.fastForward(pass);
+    await expect(clock).toHaveText(digits);
+    const after = await places();
+    for (const part of ["prompt", "clock", "track"] as const)
+      for (const edge of ["x", "y", "width", "height"] as const) expect(Math.abs(after[part][edge] - before[part][edge]), `${pass} ${part} ${edge}`).toBeLessThan(0.5);
+    // The bar drained as the seconds did.
+    expect(after.scale).toBeLessThan(before.scale);
+    before = after;
+  }
 });
 
 test("a long name on a board row is cut at the default text size, and shown whole with the points under it at 200%", async ({ page }) => {
@@ -386,8 +391,8 @@ test("after a time-up away from the game, Me reads its numbers again", async ({ 
   page.on("request", (r) => {
     if (new URL(r.url()).pathname === "/api/me") reads++;
   });
-  // Past the question's 20 seconds on this page's clock: the clock bar's time-up (its own words are shell.e2e.ts's to
+  // Past the clock's 3 minutes on this page's clock: the clock bar's time-up (its own words are shell.e2e.ts's to
   // check; the server, on its real clock, may still give the question seconds when the bar reads the run again).
-  await page.clock.fastForward("00:25");
+  await page.clock.fastForward("03:05");
   await expect.poll(() => reads).toBeGreaterThanOrEqual(1);
 });
