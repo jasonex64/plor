@@ -6,27 +6,18 @@
 // listed as a station. The wrapper marks the screen with data-look="radio" and carries the look's colours and font (radio.module.css);
 // inside it the kit's pieces draw in the look's colours, as in the other looks. The start card and the result still wear
 // the sticker album (src/app/album.tsx) until they are drawn in this look.
-import localFont from "next/font/local";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Tier } from "@/content/puzzle";
 import type { AlbumStep } from "./album-step";
 import { TIER_WORD } from "./clock-text";
+import { lilitaOneRadio } from "./look-fonts";
 import styles from "./radio.module.css";
-
-// The look's display font, Lilita One (SOURCES.md, Google Fonts), the file Tilt's look uses, asked for only once a
-// question is on the screen (`preload: false`; src/app/doodle.tsx says why).
-const lilitaOne = localFont({
-  src: "./fonts/LilitaOne-latin.woff2",
-  weight: "400",
-  variable: "--font-radio",
-  preload: false,
-});
 
 // The look covers the window, as the play frame inside it does. step: how many of the set's signal lamps the run's
 // points have lit (src/app/album-step.ts), which the lamps and the tests read.
 export function Radio({ step, children }: { step: AlbumStep; children: ReactNode }) {
   return (
-    <div data-look="radio" data-step={step} className={`${lilitaOne.variable} ${styles.look}`}>
+    <div data-look="radio" data-step={step} className={`${lilitaOneRadio.variable} ${styles.look}`}>
       {children}
     </div>
   );

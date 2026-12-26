@@ -5,7 +5,6 @@
 // the player, so it is the same signed in and signed out. The page and the join card are the kit's own (docs/DESIGN.md,
 // "A calm frame, loud moments"); only a game's tile is a moment, its Play too (the human, 2026-12-25: "the play button
 // clashes with the game card, they can be different and look according to the style of the card itself").
-import localFont from "next/font/local";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
@@ -13,15 +12,12 @@ import { LIVE_CODE_LENGTH, LIVE_MIN_PLAYERS, LIVE_SEATS, PLANTED_MIN_PLAYERS } f
 import kit from "./kit.module.css";
 import { INK, SHEET, crayonEdge, crayonWax, outlinePaths, rng, smoothOpen, type Point } from "./live/crayon-lines";
 import { GAME_NAME } from "./live/name";
-import { FONTS as PLANTED_FONTS, Ransom } from "./live/planted/look";
+import { Ransom } from "./live/planted/look";
 import { PLANTED_NAME } from "./live/planted/name";
 import { cleanCode } from "./live/rooms";
+import { PLANTED, gochiHandTile } from "./look-fonts";
 import { FORWARD } from "./slide";
 import styles from "./live-games.module.css";
-
-// The live rooms' display font (src/app/live/crayon.tsx, --disp), for a tile's name: the file Offbeat's album and the
-// rooms load already, with `preload: false` as they do, so only a page that draws the name fetches it.
-const gochiHand = localFont({ src: "./fonts/GochiHand-latin.woff2", weight: "400", variable: "--font-live-tile", preload: false });
 
 // The live games, in the page's order. A tile's one line is short (the human, 2026-12-24: "there's too much text on it");
 // what Biggest Fan is comes from docs/milestones/M33-favorites-live-game.md ("they win tricks by knowing each other").
@@ -37,7 +33,7 @@ const LIVE_GAMES: LiveGame[] = [
     href: "/live/biggest-fan",
     art: <FanArt />,
     face: <CrayonFace />,
-    look: `${styles.crayon} ${gochiHand.variable}`,
+    look: `${styles.crayon} ${gochiHandTile.variable}`,
   },
   {
     name: PLANTED_NAME,
@@ -46,7 +42,7 @@ const LIVE_GAMES: LiveGame[] = [
     players: `${PLANTED_MIN_PLAYERS} to ${LIVE_SEATS} players`,
     href: "/live/planted",
     art: <ClippingArt />,
-    look: `${styles.newsroom} ${PLANTED_FONTS}`,
+    look: `${styles.newsroom} ${PLANTED}`,
   },
 ];
 

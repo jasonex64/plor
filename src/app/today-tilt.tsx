@@ -4,7 +4,7 @@
 import type { LetterValuesRun } from "@/game/letter-values-state";
 import { LETTER_VALUES } from "@/platform/game";
 import { ButtonLink } from "./button-link";
-import { Banner, BigScore, Facts, ResetCountdown } from "./game";
+import { Banner, BigScore, Facts, ResetCountdown } from "./banner";
 import styles from "./game.module.css";
 import { HowToPlay, TILT_STEPS } from "./how-to-play";
 import kit from "./kit.module.css";

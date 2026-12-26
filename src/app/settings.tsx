@@ -14,7 +14,7 @@
 // item 26).
 import { useBackdropClose } from "./backdrop";
 import { ButtonLink } from "./button-link";
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Friend } from "@/friends/friends";
 import type { Profile, Settings, Theme } from "@/lib/profile";
 import { SCHEMES } from "@/lib/schemes";
@@ -27,15 +27,13 @@ import { applyTheme } from "./theme";
 import { useUndo } from "./undo";
 
 export function SettingsSheet({
-  dialog,
   opens,
   profile,
   onChanged,
   onSettings,
   onSignedOut,
 }: {
-  dialog: RefObject<HTMLDialogElement | null>;
-  // How many times the sheet has opened (src/app/shell.tsx): the blocked list is read at each.
+  // How many times the sheet has been asked for (src/app/shell.tsx): it opens, and the blocked list is read, at each.
   opens: number;
   profile: Profile;
   // The username or display name changed: the profile is read again.
@@ -43,6 +41,8 @@ export function SettingsSheet({
   onSettings: (settings: Settings) => void;
   onSignedOut: () => void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => dialog.current!.showModal(), [opens]);
   const close = () => dialog.current?.close();
   // Leaving the account closes the sheet first, so no modal dialog is left in the top layer.
   const signedOut = () => {
@@ -80,17 +80,17 @@ export function SettingsSheet({
         <Preferences settings={profile.settings} onSettings={onSettings} />
         <div>
           <Row title="About Plor" line="What it is, and its credits.">
-            <ButtonLink href="/about" onClick={close}>
+            <ButtonLink href="/about" prefetch={false} onClick={close}>
               Open<span className="sr-only"> About Plor</span>
             </ButtonLink>
           </Row>
           <Row title="Privacy policy" line="How your data is used.">
-            <ButtonLink href="/privacy" onClick={close}>
+            <ButtonLink href="/privacy" prefetch={false} onClick={close}>
               Open<span className="sr-only"> Privacy policy</span>
             </ButtonLink>
           </Row>
         </div>
-        {opens > 0 && <Blocked key={opens} />}
+        <Blocked key={opens} />
         <div className={styles.end}>
           <SignOut onSignedOut={signedOut} />
           <DeleteAccount key={closings} username={profile.username} onDeleted={signedOut} />

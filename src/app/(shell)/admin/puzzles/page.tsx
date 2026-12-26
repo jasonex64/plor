@@ -1,4 +1,5 @@
-import { AdminTab, Signed } from "../../../home";
+import { Signed } from "../../../home";
+import { AdminTab } from "../../../tabs/admin";
 
 // Puzzle entry (docs/milestones/M06-puzzle-entry.md). In the admin area of Plor's shell
 // (docs/milestones/M14-14b-2b-2-admin-build.md). The page itself shows

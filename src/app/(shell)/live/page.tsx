@@ -1,5 +1,6 @@
 import { ButtonLink } from "../../button-link";
-import { FriendsInRooms, Signed } from "../../home";
+import { Signed } from "../../home";
+import { FriendsInRooms } from "../../tabs/live";
 import { LiveGames } from "../../live-games";
 import { MissionsLink } from "../../missions";
 import { Slide } from "../../slide";

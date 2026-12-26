@@ -1,4 +1,5 @@
-import { FriendsTab, Signed } from "../../home";
+import { Signed } from "../../home";
+import { FriendsTab } from "../../tabs/friends";
 import { Slide } from "../../slide";
 
 // The Friends tab: the live board and the friends leaderboard (docs/milestones/M14-14a-1-shell.md). Signed out, it

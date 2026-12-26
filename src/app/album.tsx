@@ -7,23 +7,11 @@
 // dark by the theme's color-scheme; inside it the kit's pieces draw in the look's colours, as they read the same slots.
 // Everything drawn here is for the eye only: aria-hidden, and each free-standing piece marked data-album, so a test can
 // hold them clear of what the player reads and presses (e2e/offbeat-look.e2e.ts).
-import localFont from "next/font/local";
 import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import type { Tier } from "@/content/puzzle";
 import type { AlbumStep } from "./album-step";
+import { gochiHand } from "./look-fonts";
 import styles from "./album.module.css";
-
-// The look's display font, Gochi Hand (DECISIONS.md, 2026-11-28; SOURCES.md, Google Fonts), a file in the repo with its
-// OFL licence beside it, loaded as Fragments' Caveat Brush is (src/app/doodle.tsx): here, not in the layout ("Fonts are
-// scoped to the component they're used in", node_modules/next/dist/docs/01-app/01-getting-started/13-fonts.md), and with
-// `preload: false` (docs/01-app/03-api-reference/02-components/font.md, `preload`), so no page asks for the file ahead of
-// time and the browser fetches it only once an Offbeat screen draws text in it.
-const gochiHand = localFont({
-  src: "./fonts/GochiHand-latin.woff2",
-  weight: "400",
-  variable: "--font-album",
-  preload: false,
-});
 
 // How far the page is dressed up. The album is on the start card and the result only, where the step never changes while
 // the player watches, so everything is simply there: play has its own look (src/app/radio.tsx;
@@ -183,7 +171,7 @@ export function Samples() {
   );
 }
 
-// The game's band on its card on Today and the front page (src/app/game.tsx, Band; 20o-3): the class that gives the band
+// The game's band on its card on Today and the front page (src/app/banner.tsx, Band; 20o-3): the class that gives the band
 // the look's colours and none of the theme's slots, and its two stickers, an Uncommon one at the left end and a Rare one
 // at the right, sized as the row's are (docs/research/mocks/20m-3/e3-fancier-page-and-stickers.html, DIM), each centred
 // 24px in from its end and halfway down, tilted as the start card's samples are.

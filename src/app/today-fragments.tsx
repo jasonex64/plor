@@ -7,7 +7,7 @@
 import type { SubstringRun } from "@/game/substring-state";
 import { SUBSTRINGS } from "@/platform/game";
 import { ButtonLink } from "./button-link";
-import { Banner, BigScore, Facts, ResetCountdown } from "./game";
+import { Banner, BigScore, Facts, ResetCountdown } from "./banner";
 import styles from "./game.module.css";
 import { GAME_2_STEPS, HowToPlay } from "./how-to-play";
 import kit from "./kit.module.css";

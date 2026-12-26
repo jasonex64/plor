@@ -11,7 +11,7 @@
 // comment takes a reaction (the human, 2026-12-25).
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { FeedItem, FeedPage } from "@/comments/feed-page";
-import { api } from "@/lib/api-client";
+import { api, lastRead } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { choose } from "@/reactions/choose";
 import type { Emoji } from "@/reactions/reactions";
@@ -61,7 +61,7 @@ function beyond(feed: HTMLElement, forward: boolean): HTMLElement | null {
 // from then on. nudge: a count that goes up when comments or reactions changed, from the player's own
 // Realtime topic (M08 8d; src/app/board-channel.ts): the first page is read again and merged into what is loaded.
 export function Feed({ username, name, runOver, nudge }: { username: string; name: string; runOver: boolean; nudge: number }) {
-  const [feed, setFeed] = useState<FeedPage | null>(null);
+  const [feed, setFeed] = useState<FeedPage | null>(() => lastRead<{ feed: FeedPage }>("/api/feed/items")?.feed ?? null);
   const [shown, showChange] = useHeldChanges(feed, changed);
   const [adding, setAdding] = useState(false);
   // The newest item when the feed first loaded ("" if it held none): a comment after it popped in, as in a thread

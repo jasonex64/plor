@@ -10,7 +10,7 @@
 // pop-up over the page (docs/milestones/M34-dabloons.md; src/app/dabloons.tsx).
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Suspense, lazy, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import type { ClockState } from "@/game/clock-state";
 import type { Profile, Settings } from "@/lib/profile";
@@ -22,7 +22,6 @@ import { useCountdown } from "./countdown";
 import { errorText } from "./messages";
 import { useMinWidth } from "./min-width";
 import { RankFlower, rankFor } from "./ranks";
-import { SettingsSheet } from "./settings";
 import { CountUp } from "./count-up";
 import { Coin, DabloonPopup, useDabloons } from "./dabloons";
 import { useNew } from "./shown";
@@ -31,7 +30,13 @@ import styles from "./shell.module.css";
 import { Logo } from "./logo";
 import { GAME, LETTER_VALUES, SUBSTRINGS } from "@/platform/game";
 import { FORWARD } from "./slide";
+import { applyTheme } from "./theme";
 import { markToPlay } from "./to-play";
+
+// The sheet's code, with its 80 colour schemes, comes when the browser is next idle, so the gear opens it at once and no page waits
+// for it (docs/milestones/M46-faster-site.md).
+const settingsCode = () => import("./settings").then((m) => ({ default: m.SettingsSheet }));
+const SettingsSheet = lazy(settingsCode);
 
 const icon = (children: ReactNode) => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -340,13 +345,19 @@ export function Shell({ lost, admin, profile, streak, requests, groupInvites, ro
   const nav = useRef<HTMLElement>(null);
   useSlideTaps(nav);
   const dabloons = useDabloons(dabloonChanges);
-  const dialog = useRef<HTMLDialogElement>(null);
-  // Counts the times the sheet opened: its blocked list is read then, not on every page (M17 17a).
+  // Counts the times the sheet opened: it is drawn from the first, and its blocked list is read at each, not on every page (M17 17a).
   const [opens, setOpens] = useState(0);
-  const open = () => {
-    setOpens((n) => n + 1);
-    dialog.current?.showModal();
-  };
+  const open = () => setOpens((n) => n + 1);
+  useEffect(() => {
+    // Safari has no requestIdleCallback; there the next task will do.
+    const soon = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 0));
+    soon(() => void settingsCode());
+  }, []);
+  // The account's theme, until the sheet is there to apply the one it shows, which may still be saving (src/app/settings.tsx).
+  const { theme } = profile.settings;
+  useLayoutEffect(() => {
+    if (opens === 0) applyTheme(theme);
+  }, [opens, theme]);
   const bars = createPortal(
     <>
       {/* Anchored while a detail page slides (globals.css; M14 14b-6e), as are the tab bar and the clock bar: named
@@ -402,7 +413,11 @@ export function Shell({ lost, admin, profile, streak, requests, groupInvites, ro
           Settings
         </button>
       </nav>
-      <SettingsSheet dialog={dialog} opens={opens} profile={profile} onChanged={onChanged} onSettings={onSettings} onSignedOut={onSignedOut} />
+      {opens > 0 && (
+        <Suspense fallback={null}>
+          <SettingsSheet opens={opens} profile={profile} onChanged={onChanged} onSettings={onSettings} onSignedOut={onSignedOut} />
+        </Suspense>
+      )}
       <DabloonPopup payments={dabloons.payments} onLanded={dabloons.landed} onError={dabloons.failed} />
     </>,
     document.body,

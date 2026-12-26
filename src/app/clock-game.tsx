@@ -17,8 +17,7 @@ import { api, ApiError } from "@/lib/api-client";
 import { Album, Doodle, Samples, StickerRow } from "./album";
 import { albumStep, type AlbumStep } from "./album-step";
 import { GuestPeek } from "./guest-peek";
-import { ButtonLink } from "./button-link";
-import { Banner, BigScore, Facts, pointsText, ResetCountdown } from "./game";
+import { Banner, BigScore, Facts, pointsText, ResetCountdown } from "./banner";
 import { Countdown } from "./countdown-bar";
 import { answersText, addedText, TIER_WORD } from "./clock-text";
 import { CLOCK_STEPS, HowToPlay } from "./how-to-play";
@@ -27,8 +26,8 @@ import { Lamps, PAGE, Radio, RadioSet, station } from "./radio";
 import { ShareResult } from "./share";
 import { errorText } from "./messages";
 import { startBody, runRoutes, type RunFamily } from "./run-routes";
-import { BACK, FORWARD } from "./slide";
-import { markToPlay, spendToPlay } from "./to-play";
+import { BACK } from "./slide";
+import { spendToPlay } from "./to-play";
 import styles from "./clock-game.module.css";
 import game from "./game.module.css";
 import kit from "./kit.module.css";
@@ -399,40 +398,5 @@ function Missed({ question }: { question: MissedQuestion }) {
       </ul>
       {question.more > 0 && <span className={game.small}>and {question.more} more</span>}
     </div>
-  );
-}
-
-// Today's card for a day on a clock: Play before the run, Continue in it, the points after.
-export function ClockTodayBanner({ run, main }: { run: ClockState; main: boolean }) {
-  const play = main ? `${kit.primary} ${game.play}` : game.play;
-  return (
-    <Banner date={run.date}>
-      {run.status === "not_started" && (
-        <>
-          <Facts facts={[`${run.total} questions`, "One clock"]} />
-          <ButtonLink href="/play" transitionTypes={FORWARD} className={play}>
-            Play
-          </ButtonLink>
-        </>
-      )}
-      {run.status === "in_progress" && (
-        <>
-          <Facts facts={["Your run is still going"]} />
-          <ButtonLink href="/play" transitionTypes={FORWARD} className={play} onClick={markToPlay}>
-            Continue
-          </ButtonLink>
-        </>
-      )}
-      {run.status === "over" && (
-        <>
-          <BigScore points={run.points} />
-          <Facts facts={[answersText(run.answers.length)]} />
-          <ButtonLink href="/play" transitionTypes={FORWARD} className={game.play}>
-            Result
-          </ButtonLink>
-          <ResetCountdown label="Next puzzle in" msToReset={run.msToReset} />
-        </>
-      )}
-    </Banner>
   );
 }

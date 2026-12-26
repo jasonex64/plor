@@ -19,7 +19,7 @@ import { CutPaper, PAGE, Pieces, Scraps } from "./cut-paper";
 import { Doodle, Drawing } from "./doodle";
 import { GAME_2_STEPS, HowToPlay } from "./how-to-play";
 import kit from "./kit.module.css";
-import { Band, BigScore } from "./game";
+import { Band, BigScore } from "./banner";
 import { gameColour } from "./game-colour";
 import { errorText, PAUSED_NOTE } from "./messages";
 import { ordinal } from "./ordinal";

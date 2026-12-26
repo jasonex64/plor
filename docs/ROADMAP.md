@@ -108,6 +108,7 @@ Status: `planned` → `in progress` → `in review` → `done`. The table is in 
 | M42 | Plor's own drop-downs, and a tidier group page | Every drop-down opens Plor's own menu instead of the device's, and a group's page leads with its name, its people and Invite (human, 2026-12-25: "I think we should have our own drop-down menus. Have that be a thing everywhere"; "the group page is a bit ugly") | done (2026-12-25, #396; layout A, the human's pick); no migration | `docs/milestones/M42-menus-and-group-page.md` |
 | M43 | A faster admin area | An admin approves several Offbeat lists at once without opening them, opens a day's list from the day, and tries an answer by the game's own rule (human, 2026-12-25: "I should be able to just click approve without having to open the list") | done (2026-12-25, #407); one migration, `20261226010000`, and a security change (one read-only function) | `docs/milestones/M43-faster-admin.md` |
 | M44 | Offbeat and Fragments fill the screen | Both games' play screens are 430px columns on any window; they are rebuilt to fill it around one big thing that reacts to play, as Tilt's board does (human, 2026-12-25) | 44a done (PR 401): a playable mock, from which the human picked Speed Dial as a radio and Fragments as cut paper (2026-12-25, "yes"). 44b, Fragments in play as cut paper, done (PR 414); 44c, Speed Dial in play as the radio, built and in review in its own PR. After them: the start cards, results and Today's cards in the new looks | `docs/milestones/M44-bigger-game-screens.md` |
+| M46 | A faster site | Pages open at least 20% faster and tabs show at once (human, 2026-12-25: "find out what's bottlenecking the site from running faster. And we can kind of try and optimize that so everything feels buttery smooth") | in review (2026-12-26): pages open 22% faster on average on a phone and 12 to 17% on a computer, and a tab gone back to shows in 0.1 to 0.2 seconds; one migration, `20261226013000` (one index, one function rewritten inside, removes nothing) | `docs/milestones/M46-faster-site.md` |
 
 Tickets get written when their milestone comes up, so they don't go stale.
 
@@ -164,6 +165,15 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] `src/app/album-step.ts` and `ALBUM_STEP_POINTS`'s comment (`src/config/tunables.ts`) still say the steps only dress the album's page; they light the radio's lamps too.
 - [ ] The radio's teal `#63cdb6` and red `#ff5c3c` are written in `radio.tsx` (the canvas line), `radio.module.css` and `clock-game.module.css`, and `#ff9d87` in `clock-game.module.css`, not once as the looks' colours are meant to be.
 - [ ] `e2e/offbeat-look.e2e.ts` counts two fonts for the game's screens but not that the radio's waits for play.
+
+**From M46** (2026-12-26)
+- [ ] Live's first tap takes 0.7 s on a phone, before M46 and after: probably the five game fonts its names bring, which the page change waits for. Not confirmed.
+- [ ] If the settings sheet's or the friends column's code fails to download (offline, or an old page after a deploy), opening it breaks the page until a reload; not tried (`src/app/shell.tsx`, `src/app/home.tsx`).
+- [ ] A shop or collection button pressed before the page's own read is back could be drawn over by that older read (`src/app/shop.tsx`, `src/app/collection.tsx`).
+- [ ] The group page still starts from its placeholders when it is opened again (`src/app/groups.tsx`); left out while #396 changed it.
+- [ ] The word check in an admin's test run of Fragments (`private.judge_test_word`) still reads the whole dictionary for its example words.
+- [ ] 80 colour schemes' colours (`src/app/schemes.css`, 33 KB before compression) load on every page, and a player uses one.
+- [ ] The signed-out front page's code, How to play included, is in Today's for signed-in players.
 
 **From M44 44b's review** (2026-12-26)
 - [ ] In Fragments' play screen the "needs dk" tag is read by a screen reader even while the word holds the letters, and the bonus piece's "+120" appears with no announcement (`src/app/substrings.tsx`, `Round`, `Bonus`).

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { PlayerTab, Signed } from "../../../home";
+import { Signed } from "../../../home";
+import { PlayerTab } from "../../../tabs/player";
 import { PageSkeleton } from "../../../skeleton";
 import { Slide } from "../../../slide";
 

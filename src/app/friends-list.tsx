@@ -9,7 +9,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Friend, ListedFriend } from "@/friends/friends";
-import { api } from "@/lib/api-client";
+import { api, lastRead } from "@/lib/api-client";
 import { Fold } from "./fold";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
@@ -30,7 +30,7 @@ export const blockQuestion = (name: string) =>
 // onRequestsChanged: a change was made here, so the Friends tab's count and the live board are read again
 // (src/app/home.tsx).
 export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => void }) {
-  const [lists, setLists] = useState<Lists | null>(null);
+  const [lists, setLists] = useState<Lists | null>(() => lastRead<Lists>("/api/friends"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [find, setFind] = useState("");

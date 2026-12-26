@@ -14,6 +14,7 @@ import {
   Fragment,
   Suspense,
   createContext,
+  lazy,
   use,
   useCallback,
   useEffect,
@@ -26,38 +27,16 @@ import { createPortal } from "react-dom";
 import { LIVE_GONE_SECONDS } from "@/config/tunables";
 import { INVITE_CODE } from "@/friends/invite-code";
 import { api } from "@/lib/api-client";
-import type { ClockState } from "@/game/clock-state";
+import { dropEarly } from "@/lib/early";
 import type { Profile } from "@/lib/profile";
-import { AdminArea, type AdminPage } from "./admin/admin-area";
-import { Board } from "./board";
 import { ButtonLink } from "./button-link";
-import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
-import { Feed } from "./feed";
-import { FriendsList } from "./friends-list";
-import { FrontPage } from "./front-page";
-import { GroupPage, Groups } from "./groups";
-import { PlaceStrip } from "./place-strip";
-import { PlayerPage } from "./player";
-import { Leaderboard, LeaderboardCard } from "./leaderboard";
-import { MeStats } from "./me";
 import { useMinWidth } from "./min-width";
 import { errorText, messageForRedirect } from "./messages";
-import { LiveStatus } from "./live-status";
-import { FragmentsScreen } from "./fragments";
-import { TiltScreen } from "./tilt";
-import { OffbeatScreen } from "./offbeat";
-import { SideColumn } from "./side-column";
-import { TodayCards } from "./today-cards";
-import { signInOpen } from "./sign-in-open";
 import { LoadingStatus, PageSkeleton } from "./skeleton";
-import { StreakRanks } from "./streak";
 import { markSignedIn } from "./signed-in";
 import { applyTheme } from "./theme";
-import { ClockBar, MeAdminLink, Shell } from "./shell";
-import { ShopScreen } from "./shop";
-import styles from "./today.module.css";
+import { ClockBar, Shell } from "./shell";
 import { UndoProvider } from "./undo";
-import { LiveFriends } from "./live-friends";
 import { useWhileVisible } from "./while-visible";
 import { BACK } from "./slide";
 import { PAGE_BACK } from "./page-back";
@@ -76,7 +55,7 @@ type Me =
 type Player = Extract<Me, { streak: number }>;
 
 // The player's name as their comments show it: the display name, or the username without one (src/comments/comments.ts).
-function nameOf(player: Player): string {
+export function nameOf(player: Player): string {
   return player.displayName ?? player.username;
 }
 
@@ -93,6 +72,13 @@ function feedBeside(path: string, lost: boolean): boolean {
 // path (M07 7b; M10 10b).
 const PENDING_INVITE = "plor.pendingInvite";
 const INVITE_PATH = /^\/g\/(.+)$/;
+
+// The feed's column is only on a wide window, so a phone never fetches its code; a wide one fetches it as this file runs, not once
+// the column is drawn (docs/milestones/M46-faster-site.md).
+const FEED_COLUMN_PX = 1200; // docs/milestones/M14-14b-2b-1-shell.md, criterion 2
+const feedCode = () => import("./friends-feed").then((m) => ({ default: m.FriendsFeed }));
+const FriendsFeed = lazy(feedCode);
+if (globalThis.window?.matchMedia(`(min-width: ${FEED_COLUMN_PX}px)`).matches) void feedCode();
 
 // How often a page that can be seen asks how many live rooms the player is asked into: whoever sent an invite counts as
 // gone after as long (docs/milestones/M33-33f-friends-in-live.md, Numbers).
@@ -115,14 +101,14 @@ type FrameState = {
 };
 const FrameContext = createContext<FrameState | null>(null);
 
-function useFrame(): FrameState {
+export function useFrame(): FrameState {
   const frame = use(FrameContext);
   if (!frame) throw new Error("a player page rendered outside the frame (src/app/(shell)/layout.tsx)");
   return frame;
 }
 
 // For the sections inside Signed, which renders them only for a player with a username.
-function usePlayer(): { player: Player; timeUps: number; reloadStreak: () => void; requestsChanged: () => void; dabloonsSpent: () => void; invitesChanged: () => void } {
+export function usePlayer(): { player: Player; timeUps: number; reloadStreak: () => void; requestsChanged: () => void; dabloonsSpent: () => void; invitesChanged: () => void } {
   const { me, timeUps, reloadStreak, requestsChanged, dabloonsSpent, invitesChanged } = useFrame();
   if (!me?.signedIn || me.username === null) throw new Error("a player section rendered outside Signed");
   return { player: me, timeUps, reloadStreak, requestsChanged, dabloonsSpent, invitesChanged };
@@ -171,8 +157,8 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
     api<Me>("/api/profile", { method: "GET" }).then(read, (err) => setStreakError(errorText(err)));
   }, [read]);
   // Signed out, or before a username, no theme is picked, and this browser's copy is cleared (the copy itself is
-  // re-applied on every page by KeepTheme, src/app/keep-theme.tsx). Signed in, the settings sheet, which the shell
-  // always holds, applies the theme it shows: the account's, or the one being saved, so a profile reload or another
+  // re-applied on every page by KeepTheme, src/app/keep-theme.tsx). Signed in, the shell, then the settings sheet
+  // once it has been opened, applies the theme it shows: the account's, or the one being saved, so a profile reload or another
   // setting's reply landing mid-save doesn't put the page back (docs/milestones/M14-14b-2c-review-items.md, item 33).
   const accountTheme = me?.signedIn === true && me.username !== null;
   useLayoutEffect(() => {
@@ -188,6 +174,10 @@ export function Frame({ children, lost = false }: { children: ReactNode; lost?: 
   // The sign-in mark, from the profile once it's read (src/app/signed-in.ts).
   useLayoutEffect(() => {
     if (me) markSignedIn(me.signedIn);
+  }, [me]);
+  // The page's parts, whose effects run before this one, have taken what was read for them (src/lib/early.ts).
+  useEffect(() => {
+    if (me) dropEarly();
   }, [me]);
 
   const player = me?.signedIn && me.username !== null ? me : null;
@@ -252,7 +242,7 @@ function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requ
   const path = usePathname();
   const router = useRouter();
   // From 1200px the other player pages show the friends feed in the right column (FriendsFeed).
-  const feedColumn = useMinWidth(1200);
+  const feedColumn = useMinWidth(FEED_COLUMN_PX);
   // Back from Google with an invite pending: go back to its page. On an invite page the remembered one is spent, so
   // a code kept for a Google round trip that was cancelled doesn't send the player back here from the next visit to
   // "/". Storage that can't be read holds nothing, because the write before leaving for Google would have failed and
@@ -311,7 +301,11 @@ function FrameParts({ lost, signedIn, player, timeUp, timeUps, streakError, requ
       {/* Away from the game screen, a question left in play keeps its clock in view (M14 L18). */}
       {path !== GAME.path && <ClockBar onTimeUp={timeUp} />}
       {streakError && <p role="alert">{streakError}</p>}
-      {feedBeside(path, lost) && feedColumn && <FriendsFeed username={player.username} name={nameOf(player)} timeUps={timeUps} />}
+      {feedBeside(path, lost) && feedColumn && (
+        <Suspense fallback={null}>
+          <FriendsFeed username={player.username} name={nameOf(player)} timeUps={timeUps} />
+        </Suspense>
+      )}
     </>
   );
 }
@@ -336,32 +330,6 @@ export function Signed({ children, signedOut }: { children: ReactNode; signedOut
   return children;
 }
 
-// The front page for a signed-out visitor: play first, sign in second (human, 2026-11-11: "Play first, sign in second
-// (Recommended)"; docs/milestones/M18-guest-play.md, Answers, 26). The games' tiles from the guest's own runs, then what an
-// account adds, with the link to sign in (docs/milestones/M27-front-page.md, 27b; src/app/front-page.tsx). The sign-in form
-// shows at the address every "Sign in" goes to (M18, answers 32 and 33), first on the page, above the tiles, so a visitor
-// sent here to sign in meets it at once; it then holds the page's one raised button (M20, answer 47).
-const intoView = (form: HTMLDivElement | null) => form?.scrollIntoView({ block: "nearest" });
-
-export function PlayFirst() {
-  const { loadMe } = useFrame();
-  const open = signInOpen(useSearchParams());
-  const [day, setDay] = useState(0);
-  const nextDay = useCallback(() => setDay((d) => d + 1), []);
-  return (
-    <>
-      {open && (
-        // The link to here is far down a phone's page, and Next keeps the scroll while any of the page is in view
-        // (node_modules/next/dist/docs/01-app/03-api-reference/02-components/link.md, `scroll`), so the form brings itself into view.
-        <div ref={intoView} className={styles.signIn}>
-          <SignIn onSignedIn={loadMe} />
-        </div>
-      )}
-      <FrontPage signInOpen={open} day={day} onDayOver={nextDay} />
-    </>
-  );
-}
-
 // A group's invite link for a signed-out visitor: sign-up first, then a way to play today's game as a guest, on the
 // front page (docs/milestones/M18-guest-play.md, answer 10; Design, "The peek and pages"). The same SignIn, so a Google
 // sign-in still comes back to the invite (PENDING_INVITE).
@@ -383,56 +351,11 @@ function RedirectError() {
   return redirectError && <p role="alert">{messageForRedirect(redirectError)}</p>;
 }
 
-// Each page's section, with what it needs from the player.
-export function TodayTab() {
-  const { player, timeUps } = usePlayer();
-  return <Today username={player.username} name={nameOf(player)} timeUps={timeUps} />;
-}
-
-export function FriendsTab() {
-  const { requestsChanged } = usePlayer();
-  return <Friends onRequestsChanged={requestsChanged} />;
-}
-
-// The Live tab's part for a player signed in: the friends in a room now (docs/milestones/M33-33f-friends-in-live.md).
-export function FriendsInRooms() {
-  const { invitesChanged } = usePlayer();
-  return <LiveFriends onInvitesChanged={invitesChanged} />;
-}
-
-export function MeTab() {
-  const { player, timeUps } = usePlayer();
-  return (
-    <>
-      {/* Only the stats (L45); the account is in the settings sheet (14a-3b). */}
-      <MeStats timeUps={timeUps} />
-      {player.admin && <MeAdminLink />}
-    </>
-  );
-}
-
-// Tilt's screen, likewise.
-export function TiltTab() {
-  const { player, reloadStreak } = usePlayer();
-  return <TiltScreen username={player.username} name={nameOf(player)} onStarted={reloadStreak} />;
-}
-
-// Fragments' screen, as the game tab is Offbeat's.
-export function FragmentsTab() {
-  const { player } = usePlayer();
-  return <FragmentsScreen username={player.username} name={nameOf(player)} />;
-}
-
-export function GameTab() {
-  const { player, reloadStreak } = usePlayer();
-  return <OffbeatScreen username={player.username} name={nameOf(player)} onStarted={reloadStreak} />;
-}
-
 // The detail pages' way back up, which slides back (docs/milestones/M14-14b-6-feel-and-polish.md, 14b-6e, answer 25),
 // as the game screen's "‹ Today" does. Drawn in the shell's place for it, on the heading's line, so the page's first card
 // starts where every tab's does (docs/milestones/M20-design-rules-and-clean-up.md, answer 44). Only signed in, so only
 // in the browser, where that place is already in the document.
-function BackTo({ href, children }: { href: string; children: ReactNode }) {
+export function BackTo({ href, children }: { href: string; children: ReactNode }) {
   return createPortal(
     <ButtonLink href={href} transitionTypes={BACK}>
       <span aria-hidden="true">‹ </span>
@@ -442,56 +365,7 @@ function BackTo({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-export function StreakTab() {
-  const { player } = usePlayer();
-  return (
-    <>
-      <BackTo href="/me">Me</BackTo>
-      <StreakRanks days={player.streak} />
-    </>
-  );
-}
-
-export function ShopTab() {
-  const { player, dabloonsSpent } = usePlayer();
-  // No way back to Me above it: the Shop is a place of its own, in the sidebar and behind the coin (M34 34g).
-  return <ShopScreen name={nameOf(player)} onBought={dabloonsSpent} />;
-}
-
-export function AdminTab({ page }: { page: AdminPage }) {
-  const { player } = usePlayer();
-  return <AdminArea page={page} admin={player.admin} />;
-}
-
-export function GroupTab({ id }: { id: string }) {
-  const { player, timeUps } = usePlayer();
-  return (
-    <>
-      <BackTo href="/groups">Groups</BackTo>
-      <GroupPage id={id} username={player.username} name={nameOf(player)} timeUps={timeUps} />
-    </>
-  );
-}
-
-// The Groups tab: the player's default group, or Create (docs/milestones/M24-groups-tab-and-favourites.md, 24b).
-export function GroupsTab() {
-  const { player, timeUps, requestsChanged } = usePlayer();
-  return <Groups username={player.username} name={nameOf(player)} timeUps={timeUps} onInvitesAnswered={requestsChanged} />;
-}
-
-// A player's profile, opened from Find a player or a friend's row (docs/milestones/M17-profiles-and-friend-requests.md,
-// 17b, E6). The page starts again for each name.
-export function PlayerTab({ username }: { username: string }) {
-  const { requestsChanged } = usePlayer();
-  return (
-    <>
-      <BackTo href="/friends">Friends</BackTo>
-      <PlayerPage key={username} username={username} onRequestsChanged={requestsChanged} />
-    </>
-  );
-}
-
-function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
+export function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
   // An invite page's own path, remembered across a Google sign-in (PENDING_INVITE).
   const path = usePathname();
   const returnTo = INVITE_PATH.test(path) ? path : undefined;
@@ -629,137 +503,5 @@ function PickUsername({ onDone }: { onDone: () => void }) {
       </button>
       {error && <p role="alert">{error}</p>}
     </form>
-  );
-}
-
-// Today (docs/milestones/M14-14a-2a-today.md): the games' cards, which link to their game screens (14a-2b; M16 16f-2),
-// the one leaderboard card and the feed;
-// from 768px the live board too (L42), and from 1200px the board and the card in the right column (SideColumn). The page listens to
-// the board's channel for the feed's nudges (M08 8d, M11 11b); from 768px the board brings its own.
-function Today({ username, name, timeUps }: { username: string; name: string; timeUps: number }) {
-  const [runOver, setRunOver] = useState(false);
-  const [commentsNudge, setCommentsNudge] = useState(0);
-  const nudgeComments = useCallback(() => setCommentsNudge((n) => n + 1), []);
-  const channel = useBoardChannel({
-    joined: nudgeComments,
-    changed: (message) => {
-      if (message.v !== PAYLOAD_VERSION) console.error("board message with unknown version", message.v);
-      if (changesThread(message, "feed")) nudgeComments();
-    },
-  });
-  // Count resets: at midnight Pacific every section that shows a day starts again, from the server's new day (M11 H6).
-  // The run itself is played on the game screen, which keeps a game in play to its end.
-  const [day, setDay] = useState(0);
-  const nextDay = useCallback(() => setDay((d) => d + 1), []);
-
-  const wide = useMinWidth(768);
-
-  return (
-    <div className={styles.today}>
-      <div className={styles.game}>
-        <TodayCards day={day} timeUps={timeUps} onOver={setRunOver} onDayOver={nextDay} />
-        {/* Read again when the day turns, a run times out or the player's run ends (M20 20n-6b). */}
-        <PlaceStrip key={`place-${day}-${timeUps}-${runOver}`} />
-      </div>
-      {/* The circle is from 768px only: the feed is endless, so on phones the leaderboard card is off Today (M16 16f-5, the
-          human's answer 19). */}
-      {wide && (
-        <SideColumn label="Your circle" inPlace className={styles.side}>
-          <Board key={`board-${day}`} betterWithFriends={false} />
-          <LeaderboardCard key={`card-${day}`} />
-        </SideColumn>
-      )}
-      <div className={styles.feed}>
-        <LiveStatus channel={channel} />
-        <Feed key={`feed-${day}`} username={username} name={name} runOver={runOver} nudge={commentsNudge} />
-      </div>
-    </div>
-  );
-}
-
-// The friends feed in the right column of every player page but Today and the game screen, which have their own
-// (docs/milestones/M14-14b-2b-1-shell.md, criterion 2; human, 2026-10-26: "The friends feed everywhere (Recommended)").
-// As on Today: read again from the top when today's run is over, nudged by the board's channel (M08 8d), and started again
-// at midnight Pacific (M11 H6), from the run's state.
-function FriendsFeed({ username, name, timeUps }: { username: string; name: string; timeUps: number }) {
-  const [day, setDay] = useState(0);
-  const [run, setRun] = useState<{ over: boolean; msToReset: number } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  // Read again on the new day and when the clock bar's time runs out (the frame's timeUps), so the feed opens once the run
-  // is over, whichever page the player is on.
-  useEffect(() => {
-    type RunResponse = { run: Pick<ClockState, "status" | "msToReset"> } | { run: null; msToReset: number };
-    api<RunResponse>("/api/run", { method: "GET" }).then(
-      (r) => {
-        setRun(r.run ? { over: r.run.status === "over", msToReset: r.run.msToReset } : { over: false, msToReset: r.msToReset });
-        setError(null);
-      },
-      (err) => setError(errorText(err)),
-    );
-  }, [day, timeUps]);
-  useEffect(() => {
-    if (!run) return;
-    const timer = setTimeout(() => setDay((d) => d + 1), run.msToReset);
-    return () => clearTimeout(timer);
-  }, [run]);
-  const [nudge, setNudge] = useState(0);
-  const nudgeFeed = useCallback(() => setNudge((n) => n + 1), []);
-  const channel = useBoardChannel({
-    joined: nudgeFeed,
-    changed: (message) => {
-      if (message.v !== PAYLOAD_VERSION) console.error("board message with unknown version", message.v);
-      if (changesThread(message, "feed")) nudgeFeed();
-    },
-  });
-
-  return (
-    <SideColumn label="Friends feed">
-      <LiveStatus channel={channel} />
-      {error && <p role="alert">{error}</p>}
-      {run && <Feed key={`feed-${day}`} username={username} name={name} runOver={run.over} nudge={nudge} />}
-    </SideColumn>
-  );
-}
-
-// Friends (M14 14a-1): the live board and the friends leaderboard, moved from the home page, then the friends list
-// (human, 2026-10-25: "friends list should be in the friends tab"; "Below the boards (Recommended)";
-// docs/milestones/M14-14a-3b-settings.md). With no game on the page,
-// the time to the reset comes from the run's state, and the boards start again at midnight Pacific (M11 H6).
-function Friends({ onRequestsChanged }: { onRequestsChanged: () => void }) {
-  const [day, setDay] = useState(0);
-  // Held in an object, so each answer starts the timer again even when it repeats the last (0 right at midnight), and
-  // the next reset still fires (14b-2c-1, item 5).
-  const [reset, setReset] = useState<{ ms: number } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  // Counts the changes made in the friends list (a request answered, a friend removed or blocked): the board starts
-  // again at each, so a blocked player leaves it at once (docs/milestones/M17-profiles-and-friend-requests.md, 17a, D5).
-  const [changes, setChanges] = useState(0);
-  // Today's place strip opens the leaderboard on a game: /friends?board=<game> (M20 20n-6b, answer 92).
-  const opensOn = useSearchParams().get("board");
-  const router = useRouter();
-  useEffect(() => {
-    api<{ run: { msToReset: number } } | { run: null; msToReset: number }>("/api/run", { method: "GET" }).then(
-      (r) => setReset({ ms: r.run ? r.run.msToReset : r.msToReset }),
-      (err) => setError(errorText(err)),
-    );
-  }, [day]);
-  useEffect(() => {
-    if (reset === null) return;
-    const timer = setTimeout(() => setDay((d) => d + 1), reset.ms);
-    return () => clearTimeout(timer);
-  }, [reset]);
-
-  return (
-    <Fragment key={day}>
-      {error && <p role="alert">{error}</p>}
-      <Board key={changes} betterWithFriends />
-      <Leaderboard title="Friends leaderboard" path="/api/leaderboard" todayPath="/api/leaderboard/today" opensOn={opensOn} onPick={() => router.replace("/friends", { scroll: false })} />
-      <FriendsList
-        onRequestsChanged={() => {
-          setChanges((n) => n + 1);
-          onRequestsChanged();
-        }}
-      />
-    </Fragment>
   );
 }
