@@ -219,3 +219,6 @@ comp = wingc + flip(76, wingc) + ''.join(g(38, 13, a, p('M-1.600 -10H1.600L0 -13
 flags = st('M7 0V34', G, 1.500) + p('M7 1L14 4L7 7Z', R) + p('M7 1L14 4H7Z', '#ff8a6a') + p('M7 15L0 18L7 21Z', T) + p('M7 15L0 18H7Z', M) + p('M7 26L14 29L7 32Z', B) + p('M7 26L14 29H7Z', '#8fb0e0') + ''.join(f'<ellipse cx="7" cy="{y}" rx="2.600" ry="1.900" fill="none" stroke="{G}" stroke-width="1.500"/>' for y in (11, 24))
 frame(50, [hair(8, 1.500, G), band([N, T, M, T, N, T, M, T, N, T, M, T, N], 7), hair(5.500, 1.500, R), hair(2, 1.500, G), hair(.5, 1, Y)], [run('top', 54, 18, fleet, 2, 50, 50), run('bottom', 56, 16, bann, 4, 48, 48), side('left', 14, 34, flags, 8), side('right', 14, 34, flip(14, flags), 8),
  corner('tl', 43, 27, tlb, 7, 5), corner('tr', 43, 27, flip(43, tlb), 7, 5), corner('bl', 45, 25, biplane, 5, 6), corner('br', 45, 25, flip(45, biplane), 5, 6), mid('top', 73, 29, ship, 9), mid('bottom', 76, 27, comp, 7)])
+if __name__=='__main__':
+    from kit import build
+    build('F8',126,[FRAMES[n] for n in sorted(FRAMES)],'15 of the 50 named by GPT')

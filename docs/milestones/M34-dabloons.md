@@ -251,7 +251,7 @@ Who uses it: the human, on every board and their profile; every player sees it i
 34n:
 - [x] The shop has fifty more frames, each with a name, a tier, a line of flavor text and a drawing: `python3 export.py ../../../..` says 176 frames, and `src/app/frame-art.test.ts` passes.
 - [x] No other frame's drawing, name, tier or line changes: `git diff --stat` on `src/app/frame-art/` lists only the fifty new files, and `src/dabloons/frames.ts` only gains lines.
-- [x] None is over 20px above or below its row or 12px at a side: `node measure.mjs F`, 50 ok, 0 over.
+- [x] None is over 20px above or below its row or 12px at a side: `python3 flat_i.py`, `python3 flat_j.py`, then `node measure.mjs F8 F9`, 50 ok, 0 over.
 - [ ] A row's words keep 4.5:1 over each of them, light and dark, and none moves its row (`e2e/shop.e2e.ts`, on the PR's CI).
 
 ## Out of scope
@@ -365,6 +365,8 @@ What that comes to: a player who finishes all three games every day makes 245 in
 34a, https://claude.ai/artifact/9aLsPNDhMeS5m4kSGbc7Ah (private): `node docs/research/mocks/34a/check.mjs <folder>`, 2026-12-24: every line "ok", exit 0.
 
 ## Review
+34n, 2026-12-26, the `reviewer` agent on the diff: nothing blocking. It re-ran `export.py` (176 frames, `frames.ts` the same), `npm test`, tsc and lint, and found no count or order of frames that the new ones upset. Fixed: the measuring step could not be run again from the repo (`flat_i.py` and `flat_j.py` now write their own previews, F8 and F9).
+
 34i, 2026-12-25, the `reviewer` agent on the diff. Blocking, all fixed: a framed comment's menu was painted under the next framed comment, so Delete could not be pressed (a framed row with its menu open, or under the pointer or keyboard, is raised; a browser test presses Delete); a count in the millions broke onto two lines in its pill (kept on one line, checked at 320px); removing the table dropped the graph's long description (kept for screen readers, and the Source diff says what a sighted player lost); stale words about the table in DESIGN.md and `race.tsx`, and evidence the PR did not yet hold. It found the migration safe on an empty database and against the live code, and no way a frame shows to someone who cannot see its comment. Not blocking, in ROADMAP under "For M34".
 
 34h, 2026-12-25, the `reviewer` agent on the diff. Blocking, both fixed: the catalog's note said any frame can turn up in the daily five, over a fold that never does (reworded); the PR's words were the mock's (rewritten, with what the migration changes). It found no way for another player to get or wear the frame, ran the migration's insert in a rolled-back transaction with a `jasonex64` profile (one row at 0), and re-ran the unit, SQL, database and browser tests green. Not blocking, in ROADMAP under "For M34": the row is read back after the merge; one weak test; two wordings here.

@@ -323,3 +323,6 @@ fr(40, [solid('#93603f', 7)], [strip('top', lawn, 1, 0, 12, 12, 4, 'round'), str
 # 43 Pool Hall: the cue lies along the rail
 bl_ = lambda c, x: g(x, 0, 0, ci(8, 8, 8, c) + ci(8, 8, 3.400, '#fff') + ci(5.500, 4, 1.200, '#ffffff99'))
 fr(43, [solid('#8a4b2b', 8), ('css', 'inset:-3px;border:4px solid #2f9d96;border-radius:14px')], [bar('bottom', 12, 30, 18, 8, 'linear-gradient(90deg,#7a3a3a 28%,#f0dcae 28% 29.5%,#c98545 29.5%)', 'clip-path:polygon(0 0,100% 25%,100% 75%,0 100%)'), corner('br', 18, 12, R(0, 4, 4, 6, '#f0dcae') + R(4, 4, 4, 6, '#4b8fd0', 1), -6, -18), cor('tr', M(43, 0), 1.4, -10), on('top', 14, M(43, 1), 1.35), on('top', 34, (16, 16, bl_('#ffbc3a', 0)), 1.1, 0), on('top', 50, (16, 16, bl_('#e04a5a', 0)), 1.1, 0), on('top', 66, (16, 16, bl_('#4b8fd0', 0)), 1.1, 0)])
+if __name__=='__main__':
+    from kit import build
+    build('F9',141,[FRAMES[n] for n in sorted(FRAMES)],'35 of the 50 named by GPT')
