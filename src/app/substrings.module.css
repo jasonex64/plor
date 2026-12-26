@@ -1,15 +1,16 @@
-/* Fragments' screens (docs/milestones/M20-20o-game-looks.md, 20o-1; docs/milestones/M44-bigger-game-screens.md, 44b): the
-   layout and the type here, each look's colours and drawings in its own module. The start card and the result wear the
-   marker doodle (doodle.module.css), never drawn in a mock (answer 140), with the look's font (--doodle-display, Caveat
-   Brush) on the scores and the drawn labels only. A run in play is cut paper (cut-paper.module.css), at the sizes of its
-   mock (docs/research/mocks/44a/big-screens.html, Fragments' setup B), each rule naming what it changes from it; its
-   font (--paper-display, Lilita One) is on the name, the scores, the clock, the tags and the letters. Everything else is
-   the app's Baloo 2, inherited (DECISIONS.md, 2026-11-28). */
+/* Fragments' screens (docs/milestones/M44-bigger-game-screens.md, 44b and 44d): the layout and the type here, the
+   look's colours and drawings in its own module. Every screen is cut paper (cut-paper.module.css): a run in play at the
+   sizes of its mock (docs/research/mocks/44a/big-screens.html, Fragments' setup B), each rule naming what it changes
+   from it; the start card and the result, never drawn, in the same parts. The look's font (--paper-display, Lilita
+   One) is on the name, the scores, the clock, the tags and the letters. Everything else is the app's Baloo 2, inherited
+   (DECISIONS.md, 2026-11-28). */
 
-/* Out of a run the card is one slip on the doodle's sheet, its band cut to the outline. */
+/* Out of a run the card is one sheet of the cream paper on the blue, its corners cut a little off square and its band
+   cut to them; a sheet of paper has no outline. */
 section.onSheet {
-  border-width: 2.5px;
-  border-radius: var(--doodle-wobble);
+  border: 0;
+  border-radius: 6px 12px 8px 14px / 12px 6px 14px 8px;
+  background: var(--paper-cream);
   overflow: clip;
 }
 
@@ -23,22 +24,23 @@ section.onSheet > div:first-child > span {
   display: none;
 }
 
-/* The game's name in the doodle's hand on the band: a drawn label. */
+/* The game's name in the look's font on the band. */
 section.onSheet > div:first-child h2 {
   margin: 0;
-  font-family: var(--doodle-display);
+  font-family: var(--paper-display);
   font-size: 1.625rem;
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.1;
 }
 
 .heading {
   margin: 0;
 }
 
-/* Start with an arrow drawn toward it. */
+/* Start with a word in pieces beside it, under it on a card too narrow for both. */
 .go {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
 }
@@ -329,8 +331,8 @@ section.onPaper > .top {
   font-weight: 700;
 }
 
-/* Why a try failed (the mock's .why, 26px of room kept for it): a tag of the cream paper, shaken once (the doodle's
-   shake before it, 340ms). Empty, it is not drawn but stays in the page: a live region hidden until its words arrive is
+/* Why a try failed (the mock's .why, 26px of room kept for it): a tag of the cream paper, shaken once (340ms, as
+   the doodle's shake before it). Empty, it is not drawn but stays in the page: a live region hidden until its words arrive is
    not read out by some screen readers (docs/milestones/M14-14b-21-screen-readers.md). */
 .reason {
   align-self: flex-start;
@@ -630,8 +632,8 @@ section.onSheet {
   }
 }
 
-/* The big score in the look's font over a swipe of highlighter, with rays drawn beside it, at
-   every game's 30px (game.module.css, .score). */
+/* The big score in the look's font on a strip of the yellow paper, cut a little off square, with three scraps beside
+   it, at every game's 30px (game.module.css, .score). */
 .big {
   display: flex;
   align-items: center;
@@ -639,9 +641,11 @@ section.onSheet {
 }
 
 .big p {
-  padding: 0 4px;
-  background: linear-gradient(transparent 62%, var(--doodle-swipe) 62% 92%, transparent 92%);
-  font-family: var(--doodle-display);
+  padding: 6px 14px 2px;
+  border-radius: 4px 9px 5px 10px / 9px 4px 10px 5px;
+  background: var(--paper-yellow);
+  color: var(--paper-ink);
+  font-family: var(--paper-display);
   font-weight: 400;
 }
 
@@ -649,7 +653,7 @@ section.onSheet {
   font-weight: 400;
 }
 
-/* The score's lines on the paper's own rules, their numbers in the look's font as every number of points here is. */
+/* The score's lines on ruled lines, their numbers in the look's font as every number of points here is. */
 .score {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -676,13 +680,13 @@ section.onSheet {
 
 .score dd,
 .points {
-  font-family: var(--doodle-display);
+  font-family: var(--paper-display);
   font-size: 1.375rem;
   line-height: 1.1;
 }
 
 /* Each round on a ruled line in three columns every row shares, so the words start at one edge and the points end at
-   one: its letters in the look's font on a stroke of the highlighter, its word, its points. */
+   one: its letters in the look's font on a piece of the yellow paper, its word, its points. */
 .results {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -710,10 +714,10 @@ section.onSheet {
 .results .fragment {
   justify-self: start;
   padding: 0 9px 1px;
-  border-radius: var(--doodle-stroke-end);
-  background: var(--doodle-highlighter);
-  color: var(--doodle-on-highlighter);
-  font-family: var(--doodle-display);
+  border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
+  background: var(--paper-yellow);
+  color: var(--paper-ink);
+  font-family: var(--paper-display);
   font-size: 1.25rem;
   font-weight: 400;
   line-height: 1.15;

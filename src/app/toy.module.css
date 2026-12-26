@@ -432,7 +432,7 @@
 }
 
 /* The game's band on its card on Today and the signed-out front page (src/app/game.tsx, Band; docs/milestones/
-   M28-letter-values.md, 28d, after Fragments' band, doodle.module.css): the game's own teal as its ground, with the board's red
+   M28-letter-values.md, 28d, after Fragments' band, cut-paper.module.css): the game's own teal as its ground, with the board's red
    plank along its foot and the game's name on a slip of the toy's card. The name stays in the app's own font, as Today
    asks for no font of a look's. */
 .band[data-look-band] {

@@ -4,8 +4,9 @@
 // big-screens.html, Speed Dial's setup C): a walnut set with a dial, a screen that shows the signal as a moving line, a
 // scale from 88 to 108 with a needle, and three lit bands, one a tier, where each answer of the question in play is
 // listed as a station. The wrapper marks the screen with data-look="radio" and carries the look's colours and font (radio.module.css);
-// inside it the kit's pieces draw in the look's colours, as in the other looks. The start card and the result still wear
-// the sticker album (src/app/album.tsx) until they are drawn in this look.
+// inside it the kit's pieces draw in the look's colours, as in the other looks. Out of a run the same look is a slab of
+// the wood round the game's cream card (44d): the start card shows the three bands, the result the lamps the run lit
+// and a scale with a mark for each answer. The mock drew neither, so both are this ticket's judgement, in the set's parts.
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Tier } from "@/content/puzzle";
 import type { AlbumStep } from "./album-step";
@@ -13,12 +14,13 @@ import { TIER_WORD } from "./clock-text";
 import { lilitaOneRadio } from "./look-fonts";
 import styles from "./radio.module.css";
 
-// The look covers the window, as the play frame inside it does. step: how many of the set's signal lamps the run's
-// points have lit (src/app/album-step.ts), which the lamps and the tests read.
-export function Radio({ step, children }: { step: AlbumStep; children: ReactNode }) {
+// In play the look covers the window, as the play frame inside it does. sheet: out of a run, a slab of the wood in the
+// page's flow round the game's card, which is the cream card. step: how many of the set's signal lamps the run's points
+// have lit (src/app/album-step.ts), which the lamps and the tests read.
+export function Radio({ step, sheet = false, children }: { step: AlbumStep; sheet?: boolean; children: ReactNode }) {
   return (
-    <div data-look="radio" data-step={step} className={`${lilitaOneRadio.variable} ${styles.look}`}>
-      {children}
+    <div data-look="radio" data-step={step} className={`${lilitaOneRadio.variable} ${styles.look} ${sheet ? styles.sheet : styles.cover}`}>
+      {sheet ? <div className={styles.leaf}>{children}</div> : children}
     </div>
   );
 }
@@ -31,17 +33,17 @@ const TIERS: Tier[] = ["common", "uncommon", "rare"];
 // The bands, one a tier, each with its name and its stretch of the scale in MHz, for flavour only (human, 2026-12-25:
 // "it should be like a HZ range for each of the tiers (just for flavor)"; the names and ranges are the mock's,
 // docs/research/mocks/44a/big-screens.html, `BAND`).
-const BAND: Record<Tier, { name: string; from: number; to: number }> = {
+const BANDS: Record<Tier, { name: string; from: number; to: number }> = {
   common: { name: "Top 40", from: 88, to: 96 },
   uncommon: { name: "B-Sides", from: 96, to: 104 },
   rare: { name: "Pirate Radio", from: 104, to: 108 },
 };
-const SCALE = { from: BAND.common.from, to: BAND.rare.to };
+const SCALE = { from: BANDS.common.from, to: BANDS.rare.to };
 
 // A made-up spot on its tier's band for an answer, to a tenth of a MHz, always the same for the same answer
 // (docs/research/mocks/44a/big-screens.html, `station`).
 export function station(name: string, tier: Tier): number {
-  const { from, to } = BAND[tier];
+  const { from, to } = BANDS[tier];
   const tenths = [...name].reduce((hash, letter) => (hash * 31 + letter.charCodeAt(0)) % ((to - from) * 10), 7);
   return from + tenths / 10;
 }
@@ -54,8 +56,15 @@ export type Station = { id: string; name: string; tier: Tier; mhz: number };
 const DIAL = { sweep: 270, rock: 15 };
 const along = (mhz: number) => (mhz - SCALE.from) / (SCALE.to - SCALE.from);
 
-// The signal's colour for each tier, the bands' own (docs/research/mocks/44a/big-screens.html, `LIT`).
-const LIT: Record<Tier, string> = { common: "#ffb54d", uncommon: "#63cdb6", rare: "#ff5c3c" };
+// The custom property that holds each tier's colour for the question in play (radio.module.css, .channel), which the
+// line on the screen is drawn in: read from the page, so the colours are written once.
+const LIT: Record<Tier, string> = { common: "--c", uncommon: "--u", rare: "--r" };
+// The class that carries a question's three colours; the play screen sets it with data-channel on what holds both the
+// card and the set (src/app/clock-game.tsx).
+export const CHANNEL = styles.channel;
+// How many sets of colours there are (radio.module.css, .channel and its data-channel 1 and 2;
+// docs/milestones/M44-bigger-game-screens.md, 44d, criterion 8).
+export const CHANNELS = 3;
 
 // The line on the screen (docs/research/mocks/44a/big-screens.html, `wave`, `kick` and `drawWave`): how tall it is at
 // rest, as typing swells it and as an answer lands; how fast its height nears where it is headed and falls back to
@@ -131,10 +140,13 @@ function paint(canvas: HTMLCanvasElement, wave: Wave, still: boolean) {
 // 8, which replaces M23's answer 41). The dial, the screen and the scale are for the eye only.
 // typed: how many times the box has changed since the last answer landed. beat: counts the outcomes, so each is
 // drawn once. heard: the last outcome, an accepted answer's tier or "static" for one refused. fresh: the station that
-// has just landed, if any.
-export function RadioSet({ stations, typed, beat, heard, fresh }: { stations: Station[]; typed: number; beat: number; heard: Tier | "static" | null; fresh: string | null }) {
+// has just landed, if any. retune: the player has just moved on to this question, so the set changes station as it
+// opens: static on the line, the dial spun once round, the needle run along the scale and back, the bands in the new
+// question's colours (the human, 2026-12-26: "an animation like chanign the channel"; docs/milestones/M44-bigger-game-screens.md, 44d).
+export function RadioSet({ stations, typed, beat, heard, fresh, retune }: { stations: Station[]; typed: number; beat: number; heard: Tier | "static" | null; fresh: string | null; retune: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const wave = useRef<Wave>({ amp: WAVE.calm, to: WAVE.calm, hue: LIT.common, noise: 0, t: 0, frame: 0 });
+  // Changing station, the line starts as static, as tall as typing makes it.
+  const wave = useRef<Wave>({ amp: WAVE.calm, to: retune ? WAVE.typing : WAVE.calm, hue: "", noise: retune ? WAVE.static : 0, t: 0, frame: 0 });
   const redraw = useRef(() => {});
 
   // The line runs while the page shows; for a player who asks for less motion it is drawn once at each change.
@@ -150,6 +162,10 @@ export function RadioSet({ stations, typed, beat, heard, fresh }: { stations: St
       if (!line.frame) frame();
     };
     redraw.current = again;
+    // At rest the line is the first band's colour.
+    line.hue ||= getComputedStyle(canvas.current!).getPropertyValue(LIT.common).trim();
+    // With less motion asked for, a new station opens on the calm line, not on a still of the static.
+    if (still.matches) Object.assign(line, { to: WAVE.calm, noise: 0 });
     again();
     still.addEventListener("change", again);
     addEventListener("resize", again);
@@ -177,7 +193,7 @@ export function RadioSet({ stations, typed, beat, heard, fresh }: { stations: St
       line.noise = WAVE.static;
     } else {
       line.to = WAVE.heard;
-      line.hue = LIT[heard];
+      line.hue = getComputedStyle(canvas.current!).getPropertyValue(LIT[heard]).trim();
     }
     redraw.current();
   }, [beat, heard]);
@@ -188,7 +204,7 @@ export function RadioSet({ stations, typed, beat, heard, fresh }: { stations: St
   const at = tuned ? along(tuned.mhz) : 0;
   const rock = typed === 0 ? 0 : typed % 2 ? DIAL.rock : -DIAL.rock;
   return (
-    <div data-radio="set" className={styles.set}>
+    <div data-radio="set" data-retune={retune || undefined} className={retune ? `${styles.set} ${styles.retune}` : styles.set}>
       <div aria-hidden="true" className={styles.deck}>
         <i data-radio="dial" className={styles.dial} style={{ rotate: `${(at - 1 / 2) * DIAL.sweep + rock}deg` }} />
         <div className={styles.scope}>
@@ -197,21 +213,19 @@ export function RadioSet({ stations, typed, beat, heard, fresh }: { stations: St
         </div>
       </div>
       <div aria-hidden="true" className={styles.scale}>
-        {TIERS.map((tier) => (
-          <span key={tier} data-tier={tier} style={{ flexGrow: BAND[tier].to - BAND[tier].from }} />
-        ))}
+        <Stretches />
         <i data-radio="needle" className={styles.needle} style={{ "--at": at } as CSSProperties} />
       </div>
       <ul aria-label="Your answers" className={styles.bands}>
         {TIERS.map((tier) => (
           <li key={tier} className={styles.band} data-tier={tier}>
             <p>
-              <b>{BAND[tier].name}</b>
+              <b>{BANDS[tier].name}</b>
               <span>
-                {TIER_WORD[tier]} · {BAND[tier].from} to {BAND[tier].to} MHz
+                {TIER_WORD[tier]} · {BANDS[tier].from} to {BANDS[tier].to} MHz
               </span>
             </p>
-            <ul aria-label={BAND[tier].name}>
+            <ul aria-label={BANDS[tier].name}>
               {listed
                 .filter((s) => s.tier === tier)
                 .map((s) => (
@@ -237,5 +251,67 @@ export function Lamps({ step }: { step: AlbumStep }) {
         <i key={tier} data-on={i < step} />
       ))}
     </span>
+  );
+}
+
+// The scale's three stretches, each as wide as its band's MHz.
+function Stretches() {
+  return (
+    <>
+      {TIERS.map((tier) => (
+        <span key={tier} data-tier={tier} style={{ flexGrow: BANDS[tier].to - BANDS[tier].from }} />
+      ))}
+    </>
+  );
+}
+
+// On the start card, beside the rules that tell the tiers apart: the three bands as small lit strips, each with its
+// name and its stretch of the scale. For the eye only; the rules say the same in words.
+export function Bands() {
+  return (
+    <div aria-hidden="true" data-radio="sample" className={styles.sample}>
+      {TIERS.map((tier) => (
+        <p key={tier} data-tier={tier}>
+          <b>{BANDS[tier].name}</b>
+          <span>
+            {BANDS[tier].from} to {BANDS[tier].to}
+          </span>
+        </p>
+      ))}
+    </div>
+  );
+}
+
+// On the result: the scale from 88 to 108 with a mark at each answer's own spot, in the order given, where the album
+// had a sticker for each. For the eye only; the answers are read out in the list under it.
+export function Dialled({ answers }: { answers: { name: string; tier: Tier }[] }) {
+  return (
+    <div aria-hidden="true" data-radio="dialled" className={styles.dialled}>
+      <div className={styles.scale}>
+        <Stretches />
+        {answers.map((answer, i) => (
+          <i key={i} data-radio="mark" data-tier={answer.tier} className={styles.mark} style={{ "--at": along(station(answer.name, answer.tier)) } as CSSProperties} />
+        ))}
+      </div>
+      <p>
+        <span>{SCALE.from}</span>
+        <span>MHz</span>
+        <span>{SCALE.to}</span>
+      </p>
+    </div>
+  );
+}
+
+// The game's band on its card on Today (src/app/banner.tsx, Band; M20 20o-3): the class that gives the band the look's
+// colours and none of the theme's slots, and its two drawings, the dial at the left end and a short stretch of the
+// scale with its needle at the right.
+export const BAND = styles.todayBand;
+
+export function BandArt() {
+  return (
+    <>
+      <i aria-hidden="true" data-radio="band-dial" className={styles.bandDial} />
+      <i aria-hidden="true" data-radio="band-scale" className={styles.bandScale} />
+    </>
   );
 }

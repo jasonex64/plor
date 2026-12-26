@@ -246,7 +246,7 @@ export function Way({ total, target }: { total: number; target: number }) {
   );
 }
 
-// The game's band on its card on Today and the front page (src/app/banner.tsx, Band), as Fragments' has one (src/app/doodle.tsx,
+// The game's band on its card on Today and the front page (src/app/banner.tsx, Band), as Fragments' has one (src/app/cut-paper.tsx,
 // BAND): the class that gives the band the look's colours and none of the theme's slots, and its two drawings, a painted
 // block at one end and the bird at the other.
 export const BAND = styles.band;

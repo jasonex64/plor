@@ -5,8 +5,8 @@
 // given and the ones missed, and Share. Game (src/app/game.tsx) hands over to it when today's state says `format: 4`. The server decides every
 // move, so this screen holds only the state it was last given and the last thing typed's outcome; a reload or a second tab
 // reads the same run from the server (answer 32), and a tab that is behind is brought up to date by asking again.
-// The start card and the result wear the sticker album (src/app/album.tsx; docs/milestones/M20-20o-game-looks.md, 20o-2)
-// and the play screen the radio (src/app/radio.tsx; docs/milestones/M44-bigger-game-screens.md, 44c): what is drawn
+// Every screen wears the radio (src/app/radio.tsx; docs/milestones/M44-bigger-game-screens.md, 44c and 44d), a slab of
+// its wood round the card out of a run and the whole window in play: what is drawn
 // comes from the run's points and its answers' tiers, as this screen already holds them.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -14,7 +14,6 @@ import type { Tier } from "@/content/puzzle";
 import type { ClockAnswer, ClockState, MissedQuestion } from "@/game/clock-state";
 import { clockShareText } from "@/game/share";
 import { api, ApiError } from "@/lib/api-client";
-import { Album, Doodle, Samples, StickerRow } from "./album";
 import { albumStep, type AlbumStep } from "./album-step";
 import { GuestPeek } from "./guest-peek";
 import { Banner, BigScore, Facts, pointsText, ResetCountdown } from "./banner";
@@ -22,7 +21,7 @@ import { Countdown } from "./countdown-bar";
 import { answersText, addedText, TIER_WORD } from "./clock-text";
 import { CLOCK_STEPS, HowToPlay } from "./how-to-play";
 import { PlayFrame } from "./play-frame";
-import { Lamps, PAGE, Radio, RadioSet, station } from "./radio";
+import { Bands, CHANNEL, CHANNELS, Dialled, Lamps, PAGE, Radio, RadioSet, station } from "./radio";
 import { ShareResult } from "./share";
 import { errorText } from "./messages";
 import { startBody, runRoutes, type RunFamily } from "./run-routes";
@@ -132,8 +131,12 @@ export function ClockGame({
   }
 
   const leave = () => router.push("/", { transitionTypes: BACK });
-  // One step for each threshold of points the run has reached (src/app/album-step.ts): a signal lamp lit on the radio in
-  // play, and the album's page a step fancier on the result.
+  // The question this player last pressed Next question on here: the radio changes station as a later question opens
+  // (the human, 2026-12-26: "an animation like chanign the channel"), not while the one being left still shows. A
+  // reload opens the question with nothing moving.
+  const [left, setLeft] = useState<number | null>(null);
+  // One step for each threshold of points the run has reached (src/app/album-step.ts): a signal lamp lit on the radio, in
+  // play and on the result.
   const step = albumStep(run.points);
 
   if (playing)
@@ -147,7 +150,11 @@ export function ClockGame({
             step={step}
             busy={busy}
             onAnswer={answer}
-            onNext={() => void send(routes.next, { index: run.question!.index })}
+            retune={left !== null && run.question!.index !== left}
+            onNext={() => {
+              setLeft(run.question!.index);
+              void send(routes.next, { index: run.question!.index });
+            }}
             onFinish={() => void send(routes.finish)}
             onTimeUp={() => load()}
           />
@@ -156,7 +163,7 @@ export function ClockGame({
     );
   return (
     <div className={game.game}>
-      <Album step={step}>
+      <Radio step={step} sheet>
         {/* One card, as the other games' (docs/milestones/M20-design-rules-and-clean-up.md, 20n-4). */}
         <Banner date={run.date} page>
           {run.status === "not_started" ? (
@@ -173,7 +180,7 @@ export function ClockGame({
                   {/* The human, 2026-12-26: a player spent the whole clock on one question, not knowing they could move on. */}
                   <p>Stuck? Go to the next question. The clock comes with you.</p>
                 </div>
-                <Samples />
+                <Bands />
               </div>
               <button type="button" className={`${kit.primary} ${game.start}`} disabled={busy} onClick={() => void start()}>
                 Start
@@ -184,7 +191,7 @@ export function ClockGame({
             <End run={run} focus={seen} />
           )}
         </Banner>
-      </Album>
+      </Radio>
       {over && family === "guest" && <GuestPeek />}
       {error && <p role="alert">{error}</p>}
     </div>
@@ -197,6 +204,7 @@ export function ClockGame({
 function Play({
   run,
   step,
+  retune,
   busy,
   onAnswer,
   onNext,
@@ -205,6 +213,7 @@ function Play({
 }: {
   run: ClockState;
   step: AlbumStep;
+  retune: boolean;
   busy: boolean;
   onAnswer: (text: string) => Promise<Outcome | null>;
   onNext: () => void;
@@ -242,7 +251,7 @@ function Play({
   }
 
   return (
-    <div className={`${kit.card} ${kit.soft} ${styles.play}`}>
+    <div className={`${kit.card} ${kit.soft} ${styles.play} ${CHANNEL}`} data-channel={question.index % CHANNELS}>
       <div className={styles.cols}>
         <div className={styles.panel}>
           <p className={`${kit.head} ${styles.head}`}>
@@ -302,6 +311,7 @@ function Play({
           beat={beat}
           heard={!outcome ? null : outcome.kind === "accepted" ? outcome.answer.tier : "static"}
           fresh={outcome?.kind === "accepted" ? outcome.answer.answer.id : null}
+          retune={retune}
         />
       </div>
     </div>
@@ -339,10 +349,10 @@ function End({ run, focus }: { run: ClockState; focus: boolean }) {
     <>
       <div className={styles.big}>
         <BigScore points={run.points} />
-        <Doodle of="burst" />
+        <Facts facts={[answersText(run.answers.length)]} />
+        <Lamps step={albumStep(run.points)} />
       </div>
-      <Facts facts={[answersText(run.answers.length)]} />
-      <StickerRow tiers={run.answers.map((a) => a.tier)} />
+      <Dialled answers={run.answers.map((a) => ({ name: a.answer.name, tier: a.tier }))} />
       <div id="result" className={game.result}>
         <h2 ref={heading} tabIndex={-1}>
           Your answers

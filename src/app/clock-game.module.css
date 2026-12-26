@@ -1,17 +1,17 @@
-/* The clock game's screens (docs/milestones/M23-23d-the-screens.md, 23d-1) in the game's own looks: the layout and the
-   type here, each look's colours and drawings in its own file. The start card and the result wear the sticker album
-   (docs/milestones/M20-20o-game-looks.md, 20o-2; album.module.css), which were never drawn in a mock and are in mock
-   E3's hand (answer 140): the look's font (--album-display, Gochi Hand) is on the scores and the game's name only. The
-   play screen is the radio (docs/milestones/M44-bigger-game-screens.md, 44c; radio.module.css), its shapes the mock's
-   (docs/research/mocks/44a/big-screens.html, Speed Dial's setup C), each rule naming its own: the look's font
-   (--radio-display, Lilita One) is on the question, the points, the seconds and the bands' names only. Everything else is the app's
-   Baloo 2, inherited (DECISIONS.md, 2026-11-28). Every size of text is one of the kit's (kit.module.css;
-   src/app/font-sizes.test.ts), the nearest to the mock's. */
+/* The clock game's screens (docs/milestones/M23-23d-the-screens.md, 23d-1) in the game's own look, the radio
+   (docs/milestones/M44-bigger-game-screens.md, 44c and 44d; radio.module.css): the layout and the type here, the look's
+   colours and drawings in its own file. The play screen's shapes are the mock's (docs/research/mocks/44a/
+   big-screens.html, Speed Dial's setup C), each rule naming its own; the start card and the result were never drawn
+   and are in the mock's parts. The look's font (--radio-display, Lilita One) is on the question, the points, the
+   seconds, the bands' names and the game's name only. Everything else is the app's Baloo 2, inherited (DECISIONS.md,
+   2026-11-28). Every size of text is one of the kit's (kit.module.css; src/app/font-sizes.test.ts), the nearest to
+   the mock's. */
 
-/* Before the run: the rules, four short lines, 4px apart, read from the left as the game's card reads, with one sticker
-   of each kind stuck beside them. */
+/* Before the run: the rules, four short lines, 4px apart, read from the left as the game's card reads, with the three
+   bands beside them, under them on a card too narrow for both. */
 .intro {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -248,16 +248,17 @@ h2.question {
 
 .heard [data-tier] {
   border-radius: 6px;
-  background: var(--radio-amber);
+  /* The band's colour for the question in play (radio.module.css, .channel). */
+  background: var(--c);
   color: var(--radio-dark);
 }
 
 .heard [data-tier="uncommon"] {
-  background: #63cdb6;
+  background: var(--u);
 }
 
 .heard [data-tier="rare"] {
-  background: #ff5c3c;
+  background: var(--r);
 }
 
 /* "Already said" and "Not on the list": in a pale red on the glass, shaken once as it arrives (mock E3's eNo, 340ms). */
@@ -284,56 +285,50 @@ h2.question {
   }
 }
 
-/* An answer's tier as a small label of its sticker's kind (mock E3, .tier), in the result's lists: Common white with a navy line round it, Uncommon the navy, Rare the foil's yellow with an ink line. */
+/* An answer's tier as a small label of its band's colour, in the result's lists, as the play screen's last answer has
+   (.heard): Common the amber, Uncommon the teal, Rare the red, each with the set's dark writing. */
 .given [data-tier] {
-  border-radius: 9px 7px 10px 6px / 7px 10px 6px 9px;
-  background: var(--album-sticker);
-  box-shadow: inset 0 0 0 1.5px var(--album-navy);
-  color: var(--album-sticker-ink);
+  border-radius: 6px;
+  background: var(--radio-amber);
+  color: var(--radio-dark);
   font-weight: 800;
 }
 
 .given [data-tier="uncommon"] {
-  background: var(--album-navy);
-  box-shadow: none;
-  color: var(--album-sticker);
+  background: #63cdb6;
 }
 
 .given [data-tier="rare"] {
-  background: var(--album-lit);
-  box-shadow: inset 0 0 0 1.5px var(--album-sticker-ink);
+  background: #ff5c3c;
 }
 
-/* The result (answer 140). The points in the look's hand and the pen's blue over the pen's two strokes, as the question
-   is, with step 1's doodles beside them. */
+/* The result (44d; never drawn). The points in the look's font on a pill of the set's dark glass, as they are in play
+   (.head .points), then the count of answers, with the lamps the run lit at the row's end: one row, so the list
+   under it starts on a small phone's first screen (e2e/player-screens.e2e.ts). */
 .big {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
-.big p {
-  position: relative;
-  padding: 0 6px 9px 2px;
-  color: var(--album-pen);
-  font-family: var(--album-display);
+.big > p:first-child {
+  padding: 6px 18px 2px;
+  border-radius: 99px;
+  background: var(--radio-glass);
+  color: var(--radio-glow);
+  font-family: var(--radio-display);
   font-weight: 400;
 }
 
-.big p::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 9px;
-  background: var(--album-pen);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none' fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath d='M1 3.5C22 2 58 5 99 2' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M11 8.2C36 6.6 63 9 89 7.4' stroke-width='1.3' stroke-opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+.big > p:first-child span {
+  font-weight: 400;
 }
 
-.big p span {
-  font-weight: 400;
+/* The answers' count sits beside the points, and the lamps at the row's end. */
+.big > p:nth-child(2) {
+  margin: 0 auto 0 0;
 }
 
 /* The answers a question was given, on the result: one per line, its tier beside it. The missed answers use it too. */

@@ -4,13 +4,14 @@
    setup C). The mock drew no dark version: the wood a step darker and the card as dark wood with cream writing are this
    ticket's judgement; the set itself is the same in both, as a lit radio is. Where the mock's colours read under 4.5 to
    1 they are changed (44c, Numbers): the main button is the amber with ink on it, not white on the orange. */
-.look {
+.look,
+.todayBand {
   --radio-wood: light-dark(#7a4a2b, #3d2415);
   --radio-wood-deep: light-dark(#55301a, #24140b);
   --radio-on-wood: #fbeed3;
   --radio-card: light-dark(#f6ecd6, #2e1f16);
   --radio-ink: light-dark(#2b1a10, #f6ecd6);
-  --radio-faint: light-dark(#6b5444, #d8c3a5);
+  --radio-faint: light-dark(#5f4a3b, #d8c3a5);
   --radio-field: light-dark(#fffaf0, #1d1410);
   --radio-track: light-dark(#2b1a1026, #f6ecd633);
   --radio-pen: light-dark(#c2410c, #ffb54d);
@@ -25,7 +26,10 @@
   --radio-amber-deep: #b9742a;
   --radio-needle: #ff3b1f;
   --radio-display: var(--font-radio), sans-serif;
+  --radio-grain: repeating-linear-gradient(92deg, #0000 0 22px, #00000012 22px 24px, #0000 24px 61px, #ffffff0a 61px 63px);
+}
 
+.look {
   /* The kit's pieces read the theme's slots, so inside the look they draw in the look's colours: the page the wood,
      writing on it the cream, the main button the amber on its own darker edge. A flat button is cut into the wood, a
      darker fill with no outline. */
@@ -47,18 +51,83 @@
   --line-main: 2px solid transparent;
   --r-button: 18px;
   --r-small: 12px;
-  /* It covers the window, as the play frame inside it does (play-frame.module.css, .frame). */
-  position: fixed;
-  inset: 0;
   background-color: var(--radio-wood-deep);
   color: var(--radio-on-wood);
+}
+
+/* In play it covers the window, as the play frame inside it does (play-frame.module.css, .frame). */
+.cover {
+  position: fixed;
+  inset: 0;
 }
 
 /* The wood's grain (the mock's --bg): thin darker and lighter lines down it, over the wood from light to deep. */
 .look .page {
   background:
-    repeating-linear-gradient(92deg, #0000 0 22px, #00000012 22px 24px, #0000 24px 61px, #ffffff0a 61px 63px),
+    var(--radio-grain),
     linear-gradient(var(--radio-wood), var(--radio-wood-deep));
+}
+
+/* Out of a run (44d; never drawn in the mock, so this ticket's judgement in the mock's parts): a slab of the same wood
+   in the page's flow, 12px of it round the game's card, its corners the set's. */
+.sheet {
+  padding: 12px;
+  border-radius: 24px;
+  background:
+    var(--radio-grain),
+    linear-gradient(var(--radio-wood), var(--radio-wood-deep));
+}
+
+/* The game's card as the cream card (the play screen's .panel, clock-game.module.css): the kit's pieces inside it draw
+   in the card's colours, a flat button a wash of the ink, and the focus ring the ink, as the amber is 1.5 to 1 on the
+   cream (WCAG 2.2 1.4.11). */
+.leaf {
+  --bg: var(--radio-card);
+  --surface: var(--radio-field);
+  --text: var(--radio-ink);
+  --ink: var(--radio-ink);
+  --muted: var(--radio-faint);
+  --line: var(--radio-faint);
+  --edge: var(--radio-ink);
+  --soft: var(--radio-track);
+  --soft-strong: var(--radio-track);
+  --fill: var(--radio-track);
+  --danger: var(--radio-red);
+  --line-button: 1.5px solid var(--radio-ink);
+  border-radius: 18px;
+  background: var(--radio-card);
+  color: var(--radio-ink);
+}
+
+.leaf :focus-visible {
+  outline-color: var(--radio-ink);
+}
+
+.leaf > div {
+  border: 0;
+  background: none;
+}
+
+/* The game's band as the set's plate: the game's own navy, kept (docs/milestones/M20-20o-game-looks.md, answer 139;
+   e2e/today-games.e2e.ts holds it), with the brass line round it, the game's name on it in the look's font and the
+   glow, over the day; the dot between them isn't drawn (as the album's label was). */
+.leaf > div > div:first-child {
+  flex-direction: column;
+  margin: 0 0 2px;
+  border: 3px solid var(--radio-brass);
+  border-radius: 14px;
+  color: var(--radio-glow);
+}
+
+.leaf > div > div:first-child > span {
+  display: none;
+}
+
+.leaf > div > div:first-child h2 {
+  font-family: var(--radio-display);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: 1.1;
 }
 
 /* The set (the mock's .radio): the dark cabinet with a brass line round it, its parts 10px apart. */
@@ -165,19 +234,57 @@
   list-style: none;
 }
 
-.set [data-tier="common"] {
-  --lit: #ffe0a0;
-  --lit2: #ffb54d;
+/* A question's three colours, one a tier, each a pale top and a full colour, read by the bands, the scale, the line on
+   the screen (radio.tsx) and the last answer's label (clock-game.module.css). The first question's are the mock's
+   amber, teal and red, which the start card and the result keep; the second's and third's are this ticket's judgement
+   (44d; the human, 2026-12-26: "no like 3 new colors"), each light enough for the set's dark writing at 4.5 to 1. A
+   run with more questions goes round the three again (clock-game.tsx). */
+.channel {
+  --c-lit: #ffe0a0;
+  --c: #ffb54d;
+  --u-lit: #c8f5e6;
+  --u: #63cdb6;
+  --r-lit: #ffb199;
+  --r: #ff5c3c;
 }
 
-.set [data-tier="uncommon"] {
-  --lit: #c8f5e6;
-  --lit2: #63cdb6;
+.channel[data-channel="1"] {
+  --c-lit: #e6f6ae;
+  --c: #b5dc4e;
+  --u-lit: #cfe6ff;
+  --u: #74b4ff;
+  --r-lit: #ffd0e8;
+  --r: #ff7ab8;
 }
 
-.set [data-tier="rare"] {
-  --lit: #ffb199;
-  --lit2: #ff5c3c;
+.channel[data-channel="2"] {
+  --c-lit: #c9f4fb;
+  --c: #5cd0e6;
+  --u-lit: #e2d8ff;
+  --u: #b29bff;
+  --r-lit: #ffd6b3;
+  --r: #ff8f3d;
+}
+
+.set [data-tier="common"],
+.sample [data-tier="common"],
+.dialled [data-tier="common"] {
+  --lit: var(--c-lit, #ffe0a0);
+  --lit2: var(--c, #ffb54d);
+}
+
+.set [data-tier="uncommon"],
+.sample [data-tier="uncommon"],
+.dialled [data-tier="uncommon"] {
+  --lit: var(--u-lit, #c8f5e6);
+  --lit2: var(--u, #63cdb6);
+}
+
+.set [data-tier="rare"],
+.sample [data-tier="rare"],
+.dialled [data-tier="rare"] {
+  --lit: var(--r-lit, #ffb199);
+  --lit2: var(--r, #ff5c3c);
 }
 
 .band {
@@ -260,6 +367,127 @@
   }
 }
 
+/* On the start card, beside the rules: the three bands as small lit strips, one over the other 4px apart, each with
+   its name in the look's font and its stretch of the scale. */
+.sample {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 168px;
+}
+
+.sample p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: none;
+  margin: 0;
+  padding: 3px 8px 1px;
+  border-radius: 8px;
+  background: linear-gradient(var(--lit), var(--lit2)) var(--lit2);
+  color: var(--radio-dark);
+  font-size: var(--text-label);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sample b {
+  font-family: var(--radio-display);
+  font-size: var(--text-note);
+  font-weight: 400;
+}
+
+/* On the result: the scale on a strip of the set's cabinet, with a mark for each answer at its own spot, 3px wide in
+   the cream with the cabinet's dark round it so it shows on every band, and the scale's two ends named under it. */
+.dialled {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 6px;
+  border-radius: 12px;
+  background: var(--radio-cabinet);
+  color: var(--radio-glow);
+}
+
+.dialled p {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mark {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: calc(var(--at) * (100% - 5px));
+  box-sizing: border-box;
+  width: 5px;
+  border: 1px solid var(--radio-cabinet);
+  border-radius: 2px;
+  background: #fff6e0;
+}
+
+/* The game's band on its card on Today (src/app/banner.tsx, Band; docs/milestones/M20-20o-game-looks.md, 20o-3,
+   answers 138 and 139; never drawn, so this ticket's judgement). Only the band wears the look, and it keeps the game's
+   own colour as its ground (answer 139; e2e/today-games.e2e.ts holds it): the wood's grain is drawn over it, the game's
+   name is on a plate of the set's dark glass in the glow, and the dial stands at the left end and a short stretch of
+   the scale with its needle at the right, in the room game.module.css keeps there. The name stays in the app's own
+   font: Today asks for no font of a look's (e2e/offbeat-look.e2e.ts). */
+.todayBand[data-look-band] {
+  /* Over the game's colour, the grain and a wash: a little light by day, a deeper shade by night. */
+  background-image:
+    var(--radio-grain),
+    linear-gradient(light-dark(#ffffff14, #00000038), light-dark(#ffffff14, #00000038));
+}
+
+.todayBand[data-look-band] h2 {
+  padding: 0 12px;
+  border-radius: 99px;
+  /* The name's plate: the cream of the dial's face by day, the screen's glass by night, so the band has a light and a
+     dark version (docs/milestones/M20-20o-game-looks.md, 20o-3). */
+  background: light-dark(var(--radio-on-wood), var(--radio-glass));
+  color: light-dark(#2b1a10, var(--radio-glow));
+}
+
+.bandDial,
+.bandScale {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.todayBand > .bandDial {
+  left: 9px;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid #5c4424;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 16%, var(--radio-needle) 0 2.5px, #0000 3px), radial-gradient(circle, #e9d3a6 0 44%, #0000 45%),
+    repeating-conic-gradient(var(--radio-brass) 0 10deg, #8a6a3a 10deg 20deg);
+  rotate: -40deg;
+}
+
+.todayBand > .bandScale {
+  right: 8px;
+  width: 30px;
+  height: 12px;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--radio-needle), var(--radio-needle)) 62% 0 / 2.5px 100% no-repeat,
+    linear-gradient(90deg, #ffb54d 0 40%, #63cdb6 40% 80%, #ff5c3c 80%) 0 50% / 100% 6px no-repeat;
+}
+
 /* The signal lamps: three small round lamps in the card's top row, dark until the run's points light them. */
 .lamps {
   display: inline-flex;
@@ -296,6 +524,31 @@
   }
 }
 
+/* Changing station (radio.tsx, retune; 44d: never drawn, this ticket's judgement): as the next question opens the dial
+   spins once round and the needle runs to the scale's end and back in 0.7s, the length of the static on the line, and
+   the bands are at once in the new question's three colours (.channel, above). Nothing dims, brightens or blinks (the
+   human, 2026-12-26: "i dont really like how it blinks like going dark multiple times", "can we just have it like flip
+   colors or something rather than the brightness", "no like 3 new colors"). */
+.retune .dial {
+  animation: spin 0.7s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.retune .needle {
+  animation: sweep 0.7s ease-in-out;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes sweep {
+  50% {
+    left: calc(100% - 3px);
+  }
+}
+
 /* Nothing of the look moves for a player who asks for less (WCAG 2.2 2.3.3; MDN prefers-reduced-motion); the line on
    the screen is drawn once at each change (radio.tsx). */
 @media (prefers-reduced-motion: reduce) {
@@ -305,7 +558,9 @@
     transition: none;
   }
 
-  .fresh {
+  .fresh,
+  .retune .dial,
+  .retune .needle {
     animation: none;
   }
 }

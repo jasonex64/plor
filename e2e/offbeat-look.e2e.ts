@@ -1,13 +1,12 @@
-// Speed Dial's two looks (docs/milestones/M20-20o-game-looks.md, 20o-2; docs/milestones/M44-bigger-game-screens.md, 44c).
-// The start card and the result wear the sticker album, marked data-look="album" (the look is docs/research/mocks/20m-3/
-// e3-fancier-page-and-stickers.html), and the play screen the radio, marked data-look="radio" (docs/research/mocks/44a/
-// big-screens.html, Speed Dial's setup C), each in a light and a dark version by the theme's color-scheme. In play the
-// question and the score are in the look's own font and the controls are not; a signal lamp lights as the run's points
-// pass 100, 175 and 250, and never goes out; each accepted answer of the question in play is listed as a station on its
-// tier's band, by its name, and the bands clear at the next question; no decoration covers what the player reads
-// or presses; every text is at 4.5 to 1 in both versions; nothing moves for a player who asks for less motion. The
-// result is the album at the step the run ended on, with a sticker for each of the run's answers in the order given.
-// The fonts come from the app's own host, each asked for only once its screen is open. The day is the fixture's
+// Speed Dial's look, the radio (docs/milestones/M44-bigger-game-screens.md, 44c and 44d; docs/research/mocks/44a/
+// big-screens.html, Speed Dial's setup C), marked data-look="radio" on every screen of the game, in a light and a dark
+// version by the theme's color-scheme. Out of a run it is a slab of the wood round the game's cream card; in play it
+// fills the window. In play the question and the score are in the look's own font and the controls are not; a signal
+// lamp lights as the run's points pass 100, 175 and 250, and never goes out; each accepted answer of the question in
+// play is listed as a station on its tier's band, by its name, and the bands clear at the next question; no decoration
+// covers what the player reads or presses; every text is at 4.5 to 1 in both versions; nothing moves for a player who
+// asks for less motion. The result shows the lamps the run lit and a scale with a mark for each of the run's answers
+// in the order given. The font comes from the app's own host. The day is the fixture's
 // (src/test/answer-fixture.ts, as clock.e2e.ts): dog and bear are common, cat, fish and horse uncommon, horde rare;
 // apple and banana common, kiwi and mango uncommon, cherry rare; red common.
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -36,26 +35,36 @@ test.afterAll(async () => {
 const look = (page: Page) => page.locator("[data-look]").filter({ visible: true });
 const wears = (page: Page) => look(page).getAttribute("data-look");
 const step = (page: Page) => look(page).getAttribute("data-step");
-// The result's small stickers, as their tiers, in the order they lie in the page.
-const stickers = (page: Page) => look(page).locator('[data-album="sticker"]').evaluateAll((els) => els.map((el) => el.getAttribute("data-tier")));
+// The marks on the result's scale, one an answer, as their tiers, in the order they lie in the page.
+const marks = (page: Page) => look(page).locator('[data-radio="mark"]').evaluateAll((els) => els.map((el) => el.getAttribute("data-tier")));
 // The set's stations, as their tiers, in the order they lie in the page: band by band, each band's in the order given.
 const stations = (page: Page) => look(page).locator('[data-radio="station"]').evaluateAll((els) => els.map((el) => el.getAttribute("data-tier")));
 // The dial's turn in degrees, the needle's place along the scale from 0 to 1, and the line on the screen as drawn.
 const turn = (page: Page) => look(page).locator('[data-radio="dial"]').evaluate((el) => parseFloat((el as HTMLElement).style.rotate));
 const needle = (page: Page) => look(page).locator('[data-radio="needle"]').evaluate((el) => Number((el as HTMLElement).style.getPropertyValue("--at")));
 const line = (page: Page) => look(page).locator('[data-radio="line"]').evaluate((el) => (el as HTMLCanvasElement).toDataURL());
-// How many of the line's pixels are the rare band's red (src/app/radio.tsx, LIT: #ff5c3c), give or take its glow.
-const redInLine = (page: Page) =>
+// How many of the line's pixels are the rare band's colour for the question in play (src/app/radio.module.css,
+// .channel's --r), give or take its glow.
+const rareInLine = (page: Page) =>
   look(page)
     .locator('[data-radio="line"]')
     .evaluate((el) => {
       const canvas = el as HTMLCanvasElement;
+      const hex = getComputedStyle(canvas).getPropertyValue("--r").trim();
+      // The colour's red, green and blue, from its six hex digits.
+      const want = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
       const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
-      let red = 0;
-      // Red over 200 of 255 with green under 130 and blue under 110 is that red and no other colour the set draws.
-      for (let i = 0; i < data.length; i += 4) if (data[i] > 200 && data[i + 1] < 130 && data[i + 2] < 110 && data[i + 3] > 200) red += 1;
-      return red;
+      let found = 0;
+      // Within 40 of 255 on each of the three is that colour and no other the set draws on its screen.
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && want.every((part, c) => Math.abs(data[i + c] - part) < 40)) found += 1;
+      return found;
     });
+// The fills of the three bands, top to bottom.
+const bandFills = (page: Page) => look(page).locator('[data-radio="set"] li[data-tier]:not([data-radio])').evaluateAll((bands) => bands.map((el) => getComputedStyle(el).backgroundColor));
+// The set, and whether its dial and its needle have an animation of their own: the change of station.
+const radioSet = (page: Page) => look(page).locator('[data-radio="set"]');
+const retuning = (page: Page) =>
+  radioSet(page).evaluate((el) => ['[data-radio="dial"]', '[data-radio="needle"]'].map((part) => getComputedStyle(el.querySelector(part)!).animationName !== "none"));
 // The signal lamps that are lit.
 const lamps = (page: Page) => look(page).locator('[data-radio="lamps"] [data-on="true"]').count();
 const outcome = (page: Page) => page.getByRole("status", { name: "Last answer" });
@@ -99,7 +108,7 @@ const kept = (page: Page, prompt: string, points: number, count: string, button:
   page.getByRole("button", { name: "Back to Today" }),
 ];
 
-test("Speed Dial's start card and result wear the album and its play screen the radio, light and dark, a lamp lit at 100, 175 and 250 points, a station for each answer and nothing covered", { tag: "@visual" }, async ({ page, browser }) => {
+test("Speed Dial's start card, play screen and result wear the radio, light and dark, a lamp lit at 100, 175 and 250 points, a station for each answer, a mark for each on the result and nothing covered", { tag: "@visual" }, async ({ page, browser }) => {
   test.slow();
   await page.emulateMedia({ colorScheme: "light" });
   const fonts = new Set<string>();
@@ -128,10 +137,12 @@ test("Speed Dial's start card and result wear the album and its play screen the 
   await expect(start).toBeVisible();
   await expect(look(page)).toHaveCount(1);
   await expect(look(page).getByRole("button", { name: "Start", exact: true })).toBeVisible();
-  expect(await wears(page)).toBe("album");
+  expect(await wears(page)).toBe("radio");
   expect(await step(page)).toBe("0");
+  // The three bands beside the rules, for the eye.
+  await expect(look(page).locator('[data-radio="sample"] p')).toHaveText(["Top 4088 to 96", "B-Sides96 to 104", "Pirate Radio104 to 108"]);
   const rules = page.getByText("Every answer adds time.");
-  await expectUncovered(look(page), [start, page.getByRole("button", { name: "How to play" }), rules, page.getByText("3 questions, one clock."), page.getByRole("heading", { name: GAME.name, exact: true })], "data-album");
+  await expectUncovered(look(page), [start, page.getByRole("button", { name: "How to play" }), rules, page.getByText("3 questions, one clock."), page.getByRole("heading", { name: GAME.name, exact: true })], "data-radio");
   const light = { page: await fillBehind(rules), cover: await fillBehind(look(page)) };
   await page.emulateMedia({ colorScheme: "dark" });
   const dark = { page: await fillBehind(rules), cover: await fillBehind(look(page)) };
@@ -246,10 +257,28 @@ test("Speed Dial's start card and result wear the album and its play screen the 
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
   // Next question: the bands clear, the question's own; the step stays, the run's own.
+  const first = await bandFills(page);
+  // While the server is still answering, the question being left changes no station (the 44d review's finding).
+  let answer = () => {};
+  const held = new Promise<void>((done) => (answer = done));
+  await page.route("**/api/run/next", async (route) => {
+    await held;
+    await route.continue();
+  }, { times: 1 });
   await next.click();
+  await expect(page.getByRole("heading", { name: "Name an animal", exact: true })).toBeVisible();
+  await expect(radioSet(page)).not.toHaveAttribute("data-retune");
+  answer();
   await expect(page.getByRole("heading", { name: "Name a fruit", exact: true })).toBeVisible();
   expect(await step(page)).toBe("1");
   expect(await stations(page)).toEqual([]);
+  // The set changes station as the question opens: the dial is given its spin and the needle its run (the human,
+  // 2026-12-26: "an animation like chanign the channel"), and the bands are in three new colours ("no like 3 new
+  // colors"), none of them one of the first question's.
+  await expect(radioSet(page)).toHaveAttribute("data-retune", "true");
+  expect(await retuning(page)).toEqual([true, true]);
+  const second = await bandFills(page);
+  expect(new Set([...first, ...second]).size).toBe(6);
   for (const [text, points] of [["apple", 155], ["banana", 165]] as const) {
     await say(page, text);
     await expect(page.getByText(`${points} points`, { exact: true })).toBeVisible();
@@ -268,6 +297,10 @@ test("Speed Dial's start card and result wear the album and its play screen the 
   expect(await step(page)).toBe("2");
   expect(await lamps(page)).toBe(2);
   expect(await stations(page)).toEqual(["common", "common", "uncommon"]);
+  // A question opened by a reload changes no station, and is in the same colours.
+  await expect(radioSet(page)).not.toHaveAttribute("data-retune");
+  expect(await retuning(page)).toEqual([false, false]);
+  expect(await bandFills(page)).toEqual(second);
   await say(page, "mango");
   await expect(page.getByText("215 points", { exact: true })).toBeVisible();
   expect(await step(page)).toBe("2");
@@ -281,7 +314,7 @@ test("Speed Dial's start card and result wear the album and its play screen the 
   expect(await lamps(page)).toBe(3);
   expect(await moving(page)).toBe(0);
   // The line is drawn once, in the rare band's red, and stays as drawn.
-  expect(await redInLine(page)).toBeGreaterThan(0);
+  expect(await rareInLine(page)).toBeGreaterThan(0);
   const still = await line(page);
   await page.waitForTimeout(300);
   expect(await line(page)).toBe(still);
@@ -290,11 +323,19 @@ test("Speed Dial's start card and result wear the album and its play screen the 
   await say(page, "zzz qqq");
   await expect(outcome(page)).toHaveText("Not on the list");
   expect(await moving(page)).toBe(0);
-  await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
 
-  // The last question keeps the step: it never goes down in a run.
+  // The last question keeps the step: it never goes down in a run. Opened with Reduce motion still on, the set
+  // changes station with nothing moving, the line calm and still.
   await next.click();
   await expect(page.getByRole("heading", { name: "Name a color", exact: true })).toBeVisible();
+  await expect(radioSet(page)).toHaveAttribute("data-retune", "true");
+  expect(await retuning(page)).toEqual([false, false]);
+  expect(new Set([...first, ...second, ...(await bandFills(page))]).size).toBe(9);
+  expect(await moving(page)).toBe(0);
+  const calm = await line(page);
+  await page.waitForTimeout(300);
+  expect(await line(page)).toBe(calm);
+  await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
   expect(await step(page)).toBe("3");
   await say(page, "red");
   await expect(page.getByText("275 points", { exact: true })).toBeVisible();
@@ -302,38 +343,39 @@ test("Speed Dial's start card and result wear the album and its play screen the 
   expect(await stations(page)).toEqual(["common"]);
   await expectUncovered(look(page), kept(page, "Name a color", 275, "1 answer", "Finish"), "data-radio");
 
-  // The result: the album at the step the run ended on, with a sticker for each of the run's answers in the order
-  // given, the rare ones with their foil star, and the points in the album's own font.
+  // The result: the radio still, with the lamps the run lit, a mark on the scale for each of the run's answers in the
+  // order given, and the points in the look's font.
   await page.getByRole("button", { name: "Finish", exact: true }).click();
   const heading = page.getByRole("heading", { name: "Your answers", exact: true });
   await expect(heading).toBeVisible();
   await expect(look(page)).toHaveCount(1);
   await expect(look(page).getByRole("heading", { name: "Your answers", exact: true })).toBeVisible();
-  expect(await wears(page)).toBe("album");
+  expect(await wears(page)).toBe("radio");
   expect(await step(page)).toBe("3");
-  expect(await stickers(page)).toEqual(["common", "uncommon", "uncommon", "uncommon", "common", "rare", "common", "common", "uncommon", "uncommon", "rare", "common"]);
-  await expect(look(page).locator('[data-album="sticker"][data-tier="rare"] [data-album="foil-star"]').filter({ visible: true })).toHaveCount(2);
+  expect(await lamps(page)).toBe(3);
+  await expect(look(page).getByRole("img", { name: "Signal 3 of 3" })).toBeVisible();
+  expect(await marks(page)).toEqual(["common", "uncommon", "uncommon", "uncommon", "common", "rare", "common", "common", "uncommon", "uncommon", "rare", "common"]);
   const total = page.getByText("275 points", { exact: true });
-  expect(await firstFont(total)).toMatch(/gochi/i);
+  expect(bare(await firstFont(total))).toBe(bare(family));
   await expectUncovered(
     look(page),
     [heading, total, page.getByText("12 answers", { exact: true }), page.locator("#result").getByRole("button", { name: "Share", exact: true }), page.locator("#result > ol"), page.getByRole("timer"), page.getByRole("heading", { name: GAME.name, exact: true })],
-    "data-album",
+    "data-radio",
   );
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
-  // Every font came from the app's own host, and the game's screens asked for two more than Today had: the album's
-  // and the radio's.
+  // Every font came from the app's own host, and the game's screens asked for one more than Today had: the radio's.
   const host = new URL(localStack().appUrl).host;
   expect([...fonts].map((url) => new URL(url).host).filter((from) => from !== host)).toEqual([]);
-  expect(fonts.size - before).toBe(2);
+  expect(fonts.size - before).toBe(1);
 });
 
 // A guest's game is the same screen (src/app/guest-game.tsx), so it wears the look too.
-test("a guest's Speed Dial wears the album, and the radio in play", { tag: "@visual" }, async ({ page }) => {
+test("a guest's Speed Dial wears the radio, out of a run and in play", { tag: "@visual" }, async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto(GAME.path);
   await expect(look(page).getByRole("button", { name: "Start", exact: true })).toBeVisible();
+  expect(await wears(page)).toBe("radio");
   expect(await step(page)).toBe("0");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
   await look(page).getByRole("button", { name: "Start", exact: true }).click();

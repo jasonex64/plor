@@ -128,9 +128,9 @@
   font-size: var(--text-note);
 }
 
-/* A card's band wears its game's look (M20 20o-3; src/app/game.tsx, Band): the look's own module draws it (album.module.css
-   and doodle.module.css, .band), and here it keeps 46px clear at each end for the look's drawings, which are placed
-   from the band's own box: a sticker of the album's is 39px wide and lies 4px in, so 46px holds it tilted. The band's
+/* A card's band wears its game's look (M20 20o-3; src/app/game.tsx, Band): the look's own module draws it (radio.module.css and
+   cut-paper.module.css, .todayBand; toy.module.css, .band), and here it keeps 46px clear at each end for the look's drawings, which are placed
+   from the band's own box: the widest, a scrap of the cut paper's, is 30px wide and lies 8px in, so 46px holds it tilted. The band's
    text can't reach them at any width or text size. */
 .band[data-look-band] {
   position: relative;
