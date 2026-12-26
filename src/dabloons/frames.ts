@@ -136,5 +136,5 @@ export type FrameId = (typeof FRAMES)[number]["id"];
 
 // The special frames (docs/milestones/M34-dabloons.md, 34h and 34k): shown in the shop, never offered or sold, and given by
 // a migration's rows: the founder's to its one owner (20261225230000_founder_frame.sql), Knitted scarf to every account
-// there was on Christmas 2026 (20261226010100_special_knitted_scarf.sql).
+// there was on Christmas 2026 (20261226010600_special_knitted_scarf.sql).
 export const SPECIAL_FRAMES: readonly FrameId[] = ["founder", "knittedscarf"];
