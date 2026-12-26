@@ -1,5 +1,5 @@
 // The question bank (docs/milestones/M13-13d-the-question-bank.md): content/bank.json, each question's wording and its
-// list, by category. A day on a clock takes its wording from it, `npm run base` reads its answers, and `content:validate`
+// list, by category. A day on a clock takes its wording from it, and `content:validate`
 // checks it. Pure and relative-imported: the scripts and the admin pages all use it.
 import { CATEGORY_KEY, checkKeys, isObject, isText } from "./puzzle.ts";
 

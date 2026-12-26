@@ -161,10 +161,9 @@ describe("migrationsRefusal", () => {
 
 describe("listCategories", () => {
   const all = [
-    { key: "animal", name: "animal", source: "wikidata" as const, root: "Q729" },
     { key: "tool", name: "tool", source: "research" as const, root: "tool" },
     { key: "hat", name: "hat", source: "research" as const, root: "hat" },
-    { key: "animal_k", name: "animal starting with K", of: "animal", starts_with: "k" },
+    { key: "hat_k", name: "hat starting with K", of: "hat", starts_with: "k" },
     { key: "tool_w", name: "tool starting with W", of: "tool", starts_with: "w" },
   ];
 
@@ -173,7 +172,7 @@ describe("listCategories", () => {
   });
 
   it("refuses a list no question points at", () => {
-    expect(() => listCategories(all, ["tool", "knot"])).toThrow(/knot.*no researched category/);
+    expect(() => listCategories(all, ["tool", "knot"])).toThrow(/knot.*no category/);
   });
 });
 

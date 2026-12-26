@@ -1,7 +1,7 @@
 // Reactions on comments (docs/milestones/M08-comments-and-reactions.md, 8b; D2, D3; docs/milestones/M29-declutter.md): one per
-// player per comment, from a fixed set. Like posting, a player reacts only on today, once they have finished a game (D6),
-// whichever game the comment's author played, and sees only their own reactions and their friends', or on a group's comment
-// its members' (M10 10d, G4).
+// player per comment, from a fixed set. A player reacts to a comment of any day (the human, 2026-12-25; DECISIONS.md), once
+// they have finished one of today's games, whichever game the comment's author played, and sees only their own reactions and
+// their friends', or on a group's comment its members' (M10 10d, G4).
 import { DatabaseError, type Pool } from "pg";
 import { REACTIONS } from "@/config/tunables";
 import { seesCommentReactionSql, seesCommentSql } from "@/friends/circle";
@@ -28,17 +28,16 @@ export function readEmoji(input: unknown): Emoji | null {
 }
 
 // Sets the player's reaction on a comment, replacing any other they had there, or removes it (emoji null). The page
-// names the day it shows, as when posting a comment. One transaction, because plor_app can't update a reaction: a
+// names the comment's day, as when posting one. One transaction, because plor_app can't update a reaction: a
 // replace deletes the old one and inserts the new one.
 export async function setReaction(pool: Pool, userId: string, date: string, commentId: string, emoji: Emoji | null): Promise<void> {
   const client = await pool.connect();
   let broken = false;
   try {
     await client.query("begin");
-    // The day, the finished game and the comment are checked in the statement that deletes, so midnight can't fall
-    // between a check and the delete. The comment is one the player can see (their own or a friend's, or one in a group
+    // The day, the finished game and the comment are checked in the statement that deletes. The comment is one the player can see (their own or a friend's, or one in a group
     // they're in), on that day.
-    const { rows } = await client.query<{ today: string; past: boolean; finished: boolean; comment_id: string | null }>(
+    const { rows } = await client.query<{ future: boolean; finished: boolean; comment_id: string | null }>(
       `with day as (
          select private.today() as today,
                 exists (select from private.run_status s where s.user_id = $1 and s.puzzle_date = private.today() and s.status = any($4::text[])) as finished
@@ -46,27 +45,26 @@ export async function setReaction(pool: Pool, userId: string, date: string, comm
          select c.id from private.comment c where c.id = $3::bigint and c.puzzle_date = $2::date and ${seesCommentSql("$1", "c")}
        ), removed as (
          delete from private.reaction r using day, target t
-         where day.today = $2::date and day.finished and r.user_id = $1 and r.comment_id = t.id
+         where day.finished and r.user_id = $1 and r.comment_id = t.id
        )
-       select day.today::text as today, $2::date < day.today as past, day.finished, t.id::text as comment_id
+       select $2::date > day.today as future, day.finished, t.id::text as comment_id
        from day left join target t on true`,
       [userId, date, commentId, FINISHED],
     );
     const row = rows[0];
-    if (row.past) throw new AppError("day_past", STATUS.conflict);
-    if (date !== row.today) throw new AppError("bad_request", STATUS.badRequest, "date");
+    if (row.future) throw new AppError("bad_request", STATUS.badRequest, "date");
     if (!row.finished) throw new AppError("not_finished", STATUS.conflict);
     // Someone else's comment the player can't see is the same 404 as a missing one, like deleting (8a).
     if (row.comment_id === null) throw new AppError("comment_not_found", STATUS.notFound);
 
     if (emoji !== null) {
-      // Still today: midnight may have passed since the check above. The game is the comment's own, as the table asks.
+      // The game is the comment's own, as the table asks. No row: it was deleted since the check above.
       const { rowCount } = await client.query(
         `insert into private.reaction (user_id, game_id, puzzle_date, comment_id, emoji)
-         select $1, c.game_id, c.puzzle_date, c.id, $3 from private.comment c where c.id = $2::bigint and private.today() = c.puzzle_date`,
+         select $1, c.game_id, c.puzzle_date, c.id, $3 from private.comment c where c.id = $2::bigint`,
         [userId, row.comment_id, emoji],
       );
-      if (rowCount === 0) throw new AppError("day_past", STATUS.conflict);
+      if (rowCount === 0) throw new AppError("comment_not_found", STATUS.notFound);
     }
     await client.query("commit");
   } catch (err) {

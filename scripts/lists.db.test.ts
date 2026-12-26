@@ -6,7 +6,7 @@ import pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { foldList } from "../src/content/list-edits.ts";
 import type { ResearchList } from "../src/content/list.ts";
-import { hostedCheck, hostedLoad, loadResearch, readEdits } from "./base.ts";
+import { hostedCheck, hostedLoad, loadResearch, readEdits, review } from "./base.ts";
 import { localStack } from "./slot.ts";
 
 const KEY = "ls_demo";
@@ -105,6 +105,25 @@ describe("a load after the edits", () => {
     } finally {
       log.mockRestore();
       await db.query("delete from private.thing where id in (select thing_id from private.thing_source where source = 'research' and split_part(source_id, '/', 1) = 'ls_other')");
+    }
+  });
+});
+
+describe("review", () => {
+  it("counts a list's answers and flags a listed word, a shared typed form and too few members", async () => {
+    const log = logged();
+    try {
+      const l = list("butt", "beta");
+      await loadResearch(db, [{ ...l, answers: [...l.answers, { name: "Beta Max", aliases: ["beta"], tier: "common" }] }], SNAPSHOT);
+      log.mockClear();
+      await review(db, KEY);
+      const printed = log.mock.calls.map((c) => c[0]).join("\n");
+      expect(printed).toContain("flag, fewer than 10 members");
+      expect(printed).toContain('butt ("butt")');
+      expect(printed).toContain('"beta": Beta Max / beta');
+      await expect(review(db, "ls_none")).rejects.toThrow("category ls_none has no members");
+    } finally {
+      log.mockRestore();
     }
   });
 });
