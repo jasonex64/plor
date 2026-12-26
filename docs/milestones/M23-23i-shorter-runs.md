@@ -20,7 +20,7 @@ A run ends sooner because an answer adds half the time it did; the answer box ne
 
 ## Acceptance criteria
 - [x] An answer adds 1.5, 2.5 or 4 seconds, 5% less each time, never under 0.5 (`supabase/tests/clock_run.test.sql`).
-- [x] Enter empties the box at once; what is typed next is left alone; answers are sent in order; one that failed to send is back in the box (`e2e/clock.e2e.ts`, "typing on while an answer is being sent").
+- [x] Enter empties the box at once; what is typed next is left alone; answers are sent in order; when one fails to send, it and those behind it are named and the next Enter sends them (`e2e/clock.e2e.ts`, "typing on while an answer is being sent").
 - [x] 23 answers in two tiers stay inside their bands, and on the result every name stands in a shared column and every tier label at one edge and one width (`e2e/clock.e2e.ts`, "many answers fit their bands"), at 390 and 1280 wide.
 - [ ] A guest's run in the browser, which needs Cloudflare's bot check: CI.
 
@@ -62,6 +62,11 @@ The result's one-answer-a-line list and its styles (`.given`, `.missed`), replac
 | "the reward for answers needs to decrease" | Every time number halved | The amount is Claude's pick, to be told to the human |
 
 The causes: the box was emptied only once the server had answered, and only if nothing had been typed meanwhile, and a second Enter in that time was ignored; the three bands shared the set's height equally (`flex: 1`), whatever each held.
+
+## Review
+- Blocking: with several answers queued, a failed send dropped those behind it without a word. They are now kept, named and sent by the next Enter; the browser test covers it.
+- Fixed too: the db test's comments and its half-second margin.
+- Left: text typed while Next is on its way goes with the question, as before.
 
 ## Evidence
 - Before the change, on the old build, both new browser tests fail: the box still holds "dog" after Enter, and 6 of 15 common stations lie outside their band.

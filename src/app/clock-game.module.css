@@ -269,6 +269,11 @@ h2.question {
   animation: shake 340ms var(--ease);
 }
 
+/* Answers that never reached the server, in the refusals' pale red. */
+.unsent {
+  color: #ff9d87;
+}
+
 @container (min-width: 760px) {
   .cols {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

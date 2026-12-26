@@ -241,33 +241,34 @@ function Play({
   const [beat, setBeat] = useState(0);
   // The answers entered and not yet replied to, sent one at a time in the order typed: Enter empties the box at once, so
   // typing on never joins the next answer to the last (the human, 2026-12-26: "ur previous answer lingers if u type too
-  // fast and press enter"). A ref, not state: two Enters in one tick must see it. waiting: how many, for the buttons.
+  // fast and press enter"). Refs, not state: two Enters in one tick must see them. When one doesn't land the sending stops
+  // there: those left are named where the last answer shows (unsent), and the next Enter sends them first.
   const queue = useRef<string[]>([]);
-  const [waiting, setWaiting] = useState(0);
+  const running = useRef(false);
+  const [sending, setSending] = useState(false);
+  const [unsent, setUnsent] = useState<string[]>([]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (moving) return;
     const entered = text.trim();
-    if (entered === "" || moving) return;
+    if (entered !== "") queue.current.push(entered);
     setText("");
-    queue.current.push(entered);
-    setWaiting(queue.current.length);
-    // The first in the queue sends those that join behind it.
-    if (queue.current.length > 1) return;
+    if (running.current || queue.current.length === 0) return;
+    running.current = true;
+    setSending(true);
+    setUnsent([]);
     while (queue.current.length > 0) {
-      const sent = queue.current[0];
-      const result = await onAnswer(sent);
-      if (result) {
-        setOutcome(result);
-        setBeat((n) => n + 1);
-        if (result.kind === "accepted") setTyped(0);
-      } else {
-        // It did not land (the page says why): back in the box to send again, unless something newer is there.
-        setText((now) => (now === "" ? sent : now));
-      }
+      const result = await onAnswer(queue.current[0]);
+      if (!result) break;
       queue.current.shift();
-      setWaiting(queue.current.length);
+      setOutcome(result);
+      setBeat((n) => n + 1);
+      if (result.kind === "accepted") setTyped(0);
     }
+    setUnsent([...queue.current]);
+    running.current = false;
+    setSending(false);
   }
 
   return (
@@ -308,7 +309,7 @@ function Play({
           <div className={styles.last}>
             {/* Always on the page, its text put in: a polite live region, so each outcome is announced. */}
             <p role="status" aria-label="Last answer" className={styles.outcome}>
-              <Said outcome={outcome} />
+              {unsent.length > 0 ? <span className={styles.unsent}>Not sent: {unsent.join(", ")}. Press Enter to try again.</span> : <Said outcome={outcome} />}
             </p>
             <span className={`${kit.chip} ${styles.count}`}>{answersText(given.length)}</span>
           </div>
@@ -316,11 +317,11 @@ function Play({
               "they dont know they can swtich qudestions i had a person just do all of the time on one question"). */}
           <p className={styles.hint}>{last ? "Last question. Keep going until the clock runs out." : "Stuck? Move on. The clock comes with you."}</p>
           {last ? (
-            <button type="button" className={kit.primary} disabled={busy || waiting > 0} onClick={onFinish}>
+            <button type="button" className={kit.primary} disabled={busy || sending} onClick={onFinish}>
               Finish
             </button>
           ) : (
-            <button type="button" className={kit.primary} disabled={busy || waiting > 0} onClick={onNext}>
+            <button type="button" className={kit.primary} disabled={busy || sending} onClick={onNext}>
               Next question
             </button>
           )}

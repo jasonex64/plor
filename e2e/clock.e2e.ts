@@ -213,7 +213,7 @@ test("with a phone keyboard open, the input and the last answer are inside the v
 
 // Typing faster than the server answers (the human, 2026-12-26: "sometimes ur previous answer lingers if u type too fast and
 // press enter"): Enter empties the box at once, a second Enter waits its turn behind the first, what is being typed is left
-// alone when the replies land, and an answer that never reached the server is back in the box to send again.
+// alone when the replies land, and answers that never reached the server are named and sent by the next Enter.
 test("typing on while an answer is being sent keeps every answer apart", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
   await signInAndPick(page, "ck8");
@@ -244,16 +244,25 @@ test("typing on while an answer is being sent keeps every answer apart", { tag: 
   await expect(answerBox(page)).toHaveValue("bea");
   await expect(page.getByRole("button", { name: "Next question", exact: true })).toBeEnabled();
 
-  // The connection drops: the answer comes back to the box.
+  // The connection drops with two answers entered: neither is lost, the box keeps what is typed since, and the next Enter
+  // sends them all in order.
   await page.unroute("**/api/**/answer");
-  await page.route("**/api/**/answer", (route) => route.abort());
+  await page.route("**/api/**/answer", async (route) => {
+    await expect(answerBox(page)).toHaveValue("dogs");
+    await answerBox(page).press("Enter");
+    await route.abort();
+  });
   await page.keyboard.type("r");
   await page.keyboard.press("Enter");
+  await page.keyboard.type("dogs");
+  await expect(outcome(page)).toHaveText("Not sent: bear, dogs. Press Enter to try again.");
   await expect(page.getByRole("alert").filter({ hasText: /./ })).toBeVisible();
-  await expect(answerBox(page)).toHaveValue("bear");
   await page.unroute("**/api/**/answer");
+  await page.keyboard.type("fish");
+  await expect(answerBox(page)).toHaveValue("fish");
   await page.keyboard.press("Enter");
-  await expect(chip(page, "3 answers")).toBeVisible();
+  await expect(chip(page, "4 answers")).toBeVisible();
+  await expect(outcome(page)).toContainText("fish");
   await expect(answerBox(page)).toHaveValue("");
 });
 

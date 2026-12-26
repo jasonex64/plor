@@ -163,10 +163,10 @@ describe("a player's run on a clock as plor_app", () => {
       const userId = await newPlayer(client);
       await startClock(client, userId);
       await answerClockRun(client, userId, 0, "dog");
-      // 180 s + 3 s of the answer: 181 s gone leaves 2 s, so the run is live and takes one more answer, which adds 4.75 s.
-      await startedAgo(client, "run", "user_id", userId, "181 seconds");
+      // 180 s + 1.5 s of the answer: 180 s gone leaves 1.5 s, so the run is live and takes one more answer, which adds 2.375 s.
+      await startedAgo(client, "run", "user_id", userId, "180 seconds");
       expect((await answerClockRun(client, userId, 0, "cat")).run).toMatchObject({ status: "in_progress", points: 35 });
-      // 7.75 s of ends the clock at 187.75 s; 8 more gone passes it.
+      // That ends the clock at 183.875 s; 8 more gone passes it.
       await startedAgo(client, "run", "user_id", userId, "8 seconds");
       const before = await missesOf(client, userId);
       const late = await answerClockRun(client, userId, 0, "horde");
