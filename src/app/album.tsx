@@ -7,23 +7,11 @@
 // dark by the theme's color-scheme; inside it the kit's pieces draw in the look's colours, as they read the same slots.
 // Everything drawn here is for the eye only: aria-hidden, and each free-standing piece marked data-album, so a test can
 // hold them clear of what the player reads and presses (e2e/offbeat-look.e2e.ts).
-import localFont from "next/font/local";
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import type { Tier } from "@/content/puzzle";
 import type { AlbumStep } from "./album-step";
+import { gochiHand } from "./look-fonts";
 import styles from "./album.module.css";
-
-// The look's display font, Gochi Hand (DECISIONS.md, 2026-11-28; SOURCES.md, Google Fonts), a file in the repo with its
-// OFL licence beside it, loaded as Fragments' Caveat Brush is (src/app/doodle.tsx): here, not in the layout ("Fonts are
-// scoped to the component they're used in", node_modules/next/dist/docs/01-app/01-getting-started/13-fonts.md), and with
-// `preload: false` (docs/01-app/03-api-reference/02-components/font.md, `preload`), so no page asks for the file ahead of
-// time and the browser fetches it only once an Offbeat screen draws text in it.
-const gochiHand = localFont({
-  src: "./fonts/GochiHand-latin.woff2",
-  weight: "400",
-  variable: "--font-album",
-  preload: false,
-});
 
 // step: how far the page is dressed up now. from: the step this screen opened on, so only what a step adds while the
 // player watches draws itself on; a page opened or reloaded at a step is simply there.

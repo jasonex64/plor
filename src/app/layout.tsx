@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import "./look-fonts";
 import "./globals.css";
 import "./schemes.css";
 import { EARLY_SCRIPT } from "@/lib/early";

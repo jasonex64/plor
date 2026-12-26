@@ -2,21 +2,9 @@
 // d-fragments-doodle.html): a plum marker, a yellow highlighter, a pencil and a red pen on squared paper. The wrapper marks
 // a screen with data-look="doodle" and carries the look's colours and font (doodle.module.css), light or dark by the
 // theme's color-scheme; inside it the kit's pieces draw in the look's colours, as they read the same slots.
-import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { caveatBrush } from "./look-fonts";
 import styles from "./doodle.module.css";
-
-// The look's display font, Caveat Brush (DECISIONS.md, 2026-11-28; SOURCES.md, Google Fonts), a file in the repo with its
-// OFL licence beside it, as Baloo 2 is (src/app/layout.tsx). Loaded here, not in the layout: "Fonts are scoped to the
-// component they're used in" (node_modules/next/dist/docs/01-app/01-getting-started/13-fonts.md), and with `preload: false`
-// (docs/01-app/03-api-reference/02-components/font.md, `preload`) no page asks for the file ahead of time, so the browser
-// fetches it only once a Fragments screen draws text in it.
-const caveatBrush = localFont({
-  src: "./fonts/CaveatBrush-latin.woff2",
-  weight: "400",
-  variable: "--font-doodle",
-  preload: false,
-});
 
 // sheet: out of the play frame the look is a sheet of squared paper around the game's card, held by a strip of tape. In
 // play it covers the window as the frame inside it does, and the paper is the frame itself (PAGE, below).

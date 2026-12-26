@@ -75,3 +75,30 @@ test("at the reset Today starts again with nothing of the day before", async ({ 
   await expect(board.locator("[data-loading]")).toBeVisible();
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// A stylesheet that brings a font of its own makes Chromium load every font again, the site's too, and a page that slides in waits for
+// that. So the looks' fonts are all declared up front (src/app/look-fonts.ts), and going round the pages loads each at most once.
+test("going from page to page never loads the site's font again", async ({ page }) => {
+  await page.goto("/");
+  await signInAndPick(page, "fonts");
+  await expect(page.locator("[data-loading]:visible")).toHaveCount(0);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const w = window as unknown as { loaded: string[] };
+    w.loaded = [];
+    document.fonts.addEventListener("loadingdone", (e) => w.loaded.push(...e.fontfaces.map((f) => `${f.family} ${f.weight}`)));
+  });
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const tab of ["Friends", "Groups", "Live", "Me", "Shop", "Today"]) {
+    await nav.getByRole("link", { name: new RegExp(`^${tab}`) }).click();
+    await expect(nav.locator("a[aria-current=page]", { hasText: tab })).toBeVisible();
+    await expect(page.locator("[data-loading]:visible")).toHaveCount(0);
+  }
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return (window as unknown as { loaded: string[] }).loaded;
+  });
+  // Live's tile draws in a font of its own, which shows the event is heard.
+  expect(loaded).toContainEqual(expect.stringMatching(/^"?gochiHandTile/));
+  expect(loaded.filter((name) => /^"?font /.test(name))).toEqual([]);
+});
