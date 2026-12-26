@@ -222,6 +222,8 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 - `npx tsc --noEmit`, `npm run lint`: clean. `npm test`: 4025 passed. `npx next build` and `npm run check:client-bundle`: "PAGE CODE OK".
 - `npx playwright test look-bands e2e/today-games offbeat-look fragments-look e2e/clock.e2e e2e/play2 e2e/play.e2e how-to-play feel buttons controls-and-state player-screens e2e/look.e2e paused-note first-reads --workers 1`, both sizes: 106 passed, 7 failed. Six are the three guest tests at both sizes, which can't run in the cloud (the bot check's host is blocked); CI runs them. The seventh, `player-screens`' "the banner's Result opens the game screen at the result", failed for cause: the result's list started below a 360 × 400 window. The answers' count moved onto the points' row; then `offbeat-look e2e/clock.e2e player-screens`: 20 passed, 4 failed, the guest tests.
 - That move put the pointer over a result row, whose shaded fill left the quiet ink at 4.46 to 1 (`e2e/offbeat-look.e2e.ts`); the card's quiet ink went from `#6b5444` to `#5f4a3b` (5.28 to 1 on the shaded row).
+- After that colour change and the review's fixes: `npx playwright test offbeat-look e2e/clock.e2e player-screens` 20 passed, 4 failed (guest), then `look-bands offbeat-look` 4 passed, 2 failed (guest).
+- The `reviewer` agent's blocking findings are fixed (DESIGN.md's line cites into `radio.module.css`, two comments in `clock-game.tsx` that still named the album); the rest are in ROADMAP's "Next revision".
 - Pictures at 1280 × 720 and 390 × 844, light and dark: `/mnt/project-files/game-screens/looks-*.png`.
 
 ### Removes

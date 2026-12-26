@@ -5,8 +5,8 @@
 // given and the ones missed, and Share. Game (src/app/game.tsx) hands over to it when today's state says `format: 4`. The server decides every
 // move, so this screen holds only the state it was last given and the last thing typed's outcome; a reload or a second tab
 // reads the same run from the server (answer 32), and a tab that is behind is brought up to date by asking again.
-// The start card and the result wear the sticker album (src/app/album.tsx; docs/milestones/M20-20o-game-looks.md, 20o-2)
-// and the play screen the radio (src/app/radio.tsx; docs/milestones/M44-bigger-game-screens.md, 44c): what is drawn
+// Every screen wears the radio (src/app/radio.tsx; docs/milestones/M44-bigger-game-screens.md, 44c and 44d), a slab of
+// its wood round the card out of a run and the whole window in play: what is drawn
 // comes from the run's points and its answers' tiers, as this screen already holds them.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -131,8 +131,8 @@ export function ClockGame({
   }
 
   const leave = () => router.push("/", { transitionTypes: BACK });
-  // One step for each threshold of points the run has reached (src/app/album-step.ts): a signal lamp lit on the radio in
-  // play, and the album's page a step fancier on the result.
+  // One step for each threshold of points the run has reached (src/app/album-step.ts): a signal lamp lit on the radio, in
+  // play and on the result.
   const step = albumStep(run.points);
 
   if (playing)

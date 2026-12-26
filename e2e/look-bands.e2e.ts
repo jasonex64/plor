@@ -45,7 +45,7 @@ const BANDS = [
 // The theme's slots a look's own screens set again for everything inside them (src/app/radio.module.css and
 // cut-paper.module.css, .look): on a card they must be the page's, in the band too.
 const SLOTS = ["--bg", "--surface", "--text", "--ink", "--muted", "--line", "--edge", "--accent", "--on-accent", "--soft", "--soft-strong", "--danger", "--r-button", "--r-small"];
-const LOOK_FONT = /lilita/i;
+const LOOK_FONT = /gochi|lilita/i;
 
 // What a band is drawn on, and the fill behind the game's name.
 const ground = (band: Locator) =>
