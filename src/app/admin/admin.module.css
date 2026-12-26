@@ -142,6 +142,12 @@
   background: var(--soft);
 }
 
+.menuName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .waiting {
   display: flex;
   flex-wrap: wrap;
@@ -154,9 +160,9 @@
    and its colour on the class alone, below the kit's danger kind, which colours the warning row. */
 a.need {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 2px 10px;
-  align-items: baseline;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: center;
 }
 
 .need {
@@ -164,16 +170,27 @@ a.need {
   text-decoration: none;
 }
 
-.needNumber {
+/* Its icon in a tinted square, in the row's own colour. */
+.needIcon {
   grid-row: span 2;
-  text-align: right;
-  font-size: var(--text-display);
-  font-weight: 800;
-  line-height: 1;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-small);
+  background: var(--chip-fill, var(--soft));
 }
 
 .needWhat {
   font-weight: 700;
+}
+
+.missing,
+.missing > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 /* Shared by the pages: a card's title with its count, tables, the tint for "needs a decision", the buttons' desk
@@ -236,22 +253,50 @@ span.decide {
   font-weight: 700;
 }
 
-/* The admin area's buttons, without the base button's margin. */
+/* The admin area's buttons, without the base button's margin; one with an icon holds it beside its words. The main one keeps the room
+   for its edge (kit.module.css, .primary). */
 .area .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   margin: 0;
 }
 
-/* An action column: each action a full-width button, stacked (human, 2026-10-26: "each button should for decide should
-   just take up the entire row"). */
-.actions {
+/* A card's name and what it holds, with the card's own actions at its right, under them where they don't fit. */
+.cardHead {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 230px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
 }
 
-.actions .button {
-  width: 100%;
+/* A row's actions, side by side at the row's right edge, wrapping. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* An error that stays in sight on a long page. Below the phone's top bar, 56px (shell.module.css, .top). */
+.error {
+  position: sticky;
+  top: 64px;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-small);
+  background: var(--surface);
+}
+
+@media (min-width: 768px) {
+  .error {
+    top: 8px;
+  }
 }
 
 .field {
@@ -314,7 +359,7 @@ span.decide {
   }
 
   .actions {
-    width: auto;
+    justify-content: flex-start;
   }
 }
 
@@ -333,6 +378,10 @@ span.decide {
 
 .search .field {
   flex-grow: 1;
+}
+
+.search > button {
+  flex: none;
 }
 
 /* A thing's categories, facts and sources: a label column and its value. */

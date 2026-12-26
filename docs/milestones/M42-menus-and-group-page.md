@@ -1,6 +1,6 @@
 # M42 — Plor's own drop-downs, and a tidier group page
 
-**Status:** 42a, 42b and 42c built in PR #396; waits on the human's word to merge. No migration.
+**Status:** done (2026-12-25, #396): 42a, 42b and 42c. No migration. Merged on the human's "merge when green".
 
 ## Goal
 Every drop-down on the site opens Plor's own menu, not the device's, and a group's page reads as a page about that group.
@@ -16,7 +16,7 @@ Every drop-down on the site opens Plor's own menu, not the device's, and a group
 - On the card "Pick the group page layout to build with the new drop-downs": **"A. Name is the drop-down"**, whose text was "Tap the big group name to switch groups or start one. I build the new drop-downs everywhere, then this page."
 
 ## Design (Claude's, approved with layout A; the mock is `docs/research/mocks/42a/`)
-- **One `Dropdown` component** replaces every `<select>`: `src/app/groups.tsx`, `src/app/leaderboard.tsx`, `src/app/live/settings.tsx`, `src/app/admin/puzzles/clock-day.tsx`, `src/app/admin/lists/lists.tsx`, and the sample in `src/app/admin/kit/kit.tsx`. The kit's `.select` goes. It is the APG's Combobox with a listbox popup: arrows, Home, End, a letter, Enter, Escape. It closes as every menu does (`src/app/dismiss.ts`). In a live room it takes the room's own paper and marker.
+- **One `Dropdown` component** replaces every `<select>`: `src/app/groups.tsx`, `src/app/leaderboard.tsx`, `src/app/live/settings.tsx`, `src/app/admin/puzzles/clock-day.tsx`, `src/app/admin/lists/list-page.tsx`, and the sample in `src/app/admin/kit/kit.tsx`. The kit's `.select` goes. It is the APG's Combobox with a listbox popup: arrows, Home, End, a letter, Enter, Escape. It closes as every menu does (`src/app/dismiss.ts`). In a live room it takes the room's own paper and marker.
 - **The group page, layout A:** the name is the card's title and the drop-down that switches groups, ending in "New group". Under it the members' avatars, the count, the start date and Invite, the page's main button.
 - **A ⋯** holds Open this group first, Rename, Reset invite link, Leave and Delete, with only what the player may do now. Rename, New group and Invite open in a dialog like the writing box. "Group details" and the "Invite players" card go; what they held is in the card, the ⋯ and the dialogs. The cards' small triangles become the drop-down's chevron everywhere.
 - **Replaces:** M24's answers 14 and 15 on where "New group…" and the star sit, and M25's "Group details", on the human's approval of this ticket.

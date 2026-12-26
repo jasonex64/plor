@@ -11,6 +11,7 @@ import { parseBank } from "../src/content/bank";
 import { ensureResearched, removeResearched } from "../src/test/research-lists";
 import { dayText, shiftDay } from "../src/app/day-text";
 import { GAME } from "../src/platform/game";
+import { expectFits } from "./fits";
 import { RUN, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
@@ -47,8 +48,8 @@ async function openDay(page: Page, name: string) {
 }
 const choose = (page: Page, date: string) => page.getByRole("navigation", { name: "Days" }).getByRole("button", { name: new RegExp(`^${dayText(date)}`) }).click();
 
-// What a question row shows: its wording, its counts and its six examples.
-const row = (day: ReturnType<Page["getByRole"]>, n: number) => day.getByRole("row", { name: new RegExp(`^Question ${n}:`) });
+// What a question shows: its wording, its counts and its six examples.
+const row = (day: ReturnType<Page["getByRole"]>, n: number) => day.getByRole("listitem", { name: new RegExp(`^Question ${n}:`) });
 const shownRow = async (day: ReturnType<Page["getByRole"]>, n: number) => {
   const r = row(day, n);
   return { name: await r.getAttribute("aria-label"), counts: await r.getByText(/ common, .* uncommon, .* rare$/).innerText(), examples: await r.getByRole("listitem").allInnerTexts() };
@@ -63,8 +64,8 @@ test("an admin drafts Offbeat again, and the page asks before it is left with a 
   };
   const before = await wordings();
   expect((await shownRow(day, 1)).examples).toHaveLength(6);
-  // No admin has looked through these lists, and each says so.
-  await expect(day.getByText("List not looked through")).toHaveCount(3);
+  // No admin has approved these lists, and each says so.
+  await expect(day.getByText("List not approved")).toHaveCount(3);
 
   // Draft again replaces all three, with lists the page has not shown.
   await day.getByRole("button", { name: "Draft again" }).click();
@@ -95,6 +96,45 @@ test("an admin drafts Offbeat again, and the page asks before it is left with a 
   expect(dialog.type()).toBe("beforeunload");
   await dialog.dismiss();
   await expect(page).toHaveURL(/\/admin\/puzzles$/);
+});
+
+test("an admin opens a question's list from the day, approves it there, and comes back to the draft", { tag: "@visual" }, async ({ page }) => {
+  const day = await openDay(page, "cr3");
+  const before = [await shownRow(day, 1), await shownRow(day, 2), await shownRow(day, 3)];
+  const waiting = await day.getByText("List not approved").count();
+  await expectFits(page);
+  const chip = row(day, 2).getByText("List not approved");
+  await expect(chip).toBeVisible();
+  const category = bank.questions.find((q) => before[1].name === `Question 2: ${q.prompt}`)!.category;
+  try {
+    await row(day, 2).getByRole("button", { name: "Open list of question 2" }).click();
+    await expect(page.getByRole("region", { name: "Try an answer" })).toBeVisible();
+    await page.getByRole("button", { name: "Approve list" }).click();
+    await expect(page.getByText(/^\s*Approved /)).toBeVisible();
+    // The browser's Back, which is a phone's back swipe, closes the list, not the page.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/admin\/puzzles$/);
+    await expect(day.getByText("Draft, waiting for approval.")).toBeVisible();
+    await expect(chip).toHaveCount(0);
+    await expect(day.getByText("List not approved")).toHaveCount(waiting - 1);
+    expect([await shownRow(day, 1), await shownRow(day, 2), await shownRow(day, 3)]).toEqual(before);
+
+    // An answer made common there counts in the draft too, with nothing drafted again.
+    await row(day, 2).getByRole("button", { name: "Open list of question 2" }).click();
+    await page.getByLabel("Part of an answer’s name").fill(before[1].examples[0]);
+    const answer = page.getByRole("region", { name: "All answers" }).getByRole("row", { name: new RegExp(`^${before[1].examples[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") });
+    await answer.getByRole("combobox").click();
+    await answer.getByRole("option", { name: "common", exact: true }).click();
+    await expect(answer).toContainText("Was rare");
+    await page.getByRole("button", { name: "Back to the puzzles" }).click();
+    const common = Number(/^\d+/.exec(before[1].counts)![0]);
+    await expect(row(day, 2)).toContainText(`${common + 1} common,`);
+    expect((await shownRow(day, 2)).examples).not.toContain(before[1].examples[0]);
+    expect([await shownRow(day, 1), await shownRow(day, 3)]).toEqual([before[0], before[2]]);
+  } finally {
+    await DB.query("delete from private.list_edit where category = $1", [category]);
+    await DB.query("delete from private.list_seen where category = $1", [category]);
+  }
 });
 
 test("an admin swaps, rewords, moves and re-rolls the questions of a day on a clock, approves it, and the stored day is what the page showed", { tag: "@visual" }, async ({ page }) => {

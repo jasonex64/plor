@@ -1,5 +1,5 @@
 // The researched lists' review route against the local stack (run with `npm run test:db`; docs/milestones/M23-23b-research-
-// and-review.md, 23b-2): an admin reads the lists and one list's answers, strikes, undoes, adds and marks a list seen; an
+// and-review.md, 23b-2): an admin reads the lists and one list's answers, strikes, undoes, adds, marks lists seen and tries a typed text; an
 // edit that doesn't fit is 409, a malformed one 400; a player who isn't an admin gets 403, signed out 401. It edits the
 // bed list (loading it first where the stack has no base, as CI's fresh stack) and removes every row it made.
 import { readdirSync, readFileSync } from "node:fs";
@@ -17,6 +17,7 @@ import { apiRequest, cookieJar } from "@/test/request-scope";
 import { loadResearch } from "../../../../../scripts/base";
 import { localStack } from "../../../../../scripts/slot";
 import { GET as listsGet, POST as listsPost } from "./route";
+import { GET as tryGet } from "./try/route";
 
 vi.mock("next/headers", () => import("@/test/request-scope").then((m) => m.nextHeaders));
 vi.mock("next/server", () => import("@/test/request-scope").then((m) => m.nextServer()));
@@ -37,6 +38,10 @@ const get = async (query = "") => {
 };
 const post = async (body: unknown) => {
   const r = await listsPost(apiRequest("/api/admin/lists", { method: "POST", body }));
+  return { status: r.status, body: await r.json() };
+};
+const tryIt = async (typed: string, category = "bed") => {
+  const r = await tryGet(apiRequest(`/api/admin/lists/try?${new URLSearchParams({ category, typed })}`, { method: "GET" }));
   return { status: r.status, body: await r.json() };
 };
 const view = async () => (await get("?category=bed")).body as { ok: true } & ListView;
@@ -222,10 +227,36 @@ describe("/api/admin/lists", () => {
     await post({ action: "strike", category: "bed", name: MISSED });
   });
 
-  it("marks a list seen", async () => {
+  it("tries a typed text by the game's rule: a name, a typo, too short to fix, and nothing", async () => {
+    useSession(admin.session);
+    expect(await tryIt(" King BED! ")).toEqual({ status: 200, body: { ok: true, tried: { how: "exact", name: "king bed", read: "king bed", tier: "common" } } });
+    expect((await tryIt("hospitl bed")).body.tried).toMatchObject({ how: "typo", name: "hospital bed", read: "hospital bed" });
+    expect((await tryIt("king bed frame thing")).body.tried).toEqual({ how: "none" });
+    expect((await tryIt("  ")).body.tried).toEqual({ how: "none" });
+    expect((await tryIt("x".repeat(41))).status).toBe(400);
+    expect((await tryIt("king bed", "animal")).status).toBe(400);
+  });
+
+  it("tries a text on the list as the next day has it: a strike is gone, an add is there, and one typo from two answers is neither", async () => {
+    useSession(admin.session);
+    await post({ action: "strike", category: "bed", name: "hospital bed" });
+    expect((await tryIt("hospital bed")).body.tried).toEqual({ how: "none" });
+    await post({ action: "unstrike", category: "bed", name: "hospital bed" });
+    const [one, two] = [`qqqa${RUN}`, `qqqb${RUN}`];
+    await post({ action: "add", category: "bed", name: one });
+    await post({ action: "add", category: "bed", name: two });
+    expect((await tryIt(one)).body.tried).toEqual({ how: "exact", name: one, read: one, tier: "rare" });
+    expect((await tryIt(`qqqc${RUN}`)).body.tried).toEqual({ how: "tied", names: [one, two] });
+    for (const name of [one, two]) await post({ action: "strike", category: "bed", name });
+  });
+
+  it("marks lists seen, several at once or none of them", async () => {
     useSession(admin.session);
     expect((await view()).list.seen).toBeNull();
-    expect(await post({ action: "seen", category: "bed" })).toEqual({ status: 200, body: { ok: true } });
+    // One that isn't a researched list refuses them all.
+    expect((await post({ action: "seen", categories: ["bed", "animal"] })).status).toBe(409);
+    expect((await view()).list.seen).toBeNull();
+    expect(await post({ action: "seen", categories: ["bed"] })).toEqual({ status: 200, body: { ok: true } });
     const { rows } = await getPool().query<{ today: string }>("select private.today()::text as today");
     expect((await view()).list.seen).toBe(rows[0].today);
   });
@@ -237,7 +268,7 @@ describe("/api/admin/lists", () => {
     expect(await post({ action: "unstrike", category: "bed", name: "king bed" })).toEqual(conflict);
     expect(await post({ action: "add", category: "bed", name: "King bed" })).toEqual(conflict);
     // A category that isn't a researched list.
-    expect(await post({ action: "seen", category: "animal" })).toEqual(conflict);
+    expect(await post({ action: "seen", categories: ["animal"] })).toEqual(conflict);
   });
 
   it("refuses a malformed edit", async () => {
@@ -252,7 +283,11 @@ describe("/api/admin/lists", () => {
       { action: "strike", category: "bed", name: " ! " },
       { action: "add", category: "bed", name: "x".repeat(41) },
       { action: "add", category: "bed", name: "a\0b" },
-      { action: "seen", category: "bed", name: "x" },
+      { action: "seen", categories: ["bed"], name: "x" },
+      { action: "seen", category: "bed" },
+      { action: "seen", categories: [] },
+      { action: "seen", categories: ["Bed"] },
+      { action: "strike", category: "bed", categories: ["bed"], name: "x" },
     ]) {
       expect(await post(body), JSON.stringify(body)).toMatchObject({ status: 400 });
     }
@@ -265,9 +300,11 @@ describe("/api/admin/lists", () => {
     expect((await post({ action: "tier", category: "bed", name: "king bed", tier: "rare" })).status).toBe(403);
     expect(await get()).toEqual({ status: 403, body: { ok: false, error: "admins_only" } });
     expect((await get("?category=bed")).status).toBe(403);
-    expect((await post({ action: "seen", category: "bed" })).status).toBe(403);
+    expect((await post({ action: "seen", categories: ["bed"] })).status).toBe(403);
+    expect((await tryIt("king bed")).status).toBe(403);
     cookieJar.clear();
     expect((await get()).status).toBe(401);
-    expect((await post({ action: "seen", category: "bed" })).status).toBe(401);
+    expect((await tryIt("king bed")).status).toBe(401);
+    expect((await post({ action: "seen", categories: ["bed"] })).status).toBe(401);
   });
 });

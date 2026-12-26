@@ -34,8 +34,7 @@ export const readyDates = (puzzles: PuzzleDays): string[] => listedDates(puzzles
 
 // The admin's warning when a game has no approved day tomorrow (Pacific: the day after the server's today, private.today();
 // docs/milestones/M14-14b-6-feel-and-polish.md, design 7, 14b-6f), or null.
-export function tomorrowWarning(puzzles: PuzzleDays): { what: string; todo: string } | null {
-  const missing = missingOn(puzzles, shiftDay(puzzles.today, 1)).map((g) => g.name);
-  if (missing.length === 0) return null;
-  return { what: "Tomorrow isn't ready", todo: `No ${missing.join(", ")} yet. A missed game picks its own puzzle.` };
+export function tomorrowWarning(puzzles: PuzzleDays): { what: string; missing: GameRecord[] } | null {
+  const missing = missingOn(puzzles, shiftDay(puzzles.today, 1));
+  return missing.length === 0 ? null : { what: "Tomorrow isn't ready", missing };
 }
