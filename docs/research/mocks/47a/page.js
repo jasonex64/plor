@@ -8,6 +8,7 @@ const CURSES = {
 const $ = (id) => document.getElementById(id), STILL = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const pt = (n) => (n * R.N.show).toLocaleString("en-US");   // every point, damage and health on screen goes through here
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const ARENA = `art/arena${STILL ? "-still" : ""}.svg`;   // an image doesn't see the reader's reduced-motion setting, so it gets its own drawing
 const L = 'stroke="#17122b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
 // The drawings are files in art/, one a name: a new drawing replaces the file and nothing here changes.
 const ic = (id, alt = "") => `<img class="ic" src="art/icons/${id}.svg" alt="${esc(alt)}">`;
@@ -90,15 +91,16 @@ function docks(k) {
 function draw() {
   place();
   const st = $("stage"), { world, S } = spots;
-  if (!st.firstChild) st.innerHTML = '<img id="world" src="art/arena.svg" alt=""><div id="cast"></div>';
+  st.className = "";   // leaving a match can stop a throw or a drum roll halfway
+  if (!st.firstChild) st.innerHTML = `<img id="world" src="${ARENA}" alt=""><div id="cast"></div>`;
   $("world").style.cssText = `width:${1600 * S}px;transform:translate(${world.x}px,${world.y}px)`;
   if (!m?.kings.length) return;
   $("cast").innerHTML = m.kings.map((k) => {
     const { x, y, width, bar } = spots.thrones[k.seat];
-    return `<img class="throne" src="art/throne${k.seat ? 2 : ""}.svg" alt="" style="left:${x}px;top:${y}px;width:${width}px"><div class="plate" id="plate${k.seat}" style="left:${bar.x}px;top:${bar.y}px;width:${bar.width}px">${plate(k)}</div>${docks(k)}`;
+    return `<img class="throne" id="throne${k.seat}" src="art/throne${k.seat ? 2 : ""}.svg" alt="" style="left:${x}px;top:${y}px;width:${width}px"><div class="plate" id="plate${k.seat}" style="left:${bar.x}px;top:${bar.y}px;width:${bar.width}px">${plate(k)}</div>${docks(k)}`;
   }).join("") + m.score.map((score, p) => {
     const { x, y, size, tight } = spots[p], k = m.kings.find((q) => q.p === p);
-    return `<div class="seat${p === me ? " me" : ""}${k ? " king" : ""}" id="seat${p}" style="left:${x}px;top:${y}px"><button type="button" class="face${k ? " idle" : ""}" data-seat="${p}" aria-label="About ${esc(name(p, true))}">${av(p, size, !!k)}${k && typing && p !== me ? '<span class="typing" role="img" aria-label="Typing"><i></i><i></i><i></i></span>' : ""}</button><div class="who">${tight || k ? "" : esc(name(p))}<b>${pt(score)}</b></div></div>`;
+    return `<div class="seat${p === me ? " me" : ""}${k ? " king" : ""}" id="seat${p}" style="left:${x}px;top:${y}px;--i:${p * 7 % 11}"><button type="button" class="face" data-seat="${p}" aria-label="About ${esc(name(p, true))}">${av(p, size, !!k)}${k && typing && p !== me ? '<span class="typing" role="img" aria-label="Typing"><i></i><i></i><i></i></span>' : ""}</button><div class="who">${tight || k ? "" : esc(name(p))}<b>${pt(score)}</b></div></div>`;
   }).join("");
   const mine = m.score[me], rank = 1 + m.score.filter((s) => s > mine).length;
   $("round").innerHTML = `<span class="pips" role="img" aria-label="Round ${m.round} of ${m.rounds}">${rep(m.rounds, (i) => `<i class="${i + 1 < m.round ? "past" : i + 1 === m.round ? "now" : ""}">${i + 1 === m.rounds ? "×2" : m.twists[i + 1] ? "?" : i + 1}</i>`)}</span>`;
@@ -111,54 +113,128 @@ function put(cls, html, x, y) {
   $("cast").append(e);
   return e;
 }
-function pop(p, text, cls = "") {
-  const { x, y, size } = spots[p], e = put("pop " + cls, esc(text), Math.max(60, Math.min(spots.W - 60, x)), y - size * 0.45);
+function pop(p, text, cls = "", side = 0) {   // side: beside them (-1 left, 1 right), not over them
+  const { x, y, size } = spots[p], e = put("pop " + cls, esc(text), Math.max(60, Math.min(spots.W - 60, x + side * size * 0.95)), y - size * (side ? -0.1 : 0.45));
   if (!STILL) e.animate([{ transform: "translate(-50%,-10%) scale(.4)" }, { transform: "translate(-50%,-60%) scale(1.15)", offset: 0.2 }, { transform: "translate(-50%,-70%)", offset: 0.75 }, { transform: "translate(-50%,-130%)", opacity: 0 }], { duration: 1300, fill: "forwards", easing: "ease-out" });
   setTimeout(() => e.remove(), 1300);
 }
-const FLY = 420;
-// One throw: the word itself goes up in an arc, then hits, snaps the king's trap or bounces off the shield.
-async function fly(from, to, kind, text) {
-  if (STILL) return;
-  const a = spots[from], b = spots[to], y0 = a.y - a.size * 0.6;
-  const at = (x, y, turn, s = 1) => `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${turn}deg) scale(${s})`, f = put("fly word", esc(text), 0, 0);
-  const arc = Math.min(b.y, y0) - 40, side = a.x < b.x ? -1 : 1;
-  const steps = Array.from({ length: 13 }, (_, i) => { const t = i / 12, q = 1 - t; return { transform: at(q * a.x + t * b.x, q * q * y0 + 2 * q * t * arc + t * t * b.y, t * 14 * side, 1 - t * 0.2) }; });
-  f.animate(steps, { duration: FLY, fill: "forwards", easing: "linear" });
-  await wait(FLY);
-  if (["word", "crit"].includes(kind)) {
-    f.animate([{ transform: at(b.x, b.y, 14 * side, 0.8) }, { transform: at(b.x, b.y, 14 * side, 1.25), opacity: 0 }], { duration: 220, fill: "forwards" });
-    setTimeout(() => f.remove(), 220);
-    return;
-  }
-  f.animate([{ transform: at(b.x, b.y, 14 * side, 0.8) }, { transform: at(b.x + side * 80, b.y - 60, 60 * side, 0.8), offset: 0.4 }, { transform: at(b.x + side * 140, spots.H + 60, 150 * side, 0.8) }], { duration: 700, fill: "forwards", easing: "ease-in" });
-  setTimeout(() => f.remove(), 700);
-  if (kind === "trap") { snap(to); return; }
-  const g = put("guard shield", "", b.x, b.y);
-  g.style.width = g.style.height = b.size * 1.25 + "px";
-  flash(g);
+// --- the throws: the main lengths, sizes and counts are here, to tune in one place (milliseconds, unless it says so) ---
+const T = {
+  hold: 260, wind: 280, fly: 340, gap: 160,                                    // a word: held up, wind-up, flight, pause after
+  big: 3,                                                                      // from this many times a plain word's points it is worth more
+  bHold: 320, bWind: 520, bFly: 260, bStop: 50, bShake: 380, bPush: 6, bGap: 340,        // worth more: longer wind-up, faster flight, a short freeze, a shake
+  xHush: 300, xWind: 800, xFly: 520, xStop: 120, xFrame: 50, xShake: 600, xPush: 14,      // catches the king: stillness, wind-up, flight, freeze, one flat frame, a shake
+  bite: 260, turn: 0.72, fall: 420,                                            // the trap's jaws; a steel trap snaps a word this far (0 to 1) along, and it drops
+  show: 16000, least: 0.45,                                                    // what a round's words should fit in, but never shorter than this much of their own length
+  sparks: 10, coins: 6, scraps: 16, parts: 28                                  // bits that fly out, and the most in the air at once
+};
+const face = (p) => seat(p)?.querySelector(".face");
+const anim = (e, frames, ms, more = {}) => (STILL || !e ? null : e.animate(frames, { duration: ms, fill: "backwards", ...more }));
+const size = (w) => (w.kind === "crit" ? "x" : w.pts >= T.big * R.N.word * R.worth(m) ? "b" : "");
+// How much shorter every word gets, so that a big crowd's throws don't take a minute. The one that catches the king never does.
+function pacing(words) {
+  const long = words.map(size).filter((s) => s !== "x").reduce((n, s) => n + (s ? T.bHold + T.bWind + T.bFly + T.bStop + T.bGap : T.hold + T.wind + T.fly + T.gap), 0);
+  return long > T.show ? Math.max(T.least, T.show / long) : 1;
 }
-const snap = (p) => { if (!STILL) flash(put("snap", ic("trap"), spots[p].x, spots[p].y)); };
+function shake(px, ms) {
+  const n = Math.round(ms / 45), left = (i) => px * (1 - i / n), { W, H } = spots;
+  anim($("stage"), [...Array.from({ length: n }, (_, i) => ({ transform: `translate(${(i % 2 ? -1 : 1) * left(i)}px,${(i % 3 - 1) * 0.6 * left(i)}px) scale(${1 + 2.2 * left(i) / Math.min(W, H)})` })), { transform: "none" }], ms);
+}
+function burst({ x, y }, kind, n, power = 1) {   // sparks, coins or scraps fly out and fall
+  for (let i = 0; i < n && !STILL && document.querySelectorAll(".bit").length < T.parts; i++) {
+    const e = put("bit " + kind, "", 0, 0), a = Math.PI * (1.1 + 0.8 * Math.random()), r = (90 + 120 * Math.random()) * power, dx = Math.cos(a) * r, dy = Math.sin(a) * r, ms = 520 + 260 * Math.random();
+    anim(e, [{ transform: `translate(${x}px,${y}px) scale(.4)` }, { transform: `translate(${x + dx * 0.75}px,${y + dy}px) rotate(${dx * 2}deg)`, offset: 0.4, easing: "ease-in" }, { transform: `translate(${x + dx * 1.25}px,${y + dy + r * 1.5}px) rotate(${dx * 5}deg)`, opacity: 0 }], ms, { easing: "ease-out", fill: "both" });
+    setTimeout(() => e.remove(), ms);
+  }
+}
+function star(x, y, width, ms) {
+  if (STILL) return;
+  const e = put("star", "", x, y);
+  e.style.width = width + "px";
+  anim(e, [{ transform: "translate(-50%,-50%) scale(.3) rotate(-20deg)" }, { transform: "translate(-50%,-50%)", offset: 0.45 }, { transform: "translate(-50%,-50%) scale(1.25) rotate(15deg)", opacity: 0 }], ms);
+  setTimeout(() => e.remove(), ms - 20);
+}
+function flinch(p, side, power) {   // power: 1 a word, 2 one worth more, 3 caught
+  anim(face(p), [{ transform: "none" }, { transform: `translate(${side * 7 * power}%,${-3 * power}%) rotate(${side * 8 * power}deg) scale(${1 - 0.05 * power},${1 + 0.05 * power})`, offset: 0.25 }, { transform: `translate(${-side * 4 * power}%,1%) rotate(${-side * 5 * power}deg)`, offset: 0.6 }, { transform: "none" }], 200 + power * 60);
+  const k = m.kings.find((q) => q.p === p);
+  if (k) anim($("throne" + k.seat), [{ transform: "none" }, { transform: `translate(${side * 4 * power}px,0)` }, { transform: `translate(${-side * 3 * power}px,0)` }, { transform: "none" }], 240);
+}
+function jaws(x, y, width, id = "trap") {   // the trap shuts on a word, and lets go by itself
+  if (STILL) return;
+  const e = put("snap", ic(id), x, y);
+  e.style.width = width + "px";
+  anim(e, [{ transform: "translate(-50%,-50%) scale(.2) rotate(-30deg)" }, { transform: "translate(-50%,-50%) scale(1.25)", offset: 0.5 }, { transform: "translate(-50%,-50%)" }], 180);
+  setTimeout(() => e.remove(), 2 * T.bite);
+}
+// One throw, at everyone it hits at once. `cls` is "" for a word, "b" for one worth more, "x" for one that catches a king; each
+// has its own wind-up, flight and landing. targets: [{ p, kind, land }], where kind is how the rules say it ends: word,
+// crit, trap (a steel trap snaps it on the way) or shield. land() shows what it did to them.
+async function toss(from, targets, text, cls = "", q = 1) {
+  const a = spots[from], power = { "": 1, b: 2, x: 3 }[cls], me1 = face(from), side = targets.length && a.x > spots[targets[0].p].x ? -1 : 1;
+  const [hold, wind, flight] = { "": [T.hold, T.wind, T.fly], b: [T.bHold, T.bWind, T.bFly], x: [T.xHush, T.xWind, T.xFly] }[cls].map((ms) => ms * (cls === "x" ? 1 : q));
+  const said = bubble(from, text, cls);
+  if (cls === "x") $("stage").classList.add("hush");
+  await wait(hold);
+  // The wind-up: a small shake with the word held up, a squash and a lean back, then the release.
+  anim(me1, [{ transform: "none" }, ...Array.from({ length: 6 }, (_, i) => ({ transform: `translateX(${(i % 2 ? -1 : 1) * 2 * power}%)`, offset: 0.08 + i * 0.07 })), { transform: `translate(${-side * 5 * power}%,4%) rotate(${-side * (6 + 4 * power)}deg) scale(${1 + 0.04 * power},${1 - 0.06 * power})`, offset: 0.78 }, { transform: `translate(${side * 12}%,-10%) rotate(${side * 10}deg) scale(.94,1.08)`, offset: 0.92 }, { transform: "none" }], wind * 1.25);
+  await wait(wind);
+  said.remove(); $("stage").classList.remove("hush");
+  await Promise.all(targets.map((t, n) => arrive(a, t, text, cls, flight, n === (cls === "x" ? targets.findIndex((z) => z.kind === "crit") : 0))));
+  if (cls !== "x") await wait((cls ? T.bGap : T.gap) * q);
+}
+async function arrive(a, { p, kind, land }, text, cls, flight, first) {   // first: of those it hits this hard, so the screen flashes and shakes once
+  const b = spots[p], s = a.x < b.x ? 1 : -1, y0 = a.y - a.size * 0.8, end = kind === "trap" ? T.turn : 1, grow = { "": 1, b: 1.3, x: 1.7 }[cls], arc = { "": 90, b: 40, x: 130 }[cls];
+  let half = 0;   // of the word's width, so a long one never leaves the screen
+  const spot = (t) => ({ x: Math.max(half, Math.min(spots.W - half, a.x + (b.x - a.x) * t)), y: y0 + (b.y - y0) * t - Math.sin(Math.PI * t) * arc }), pose = ({ x, y }, turn, z = 1) => `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${turn}deg) scale(${z})`;
+  const turns = (t) => t * 16 * s * (cls === "b" ? 3 : 1), path = () => Array.from({ length: 13 }, (_, i) => { const t = i / 12 * end; return { transform: pose(spot(t), turns(t), 1 + (grow - 1) * t) }; });
+  let f = null;
+  if (!STILL) {
+    const easing = { "": "linear", b: "ease-in", x: "cubic-bezier(.5,0,.9,.6)" }[cls], send = (late) => {
+      const e = put(`fly word ${cls}`, esc(text), 0, 0);
+      half = Math.min(e.offsetWidth, spots.W) / 2;
+      anim(e, path(), flight * end, { delay: late, fill: "both", easing });
+      return e;
+    };
+    if (cls) for (let g = 1; g <= 3; g++) { const e = send(g * 30); e.style.opacity = 0.5 - g * 0.12; setTimeout(() => e.remove(), flight * end + g * 30); }   // the trail
+    f = send(0);
+    await wait(flight * end);
+  }
+  const drop = (at) => {   // the word goes no further, and falls
+    anim(f, [{ transform: pose(at, turns(end), grow) }, { transform: pose({ x: at.x - s * 40, y: at.y - 50 }, -s * 70), offset: 0.3, easing: "ease-in" }, { transform: pose({ x: at.x - s * 90, y: at.y + b.size * 1.3 }, -s * 200), opacity: 0 }], T.fall, { fill: "both", easing: "ease-out" });
+    setTimeout(() => f?.remove(), T.fall);
+  };
+  if (kind === "trap") { const at = spot(end); jaws(at.x, at.y, b.size * 0.8, "steel"); drop(at); land(-s); await wait(T.fall); return; }
+  if (kind === "shield") {
+    if (!STILL) { const g = put("guard shield", "", b.x, b.y); g.style.width = g.style.height = b.size * 1.25 + "px"; flash(g); }
+    drop(b); land(-s); await wait(T.fall); return;
+  }
+  const caught = kind === "crit", stop = caught ? T.xStop : cls ? T.bStop : 0;
+  if (stop && !STILL) {   // everything holds for a moment
+    const lean = anim(face(p), [{ transform: "none" }, { transform: `translate(${s * 6}%,-2%) rotate(${s * 12}deg) scale(.9,1.1)` }], 40, { fill: "forwards" });
+    await wait(stop);
+    if (caught) {   // one flat frame
+      const bang = put("flash", "", b.x, b.y), back = first ? put("frame", "", 0, 0) : null;
+      bang.style.width = b.size * 4 + "px"; seat(p).classList.add("sil");
+      await wait(T.xFrame);
+      bang.remove(); back?.remove(); seat(p).classList.remove("sil");
+    }
+    lean.cancel();
+  }
+  f?.remove();
+  const hit = caught ? 3 : cls ? 2 : 1;
+  star(b.x - s * b.size * 0.3, b.y, b.size * [0.55, 1.2, 2.2][hit - 1], [200, 320, 460][hit - 1]);
+  land(s); flinch(p, s, hit);
+  if (hit === 2) { if (first) shake(T.bPush, T.bShake); burst(b, "spark", T.sparks); burst(b, "coin", T.coins); }
+  if (hit === 3) { if (first) shake(T.xPush, T.xShake); burst(b, "spark", T.sparks, 1.5); burst(b, "scrap", T.scraps, 1.6); }
+}
 function flash(g) {
   g.animate([{ opacity: 1, transform: "translate(-50%,-50%) scale(.6)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1.25)", offset: 0.25 }, { opacity: 1, transform: "translate(-50%,-50%)", offset: 0.75 }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.1)" }], { duration: 800 });
   setTimeout(() => g.remove(), 800);
 }
-function hurt(k, h) {   // one word lands on a king
-  pop(k.p, h.kind === "crit" ? `Got them! -${pt(h.pts)}` : "-" + pt(h.pts), h.kind === "crit" ? "hit" : "dmg");
+function hurt(k, h, side) {   // one word lands on a king: the number rises beside the throne, on the far side from the thrower
+  pop(k.p, h.kind === "crit" ? `Got them! -${pt(h.pts)}` : "-" + pt(h.pts), h.kind === "crit" ? "hit" : "dmg", h.kind === "crit" ? 0 : side);
   $("plate" + k.seat).innerHTML = plate(k, h.left);
-  if (h.kind === "crit" || h.last) splat(k.p);
-  else if (!STILL) seat(k.p).animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-46%,-52%) rotate(5deg)" }, { transform: "translate(-53%,-49%) rotate(-4deg)" }, { transform: "translate(-50%,-50%)" }], { duration: 240 });
-}
-function splat(p) {
-  if (STILL) return;
-  const { x, y, size } = spots[p];
-  seat(p).animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-50%,-34%) scale(1.25,.68)", offset: 0.18 }, { transform: "translate(-50%,-62%) scale(.88,1.16)", offset: 0.45 }, { transform: "translate(-50%,-48%) scale(1.05,.95)", offset: 0.7 }, { transform: "translate(-50%,-50%)" }], { duration: 620, easing: "ease-out" });
-  for (let i = 0; i < 9; i++) {
-    const a = i / 9 * Math.PI * 2, e = put("fly", `<svg viewBox="0 0 60 60"><path d="M30 8c10 12 18 20 14 34-4 12-24 12-28 0C12 28 20 20 30 8z" fill="#ef4444" ${L}/></svg>`, x - 16, y - 16);
-    e.style.width = e.style.height = "32px";
-    e.animate([{ transform: `rotate(${a + 1.57}rad) scale(.5)` }, { transform: `translate(${Math.cos(a) * size}px,${Math.sin(a) * size * 0.8}px) rotate(${a + 1.57}rad) scale(1)`, opacity: 1, offset: 0.6 }, { transform: `translate(${Math.cos(a) * size * 1.2}px,${Math.sin(a) * size}px) rotate(${a + 1.57}rad) scale(.2)`, opacity: 0 }], { duration: 560, easing: "ease-out", fill: "forwards" });
-    setTimeout(() => e.remove(), 560);
-  }
+  if (h.last && h.kind !== "crit") { shake(T.xPush, T.xShake); burst(spots[k.p], "scrap", T.scraps, 1.6); }   // the word that empties the bar
 }
 async function shout(text, more = "", good = false, ms = 1900) {
   const e = document.createElement("div");
@@ -169,21 +245,42 @@ async function shout(text, more = "", good = false, ms = 1900) {
   await wait(ms);
   e.remove();
 }
-// The takeover: the old king is thrown off, the new one jumps up, changes and is crowned.
-async function usurp(e) {
-  const from = spots[e.king], to = spots[e.heir];
-  if (!STILL) {
-    seat(e.king).style.zIndex = 4;
-    seat(e.king).animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-54%,-50%) rotate(-14deg)", offset: 0.12 }, { transform: "translate(-46%,-50%) rotate(14deg)", offset: 0.24 }, { transform: `translate(calc(-50% + ${(to.x - from.x) * 0.5 || 60}px),-170%) rotate(200deg)`, offset: 0.55 }, { transform: `translate(calc(-50% + ${to.x - from.x}px),calc(-50% + ${to.y - from.y}px)) rotate(720deg) scale(${to.size / from.size})` }], { duration: 1150, fill: "forwards", easing: "ease-in-out" });
-    await wait(700);
-    seat(e.heir).style.zIndex = 5;
-    seat(e.heir).animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-50%,-20%) scale(1.2,.7)", offset: 0.2 }, { transform: `translate(calc(-50% + ${(from.x - to.x) * 0.6}px),calc(-50% + ${(from.y - to.y) * 1.35}px)) scale(1.5)`, offset: 0.7 }, { transform: `translate(calc(-50% + ${from.x - to.x}px),calc(-50% + ${from.y - to.y}px)) scale(${from.size / to.size})` }], { duration: 750, fill: "forwards", easing: "ease-in-out" });
-    await wait(760);
-    const f = put("guard", "", from.x, from.y);
-    f.style.width = f.style.height = from.size * 1.5 + "px"; f.style.background = "#fff";
-    f.animate([{ opacity: 1, transform: "translate(-50%,-50%) scale(.3)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1.3)", offset: 0.35 }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.6)" }], { duration: 520, fill: "forwards" });
-    await wait(180);
+// A thing thrown up with some spin: gravity and three bounces, worked out ahead as frames. It ends the right way up.
+function tumble(a, b, unit, up, spin, bounce = 0.45) {
+  const g = 22 * unit, floor = Math.max(b.y, a.y + 1), path = [];
+  let t = 0, y = a.y, v = -up * unit, hits = 0, turn = 0, w = spin;
+  while (hits < 3 && t < 3) {
+    path.push([t, y, turn]);
+    v += g / 60; y += v / 60; turn += w / 60; t += 1 / 60;
+    if (y >= floor && v > 0) { y = floor; v *= -bounce; w *= 0.45; hits++; }
   }
+  path.push([t, floor, turn]);
+  const even = (Math.round(turn / 360) || Math.sign(spin)) * 360 / turn, z = b.size / a.size;
+  return { ms: t * 1000, frames: path.filter((_, i) => i % 2 === 0 || i === path.length - 1).map(([u, h, r]) => ({ offset: u / t, transform: `translate(-50%,-50%) translate(${(b.x - a.x) * u / t}px,${h - a.y}px) rotate(${r * even}deg) scale(${1 + (z - 1) * u / t})` })) };
+}
+// The takeover: the crown comes loose, the old king tumbles off the throne, the new one jumps up and the crown hops onto their head.
+async function usurp(e) {
+  if (STILL) { await wait(300); return; }
+  const from = spots[e.king], to = spots[e.heir], d = from.size, s = to.x < from.x ? 1 : -1, mid = "translate(-50%,-50%)", old = seat(e.king), heir = seat(e.heir), dx = from.x - to.x, dy = from.y - to.y;
+  const c0 = { x: from.x + d * 0.4, y: from.y - d * 0.53, size: 1 }, c1 = { x: from.x + s * d * 0.95, y: from.y + d * 0.78, size: 1 }, crown = put("loose" + (e.seat ? " second" : ""), "", c0.x, c0.y), loose = tumble(c0, c1, d, 9, s * 500, 0.4), body = tumble(from, to, d, 8.5, -s * 820);
+  crown.style.width = d * 0.72 + "px"; old.classList.add("nocrown");
+  anim(crown, loose.frames.map((f) => ({ ...f, transform: f.transform + " rotate(24deg)" })), loose.ms, { fill: "both" });
+  anim($("plate" + e.seat), [{ transform: mid }, { transform: mid + " rotate(-7deg)", offset: 0.25 }, { transform: "translate(-50%,260%) rotate(22deg)", opacity: 0 }], 650, { delay: 150, fill: "both", easing: "ease-in" });
+  document.querySelectorAll(`.badge[data-seat="${e.king}"]`).forEach((b) => anim(b, [{ transform: "none" }, { transform: "translateY(160%) rotate(40deg)", opacity: 0 }], 500, { delay: 200, fill: "both", easing: "ease-in" }));
+  old.style.zIndex = 9;
+  anim(old, body.frames, body.ms, { fill: "both" });
+  await wait(body.ms * 0.5);
+  heir.style.zIndex = 9; heir.querySelector(".who").hidden = true;
+  anim(heir, [{ transform: mid }, { transform: mid + " translateY(14%) scale(1.2,.75)", offset: 0.2 }, { transform: `${mid} translate(${dx * 0.6}px,${dy - d}px) scale(${d / to.size * 1.1})`, offset: 0.7 }, { transform: `${mid} translate(${dx}px,${dy}px) scale(${d / to.size * 1.12},${d / to.size * 0.84})`, offset: 0.92 }, { transform: `${mid} translate(${dx}px,${dy}px) scale(${d / to.size})` }], 720, { fill: "both", easing: "ease-in-out" });
+  await wait(680);
+  shake(7, 280); burst({ x: from.x, y: from.y + d * 0.5 }, "coin", 2 * T.coins, 1.3);
+  await wait(Math.max(120, Math.max(body.ms * 0.5, loose.ms - body.ms * 0.5) - 680));
+  anim(crown, [{ transform: `${mid} translate(${c1.x - c0.x}px,${c1.y - c0.y}px) rotate(24deg)` }, { transform: `${mid} translate(${(c1.x - c0.x) * 0.4}px,${-d * 0.9}px) rotate(-150deg)`, offset: 0.55, easing: "ease-in" }, { transform: mid + " rotate(24deg)" }], 460, { fill: "both", easing: "ease-out" });
+  await wait(460);
+}
+function hail(p) {   // the new king settles, and the crowd hops
+  anim(face(p), [{ transform: "scale(1.12,.86)" }, { transform: "scale(.95,1.07)", offset: 0.5 }, { transform: "none" }], 300);
+  R.crowd(m).forEach((q, i) => anim(face(q), [{ transform: "none" }, { transform: "translateY(-26%) scale(.96,1.06)", offset: 0.4 }, { transform: "scale(1.06,.92)", offset: 0.8 }, { transform: "none" }], 400, { delay: i * 50, iterations: 2 }));
 }
 
 // --- the sign: the question, the hints, the bounties and the scores all hang on it, over the arena ---
@@ -471,14 +568,18 @@ function askClue(k, move) {
 // --- the reveal ---
 let said = [];   // this round's words by player, for the board after it: [{ i, kind, tag }]
 const add = (p, why, pts) => { if (pts) tally[p][why] = (tally[p][why] || 0) + pts; };
-const bubble = (p, text, cls = "") => { const { x, y, size } = spots[p]; return put("bubble " + cls, esc(text), Math.max(90, Math.min(spots.W - 90, x)), y - size * 0.62); };
+const bubble = (p, text, cls = "") => { const { x, y, size } = spots[p]; const e = put("bubble " + cls, esc(text), 0, y - size * 0.62), half = e.offsetWidth / 2 + 4; e.style.left = Math.max(half, Math.min(spots.W - half, x)) + "px"; return e; };
 const nudge = (p) => { if (!STILL && p !== null) seat(p).animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-50%,-50%) scale(1.35)", offset: 0.4 }, { transform: "translate(-50%,-50%) scale(1.15)" }], { duration: 420 }); };
 function theatre(on) { if (on) { unready(); hand('<div id="log" aria-live="polite"></div>'); } draw(); moving = on; }
 // The words of whoever is throwing now, big, at the bottom. The last word of everyone before them stays over their heads.
 function entry(p, who) {
   $("log").innerHTML = `<div class="line now">${p === null ? `<i class="nobody">?</i>` : av(p, 52, R.isKing(m, p))}<div><span class="by">${esc(who)}</span><div class="words"></div></div></div>`;
   const line = $("log").firstChild.querySelector(".words");
-  return (text, kind, tag) => line.insertAdjacentHTML("beforeend", `<span class="w ${kind}">${esc(text)}${tag}</span>`);
+  return (text) => {   // the word first; what it did is told once it has landed
+    line.insertAdjacentHTML("beforeend", `<span class="w">${esc(text)}</span>`);
+    const w = line.lastChild;
+    return (kind, tag) => { w.className = "w " + kind; w.insertAdjacentHTML("beforeend", tag); };
+  };
 }
 // What became of a word, in marks big enough to read at a glance: its points, the trap, and how many threw it.
 const mark = (text, cls = "") => `<b class="${cls}">${text}</b>`;
@@ -492,9 +593,10 @@ function linger(e) {
 const answers = (shown) => `<div id="both">${m.kings.map((k) => `<div class="pics">${av(k.p, 48, true)}${boxes(shown ? R.norm(word(k.answer)) : R.seen(k, list) || "???")}</div>`).join("")}</div>`;
 async function drum() {   // the wait before the answer, then the trap springs
   sign(`<h2 class="ask reveal">${m.kings.length > 1 ? "The answers" : "The answer"}</h2>${answers(false)}`, flags());
-  for (const k of m.kings) if (!STILL) seat(k.p).animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-52%,-50%) rotate(-3deg)" }, { transform: "translate(-48%,-50%) rotate(3deg)" }, { transform: "translate(-50%,-50%)" }], { duration: 170, iterations: 8 });
+  $("stage").classList.add("tense");
   for (const k of m.kings) if (k.dare) await shout(`${name(k.p)} went double or nothing`, pics("", num("Safe ×2", "good"), num("Guessed 0", "bad")), false, 2600);
   await wait(1500);
+  $("stage").classList.remove("tense");
   sign(`<h2 class="ask reveal">${m.kings.length > 1 ? "The answers" : "The answer"}</h2>${answers(true)}`, flags());
   await wait(700);
   m.bounties.forEach((b, i) => { const by = m.kings.filter((k) => R.fits(b, list, k.answer)), f = $("flags").children[i]; if (by.length) { f.classList.add("on"); f.insertAdjacentHTML("beforeend", `<span class="fits">${by.map((k) => av(k.p, 34, true)).join("")}</span>`); } });
@@ -509,32 +611,27 @@ async function drum() {   // the wait before the answer, then the trap springs
 }
 async function show(events, typed = {}) {   // typed: how many words each player came up with; the rest were drawn for them
   const masked = m.twist === "masks", late = [];   // masked: who threw what, and what it paid, waits for the guessing
-  const count = (i) => events.filter((e) => e.words.some((w) => w.i === i)).length, total = events.reduce((n, e) => n + e.words.length, 0) || 1;
+  const count = (i) => events.filter((e) => e.words.some((w) => w.i === i)).length, q = pacing(events.flatMap((e) => e.words)), one = R.N.trap[0] * R.worth(m), sprung = m.kings.map(() => 0);   // sprung: what each king's trap has shown so far
   // One player at a time: their words come up big, fly one by one, and stay up while everyone reads them.
-  const step = Math.max(480, Math.min(1000, 22000 / total)), rest = Math.max(600, Math.min(1500, 10000 / events.length));
+  const rest = Math.max(500, Math.min(1200, 8000 / events.length));
   for (const e of events) {
     const who = masked ? "mask" : e.p, crit = e.words.some((w) => w.kind === "crit");
     e.words.forEach((w, n) => { w.drawn = n >= (typed[e.p] ?? Infinity); w.tag = marks(w, count(w.i)); said[e.p].push(w); });
-    if (!e.words.length) { entry(masked ? null : e.p, masked ? "Somebody" : name(e.p))("Nothing", "none", ""); await wait(rest); continue; }
-    if (crit) await wait(700);
-    if (!masked) nudge(e.p);
-    const put1 = entry(masked ? null : e.p, masked ? "Somebody" : name(e.p)), air = [];
+    if (!e.words.length) { entry(masked ? null : e.p, masked ? "Somebody" : name(e.p))("Nothing")("none", ""); await wait(rest); continue; }
+    const put1 = entry(masked ? null : e.p, masked ? "Somebody" : name(e.p));
     for (const w of e.words) {
-      put1(word(w.i), kindOf(w), w.tag);
-      const b = bubble(who, word(w.i));
-      await wait(step * 0.55);
-      b.remove();
-      air.push(Promise.all(m.kings.map(async (k, j) => {
+      const tell = put1(word(w.i));
+      await toss(who, m.kings.map((k, j) => ({ p: k.p, kind: w.hits[j].kind, land: (side) => {
         const h = w.hits[j];
-        await fly(who, k.p, h.kind, word(w.i));
-        if (h.kind === "word" || h.kind === "crit") hurt(k, h);
-        if (h.caught && h.kind === "word") snap(k.p);
+        if (h.kind === "word" || h.kind === "crit") hurt(k, h, side);
         if (h.kind === "shield") pop(k.p, "Shielded!");
-        if (h.kind === "trap") pop(k.p, "Snap!", "dmg");
-      })));
-      await wait(w.kind === "crit" ? 1300 : step * 0.45);
+        if (!h.caught) return;   // the king is paid for a trapped word, up to a limit, whether it hurts or not
+        if (h.kind !== "trap") setTimeout(() => jaws(spots[k.p].x - side * spots[k.p].size * 0.62, spots[k.p].y, spots[k.p].size * 0.72), 60);
+        if (k.trapPts > sprung[j]) { sprung[j] += one; pop(k.p, "+" + pt(one), "", -side); }
+      } })), word(w.i), size(w), q);
+      tell(kindOf(w), w.tag);
+      if (w.hits.some((h) => h.caught)) await wait(T.bite * q);
     }
-    await Promise.all(air);
     const pay = () => { if (e.pts + e.questPts) pop(e.p, "+" + pt(e.pts + e.questPts)); };
     if (masked) late.push(pay); else pay();
     add(e.p, "quest", e.questPts);
@@ -551,7 +648,7 @@ async function show(events, typed = {}) {   // typed: how many words each player
     await shout(`${k.p === me ? "Your" : name(k.p) + "'s"} clue was ${k.clue.real ? "true" : "a lie"}`, pics("", right.map((e) => who(e.p, 40)).join(""), num(right.length ? "+" + pt(one) : "Nobody knew")), k.clue.real, 2600);
   }
   for (const k of m.kings) {
-    if (k.trapPts + k.copyPts + k.betPts) pop(k.p, "+" + pt(k.trapPts + k.copyPts + k.betPts));
+    if (k.copyPts + k.betPts) pop(k.p, "+" + pt(k.copyPts + k.betPts));
     add(k.p, "trap", k.trapPts); add(k.p, "matched words", k.copyPts); add(k.p, "bet", k.betPts); add(k.p, "fooled them", k.foolPts); add(k.p, "still king", k.kept); add(k.p, "bounty", k.won); add(k.p, "double or nothing", k.darePts);
     said[k.p].push({ i: k.answer, kind: "secret", tag: mark(k.found ? "Guessed!" : "Answer") });
   }
@@ -596,16 +693,14 @@ async function showStrike(events, thrown) {
   for (const [j, k] of m.kings.entries()) {
     const put1 = entry(k.p, name(k.p));
     for (const i of thrown[j]) {
-      const got = events.filter((e) => e.by.includes(j) && e.i === i), b = bubble(k.p, word(i), "royal");
-      await wait(900);
-      b.remove();
-      await Promise.all(got.map(async (e) => {
-        await fly(k.p, e.p, "crit", word(i));
-        seat(e.p).classList.add("out"); pop(e.p, "Caught!", "hit"); splat(e.p);
+      const got = events.filter((e) => e.by.includes(j) && e.i === i);
+      const tell = put1(word(i));
+      await toss(k.p, got.map((e) => ({ p: e.p, kind: "crit", land: () => {
+        seat(e.p).classList.add("out"); pop(e.p, "Caught!", "hit");
         pop(k.p, "+" + pt(R.N.caught)); add(k.p, "caught " + name(e.p, true), R.N.caught);
-      }));
+      } })), word(i), got.length ? "x" : "");
       const tag = got.length ? mark(`Caught ${esc(both(got.map((e) => e.p), true))}`) : "";
-      put1(word(i), got.length ? "crit" : "none", tag);
+      tell(got.length ? "crit" : "none", tag);
       said[k.p].push({ i, kind: got.length ? "crit" : "none", tag });
       await wait(m.kings.length > 1 ? 700 : 1100);
     }
@@ -766,7 +861,7 @@ async function crowning(start) {
   for (const e of falls) {
     add(e.heir, "took the throne", e.pts); add(e.heir, "giant slayer", e.slayer);
     moving = true; await usurp(e); moving = false;
-    m.kings = m.kings.map((k) => (k.seat === e.seat ? now[e.seat] : k)); draw();
+    m.kings = m.kings.map((k) => (k.seat === e.seat ? now[e.seat] : k)); draw(); hail(e.heir);
     const takes = e.heir === me ? "take" : "takes";
     if (e.slayer) await shout("Giant slayer!", pics("", av(e.heir, 48, true), num("+" + pt(e.pts + e.slayer))), true, 3000);
     else await shout(`${name(e.heir)} ${takes} the throne`, e.guessed ? pics("", wd(word(old[e.seat].answer)), num("+" + pt(e.pts))) : num("Last place"), e.guessed, 2800);
@@ -937,7 +1032,7 @@ function choose(i) {
   document.querySelectorAll("#pick button").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
   $("face").style.cssText = `--c:${i % 5};--r:${Math.floor(i / 5)}`;
 }
-document.querySelector(".poster").insertAdjacentHTML("afterbegin", '<img src="art/arena.svg" alt="">');
+document.querySelector(".poster").insertAdjacentHTML("afterbegin", `<img src="${ARENA}" alt="">`);
 $("pick").innerHTML = NAMES.map((n, i) => `<button type="button"><i class="av" style="--c:${i % 5};--r:${Math.floor(i / 5)}"></i>${n}</button>`).join("");
 document.querySelectorAll("#pick button").forEach((b, i) => b.addEventListener("click", () => choose(i)));
 $("players").innerHTML = Array.from({ length: R.N.players[1] - R.N.players[0] + 1 }, (_, i) => { const n = i + R.N.players[0]; return `<option value="${n}"${n === 8 ? " selected" : ""}>${n}${R.thrones(n) > 1 ? ", 2 kings" : ""}`; }).join("");

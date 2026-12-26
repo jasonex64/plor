@@ -1,6 +1,6 @@
 # M47 — Overthrown, the boss battle live game (working name)
 
-**Status:** in review: 47a, the rules and a playable mock, now its eighth version: the seventh's rules in the first drawn arena, with an icon for every twist, trap, curse and power-up, and the question on a sign in the arena instead of a screen of its own. The drawings are a first pass; a second (effects on big throws, two royal families, idle movement) is being made in another session and swaps into `art/`. Waits on the human: playing it, and the word to go on. No migration.
+**Status:** in review: 47a, the rules and a playable mock, now its ninth version: the eighth's rules and layout with the second pass of the drawings (two royal families, idle movement) and throws that wind up, hit harder when they are worth more, and stop everything when they catch a king. Waits on the human: playing it, and the word to go on. No migration.
 
 ## Goal
 3 to 16 friends in a live room fight over one throne: the king hides an answer to a question, and everyone else throws answers at it to take the crown.
@@ -63,7 +63,7 @@ After the sixth version (2026-12-26):
 - **No subtext:** "please get rid of all subtext everywhere. if it needs subtext for more context, find a way to display it on screen in a better/more visual way."
 - **Not a slideshow between the slides** (said in the art session): "the screens/menus look a bit too slideshow-like. i.e. the prompt like name a sea creature shouldnt really take up the entire screen momemtarily, and each twist/trap/powerup should have unique icons/logos". The eighth version has both.
 
-After seeing the arena drawn (2026-12-26, said in the art session; the effects, the second throne and the idle movement are drawn there, the round number is in the eighth version):
+After seeing the arena drawn (2026-12-26, said in the art session; the round number is in the eighth version, the rest in the ninth):
 - "its not bad but maybe like words that are either worth more, or catch the king can have a different animation and some more impact and some effects like either some ragdolling, sparks/whatever flying out. scores should have the round number. the two thrones should look different like two different royal families (crown included). some of the arena feels incomplete like the sword hilt isnt drawn, and there should be a bit more idle movement like maybe crowd bobbing, other stuff, etc. right now only the torch/flame is moving. there should be some anticipation when someone is about to throw a word as well, maybe a small shake? here r some words to try using/researching"
 - The words: coyote time, hitstop, impact frame, perceived latency, optimistic UI, graceful degradation, progressive disclosure, information scent, liveness, deadlock freedom, linearizability, vacuously true. What some of them ask of the real game is under 47b.
 
@@ -163,7 +163,7 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 7. The king hides first, then hints (sixth version) → verify: `lab.mjs` has a casual player guess the king about twice as often as with no hints, with the leader before the last round still winning less than half. Every king found in their first round would disprove the hint counts. Tests cover what each hint shows, that the last letter stays hidden, and the falling price.
 
 ## Removes
-From the seventh version: the icons and the arena drawn in code, the "maybe trapped" and player panels under the question, the full-screen moments, and the long lines on upgrades, quests and perks. From the sixth version: the two practice rounds with their coach and spotlight, the written How to play list, the full-screen question, and every small line under a title, tile, card or score. From the fifth version: hiding and throwing at the same time, the tall tale's throw before its clue, the curse that showed the answer's length (now one more hint). From the fourth version: the rule that the last blow takes the crown. From the third version: the trap's block (now the steel perk), the copycats perk, curses that last one round, the king drawings. From the first version of the mock: hearts, waves, stacked curses, pay for rare words, split crowds and kings attacking each other. From the second: the trap word, the points list in the break, the thrown fruit. Nothing from the app.
+From the eighth version: the straight throw with its red drops, the old takeover, the copied second throne and crown. From the seventh version: the icons and the arena drawn in code, the "maybe trapped" and player panels under the question, the full-screen moments, and the long lines on upgrades, quests and perks. From the sixth version: the two practice rounds with their coach and spotlight, the written How to play list, the full-screen question, and every small line under a title, tile, card or score. From the fifth version: hiding and throwing at the same time, the tall tale's throw before its clue, the curse that showed the answer's length (now one more hint). From the fourth version: the rule that the last blow takes the crown. From the third version: the trap's block (now the steel perk), the copycats perk, curses that last one round, the king drawings. From the first version of the mock: hearts, waves, stacked curses, pay for rare words, split crowds and kings attacking each other. From the second: the trap word, the points list in the break, the thrown fruit. Nothing from the app.
 
 ---
 *Fill in the sections below at the end.*
@@ -213,11 +213,20 @@ From the seventh version: the icons and the arena drawn in code, the "maybe trap
 - **Other hint counts tried:** 2, 3, 3 found kings in 48 to 76% of first rounds; 1, 2, 3 in 33 to 61%; 0, 1, 2 was about the same as 0, 1, 2, 3.
 - **How the fifth version's loop felt, one match played by hand** (Claude's own answers, 8 players, 8 rounds): fifth place, never guessed a king, and guessing the king felt like luck. That answer led to the hints. The sixth and seventh have not been played this way.
 - **Betting that no word will match, when nobody throws a word,** paid the king before the eighth version. The test "nobody throws a word" failed before the fix and passes after it.
+- **The ninth version, by clicks** (the same script, and stills taken during the throws): no page error at 390 × 844 (6, 12 players), 360 × 640 (6) and 1280 × 720 (8, 14, 16). Seen in the stills: each wind-up, the trail, the jaws, the shield, the flat frame, a king tumbling off and the crown landing on the next. The main lengths and counts are the art session's, in one table (`T` in `page.js`); two are this session's: words get shorter to fit a round into 16 seconds (`show`), down to 45% of their length, so 42 words take about 20, and the pauses between players about 8 more, and a word counts as worth more from 3 times a plain one (`big`). How it feels in motion is for the human.
 - **The eighth version, by clicks** (Playwright, a throwaway script, not in the repo): no page error and no sideways scroll at 390 × 844 (6, 9, 14 and 16 players), 375 × 667 (9, 12), 360 × 640 (5), 360 × 740 (14), 1280 × 720 (4, 10, 16) and 1440 × 900 (8); most ran to the final scores, the others were stopped by the clock. On phones with two kings and two-word answers the sign still covers the top 10 to 45 px of a king, and in a tall tale nearly all of both. The hint boxes for the longest answers fit at 320, 360 and 390 wide.
 - **The seventh version, by clicks** (a throwaway script, not in the repo), no page or console error, no sideways scroll, all four to the final scores: 390 × 844 with 6 in the crowd (4 rounds), with 9 in the crowd (4) and with 4 as king through the slides (6); 1280 × 720 with 10 as king (4). The nine slides fit their pictures at 320, 390 and 1280 wide. `grep -n "<small" page.js` finds one, the order number on a letter the king gives away.
 - Not checked: real people, a real phone, and movement beyond still frames.
 
 ## Review
+The ninth version, the page only. Blocking findings, all fixed:
+  1. The typing dots stopped moving, because the mascots took over their animation.
+  2. A word that caught only the second king showed no dark frame.
+  3. On phones a long word was cut off while it was held up.
+  4. The word that empties a king's bar looked like any other. It shakes the arena now.
+  5. This ticket and HANDOFF overstated what the table of lengths holds and how short a round's throws get. Reworded.
+- Then forced one at a time at 390 × 844 and 1280 × 720: a steel trap, one word catching both kings, and one catching only the second. One dark frame each time a king is caught, both kings hit, nothing left on the stage. The fixes had no second review.
+
 The eighth version. Blocking findings, all fixed:
   1. On phones a king's own long answer was cut off on both sides, so some letters could not be tapped to give away.
   2. Long answers stuck out of the sign at the reveal.
