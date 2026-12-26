@@ -49,10 +49,11 @@
   gap: 10px;
 }
 
-/* The box's heading says whom the comment goes to, at a card's second level: it is a label more than a title. */
+/* The box's heading, a card's size, as every box's is (M48). */
 .title {
   margin: 0;
-  font-size: var(--text-body);
+  font-size: min(var(--text-heading), 6.4vw);
+  line-height: 1.2;
 }
 
 .box textarea {

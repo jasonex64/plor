@@ -292,7 +292,7 @@ test("the Friends tab's and a group's leaderboard are one board with a Period sw
     const period = card.getByRole("radiogroup", { name: "Period", exact: true });
     await expect(period.getByRole("radio")).toHaveCount(3);
     await expect(period.getByRole("radio", { name: "Today", exact: true })).toBeChecked();
-    const shown = () => card.getByRole("region").filter({ has: page.getByRole("heading", { level: 3 }) });
+    const shown = () => card.getByRole("region", { name: /^(Today|This week|Last week)$/ });
     await expect(card.getByRole("region", { name: "Today", exact: true })).toBeVisible();
     await expect(shown()).toHaveCount(1);
     for (const name of ["This week", "Last week", "Today"]) {
@@ -329,13 +329,13 @@ test("a board's rows have no outline, and your own row is tinted and bold", asyn
   await page.goto("/friends");
   const friendRow = row(page, friend.username);
   await expect(friendRow).toBeVisible();
-  expect(await looks(friendRow)).toEqual({ border: CLEAR, edge: "none", fill: await slot("--surface"), weight: "400" });
+  expect(await looks(friendRow)).toEqual({ border: CLEAR, edge: "none", fill: await slot("--surface"), weight: "500" });
   const leaderboard = page.getByRole("region", { name: "Friends leaderboard" });
   await leaderboard.getByRole("radio", { name: "This week", exact: true }).check();
   const mine = leaderboard.getByRole("region", { name: "This week" }).getByRole("listitem").filter({ hasText: "(you)" });
   await expect(mine).toBeVisible();
   const theirs = leaderboard.getByRole("region", { name: "This week" }).getByRole("listitem").filter({ hasText: friend.username });
-  expect(await looks(theirs)).toEqual({ border: CLEAR, edge: "none", fill: await slot("--surface"), weight: "400" });
+  expect(await looks(theirs)).toEqual({ border: CLEAR, edge: "none", fill: await slot("--surface"), weight: "500" });
   expect(await looks(mine)).toEqual({ border: CLEAR, edge: "none", fill: await slot("--soft"), weight: "700" });
 });
 

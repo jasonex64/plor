@@ -41,6 +41,7 @@ import { useWhileVisible } from "./while-visible";
 import { BACK } from "./slide";
 import { PAGE_BACK } from "./page-back";
 import kit from "./kit.module.css";
+import signIn from "./sign-in.module.css";
 import { GAME, LETTER_VALUES, SUBSTRINGS } from "@/platform/game";
 
 // GET /api/profile: signed out; signed in without a username yet; or signed in with the profile, which the settings
@@ -418,7 +419,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
 
   if (sentTo) {
     return (
-      <form onSubmit={verify}>
+      <form onSubmit={verify} className={signIn.form}>
         <h2>Enter your code</h2>
         <p>We sent a sign-in code to {sentTo}.</p>
         <label>
@@ -427,7 +428,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
         </label>
         <button type="submit" className={kit.primary} disabled={busy}>
           Sign in
-        </button>{" "}
+        </button>
         {/* Back to the email step, to fix a mistyped address (docs/milestones/M12-account.md, A6). */}
         <button
           type="button"
@@ -445,7 +446,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
     );
   }
   return (
-    <section>
+    <section className={signIn.form}>
       {/* Not "Sign in to play": play needs no account (docs/milestones/M18-guest-play.md, answer 26). */}
       <h2>Sign in</h2>
       <button type="button" onClick={google} disabled={busy}>
@@ -484,7 +485,7 @@ function PickUsername({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={save}>
+    <form onSubmit={save} className={signIn.form}>
       <h2>Pick a username</h2>
       <p>Your friends will see it. You can change it later in Settings.</p>
       <label>

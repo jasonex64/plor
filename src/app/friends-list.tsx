@@ -13,8 +13,10 @@ import { api, lastRead } from "@/lib/api-client";
 import { Fold } from "./fold";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
+import { useOpen } from "./open";
 import { PlayerAvatar, PlayerLink, PlayerName } from "./player-link";
 import { ReactMenu } from "./reactions";
+import { SearchRow } from "./search-row";
 import { Line, Skeleton } from "./skeleton";
 
 type Who = { username: string } | { userId: string };
@@ -34,6 +36,7 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [find, setFind] = useState("");
+  const [finding, setFinding] = useOpen();
   const router = useRouter();
 
   // Usernames have no capitals or spaces, so what's typed is read without them; the profile's page says when nobody
@@ -81,17 +84,23 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
       {/* Each list is a heading that opens on a tap (M25 25c, answers 8 and 14), so what a change answered is said
           here, above them, where a closed card can't hide it. */}
       {error && <p role="alert">{error}</p>}
-      <Fold label="Find a player" title="Find a player">
-        <form onSubmit={open} className={kit.chips}>
-          <label className={kit.grow}>
-            Their exact username
-            <input value={find} onChange={(e) => setFind(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
-          </label>
-          <button type="submit">
-            Find
-          </button>
-        </form>
-      </Fold>
+      <section aria-label="Find a player">
+        <SearchRow label="Find a player" open={finding} onOpen={setFinding} empty={find === ""}>
+          <form role="search" onSubmit={open}>
+            <input
+              value={find}
+              onChange={(e) => setFind(e.target.value)}
+              aria-label="Their exact username"
+              placeholder="Their exact username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="search"
+            />
+            <button type="submit">Find</button>
+          </form>
+        </SearchRow>
+      </section>
       {/* Not there with no request; open by itself while one waits for the player's answer. */}
       {lists && lists.requests.length + lists.sent.length > 0 && (
         <Fold

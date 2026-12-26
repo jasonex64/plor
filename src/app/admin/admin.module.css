@@ -33,25 +33,17 @@
   color: var(--muted);
 }
 
-/* The sub-tabs: two groups split by a line, no labels. */
+/* The sub-tabs: two groups set apart by space, no labels. */
 .tabs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 18px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
 }
 
 .group {
   display: flex;
   gap: 2px;
-}
-
-.divider {
-  width: 1px;
-  align-self: stretch;
-  background: var(--line);
 }
 
 /* The current tab as the sidebar's current item: the soft fill. */
@@ -124,7 +116,7 @@
 }
 
 .menuLookUp {
-  border-top: 1px solid var(--line);
+  margin-top: 10px;
 }
 
 .menuItem {

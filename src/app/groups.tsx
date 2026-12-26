@@ -154,12 +154,13 @@ function RenameBox({ id, name, onRenamed, onClose }: { id: string; name: string;
   const field = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(name);
   const { busy, error, run } = useAction();
-  const rename = (event: FormEvent) => {
+  const rename = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const box = event.currentTarget.closest("dialog")!;
     void run(async () => {
       const r = await api<{ name: string }>("/api/groups/rename", { method: "POST", body: { id, name: draft } });
       onRenamed(r.name);
-      onClose();
+      box.close();
     });
   };
   return (
@@ -189,7 +190,7 @@ function InviteBox({ group, invited, onInvited, onClose }: { group: Group; invit
   return (
     <Box title="Invite players" onClose={onClose}>
       <InvitePlayers group={group.id} members={group.members} invited={invited} onInvited={onInvited} />
-      <h3>Not on Plor yet?</h3>
+      <h3 className={styles.others}>Not on Plor yet?</h3>
       <p className={kit.chips}>
         {/* For someone with no account yet, the group's link (M37). Shared from a button
             (docs/milestones/M14-14b-3-invite-button.md, answer 9): the share sheet, or the clipboard where there's
@@ -375,8 +376,10 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
               </div>
               {/* How old the group is (inbox #233): the day is already Pacific text, so it's read in UTC and can't shift a day. */}
               <p>
-                {members(group.members.length)}, started{" "}
-                {new Date(`${group.startedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
+                <span>{members(group.members.length)}</span>{" "}
+                <span className={styles.since}>
+                  Since {new Date(`${group.startedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
+                </span>
               </p>
               <button type="button" className={kit.primary} disabled={busy} onClick={() => setOpen("invite")}>
                 Invite
@@ -430,8 +433,8 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
                   <PlayerName username={m.username} me={m.username === username}>
                     {m.name}
                   </PlayerName>
-                  {m.creator && " (creator)"}
                 </span>
+                {m.creator && <span className={styles.since}>Creator</span>}
                 {group.creator && !m.creator && (
                   <button type="button" className={kit.link} disabled={busy} onClick={() => removeMember(m)}>
                     Remove

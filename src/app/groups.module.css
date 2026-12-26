@@ -12,14 +12,31 @@
 .about {
   display: flex;
   align-items: center;
-  gap: 12px 14px;
+  gap: 12px;
 }
 
 .about p {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  gap: 0 8px;
   margin: 0;
-  color: var(--muted);
   font-size: var(--text-note);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.since {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+/* The invite box's second way in, under its first. */
+.others {
+  margin: 6px 0 0;
+  font-size: var(--text-subheading);
 }
 
 .about button {
@@ -33,7 +50,7 @@
 }
 
 .faces a {
-  border: 3px solid var(--surface);
+  border: 2px solid var(--surface);
   background: var(--surface);
 }
 
@@ -43,6 +60,12 @@
 
 @media (max-width: 479px) {
   .faces a:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .faces a:nth-child(n + 3) {
     display: none;
   }
 }

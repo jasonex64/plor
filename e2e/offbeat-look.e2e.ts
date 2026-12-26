@@ -396,6 +396,7 @@ test("a guest's Speed Dial wears the radio, out of a run and in play", { tag: "@
   await expect(look(page).getByRole("heading", { name: "Name an animal", exact: true })).toBeVisible();
   await say(page, "cat");
   expect(await wears(page)).toBe("radio");
-  expect(await stations(page)).toEqual(["uncommon"]);
+  // The box empties before the answer comes back (M23 23i).
+  await expect.poll(() => stations(page)).toEqual(["uncommon"]);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 });

@@ -565,13 +565,14 @@ function Review({ ctx, shown }: { ctx: Ctx; shown: number }) {
   } else {
     const readers = Object.keys(review.from).map(Number);
     const by = (...results: string[]) => readers.filter((q) => results.includes(review.from[q].result));
-    const row = (label: string, ids: number[], pay?: string) => (
+    // No row for a thing nobody did.
+    const row = (label: string, ids: number[], pay?: string) => ids.length > 0 && (
       <div className={styles.trow}>
         <span>{label}</span>
         <span className={styles.faces}>
           <Faces players={players(match, ids)} size={34} /* docs/research/mocks/36d/index.html, .tally */ />
         </span>
-        <span className={styles.pen}>{ids.length && pay ? pay : ""}</span>
+        <span className={styles.pen}>{pay}</span>
       </div>
     );
     const both = 2 * PLANTED_PAY.catch + PLANTED_PAY.both;
@@ -606,7 +607,7 @@ function Review({ ctx, shown }: { ctx: Ctx; shown: number }) {
           <>
             {row("Called clean", by("called clean"), `+${PLANTED_PAY.cleanCall} each`)}
             {row("Took the bait", by("baited"))}
-            {by("no guess").length > 0 && row("No guess", by("no guess"))}
+            {row("No guess", by("no guess"))}
           </>
         ) : (
           <>

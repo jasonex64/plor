@@ -320,13 +320,14 @@ test("every frame keeps its row's words at 4.5:1 over what it draws, in a light 
   const rows = collection.locator("[data-frame]");
   await expect(rows).toHaveCount(FRAMES.length);
   await expect(rows.locator("> span[aria-hidden]:last-child")).toHaveCount(FRAMES.length);
+  // In as many columns as fit, so each is read from its own row's edge.
   // No frame moves its row or what is in it (the human, 2026-12-25: "i dont really want frames to shift the actual text"):
   // every row starts and ends where the others do, and so do its picture, its name and its points' last digit. (Ticket's
   // dotted stub line is to the left of its points, inside their own box.)
   const places = await rows.evaluateAll((all) =>
     all.map((row) => {
       const at = (el: Element) => el.getBoundingClientRect();
-      return [at(row).left, at(row).right, at(row.children[0]).left, at(row.children[0]).right, at(row.children[1]).left, at(row.querySelector("b")!).right].map(Math.round).join(" ");
+      return [at(row).right, at(row.children[0]).left, at(row.children[0]).right, at(row.children[1]).left, at(row.querySelector("b")!).right].map((x) => Math.round(x - at(row).left)).join(" ");
     }),
   );
   const moved = await rows.evaluateAll((all, at) => all.filter((_, i) => at[i] !== at[0]).map((row) => row.getAttribute("data-frame")), places);

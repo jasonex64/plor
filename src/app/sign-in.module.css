@@ -1,0 +1,26 @@
+/* Signing in, its code, and picking a username (home.tsx): one narrow column whose controls are one width and evenly spaced
+   (docs/milestones/M48-visual-audit.md). */
+.form,
+.form > form {
+  display: grid;
+  gap: 12px;
+  max-width: 400px;
+}
+
+.form :is(h2, p, button, input) {
+  margin: 0;
+}
+
+.form label {
+  font-size: var(--text-note);
+  font-weight: 600;
+}
+
+.form input {
+  margin-top: 4px;
+}
+
+/* The raised button's edge, inside the column's even gaps. */
+.form button[type="submit"] {
+  margin-bottom: 4px;
+}

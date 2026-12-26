@@ -4,7 +4,7 @@
 // account. The account's own controls in it are in account.e2e.ts.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, signInAndPick } from "./players";
+import { RUN, signInAndPick, still } from "./players";
 import { fixedWidth } from "./fixed-width";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME } from "../src/platform/game";
@@ -56,7 +56,8 @@ test("on a phone the gear opens the settings sheet, which closes with Close, Esc
   expect(await isModal(page)).toBe(true);
   // Focus starts on Close, the first thing in it that takes focus (MDN <dialog>, Accessibility).
   await expect(sheet.getByRole("button", { name: "Close settings" })).toBeFocused();
-  // Along the bottom, the full width a fixed bar gets (fixed-width.ts).
+  // Along the bottom, the full width a fixed bar gets (fixed-width.ts), once it has slid up (M48).
+  await still(page);
   const box = (await sheet.boundingBox())!;
   expect([box.x, box.width, Math.round(box.y + box.height)]).toEqual([0, await fixedWidth(page), 800]);
   // The page behind is inert: a point on it hits the dialog (its backdrop), and focus never leaves the sheet.
@@ -91,7 +92,8 @@ test("from 768px the sidebar's Settings opens a side panel", async () => {
   const sheet = sheetOf(page);
   await expect(sheet).toBeVisible();
   expect(await isModal(page)).toBe(true);
-  // At the right edge of the width a fixed bar gets (fixed-width.ts).
+  // At the right edge of the width a fixed bar gets (fixed-width.ts), once it has slid in (M48).
+  await still(page);
   expect(await sheet.boundingBox()).toEqual({ x: (await fixedWidth(page)) - 440, y: 0, width: 440, height: 900 });
   await expect(sheet.getByRole("link", { name: "Privacy policy" })).toBeVisible();
   await page.mouse.click(500, 450);

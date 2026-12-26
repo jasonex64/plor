@@ -1,7 +1,7 @@
 "use client";
 
 // The admin area in Plor's shell (docs/milestones/M14-14b-2b-2-admin-build.md, 14b-2b-2a; round 10; M43-faster-admin.md): the
-// page's name; the sub-tabs, each with its icon, in two groups split by a line, the first with what waits in each (human,
+// page's name; the sub-tabs, each with its icon, in two groups split by a space, the first with what waits in each (human,
 // 2026-10-26: "Drop the labels, keep the divider (Recommended)"); on phones one menu and a row of what's waiting; from
 // 1200px what needs the admin in the right column ("What needs you, always (Recommended)"). The counts come from the
 // admin APIs the pages already use, and again whenever a page changes something.
@@ -15,6 +15,7 @@ import kit from "../kit.module.css";
 import { errorText, messageFor } from "../messages";
 import { useDismiss } from "../dismiss";
 import { useMinWidth } from "../min-width";
+import { usePresence } from "../presence";
 import { SideColumn } from "../side-column";
 import { AnswerBase } from "./base/base";
 import { Icon, type AdminIcon } from "./icons";
@@ -141,7 +142,6 @@ function SubTabs({ page, counts }: { page: AdminPage; counts: Counts | null }) {
       <div role="group" aria-label="To do" className={styles.group}>
         {TO_DO.map((t) => tab(t.page, t.name, counts ? t.count(counts) : undefined))}
       </div>
-      <span className={styles.divider} aria-hidden="true" />
       <div role="group" aria-label="Look up" className={styles.group}>
         {LOOK_UP.map((t) => tab(t.page, t.name))}
       </div>
@@ -149,13 +149,15 @@ function SubTabs({ page, counts }: { page: AdminPage; counts: Counts | null }) {
   );
 }
 
-// On phones: one menu in the sub-tabs' order, the groups split by a line, then what's waiting as buttons. It closes the
+// On phones: one menu in the sub-tabs' order, the groups split by a space, then what's waiting as buttons. It closes the
 // site's one way (dismiss.ts; item 41).
 function PhoneMenu({ page, counts }: { page: AdminPage; counts: Counts | null }) {
   const [open, setOpen] = useState(false);
   const nav = useRef<HTMLElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   useDismiss(open, useCallback(() => setOpen(false), []), nav, button);
+  const menu = useRef<HTMLDivElement>(null);
+  const shown = usePresence(open, menu);
   const current = TO_DO.find((t) => t.page === page);
   const warning = counts?.warning;
   const waiting = counts
@@ -184,8 +186,8 @@ function PhoneMenu({ page, counts }: { page: AdminPage; counts: Counts | null })
         </span>
         <span className="sr-only"> (admin pages)</span>
       </button>
-      {open && (
-        <div className={`${kit.card} ${styles.menu}`}>
+      {shown && (
+        <div ref={menu} className={`${kit.card} ${styles.menu} ${kit.pop} ${kit.float}`} data-closing={!open || undefined} inert={!open}>
           <ul aria-label="To do">{TO_DO.map((t) => item(t.page, t.name, counts ? t.count(counts) : undefined))}</ul>
           <ul aria-label="Look up" className={styles.menuLookUp}>
             {LOOK_UP.map((t) => item(t.page, t.name))}

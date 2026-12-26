@@ -3,7 +3,7 @@
 // the Groups tab and joins or declines there.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { befriend, openCard, RUN, signInAndPick, openInvite } from "./players";
+import { RUN, befriend, openCard, openFind, openInvite, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -52,7 +52,7 @@ test("a friend and a player looked up are invited to a group, and join or declin
   await expect(palRow).toContainText("Invited");
 
   // Someone who isn't a friend, by username; a name nobody has says so.
-  const box = card.getByLabel("Someone else's exact username");
+  const box = card.getByLabel("Any exact username");
   await box.fill(`nobody${RUN}`);
   await card.getByRole("button", { name: "Invite", exact: true }).click();
   await expect(card.getByRole("alert")).toHaveText("There's no player with that username.");
@@ -108,7 +108,7 @@ test("a player looked up is invited to a group from their profile", { tag: "@vis
   await signInAndPick(page, host);
 
   // Looked up on the Friends tab, which opens the profile. In no group, it points to where one is made.
-  await openCard(page, "Find a player");
+  await openFind(page);
   await page.getByLabel("Their exact username").fill(`${other}${RUN}`);
   await page.getByRole("button", { name: "Find", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/u/${other}${RUN}$`));

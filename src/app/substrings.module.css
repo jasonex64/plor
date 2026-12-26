@@ -70,9 +70,10 @@ section.onPaper > .title {
   grid-column: 1;
   margin: 0;
   font-family: var(--paper-display);
-  font-size: 1.75rem;
+  font-size: min(1.75rem, 7vw);
   font-weight: 400;
   line-height: 1;
+  white-space: nowrap;
 }
 
 /* The top row (docs/milestones/M14-14c-9-plain-game-2.md, answer 6): the round and the score at the right of the name

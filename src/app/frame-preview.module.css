@@ -3,6 +3,8 @@
 .dialog {
   box-sizing: border-box;
   width: min(440px, calc(100% - 32px));
+  max-width: none;
+  overflow-x: hidden;
   margin: auto;
   padding: var(--pad-card);
   border: var(--line-card);
@@ -87,7 +89,7 @@
 
 .big {
   font-size: var(--text-heading);
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .bio {

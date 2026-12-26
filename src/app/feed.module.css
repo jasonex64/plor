@@ -3,7 +3,7 @@
 .items {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 /* Wide as the column, whatever the words, so a long name or word wraps inside it (as .today's grid, today.module.css). */

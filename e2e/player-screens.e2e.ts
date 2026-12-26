@@ -191,7 +191,7 @@ test("the leaderboard card shows nothing of the old choice while the new one loa
   await expect(card.locator('[data-loading="Loading scores"]')).toBeVisible();
   await expect(card.getByText(/^[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}$/)).toHaveCount(0);
   release();
-  await expect(card.getByText(/^From [A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}$/)).toBeVisible();
+  await expect(card.getByText(/^From \d{1,2} [A-Z][a-z]{2}$/)).toBeVisible();
 });
 
 // Answer 14: a channel that can't be opened shows its error with Try again, and Try again opens it.

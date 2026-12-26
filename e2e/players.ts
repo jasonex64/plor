@@ -45,6 +45,11 @@ export async function forwardPlayerIp(page: Page, email: string): Promise<void> 
 // the guest games show a small "Sign in" link that opens the form at /?sign-in; other pages show the form itself
 // (docs/milestones/M18-guest-play.md, answers 32 and 33). Signed in through the link, it goes Back to the page it was
 // on, so the tests' history has that page where it always had it (a Back from a game lands on "/", not "/?sign-in").
+// Once what is opening has come up: a box is measured at its full size, not part of the way there (src/app/globals.css, "Every box
+// over the dimmed page"; docs/milestones/M48-visual-audit.md). Motions without end, as a mascot's, aren't waited for.
+export const still = (page: Page) =>
+  expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.effect!.getComputedTiming().endTime !== Infinity && a.playState === "running").length)).toBe(0);
+
 export async function signInAndPick(page: Page, name: string): Promise<void> {
   const email = `${RUN}-${name}@example.test`;
   await forwardPlayerIp(page, email);
@@ -120,8 +125,10 @@ export async function befriend(sender: Page, senderName: string, receiver: Page,
 
 // A card's text box for a comment, by its name: the writing box's (src/app/post-box.tsx; M26), opened first by the
 // card's Post button unless it is open already. The scope is the card, or the page when it shows one such card.
-export async function commentBox(scope: Page | Locator, label = "Comment to your friends"): Promise<Locator> {
+export async function commentBox(scope: Page | Locator, label = "Comment to friends"): Promise<Locator> {
   const box = scope.getByRole("textbox", { name: label, exact: true });
+  // The last one posted from is on its way out for a moment (M48).
+  await expect(scope.locator("dialog:not([open])").filter({ visible: true })).toHaveCount(0);
   if (!(await box.isVisible())) await scope.getByRole("button", { name: "Post", exact: true }).click();
   await expect(box).toBeVisible();
   return box;
@@ -135,6 +142,12 @@ export async function openCard(page: Page, name: string): Promise<void> {
   const card = page.getByRole("region", { name, exact: true }).locator("details");
   await expect(card.locator("summary")).toBeVisible();
   if (!(await card.evaluate((d) => (d as HTMLDetailsElement).open))) await card.locator("summary").click();
+}
+
+// Unrolls a search row, a button until it is pressed (src/app/search-row.tsx; M48), if it isn't a field yet.
+export async function openFind(scope: Page | Locator): Promise<void> {
+  const row = scope.getByRole("button", { name: "Find a player", exact: true });
+  if ((await row.getAttribute("aria-expanded")) === "false") await row.click();
 }
 
 // Picks from one of the site's drop-downs (src/app/dropdown.tsx; M42): its label, and the choice by its whole name, or a part.

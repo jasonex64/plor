@@ -1,0 +1,107 @@
+/* The search row (search-row.tsx): the button and the field share one place and one size, so nothing under them moves. */
+.row {
+  display: grid;
+}
+
+/* A section of its own, so spaced and filled as a card beside it is (kit.module.css, .card). */
+:global(main) > section > .row {
+  margin-top: 16px;
+}
+
+:global(main) > section > .row > .button {
+  --fill: var(--surface);
+}
+
+.row > * {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 60px;
+  margin: 0;
+  border-radius: var(--r-card);
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0 var(--pad-card);
+  font-size: var(--text-body);
+  text-align: left;
+}
+
+.button svg,
+.field > svg {
+  flex: none;
+}
+
+/* The field unrolls from the magnifier to the row's far end, over the button, and rolls back. clip-path, so the text and the row's
+   parts hold still and the browser lays nothing out again as it moves. */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 var(--pad-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  animation: unroll var(--unfurl) var(--ease);
+}
+
+.field[data-closing] {
+  animation: roll var(--quick) var(--ease) both;
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 calc(100% - 58px) 0 0 round var(--r-card));
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round var(--r-card));
+  }
+}
+
+@keyframes roll {
+  from {
+    clip-path: inset(0 0 0 0 round var(--r-card));
+  }
+
+  to {
+    clip-path: inset(0 calc(100% - 58px) 0 0 round var(--r-card));
+    opacity: 0;
+  }
+}
+
+.typed {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The row is the field, so what is typed in has no box of its own; the row's ring says it has the focus. */
+.typed input,
+.typed input:focus-visible {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+
+.typed form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.typed form button {
+  flex: none;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field,
+  .field[data-closing] {
+    animation: none;
+  }
+}

@@ -14,13 +14,16 @@ export function PointsChart({ days }: { days: Stats["days"] }) {
   const said = days.map((d) => `${weekday(d.date)} ${d.points ?? (d.date === today ? "not scored yet" : "not scored")}`);
   return (
     <figure className={styles.chart}>
-      <figcaption>Points, last 7 days</figcaption>
+      <figcaption>Last 7 days</figcaption>
       {/* The bars are one image to a screen reader, whose label says each day's value (WCAG 2.2 1.1.1). */}
       <div role="img" aria-label={said.join(", ")} className={styles.bars}>
         {days.map((d) => (
           <div key={d.date} aria-hidden="true">
             <span className={styles.value}>{d.points ?? "–"}</span>
-            <i style={{ height: `${highest === 0 ? 0 : ((d.points ?? 0) / highest) * 100}%` }} />
+            {/* The bar's own box, so its share is of the drawing's height, not of what the words over and under it leave. */}
+            <span className={styles.plot}>
+              <i style={{ height: `${highest === 0 ? 0 : ((d.points ?? 0) / highest) * 100}%` }} />
+            </span>
             <span>{weekday(d.date)}</span>
           </div>
         ))}

@@ -7,17 +7,13 @@ import styles from "./streak.module.css";
 
 export function StreakRanks({ days }: { days: number }) {
   const current = rankFor(days);
+  const next = RANKS.find((rank) => rank.from > days);
   return (
     <section aria-label="Streak" className={styles.streak}>
       <h2 className={styles.heading}>
         Your streak: <span className={styles.number}>{days}</span> {days === 1 ? "day" : "days"}
       </h2>
-      <p>
-        Your streak is the days in a row you&apos;ve played, finished or not. Today counts once you start, and until then
-        your streak runs to yesterday, so it doesn&apos;t drop to 0 overnight. A day with no puzzle neither counts nor
-        breaks it.
-      </p>
-      <p>Each rank is a flower. Keep playing to grow the next one.</p>
+      <p>{next ? `${next.from - days} more ${next.from - days === 1 ? "day" : "days"} until ${next.name}.` : `You've grown every flower.`}</p>
       <ol className={styles.ranks}>
         {RANKS.map((rank) => (
           <li key={rank.name} className={rank === current ? `${kit.card} ${styles.rank} ${styles.current}` : `${kit.card} ${styles.rank}`} aria-current={rank === current || undefined}>
@@ -28,6 +24,11 @@ export function StreakRanks({ days }: { days: number }) {
           </li>
         ))}
       </ol>
+      {/* The rules after the flowers, which are what the page is for (M48). */}
+      <p className={styles.rules}>
+        Start any daily game and the day counts, finished or not. Your streak holds until today is over, and a day with no
+        puzzle doesn&apos;t break it.
+      </p>
     </section>
   );
 }

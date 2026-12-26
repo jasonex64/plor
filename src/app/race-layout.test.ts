@@ -53,6 +53,13 @@ describe("layout", () => {
     ]);
   });
 
+  it("names one and counts the rest where a tie's names would take half the drawing, the picked player before any other (M48)", () => {
+    const level = [player("Annabelle", [5, 5, 5, 5, 5, 5, 5]), player("Benedicta", [5, 5, 5, 5, 5, 5, 5])];
+    const wide = { ...base, players: level, picked: "Benedicta" };
+    expect(layout({ ...wide, width: 1000 }).labels.map((l) => l.text)).toEqual(["Annabelle & Benedicta 35"]);
+    expect(layout({ ...wide, width: 200 }).labels.map((l) => [l.text, l.role])).toEqual([["Benedicta +1 35", "found"]]);
+  });
+
   it("keeps labels 14 apart, with a tick to a dot a label moved more than 4 from, all above the plot's foot", () => {
     const { labels, ticks } = layout({ ...base, players });
     expect(labels[1].y - labels[0].y).toBeGreaterThanOrEqual(14);

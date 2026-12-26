@@ -188,7 +188,8 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
                 inCard
                 chip={
                   <TierChip tier={tier} named={false}>
-                    {all.length} frames
+                    {all.length}
+                    <span className={styles.wide}> frames</span>
                     <Coin size={16 /* the rarity's symbol beside it (TierChip) */} />
                     {FRAME_PRICES[tier].toLocaleString("en-US")}
                     <span className="sr-only"> dabloons each</span>

@@ -57,15 +57,15 @@ test("Me shows the header, totals, calendar and Offbeat's card, and counts a run
   const todayCell = calendar.locator(`[data-date='${today}']`);
   expect(await todayCell.evaluate((el) => `${getComputedStyle(el).outlineStyle} ${getComputedStyle(el).outlineWidth}`)).toBe("solid 2px");
   await expect(total(page, GAME.name, "best score")).toHaveText("–");
-  await expect(page.getByRole("region", { name: GAME.name, exact: true }).getByRole("link", { name: `${GAME.name}'s game screen` })).toHaveAttribute(
+  await expect(page.getByRole("region", { name: GAME.name, exact: true }).getByRole("link", { name: `Open ${GAME.name}` })).toHaveAttribute(
     "href",
     "/play",
   );
   // Fragments' card beside it: best, average and days played, and its game screen.
   await expect(total(page, SUBSTRINGS.name, "best score")).toHaveText("–");
-  await expect(total(page, SUBSTRINGS.name, "avg. score")).toHaveText("–");
+  await expect(total(page, SUBSTRINGS.name, "average")).toHaveText("–");
   await expect(total(page, SUBSTRINGS.name, "days played")).toHaveText("0");
-  await expect(page.getByRole("region", { name: SUBSTRINGS.name, exact: true }).getByRole("link", { name: `${SUBSTRINGS.name}'s game screen` })).toHaveAttribute(
+  await expect(page.getByRole("region", { name: SUBSTRINGS.name, exact: true }).getByRole("link", { name: `Open ${SUBSTRINGS.name}` })).toHaveAttribute(
     "href",
     SUBSTRINGS.path,
   );
@@ -78,9 +78,9 @@ test("Me shows the header, totals, calendar and Offbeat's card, and counts a run
   await playToEnd(page);
   await expect(page.getByText("0 points", { exact: true })).toBeVisible();
   await page.goto("/me");
-  await expect(total(page, "All games", "days played")).toHaveText("1");
+  await expect(total(page, "All games", "day played")).toHaveText("1");
   await expect(total(page, "All games", "day streak now")).toHaveText("1");
-  await expect(total(page, GAME.name, "avg. points a day")).toHaveText("–");
+  await expect(total(page, GAME.name, "daily average")).toHaveText("–");
   await expect(calendar.getByText(`1 of ${sofar} days`)).toBeVisible();
   // The text alternative names the day, and its points once it has them (docs/milestones/M14-14a-3b-settings.md, criterion 6).
   await expect(calendar.getByRole("img")).toHaveAttribute(
@@ -89,8 +89,8 @@ test("Me shows the header, totals, calendar and Offbeat's card, and counts a run
   );
   // A played day takes Paper's strongest shade, the accent itself (16f-1, "Played or not").
   expect(await todayCell.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(36, 87, 214)");
-  // No numbers until the player turns them on (L46).
-  await expect(todayCell).toHaveText("");
+  // Each day says its number (M48).
+  await expect(todayCell).toHaveText(String(Number(today.slice(-2))));
 });
 
 // Criteria 6 and 7.
@@ -117,7 +117,7 @@ test("names carry an avatar slot, and the Friends tab says Plor is better with f
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
   await openCard(page, "Members");
-  const members = page.getByRole("listitem").filter({ hasText: `mc${RUN} (creator)` });
+  const members = page.getByRole("listitem").filter({ hasText: `mc${RUN}Creator` });
   await expect(members.locator("[data-initial='M']")).toHaveCount(1);
 
   // A comment, once the run is over.

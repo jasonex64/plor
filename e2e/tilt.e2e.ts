@@ -671,8 +671,8 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   // Me: Tilt's card with its own colour block. The day's points come once it closes.
   await page.goto("/me");
   const me = game(page);
-  await expect(me.getByRole("link", { name: `${LETTER_VALUES.name}'s game screen` })).toHaveAttribute("href", LETTER_VALUES.path);
-  await expect(me.locator("dl")).toContainText("days played");
+  await expect(me.getByRole("link", { name: `Open ${LETTER_VALUES.name}` })).toHaveAttribute("href", LETTER_VALUES.path);
+  await expect(me.locator("dl")).toContainText("day played");
   await expect(me.locator(`svg[data-emblem='${LETTER_VALUES.id}']`)).toBeVisible();
 });
 

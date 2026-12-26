@@ -5,7 +5,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { PROTOCOL_VERSION } from "../src/lib/protocol";
-import { befriend, openCard, RUN, signInAndPick } from "./players";
+import { RUN, befriend, openCard, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -187,29 +187,27 @@ test("the Friends tab's lists are closed headings with their counts, and Friend 
   const find = page.getByRole("region", { name: "Find a player" });
   const open = (card: ReturnType<typeof friends>) => card.locator("details[open]");
 
-  // No request: two closed headings, each a 44px control, nothing of theirs shown, no sideways scroll.
+  // No request: a closed search row (M48) and a closed heading, each a 44px control, nothing of theirs shown, no sideways scroll.
   await expect(friends(page).locator("summary")).toHaveText("Your friends0 friends");
-  await expect(find.locator("summary")).toHaveText("Find a player");
+  const search = find.getByRole("button", { name: "Find a player", exact: true });
+  await expect(search).toHaveAttribute("aria-expanded", "false");
   await expect(requests(page)).toHaveCount(0);
-  for (const card of [find, friends(page)]) {
-    await expect(open(card)).toHaveCount(0);
-    expect((await card.locator("summary").boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  }
+  await expect(open(friends(page))).toHaveCount(0);
+  for (const control of [search, friends(page).locator("summary")]) expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(find.getByLabel("Their exact username")).toHaveCount(0);
   await expect(friends(page).getByText("No friends yet.")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
   // A tap opens one, Enter on it closes and opens it, and a reload closes it.
-  await find.locator("summary").click();
-  await expect(find.getByLabel("Their exact username")).toBeVisible();
+  await search.click();
+  await expect(find.getByLabel("Their exact username")).toBeFocused();
   await friends(page).locator("summary").focus();
   await page.keyboard.press("Enter");
   await expect(friends(page).getByText("No friends yet. Find a player by their username, above.")).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(friends(page).getByText("No friends yet.")).toHaveCount(0);
   await page.reload();
-  await expect(find.locator("summary")).toBeVisible();
-  await expect(open(find)).toHaveCount(0);
+  await expect(search).toHaveAttribute("aria-expanded", "false");
 
   // A request sent: the sender's card is there, closed, as nothing waits for their answer.
   await send(other, `${me}${RUN}`);
@@ -223,7 +221,7 @@ test("the Friends tab's lists are closed headings with their counts, and Friend 
   await page.reload();
   await expect(requests(page).locator("summary")).toHaveText("Friend requests1 waiting for your answer");
   await expect(requests(page).getByRole("button", { name: "Accept" })).toBeVisible();
-  await expect(open(find)).toHaveCount(0);
+  await expect(search).toHaveAttribute("aria-expanded", "false");
   await expect(open(friends(page))).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   // Closed by a tap, it stays closed; back on the tab without a reload, it is open by itself again.
