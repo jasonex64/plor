@@ -8,7 +8,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { FAVORITES_STACK_MIN, FAVORITES_STACK_PAY } from "@/config/tunables";
 import type { HandCard, MatchView, Shown } from "@/live/favorites/state";
 import { Icon, Outline } from "./crayon";
-import { INK, SHEET, crayonEdge, crayonWax, rng } from "./crayon-lines";
+import { INK, PENCIL, SHEET, crayonEdge, crayonWax, rng } from "./crayon-lines";
 import { CardFace, cardLabel } from "./match-hand";
 import { STACK_MOST, builderSlot, skyLayout } from "./match-layout";
 import { stackEnds, type StackStage } from "./match-play";
@@ -47,7 +47,7 @@ export function Builder({ row, pay, locked, onRow }: { row: HandCard[]; pay: Pay
     <div className={styles.stackstage} ref={stage}>
       {size.w > 0 && (
         <div className={c("sboard", "rough")} style={{ "--sloth": `${builderSlot(size.w, size.h)}px` } as CSSProperties}>
-          <Outline fill={INK} sw={3} r={18} /* docs/research/mocks/33a/favorites-scribble.html, buildBuilder */ />
+          <Outline fill={SHEET} sw={3} r={18} /* docs/milestones/M33-33g-look-review.md, "The Stack": paper, with the marker for what it pays */ />
           <div className={styles.srow}>
             {Array.from({ length: STACK_MOST }, (_, i) => {
               const card = row.at(i);
@@ -59,8 +59,8 @@ export function Builder({ row, pay, locked, onRow }: { row: HandCard[]; pay: Pay
                     // What a stack this long pays, on the place that makes it so.
                     <span className={c("chip", "rough", "paychip", now && "now")} role="img" aria-label={`${i + 1} cards pay ${pay[i - (FAVORITES_STACK_MIN - 1)]}`}>
                       {/* docs/research/mocks/33a/favorites-scribble.html, paintRow */}
-                      {now ? <Outline shape="circle" fill={SHEET} stroke={SHEET} sw={2} still /> : <Outline shape="circle" stroke="rgba(255,250,240,.6)" sw={2} dash="3 6" still />}
-                      {pay[i - (FAVORITES_STACK_MIN - 1)]}
+                      <Outline fill={now ? INK : undefined} stroke={now ? INK : PENCIL} sw={2} r={9} still /* docs/milestones/M33-33g-look-review.md, "The Stack" */ />
+                      +{pay[i - (FAVORITES_STACK_MIN - 1)]}
                     </span>
                   )}
                   {card ? (
@@ -90,12 +90,12 @@ export function Builder({ row, pay, locked, onRow }: { row: HandCard[]; pay: Pay
                         event.preventDefault();
                       }}
                     >
-                      <Outline fill={crayonWax(colourOf(card.writer))} stroke={on ? SHEET : crayonEdge(colourOf(card.writer))} sw={on ? 5 : 3} r={11} still /* docs/research/mocks/33a/favorites-scribble.html, paintRow: a picked-up card's line is paper white */ />
+                      <Outline fill={crayonWax(colourOf(card.writer))} stroke={on ? INK : crayonEdge(colourOf(card.writer))} sw={on ? 5 : 3} r={11} still /* docs/research/mocks/33a/favorites-scribble.html, paintRow, with a picked-up card's line in ink on the paper */ />
                       <CardFace card={card} />
                     </button>
                   ) : (
                     <div className={c("ph", "rough")}>
-                      <Outline stroke="rgba(255,250,240,.45)" sw={2} dash="3 9" r={11} /* docs/research/mocks/33a/favorites-scribble.html, paintRow */ />
+                      <Outline stroke={PENCIL} sw={2.2} dash="3 9" r={11} /* docs/research/mocks/33a/favorites-scribble.html, paintRow */ />
                     </div>
                   )}
                 </div>

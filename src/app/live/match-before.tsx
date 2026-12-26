@@ -59,7 +59,7 @@ export function Write({ match, hold, timer }: Props) {
   return (
     <section className={styles.screen} aria-label="Write categories">
       <form
-        className={styles.col}
+        className={`${styles.col} ${styles.mid}`}
         onSubmit={(event) => {
           event.preventDefault();
           void send(writeMove(draft.write));
@@ -123,7 +123,7 @@ export function Pick({ match, hold, timer }: Props) {
   };
   return (
     <section className={styles.screen} aria-label="Pick a category">
-      <div className={styles.col}>
+      <div className={`${styles.col} ${styles.mid}`}>
         <div className={styles.topline}>
           <h2 className={styles.title}>Pick one</h2>
           <span className={styles.steps}>

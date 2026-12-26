@@ -52,7 +52,8 @@ export function Spot({
     <div className={c("spot", cards ? "laid" : "wait", now && "now", spots.piled && "piled", won && "win", lost && "lose", result?.fined && "fined")} style={style as CSSProperties} data-spot={id}>
       <div className={styles.phead}>
         <span className={c("ptab", "rough")}>
-          <Outline fill={crayonWax(colourOf(id))} stroke={crayonEdge(colourOf(id))} sw={2.6} r={9} still /* docs/research/mocks/33a/favorites-scribble.html, spotHead */ />
+          {/* Paper, not wax: a card's wax is always its writer's (docs/milestones/M33-33g-look-review.md, "Who played it, who wrote it"). */}
+          <Outline fill={SHEET} stroke={crayonEdge(colourOf(id))} sw={2.6} r={9} still /* docs/research/mocks/33a/favorites-scribble.html, spotHead */ />
           <span className={styles.pwho}>
             <Face id={id} still />
             {won && <Crown />}
@@ -81,7 +82,7 @@ export function Spot({
               >
                 {won ? (
                   // The call: a winner's card goes paper white inside a thick line of its PLAYER's colour.
-                  <Outline fill={SHEET} stroke={crayonEdge(colourOf(id))} sw={5} r={12} still /* docs/research/mocks/33a/favorites-scribble.html, showOutcome */ />
+                  <Outline fill={SHEET} stroke={crayonEdge(colourOf(id))} sw={6.5} r={12} still /* docs/milestones/M33-33g-look-review.md, "The reveal" */ />
                 ) : (
                   <Outline fill={crayonWax(colourOf(card.writer))} stroke={crayonEdge(colourOf(card.writer))} r={12} still /* docs/research/mocks/33a/favorites-scribble.html, layPlay */ />
                 )}
@@ -101,7 +102,7 @@ export function Spot({
         </div>
       ) : (
         <div className={c("ph", "rough")}>
-          <Outline stroke={now ? INK : "#a2937b"} sw={now ? 3 : 2.2} dash="3 9" r={10} /* docs/research/mocks/33a/favorites-scribble.html, clearSpots and markTurn: a dashed place, in ink on its turn */ />
+          <Outline fill={now ? SHEET : undefined} stroke={now ? crayonEdge(colourOf(id)) : "#a2937b"} sw={now ? 5 : 2.2} dash={now ? undefined : "3 9"} r={10} /* docs/research/mocks/33a/favorites-scribble.html, clearSpots; docs/milestones/M33-33g-look-review.md: on its turn, a thick line of its player's crayon */ />
           {now && (id === me ? "your card" : <Icon name="scribble" />)}
         </div>
       )}

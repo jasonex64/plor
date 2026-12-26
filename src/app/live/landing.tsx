@@ -5,8 +5,12 @@
 // room's own page takes over, which reads the room with the seat the make or the join gave this browser.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { CSSProperties, ReactNode } from "react";
+import type { Rank } from "@/live/favorites/rules";
 import { Decor, Icon, Outline, Paper } from "./crayon";
+import { crayonEdge, crayonWax } from "./crayon-lines";
 import { Entry } from "./entry";
+import { RankChip } from "./match-parts";
 import { GAME_NAME } from "./name";
 import styles from "./live.module.css";
 
@@ -28,6 +32,48 @@ export function WayOut() {
   );
 }
 
+// A few cards as the game holds them, each somebody's answer in their crayon with where they ranked it, 6 being the hated
+// one (docs/milestones/M33-33g-look-review.md, "The way in"). The answers are examples, not anyone's.
+const CARDS: { category: string; text: string; rank: Rank }[] = [
+  { category: "Breakfast", text: "Cold pizza", rank: 1 },
+  { category: "Smells", text: "Rain", rank: 2 },
+  { category: "Chores", text: "Dishes", rank: 6 }, // docs/milestones/M33-33g-look-review.md, "The way in"
+  { category: "Mascots", text: "The big chicken", rank: 1 },
+];
+function FrontCards() {
+  return (
+    <div className={styles.frontcards} aria-hidden="true">
+      {CARDS.map(({ category, text, rank }, i) => {
+        const t = i - (CARDS.length - 1) / 2;
+        // docs/milestones/M33-33g-look-review.md, "The way in": 6 degrees a card, and the outer ones 5px lower
+        const style = { "--rot": `${t * 6}deg`, "--y": `${t * t * 5}px` } as CSSProperties;
+        return (
+          <span key={text} className={`${styles.frontcard} ${styles.rough}`} style={style}>
+            <Outline fill={crayonWax(i * 2)} stroke={crayonEdge(i * 2)} still />
+            <span className={styles.cCat}>{category}</span>
+            <span className={styles.cAns}>{text}</span>
+            <RankChip rank={rank} className={styles.rank} />
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+// The way into a room: the game's name, what it is, and the form.
+export function Front({ children }: { children: ReactNode }) {
+  return (
+    <section className={styles.screen}>
+      <div className={`${styles.col} ${styles.front}`}>
+        <Wordmark />
+        <p>Guess each other&apos;s favorites.</p>
+        <FrontCards />
+        {children}
+      </div>
+    </section>
+  );
+}
+
 export function Landing({ siteKey }: { siteKey: string }) {
   const router = useRouter();
   const open = (code: string) => router.push(`/live/${code}`);
@@ -36,12 +82,12 @@ export function Landing({ siteKey }: { siteKey: string }) {
       <main className={styles.game}>
         <Decor />
         <header className={styles.ghead}>
-          <Wordmark />
+          <span className={styles.spring} />
           <WayOut />
         </header>
-        <section className={styles.screen}>
+        <Front>
           <Entry siteKey={siteKey} onMade={open} onJoined={(room) => open(room.code)} />
-        </section>
+        </Front>
       </main>
     </Paper>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FAVORITES_STACK_MIN, LIVE_SEATS } from "@/config/tunables";
-import { STACK_MOST, handLayout, sceneLayout, skyLayout, spotsLayout, stripAt } from "./match-layout";
+import { STACK_MOST, cardAt, handLayout, raisedAt, sceneLayout, skyLayout, spotsLayout } from "./match-layout";
 
 type Box = { l: number; t: number; r: number; b: number };
 const box = ([x, y]: readonly [number, number], w: number, h: number): Box => ({ l: x - w / 2, t: y - h / 2, r: x + w / 2, b: y + h / 2 });
@@ -10,7 +10,7 @@ const pairs = <T>(list: T[]) => list.flatMap((a, i) => list.slice(i + 1).map((b)
 // The scenes the match is checked at (docs/milestones/M33-33c-match.md, acceptance: 390 x 844 and 1280 x 720): the
 // table's part of each screen, measured in the browser at those sizes with a hand and without (a reveal hides it).
 const SCENES = [
-  { name: "phone, playing", W: 382, H: 520 },
+  { name: "phone, playing", W: 382, H: 438 },
   { name: "phone, reveal", W: 382, H: 690 },
   { name: "desktop, playing", W: 1280, H: 440 },
   { name: "desktop, reveal", W: 1280, H: 640 },
@@ -56,19 +56,40 @@ describe("the table's layout", () => {
   });
 });
 
-describe("the hand's fan", () => {
-  it("stays inside the hand's width, and a finger finds each card's edge", () => {
-    // A phone's hand at the start of round 1: 9 cards of 86px in 382px (src/config/tunables.ts, FAVORITES_HAND).
-    const fan = handLayout(382, 9, 86);
-    expect(fan.tight).toBe(true);
-    expect(fan.cards[0].left).toBeGreaterThanOrEqual(0);
-    expect(fan.cards[8].left + 86).toBeLessThanOrEqual(382);
-    fan.cards.forEach((card, i) => expect(stripAt(card.left + 5, fan, 9)).toBe(i));
-    expect(stripAt(-40, fan, 9)).toBe(0);
-    expect(stripAt(900, fan, 9)).toBe(8);
+describe("the hand", () => {
+  const PHONE = { w: 86, h: 118, tall: 136 };
+  // From a trick's last card to the start of round 1 (src/config/tunables.ts, FAVORITES_HAND), on a 390 and a 360px phone.
+  for (const W of [382, 352]) {
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+      it(`${n} cards in ${W}px: every card whole, inside, on no other, and found by a finger`, () => {
+        const hand = handLayout(W, n, PHONE, 80);
+        const boxes = hand.cards.map(({ left, top }) => ({ l: left, t: top, r: left + hand.w, b: top + hand.h }));
+        for (const b of boxes) {
+          expect(b.l).toBeGreaterThanOrEqual(0);
+          expect(b.r).toBeLessThanOrEqual(W);
+          expect(b.b).toBeLessThanOrEqual(hand.tall);
+        }
+        if (hand.rows === 2) for (const [a, b] of pairs(boxes)) expect(meet(a, b)).toBe(false);
+        boxes.forEach((b, i) => {
+          expect(cardAt(b.l + 5, b.t + 20, hand)).toBe(i);
+          if (hand.rows === 2) expect(cardAt(b.r - 5, b.b - 5, hand)).toBe(i);
+        });
+        expect(cardAt(-40, 10, hand)).toBe(0);
+        expect(cardAt(900, 900, hand)).toBe(n - 1);
+      });
+    }
+  }
+  it("a tap on a raised card's top is the card's own, and lower down the card's whose place it is", () => {
+    // Nine cards: the seventh stands in the second row, and raised it covers part of the first.
+    const hand = handLayout(382, 9, PHONE, 80);
+    const { left, top } = hand.cards[6];
+    expect(raisedAt(left + 20, top - 30, 6, hand)).toBe(6);
+    expect(raisedAt(left + 20, top + 40, 6, hand)).toBe(6);
+    expect(raisedAt(left - 10, top + 40, 6, hand)).toBe(5);
+    expect(raisedAt(hand.cards[2].left - 10, 40, 2, hand)).toBe(1);
   });
-  it("on a wide screen the cards stand apart", () => {
-    expect(handLayout(1280, 9, 124).tight).toBe(false);
+  it("is a fan where the cards can stand apart", () => {
+    expect(handLayout(1280, 9, { w: 124, h: 150, tall: 166 }, 80).rows).toBe(1);
   });
 });
 
