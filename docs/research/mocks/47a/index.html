@@ -118,6 +118,8 @@ button.chip{min-height:36px;box-shadow:none;font:800 15px/1.2 Nunito,sans-serif;
 .slot em{font:900 19px/1 Nunito,sans-serif;color:#177a3a}
 #send{min-width:112px;white-space:nowrap}
 .secret{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.secret b{font:400 26px/1 "Lilita One",sans-serif}
+.bids{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.bids button{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;text-align:left;font-size:21px}.bids b{padding:4px 10px;border-radius:9px;background:var(--ink);color:#fff;font:400 24px/1.1 "Lilita One",sans-serif}.bids .votes{grid-column:1/3;display:flex;flex-wrap:wrap;gap:3px;min-height:30px}.bids .av{border-width:2px}
+.dare{display:flex;gap:12px;align-items:center;text-align:left;font-size:21px;width:100%}.dare svg{width:48px;flex:none}.dare small{display:block;font:800 16px/1.3 Nunito,sans-serif}
 .traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .traps button{display:flex;gap:12px;align-items:center;text-align:left;font-size:21px}.traps svg{width:52px;flex:none}.traps small{display:block;font:800 17px/1.3 Nunito,sans-serif}
 form.row{position:sticky;bottom:-14px;z-index:2;padding:4px 0 6px;background:var(--cream);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
@@ -210,7 +212,7 @@ form.row{position:sticky;bottom:-14px;z-index:2;padding:4px 0 6px;background:var
 [hidden]{display:none!important}
 .idle{animation:bob 2.4s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-4px)}}
-@media(max-width:480px){.pips{gap:2px}.pips i{min-width:19px;height:19px;font-size:12px;padding:0}#top{gap:6px;padding-inline:10px}.place{display:none}#top #mine span:not(.place){display:none}.tile{font-size:17px;padding:2px 9px 2px 3px}.groups,.group>div,.slots{gap:5px}.slot{min-height:36px;font-size:17px}.slot.full{font-size:18px}.tile>b{min-width:32px;height:30px;font-size:19px}.deal i{padding:22px 12px;font-size:20px}.cards{grid-template-columns:1fr}.cards button{grid-template-columns:52px 1fr;min-height:0;padding:10px 12px;gap:0 12px;text-align:left;align-items:center;font-size:21px}.cards .pic{grid-row:1/4}.cards .votes{justify-content:start;min-height:0}.board .w{font-size:25px}#top button{padding-inline:10px}#top .ask-help span{display:none}}
+@media(max-width:480px){.pips{gap:1px}.pips i{min-width:15px;height:18px;font-size:12px;padding:0}.pips .past{min-width:7px;width:7px;height:7px}.board li{gap:8px 10px}.board .by{font-size:19px}.board .sum{font-size:29px}.board .sum em{margin-left:6px;font-size:20px}#top{gap:6px;padding-inline:10px}.place{display:none}#top #mine span:not(.place){display:none}.tile{font-size:17px;padding:2px 9px 2px 3px}.groups,.group>div,.slots{gap:5px}.slot{min-height:36px;font-size:17px}.slot.full{font-size:18px}.tile>b{min-width:32px;height:30px;font-size:19px}.deal i{padding:22px 12px;font-size:20px}.cards{grid-template-columns:1fr}.cards button{grid-template-columns:52px 1fr;min-height:0;padding:10px 12px;gap:0 12px;text-align:left;align-items:center;font-size:21px}.cards .pic{grid-row:1/4}.cards .votes{justify-content:start;min-height:0}.board .w{font-size:25px}#top button{padding-inline:10px}#top .ask-help span{display:none}}
 @media(max-height:740px){#panel{gap:7px}.ask{font-size:25px}}
 @media(max-height:700px){.cards button{min-height:112px}#game{grid-template-rows:auto minmax(170px,1fr) auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -219,7 +221,7 @@ form.row{position:sticky;bottom:-14px;z-index:2;padding:4px 0 6px;background:var
 <main id="lobby">
   <div class="poster"><i class="av" id="face"></i><h1>Overthrown</h1></div>
   <div class="in">
-    <p class="how">The king hides an answer. Everyone else throws words at the throne. Every word does damage, and guessing the king's answer does a lot more. Land the last blow and you're the king.</p>
+    <p class="how">The king hides an answer. Everyone else throws words at the throne. Every word does damage, and guessing the king's answer does a lot more. When the king falls, whoever guessed the answer takes the throne.</p>
     <section><h2>Pick your mascot</h2><div id="pick"></div></section>
     <div class="set">
       <label>Players<select id="players"></select></label>

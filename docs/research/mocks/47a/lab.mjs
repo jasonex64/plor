@@ -9,7 +9,7 @@ const R = globalThis.Overthrown, KINDS = Object.keys(globalThis.OverthrownBots.S
 const add = (o, key, ...values) => { const row = (o[key] ??= [0, ...values.map(() => 0)]); row[0]++; values.forEach((v, i) => { row[i + 1] += Number(v); }); };
 function run({ from, to, players, mix, numbers }) {
   for (const [key, value] of Object.entries(numbers)) R.N[key] = value;   // to try other numbers without editing the rules
-  const t = { kinds: {}, curses: {}, perks: {}, upgrades: {}, words: {}, race: {} };
+  const t = { kinds: {}, curses: {}, perks: {}, upgrades: {}, words: {}, race: {}, crowns: {}, dares: {} };
   for (let seed = from; seed < to; seed++) {
     const draw = { r: seed * 7919 }, pick = () => Math.floor(R.roll(draw) * players), one = pick();
     const styles = Array.from({ length: players }, (_, p) => (mix === "mix" ? KINDS[Math.floor(R.roll(draw) * KINDS.length)] : p === one ? mix : "casual"));
@@ -23,6 +23,9 @@ function run({ from, to, players, mix, numbers }) {
     for (const [tier, bounty, kind, pts] of log.words) { add(t.words, ["common", "uncommon", "rare"][tier] + (bounty ? " on a bounty" : ""), pts, kind === "crit"); }
     const order = log.before.map((s, p) => [s, p]).sort((a, b) => b[0] - a[0]).map(([, p]) => p), half = log.half.map((s, p) => [s, p]).sort((a, b) => b[0] - a[0]).map(([, p]) => p);
     add(t.race, "all", won(order[0]), order.slice(Math.ceil(players / 2)).reduce((n, p) => n + won(p), 0), won(half[0]), half.slice(Math.ceil(players / 2)).reduce((n, p) => n + won(p), 0), log.falls, log.kings.has(m.score.indexOf(top)), m.kings.reduce((n, k) => n + won(k.p), 0));
+    for (const c of log.crowns) add(t.crowns, "all", ...c);
+    for (const d of log.dares) add(t.dares, "all", ...d);
+    add(t.race, "top", top);
     add(t.race, "pay", log.kingPay.reduce((a, b) => a + b, 0) / log.kingPay.length, log.crowdPay.reduce((a, b) => a + b, 0) / log.crowdPay.length);
   }
   return t;
@@ -42,6 +45,7 @@ else {
   console.log(`${n} matches of ${players} (${mix}). An even share of wins is ${Math.round(100 / players)}%.`);
   console.log(`  points a round: king ${avg(pay, 1)}, crowd ${avg(pay, 2)}; ${(falls / n).toFixed(1)} kings fall a match; ${Math.round((100 * was) / n)}% of winners had been king, ${Math.round((100 * last) / n)}% wear a crown at the end`);
   console.log(`  wins by whoever leads at half time ${Math.round((100 * early) / n)}%, before the last round ${Math.round((100 * lead) / n)}%; by the bottom half at half time ${Math.round((100 * late) / n)}%, before the last round ${Math.round((100 * back) / n)}%`);
+  console.log(`  a crown goes to someone who guessed the king ${pct(all.crowns.all, 1)}, to a giant slayer from the bottom ${pct(all.crowns.all, 2)}, or else to last place; double or nothing works ${pct(all.dares.all, 1)}, for ${avg(all.dares.all, 2)} points either way; the winner has ${avg(all.race.top, 1)} points`);
   for (const [id, row] of rows("kinds")) console.log(`  ${id.padEnd(10)} wins ${pct(row, 1).padStart(4)}, ${((row[1] / row[0]) * players).toFixed(2)} times an even share; ${avg(row, 2)} points; king at some point ${pct(row, 3)}`);
   console.log("  a surviving king under a curse: " + rows("curses").map(([id, row]) => `${id} found ${pct(row, 1)}, ${avg(row, 2)} points, stays ${pct(row, 3)}`).join("; "));
   console.log("  a king with a perk: " + rows("perks").map(([id, row]) => `${id} found ${pct(row, 1)}, ${avg(row, 2)} points, stays ${pct(row, 3)}`).join("; "));

@@ -68,6 +68,8 @@ globalThis.OverthrownBots = (() => {
   }
   const wheel = (m) => 1 + Math.floor(R.roll(m) * R.N.wheel);
   const trap = (m) => Math.floor(R.roll(m) * m.bounties.length);
+  const bid = (m) => Number(R.roll(m) < 0.5);
+  const dare = (m, k) => !k.dared && R.roll(m) < 0.35;   // whether to go double or nothing
   const vote = (m, deck) => Math.floor(R.roll(m) * deck.length);
   // Any perk; a shield goes up against whoever has hurt this king most, then the leader.
   function perk(m, k, deck) {
@@ -84,5 +86,5 @@ globalThis.OverthrownBots = (() => {
   }
   const call = (m) => R.roll(m) < 0.5;
   const hunt = (m, k, list, known, s = STYLES.casual) => { const out = new Set(); for (let i = 0; i < 40 && out.size < R.hunts(m); i++) out.add(think(m, R.roll(m) < s.seek ? known.filter((x) => R.bounty(m, list, x)) : known, s)); out.delete(null); return [...out]; };
-  return { STYLES, wheel, know, hide, guess, trap, vote, perk, clue, call, accuse, hunt };
+  return { STYLES, wheel, know, hide, guess, trap, bid, dare, vote, perk, clue, call, accuse, hunt };
 })();
