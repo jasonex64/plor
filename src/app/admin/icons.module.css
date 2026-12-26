@@ -1,0 +1,6 @@
+/* An admin icon (icons.tsx): a little over its words' height, in em, so it grows with them; never squeezed by them. */
+.icon {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+}

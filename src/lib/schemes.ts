@@ -84,5 +84,3 @@ export const SCHEMES = [
   { id: "retro", name: "Retro", from: "retro", dark: false },
   { id: "shadow", name: "Shadow", from: "shadow", dark: true },
 ] as const;
-
-export type SchemeId = (typeof SCHEMES)[number]["id"];
