@@ -2,6 +2,8 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
+**2026-12-26, the fifty frames session (jason's Mac, `claude/fifty-frames`). M34 34n (`docs/milestones/M34-dabloons.md`): fifty more frames in the shop, 176 in all, named by GPT and drawn by Claude. One PR (#427), no migration. The local Supabase stack on that Mac belongs to another project, so the database and browser tests ran on CI only. Merged on the human's "looks fine" (2026-12-26) once its checks pass. Waits on the human: nothing.**
+
 **2026-12-26, the Biggest Fan look session (jason's Mac, `claude/biggest-fan-look`). M33 33g (`docs/milestones/M33-33g-look-review.md`): GPT reviewed the room's look, and its points are built: two rows of upright cards on a phone, clearer played cards and reveal, a larger way in, a paper Stack board, and the lobby's arrows fixed. One PR, no migration. The local Supabase stack on that Mac belongs to another project, so the browser tests ran on CI only. Merged on the human's "yes go ahead and merge" (2026-12-26, #426). Waits on the human: nothing.**
 
 **2026-12-26, the Planted look session (jason's Mac, `claude/planted-new-look`). M36 36d (`docs/milestones/M36-36d-new-look.md`): Planted's eight characters and its props drawn again by GPT, and every screen laid out as a desk, the paper on the left and the work on the right. One PR, no migration. The local Supabase stack on that Mac belongs to another project, so the browser test ran on CI only. Merged on the human's "yes go ahead and merge" (2026-12-26, #425). Waits on the human: nothing.**
