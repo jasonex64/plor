@@ -17,6 +17,7 @@
   --toy-teal-deep: light-dark(#124d50, #185a5e);
   /* The given letters', and nothing else's (human, 2026-12-24, answer 11); white on it is over 4.5 to 1. */
   --toy-purple: light-dark(#6b3fa0, #8456c4);
+  --toy-purple-deep: light-dark(#4b2a73, #61399a);
   --toy-yellow: #ffc23c;
   --toy-yellow-deep: #d08f12;
   /* The pencil, darker than drawn in light so it reads on a pressed button, and the paper and ink of a block's number and the bird, the same in both versions. */
@@ -190,6 +191,78 @@
   animation: hop 0.45s calc(0.25s + var(--turn) * 0.07s) ease-out 2;
 }
 
+/* While it waits (28h): now and then the bird glances left at the ball, which rolls a little, then right, and blinks; most of
+   the time all is still. Not while a word is typed or lands, when the bird watches that, and not with Reduce motion on. Only
+   in the game's own scene, not on its card's band. */
+@media (prefers-reduced-motion: no-preference) {
+  .scene .gaze {
+    animation: glance 11s ease-in-out infinite;
+  }
+
+  .scene .eye {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: blink 5.5s linear infinite;
+  }
+
+  .scene .ball {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: roll 11s ease-in-out infinite;
+  }
+
+  .held .gaze,
+  .held .eye,
+  .held .ball,
+  .landing .gaze,
+  .landing .eye,
+  .landing .ball {
+    animation: none;
+  }
+}
+
+@keyframes glance {
+  0%,
+  26%,
+  42%,
+  62%,
+  76%,
+  100% {
+    transform: none;
+  }
+  30%,
+  38% {
+    transform: translate(-5px, 2px);
+  }
+  66%,
+  72% {
+    transform: translate(5px, 1px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  93%,
+  100% {
+    transform: none;
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes roll {
+  0%,
+  32%,
+  58%,
+  100% {
+    transform: none;
+  }
+  42% {
+    transform: translateX(5px) rotate(17deg);
+  }
+}
+
 @keyframes float {
   to {
     transform: translateY(-4px);
@@ -309,19 +382,19 @@
   font-weight: 800;
 }
 
-/* A given letter's number, and its block in the box, white on purple as its key is. */
+/* A given letter's number on the board, and its block in the box, purple as its key is; the box's numbers are on paper (28h). */
 .givenPlate,
 .givenBlock .face {
   fill: var(--toy-purple);
 }
 
-.scene .givenNumber,
-.scene .givenBlock text {
-  fill: #fff;
+.givenBlock .base {
+  fill: var(--toy-purple-deep);
 }
 
-.scene .givenBlock .number {
-  font-size: 20px;
+.scene .givenNumber,
+.scene .givenBlock .letter {
+  fill: #fff;
 }
 
 /* The player's own note on a block: the same slip, but dashed, and its number in the light theme's pencil, as the slip is

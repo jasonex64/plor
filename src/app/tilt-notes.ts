@@ -2,6 +2,7 @@
 // stay in this browser and never reach the server; the running total of the word being typed; and the board's rows and tilt.
 import { LETTER_VALUES_DAY } from "@/config/tunables";
 import type { LetterValuesRun } from "@/game/letter-values-state";
+import { tryKey } from "@/game/substring-try";
 
 export type Notes = Record<string, number[]>;
 
@@ -55,15 +56,56 @@ export function keepNotes(date: string, notes: Notes): void {
 const ROOM = 3;
 export const noted = (marks: number[]): string => (marks.length > ROOM ? `${marks.slice(0, 2).join("")}…` : marks.join(""));
 
-// What a letter is worth as far as the player can tell, and where that is from, as each is drawn its own way (28e): given, their
-// only note, or told by the game: by the win, or before it by a miss that revealed the letter (28f).
+// The values the game has told, apart from the given ones: every one once the run is won; before that the letters misses
+// revealed (28f), and those the totals already tell (28h): the only letter not known in a guess or in the day's word, or the
+// only one left when one word is taken from another ("guns" less "gun" is S). Each one worked out can leave another word with
+// only one, so it goes round until nothing new comes. A player's notes are guesses, so they are never counted on.
+type Told = Pick<LetterValuesRun, "clue" | "target" | "given" | "values" | "guesses">;
+export function toldValues(run: Told): Record<string, number> {
+  if (run.values) return run.values;
+  const told: Record<string, number> = {};
+  for (const { revealed } of run.guesses) if (revealed) told[revealed.letter] = revealed.value;
+  const words = [{ word: run.clue!, total: run.target! }, ...run.guesses];
+  for (let found = true; found; ) {
+    found = false;
+    // Taking no word away leaves a word as it is, so its only unknown letter is found the same way.
+    const left = [{ total: 0, unknown: {} }, ...words.map((w) => unknownPart(w, { ...told, ...run.given }))];
+    for (const [i, a] of left.entries()) {
+      for (const b of left.slice(0, i)) {
+        const only = onlyLetterBetween(a.unknown, b.unknown);
+        if (only === null || told[only.letter] !== undefined) continue;
+        told[only.letter] = (a.total - b.total) / only.times;
+        found = true;
+      }
+    }
+  }
+  return told;
+}
+
+// How often each letter not known is in a word, and what those letters add up to.
+type Counts = Record<string, number>;
+function unknownPart({ word, total }: { word: string; total: number }, known: Record<string, number>): { total: number; unknown: Counts } {
+  const unknown: Counts = {};
+  let rest = total;
+  for (const letter of tryKey(word)) {
+    if (known[letter] === undefined) unknown[letter] = (unknown[letter] ?? 0) + 1;
+    else rest -= known[letter];
+  }
+  return { total: rest, unknown };
+}
+
+// The one letter that is in a more or fewer times than in b, and how many more; null when there is none, or more than one.
+function onlyLetterBetween(a: Counts, b: Counts): { letter: string; times: number } | null {
+  const apart = Object.keys({ ...a, ...b }).filter((letter) => (a[letter] ?? 0) !== (b[letter] ?? 0));
+  return apart.length === 1 ? { letter: apart[0], times: (a[apart[0]] ?? 0) - (b[apart[0]] ?? 0) } : null;
+}
+
+// What a letter is worth as far as the player can tell, and where that is from, as each is drawn its own way (28e): given, told
+// by the game (toldValues), or their only note.
 export type LetterValue = { value: number; from: "given" | "note" | "told" };
-type Told = Pick<LetterValuesRun, "given" | "values"> & { guesses: Pick<LetterValuesRun["guesses"][number], "revealed">[] };
-export function letterValue(letter: string, run: Told, notes: Notes): LetterValue | null {
-  const given = run.given?.[letter];
-  if (given !== undefined) return { value: given, from: "given" };
-  const told = run.values?.[letter] ?? run.guesses.find((g) => g.revealed?.letter === letter)?.revealed!.value;
-  if (told !== undefined) return { value: told, from: "told" };
+export function letterValue(letter: string, given: Record<string, number>, told: Record<string, number>, notes: Notes): LetterValue | null {
+  if (given[letter] !== undefined) return { value: given[letter], from: "given" };
+  if (told[letter] !== undefined) return { value: told[letter], from: "told" };
   const marks = notes[letter] ?? [];
   return marks.length === 1 ? { value: marks[0], from: "note" } : null;
 }
