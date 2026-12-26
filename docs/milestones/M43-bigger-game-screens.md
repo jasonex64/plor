@@ -1,6 +1,6 @@
 # M43 — Offbeat and Fragments fill the screen
 
-**Status:** planned. 43a, the mock, is shown to the human (2026-12-25); nothing is built and the design questions are not asked yet.
+**Status:** 43a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 43b (Fragments) and 43c (Speed Dial) are not started; one question is out to the human (below).
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -44,14 +44,20 @@ So in the mock the cut paper pieces are paler with dark letters, wider, with sma
 
 So the two to build are **Speed Dial as the radio** and **Fragments as cut paper**. In the mock the radio's bands are now Top 40 (88 to 96 MHz), B-Sides (96 to 104) and Pirate Radio (104 to 108), an answer's station sits inside its band's range, and a dial beside the screen turns to the newest station and rocks as the player types. Fragments' bonus letter is a pink piece; a typed word with that letter in it turns the letter's piece pink and makes the bonus piece jump and show +50.
 
-## To ask before a design is proposed
-- Which setup each game takes, and Offbeat's new name (its own change: the name is in the app, the rules, the share text and the database's game row is `offbeat`).
-- Offbeat: whether the page turns to a clean one at each question or keeps every sticker of the run; whether the page still gets fancier at 100, 175 and 250 points.
-- Fragments: whether the rounds' list shows in play at all (the letters of rounds to come stay hidden).
-- Whether the start cards change too. The results stay: Fragments' was redone on 2026-12-25 (#391).
+## What is settled, and what is asked
+- Settled by the mock the human said yes to: which setup each game takes; Fragments shows the rounds' list in play (letters of rounds to come stay hidden); the radio starts each question with clear bands.
+- The name: Speed Dial, the human's (answer 5). The rename in the app is another session's work and not this ticket's.
+- **Asked 2026-12-25, not answered yet:** whether the new looks also take each game's start card, result and card on Today, or only the screen in play. Until it is answered the build keeps to the screen in play.
+- For 43c, to ask before it starts: whether the radio gets anything for 100, 175 and 250 points, as the album's page does now.
+
+## Sub-tickets
+- **43a, the mock** (PR 401): done.
+- **43b, Fragments in play as cut paper:** the play frame's page as blue paper, the word as pieces that land as typed, drop when deleted and snap when it counts, the bonus piece, the letters and the rounds on a cream sheet beside it; two columns from 760px of its own width.
+- **43c, Speed Dial in play as the radio:** the question, clock and box on one card, the radio beside it with its screen, dial, needle and three bands.
+Each gets its acceptance criteria, numbers, plan and removes written here before its code.
 
 ## Out of scope
 - The length of Offbeat's clock (its own change, 2026-12-25) and the signed-out page (M27 27c).
 
 ## Acceptance criteria, Numbers, Plan, Removes
-Not written until the questions above are answered.
+43a: the mock opens with no page error at 1280 × 720 and 390 × 844 and its computer size needs no scroll (run 2026-12-26: no error; 670 of 670px). It removes nothing: no file in `src/` is changed. 43b's and 43c's are written before their code.
