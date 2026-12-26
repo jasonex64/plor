@@ -46,7 +46,8 @@ describe("/api/shop", () => {
     const price = FRAME_PRICES[FRAMES.find((f) => f.id === frame)!.tier];
     expect((await post(buy, "/api/shop/buy", { frame, price: 1 })).status).toBe(STATUS.conflict);
     await admin.query("insert into private.dabloon_ledger (user_id, reason, day, amount) values ($1, 'daily', '2001-03-05', $2)", [rows[0].id, price]);
-    expect(await (await post(buy, "/api/shop/buy", { frame, price: 1 })).json()).toEqual({ ok: true, shop: { ...shop, owned: [frame], worn: frame } });
+    expect(await (await post(buy, "/api/shop/buy", { frame, price: 1 })).json()).toEqual({ ok: true, shop: { ...shop, owned: [frame], worn: null } });
+    expect(await (await post(wear, "/api/shop/wear", { frame })).json()).toEqual({ ok: true, shop: { ...shop, owned: [frame], worn: frame } });
     expect(await (await post(wear, "/api/shop/wear", { frame: null })).json()).toEqual({ ok: true, shop: { ...shop, owned: [frame], worn: null } });
     expect((await post(wear, "/api/shop/wear", {})).status).toBe(STATUS.badRequest);
   });

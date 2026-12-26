@@ -1,8 +1,9 @@
-"""python3 export.py <repo root>: writes the frames into the app, src/dabloons/frames.ts (id, name, tier, in the shop's order, the founder's last)
+"""python3 export.py <repo root>: writes the frames into the app, src/dabloons/frames.ts (id, name, tier and flavor text, in the shop's order, the founder's last)
 and src/app/frame-art/<id>.json (each frame's CSS, the HTML laid over its row, and what that names). Run it from this folder after changing a frame.
 The eight frames the first shop sold keep their ids, so what a player bought stays theirs."""
 import json, re, sys, os
 import flat_a, flat_b, flat_c, flat_d, flat_e, flat_g, flat_h, founder
+from flavor import FLAVOR, HOW
 
 OLD = {'Vines': 'vines', 'Frost': 'frost', 'Gilded': 'gilded', 'Neon': 'neon', 'Ticket': 'ticket', 'Taped note': 'tape', 'Molten': 'molten', 'Circuit': 'circuit'}
 ORDER = ['uncommon', 'rare', 'epic', 'legendary']
@@ -51,7 +52,11 @@ out = os.path.join(root, 'src/app/frame-art')
 os.makedirs(out, exist_ok=True)
 for aid, v in art.items():
     with open(os.path.join(out, aid + '.json'), 'w') as f: json.dump(v, f); f.write('\n')
-lines = '\n'.join(f'  {{ id: "{aid}", name: "{name}", tier: "{tier}" }},' for _, _, aid, name, tier in rows)
+# Every frame has its line of flavor text, and no line is left over from a frame that is gone (flavor.py).
+assert {name for _, _, _, name, _ in rows} == set(FLAVOR), {name for _, _, _, name, _ in rows} ^ set(FLAVOR)
+lines = '\n'.join(f'  {{ id: "{aid}", name: "{name}", tier: "{tier}", flavor: {json.dumps(FLAVOR[name])} }},' for _, _, aid, name, tier in rows)
+ids = {name: aid for _, _, aid, name, _ in rows}
+how = '\n'.join(f'  {ids[name]}: {json.dumps(text)},' for name, text in HOW.items())
 with open(os.path.join(root, 'src/dabloons/frames.ts'), 'w') as f:
     f.write(f'''// The shop's frames (docs/milestones/M34-dabloons.md, 34d and 34e), in the order the human judged them. Written by
 // docs/research/mocks/34e/export.py with each frame's art (src/app/frame-art/<id>.json): change a frame there, not here.
@@ -61,12 +66,16 @@ import type {{ FRAME_PRICES }} from "@/config/tunables";
 export type Tier = keyof typeof FRAME_PRICES;
 export const FRAMES = [
 {lines}
-] as const satisfies readonly {{ id: string; name: string; tier: Tier }}[];
+] as const satisfies readonly {{ id: string; name: string; tier: Tier; flavor: string }}[];
 export type FrameId = (typeof FRAMES)[number]["id"];
 
 // The special frames (docs/milestones/M34-dabloons.md, 34h and 34k): shown in the shop, never offered or sold, and given by
 // a migration's rows: the founder's to its one owner (20261225230000_founder_frame.sql), Knitted scarf to every account
 // there was on Christmas 2026 (20261226010600_special_knitted_scarf.sql).
-export const SPECIAL_FRAMES: readonly FrameId[] = ["founder", "knittedscarf"];
+// Each says how it is got (34l), in the order they are listed.
+export const SPECIAL_HOW: Partial<Record<FrameId, string>> = {{
+{how}
+}};
+export const SPECIAL_FRAMES = Object.keys(SPECIAL_HOW) as FrameId[];
 ''')
 print(len(art), 'frames,', sum(len(v['css']) + len(v['html']) for v in art.values()), 'bytes of art')

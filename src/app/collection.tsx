@@ -2,7 +2,9 @@
 
 // The player's collection, on Me (docs/milestones/M34-dabloons.md, 34e; human, 2026-12-25: "a way to equip the frames needs
 // to be built on the site. Should be in the profile area, or like, yeah, where you have like a collection."): every frame
-// they've bought round their own row, dearest tier first, each worn or taken off with one button.
+// they've bought round their own row, dearest tier first, each worn or taken off with one button, and tried on with a press
+// on its picture as in the shop (34l; the human, 2026-12-26: "collection u should also be able to click frames and see the
+// same visual display as the shop visual").
 import { useEffect, useState } from "react";
 import { FRAME_PRICES } from "@/config/tunables";
 import { FRAMES, SPECIAL_FRAMES, type FrameId } from "@/dabloons/frames";
@@ -11,7 +13,8 @@ import { api } from "@/lib/api-client";
 import { ButtonLink } from "./button-link";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
-import { FrameChip, FrameSample } from "./shop";
+import { FramePreview } from "./frame-preview";
+import { FrameChip, FrameLook } from "./shop";
 import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
 
@@ -20,6 +23,8 @@ export function Collection({ name, onWorn }: { name: string; onWorn: (frame: Fra
   const [shop, setShop] = useState<Shop | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The frame being tried on in the preview, if any (frame-preview.tsx).
+  const [look, setLook] = useState<FrameId | null>(null);
   useEffect(() => {
     api<{ shop: Shop }>("/api/shop", { method: "GET" }).then((r) => (setShop(r.shop), setError(null)), (err) => setError(errorText(err)));
   }, []);
@@ -60,10 +65,12 @@ export function Collection({ name, onWorn }: { name: string; onWorn: (frame: Fra
         <ul className={styles.goods}>
           {owned.map((f) => (
             <li key={f.id}>
-              <FrameSample frame={f.id} name={name} />
-              <div className={styles.act}>
+              <div className={styles.head}>
                 <b>{f.name}</b>
                 <FrameChip frame={f.id} tier={f.tier} />
+              </div>
+              <FrameLook frame={f.id} title={f.name} name={name} onLook={setLook} />
+              <div className={styles.act}>
                 {/* The words a button shows come first in its name, so a voice command finds it (WCAG 2.2 2.5.3). */}
                 {shop!.worn === f.id ? (
                   <button type="button" disabled={busy} onClick={() => void wear(null)}>
@@ -80,6 +87,7 @@ export function Collection({ name, onWorn }: { name: string; onWorn: (frame: Fra
         </ul>
       )}
       <ButtonLink href="/shop">Shop</ButtonLink>
+      <FramePreview frame={look} name={name} onClose={() => setLook(null)} />
     </section>
   );
 }
