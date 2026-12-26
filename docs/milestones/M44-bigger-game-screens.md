@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks) is built and in review in its own PR.
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is built and in review in its own PR.
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -186,7 +186,7 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 | The screen is left of the dial | The dial is first | The dial then sits over the scale's low end, where it starts; this ticket's judgement |
 
 ## 44d, the looks out of a run
-**Status:** built, in review in its own PR.
+**Status:** done, PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change".
 
 **Source:** the human, 2026-12-25, to "Want me to start on those next?" (the start cards, results and Today's cards in the new looks): "yes sir". The mock (`docs/research/mocks/44a/big-screens.html`, setups B and C) drew only play, so every screen here is this ticket's judgement in the mock's parts and colours; the project's coordinating session said to go with what the session would recommend for small look choices and show the human pictures before asking to merge (2026-12-26, not the human's own word). M20 20o-3's answers 138 to 140 on Today's bands (`docs/milestones/M20-20o-game-looks.md`) stand: only the band wears the look, on the game's own colour, in the app's font. WCAG 2.2 1.4.3 (SOURCES.md); DESIGN.md's rule that only what can be pressed is raised.
 
@@ -240,3 +240,43 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 | 20o-3: Speed Dial's band a strip of its album, Fragments' of its doodle | Strips of the radio and the cut paper | The looks they were strips of are gone |
 | The radio's plate is dark glass | The start card's and result's band keeps the game's navy, a brass line round it | Answer 139: the band is the game's colour (`e2e/today-games.e2e.ts`) |
 | The cream sheet is one colour by day and night (44b) | The same; only the backing paper darkens | As paper is (44b) |
+
+## 44e, the presets: each question's score kept on the set
+**Status:** built, in review in its own PR.
+
+The human, 2026-12-26: "maybe when u switch the question for speed dial it keeps a score somewhere of what the previous questions got u score wise and number of hits so it builds as u keep playing".
+
+**Who uses this:** every Speed Dial player past the first question. **What breaks without it:** Next question clears the bands, so what the question just left earned is gone from the screen until the result; only the run's total stays.
+
+**Source:** the human's words above; `docs/research/mocks/44a/big-screens.html`, Speed Dial's setup C, for the set it sits on. The mock draws no such row: where it sits and how it looks is this ticket's judgement (the coordinating session passed on "go ahead with what you'd recommend and show jason the result" for small look choices), shown to the human in pictures before the merge.
+
+**Assumptions:** "hits" are the answers that landed on a question; "somewhere" is the radio set, which holds the rest of what a question earned; the question in play counts too ("it builds as u keep playing"). No server change: the run's state already carries every answer with its question and points (`src/game/clock-state.ts`, `ClockAnswer`).
+
+### Acceptance criteria
+1. In play the set shows a row of presets between its scale and its bands, one a question of the run, numbered.
+2. A question already left shows its points and its hits, lit in that question's own first colour (44d, criterion 8), and keeps them on every later question.
+3. The question in play shows its points and hits as they build, lit in its colour, and is marked as the one in play (a brass rim; `aria-current`).
+4. A question not reached is unlit and shows its number only; a screen reader hears "not reached".
+5. A reload shows the same row. Nothing is covered and every text is at 4.5 to 1, at phone and desktop size.
+
+### Numbers
+| Number | Where | From |
+|---|---|---|
+| "pts" for points | a preset | this ticket's judgement: three presets fit a 390px phone on one line each only with the short word |
+
+### Plan
+1. The checks first, in `e2e/offbeat-look.e2e.ts` → verify: `npx playwright test offbeat-look` fails on the presets.
+2. `Preset`, the row in `RadioSet` (`src/app/radio.tsx`), its styles, and the play screen passing each question's sums (`src/app/clock-game.tsx`) → verify: the same test passes at both sizes.
+
+### Evidence (2026-12-26, the cloud container, local stack)
+- `npx playwright test offbeat-look -g "start card"`: passed at desktop and phone size, with the presets read before the first Next question, after it, and after a reload (criteria 1 to 5; the test's contrast and covered checks read the whole look).
+- Pictures: the human's project files, `game-screens/tally-desktop.png` and `tally-phone.png`.
+
+### Removes
+Nothing: a new row on the set.
+
+### Source diff
+| Source | Built | Why |
+|---|---|---|
+| The mock's set has no presets | A row of presets between the scale and the bands | The human asked for it after the mock |
+| "score wise" | "85 pts" | The full word wraps on a phone |

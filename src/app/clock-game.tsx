@@ -312,6 +312,11 @@ function Play({
           heard={!outcome ? null : outcome.kind === "accepted" ? outcome.answer.tier : "static"}
           fresh={outcome?.kind === "accepted" ? outcome.answer.answer.id : null}
           retune={retune}
+          presets={Array.from({ length: run.total }, (_, i) => {
+            const landed = run.answers.filter((a) => a.index === i);
+            return { points: landed.reduce((sum, a) => sum + a.points, 0), hits: landed.length };
+          })}
+          on={question.index}
         />
       </div>
     </div>

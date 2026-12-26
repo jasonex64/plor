@@ -143,7 +143,7 @@ function paint(canvas: HTMLCanvasElement, wave: Wave, still: boolean) {
 // has just landed, if any. retune: the player has just moved on to this question, so the set changes station as it
 // opens: static on the line, the dial spun once round, the needle run along the scale and back, the bands in the new
 // question's colours (the human, 2026-12-26: "an animation like chanign the channel"; docs/milestones/M44-bigger-game-screens.md, 44d).
-export function RadioSet({ stations, typed, beat, heard, fresh, retune }: { stations: Station[]; typed: number; beat: number; heard: Tier | "static" | null; fresh: string | null; retune: boolean }) {
+export function RadioSet({ stations, typed, beat, heard, fresh, retune, presets, on }: { stations: Station[]; typed: number; beat: number; heard: Tier | "static" | null; fresh: string | null; retune: boolean; presets: Preset[]; on: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   // Changing station, the line starts as static, as tall as typing makes it.
   const wave = useRef<Wave>({ amp: WAVE.calm, to: retune ? WAVE.typing : WAVE.calm, hue: "", noise: retune ? WAVE.static : 0, t: 0, frame: 0 });
@@ -216,6 +216,29 @@ export function RadioSet({ stations, typed, beat, heard, fresh, retune }: { stat
         <Stretches />
         <i data-radio="needle" className={styles.needle} style={{ "--at": at } as CSSProperties} />
       </div>
+      {/* The presets: a button of the set for each question of the run, holding what the questions before this one and
+          this one have scored, in each question's own colours (docs/milestones/M44-bigger-game-screens.md, 44e; the
+          human, 2026-12-26: "it keeps a score somewhere of what the previous questions got u score wise and number
+          of hits so it builds as u keep playing"). A question not reached yet is an unlit button. */}
+      <ol aria-label="Each question so far" data-radio="presets" className={styles.presets}>
+        {presets.map((preset, i) => (
+          <li key={i} data-channel={i % CHANNELS} data-state={i < on ? "played" : i === on ? "on" : "ahead"} aria-current={i === on ? "step" : undefined} className={`${styles.preset} ${styles.channel}`}>
+            <b>
+              <span className="sr-only">Question </span>
+              {i + 1}
+            </b>
+            {i <= on ? (
+              <span>
+                {preset.points} pts
+                <br />
+                {preset.hits} {preset.hits === 1 ? "hit" : "hits"}
+              </span>
+            ) : (
+              <span className="sr-only">not reached</span>
+            )}
+          </li>
+        ))}
+      </ol>
       <ul aria-label="Your answers" className={styles.bands}>
         {TIERS.map((tier) => (
           <li key={tier} className={styles.band} data-tier={tier}>
@@ -241,6 +264,9 @@ export function RadioSet({ stations, typed, beat, heard, fresh, retune }: { stat
     </div>
   );
 }
+
+// What a question of the run has scored so far: its points and how many answers landed.
+export type Preset = { points: number; hits: number };
 
 // The set's three signal lamps, one lit for each threshold of points the run has reached (src/app/album-step.ts: 100,
 // 175 and 250, as the album's page was dressed; docs/milestones/M44-bigger-game-screens.md, 44c).
