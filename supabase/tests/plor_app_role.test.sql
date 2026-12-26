@@ -153,7 +153,7 @@ select is(pg_temp.grants('plor_app'), array[
   -- granted to nobody.
   'private.list_add(uuid,text,text,text) execute', 'private.list_dismiss(uuid,text,text) execute', 'private.list_edits(uuid) execute',
   'private.list_mark_seen(uuid,text) execute', 'private.list_set_tier(uuid,text,text,text) execute',
-  'private.list_strike(uuid,text,text) execute', 'private.list_unlisted(uuid,text) execute',
+  'private.list_strike(uuid,text,text) execute', 'private.list_try(uuid,text,text[]) execute', 'private.list_unlisted(uuid,text) execute',
   'private.list_unset_tier(uuid,text,text) execute', 'private.list_unstrike(uuid,text,text) execute',
   -- Live rooms (M33 33b): a room's host is the one thing about it that changes, a player's row changes in the columns a
   -- player or host sets, and no row is deleted by a grant: a quiet room goes through one function (the purge), and the

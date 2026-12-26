@@ -82,22 +82,35 @@ export function dayLookup(db: Db, puzzle: Pick<ClockPuzzle, "game_id" | "date">)
     (await db.query<Candidate>(`select ${COLUMNS} from private.resolve_answer($1, $2::date, $3, $4)`, [puzzle.game_id, puzzle.date, index, texts])).rows;
 }
 
-// The answer the typed text names, or null when it names none ("not in our list, try again"). An exact name or alias
-// wins before any typo, so "moose" is never read as a typo of "mouse". A typo counts only for text of 4+ letters (spaces and
-// digits aren't letters: M02 2f B4; ROADMAP Next revision, M13), and only when exactly one answer is that close
+// What typed text is to a question's answers: an answer by one of its names, or by a typo of the name `alias`; as close to
+// several answers (`tied`, every name that close), which the game refuses; or none.
+export type Judged = { how: "exact" | "typo"; thingId: string; alias: string } | { how: "tied"; tied: Candidate[] } | { how: "none" };
+
+// An exact name or alias wins before any typo, so "moose" is never read as a typo of "mouse". A typo counts only for text of 4+
+// letters (spaces and digits aren't letters: M02 2f B4; ROADMAP Next revision, M13), and only when exactly one answer is that close
 // (answersAmong): when two are, the server would be guessing which one the player meant.
+export async function judgeTyped(lookup: (texts: string[]) => Promise<Candidate[]>, levels: Record<string, Level>, typed: string): Promise<Judged> {
+  const query = normalize(typed);
+  if (!query) return { how: "none" };
+  const named = (how: "exact" | "typo", candidates: Candidate[]): Judged => {
+    const { thingId } = pickAnswer(candidates, levels)!;
+    return { how, thingId, alias: candidates.find((c) => c.thing_id === thingId)!.alias };
+  };
+  const exact = await lookup([query]);
+  if (exact.length) return named("exact", exact);
+  if (query.replace(/[^\p{L}]/gu, "").length < TYPO_MIN_LETTERS) return { how: "none" };
+  const close = await lookup(withinTypo(query));
+  if (close.length === 0) return { how: "none" };
+  return answersAmong(close) === 1 ? named("typo", close) : { how: "tied", tied: close };
+}
+
+// The answer the typed text names, or null when it names none ("not in our list, try again").
 export async function resolveTyped(
   lookup: Lookup,
   puzzle: { questions: { levels: Record<string, Level> }[] },
   index: number,
   typed: string,
 ): Promise<Resolved | null> {
-  const query = normalize(typed);
-  if (!query) return null;
-  const levels = puzzle.questions[index].levels;
-  const exact = await lookup(index, [query]);
-  if (exact.length) return pickAnswer(exact, levels);
-  if (query.replace(/[^\p{L}]/gu, "").length < TYPO_MIN_LETTERS) return null;
-  const close = await lookup(index, withinTypo(query));
-  return answersAmong(close) === 1 ? pickAnswer(close, levels) : null;
+  const judged = await judgeTyped((texts) => lookup(index, texts), puzzle.questions[index].levels, typed);
+  return "thingId" in judged ? { thingId: judged.thingId } : null;
 }

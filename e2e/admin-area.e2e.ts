@@ -40,14 +40,14 @@ test("the admin area sits in the shell, with grouped sub-tabs and what needs the
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Admin" })).toHaveAttribute("aria-current", "true");
 
   const tabs = page.getByRole("navigation", { name: "Admin" });
-  await expect(tabs.getByRole("group", { name: "To do" }).getByRole("link")).toHaveText([/^Puzzles/, /^Reports/, /^Lists/]);
+  await expect(tabs.getByRole("group", { name: "To do" }).getByRole("link")).toHaveText([/^\s*Puzzles/, /^\s*Reports/, /^\s*Lists/]);
   await expect(tabs.getByRole("group", { name: "Look up" }).getByRole("link")).toHaveText(["Live games", "Database", "Kit"]);
   await expect(tabs.getByRole("link", { name: /^Puzzles/ })).toHaveAttribute("aria-current", "page");
 
   const needs = page.getByRole("complementary", { name: "What needs you" });
   await expect(needs.getByRole("listitem")).toHaveCount(4);
   // Tomorrow isn't approved here, so its warning stands in for the days-ahead row, first (14b-6f).
-  await expect(needs.getByRole("link")).toHaveText([new RegExp(TOMORROW_WARNING), /to fill/, /to look at/, /to look through/]);
+  await expect(needs.getByRole("link")).toHaveText([new RegExp(TOMORROW_WARNING), /to fill/, /to look at/, /lists? to approve/]);
   // At the right edge of the width a fixed bar gets (fixed-width.ts).
   expect(await needs.boundingBox()).toEqual({ x: (await fixedWidth(page)) - 360, y: 0, width: 360, height: 900 });
 });
@@ -66,20 +66,21 @@ test("on a phone the admin pages are one menu in the sub-tabs' order", async ({ 
   await button.click();
   await page.getByRole("heading", { level: 2, name: "Lists" }).click();
   await expect(menu.getByRole("list", { name: "To do" })).toHaveCount(0);
-  // On a phone each table's cells name their columns, and the table and its headers are still there for screen
-  // readers (answer 17).
-  const table = page.getByRole("table").first();
-  await expect(table.getByRole("columnheader", { name: "Answers" })).toHaveCount(1);
-  const cell = table.getByRole("cell").nth(1);
-  expect(await cell.evaluate((td) => [td.getAttribute("data-label"), getComputedStyle(td, "::before").content])).toEqual(["Answers", expect.stringContaining("Answers")]);
   await button.click();
-  await expect(menu.getByRole("list", { name: "To do" }).getByRole("link")).toHaveText([/^Puzzles/, /^Reports/, /^Lists/]);
+  await expect(menu.getByRole("list", { name: "To do" }).getByRole("link")).toHaveText([/^\s*Puzzles/, /^\s*Reports/, /^\s*Lists/]);
   await expect(menu.getByRole("list", { name: "Look up" }).getByRole("link")).toHaveText(["Live games", "Database", "Kit"]);
   await menu.getByRole("link", { name: "Database" }).click();
   await expect(page).toHaveURL("/admin/base");
   await expect(page.getByRole("heading", { level: 2, name: "Database" })).toBeVisible();
   // No sideways scroll on a phone.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // On a phone each table's cells name their columns, and the table and its headers are still there for screen
+  // readers (answer 17).
+  await page.goto("/admin/live");
+  const table = page.getByRole("region", { name: "Categories" }).getByRole("table");
+  await expect(table.getByRole("columnheader", { name: "Category" })).toHaveCount(1);
+  const cell = table.getByRole("cell").first();
+  expect(await cell.evaluate((td) => [td.getAttribute("data-label"), getComputedStyle(td, "::before").content])).toEqual(["Category", expect.stringContaining("Category")]);
 });
 
 // Until tomorrow has every game, the rail's first row warns in the danger colour and names what is missing, and the phone's
@@ -95,7 +96,7 @@ test("the admin is warned until tomorrow has every game", async ({ browser }) =>
   await page.goto("/admin/puzzles");
   const first = page.getByRole("complementary", { name: "What needs you" }).getByRole("link").first();
   await expect(first).toContainText(TOMORROW_WARNING);
-  await expect(first).toContainText("No Offbeat, Fragments, Tilt yet. A missed game picks its own puzzle.");
+  await expect(first).toContainText(/Missing\s*Offbeat\s*Fragments\s*Tilt\s*A missed game picks its own puzzle\./);
   const look = await first.evaluate((el) => {
     const probe = document.createElement("span");
     probe.style.color = "var(--danger)";
@@ -121,7 +122,7 @@ test("the admin is warned until tomorrow has every game", async ({ browser }) =>
     await add("offbeat", fixtureClockDay(tomorrow, await loadFixtureBase(DB)));
     await add("substrings", { format: 1, game_id: "substrings", date: tomorrow, rounds: ["ou", "lu", "att", "yin", "odo", "hec", "vet"], bonus_letter: "f" });
     await page.reload();
-    await expect(first).toContainText("No Tilt yet.");
+    await expect(first).toContainText(/Missing\s*Tilt\s*A missed/);
     await add("letter-values", { format: 1, game_id: "letter-values", date: tomorrow, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 } });
     await page.reload();
     await expect(first).toContainText("to fill");

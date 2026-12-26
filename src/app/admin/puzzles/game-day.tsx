@@ -10,6 +10,8 @@ import { ApiError } from "@/lib/api-client";
 import type { GameRecord } from "@/platform/game";
 import { dayText } from "../../day-text";
 import { errorText } from "../../messages";
+import { GameIcon } from "../../game-icons";
+import { Icon } from "../icons";
 import kit from "../../kit.module.css";
 import admin from "../admin.module.css";
 import styles from "./puzzles.module.css";
@@ -83,9 +85,11 @@ export function GameDay<Day extends DayState, Draft>({
   return (
     <section aria-label={`${game.name} day`}>
       <div role="group" aria-label={dayText(date)} className={kit.card}>
-        <div className={styles.dayHead}>
-          <div>
-            <h3 className={admin.cardTitle}>{game.name}</h3>
+        <div className={admin.cardHead}>
+          <div className={styles.about}>
+            <h3 className={admin.cardTitle}>
+              <GameIcon game={game.id} /> {game.name}
+            </h3>
             <p className={admin.note}>{stateText({ date, today, day, draft })}</p>
           </div>
           <div className={styles.approve}>
@@ -94,20 +98,20 @@ export function GameDay<Day extends DayState, Draft>({
               <>
                 {draft && (
                   <button type="button" className={`${kit.primary} ${admin.button}`} disabled={busy} onClick={approve}>
-                    {day ? "Approve again" : "Approve"}
+                    <Icon name="check" /> {day ? "Approve again" : "Approve"}
                   </button>
                 )}
                 {day && !draft && change && (
                   <button type="button" className={admin.button} disabled={busy} onClick={() => void send(change)}>
-                    Change
+                    <Icon name="edit" /> Change
                   </button>
                 )}
                 <button type="button" className={admin.button} disabled={busy} onClick={() => void send(onDraftAgain)}>
-                  {day || draft ? "Draft again" : "Draft"}
+                  <Icon name={day || draft ? "again" : "draft"} /> {day || draft ? "Draft again" : "Draft"}
                 </button>
                 {draft && (
                   <button type="button" className={admin.button} disabled={busy} onClick={onDiscard}>
-                    Discard
+                    <Icon name="close" /> Discard
                   </button>
                 )}
               </>
