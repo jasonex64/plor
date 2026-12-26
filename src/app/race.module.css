@@ -189,7 +189,7 @@
   font-size: var(--text-label);
 }
 
-/* A week's head: the date chip and Show table side by side, wrapping when the text is bigger (14b-17, answer 6). */
+/* A week's head: the date chip and Show standings side by side, wrapping when the text is bigger (14b-17, answer 6). */
 .tools {
   display: flex;
   flex-wrap: wrap;
@@ -208,57 +208,4 @@
   color: var(--muted);
   font-size: var(--text-note);
   text-align: center;
-}
-
-/* The table scrolls inside its own box with the names held at its left (answer 20). */
-.scroll {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-note);
-}
-
-.table th,
-.table td {
-  height: 36px;
-  padding: 0 6px;
-  text-align: right;
-  font-weight: 400;
-}
-
-.table td {
-  min-width: 44px;
-}
-
-.table thead th {
-  border-bottom: 1px solid var(--edge);
-  font-weight: 800;
-}
-
-.table tbody tr {
-  border-bottom: 1px solid var(--line);
-}
-
-.table th:first-child {
-  position: sticky;
-  left: 0;
-  width: 96px;
-  min-width: 96px;
-  padding: 0 10px;
-  border-right: 1.5px solid var(--edge);
-  background: var(--surface);
-  text-align: left;
-}
-
-/* Your row named in the accent, as your line is; a found player's in bold. */
-.table .yourRow th {
-  color: var(--accent);
-  font-weight: 800;
-}
-
-.table .foundRow th {
-  font-weight: 800;
 }

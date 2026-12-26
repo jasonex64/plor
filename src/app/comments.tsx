@@ -3,7 +3,7 @@
 // A day's comments (docs/milestones/M08-comments-and-reactions.md, 8a; docs/milestones/M29-declutter.md): the player's own and
 // their friends', oldest first, whichever games they played, each with its author's games as icons. Anyone reads them
 // before playing; posting and reacting wait until the player has finished one of today's games. Earlier days can be
-// browsed one day at a time, read-only (D6). Other players' comments can be reported on any day shown, which hides them
+// browsed one day at a time: their comments take reactions but no new comments (D6; DECISIONS.md, 2026-12-25). Other players' comments can be reported on any day shown, which hides them
 // from the reporter (8c, D5). A group's page shows the group's thread instead, with the same rules (M10 10d, G4). Today's
 // feed, every thread in one list, is src/app/feed.tsx, which shows a comment as CommentContent does here.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -19,6 +19,7 @@ import { PlayedIcons } from "./game-icons";
 import styles from "./comments.module.css";
 import { dayText, shiftDay } from "./day-text";
 import { Fold } from "./fold";
+import { FrameArt, framed } from "./frame";
 import { PostBox, characters } from "./post-box";
 import { errorText } from "./messages";
 import { ReactMenu, Reactions, reactionText } from "./reactions";
@@ -124,7 +125,7 @@ export function Comments({
     }
     const day = thread.date;
     setDraft("");
-    const comment = { id: `${PENDING}-${posted.current++}`, username, name, body, createdAt: new Date().toISOString(), played: thread.played, reactions: { counts: [], mine: null } };
+    const comment = { id: `${PENDING}-${posted.current++}`, username, name, frame: null, body, createdAt: new Date().toISOString(), played: thread.played, reactions: { counts: [], mine: null } };
     act(
       { date: day, type: "post", comment },
       {
@@ -193,7 +194,7 @@ export function Comments({
           )}
         </p>
       )}
-      {shownThread && isToday && !shownThread.canPost && <p>Finish one of today&apos;s games to join in.</p>}
+      {shownThread && !shownThread.canReact && (isToday || shownThread.comments.length > 0) && <p>Finish one of today&apos;s games to join in.</p>}
       {shownThread && shownThread.comments.length === 0 && <p>No comments{isToday ? " yet" : " that day"}.</p>}
       {shownThread && shownThread.comments.length > 0 && (
         <ul ref={list} className={kit.rows}>
@@ -224,7 +225,7 @@ export function Comments({
               <li
                 key={c.id}
                 data-comment={c.id}
-                className={arrived.has(c.id) ? `${kit.row} ${styles.comment} ${kit.fade}` : `${kit.row} ${styles.comment}`}
+                {...framed(arrived.has(c.id) ? `${kit.row} ${styles.comment} ${kit.fade}` : `${kit.row} ${styles.comment}`, c.frame)}
               >
                 <CommentContent
                   comment={c}
@@ -238,8 +239,9 @@ export function Comments({
                     leave();
                     report(c.id);
                   }}
-                  onReact={shownThread.canPost ? react : undefined}
+                  onReact={shownThread.canReact ? react : undefined}
                 />
+                <FrameArt frame={c.frame} />
               </li>
             );
           })}

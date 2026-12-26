@@ -7,7 +7,8 @@
 // list follows the WAI-ARIA APG Feed pattern (docs/SOURCES.md; answer 46): the list is a feed holding articles, each
 // focusable and named, Page Down and Page Up move between them, Control+End and Control+Home leave the list. Loading never
 // moves focus. An earlier day begins with a date line inside its first article (answer 49). Everyone reads it; posting and
-// reacting wait until the player has finished one of today's games. Reactions: today's items only (answer 54).
+// reacting wait until the player has finished one of today's games, then any day's
+// comment takes a reaction (the human, 2026-12-25).
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { FeedItem, FeedPage } from "@/comments/feed-page";
 import { api } from "@/lib/api-client";
@@ -20,6 +21,7 @@ import { CommentContent, PENDING, useArrived } from "./comments";
 import commentStyles from "./comments.module.css";
 import { dateLine, instant, mergeFirstPage, neighbourComment } from "./feed-logic";
 import styles from "./feed.module.css";
+import { FrameArt, framed } from "./frame";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
 import { reactionText } from "./reactions";
@@ -166,6 +168,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
       at: new Date().toISOString(),
       username,
       name,
+      frame: null,
       mine: true,
       id: `${PENDING}-${posted.current++}`,
       body,
@@ -289,7 +292,6 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
           {items.map((item, i) => {
             const line = dateLine(item.date, shown!.today);
             const id = `${ids}${item.id}`;
-            const today = item.date === shown!.today;
             return (
               <article
                 key={item.id}
@@ -305,7 +307,7 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
               >
                 {line && <p className={styles.date}>{line}</p>}
                 {/* A comment is the plain row (docs/milestones/M30-filled-kit.md). */}
-                <div className={`${kit.row} ${commentStyles.comment}`}>
+                <div {...framed(`${kit.row} ${commentStyles.comment}`, item.frame)}>
                   <CommentContent
                     comment={{ ...item, createdAt: instant(item.at) }}
                     group={item.group?.name}
@@ -314,8 +316,9 @@ export function Feed({ username, name, runOver, nudge }: { username: string; nam
                     pending={item.id.startsWith(PENDING)}
                     onDelete={() => deleteComment(item, i)}
                     onReport={() => reportComment(item, i)}
-                    onReact={today && joined ? (emoji) => reactComment(item, emoji) : undefined}
+                    onReact={joined ? (emoji) => reactComment(item, emoji) : undefined}
                   />
+                  <FrameArt frame={item.frame} />
                 </div>
               </article>
             );
