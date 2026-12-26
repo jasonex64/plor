@@ -12,6 +12,7 @@ import { api } from "@/lib/api-client";
 import { Avatar } from "../../avatar";
 import { errorText } from "../../messages";
 import admin from "../admin.module.css";
+import { Icon } from "../icons";
 import kit from "../../kit.module.css";
 import { dayText, whenText } from "../../day-text";
 import styles from "./reports.module.css";
@@ -241,7 +242,7 @@ function Reported({
         <div role="group" aria-label={`Confirm ${remove.toLowerCase()}`} className={styles.confirm}>
           <strong className={styles.confirmText}>{question}</strong>
           <button type="button" className={`${admin.button} ${kit.danger}`} disabled={busy} onClick={onRemove}>
-            {remove}
+            <Icon name="remove" /> {remove}
           </button>
           <button type="button" ref={cancel} className={admin.button} onClick={() => swap(false)}>
             Cancel
@@ -250,10 +251,10 @@ function Reported({
       ) : (
         <div className={kit.chips}>
           <button type="button" className={admin.button} disabled={busy} onClick={onKeep}>
-            {keep}
+            <Icon name="check" /> {keep}
           </button>
           <button type="button" ref={ask} className={`${admin.button} ${kit.danger}`} onClick={() => swap(true)}>
-            {remove}…
+            <Icon name="remove" /> {remove}…
           </button>
         </div>
       )}

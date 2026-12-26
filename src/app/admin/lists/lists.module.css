@@ -1,0 +1,88 @@
+/* The admin's lists (docs/milestones/M43-faster-admin.md): its own layout; cards, buttons, chips and fields are the kit's and the
+   admin's. */
+.tabs {
+  max-width: 360px;
+}
+
+/* Tick all and Approve stay in sight down a long page of lists, over the rows; on phones under the top bar, 56px
+   (shell.module.css, .top). */
+.bar {
+  position: sticky;
+  top: 56px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -6px 0 0;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+@media (min-width: 768px) {
+  .bar {
+    top: 0;
+  }
+}
+
+.lists {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.list:last-child {
+  border-bottom: 0;
+}
+
+/* The whole line ticks its box, 44px tall at least. */
+.pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+div.pick {
+  cursor: auto;
+}
+
+.pick input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: inherit;
+}
+
+/* What a tried answer came to. */
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 640px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border-radius: var(--r-small);
+  background: var(--bg);
+}
+
+.verdict {
+  flex: 1 1 260px;
+  margin: 0;
+}

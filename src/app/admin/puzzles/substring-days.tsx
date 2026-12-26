@@ -8,6 +8,7 @@ import { SUBSTRINGS } from "@/platform/game";
 import { ButtonLink } from "../../button-link";
 import { FORWARD } from "../../slide";
 import admin from "../admin.module.css";
+import { Icon } from "../icons";
 import { GameDay, useSending, type GameDayProps } from "./game-day";
 import styles from "./puzzles.module.css";
 
@@ -43,7 +44,7 @@ function Sets({ sets, busy, redraw }: { sets: SubstringDraft; busy?: boolean; re
   const button = (which: number | "bonus", what: string) =>
     redraw && (
       <button type="button" className={admin.button} disabled={busy} aria-label={`Draw ${what} again`} onClick={() => redraw(which)}>
-        Draw again
+        <Icon name="again" /> Draw again
       </button>
     );
   return (

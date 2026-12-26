@@ -1,6 +1,6 @@
-# M43 — Offbeat and Fragments fill the screen
+# M44 — Offbeat and Fragments fill the screen
 
-**Status:** 43a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 43b (Fragments) and 43c (Speed Dial) are not started; one question is out to the human (below).
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is being built; 44c (Speed Dial) is not started.
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -13,8 +13,8 @@ Offbeat's and Fragments' play screens fill the window and read as finished as Ti
 1. 2026-12-25: "redesign the look of the offbeat and fragment game screens. I think Tilt was done a lot better, and I think now that we built that, we can kind of expand that to the other two games. Like, for example, the game screens are really small in the other two, and yeah, it doesn't look quite as polished."
 2. The themes stay (the sticker album, the marker doodle) in the mock. That was the project's coordinating session's choice, not the human's: new themes are still open, and the human is told so with the mock.
 
-## 43a, the mock
-`docs/research/mocks/43a/big-screens.html` (open the file; both games on tabs, playable, its points and seconds made up). What it changes, as Tilt does it: one big thing that reacts to play, the controls beside it, what the player has collected on the other side; two columns from 760px of the game's own width, one below.
+## 44a, the mock
+`docs/research/mocks/44a/big-screens.html` (open the file; both games on tabs, playable, its points and seconds made up). What it changes, as Tilt does it: one big thing that reacts to play, the controls beside it, what the player has collected on the other side; two columns from 760px of the game's own width, one below.
 - **Offbeat:** the album lies open. Left page: the question, the clock as minutes and seconds with thirty tally marks (six bundles of five, six seconds a mark, for the 180-second clock of the timer change), the answer box, Next question. Right page: twelve empty places drawn in pen, and each accepted answer is a sticker of its tier's kind stuck on the next one, with its name, tier and points. On a phone the sticker page is under the controls.
 - **Fragments:** the round's letters are on one big slip, and the word is written on it as it is typed, the round's letters under the highlighter where they sit in it ("needs ock" while it doesn't hold them). Beside it the 26 letters as keys, used ones highlighted and the bonus letter ringed in pink, and the seven rounds as ruled lines in the result's three columns (letters, word, points).
 
@@ -47,17 +47,17 @@ So the two to build are **Speed Dial as the radio** and **Fragments as cut paper
 ## What is settled, and what is asked
 - Settled by the mock the human said yes to: which setup each game takes; Fragments shows the rounds' list in play (letters of rounds to come stay hidden); the radio starts each question with clear bands.
 - The name: Speed Dial, the human's (answer 5). The rename in the app is another session's work and not this ticket's.
-- **Asked 2026-12-25, not answered yet:** whether the new looks also take each game's start card, result and card on Today, or only the screen in play. Until it is answered the build keeps to the screen in play.
-- For 43c, to ask before it starts: whether the radio gets anything for 100, 175 and 250 points, as the album's page does now.
+- Whether the new looks also take each game's start card, result and card on Today: yes, after the play screens. That was the project's coordinating session's choice (2026-12-26), told to the human, who can say otherwise; it is not the human's own word.
+- For 44c, to ask before it starts: whether the radio gets anything for 100, 175 and 250 points, as the album's page does now.
 
 ## Sub-tickets
-- **43a, the mock** (PR 401): done.
-- **43b, Fragments in play as cut paper:** the play frame's page as blue paper, the word as pieces that land as typed, drop when deleted and snap when it counts, the bonus piece, the letters and the rounds on a cream sheet beside it; two columns from 760px of its own width.
-- **43c, Speed Dial in play as the radio:** the question, clock and box on one card, the radio beside it with its screen, dial, needle and three bands.
+- **44a, the mock** (PR 401): done.
+- **44b, Fragments in play as cut paper:** the play frame's page as blue paper, the word as pieces that land as typed, drop when deleted and snap when it counts, the bonus piece, the letters and the rounds on a cream sheet beside it; two columns from 760px of its own width.
+- **44c, Speed Dial in play as the radio:** the question, clock and box on one card, the radio beside it with its screen, dial, needle and three bands.
 Each gets its acceptance criteria, numbers, plan and removes written here before its code.
 
 ## Out of scope
 - The length of Offbeat's clock (its own change, 2026-12-25) and the signed-out page (M27 27c).
 
 ## Acceptance criteria, Numbers, Plan, Removes
-43a: the mock opens with no page error at 1280 × 720 and 390 × 844 and its computer size needs no scroll (run 2026-12-26: no error; 670 of 670px). It removes nothing: no file in `src/` is changed. 43b's and 43c's are written before their code.
+44a: the mock opens with no page error at 1280 × 720 and 390 × 844 and its computer size needs no scroll (run 2026-12-26: no error; 670 of 670px). It removes nothing: no file in `src/` is changed. 44b's and 44c's are written before their code.
