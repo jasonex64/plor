@@ -1,6 +1,6 @@
 # M48 — A visual audit, and what it found put right
 
-**Status:** in review
+**Status:** done (#430; the human, 2026-12-26: "looks good u can merge whenever ready")
 
 ## Goal
 Every page of the site looks finished: calmer, aligned, one line where there should be one line, and with a motion on everything that opens and closes.
