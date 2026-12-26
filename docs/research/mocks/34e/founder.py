@@ -212,13 +212,52 @@ def school(k,ink,eye):
     m=lambda x,y,sx,sy,r: f'<g transform="translate({x} {y}) rotate({r}) scale({sx} {sy})">{imanta(k,ink,eye)}</g>'
     return m(36,4,.580,.780,-3)+m(9,10,.400,.520,4)+m(3,3,.300,.400,-5)
 def petalsdrift(c,c2): return ''.join(f'<path d="{PETAL}" fill="{(c,c2)[i%2]}" transform="translate({x} {y}) rotate({r}) scale({sc})"/>' for i,(x,y,r,sc) in enumerate(((5,8,30,1.300),(17,12,140,1),(28,8,80,1.150),(39,12,200,.9))))
+# Round six (2026-12-26: "my frame is a bit empty in detail can we embellish it a little"): on a wide row everything stood at the two ends.
+# The shrine's grounds fill the middle: a line of drawings that shows as many as fit whole, so a phone keeps the ends alone, over a band of waves.
+WAVES='\n.f-fo-KEY .wv{left:24px;right:8px;bottom:-15px;height:9px;opacity:.45;background:'+uri(20,9,''.join(f'<path d="M{x-10} 9A10 9 0 0 1 {x+10} 9M{x-6} 9A6 5.500 0 0 1 {x+6} 9M{x-2.500} 9A2.500 2.300 0 0 1 {x+2.500} 9" fill="none" stroke="#9fb4ea" stroke-width="1"/>' for x in (0,10,20)))+' 0 0/20px 9px round no-repeat}'
+def scene(edge,l,r,items):
+    # items (width, drawing) side by side, 20px tall; one that doesn't fit wraps to a second line, which is cut
+    return (f'<span class="dec" style="{edge}:-20px;left:{l};right:{r};height:20px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:space-evenly;overflow:hidden"><i style="width:0;height:20px"></i>'
+            +''.join(f'<svg width="{w}" height="20" viewBox="0 0 {w} 20" style="flex:none">{b}</svg>' for w,b in items)+'</span>')
+def pagoda(k,ink,red,x):
+    roof=lambda y,w: f'<path d="M{-w} {y+3}C{-w*.6} {y+2.600} -2.500 {y+1.200} -2 {y}H2C2.500 {y+1.200} {w*.6} {y+2.600} {w} {y+3}L{w-1.200} {y+4}H{1.200-w}Z" fill="{ink}"/>'
+    wall=lambda y,w,h: f'<rect x="{-w}" y="{y}" width="{2*w}" height="{h}" fill="{red}"/>'
+    win=lambda x,y,h=1.500: f'<rect x="{x-.8}" y="{y}" width="1.600" height="{h}" fill="#ffe9a0"/>'
+    return (f'<g transform="translate({x} 0)"><path d="M0 .500V4" stroke="#f0c04a" stroke-width="1.100" stroke-linecap="round"/>'+wall(6,3.500,3)+wall(11,4.800,3)+wall(16,6.200,4)
+            +win(0,7.200)+win(-2.200,12.200)+win(2.200,12.200)+win(-3.800,17)+win(3.800,17)+f'<rect x="-1.300" y="16.800" width="2.600" height="3.200" fill="{ink}"/>'+roof(2.600,6.500)+roof(7.600,8.500)+roof(12.600,10.500)+'</g>')
+def pine(x,s,gr,ink,flip=False):
+    fol=lambda x,y,w: f'<path d="M{x-w} {y}C{x-w} {y-2.600} {x-w*.5} {y-3.400} {x-w*.3} {y-2.600}C{x-w*.1} {y-4.400} {x+w*.4} {y-4} {x+w*.4} {y-2.600}C{x+w*.8} {y-3.200} {x+w} {y-1.500} {x+w} {y}Z" fill="{gr}"/>'
+    return f'<g transform="translate({x} 20) scale({-s if flip else s} {s})"><path d="M0 0C1 -4 -2.500 -6 -1 -10C-.500 -12 1 -13 1 -15M-1.500 -8L-6 -10.500M0 -11L5 -12.500" fill="none" stroke="{ink}" stroke-width="1.500" stroke-linecap="round"/>{fol(-6,-9.500,4.600)}{fol(5.500,-11,4.600)}{fol(.500,-14.500,4.600)}</g>'
+def crane(x,y,s,ink,wash,red,rot=0):
+    # a crane on the wing, flying right: 30 by 16
+    return (f'<g transform="translate({x} {y}) rotate({rot}) scale({s})"><path d="M7 10.500L0 12.500" stroke="{ink}" stroke-width=".800" stroke-linecap="round"/><path d="M14 9C13 4 9 .500 3 0C5 3.500 7 8 11 11Z" fill="{wash}"/><path d="M3 0C5 .200 7 .800 8.500 1.700L7.500 5.800C6 3.500 4.500 1.800 3 0Z" fill="{ink}"/>'
+            f'<path d="M6 10.500C10 7.500 16 7.500 20 9C23 8.500 25 7 28 6L28.300 7C25.500 8.500 23.500 11 20 11.500C15 13 9 12.500 6 10.500Z" fill="{wash}"/><path d="M16 9C18 5 22 2.500 26 2.500C23.500 5 22 8 18.500 11Z" fill="{ink}"/>'
+            f'<path d="M20 9.600C23 9 25 7.500 27.500 6.500" stroke="{ink}" stroke-width="1" fill="none"/><circle cx="28" cy="6.200" r="1.200" fill="{red}"/><path d="M29 6L32 5.600L29.200 7Z" fill="#f0c04a"/></g>')
+def bridge(k,red,ink,wash):
+    posts=((9,10.500),(20,6.500),(32,5),(44,6.500),(55,10.500))
+    return (f'<path d="M3 19C18 17.500 46 20 61 18.500M12 16.800C24 15.800 40 17.400 52 16.600" fill="none" stroke="{wash}" stroke-width="1" stroke-linecap="round"/><g filter="url(#fo-{k}-ink)"><path d="M2 17.500C16 6.500 48 6.500 62 17.500" fill="none" stroke="{red}" stroke-width="2.800"/>'
+            f'<path d="M4 12.500C18 1 46 1 60 12.500" fill="none" stroke="{red}" stroke-width="1.300"/>'+''.join(f'<path d="M{x} {y-3.300}V{y+3}" stroke="{red}" stroke-width="1.500"/>' for x,y in posts)+'</g>'+''.join(f'<circle cx="{x}" cy="{y-3.800}" r="1.100" fill="#f0c04a"/>' for x,y in posts))
+def mountain(k,ink,wash,pk):
+    return (f'<path d="M4 20C18 16.500 27 7 34 2.500C37 1 42 1 45 2.500C52 7 61 16.500 76 20Z" fill="{ink}" opacity=".8"/><path d="M27.500 8C30 5.500 32 3.800 34 2.500C37 1 42 1 45 2.500C47 3.800 49 5.500 51.500 8L48.500 7.500L46 10L43 7.500L39.500 10.500L36 7.500L33 10L31 7.500Z" fill="#f1efff"/>'
+            f'<g stroke="{wash}" stroke-width="2.600" stroke-linecap="round"><path d="M2 16H24M10 12.500H20M54 17H78M62 13.500H70"/></g><path d="M16 18.700H34" stroke="{pk}" stroke-width="1.800" stroke-linecap="round"/>')
+def paperlanterns(k,red,ink):
+    # three round paper lanterns on a cord, hung under the row
+    one=lambda x,y,s,c: f'<g transform="translate({x} {y}) scale({s})"><path d="M0 -3V0" stroke="{ink}" stroke-width="1"/><circle cx="0" cy="5.500" r="8" fill="#f6d27a" opacity=".28"/><ellipse cx="0" cy="5.500" rx="5.600" ry="4.900" fill="{c}"/><path d="M-5 3.500H5M-5.600 5.500H5.600M-5 7.500H5" stroke="#ffe9a0" stroke-width=".600" opacity=".8"/><rect x="-2.500" y="0" width="5" height="1.500" rx=".500" fill="{ink}"/><rect x="-2.500" y="9.600" width="5" height="1.500" rx=".500" fill="{ink}"/><path d="M0 11V14" stroke="#f0c04a" stroke-width="1.100" stroke-linecap="round"/></g>'
+    return f'<path d="M1 1C20 7 66 7 85 1" fill="none" stroke="{ink}" stroke-width="1.100" stroke-linecap="round"/>'+one(17,5.500,.900,red)+one(43,6.500,.950,'#f0a04a')+one(69,5.500,.900,red)
+def grounds(k,ink,wash,red,pk,pk2,gr,gr2):
+    dk='#5f9a80'
+    top=[(64,bridge(k,red,ink,wash)),(56,pine(10,.950,dk,ink)+pagoda(k,ink,red,29)+pine(47,.800,dk,ink,True)),(62,crane(1,3,.900,ink,wash,red,-6)+crane(35,0,.620,ink,wash,red,4)+crane(40,11,.480,ink,wash,red,-4)),(80,mountain(k,ink,wash,pk)),(44,pine(12,.800,dk,ink)+iris(27,20,1,'#8f7ad6','#b9a7f0',dk)+iris(36,20,.800,'#b9a7f0','#8f7ad6',gr))]
+    left=[(86,paperlanterns(k,red,ink)),(54,koi(4,4,1,'#f08a4a','#fff7ee',10)+koi(28,9,.950,'#e2483d','#fff7ee',-8)),(58,pad(12,17,1.100,gr)+lotus(24,16.500,1,pk,pk2,ink)+pad(40,17.500,.900,gr2)+lotus(50,17,.700,pk2,pk,ink))]
+    right=[(34,pad(6,16.500,.900,gr)+lotus(20,16,.850,pk2,pk,ink)),(86,paperlanterns(k,red,ink)),(46,koi(20,3,1,'#e2483d','#fff7ee',-6,True)+koi(24,10,.800,'#f08a4a','#fff7ee',8)),(50,iris(8,19,1,'#8f7ad6','#b9a7f0',dk)+at(16,2,.900,heron(k,ink,wash,'#f0c04a'))+iris(40,19,.900,'#b9a7f0','#8f7ad6',gr))]
+    return scene('top','172px','142px',top)+scene('bottom','82px','calc(50% + 74px)',left)+scene('bottom','calc(50% - 36px)','146px',right)
 def shrine(k,name,ink,wash,red,pk,pk2,gr,gr2,eye,seed,v,to=None,no=None):
     css=(f'.f-fo-{k} .rg{{inset:-2px;border:1.500px solid {ink};border-radius:13px;opacity:.7}}'
          f'\n.f-fo-{k} .gl{{inset:-5px;border:7px solid {ink};border-radius:16px;filter:url(#fo-{k}-ring);clip-path:polygon(0 0,62% 0,56% 50%,0 50%,0 100%,38% 100%,44% 50%,100% 50%,100% 100%,38% 100%,0 100%)}}'
          f'\n.f-fo-{k} .g2{{inset:-8px;border:11px solid {wash};border-radius:19px;opacity:.4;filter:url(#fo-{k}-wash)}}')
     lot=lambda: flora('lotus',k,ink,pk,pk2,gr,gr2)
     dec='<span class="dec g2"></span><span class="dec gl"></span>'+RG
-    dec+=svg('top:-20px;right:8px',80,20,school(k,ink,eye)) if v==3 else svg('top:-20px;right:10px',76,20,at(2,0,1,imanta(k,ink,eye)))
+    if v==6: css+=WAVES.replace('KEY',k); dec=dec.replace(RG,RG+'<span class="dec wv"></span>')+grounds(k,ink,wash,red,pk,pk2,gr,gr2)
+    dec+=svg('top:-20px;right:8px',80,20,school(k,ink,eye)) if v in (3,6) else svg('top:-20px;right:10px',76,20,at(2,0,1,imanta(k,ink,eye)))
     dec+=svg('top:-17px;right:92px',40,16,at(4,1,.72,piece(wash,.85),8)+f'<g filter="url(#fo-{k}-bleed)">{dot(30,6,2.200,wash,.6)}{dot(36,11,1.300,ink,.4)}</g>')
     if v==0:   # gate top left in the water with lotus; lantern and lotus bottom right; brush on the left edge
         dec+=svg('top:-20px;left:14px',70,20,at(0,14,1,ripples(k,wash,70))+at(4,0,1,torii(k,red,ink))+lotus(40,17,.800,pk,pk2,ink)+pad(50,17.500,.900,gr)+lotus(62,17.500,.600,pk2,pk,ink))
@@ -231,7 +270,7 @@ def shrine(k,name,ink,wash,red,pk,pk2,gr,gr2,eye,seed,v,to=None,no=None):
         dec+=svg('bottom:-18px;right:14px',60,20,at(0,14,1,ripples(k,wash,60))+at(34,0,1,torii(k,red,ink))+lotus(16,17,.750,pk,pk2,ink)+pad(26,17.500,.800,gr))
         dec+=svg('top:-16px;left:104px',32,16,at(0,0,.85,joined(wash,ink,.8)))
         dec+=svg('top:calc(50% - 30px);right:-8px',18,60,vbrush(k,ink,'#b9895a',red,True))
-    elif v==3: # the moonlit shrine, with a heron, a blossom and maple branch, irises, drifting petals and a school of mantas
+    elif v in (3,6): # the moonlit shrine, with a heron, a blossom and maple branch, irises, drifting petals and a school of mantas
         dec+=svg('top:-20px;left:14px',46,20,f'<g filter="url(#fo-{k}-bleed)">{dot(36,7,6.500,"#f6e7b0",.55)}</g>'+dot(36,7,4.200,'#fbf3d0')+at(0,14,1,ripples(k,wash,46))+at(4,0,1,torii(k,red,ink)))
         dec+=svg('top:-18px;left:62px',96,16,flora('both',k,ink,pk,pk2,red,'#f0a04a'))
         dec+=svg('bottom:-19px;right:8px',132,19,f'<g filter="url(#fo-{k}-bleed)">{dot(8,10,7,"#f6d27a",.5)}</g>'+lantern(k,ink,'#ffe9a0')+iris(22,18,1.050,'#8f7ad6','#b9a7f0',gr)+iris(30,18,.800,'#b9a7f0','#8f7ad6',gr2)
@@ -255,6 +294,9 @@ I3FRAMES=[fit(x) for x in IW3]
 IW4=[]
 shrine('founder','Founder: moonlit shrine','#565fb0','#9fb4ea','#d2463c','#f6a8bd','#fbd3de','#7fb89a','#a9d1b4','#f1efff',31,3,to=IW4,no='FN')
 I4FRAMES=[fit(x) for x in IW4]
+IW6=[]
+shrine('shrine','Founder: the shrine and its grounds','#565fb0','#9fb4ea','#d2463c','#f6a8bd','#fbd3de','#7fb89a','#a9d1b4','#f1efff',31,6,to=IW6,no='F6')
+I6FRAMES=[fit(x) for x in IW6]
 
 FRAMES=[fit(x) for x in FO]
 if __name__=='__main__':
@@ -263,3 +305,4 @@ if __name__=='__main__':
     build('F10',1,I2FRAMES,'Founder frame: ink wash, round two','Maple leaves, both, and lotus. Bottom left: a brush with a maker\'s seal of the Plor petals, or a key.')
     build('F11',1,I3FRAMES,'Founder frame: water shrine','Brushstroke border, the Plor seal on the bottom left corner, a brush along one side, and shrine motifs.')
     build('F12',1,I4FRAMES,'Founder frame: moonlit shrine','With a heron, more florals and a school of slimmer mantas.')
+    build('F13',1,I6FRAMES,'Founder frame: the shrine and its grounds','A wide row\'s middle filled, over a band of waves.')
