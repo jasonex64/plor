@@ -9,6 +9,20 @@ import { BOX, CORNER, LOCKUP, PETAL, PETALS, WORD } from "./logo-shape";
 export const BLUE = "#2457d6";
 const PETAL_FILL = "#ffffff";
 
+// The three petals alone, in the colour their place gives them: the front page's quiet mark behind its headline
+// (docs/milestones/M27-front-page.md, 27c). The box is the petals' own reach about their meeting point, (32, 34), with
+// the mock's margins (docs/research/mocks/27c/build.mjs: "-6 -4 76 76").
+export function Petals({ className }: { className?: string }) {
+  const { turns, about } = PETALS;
+  return (
+    <svg aria-hidden="true" viewBox="-6 -4 76 76" className={className}>
+      {turns.map((deg) => (
+        <path key={deg} d={PETAL} transform={`rotate(${deg} ${about[0]} ${about[1]})`} />
+      ))}
+    </svg>
+  );
+}
+
 // The square and its petals in the 64 box. `corner` is 0 for an icon the phone cuts to its own shape.
 export function Icon({ corner }: { corner: number }) {
   const { turns, about, scale, from, at } = PETALS;

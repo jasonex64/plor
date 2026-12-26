@@ -1,0 +1,47 @@
+/* The signed-out front page's headline (docs/milestones/M27-front-page.md, 27c; the human, 2026-12-25, of the mock:
+   "looks good"; docs/research/mocks/27c/lp.css, whose sizes these are). The page's one line above the kit's scale: it is
+   in font-sizes.test.ts's list of modules with sizes of their own. The petals sit behind the words, at the right. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: 28px 0 12px;
+}
+
+.headline {
+  margin: 0;
+  font-size: clamp(2.5rem, 9vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  max-width: 30ch;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: var(--text-subheading);
+}
+
+.mark {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -8px;
+  width: 150px;
+  height: 150px;
+  translate: 0 -50%;
+  fill: var(--accent);
+  opacity: 0.1;
+}
+
+@media (min-width: 700px) {
+  .hero {
+    padding: 56px 0 28px;
+  }
+
+  .mark {
+    right: 40px;
+    width: 300px;
+    height: 300px;
+  }
+}

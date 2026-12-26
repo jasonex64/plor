@@ -8,6 +8,8 @@ import styles from "./footer.module.css";
 export function Footer() {
   return (
     <footer className={styles.footer}>
+      {/* When the day turns, once for every signed-out page: the front page's countdown card said it until M27 27c. */}
+      <p className={styles.when}>New puzzles at midnight Pacific, every day.</p>
       <ButtonLink href="/privacy" prefetch={false}>Privacy policy</ButtonLink>
       <ButtonLink href="/about" prefetch={false}>About Plor</ButtonLink>
     </footer>

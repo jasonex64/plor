@@ -1,7 +1,17 @@
-/* The footer's two buttons side by side, wrapping on a narrow phone, 8px apart as the settings sheet's buttons are. */
+/* The footer's two buttons side by side, wrapping on a narrow phone, 8px apart as the settings sheet's buttons are; its
+   line is at their left, and on its own row where they don't fit beside it (docs/research/mocks/27c/lp.css, .lp-foot). */
 .footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-top: 24px;
+}
+
+/* Its right margin takes the room left over, so the buttons end the row, past a paragraph's own 55ch (globals.css). */
+.when {
+  max-width: none;
+  margin: 0 auto 0 0;
+  color: var(--muted);
+  font-size: var(--text-note);
 }
