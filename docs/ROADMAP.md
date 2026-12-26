@@ -106,6 +106,7 @@ Status: `planned` → `in progress` → `in review` → `done`. The table is in 
 | M40 | Draft days on the site | An admin drafts, changes and approves every game's days up to a week ahead on the Puzzles page, and a day nobody approved fills itself (human, 2026-12-25: "draft days perhaps a week in advance, make changes, and etc. all from the site"; "Build it, and auto-fill missed days") | built, in review; one migration, `20261225220000`, and a security change (the site may publish today's missing puzzle) | `docs/milestones/M40-draft-days-on-the-site.md` |
 | M41 | Clear the old imported answers | The live database drops the WordNet and Wikidata answers no game reads, about 300 MB of the 500 plor shares with riftmate (human, 2026-12-25: "yes", to looking into it) | 41a done: merged (#393) and the live rows are gone, 165 of 500 MB used; 41b, the import scripts, built, no migration, waits on the human's word to merge | `docs/milestones/M41-clear-old-answers.md` |
 | M43 | A faster admin area | An admin approves several Offbeat lists at once without opening them, opens a day's list from the day, and tries an answer by the game's own rule (human, 2026-12-25: "I should be able to just click approve without having to open the list") | done (2026-12-25, #407); one migration, `20261226010000`, and a security change (one read-only function) | `docs/milestones/M43-faster-admin.md` |
+| M46 | A faster site | Pages open at least 20% faster and tabs show at once (human, 2026-12-25: "find out what's bottlenecking the site from running faster. And we can kind of try and optimize that so everything feels buttery smooth") | in review (2026-12-26): on a phone pages open 22% faster on average, and a tab gone back to shows in 0.1 to 0.2 seconds; one migration, `20261226013000` (one index, one function rewritten inside, removes nothing) | `docs/milestones/M46-faster-site.md` |
 
 Tickets get written when their milestone comes up, so they don't go stale.
 
@@ -156,6 +157,13 @@ Each item needs its own ticket. Earlier, longer text is in git at commit `4dc43a
 
 ## Next revision (deferred)
 These are non-blocking items found during work or review. Record each one here **before** acting on it. Items get pulled into a milestone on purpose; nobody fixes them on the side. **Keep only what someone will act on:** a cosmetic detail, a test nit, a race milliseconds wide or a comment that can't mislead is closed, not parked. The 2026-10-22 triage (Design review, 4) closed or merged most of the earlier items; the full earlier list is in git at commit `c9d2733`. Items are grouped by where they belong.
+
+**From M46** (2026-12-26)
+- [ ] Live's first tap takes 0.7 s on a phone, before M46 and after: probably the five game fonts its names bring, which the page change waits for. Not confirmed.
+- [ ] The group page still starts from its placeholders when it is opened again (`src/app/groups.tsx`); left out while #396 changes it.
+- [ ] The word check in an admin's test run of Fragments (`private.judge_test_word`) still reads the whole dictionary for its example words.
+- [ ] 80 colour schemes' colours (`src/app/schemes.css`, 33 KB before compression) load on every page, and a player uses one.
+- [ ] The signed-out front page's code, How to play included, is in Today's for signed-in players.
 
 **From M27 27b's review** (2026-12-24)
 - [ ] On signed-out `/`, a failed read of a guest's game states replaces the whole front page with the error, the link to sign in included (`src/app/front-page.tsx`); before 27b the link was drawn apart.

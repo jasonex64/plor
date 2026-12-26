@@ -4,78 +4,22 @@
 // a press on one tries it on (frame-preview.tsx), under them every frame there is by rarity (34g), and
 // one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off. What the player
 // has bought is worn from the collection on Me (collection.tsx).
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FRAME_PRICES, SHOP } from "@/config/tunables";
 import { FOUNDER_FRAME, FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
 import { ButtonLink } from "./button-link";
 import type { Shop } from "@/dabloons/shop";
-import { api } from "@/lib/api-client";
-import { Avatar } from "./avatar";
+import { api, lastRead } from "@/lib/api-client";
 import { Coin } from "./dabloons";
 import { Folded } from "./fold";
-import { FrameArt, framed } from "./frame";
+import { FounderChip, FrameSample, TIER_NAMES, TierChip } from "./frame-chips";
 import { FramePreview } from "./frame-preview";
 import kit from "./kit.module.css";
-import { BOX, CORNER, PETAL, PETALS } from "./logo-shape";
 import { errorText } from "./messages";
 import { CoinTabs } from "./missions";
 import { useOpen } from "./open";
 import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
-
-const TIER_NAMES: Record<Tier, string> = { uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
-
-// Each rarity's own shape in its own colour, so they are told apart without reading (the human, 2026-12-25: "rarities
-// should be displayed with different color symbols, not just text that's the same color"): a green dot, a blue diamond,
-// a purple star, a gold crown. The colours are shop.module.css's; the rarity's name is always written beside its symbol.
-const TIER_SHAPES: Record<Tier, string> = {
-  uncommon: "M8 2.5a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11z",
-  rare: "M8 1.200 14.200 8 8 14.800 1.800 8z",
-  epic: "M8 1l2.060 4.400 4.800.580-3.540 3.300.940 4.740L8 11.660 3.740 14.020l.940-4.740L1.140 5.980l4.800-.580z",
-  legendary: "M1.500 4.500 5 8l3-5.500L11 8l3.500-3.500-1.300 8.500H2.800z",
-};
-
-// named: the rarity's name after its symbol, left out where a heading beside the chip already says it.
-export function TierChip({ tier, named = true, children }: { tier: Tier; named?: boolean; children?: ReactNode }) {
-  return (
-    <span className={`${kit.chip} ${styles.tier}`} data-tier={tier}>
-      <svg className={styles.mark} width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-        <path d={TIER_SHAPES[tier]} />
-      </svg>
-      {named && TIER_NAMES[tier]}
-      {children}
-    </span>
-  );
-}
-
-// The red of the seal on the founder's frame (docs/research/mocks/34e/founder.py, `shrine('founder', …)`, its `red`).
-const SEAL = "#d2463c";
-
-// The founder's frame is a tier of its own, and its symbol is the frame's own seal: Plor's petals stamped in red (the
-// human, 2026-12-25: "The founder should just have like a founder tier, and then instead of a legendary like icon like
-// the rest of them, the icon should just be like the plur stamp"). The petals are the logo's, in the logo's 64 box.
-export function FounderChip({ named = true, children }: { named?: boolean; children?: ReactNode }) {
-  const { turns, about, scale, from, at } = PETALS;
-  return (
-    <span className={`${kit.chip} ${styles.tier}`} data-tier="founder">
-      <svg className={styles.seal} width="16" height="16" viewBox={`0 0 ${BOX} ${BOX}`} aria-hidden="true">
-        <rect width={BOX} height={BOX} rx={CORNER} fill={SEAL} />
-        <g fill="#fff" transform={`translate(${at[0]} ${at[1]}) scale(${scale}) translate(${-from[0]} ${-from[1]})`}>
-          {turns.map((deg) => (
-            <path key={deg} d={PETAL} transform={`rotate(${deg} ${about[0]} ${about[1]})`} />
-          ))}
-        </g>
-      </svg>
-      {named && "Founder"}
-      {children}
-    </span>
-  );
-}
-
-// A frame's tier wherever one is shown: a rarity's chip, or the founder's (34h).
-export function FrameChip({ frame, tier }: { frame: FrameId; tier: Tier }) {
-  return frame === FOUNDER_FRAME ? <FounderChip /> : <TierChip tier={tier} />;
-}
 
 // The catalog's order, the dearest first, as the day's roll goes (rotation.ts).
 const TIERS: Tier[] = ["legendary", "epic", "rare", "uncommon"];
@@ -93,24 +37,12 @@ function chances(): [Tier, number][] {
   ];
 }
 
-// A picture of the player's row on a board in a frame, its points made up (docs/research/mocks/34d/index.html).
-export function FrameSample({ frame, name }: { frame: FrameId; name: string }) {
-  return (
-    <div aria-hidden="true" {...framed(`${kit.row} ${kit.board}`, frame)}>
-      <Avatar name={name} />
-      <span className={`${kit.grow} ${styles.name}`}>{name}</span>
-      <b>150 points</b>
-      <FrameArt frame={frame} />
-    </div>
-  );
-}
-
 // A double tap, or a key held down, is one press, not the two that buy (docs/milestones/M34-dabloons.md, Numbers).
 const ONE_PRESS_MS = 500;
 
 // onBought: the counter in the frame reads the total again.
 export function ShopScreen({ name, onBought }: { name: string; onBought: () => void }) {
-  const [shop, setShop] = useState<Shop | null>(null);
+  const [shop, setShop] = useState<Shop | null>(() => lastRead<{ shop: Shop }>("/api/shop")?.shop ?? null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // The frame pressed once, its button now asking; no longer once the page is left.

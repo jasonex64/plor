@@ -10,7 +10,7 @@
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import type { Leaderboard as Board, Day, LeaderboardEntry, OverallBoard, OverallEntry, OverallWeek, TodayBoard, Week } from "@/friends/leaderboard";
 import { ranked } from "@/friends/rank";
-import { api } from "@/lib/api-client";
+import { api, lastRead } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { GAME, GAMES, OVERALL } from "@/platform/game";
 import { PlaceBadge } from "./place-badge";
@@ -67,8 +67,6 @@ export function Leaderboard({
   opensOn?: string | null;
   onPick?: () => void;
 }) {
-  const [board, setBoard] = useState<Board | OverallBoard | null>(null);
-  const [today, setToday] = useState<TodayBoard | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Today's own, so the week's answer arriving after a failed Today doesn't clear it (M22 review).
   const [todayError, setTodayError] = useState<string | null>(null);
@@ -79,6 +77,8 @@ export function Leaderboard({
   const [chosen, setChosen] = useState<Choice>(GAME.id);
   const named = CHOICES.find((g) => g.id === opensOn)?.id;
   const game = named ?? chosen;
+  const [board, setBoard] = useState<Board | OverallBoard | null>(() => lastRead<Board | OverallBoard>(ofGame(path, game)));
+  const [today, setToday] = useState<TodayBoard | null>(() => lastRead<{ board: TodayBoard }>(ofGame(todayPath, game))?.board ?? null);
   const setGame = (to: Choice) => {
     setChosen(to);
     if (named) onPick?.();
@@ -101,12 +101,10 @@ export function Leaderboard({
   const overall = game === OVERALL.id;
 
   useEffect(() => {
-    const url = `${path}${path.includes("?") ? "&" : "?"}game=${game}`;
-    latest(api<Board | OverallBoard>(url, { method: "GET" }), (b) => (setBoard(b), setError(null)), (err) => setError(errorText(err)));
+    latest(api<Board | OverallBoard>(ofGame(path, game), { method: "GET" }), (b) => (setBoard(b), setError(null)), (err) => setError(errorText(err)));
   }, [path, game, latest]);
   useEffect(() => {
-    const url = `${todayPath}${todayPath.includes("?") ? "&" : "?"}game=${game}`;
-    latestToday(api<{ board: TodayBoard }>(url, { method: "GET" }), (r) => (setToday(r.board), setTodayError(null)), (err) => setTodayError(errorText(err)));
+    latestToday(api<{ board: TodayBoard }>(ofGame(todayPath, game), { method: "GET" }), (r) => (setToday(r.board), setTodayError(null)), (err) => setTodayError(errorText(err)));
   }, [todayPath, game, latestToday]);
 
   const others = board ? board.thisWeek.entries.filter((e) => !e.you).map((e) => ({ key: e.username, name: e.name })) : [];
@@ -208,6 +206,9 @@ function GamesToJoin() {
   return <p className={styles.note}>Offbeat and Tilt join once their typical scores are known.</p>;
 }
 
+// A board's address for one game; the board's own may name its group already.
+const ofGame = (path: string, game: Choice) => `${path}${path.includes("?") ? "&" : "?"}game=${game}`;
+
 const BOARD_PERIODS = { today: "Today", this: "This week", last: "Last week" } as const;
 
 // The card's periods, each by its name (M22, answer 3).
@@ -224,7 +225,7 @@ export function LeaderboardCard() {
   // Today on every load (M22, answer 3).
   const [period, setPeriod] = useState<"today" | "yesterday" | "week">("today");
   const [game, setGame] = useState<Choice>(GAME.id);
-  const [today, setToday] = useState<TodayBoard | null>(null);
+  const [today, setToday] = useState<TodayBoard | null>(() => lastRead<{ board: TodayBoard }>(ofGame("/api/leaderboard/today", GAME.id))?.board ?? null);
   const [day, setDay] = useState<Day | null>(null);
   const [week, setWeek] = useState<Week | OverallWeek | null>(null);
   const [error, setError] = useState<string | null>(null);

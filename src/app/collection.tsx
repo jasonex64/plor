@@ -7,22 +7,27 @@ import { useEffect, useState } from "react";
 import { FRAME_PRICES } from "@/config/tunables";
 import { FOUNDER_FRAME, FRAMES, type FrameId } from "@/dabloons/frames";
 import type { Shop } from "@/dabloons/shop";
-import { api } from "@/lib/api-client";
+import { api, lastRead } from "@/lib/api-client";
 import { ButtonLink } from "./button-link";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
-import { FrameChip, FrameSample } from "./shop";
+import { FrameChip, FrameSample } from "./frame-chips";
 import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
 
-// onWorn: Me's header takes the frame on or off at once.
-export function Collection({ name, onWorn }: { name: string; onWorn: (frame: FrameId | null) => void }) {
-  const [shop, setShop] = useState<Shop | null>(null);
+// What the player owns, asked for by Me beside its stats rather than after them, so the collection doesn't wait for both in turn.
+export function useCollection() {
+  const [shop, setShop] = useState<Shop | null>(() => lastRead<{ shop: Shop }>("/api/shop")?.shop ?? null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   useEffect(() => {
     api<{ shop: Shop }>("/api/shop", { method: "GET" }).then((r) => (setShop(r.shop), setError(null)), (err) => setError(errorText(err)));
   }, []);
+  return { shop, setShop, error, setError };
+}
+
+// onWorn: Me's header takes the frame on or off at once.
+export function Collection({ name, onWorn, shop, setShop, error, setError }: { name: string; onWorn: (frame: FrameId | null) => void } & ReturnType<typeof useCollection>) {
+  const [busy, setBusy] = useState(false);
 
   async function wear(frame: FrameId | null) {
     setBusy(true);

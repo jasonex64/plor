@@ -214,7 +214,7 @@ export function Samples() {
   );
 }
 
-// The game's band on its card on Today and the front page (src/app/game.tsx, Band; 20o-3): the class that gives the band
+// The game's band on its card on Today and the front page (src/app/banner.tsx, Band; 20o-3): the class that gives the band
 // the look's colours and none of the theme's slots, and its two stickers, an Uncommon one at the left end and a Rare one
 // at the right, sized as the row's are (docs/research/mocks/20m-3/e3-fancier-page-and-stickers.html, DIM), each centred
 // 24px in from its end and halfway down, tilted as the start card's samples are.

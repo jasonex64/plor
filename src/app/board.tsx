@@ -8,7 +8,7 @@
 // (M12 12d), so that icon waits for the next load.
 import { useCallback, useEffect, useState } from "react";
 import type { Board as BoardData } from "@/friends/board";
-import { api } from "@/lib/api-client";
+import { api, lastRead } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { STATUS_VERSION, useBoardChannel, type StatusMessage } from "./board-channel";
 import styles from "./board.module.css";
@@ -22,7 +22,7 @@ import { Line, Skeleton } from "./skeleton";
 // betterWithFriends: the words for a player with no friends, on the Friends tab, above Find a player; off on Today,
 // where nothing stands in the invite link's place (docs/milestones/M17-profiles-and-friend-requests.md, 17c, answer 34).
 export function Board({ betterWithFriends }: { betterWithFriends: boolean }) {
-  const [board, setBoard] = useState<BoardData | null>(null);
+  const [board, setBoard] = useState<BoardData | null>(() => lastRead<{ board: BoardData }>("/api/board")?.board ?? null);
   const [error, setError] = useState<string | null>(null);
   // Refetches overlap (a friend finishing, a reconnect): only the newest answer is shown (M11 H6).
   const [latest] = useState(latestOnly);

@@ -16,7 +16,7 @@ import { Countdown } from "./countdown-bar";
 import { Doodle, Drawing, PAGE } from "./doodle";
 import { GAME_2_STEPS, HowToPlay } from "./how-to-play";
 import kit from "./kit.module.css";
-import { Band, BigScore } from "./game";
+import { Band, BigScore } from "./banner";
 import { gameColour } from "./game-colour";
 import { errorText, PAUSED_NOTE } from "./messages";
 import { ordinal } from "./ordinal";

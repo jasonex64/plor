@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { MissionsNow } from "@/dabloons/missions";
-import { api } from "@/lib/api-client";
+import { api, lastRead } from "@/lib/api-client";
 import { GAMES } from "@/platform/game";
 import { ButtonLink } from "./button-link";
 import { Coin } from "./dabloons";
@@ -39,7 +39,7 @@ export function CoinTabs({ here }: { here: "/missions" | "/shop" }) {
 
 // Read when the page opens and each time it is come back to, as a live game ends on a page of its own.
 function useMissions(): { now: MissionsNow | null; error: string | null } {
-  const [now, setNow] = useState<MissionsNow | null>(null);
+  const [now, setNow] = useState<MissionsNow | null>(() => lastRead<MissionsNow>("/api/missions"));
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<MissionsNow>("/api/missions", { method: "GET" }).then((r) => (setNow(r), setError(null)), (err) => setError(errorText(err)));

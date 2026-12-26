@@ -54,7 +54,7 @@ export function Drawing({ of }: { of: keyof typeof DRAWINGS }) {
   );
 }
 
-// The game's band on its card on Today and the front page (src/app/game.tsx, Band; 20o-3): the class that gives the band
+// The game's band on its card on Today and the front page (src/app/banner.tsx, Band; 20o-3): the class that gives the band
 // the look's colours and none of the theme's slots, and its two drawings, a squiggle in the pink highlighter and a star
 // in the yellow, the shapes of a round's foot (DRAWINGS.star) cut to the band's ends.
 export const BAND = styles.band;
