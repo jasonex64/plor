@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is built and in review in its own PR.
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks) is built and in review in its own PR.
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -57,6 +57,7 @@ So the two to build are **Speed Dial as the radio** and **Fragments as cut paper
 - **44a, the mock** (PR 401): done.
 - **44b, Fragments in play as cut paper:** the play frame's page as blue paper, the word as pieces that land as typed, drop when deleted and snap when it counts, the bonus piece, the letters and the rounds on a cream sheet beside it; two columns from 760px of its own width.
 - **44c, Speed Dial in play as the radio:** the question, clock and box on one card, the radio beside it with its screen, dial, needle and three bands.
+- **44d, the looks out of a run:** each game's start card, result and band on Today in its new look; the sticker album and the marker doodle go.
 Each gets its acceptance criteria, numbers, plan and removes written here before its code.
 
 ## Out of scope
@@ -115,7 +116,7 @@ The doodle's play screen: `substrings.module.css`'s play rules (the slips, the t
 | The rounds list shows the open round's letters | Only played rounds show letters | The open round's letters are on the slip; twice on the page would break how tests and screen readers find them |
 
 ## 44c, Speed Dial in play as the radio
-**Status:** built, in review in its own PR.
+**Status:** done, PR 415, merged 2026-12-26 on the human's "yerr".
 
 **Source:** the mock the human said yes to (answers 5 to 7; `docs/research/mocks/44a/big-screens.html`, Speed Dial's setup C), answer 8 on listing the answers given, which replaces M23's answer 41 (`docs/milestones/M23-offbeat-on-a-clock.md`: "Just the last one"), M20 20o's steps at 100, 175 and 250 points (`src/config/tunables.ts`, `ALBUM_STEP_POINTS`), WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md), and DESIGN.md's rule that only what can be pressed is raised.
 
@@ -182,3 +183,54 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 | The clock reads minutes and seconds ("2:41") | The seconds, "NN seconds left", on the shared countdown | The clock's words are M23's and both games' (criterion 6; `src/app/countdown-bar.tsx`) |
 | A "+4s" pops beside the clock on an answer | None | The last answer's line already says the seconds it added |
 | The screen is left of the dial | The dial is first | The dial then sits over the scale's low end, where it starts; this ticket's judgement |
+
+## 44d, the looks out of a run
+**Status:** built, in review in its own PR.
+
+**Source:** the human, 2026-12-25, to "Want me to start on those next?" (the start cards, results and Today's cards in the new looks): "yes sir". The mock (`docs/research/mocks/44a/big-screens.html`, setups B and C) drew only play, so every screen here is this ticket's judgement in the mock's parts and colours; the project's coordinating session said to go with what the session would recommend for small look choices and show the human pictures before asking to merge (2026-12-26, not the human's own word). M20 20o-3's answers 138 to 140 on Today's bands (`docs/milestones/M20-20o-game-looks.md`) stand: only the band wears the look, on the game's own colour, in the app's font. WCAG 2.2 1.4.3 (SOURCES.md); DESIGN.md's rule that only what can be pressed is raised.
+
+**Who uses this / what breaks without it:** every Speed Dial and Fragments player. Without it each game shows two looks, a notebook or album before and after a run and something else in play, and loads two fonts for it.
+
+**Assumptions:** how a run starts, is judged and ends is not touched, so no TLA+ model is rechecked. No migration. The carousel on Today is another session's; this touches only the band's drawings.
+
+### Acceptance criteria
+1. Speed Dial's start card and result are marked `data-look="radio"` and Fragments' `data-look="cutpaper"`: one look a game, on every screen.
+2. Out of a run the look is a slab of its ground (wood, blue paper) round the game's cream card, in the page's own column; the band keeps the game's colour (answer 139; `e2e/today-games.e2e.ts`).
+3. Speed Dial's start card shows the three bands by name with their MHz; its result shows the lamps the run lit and a scale with one mark an answer in its tier's colour, in the order given.
+4. Fragments' start card shows a word in pieces, the round's letters the yellow ones; its result has the points on a yellow strip and each round's letters on a yellow scrap.
+5. Today's band of each game wears the new look (`data-look-band="radio"`, `"cutpaper"`), light and dark, in the app's font, nothing in it moving or casting a shadow, no theme slot changed.
+6. Every text is at 4.5 to 1 in both versions; no decoration covers what is read or pressed; each game's screens ask for one look font, not two.
+7. The album and the doodle are gone from the code, with their fonts' declarations and Caveat Brush's file.
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| The wood, cream card, glass, brass, band colours; the blue paper, cream sheet, ink, yellow, the pieces' papers | both looks | the mock, as 44b and 44c took them |
+| 12px of ground round the card, 24px and 18px corners (radio), off-square corners (paper) | the slab | this ticket's judgement; 24px is the set's corner in the mock |
+| Sample bands 168px wide; the word in pieces 72px high, up to 300px wide | the start cards | this ticket's judgement: 168px holds "Pirate Radio" and its range on one line |
+| Band dial 28px, scale 30 by 12px, scraps 30 by 26px, each 8 or 9px in | Today's bands | fit the 46px `game.module.css` keeps at each end |
+| A wash of white at 8% by day and black at 22% by night over the band's colour | the band's two versions | this ticket's judgement; the old bands changed their hatch between versions |
+| Lamps at 100, 175 and 250 points | the result | `ALBUM_STEP_POINTS`, as 44c |
+
+### Plan
+1. The radio out of a run (`radio.tsx`, `radio.module.css`, `clock-game.tsx`) → verify: `npx tsc --noEmit`; `npx playwright test offbeat-look e2e/clock.e2e`.
+2. Cut paper out of a run (`cut-paper.tsx`, `cut-paper.module.css`, `substrings.tsx`) → verify: `npx playwright test fragments-look e2e/play2`.
+3. Today's bands (`banner.tsx`) → verify: `npx playwright test look-bands e2e/today-games`.
+4. Remove the album and the doodle → verify: `npx tsc --noEmit`, `npm run lint`, `npx next build`, steps 1 to 3 again.
+
+### Evidence (2026-12-26, the cloud container, local stack)
+- `npx tsc --noEmit`, `npm run lint`: clean. `npm test`: 4025 passed. `npx next build` and `npm run check:client-bundle`: "PAGE CODE OK".
+- `npx playwright test look-bands e2e/today-games offbeat-look fragments-look e2e/clock.e2e e2e/play2 e2e/play.e2e how-to-play feel buttons controls-and-state player-screens e2e/look.e2e paused-note first-reads --workers 1`, both sizes: 106 passed, 7 failed. Six are the three guest tests at both sizes, which can't run in the cloud (the bot check's host is blocked); CI runs them. The seventh, `player-screens`' "the banner's Result opens the game screen at the result", failed for cause: the result's list started below a 360 × 400 window. The answers' count moved onto the points' row; then `offbeat-look e2e/clock.e2e player-screens`: 20 passed, 4 failed, the guest tests.
+- That move put the pointer over a result row, whose shaded fill left the quiet ink at 4.46 to 1 (`e2e/offbeat-look.e2e.ts`); the card's quiet ink went from `#6b5444` to `#5f4a3b` (5.28 to 1 on the shaded row).
+- Pictures at 1280 × 720 and 390 × 844, light and dark: `/mnt/project-files/game-screens/looks-*.png`.
+
+### Removes
+`src/app/album.tsx`, `album.module.css`, `doodle.tsx`, `doodle.module.css`; `look-fonts.ts`'s `gochiHand` (`--font-album`; Gochi Hand stays for Live) and `caveatBrush` (`--font-doodle`) with `src/app/fonts/CaveatBrush-latin.woff2` and its licence; `clock-game.module.css`'s album pen underlines; `e2e/looks.ts`'s `data-doodle` and `data-album` marks and its default mark. `album-step.ts` and `ALBUM_STEP_POINTS` stay, as the lamps read them; their name is the album's still (ROADMAP, Next revision).
+
+### Source diff
+| Source says | We built | Why different |
+|---|---|---|
+| The mock draws no start card, result or Today band | Each drawn from the play screen's parts | The human's "yes sir" to the new looks there; pictures shown before merging |
+| 20o-3: Speed Dial's band a strip of its album, Fragments' of its doodle | Strips of the radio and the cut paper | The looks they were strips of are gone |
+| The radio's plate is dark glass | The start card's and result's band keeps the game's navy, a brass line round it | Answer 139: the band is the game's colour (`e2e/today-games.e2e.ts`) |
+| The cream sheet is one colour by day and night (44b) | The same; only the backing paper darkens | As paper is (44b) |

@@ -5,9 +5,9 @@
 // (docs/milestones/M46-faster-site.md).
 import type { ReactNode } from "react";
 import { GAME, LETTER_VALUES, SUBSTRINGS, type GameRecord } from "@/platform/game";
-import { BAND as ALBUM_BAND, BandArt as AlbumBandArt } from "./album";
+import { BAND as RADIO_BAND, BandArt as RadioBandArt } from "./radio";
 import { useCountdown } from "./countdown";
-import { BAND as DOODLE_BAND, BandArt as DoodleBandArt } from "./doodle";
+import { BAND as PAPER_BAND, BandArt as PaperBandArt } from "./cut-paper";
 import { Emblem } from "./emblem";
 import { gameColour } from "./game-colour";
 import styles from "./game.module.css";
@@ -68,10 +68,10 @@ export function Banner({ date, game = GAME, page = false, children }: { date?: s
   );
 }
 
-// Each game's look as its card's band wears it (src/app/album.tsx, doodle.tsx and toy.tsx, BAND and BandArt).
+// Each game's look as its card's band wears it (src/app/radio.tsx, cut-paper.tsx and toy.tsx, BAND and BandArt).
 const BAND_LOOKS = {
-  [GAME.id]: { name: "album", band: ALBUM_BAND, Art: AlbumBandArt },
-  [SUBSTRINGS.id]: { name: "doodle", band: DOODLE_BAND, Art: DoodleBandArt },
+  [GAME.id]: { name: "radio", band: RADIO_BAND, Art: RadioBandArt },
+  [SUBSTRINGS.id]: { name: "cutpaper", band: PAPER_BAND, Art: PaperBandArt },
   [LETTER_VALUES.id]: { name: "toy", band: TOY_BAND, Art: ToyBandArt },
 };
 

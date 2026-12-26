@@ -14,7 +14,6 @@ import type { Tier } from "@/content/puzzle";
 import type { ClockAnswer, ClockState, MissedQuestion } from "@/game/clock-state";
 import { clockShareText } from "@/game/share";
 import { api, ApiError } from "@/lib/api-client";
-import { Album, Doodle, Samples, StickerRow } from "./album";
 import { albumStep, type AlbumStep } from "./album-step";
 import { GuestPeek } from "./guest-peek";
 import { Banner, BigScore, Facts, pointsText, ResetCountdown } from "./banner";
@@ -22,7 +21,7 @@ import { Countdown } from "./countdown-bar";
 import { answersText, addedText, TIER_WORD } from "./clock-text";
 import { CLOCK_STEPS, HowToPlay } from "./how-to-play";
 import { PlayFrame } from "./play-frame";
-import { Lamps, PAGE, Radio, RadioSet, station } from "./radio";
+import { Bands, Dialled, Lamps, PAGE, Radio, RadioSet, station } from "./radio";
 import { ShareResult } from "./share";
 import { errorText } from "./messages";
 import { startBody, runRoutes, type RunFamily } from "./run-routes";
@@ -156,7 +155,7 @@ export function ClockGame({
     );
   return (
     <div className={game.game}>
-      <Album step={step}>
+      <Radio step={step} sheet>
         {/* One card, as the other games' (docs/milestones/M20-design-rules-and-clean-up.md, 20n-4). */}
         <Banner date={run.date} page>
           {run.status === "not_started" ? (
@@ -173,7 +172,7 @@ export function ClockGame({
                   {/* The human, 2026-12-26: a player spent the whole clock on one question, not knowing they could move on. */}
                   <p>Stuck? Go to the next question. The clock comes with you.</p>
                 </div>
-                <Samples />
+                <Bands />
               </div>
               <button type="button" className={`${kit.primary} ${game.start}`} disabled={busy} onClick={() => void start()}>
                 Start
@@ -184,7 +183,7 @@ export function ClockGame({
             <End run={run} focus={seen} />
           )}
         </Banner>
-      </Album>
+      </Radio>
       {over && family === "guest" && <GuestPeek />}
       {error && <p role="alert">{error}</p>}
     </div>
@@ -339,10 +338,10 @@ function End({ run, focus }: { run: ClockState; focus: boolean }) {
     <>
       <div className={styles.big}>
         <BigScore points={run.points} />
-        <Doodle of="burst" />
+        <Facts facts={[answersText(run.answers.length)]} />
+        <Lamps step={albumStep(run.points)} />
       </div>
-      <Facts facts={[answersText(run.answers.length)]} />
-      <StickerRow tiers={run.answers.map((a) => a.tier)} />
+      <Dialled answers={run.answers.map((a) => ({ name: a.answer.name, tier: a.tier }))} />
       <div id="result" className={game.result}>
         <h2 ref={heading} tabIndex={-1}>
           Your answers

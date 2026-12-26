@@ -1,4 +1,5 @@
-// How far Offbeat's album page is dressed up (20o-2): one step for each threshold the run's points have reached. Read
+// How many of the radio's signal lamps a Speed Dial run has lit (docs/milestones/M44-bigger-game-screens.md, 44c; first
+// the sticker album's steps, 20o-2, whose name it keeps): one step for each threshold the run's points have reached. Read
 // from the points each time and never stored, so it cannot go down within a run, as a run's points do not.
 import { ALBUM_STEP_POINTS } from "@/config/tunables";
 

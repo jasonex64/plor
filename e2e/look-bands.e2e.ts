@@ -1,6 +1,6 @@
 // The bands of the game cards wear their games' looks (docs/milestones/M20-20o-game-looks.md, 20o-3; answers 138 to
-// 140): on Today, Offbeat's band is a strip of its sticker album and Fragments' a strip
-// of its marker doodle, and Tilt's its toy's (docs/milestones/M28-letter-values.md, 28d), marked data-look-band, in a light and a dark version by the theme's color-scheme. Only the band:
+// 140): on Today, Speed Dial's band is a strip of its radio and Fragments' a strip
+// of its cut paper (docs/milestones/M44-bigger-game-screens.md, 44d), and Tilt's its toy's (docs/milestones/M28-letter-values.md, 28d), marked data-look-band, in a light and a dark version by the theme's color-scheme. Only the band:
 // the emblem and the band's words are as they were, the card under it is Plor's own card in the theme's own colours, no
 // decoration crosses what the band says, nothing in it casts a shadow or moves, every text is at 4.5 to 1, and the
 // page asks for no look's font. Offbeat's day is the fixture's and Fragments' this file's own, as today-games.e2e.ts's.
@@ -38,14 +38,14 @@ test.afterAll(async () => {
 
 // Each game's band: its look's name and the attribute that look's decorations carry (e2e/looks.ts).
 const BANDS = [
-  { game: GAME, look: "album", mark: "data-album" },
-  { game: SUBSTRINGS, look: "doodle", mark: "data-doodle" },
+  { game: GAME, look: "radio", mark: "data-radio" },
+  { game: SUBSTRINGS, look: "cutpaper", mark: "data-cutpaper" },
   { game: LETTER_VALUES, look: "toy", mark: "data-toy" },
 ] as const;
-// The theme's slots a look's own screens set again for everything inside them (src/app/album.module.css and
-// doodle.module.css, .look): on a card they must be the page's, in the band too.
+// The theme's slots a look's own screens set again for everything inside them (src/app/radio.module.css and
+// cut-paper.module.css, .look): on a card they must be the page's, in the band too.
 const SLOTS = ["--bg", "--surface", "--text", "--ink", "--muted", "--line", "--edge", "--accent", "--on-accent", "--soft", "--soft-strong", "--danger", "--r-button", "--r-small"];
-const LOOK_FONT = /caveat|gochi|lilita/i;
+const LOOK_FONT = /lilita/i;
 
 // What a band is drawn on, and the fill behind the game's name.
 const ground = (band: Locator) =>

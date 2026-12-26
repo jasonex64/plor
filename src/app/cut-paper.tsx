@@ -1,17 +1,19 @@
 // Fragments in play, as cut paper (docs/milestones/M44-bigger-game-screens.md, 44b; the mock, docs/research/mocks/44a/
 // big-screens.html, Fragments' setup B): a sheet of blue paper with every letter of the word an odd-shaped piece of
 // coloured paper on it. The wrapper marks the screen with data-look="cutpaper" and carries the look's colours and font
-// (cut-paper.module.css); inside it the kit's pieces draw in the look's colours, as in the other looks. The start card and
-// the result still wear the marker doodle (src/app/doodle.tsx) until they are drawn in this look.
+// (cut-paper.module.css); inside it the kit's pieces draw in the look's colours, as in the other looks. Out of a run the
+// same look is a sheet of the blue paper round the game's cream card (44d): the mock drew neither the start card nor
+// the result, so both are this ticket's judgement, in the play screen's parts.
 import type { CSSProperties, ReactNode } from "react";
 import { lilitaOnePaper } from "./look-fonts";
 import styles from "./cut-paper.module.css";
 
-// The look covers the window, as the play frame inside it does.
-export function CutPaper({ children }: { children: ReactNode }) {
+// In play the look covers the window, as the play frame inside it does. sheet: out of a run, a sheet of the blue paper
+// in the page's flow round the game's card, which is a sheet of the cream (44d).
+export function CutPaper({ sheet = false, children }: { sheet?: boolean; children: ReactNode }) {
   return (
-    <div data-look="cutpaper" className={`${lilitaOnePaper.variable} ${styles.look}`}>
-      {children}
+    <div data-look="cutpaper" className={`${lilitaOnePaper.variable} ${styles.look} ${sheet ? styles.sheet : styles.cover}`}>
+      {sheet ? <div className={styles.leaf}>{children}</div> : children}
     </div>
   );
 }
@@ -116,5 +118,33 @@ export function Scraps() {
       <path style={{ "--paper": PAPER[2] } as CSSProperties} d="M46 6l24 3-2 8c-5-1-5 7 0 6l-1 9-23-3z" />
       <path style={{ "--paper": PAPER[0] } as CSSProperties} d="M88 12l14-8 12 10-5 16-18 2z" />
     </svg>
+  );
+}
+
+// On the start card, beside the rule: a word in pieces with a round's letters in the yellow, as a round ends, so the
+// rule is seen as well as read. The word is this ticket's (44d), not a day's. For the eye only.
+export function Sample() {
+  return (
+    <div data-cutpaper="sample" className={styles.sample}>
+      <Pieces word="spark" fragment="ar" bonus={null} open={false} />
+    </div>
+  );
+}
+
+// The game's band on its card on Today (src/app/banner.tsx, Band; M20 20o-3): the class that gives the band the look's
+// colours and none of the theme's slots, and its two drawings, a scrap of cut paper at each end, two of the foot's
+// (Scraps).
+export const BAND = styles.todayBand;
+
+export function BandArt() {
+  return (
+    <>
+      <svg aria-hidden="true" data-cutpaper="band-scrap" data-end="start" className={styles.bandScrap} viewBox="0 0 30 26">
+        <path style={{ "--paper": PAPER[0] } as CSSProperties} d="M2 5l22-4 3 9c5-1 5 7 0 6l2 9-24 2z" />
+      </svg>
+      <svg aria-hidden="true" data-cutpaper="band-scrap" data-end="end" className={styles.bandScrap} viewBox="0 0 30 26">
+        <path style={{ "--paper": PAPER[1] } as CSSProperties} d="M2 1l24 3-2 8c-5-1-5 7 0 6l-1 7-23-3z" />
+      </svg>
+    </>
   );
 }

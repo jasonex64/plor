@@ -463,7 +463,7 @@ label {
 }
 
 /* A game's own screens keep the look drawn for them (DECISIONS.md, 2026-11-28): outlined in their own ink, with the
-   corners each look sets (doodle, album and toy .module.css, whose own values win over these). */
+   corners each look sets (cut-paper, radio and toy .module.css, whose own values win over these). */
 :where([data-look]) {
   --r-card: 5px;
   --r-chip: var(--r-small);
