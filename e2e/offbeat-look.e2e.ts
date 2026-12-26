@@ -55,6 +55,10 @@ const redInLine = (page: Page) =>
       for (let i = 0; i < data.length; i += 4) if (data[i] > 200 && data[i + 1] < 130 && data[i + 2] < 110 && data[i + 3] > 200) red += 1;
       return red;
     });
+// The set, and whether its dial, its needle and its first band have an animation of their own: the change of station.
+const radioSet = (page: Page) => look(page).locator('[data-radio="set"]');
+const retuning = (page: Page) =>
+  radioSet(page).evaluate((el) => ['[data-radio="dial"]', '[data-radio="needle"]', "li[data-tier]"].map((part) => getComputedStyle(el.querySelector(part)!).animationName !== "none"));
 // The signal lamps that are lit.
 const lamps = (page: Page) => look(page).locator('[data-radio="lamps"] [data-on="true"]').count();
 const outcome = (page: Page) => page.getByRole("status", { name: "Last answer" });
@@ -251,6 +255,10 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await expect(page.getByRole("heading", { name: "Name a fruit", exact: true })).toBeVisible();
   expect(await step(page)).toBe("1");
   expect(await stations(page)).toEqual([]);
+  // The set changes station as the question opens: the dial is given its spin, the needle its run and the bands
+  // their flicker (the human, 2026-12-26: "an animation like chanign the channel").
+  await expect(radioSet(page)).toHaveAttribute("data-retune", "true");
+  expect(await retuning(page)).toEqual([true, true, true]);
   for (const [text, points] of [["apple", 155], ["banana", 165]] as const) {
     await say(page, text);
     await expect(page.getByText(`${points} points`, { exact: true })).toBeVisible();
@@ -269,6 +277,9 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   expect(await step(page)).toBe("2");
   expect(await lamps(page)).toBe(2);
   expect(await stations(page)).toEqual(["common", "common", "uncommon"]);
+  // A question opened by a reload changes no station.
+  await expect(radioSet(page)).not.toHaveAttribute("data-retune");
+  expect(await retuning(page)).toEqual([false, false, false]);
   await say(page, "mango");
   await expect(page.getByText("215 points", { exact: true })).toBeVisible();
   expect(await step(page)).toBe("2");
@@ -291,11 +302,18 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await say(page, "zzz qqq");
   await expect(outcome(page)).toHaveText("Not on the list");
   expect(await moving(page)).toBe(0);
-  await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
 
-  // The last question keeps the step: it never goes down in a run.
+  // The last question keeps the step: it never goes down in a run. Opened with Reduce motion still on, the set
+  // changes station with nothing moving, the line calm and still.
   await next.click();
   await expect(page.getByRole("heading", { name: "Name a color", exact: true })).toBeVisible();
+  await expect(radioSet(page)).toHaveAttribute("data-retune", "true");
+  expect(await retuning(page)).toEqual([false, false, false]);
+  expect(await moving(page)).toBe(0);
+  const calm = await line(page);
+  await page.waitForTimeout(300);
+  expect(await line(page)).toBe(calm);
+  await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
   expect(await step(page)).toBe("3");
   await say(page, "red");
   await expect(page.getByText("275 points", { exact: true })).toBeVisible();

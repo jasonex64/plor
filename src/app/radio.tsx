@@ -133,10 +133,13 @@ function paint(canvas: HTMLCanvasElement, wave: Wave, still: boolean) {
 // 8, which replaces M23's answer 41). The dial, the screen and the scale are for the eye only.
 // typed: how many times the box has changed since the last answer landed. beat: counts the outcomes, so each is
 // drawn once. heard: the last outcome, an accepted answer's tier or "static" for one refused. fresh: the station that
-// has just landed, if any.
-export function RadioSet({ stations, typed, beat, heard, fresh }: { stations: Station[]; typed: number; beat: number; heard: Tier | "static" | null; fresh: string | null }) {
+// has just landed, if any. retune: the player has just moved on to this question, so the set changes station as it
+// opens: static on the line, the dial spun once round, the needle run along the scale and back, the bands flickering
+// on (the human, 2026-12-26: "an animation like chanign the channel"; docs/milestones/M44-bigger-game-screens.md, 44d).
+export function RadioSet({ stations, typed, beat, heard, fresh, retune }: { stations: Station[]; typed: number; beat: number; heard: Tier | "static" | null; fresh: string | null; retune: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const wave = useRef<Wave>({ amp: WAVE.calm, to: WAVE.calm, hue: LIT.common, noise: 0, t: 0, frame: 0 });
+  // Changing station, the line starts as static, as tall as typing makes it.
+  const wave = useRef<Wave>({ amp: WAVE.calm, to: retune ? WAVE.typing : WAVE.calm, hue: LIT.common, noise: retune ? WAVE.static : 0, t: 0, frame: 0 });
   const redraw = useRef(() => {});
 
   // The line runs while the page shows; for a player who asks for less motion it is drawn once at each change.
@@ -152,6 +155,8 @@ export function RadioSet({ stations, typed, beat, heard, fresh }: { stations: St
       if (!line.frame) frame();
     };
     redraw.current = again;
+    // With less motion asked for, a new station opens on the calm line, not on a still of the static.
+    if (still.matches) Object.assign(line, { to: WAVE.calm, noise: 0 });
     again();
     still.addEventListener("change", again);
     addEventListener("resize", again);
@@ -190,7 +195,7 @@ export function RadioSet({ stations, typed, beat, heard, fresh }: { stations: St
   const at = tuned ? along(tuned.mhz) : 0;
   const rock = typed === 0 ? 0 : typed % 2 ? DIAL.rock : -DIAL.rock;
   return (
-    <div data-radio="set" className={styles.set}>
+    <div data-radio="set" data-retune={retune || undefined} className={retune ? `${styles.set} ${styles.retune}` : styles.set}>
       <div aria-hidden="true" className={styles.deck}>
         <i data-radio="dial" className={styles.dial} style={{ rotate: `${(at - 1 / 2) * DIAL.sweep + rock}deg` }} />
         <div className={styles.scope}>

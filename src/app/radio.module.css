@@ -492,6 +492,47 @@
   }
 }
 
+/* Changing station (radio.tsx, retune; 44d: never drawn, this ticket's judgement): as the next question opens the dial
+   spins once round, the needle runs to the scale's end and back, and the bands flicker on, all inside 0.7s, the
+   length of the static on the line. */
+.retune .dial {
+  animation: spin 0.7s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.retune .needle {
+  animation: sweep 0.7s ease-in-out;
+}
+
+.retune .band {
+  animation: flicker 0.7s steps(1, end);
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes sweep {
+  50% {
+    left: calc(100% - 3px);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  30%,
+  55% {
+    opacity: 0.35;
+  }
+
+  15%,
+  42%,
+  70% {
+    opacity: 1;
+  }
+}
+
 /* Nothing of the look moves for a player who asks for less (WCAG 2.2 2.3.3; MDN prefers-reduced-motion); the line on
    the screen is drawn once at each change (radio.tsx). */
 @media (prefers-reduced-motion: reduce) {
@@ -501,7 +542,10 @@
     transition: none;
   }
 
-  .fresh {
+  .fresh,
+  .retune .dial,
+  .retune .needle,
+  .retune .band {
     animation: none;
   }
 }

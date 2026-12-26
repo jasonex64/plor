@@ -162,6 +162,7 @@ The doodle's play screen: `substrings.module.css`'s play rules (the slips, the t
 - `npx playwright test feel controls-and-state buttons how-to-play e2e/look.e2e look-bands player-screens paused-note`: 60 passed (before the review's fixes, which touch none of what they read but the countdown, run again with `play2` above).
 - The `reviewer` agent's blocking findings are fixed (the focus ring on the card, the countdown's unread `--left`, three rows of the Source diff, tests for criteria 1, 4 and 5, numbers' origins, a DESIGN.md cite); the rest are in ROADMAP's "Next revision".
 - After answer 8 (the answers listed on their bands): `npx tsc --noEmit` and `npx eslint src/app e2e` clean; `npx playwright test offbeat-look clock.e2e`: 14 passed, 4 failed, the same four guest tests.
+- Changing station (criterion 8), on a fresh local stack: `npx tsc --noEmit` and `npx eslint src/app e2e` clean; `npx playwright test offbeat-look e2e/clock.e2e` 12 passed, 4 failed (guest). A clip: `/mnt/project-files/game-screens/speed-dial-next-question.gif`. Built after the `reviewer` agent's run, which did not read it.
 - Pictures at 1280 × 720 and 390 × 844, light and dark: `/mnt/project-files/game-screens/speed-dial-app-*.png`.
 
 ### Removes
@@ -201,6 +202,7 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 5. Today's band of each game wears the new look (`data-look-band="radio"`, `"cutpaper"`), light and dark, in the app's font, nothing in it moving or casting a shadow, no theme slot changed.
 6. Every text is at 4.5 to 1 in both versions; no decoration covers what is read or pressed; each game's screens ask for one look font, not two.
 7. The album and the doodle are gone from the code, with their fonts' declarations and Caveat Brush's file.
+8. When a player presses Next question, the radio changes station as the next question opens (the human, 2026-12-26: "wait for speed dial when u go next question si there like an animation like chanign the channel type shit"; the coordinating session read it as wanting one, not the human's own word): static on the line, the dial spun once round, the needle run to the scale's end and back, the bands flickering on, inside 0.7s. A question opened by a reload changes no station, and with Reduce motion on nothing moves and the line is calm (`e2e/offbeat-look.e2e.ts`).
 
 ### Numbers
 | Value | Used for | Origin |
@@ -211,6 +213,7 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 | Band dial 28px, scale 30 by 12px, scraps 30 by 26px, each 8 or 9px in | Today's bands | fit the 46px `game.module.css` keeps at each end |
 | A wash of white at 8% by day and black at 22% by night over the band's colour | the band's two versions | this ticket's judgement; the old bands changed their hatch between versions |
 | Lamps at 100, 175 and 250 points | the result | `ALBUM_STEP_POINTS`, as 44c |
+| 0.7s for the dial's spin, the needle's run and the bands' three flickers | changing station | this ticket's judgement: about as long as the static takes to die away (`WAVE.fade`) |
 
 ### Plan
 1. The radio out of a run (`radio.tsx`, `radio.module.css`, `clock-game.tsx`) → verify: `npx tsc --noEmit`; `npx playwright test offbeat-look e2e/clock.e2e`.
