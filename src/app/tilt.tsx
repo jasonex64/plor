@@ -10,6 +10,7 @@ import { freeMissesLeft, guessesLeft } from "@/game/letter-values-scoring";
 import { letterValuesShareText } from "@/game/share";
 import { tryKey } from "@/game/substring-try";
 import { ApiError, api } from "@/lib/api-client";
+import { LETTER_VALUES_POINTS as POINTS } from "@/config/tunables";
 import { LETTER_VALUES } from "@/platform/game";
 import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
 import { ButtonLink } from "./button-link";
@@ -167,6 +168,9 @@ export function TiltGame({
           <h2 className={styles.title}>{LETTER_VALUES.name}</h2>
           <StartBalance />
           <p>Every letter has a secret weight. Find a word that balances.</p>
+          <p>
+            Win for {POINTS.first.toLocaleString("en-US")} points. After {POINTS.freeMisses} free misses, each miss costs {POINTS.step} but shows you a letter.
+          </p>
           <button type="button" className={kit.primary} disabled={starting} onClick={() => void start()}>
             Start
           </button>
@@ -306,7 +310,12 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
   const guess = above || !last ? { word: above, total: null, running: runningTotal(above, (letter) => known(letter)?.value ?? null) } : { word: tryKey(last.word), total: last.total, running: "" };
   const compared = last && (last.total === target ? "balanced" : last.total < target ? "too low" : "too high");
   const lastSaid = last && `${last.word} weighs ${last.total}, ${compared}.`;
-  const worth = fresh.map((letter) => `${letter.toUpperCase()} is worth ${told[letter]}`).join(", ");
+  // What the last miss cost comes before what it told, so the trade is seen as one (28k); nothing earns or costs once the day is over.
+  const scoring = !over && run.points !== 0;
+  const paidNext = scoring && run.guesses.length === POINTS.freeMisses;
+  // Gone when a word is refused, which costs nothing.
+  const cost = scoring && why === null && run.guesses.length > POINTS.freeMisses ? [`−${POINTS.step} points`] : [];
+  const worth = [...cost, ...fresh.map((letter) => `${letter.toUpperCase()} is worth ${told[letter]}`)].join(", ");
   return (
     <div onClick={wakeSound} onKeyDown={wakeSound}>
       <div className={styles.top}>
@@ -383,10 +392,14 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
                   Out of guesses. Here is what every letter was worth.
                 </>
               ) : (
-                <span className="sr-only">
-                  {lastSaid}{" "}
-                  {worth}
-                </span>
+                <>
+                  <span className="sr-only">
+                    {lastSaid}{" "}
+                    {worth}
+                    {worth && paidNext && "."}
+                  </span>
+                  {paidNext && ` Now each miss costs ${POINTS.step} points but shows you a letter.`}
+                </>
               )))}
           </p>
           {over && onDone && (

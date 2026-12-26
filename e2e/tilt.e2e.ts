@@ -90,10 +90,11 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await signInAndPick(page, `tiltl${info.project.name[0]}`);
   await expect(page.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
 
-  // The start: two short sentences, and the day's word not shown yet.
+  // The start: what to do, what a win earns and what a miss costs and gives (28k), and the day's word not shown yet.
   await page.goto(LETTER_VALUES.path);
   await expect(start(page)).toBeVisible();
   await expect(game(page).getByText("Every letter has a secret weight. Find a word that balances.")).toBeVisible();
+  await expect(game(page).getByText("Win for 1,000 points. After 5 free misses, each miss costs 50 but shows you a letter.")).toBeVisible();
   await expect(page.getByText(/triangle/i)).toHaveCount(0);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
   await expectFlat(look(page));
@@ -217,6 +218,8 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
   await expect(game(page).getByText(/free miss/)).toHaveCount(0);
   await expect(game(page).getByText("15 guesses left", { exact: true })).toBeVisible();
+  // Said as the last free miss is used, before the first that costs (28k).
+  await expect(game(page).getByText("Now each miss costs 50 points but shows you a letter.")).toBeVisible();
 
   await letter(page, "z").click();
   const marks = game(page).getByRole("group", { name: "Notes for z" });
@@ -224,8 +227,14 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   await guess(page, "zqzqb");
   await expect(guesses(page)).toHaveCount(6);
   await expect(game(page).getByText("★ 950 points")).toBeVisible();
-  // Said once, kept in the list, and on the letter's key in place of the note.
-  await expect(game(page).getByRole("status")).toHaveText(/^zqzqb weighs 30, too high\. (Z is worth 5, Q is worth 9|Q is worth 9, Z is worth 5)$/);
+  await expect(game(page).getByText(/Now each miss/)).toHaveCount(0);
+  await expect(game(page).locator("p[aria-hidden=true]", { hasText: /^−50 points, (Z|Q) is worth/ })).toBeVisible();
+  await expect(game(page).getByRole("status")).toHaveText(/^zqzqb weighs 30, too high\. −50 points, (Z is worth 5, Q is worth 9|Q is worth 9, Z is worth 5)$/);
+  // A refused word costs nothing, so the cost isn't said over it.
+  await guess(page, "zzzqqqzz");
+  await expect(game(page).getByRole("status")).toHaveText("not a word");
+  await expect(game(page).getByText(/−50 points/)).toHaveCount(0);
+  // Kept in the list, and on the letter's key in place of the note.
   const kept = /^6 zqzqb revealed (Z 5|Q 9) 30\s*$/;
   await expect(guesses(page).last()).toHaveText(kept);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Z 5", { exact: true })).toBeVisible();
@@ -264,6 +273,7 @@ test("the last guess ends the run, for no points, and shows what every letter wa
   await expect(game(page).getByRole("status")).toHaveText("zqzqb weighs 30, too high. Out of guesses. Here is what every letter was worth.");
   await expect(guesses(page)).toHaveCount(20);
   await expect(game(page).getByText("★ 0 points")).toBeVisible();
+  await expect(game(page).getByText(/−50 points/)).toHaveCount(0);
   await expect(game(page).getByText(/guess(es)? left/)).toHaveCount(0);
   await expect(page.getByLabel("Your word")).toHaveCount(0);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Q 9", { exact: true })).toBeVisible();
