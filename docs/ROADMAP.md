@@ -450,7 +450,8 @@ These are non-blocking items found during work or review. Record each one here *
 - [ ] Today reads Offbeat's run twice (`TodayCards` and the banner's own `useRun`), and the card in front doesn't follow a run that ends inside the banner until the day is read again. Share one read. Found in M16 16f-2 (review, 2026-11-14).
 - [ ] Two reset timers: the banner's, and `TodayCards`' own for a Fragments-only day (`src/app/today-cards.tsx`). Found in M16 16f-2 (review).
 - [ ] On a Fragments-only day the feed's comment box stays locked: `runOver` follows Offbeat's run alone (`src/app/home.tsx`). 16f-3 and 16f-5 change what opens it. Found in M16 16f-2 (build, review).
-- [ ] The carousel's strip hides its scrollbar, so a mouse user on a narrow window has only the arrows. Found in M16 16f-2 (review).
+- [ ] Today's carousel doesn't follow a trackpad's sideways swipe: it no longer scrolls, so a mouse or trackpad has the arrows and a press on a side card (`src/app/today-cards.tsx`). Found in the peeking cards' quick fix (2026-12-26).
+- [ ] When Today is read again and another card comes to the front while the keyboard is on the old one's Play, the focus is lost (`src/app/today-cards.tsx`, `inert`). Found in the same quick fix's review (2026-12-26).
 - [ ] Today's carousel tells a screen reader nothing when an arrow changes the card: no live region, and the card's place ("2 of 3") only names its slide (`src/app/today-cards.tsx`). Found in the on-card arrows' review (2026-12-25).
 - [ ] `src/app/colors.test.ts` checks the same ratio twice for the card's text and its focus ring. Found in M16 16f-2 (review).
 - [ ] Fragments' card has no countdown to the next puzzle after a run; Offbeat's has (it needs the time to the reset in `/api/substrings`). Found in M16 16f-2 (build).

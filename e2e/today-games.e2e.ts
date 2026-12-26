@@ -1,6 +1,6 @@
 // Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2): Fragments' card before, during and after a
 // run, and the cards as a carousel at every size (the card left to play in front, arrows and keyboard, one card a day when
-// only one game has a day), each card filling the row. Fragments' day and words are this file's own, as the real list
+// only one game has a day), the ones beside it peeking in. Fragments' day and words are this file's own, as the real list
 // isn't in git (as play2.e2e.ts); its runs are put in their states in the database, as each state's screens are other
 // files' (play2.e2e.ts plays a whole day).
 import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
@@ -79,9 +79,22 @@ const fragments = (page: Page) => page.getByRole("region", { name: SUBSTRINGS.na
 const tilt = (page: Page) => page.getByRole("region", { name: LETTER_VALUES.name, exact: true });
 const previous = (page: Page) => page.getByRole("button", { name: "Previous game", exact: true });
 const next = (page: Page) => page.getByRole("button", { name: "Next game", exact: true });
-// A card's place in the carousel, "1 of 3", which its slide is named by; the slide in front is the one in view.
+// A card's place in the carousel, "1 of 3", which its slide is named by; the slide in front is the one wholly in view.
 const slide = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
-const inFront = (page: Page, name: string) => expect(slide(page, name)).toBeInViewport({ ratio: 0.99 });
+const inFront = async (page: Page, name: string) => {
+  // In the middle of the row and at rest there; the sides leave room for a card to be wholly in view before it is.
+  await expect.poll(() => slide(page, name).evaluate((el) => {
+    const [card, row] = [el, el.parentElement!].map((e) => e.getBoundingClientRect());
+    return Math.abs(card.left + card.width / 2 - row.left - row.width / 2);
+  })).toBeLessThan(0.5);
+  await expect(slide(page, name)).toBeInViewport({ ratio: 0.99 });
+};
+// A card at the side peeks in: some of it shows, and nothing in it can be used until it is in front.
+const expectPeek = async (page: Page, name: string) => {
+  await expect(slide(page, name)).toBeInViewport();
+  await expect(slide(page, name)).not.toBeInViewport({ ratio: 0.3 });
+  await expect(slide(page, name)).toHaveAttribute("inert");
+};
 const carousel = (page: Page) => page.getByRole("group", { name: "Today's games", exact: true });
 const noArrows = async (page: Page) => {
   await expect(previous(page)).toHaveCount(0);
@@ -157,8 +170,9 @@ test("on a phone Today opens on the game left to play, one card in the row, and 
   await inFront(page, "1 of 2");
   await expect(offbeat(page).getByRole("link", { name: "Play", exact: true })).toBeInViewport();
   const [front, row] = await Promise.all([slide(page, "1 of 2").boundingBox(), carousel(page).boundingBox()]);
-  expect(front!.width).toBeCloseTo(row!.width, 0);
-  await expect(fragments(page)).not.toBeInViewport();
+  // The card in front leaves 28px a side, on a phone, for a card to peek in (today-cards.module.css).
+  expect(front!.width).toBeCloseTo(row!.width - 2 * 28, 0);
+  await expectPeek(page, "2 of 2");
   await expectArrowsOnCard(page, offbeat(page));
   // The narrowest phone too, on the card with the most under its band.
   await page.setViewportSize({ width: 320, height: 640 });
@@ -181,6 +195,7 @@ test("on a phone Today opens on the game left to play, one card in the row, and 
   });
   expect(inCard).toBe(outside);
   await page.keyboard.press("Escape");
+  await previous(page).click();
 
   // Offbeat over, Fragments left to play: Fragments is in front, and Offbeat's Result is out of view.
   await finishOffbeat(page);
@@ -203,9 +218,6 @@ test("on a phone Today opens on the game left to play, one card in the row, and 
   await next(page).focus();
   await page.keyboard.press("Space");
   await inFront(page, "2 of 2");
-  // A swipe is a scroll: the place follows it.
-  await carousel(page).locator("> div").last().evaluate((el) => el.scrollTo({ left: 0, behavior: "instant" }));
-  await inFront(page, "1 of 2");
 
   // Both over, Offbeat is in front again.
   await finishFragments(await idOf("gca"));
@@ -219,7 +231,7 @@ test("on a phone Today opens on the game left to play, one card in the row, and 
 
 // The human, 2026-12-25: "we should just have one screen and then have like arrows that like do a carousel [...] having one
 // card bigger than the other two doesn't make sense".
-test("in a wider row too one card fills the row, every card is one size, and the arrows bring the others", async ({ browser }) => {
+test("in a wider row too one card is in front, every card is one size, and the arrows bring the others", async ({ browser }) => {
   await addDay();
   await addTilt();
   const page = await player(browser, "gcb", ROOMY);
@@ -230,7 +242,8 @@ test("in a wider row too one card fills the row, every card is one size, and the
     const row = (await carousel(page).boundingBox())!;
     for (const card of cards) {
       const [box, first] = [(await card.boundingBox())!, (await cards[0].boundingBox())!];
-      expect(box.width).toBeCloseTo(row.width, 0);
+      // 60px a side, on a computer, for the cards that peek in (today-cards.module.css).
+      expect(box.width).toBeCloseTo(row.width - 2 * 60, 0);
       expect(box.height).toBeCloseTo(first.height, 0);
     }
     for (const [i, card] of cards.entries()) {
@@ -241,10 +254,10 @@ test("in a wider row too one card fills the row, every card is one size, and the
       await expect(page.locator("a[class*='primary'], button[class*='primary']").filter({ visible: true })).toHaveCount(1);
       await expect(card.locator("a[class*='primary']")).toHaveText("Play");
       await expectArrowsOnCard(page, card);
-      for (const other of cards.filter((c) => c !== card)) await expect(other).not.toBeInViewport();
+      for (const other of cards.filter((c) => c !== card)) await expect(other).not.toBeInViewport({ ratio: 0.3 });
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    // Two presses in a row are two cards back, though the strip is still gliding at the second.
+    // Two presses in a row are two cards back, though the cards are still gliding at the second.
     await previous(page).click();
     await previous(page).click();
     await inFront(page, "1 of 3");
@@ -275,6 +288,130 @@ test("in a wider row too one card fills the row, every card is one size, and the
   await page.setViewportSize(PHONE);
   await inFront(page, "2 of 3");
   await expect(fragments(page).getByRole("link", { name: "Play", exact: true })).toBeInViewport();
+});
+
+// Runs what moves the cards and says how they went: each frame, how far each card's middle stands from the row's middle,
+// in card widths, until they have moved and then stood still for half a second (30 frames at 60 a second).
+async function glide(page: Page, move: () => Promise<void>): Promise<number[][]> {
+  const frames = await carousel(page).evaluateHandle((el) => {
+    const row = el.getBoundingClientRect();
+    const slides = [...el.querySelectorAll(":scope > div > [aria-roledescription='slide']")];
+    const read = () => slides.map((s) => s.getBoundingClientRect()).map((b) => (b.left + b.width / 2 - row.left - row.width / 2) / b.width);
+    const seen = [read()];
+    return {
+      still: (async () => {
+        for (let still = 0; still < 30 || seen.length < 2; ) {
+          await new Promise(requestAnimationFrame);
+          const now = read();
+          if (now.join() === seen.at(-1)!.join()) still++;
+          else {
+            seen.push(now);
+            still = 0;
+          }
+        }
+        return seen;
+      })(),
+    };
+  });
+  await move();
+  return frames.evaluate((f) => f.still);
+}
+// The cards in the middle, counted from 1, in the order they came there.
+const middles = (frames: number[][]) => frames.map((f) => f.findIndex((x) => Math.abs(x) < 0.5) + 1).filter((m, i, all) => m > 0 && m !== all[i - 1]);
+// Which way the card in the middle moved, in every frame in which it stayed the one in the middle.
+function expectOneWay(frames: number[][], way: "left" | "right") {
+  for (const [i, frame] of frames.entries()) {
+    const middle = frame.findIndex((x) => Math.abs(x) < 0.5);
+    const before = frames[i - 1]?.[middle];
+    if (before === undefined || Math.abs(before) >= 0.5) continue;
+    expect(way === "left" ? before - frame[middle] : frame[middle] - before, `card ${middle + 1} in frame ${i}`).toBeGreaterThanOrEqual(-0.001);
+  }
+}
+
+// The human, 2026-12-26: "once u get to the end on tilt, and u click right, it goes left to fragments?" and "a real carousel in
+// that u can see the next and previous options".
+test("the cards before and after peek in, and the arrows go round without end, always the way they point", { tag: "@visual" }, async ({ page }) => {
+  await addDay();
+  await addTilt();
+  await page.goto("/");
+  await signInAndPick(page, "gcw");
+  const press = (arrow: Locator, times = 1) => async () => {
+    for (let i = 0; i < times; i++) await arrow.click();
+  };
+  for (const [arrow, way, places] of [
+    [next(page), "left", [1, 2, 3, 1, 2]],
+    [previous(page), "right", [2, 1, 3, 2, 1]],
+  ] as const) {
+    for (const [i, from] of places.slice(0, -1).entries()) {
+      await inFront(page, `${from} of 3`);
+      const [after, before] = [(from % 3) + 1, ((from + 1) % 3) + 1];
+      await expectPeek(page, `${after} of 3`);
+      await expectPeek(page, `${before} of 3`);
+      const middle = (await slide(page, `${from} of 3`).boundingBox())!;
+      expect((await slide(page, `${after} of 3`).boundingBox())!.x).toBeGreaterThan(middle.x);
+      expect((await slide(page, `${before} of 3`).boundingBox())!.x).toBeLessThan(middle.x);
+      const frames = await glide(page, press(arrow));
+      expect(frames.length).toBeGreaterThan(3);
+      expect(middles(frames), `${way} from ${from}`).toEqual([from, places[i + 1]]);
+      expectOneWay(frames, way);
+    }
+  }
+  // Two quick presses over the end keep going the same way, and end two cards on.
+  for (const [arrow, way, order] of [[previous(page), "right", [1, 3, 2]], [next(page), "left", [2, 3, 1]]] as const) {
+    const frames = await glide(page, press(arrow, 2));
+    expect(middles(frames)).toEqual(order);
+    expectOneWay(frames, way);
+  }
+  // A press on a card at the side brings it to the front, and opens nothing in it.
+  const row = (await carousel(page).boundingBox())!;
+  await page.mouse.click(row.x + row.width - 6, row.y + row.height / 2);
+  await inFront(page, "2 of 3");
+  await page.mouse.click(row.x + 6, row.y + row.height / 2);
+  await inFront(page, "1 of 3");
+  await expect(page).toHaveURL(/\/$/);
+  // With less motion asked for, the next card is simply there.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(middles(await glide(page, press(previous(page))))).toEqual([1, 3]);
+  expect(await glide(page, press(next(page)))).toHaveLength(2);
+  await inFront(page, "1 of 3");
+});
+
+test("a finger's swipe moves the cards with it, round the ends too, and a short one or a scroll of the page doesn't", async ({ browser }) => {
+  await addDay();
+  await addTilt();
+  const context = await browser.newContext({ viewport: PHONE, hasTouch: true });
+  contexts.push(context);
+  const page = await context.newPage();
+  await page.goto("/");
+  await signInAndPick(page, "gct");
+  await inFront(page, "1 of 3");
+  // Real touches, which the browser itself sorts into swipes and scrolls.
+  const touch = await context.newCDPSession(page);
+  const drag = async (dx: number, dy: number, held = async () => {}) => {
+    const box = (await slide(page, "1 of 3").locator("..").boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 10; i++) await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + (dx * i) / 10, y: y + (dy * i) / 10 }] });
+    await held();
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const rest = (await slide(page, "1 of 3").boundingBox())!;
+  await drag(120, 0, async () => {
+    // The card is under the finger while it is held.
+    await expect.poll(async () => (await slide(page, "1 of 3").boundingBox())!.x - rest.x).toBeGreaterThan(100);
+  });
+  await inFront(page, "3 of 3");
+  await drag(-120, 0);
+  await inFront(page, "1 of 3");
+  await drag(-120, 0);
+  await inFront(page, "2 of 3");
+  expect(middles(await glide(page, () => drag(-30, 0)))).toEqual([2]);
+  await inFront(page, "2 of 3");
+  // A window too short for the page, so it has somewhere to scroll to.
+  await page.setViewportSize({ width: 390, height: 500 });
+  await drag(-80, -160);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
+  await expect(slide(page, "2 of 3")).not.toHaveAttribute("inert");
 });
 
 test("signed out, the front page's three tiles are one size at every width", async ({ browser }) => {
@@ -312,6 +449,7 @@ test("Fragments' card has Play before the run, Continue during it, and the score
   await expect(card.getByRole("button", { name: "How to play" })).toBeVisible();
   await expect(card.getByRole("link", { name: "Play", exact: true })).toHaveAttribute("href", SUBSTRINGS.path);
 
+  await next(page).click();
   await card.getByRole("link", { name: "Play", exact: true }).click();
   await expect(page).toHaveURL(/\/play2$/);
   await page.getByRole("button", { name: "Start", exact: true }).click();

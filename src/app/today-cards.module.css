@@ -1,12 +1,32 @@
-/* Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2): one card at a time in a scrolling strip, filling
-   the row at every size, with a big arrow at each side of the card itself (the human, 2026-12-25: "we should just have one
-   screen and then have like arrows that like do a carousel"; "should just be the card, and the arrow should be large and
-   somewhere on the on the card itself"). --arrow and --arrow-edge, an arrow's width and its gap from the card's edge, are
-   Claude's choice, so both fit beside Play on a 390px phone. */
+/* Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2): one card in the middle, the ones before and after
+   it peeking in at the sides, with a big arrow at each side of the card itself (the human's words: today-cards.tsx). --arrow
+   and --arrow-edge, an arrow's width and its gap from the card's edge, are Claude's choice, so both fit beside Play on a 390px
+   phone; so are --peek and --gap, how much of a card shows at the side and the space before it. On a phone the row runs out to
+   the screen's edges, over the page's 16px gutter. */
 .cards {
   --arrow: 56px;
   --arrow-edge: 8px;
+  --peek: 20px;
+  --gap: 8px;
+  --side: calc(var(--peek) + var(--gap));
   position: relative;
+  margin-inline: -16px;
+}
+
+/* The narrowest phones: less of the side cards, so Play still fits between the arrows. */
+@media (max-width: 359px) {
+  .cards {
+    --peek: 12px;
+    --gap: 6px;
+  }
+}
+
+@media (min-width: 768px) {
+  .cards {
+    --peek: 48px;
+    --gap: 12px;
+    margin-inline: 0;
+  }
 }
 
 /* The arrows stay put, halfway down the card, while the cards slide under them. */
@@ -29,37 +49,61 @@
 }
 
 .previous {
-  left: var(--arrow-edge);
+  left: calc(var(--side) + var(--arrow-edge));
 }
 
 .next {
-  right: var(--arrow-edge);
+  right: calc(var(--side) + var(--arrow-edge));
 }
 
-/* Position: relative, so a card's offsetLeft counts from the strip (today-cards.tsx). The arrows and the keyboard scroll it,
-   smoothly unless the player asks for less motion. */
+/* How far round the ring of cards the strip stands, in cards (today-cards.tsx). A number the browser knows as one, so it can
+   glide to a new one from wherever it is. */
+@property --at {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Every card in one grid cell, so they are one height. Only the sides are cut, so a card keeps its shadow. A finger's sideways
+   move is the strip's, an up and down one the page's. The glide's time is Claude's choice. */
 .strip {
-  position: relative;
-  display: flex;
-  /* Between the cards, the gap between Today's sections (today.module.css, .today). */
-  gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
+  display: grid;
+  padding-inline: var(--side);
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+  transition: --at 400ms ease;
+}
+
+.strip[data-held] {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .strip {
-    scroll-behavior: auto;
+    transition: none;
   }
 }
 
+/* --off: how many cards to the right of the middle this one stands, after whole rounds of the ring: with three, more than -1.5
+   and up to 1.5, so a card changes sides only while it is out of view. A card at the side is fainter, as it isn't the one to
+   play (Claude's choice). */
 .slide {
+  --off: calc(var(--count) / 2 - mod(var(--count) / 2 - (var(--card) - var(--at)), var(--count)));
+  grid-area: 1 / 1;
   display: flex;
-  flex: 0 0 100%;
   min-width: 0;
-  scroll-snap-align: start;
+  cursor: auto;
+  opacity: calc(1 - 0.5 * min(1, max(var(--off), -1 * var(--off))));
+  transform: translateX(calc(var(--off) * (100% + var(--gap))));
+}
+
+/* mod() is newer (Chrome 125) than the oldest browsers Next.js builds for (Chrome 111): there, only the card in front shows
+   and the arrows change it with no glide. */
+@supports not (width: mod(3px, 2px)) {
+  .slide[inert] {
+    visibility: hidden;
+  }
 }
 
 /* What is under the band keeps clear of the arrows, wrapping between them on a narrow phone. How to play's dialog, which
