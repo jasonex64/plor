@@ -6,7 +6,7 @@ import { Pool } from "pg";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, openCard, signInAndPick, playToEnd } from "./players";
+import { RUN, openCard, signInAndPick, playToEnd, groupOption } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const ROUNDS = ["zx", "zy", "zqp", "zrs", "ztv", "zwu", "zkl"];
@@ -78,8 +78,8 @@ test("a button beside a field stands as tall as the field, raised or flat", asyn
   await groups.getByLabel("New group's name").fill("Row Club");
   await groups.getByRole("button", { name: "Create group" }).click();
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
-  const group = page.getByRole("region", { name: "Group" });
-  await openCard(page, "Group");
+  await groupOption(page, "Rename group");
+  const group = page.getByRole("dialog", { name: "Rename group" });
   await sameRow(group.getByLabel("Group name"), group.getByRole("button", { name: "Rename" }));
 
   await page.goto("/friends");

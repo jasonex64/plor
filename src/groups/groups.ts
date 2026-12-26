@@ -9,8 +9,8 @@ import { log } from "@/lib/log";
 import { STATUS } from "@/lib/status";
 
 export type GroupSummary = { id: string; name: string };
-// A group in the player's own list: starred marks their one default group (M24 24a).
-export type ListedGroup = GroupSummary & { starred: boolean };
+// A group in the player's own list: starred marks their one default group (M24 24a); members is how many are in it (M42).
+export type ListedGroup = GroupSummary & { starred: boolean; members: number };
 // A member as the others see them (G3): the ID identifies them (the creator removes by it), and the name shown is the
 // display name if set (M07 7a).
 export type Member = FriendWithId & { creator: boolean };
@@ -47,7 +47,8 @@ export async function createGroup(db: Db, userId: string, name: string): Promise
 
 export async function listGroups(db: Db, userId: string): Promise<ListedGroup[]> {
   const { rows } = await db.query<ListedGroup>(
-    `select g.id, g.name, m.starred from private.group_member m join private.player_group g on g.id = m.group_id
+    `select g.id, g.name, m.starred, (select count(*)::int from private.group_member all_in where all_in.group_id = g.id) as members
+     from private.group_member m join private.player_group g on g.id = m.group_id
      where m.user_id = $1 order by lower(g.name), g.id`,
     [userId],
   );

@@ -14,6 +14,7 @@ import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { GAME, GAMES, LETTER_VALUES, OVERALL } from "@/platform/game";
 import { Placed } from "./place-badge";
+import { Dropdown } from "./dropdown";
 import { FrameArt, framed } from "./frame";
 import { PlayerAvatar, PlayerName } from "./player-link";
 import kit from "./kit.module.css";
@@ -281,18 +282,13 @@ export function LeaderboardCard() {
         ))}
       </div>
       <GameSwitch value={game} onChange={(id) => choose({ game: id })} />
-      <label className={`${styles.board} ${kit.select}`}>
-        {/* Named for screen readers; mockup 3 shows the picker alone. */}
-        <span className="sr-only">Board</span>
-        <select value={group ?? ""} onChange={(e) => choose({ group: e.target.value === "" ? null : e.target.value })}>
-          <option value="">Friends</option>
-          {groups.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {/* Named for screen readers; mockup 3 shows the picker alone. "" is the friends board: a group's ID is never empty. */}
+      <Dropdown
+        label="Board"
+        value={group ?? ""}
+        choices={[{ value: "", name: "Friends" }, ...groups.map((g) => ({ value: g.id, name: g.name }))]}
+        onPick={(value) => choose({ group: value === "" ? null : value })}
+      />
       <section aria-label={label}>
         {today && <TodayStandings board={today} game={game} average={false} />}
         {day && <Entries entries={day.entries} places={game === OVERALL.id} />}

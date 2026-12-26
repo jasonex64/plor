@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plor group page mock</title>
+<meta name="claude:search" content="A working mock of a word game site's group page and its own drop-down menus. Switch between the page as it is now and two new layouts, in three colour themes; every drop-down opens, switches groups and works from the keyboard. The groups and scores are made up.">
+<style>/*CSS*/</style></head><body>
+<div class="ctl"><div class="switch" id="look" role="radiogroup" aria-label="Layout" style="--choices:3"></div><div class="switch t" id="theme" role="radiogroup" aria-label="Theme" style="--choices:3"></div></div>
+<main class="wrap" style="max-width:1080px"><p class="say" id="say"></p>
+<div class="col" id="page"></div>
+<div class="col" id="side">
+<section class="card" aria-label="Leaderboard"><div class="head"><h2>Leaderboard</h2><span class="chip">Fri 25 Dec</span></div><div id="d-board"></div><ol class="rows" id="mini"></ol><p class="say">Today's board picker, with the same drop-down.</p></section>
+<section class="crayon" aria-label="Biggest Fan settings"><h3>Biggest Fan's lobby</h3><div><span class="l">Timer</span><div id="d-timer"></div></div><div><span class="l">Round 2</span><div id="d-round"></div></div></section>
+<p class="say">Same menu, drawn in the live game's own marker style. Groups, people and scores here are made up.</p>
+</div></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog><div class="toast" id="toast" role="status" hidden></div>
+<script>/*JS*/</script></body></html>

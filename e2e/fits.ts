@@ -1,11 +1,11 @@
 // What a page's controls and width are held to, shared by calm.e2e.ts and the admin's tests.
 import { expect, type Page } from "@playwright/test";
 
-// Buttons, links drawn as buttons (button-link.tsx, or the main action's), text fields and selects under 44px tall,
+// Buttons, links drawn as buttons (button-link.tsx, or the main action's), and text fields under 44px tall,
 // counting a raised button's edge below its face: a 40px face on a 4px edge is 44px in all (M20 answer 11).
 export const short = (page: Page) =>
   page.evaluate(() => {
-    const controls = [...document.querySelectorAll("button, a, input, select")].filter((el) => {
+    const controls = [...document.querySelectorAll("button, a, input")].filter((el) => {
       if (el.getClientRects().length === 0) return false;
       if (el.tagName === "A") return /button|primary/.test(String(el.className));
       if (el.tagName === "INPUT") return !["checkbox", "radio", "hidden"].includes((el as HTMLInputElement).type);

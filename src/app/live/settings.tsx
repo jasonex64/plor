@@ -7,6 +7,7 @@ import { useState } from "react";
 import { FAVORITES_STACK_PAY } from "@/config/tunables";
 import type { Objective } from "@/live/favorites/rules";
 import type { Settings } from "@/live/favorites/state";
+import { Dropdown } from "../dropdown";
 import { Outline } from "./crayon";
 import { SHEET } from "./crayon-lines";
 import { KINDS, c } from "./match-parts";
@@ -72,19 +73,18 @@ export function HostSettings({ settings, hosting, onChange }: { settings: Settin
       {NAMES.map((name) => {
         const words = WORDS[name].choices as Record<string, string>;
         return (
-          <label key={name} className={styles.label}>
-            {WORDS[name].label}
+          <div key={name} className={styles.label}>
+            <span aria-hidden="true">{WORDS[name].label}</span>
             <span className={c("field", "rough")}>
               <Outline fill={SHEET} />
-              <select value={now[name]} onChange={(event) => void set(name, event.target.value)}>
-                {Object.keys(words).map((choice) => (
-                  <option key={choice} value={choice}>
-                    {words[choice]}
-                  </option>
-                ))}
-              </select>
+              <Dropdown
+                label={WORDS[name].label}
+                value={now[name] as string}
+                choices={Object.keys(words).map((choice) => ({ value: choice, name: words[choice] }))}
+                onPick={(value) => void set(name, value)}
+              />
             </span>
-          </label>
+          </div>
         );
       })}
       <p className={styles.note} role="status">

@@ -182,7 +182,6 @@ function PhoneMenu({ page, counts }: { page: AdminPage; counts: Counts | null })
           <Icon name={page} /> {NAMES[page]}
           {current && counts && <Count n={current.count(counts)} />}
         </span>
-        <span aria-hidden="true">▾</span>
         <span className="sr-only"> (admin pages)</span>
       </button>
       {open && (

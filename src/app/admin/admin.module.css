@@ -92,6 +92,18 @@
   font-weight: 700;
 }
 
+.menuButton::after {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: var(--chevron) center / contain no-repeat;
+}
+
+.menuButton[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
 .menuButton span:first-child {
   display: inline-flex;
   align-items: center;
