@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Planted new layout mock</title>
+<meta name="claude:search" content="A clickable layout mock for Planted, a party word game where players sneak a code word into a newspaper clipping. Four screens: lobby, write, guess and review, with 1930s rubber hose desk tools as the player pictures on a green cutting mat. Similar to a word smuggling or spot-the-impostor-word game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Abril;src:url(../../../../src/app/fonts/AbrilFatface-latin.woff2)}
+@font-face{font-family:AntonP;src:url(../../../../src/app/fonts/Anton-latin.woff2)}
+@font-face{font-family:BitterP;src:url(../../../../src/app/fonts/Bitter-latin.woff2);font-weight:100 900}
+@font-face{font-family:Pen;src:url(../../../../src/app/fonts/PermanentMarker-latin.woff2)}
+@font-face{font-family:Elite;src:url(../../../../src/app/fonts/SpecialElite-latin.woff2)}
+:root{color-scheme:light;--mat:#1f6a59;--deep:#164d41;--paper:#efe7d3;--strip:#fffdf6;--ink:#1c1a16;--faded:#5c564a;--red:#d3202f;--tape:rgba(255,233,140,.88);--marker:#ffe14d;
+--head:Abril,Georgia,serif;--body:BitterP,Rockwell,serif;--type:Elite,"Courier New",monospace;--pen:Pen,cursive;--block:AntonP,Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;color:var(--ink);font:400 16px/1.5 var(--body);background:var(--mat);overflow:hidden}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}li{list-style:none}img{display:block}
+:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+/* the mock's own switch, not part of the game */
+nav{flex:none;display:flex;align-items:center;gap:4px;padding:4px 12px;background:#111;color:#bbb;font:14px/1 system-ui,sans-serif;overflow-x:auto}
+nav button{padding:0 12px;min-height:36px;border-radius:6px;flex:none}nav button[aria-pressed=true]{background:#fff;color:#111}
+/* the room */
+.top{flex:none;display:flex;align-items:center;gap:14px;padding:8px 24px;background:var(--deep);color:#fff;min-height:60px}
+.ransom{display:inline-flex;gap:.06em;font-size:22px;line-height:1}
+.ransom i{font-style:normal;padding:.1em .2em .06em;box-shadow:0 2px 0 rgba(0,0,0,.28);text-transform:uppercase}
+.where{font:15px/1.2 var(--pen)}
+.clock{margin:0 auto;display:flex;align-items:center;gap:8px;font:30px/1 var(--block);color:var(--marker);font-variant-numeric:tabular-nums}
+.clock img{height:42px}.low .clock{color:#ff9c94}
+.tools{display:flex;gap:8px;align-items:center;font:14px/1 var(--type)}
+.tools button{background:var(--strip);color:var(--ink);padding:3px 12px 0;min-height:36px;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.desk{flex:1;min-height:0;overflow-y:auto;position:relative;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:40px 40px}
+.grid{position:relative;max-width:1240px;min-height:100%;margin:0 auto;padding:16px 32px 34px;display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:34px;align-items:center}
+.prop{position:absolute;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+/* clipping */
+.cw{position:relative;filter:drop-shadow(0 5px 0 rgba(0,0,0,.28));z-index:1}
+.clip{background:var(--paper);padding:16px 30px 18px;clip-path:polygon(0 .6%,6% 0,31% .5%,62% 0,100% .6%,99.4% 34%,100% 71%,99.4% 100%,70% 99.5%,38% 100%,8% 99.5%,.4% 100%,0 64%,.6% 30%)}
+.mast{display:flex;justify-content:space-between;font:13px/1.2 var(--type);color:var(--faded);border-bottom:3px double var(--ink);padding-bottom:5px;margin-bottom:10px}
+.clip h2{font:400 clamp(25px,3vw,38px)/1.05 var(--head);text-wrap:balance;margin-bottom:10px}
+.clip p{font-size:16.5px;line-height:1.55}
+.strip{position:relative;background:var(--strip);font:18px/1.75 var(--type);padding:12px 16px 8px;margin:15px -10px 14px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.strip::before,.strip::after{content:"";position:absolute;width:52px;height:17px;background:var(--tape);top:-9px}
+.strip::before{left:20px;rotate:-5deg}.strip::after{right:20px;rotate:4deg}
+.by{display:flex;align-items:center;gap:10px;margin-bottom:4px;font:16px/1 var(--pen)}
+.foot{display:flex;gap:8px;margin-left:auto}
+.empty{display:flex;align-items:center;gap:12px;background:repeating-linear-gradient(-45deg,#fffdf6 0 10px,#f3eee0 10px 20px);font-size:16px;padding:10px 14px}
+.type{position:relative;font:19px/1.7 var(--type)}
+.type div,.type textarea{display:block;width:100%;min-height:66px;margin:0;padding:0;border:0;font:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.type div{color:transparent}.type mark{background:var(--marker);color:transparent}
+.type textarea{position:absolute;inset:0;height:100%;background:none;resize:none;outline:0;overflow:hidden}
+.mine{outline:3px solid var(--marker)}
+/* a player's picture */
+.face{position:relative;display:inline-block;flex:none;width:var(--s);height:var(--s);overflow:hidden;border:2px solid #fffdf6;box-shadow:0 1px 0 rgba(0,0,0,.4);background:var(--h);vertical-align:middle}
+.face img{position:absolute;max-width:none}
+/* the working side */
+.side{background:var(--strip);padding:22px;box-shadow:0 5px 0 rgba(0,0,0,.28);display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+.side h3{font:400 25px/1.1 var(--head);text-wrap:balance}
+.lead{display:flex;align-items:center;gap:12px}.lead img{height:58px}
+.words{display:grid;gap:10px}
+.word{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:4px 14px 0;background:var(--paper);border:2px solid var(--ink);font:20px/1 var(--type)}
+.word small{font:14px/1 var(--type);color:var(--faded)}
+.word[aria-pressed=true]{background:var(--marker);box-shadow:0 3px 0 var(--ink);rotate:-1deg}.word[aria-pressed=true] small{color:var(--ink)}
+.go{font:21px/1 var(--block);letter-spacing:.03em;background:var(--red);color:#fff;min-height:54px;padding:2px 22px 0;box-shadow:0 4px 0 rgba(0,0,0,.35);white-space:nowrap}
+.go:disabled{background:#8d887b;box-shadow:none;cursor:default}
+.note{font:14.5px/1.45 var(--type);color:var(--faded)}
+.rival{display:flex;gap:12px;align-items:center;font-size:15.5px;line-height:1.4;border-top:2px dashed #cfc6b0;padding-top:14px}
+.pick{display:flex;gap:14px;align-items:center;font:15px/1.2 var(--type)}
+.pick b{display:block;font:400 24px/1.25 var(--type);margin-top:4px}
+.pick b span{border:3px solid var(--red);border-radius:50%;padding:3px 12px 0;margin-left:-6px}.pick b em{font-style:normal;color:#8d887b}
+.w{border-radius:4px;padding:3px 3px 0;margin:0 -3px;border:2.5px solid transparent;line-height:1.3}
+button.w:hover{background:var(--marker)}.w[aria-pressed=true]{border-color:var(--red);border-radius:50%;background:none}
+.tag{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:2px 11px 0;border:2px solid var(--ink);background:var(--paper);font:14.5px/1 var(--type)}
+.tag img{height:24px;margin-top:-2px}.tag[aria-pressed=true]{background:var(--ink);color:#fff}.tag.kudo[aria-pressed=true]{background:var(--marker);color:var(--ink)}
+/* the staff, standing along the edge of the desk */
+.staff{position:relative;z-index:4;flex:none;background:var(--deep);border-top:6px solid #103a31;padding:0 24px 8px}
+.staff ul{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.staff li{position:relative;display:grid;justify-items:center;color:#fff;font:15px/1 var(--pen)}
+.staff .body{height:92px;margin-top:-20px;filter:drop-shadow(0 0 1.5px #fffdf6) drop-shadow(0 0 1px #fffdf6)}
+.staff .face{display:none}
+.staff p{display:flex;gap:7px;align-items:baseline;margin-top:5px;white-space:nowrap}.staff b{font:400 20px/1 var(--block);color:var(--marker)}
+.state{white-space:nowrap;position:absolute;top:-14px;z-index:1;left:calc(50% + 26px);background:var(--strip);color:var(--ink);padding:4px 7px 1px;font:14px/1 var(--type);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.idle .body{opacity:.45}
+/* review */
+.big .strip{font-size:clamp(19px,2.1vw,26px);line-height:2.7;padding:16px 20px 12px;margin-bottom:6px}
+.rw{position:relative;display:inline-block;line-height:1.3;padding:2px 3px 0}.rw.lit{background:var(--marker)}
+.rw.no{background:linear-gradient(var(--red),var(--red)) no-repeat 0 52%/100% 3px}
+.rw.yes{background:var(--red);color:#fff;font-family:var(--block);padding:3px 9px 1px;rotate:-2deg}
+.on{position:absolute;bottom:calc(100% + 1px);left:50%;translate:-50% 0;display:flex;gap:2px}
+.star{display:flex;align-items:flex-end;gap:16px}.star>img{height:210px;margin:-76px 0 -4px -4px;filter:drop-shadow(0 0 2px #fffdf6) drop-shadow(0 0 1px #fffdf6)}
+.star h3{padding-bottom:10px}
+.tally{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:2px dashed #cfc6b0;font:16px/1.2 var(--type)}
+.tally span{display:flex;gap:4px;flex-wrap:wrap}.tally strong{font:400 20px/1 var(--block);color:var(--red)}
+.stamp{display:inline-block;align-self:flex-start;border:4px solid var(--red);color:var(--red);font:26px/1 var(--block);padding:7px 12px 4px;rotate:-4deg}
+/* lobby: the front page */
+.front .mast{display:block;text-align:center;font:400 clamp(34px,5vw,62px)/1 var(--head);color:var(--ink);padding-bottom:8px}
+.photo{background:#ddd3bb radial-gradient(rgba(28,26,22,.13) 1.3px,transparent 1.5px) 0 0/8px 8px;border:3px solid var(--ink);padding:26px 10px 0;display:grid;grid-template-columns:repeat(8,1fr);align-items:end;gap:4px}
+.photo li{display:grid;justify-items:center;align-content:end}.photo img{height:clamp(100px,11vw,144px);max-width:none}
+.names{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;text-align:center;font:16px/1 var(--pen);margin:9px 0 14px;padding:0 10px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:12px;font-size:15px;line-height:1.45}
+.how b{display:block;font:400 20px/1.15 var(--head);margin-bottom:3px}
+.code{display:flex;align-items:center;justify-content:space-between;gap:10px}.code .ransom{font-size:44px}
+.seg{display:flex;gap:4px;margin-top:6px}.seg button{flex:1;min-height:42px;padding-top:3px;border:2px solid var(--ink);background:var(--paper);font:15px/1 var(--type)}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.quiet{min-height:44px;font:16px/1 var(--type);border:2px solid var(--ink);padding:3px 14px 0}
+@media(max-width:860px){
+ .top{padding:6px 12px;gap:10px;min-height:52px}.top .ransom{display:none}.clock{margin:0 0 0 auto;font-size:26px}.clock img{height:34px}.tools .hide{display:none}
+ .lobby .top .ransom{display:inline-flex}
+ .staff{order:-1;border:0;padding:0 8px 7px}.top{order:-2}nav{order:-3}
+ .staff .body{display:none}.staff .face{display:block;--s:36px}.staff p{display:block;margin-top:4px}.staff p span{display:none}.staff b{font-size:16px}.staff ul{gap:2px}
+ .state{top:-5px;left:calc(50% + 5px);padding:2px 3px 1px;font-size:13px}.state.txt{display:none}
+ .grid{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:14px 12px 20px;max-width:640px;min-height:0}
+ .prop{display:none}.clip{padding:16px 18px 18px}
+ .bar{position:sticky;bottom:-1px;margin:14px -12px -20px;padding:12px;gap:10px;box-shadow:0 -4px 0 rgba(0,0,0,.25);z-index:3}
+ .bar .lead,.bar .rival,.bar .long{display:none}
+ .bar .words{grid-template-columns:repeat(3,1fr);gap:6px}.word{flex-direction:column;justify-content:center;gap:4px;font-size:17px;padding:5px 4px 0}.word small{font-size:13px}
+ .picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick{gap:8px;font-size:0}.pick b{font-size:17px;margin:0}.pick .face{--s:36px!important}
+ .photo,.names{grid-template-columns:repeat(4,1fr)}.photo{padding-top:12px;row-gap:8px}.photo img{height:104px}.names{display:none}.photo{margin-bottom:14px}.photo li::after{content:attr(data-n);font:14px/1 var(--pen);padding:6px 0 7px}
+ .how{grid-template-columns:1fr;gap:10px}.lobby .side{margin-top:14px}.lobby .grid{padding-bottom:84px}.lobby .go{position:fixed;left:12px;right:12px;bottom:12px;z-index:5}
+ .star>img{height:130px;margin-top:-30px}.review .side{margin-top:16px}.big .strip{font-size:19px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .staff .busy .body{animation:bob .9s steps(2) infinite;transform-origin:50% 100%}@keyframes bob{50%{transform:rotate(3deg) scaleY(.97)}}
+ .hop .body{animation:hop .35s ease-out 3}@keyframes hop{50%{transform:translateY(-16px)}}
+ .slam{animation:slam .22s cubic-bezier(.3,1.6,.5,1)}@keyframes slam{from{scale:2.2;opacity:0}}
+}
+</style></head><body>
+<nav aria-label="Mock screens"><span>Mock:</span><button data-go="lobby">Lobby</button><button data-go="write">Write</button><button data-go="guess">Guess</button><button data-go="review">Review</button></nav>
+<header class="top" id="top"></header>
+<main class="desk" id="desk"></main>
+<footer class="staff" id="staff"></footer>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// name, picture, paper colour, score, the picture's size and where its face is (centre x, y and how much to show)
+const P=[["You","pencil","#8ccdf7",11,350,694,151,225,350],["Priya","scissors","#ff9a85",14,320,766,160,275,300],["Otis","mug","#9be08f",9,399,710,190,330,420],["Mabel","glue","#ffb0cf",12,443,669,220,285,380],["Hank","tape","#ffb561",6,379,601,190,225,370],["Juno","ink","#cdb0ff",10,394,569,190,215,400],["Walt","stapler","#7fe3d4",7,368,626,178,185,370],["Bea","notepad","#ffe14d",8,323,575,160,185,345]];
+const face=(p,s,c="")=>{const[n,a,h,,W,H,x,y,z]=P[p];return`<span class="face ${c}" style="--s:${s}px;--h:${h}"><img alt="${n}" src="../../../../public/planted/${a}.webp" style="width:${W/z*100}%;left:${(.5-x/z)*100}%;top:${(.5-y/z)*100}%"></span>`};
+const K=["background:#efe7d3;color:#1c1a16;font-family:var(--head)","background:#1c1a16;color:#fff;font-family:var(--block)","background:#ffe14d;color:#1c1a16;font:italic 800 1em/1 var(--body);text-transform:none","background:#fff;color:#1c1a16;font-family:var(--type)","background:#d3202f;color:#fff;font-family:var(--block)"];
+const ransom=(t,o)=>`<span class="ransom" role="img" aria-label="${t}">${[...t].map((c,i)=>`<i style="${K[o[i]]};rotate:${[-4,3,-2,4,-3,2,-4][i]}deg">${c}</i>`).join("")}</span>`;
+const logo=ransom("PLaNTED",[1,1,2,0,4,4,1]);
+const S={screen:"write",pick:1,text:"A pigeon with a tiny suitcase was first in line.",marks:{},call:{},kudo:null,write:75,guess:25,beat:0};
+let timers=[];
+const G=[[2,"A lone trombone played by the gate while children chased a runaway goat."],[4,"One gourd shaped like a pelican took the ribbon for strangest vegetable."]];
+const WORDS=[["garden",1],["pigeon",2],["glittery",3]];
+const scribble='<svg width="44" height="12" viewBox="0 0 74 16" aria-label="writing"><path d="M2 9Q6 1 10 9T18 9T26 9T34 9T42 9T50 9T58 9T66 9T72 8" fill="none" stroke="#1c1a16" stroke-width="3"/></svg>';
+const tick='<svg width="13" height="12" viewBox="0 0 13 12" role="img" aria-label="done"><path d="M1.5 6.5L5 10L11.5 1.5" fill="none" stroke="#1f6a59" stroke-width="3"/></svg>';
+const clip=(head,body,l,r)=>`<div class="cw"><article class="clip"><div class="mast"><span>${l||"The Plor Post"}</span><span>${r||"Late edition"}</span></div><h2>${head}</h2>${body}</article></div>`;
+function top_(where,clock){$("#top").innerHTML=`${logo}<span class="where">${where}</span>${clock?`<span class="clock"><img src="../../../../public/planted/prop-clock.webp" alt="">${clock}</span>`:'<span class="clock"></span>'}<div class="tools"><span class="hide">KVTR</span><button class="hide">Leave</button><button>Chat</button></div>`}
+// st: per player [note, class]
+function staff(st){$("#staff").hidden=!st;if(st)$("#staff").innerHTML=`<ul>${P.map((p,i)=>`<li class="${st[i]?.[1]||""}">${st[i]?.[0]?`<span class="state ${st[i][2]||""}">${st[i][0]}</span>`:""}<img class="body" src="../../../../public/planted/${p[1]}.webp" alt="">${face(i,36)}<p><span>${p[0]}</span><b>${p[3]+(st[i]?.[3]||0)}</b></p></li>`).join("")}</ul>`}
+const V={
+lobby(){top_("the lobby");staff(null);
+ const seg=(k,v)=>`<div class="seg">${v.map(x=>`<button data-set="${k}" data-v="${x}" aria-pressed="${S[k]===x}">${x}</button>`).join("")}</div>`;
+ $("#desk").innerHTML=`<div class="grid"><img class="prop" src="../../../../public/planted/prop-gluepot.webp" alt="" style="height:150px;left:-46px;bottom:26px"><div class="cw front"><article class="clip"><div class="mast">The Plor Post</div><ul class="photo">${P.map(p=>`<li data-n="${p[0]}"><img src="../../../../public/planted/${p[1]}.webp" alt="${p[0]}"></li>`).join("")}</ul><div class="names">${P.map(p=>`<span>${p[0]}</span>`).join("")}</div><h2>Someone here is sneaking words into the news</h2><div class="how"><div><b>Plant</b>Write one sentence for a news story and hide your secret word in it.</div><div><b>Spot</b>Read everyone else's and circle the word you think was planted.</div><div><b>Score</b>Fool people, catch people. Weirder words pay more.</div></div></article></div>
+ <section class="side"><div class="code">${ransom("KVTR",[1,2,4,0])}<button class="quiet">Copy link</button></div><button class="go" data-go="write">Start with 8 players</button><div><p class="note">Seconds to write</p>${seg("write",[45,60,75,90,120])}</div><div><p class="note">Seconds to guess, per sentence</p>${seg("guess",[15,20,25,35,45])}</div></section></div>`},
+write(){top_("Round 1 of 3 · Plain plant","1:02");staff({0:[0,"busy"],1:[scribble,"busy","txt"],2:[tick],3:[scribble,"busy","txt"],4:[tick],5:[scribble,"busy","txt"],6:[scribble,"busy","txt"],7:[tick]});
+ $("#desk").innerHTML=`<div class="grid"><img class="prop" src="../../../../public/planted/prop-scissors.webp" alt="" style="height:170px;left:-58px;top:26px;rotate:-12deg">${clip("Commuters cheer as night bus returns",`<p>The number 9 night bus is running again after a two year break. The first one left the depot at midnight on Friday to a small round of applause.</p>
+ <div class="strip mine"><div class="by">${face(0,30)}Your sentence</div><div class="type"><div id="ghost" aria-hidden="true"></div><textarea id="mine" maxlength="120" spellcheck="false" aria-label="Your sentence" placeholder="Type a sentence that fits the story."></textarea></div></div>
+ <p>The council says the route was brought back after hundreds of complaints from shift workers who faced a long walk home.</p><div class="strip empty">${face(1,30)}Priya is writing ${scribble}</div><p>Fares stay the same until the end of the year.</p>`)}
+ <section class="side bar"><div class="lead"><img src="../../../../public/planted/prop-typewriter.webp" alt=""><h3>Pick a word and hide it in your sentence</h3></div><div class="words">${WORDS.map(([w,v],i)=>`<button class="word" data-word="${i}" aria-pressed="${S.pick===i}">${w}<small>pays ${v}</small></button>`).join("")}</div><p class="note" id="say" role="status"></p><button class="go" id="paste">Paste it in</button><div class="rival">${face(1,64)}<span><b>Priya is your rival.</b> Fool more readers than Priya does for +2.</span></div></section></div>`;
+ const t=$("#mine");t.value=S.text;t.oninput=()=>{S.text=t.value;check()};check()},
+guess(){top_("Round 1 of 3 · Plain plant","0:38");staff({0:[0,"busy"],1:[tick],2:["writer","idle","txt"],3:[0,"busy"],4:["writer","idle","txt"],5:[tick],6:[0,"busy"],7:[0,"busy"]});
+ const strip=([p,t])=>{let n=-1;return`<div class="strip"><div class="by">${face(p,34)}${P[p][0]}<div class="foot"><button class="tag" data-call="${p}" aria-pressed="${!!S.call[p]}"><img src="../../../../public/planted/prop-stamp.webp" alt="">Nonsense</button><button class="tag kudo" data-kudo="${p}" aria-pressed="${S.kudo===p}"><img src="../../../../public/planted/prop-star.webp" alt="">Kudos</button></div></div>${t.split(" ").map(w=>{n++;const m=w.match(/^(\w+)(\W*)$/);return`<button class="w" data-p="${p}" data-w="${n}" aria-pressed="${S.marks[p]===n}">${m[1]}</button>${m[2]}`}).join(" ")}</div>`};
+ $("#desk").innerHTML=`<div class="grid"><img class="prop" src="../../../../public/planted/prop-pencil.webp" alt="" style="height:140px;left:-40px;bottom:40px">${clip("Record pumpkin stuns harvest fair",`<p>The annual harvest fair drew its biggest crowd in years on Saturday, and the car park was full by ten.</p>${strip(G[0])}<p>The main event, as always, was the giant vegetable contest.</p>${strip(G[1])}<p>The winner plans to turn the pumpkin into soup for the whole street.</p>`,"","Clipping 1 of 4")}
+ <section class="side bar"><div class="lead"><img src="../../../../public/planted/prop-lens.webp" alt=""><h3>Tap the word you think was planted</h3></div><div class="picks" style="display:grid;gap:14px">${G.map(([p,t])=>{const m=S.marks[p];return`<div class="pick">${face(p,84)}<div>Your pick for ${P[p][0]}<b>${S.call[p]?"nonsense":m==null?"<em>tap a word</em>":`<span>${t.split(" ")[m].replace(/\W/g,"")}</span>`}</b></div></div>`}).join("")}</div><button class="go" data-go="review" ${G.every(([p])=>S.marks[p]!=null||S.call[p])?"":"disabled"}>Lock in</button><p class="note long">Nonsense throws a sentence out if more than half the readers agree. You have one kudos a round.</p></section></div>`},
+review(){const b=S.beat,at={9:b<1?[]:b<2?[5]:[5,3],2:b<4?[]:b<5?[0]:[0,1]},T=G[0][1].split(" ");
+ // the order it plays: 1 and 2 faces land on "chased", 3 it is struck, 4 and 5 faces on "trombone", 6 it is the one, 7 the points
+ const done=b>=7;top_("Round 1 of 3 · Plain plant");
+ staff(Object.fromEntries(P.map((_,i)=>[i,i===2?[done?"+8":"writer",done?"hop":"","",done?8:0]:done&&(i===0||i===1)?["+1","hop","",1]:[0]])));
+ const w=(t,i)=>{const f=at[i]||[],m=t.match(/^(\w+)(\W*)$/),c=i===9?(b>=3?"no":b>=1?"lit":""):i===2?(b>=6?"yes":b>=4?"lit":""):"";return`<span class="rw ${c}">${f.length?`<span class="on">${f.map((p,k)=>face(p,32,k===f.length-1&&(b===1||b===2||b===4||b===5)?"slam":"")).join("")}</span>`:""}${m[1]}</span>${m[2]}`};
+ const say=b<1?"Who circled what in Otis's sentence?":b<3?"Juno"+(b>1?" and Mabel":"")+" circled “chased”":b<4?"Not that one":b<6?"You"+(b>4?" and Priya":"")+" circled “trombone”":b<7?"That's the one!":"Otis planted “trombone”";
+ $("#desk").innerHTML=`<div class="grid"><img class="prop" src="../../../../public/planted/prop-stamp.webp" alt="" style="height:130px;left:-34px;bottom:46px;rotate:-9deg"><div class="big">${clip("Record pumpkin stuns harvest fair",`<div class="strip">${T.map(w).join(" ")}</div>`,"Clipping 1 of 4","Sentence 1 of 2")}</div>
+ <section class="side"><div class="star"><img src="../../../../public/planted/mug.webp" alt="Otis"><h3 role="status">${say}</h3></div>${done?`<div><div class="tally">Caught it<span>${face(0,36)}${face(1,36)}</span><strong>+1 each</strong></div><div class="tally">Fooled<span>${[3,5,6,7].map(p=>face(p,36)).join("")}</span><strong>Otis +8</strong></div></div><button class="tag kudo" data-kudo="2" aria-pressed="${S.kudo===2}" style="align-self:flex-start"><img src="../../../../public/planted/prop-star.webp" alt="">Kudos</button>`:""}</section></div>`}
+};
+function check(){const v=S.text,w=WORDS[S.pick][0],re=new RegExp(`\\b${w}(s|es|d|ed|ing|ly|er|est)?\\b`,"i"),m=v.match(re),ok=m&&v.trim().split(/\s+/).length>=4;
+ $("#ghost").innerHTML=(m?esc(v.slice(0,m.index))+`<mark>${esc(m[0])}</mark>`+esc(v.slice(m.index+m[0].length)):esc(v))+" ";
+ $("#say").textContent=(m?ok?"":"A few more words. ":`Your sentence still needs “${w}”. `)+`${v.length} / 120`;$("#paste").disabled=!ok}
+function show(s,keep){timers.forEach(clearTimeout);timers=[];const y=$("#desk").scrollTop;S.screen=s;document.body.className=s;V[s]();$("#desk").scrollTop=keep?y:0;
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.go===s));
+ if(s==="review"&&S.beat<7)timers.push(setTimeout(()=>{S.beat++;show("review",true)},[1100,500,1100,1300,500,1200,1300][S.beat]))}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+ if(d.go){S.beat=0;show(d.go);try{history.replaceState(null,"","#"+d.go)}catch{}}
+ else if(b.id==="paste"){show("guess")}
+ else if(d.word){S.pick=+d.word;document.querySelectorAll(".word").forEach((x,i)=>x.setAttribute("aria-pressed",i===S.pick));check()}
+ else if(d.w){S.marks[d.p]=S.marks[d.p]===+d.w?null:+d.w;S.call[d.p]=false;show("guess",true)}
+ else if(d.call){S.call[d.call]=!S.call[d.call];S.marks[d.call]=null;show("guess",true)}
+ else if(d.kudo){S.kudo=S.kudo===+d.kudo?null:+d.kudo;show(S.screen,true)}
+ else if(d.set){S[d.set]=+d.v;show("lobby",true)}});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.screen){S.beat=0;show(h)}});
+show(V[location.hash.slice(1)]?location.hash.slice(1):"lobby");
+}
+</script></body></html>
