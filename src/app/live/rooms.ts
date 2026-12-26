@@ -11,8 +11,8 @@ import {
 import type { Drawing, LiveDrawings, LiveMessage, LivePlayer } from "@/live/state";
 
 // A name as the field keeps it while it is typed: "letters and digits, 12 at most" (docs/milestones/M33-33b-rooms.md,
-// "What a player can do"). A username's _ is dropped the same way when the field is prefilled from it.
-export const cleanName = (typed: string): string => typed.replace(/[^A-Za-z0-9]/g, "").slice(0, LIVE_NAME_MAX_LENGTH);
+// "What a player can do"). An accented letter becomes its plain letter; anything else, such as a username's _, is dropped.
+export const cleanName = (typed: string): string => typed.normalize("NFD").replace(/[^A-Za-z0-9]/g, "").slice(0, LIVE_NAME_MAX_LENGTH);
 
 // A room code as the field keeps it: the code's own letters, upper case, however it was typed or pasted
 // (docs/milestones/M33-33b-rooms.md, "How a player without an account is let in", 3: no vowels or Y).
@@ -36,9 +36,15 @@ export function keepName(name: string): void {
   try {
     window.localStorage.setItem(NAME_KEY, name);
   } catch {
-    // Expected: no copy kept; the next room's name field starts from the username, or empty.
+    // Expected: no copy kept; the next room's name field starts from the account's name, or empty.
   }
 }
+
+// What the name field starts from (the human, 2026-12-25: "if you're signed in and set a display name in ur account, the
+// default should be that (u can edit in the lobby) and if not itll be username"): the account's name, as much of it as a
+// room's name can hold, over the last one used on this browser, which is for someone with no account name.
+export const startName = (account: { displayName?: string | null; username?: string | null }, last: string): string =>
+  cleanName(account.displayName ?? "") || cleanName(account.username ?? "") || last;
 
 // Replies can arrive out of the order their requests were sent in, and an older one must not overwrite a newer one's
 // room (docs/milestones/M33-33b-rooms.md, criterion 1: everyone sees the same room). Each request takes a number as it

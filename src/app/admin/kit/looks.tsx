@@ -6,6 +6,7 @@
 // beside a friend's result, and a reaction. The levers are answer 18's: each game's colour, a bigger size, a motion;
 // every value is one already in the app (looks.module.css). Then the motions, each at the timings on the ticket's menu.
 import { useState } from "react";
+import { GAME } from "@/platform/game";
 import kit from "../../kit.module.css";
 import admin from "../admin.module.css";
 import styles from "./looks.module.css";
@@ -37,7 +38,7 @@ function Moments({ look }: { look: Look["key"] }) {
     <div className={`${styles.moments} ${v}`}>
       <div className={styles.games}>
         <article className={`${kit.card} ${styles.game} ${styles.offbeat}`}>
-          <p className={styles.band}>Offbeat · Tue 17 Nov</p>
+          <p className={styles.band}>{GAME.name} · Tue 17 Nov</p>
           <p className={styles.score}>1,140</p>
           <p className={styles.meta}>Survived all 7 · better than 72% of players</p>
           <p className={styles.meta}>Next puzzle in 6h 12m</p>

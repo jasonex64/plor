@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed Dial and Fragments, big screens</title>
+<meta name="claude:search" content="A playable mock of two daily word game screens, Speed Dial (was Offbeat) and Fragments, each drawn more than one way to fill the window. Speed Dial as an open sticker album, a night drive with a lane for each tier of answer, and a radio where each tier is a named band with its range in MHz, every answer a station, a dial turns to it and a waveform moves as you play; Fragments as marker on squared paper and as cut paper, where every letter is an odd-shaped piece that lands as you type and snaps together on Enter. Switch games with the tabs at the top and setups with the A, B and C buttons beside them, then type answers to see each one react.">
+<style>
+/* M44 44a, mock. Layout idea: each game is one big thing that reacts to play, the controls on one side and what you've
+   collected on the other; two columns from 760px, one below. Three setups a game, picked by data-setup. */
+@font-face { font-family: "Baloo 2"; src: url("../../../../src/app/fonts/Baloo2-latin.woff2") format("woff2"); font-weight: 400 800; }
+@font-face { font-family: "Gochi Hand"; src: url("../../../../src/app/fonts/GochiHand-latin.woff2") format("woff2"); }
+@font-face { font-family: "Caveat Brush"; src: url("../../../../src/app/fonts/CaveatBrush-latin.woff2") format("woff2"); }
+@font-face { font-family: "Lilita One"; src: url("../../../../src/app/fonts/LilitaOne-latin.woff2") format("woff2"); }
+@font-face { font-family: "Anton"; src: url("../../../../src/app/fonts/Anton-latin.woff2") format("woff2"); }
+:root {
+  color-scheme: light dark;
+  --body: "Baloo 2", system-ui, sans-serif;
+  --bar: light-dark(#14161c, #0b0c10);
+  --bar-ink: #f4f1e8;
+  --bar-dim: #b9bfd0;
+  --bar-on: #ffd84d;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--bar); font-family: var(--body); font-size: 17px; line-height: 1.3; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.mockbar { flex: none; display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; padding: 8px 16px; color: var(--bar-ink); }
+.mockbar div { display: flex; gap: 6px; }
+.mockbar button { padding: 4px 14px; border: 2px solid var(--bar-dim); border-radius: 999px; background: none; color: var(--bar-ink); font-weight: 700; }
+.mockbar button[aria-selected="true"], .mockbar button[aria-pressed="true"] { border-color: var(--bar-on); background: var(--bar-on); color: #14161c; }
+.mockbar p { margin: 0; color: var(--bar-dim); font-size: 0.875rem; }
+
+.stage { flex: 1; min-height: 0; position: relative; }
+.game { position: absolute; inset: 0; overflow: clip auto; container-type: inline-size; }
+.game[hidden] { display: none; }
+.col { max-width: 1040px; min-height: 100%; margin: 0 auto; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.top { display: flex; align-items: center; gap: 12px; }
+.top h1 { margin: 0; font-weight: 400; line-height: 1; }
+.top .grow { flex: 1; }
+.flat { height: 44px; padding: 0 14px; border: 0; background: none; font-weight: 700; border-radius: 12px; }
+.x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 1.75rem; line-height: 1; }
+@media (hover: hover) { .flat:hover, .x:hover { background: var(--soft); } }
+@keyframes shake { 25% { transform: translateX(-5px) rotate(-1deg); } 75% { transform: translateX(5px) rotate(1deg); } }
+@keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.08); } }
+.shake { animation: shake 0.34s; }
+
+/* ───────── Offbeat: what all three setups share ───────── */
+#offbeat { background: var(--bg); color: var(--on-bg); }
+#offbeat .top h1 { font-family: var(--hand); font-size: 2.125rem; }
+.book { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap, 0); }
+.leaf { position: relative; min-width: 0; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; color: var(--ink); }
+.place { display: flex; align-items: center; justify-content: space-between; margin: 0; font-weight: 700; font-size: 0.9375rem; }
+.oval { font-family: var(--hand); font-size: 1.5rem; color: var(--pen); }
+.oval + small { margin-left: 8px; font-size: inherit; }
+.question { margin: 4px 0 0; font-family: var(--hand); font-weight: 400; font-size: 2.125rem; line-height: 1.05; color: var(--pen); text-align: center; text-wrap: balance; }
+.oclock { display: flex; align-items: center; gap: 14px; }
+.oclock b { font-family: var(--hand); font-weight: 400; font-size: 2.75rem; line-height: 1; min-width: 2.6ch; font-variant-numeric: tabular-nums; }
+.oclock[data-low] b { color: var(--red); }
+.oclock svg, .obar { flex: 1; min-width: 0; height: 34px; }
+.obar { height: 16px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.obar i { display: block; height: 100%; width: calc(var(--left) * 100%); border-radius: 99px; background: var(--pen); }
+.oclock[data-low] .obar i { background: var(--red); }
+.oclock .on { stroke: var(--pen); }
+.oclock[data-low] .on { stroke: var(--red); }
+.oclock .off { stroke: var(--pen); opacity: 0.2; }
+.gain { font-family: var(--hand); font-size: 1.375rem; color: var(--pen); opacity: 0; }
+.gain.go { animation: gain 1s ease-out; }
+@keyframes gain { 0% { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+.entry input { width: 100%; height: 60px; padding: 0 16px; border: 2.5px solid var(--pen); border-radius: var(--r-box); background: var(--card); font-size: 1.5rem; }
+.entry input::placeholder { color: var(--faint); opacity: 1; }
+.said { min-height: 28px; margin: 0; font-weight: 700; color: var(--red); text-align: center; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+.foot p { margin: 0; font-weight: 700; }
+.main { min-width: 150px; height: 50px; padding: 0 20px; border: 0; border-radius: var(--r-button); background: var(--button); color: var(--on-button, #fff); font-weight: 800; font-size: 1.125rem; box-shadow: 0 4px 0 #0005; }
+.main:active { transform: translateY(3px); box-shadow: 0 1px 0 #0005; }
+.collect { margin: 0; padding: 0; list-style: none; }
+.turn { animation: turn 0.4s ease-in; }
+@keyframes turn { 50% { opacity: 0; transform: translateX(-18px) skewY(-2deg); } }
+@container (min-width: 760px) {
+  #offbeat .top h1 { font-size: 2.75rem; }
+  .book { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 500px; }
+  .leaf { padding: 26px 34px 24px; gap: 16px; }
+  .question { font-size: 3.5rem; margin-block: auto; }
+  .said { min-height: 0; }
+  .said:empty { display: none; }
+  .oclock b { font-size: 3.5rem; }
+  .oclock svg { height: 44px; }
+  .entry input { height: 68px; font-size: 1.75rem; }
+}
+
+/* A, the sticker album */
+#offbeat[data-setup="a"] {
+  --page: light-dark(#f8f3e4, #15161b); --card: light-dark(#fffdf6, #20222a); --ink: light-dark(#212b43, #eef0f6);
+  --faint: light-dark(#4d5670, #b9bfd0); --pen: light-dark(#2a4192, #a9c1ff); --red: light-dark(#b3261e, #ff8f85);
+  --rule: light-dark(#d9d2bd, #33363f); --button: light-dark(#2f3d5c, #34446b); --soft: #ffffff24; --on-bg: #f4f1e8;
+  --hand: "Gochi Hand", cursive; --r-box: 9px 6px 10px 5px / 5px 10px 6px 9px; --r-button: 9px 12px 8px 13px / 12px 8px 13px 9px;
+  --bg: repeating-linear-gradient(45deg, #ffffff0b 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, #0000001c 0 2px, transparent 2px 9px), light-dark(#2f3d5c, #1c2540);
+}
+[data-setup="a"] .book { border-radius: 8px 12px 9px 13px; box-shadow: 0 3px 0 #0003, 5px 6px 0 -1px light-dark(#e9e2cd, #0b0c10), 6px 7px 0 -1px light-dark(#8d8672, #000); background: var(--page); }
+[data-setup="a"] .oval { padding: 2px 16px 0; border: 2.5px solid var(--pen); border-radius: 50%; outline: 1.5px solid var(--pen); outline-offset: 2px; transform: rotate(-2deg); display: inline-block; }
+[data-setup="a"] .question { transform: rotate(-1.2deg); }
+[data-setup="a"] .question::after { content: ""; display: block; height: 9px; margin: 6px 8% 0; border-top: 2.5px solid var(--pen); border-bottom: 1.5px solid var(--pen); border-radius: 50%; opacity: 0.85; }
+[data-setup="a"] .obar, [data-setup="b"] #o-tally, [data-setup="c"] #o-tally { display: none; }
+[data-setup="a"] .entry input { box-shadow: 5px 5px 0 -2px light-dark(#2a419233, #a9c1ff33); }
+.stickers { flex: 1; align-content: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px; overflow-y: auto; height: 150px; }
+.stickers li { min-width: 0; height: 64px; }
+.slot { border: 2px dashed var(--pen); border-radius: 9px 6px 10px 5px / 5px 10px 6px 9px; opacity: 0.28; }
+.stk { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 3px 10px; border: 3px solid #fff; border-radius: 10px; background: #fff; color: #212b43; outline: 1px solid #2f3d5c55; box-shadow: 0 2px 3px #0003, inset 0 0 0 3px #2f3d5c; transform: rotate(var(--tilt)); line-height: 1.1; }
+.stk b { font-size: 1.1875rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stk span { font-size: 0.8125rem; font-weight: 700; color: #4d5670; }
+.stk[data-tier="uncommon"] { box-shadow: 0 2px 3px #0003; background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(135deg, #2f3d5c 0 6px, #a9bde8 6px 12px) border-box; border: 6px solid transparent; padding: 0 7px; }
+.stk[data-tier="rare"] { box-shadow: 0 2px 4px #0004; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from 40deg at 28% 35%, #ffd84d, #ffb3dc, #9fdcff, #b9f7be, #ffe95c, #cdb8ff, #ffbe94, #ffd84d) border-box; border: 6px solid transparent; padding: 0 7px; }
+.stk[data-tier="rare"]::after { content: ""; position: absolute; right: -9px; top: -11px; width: 24px; height: 24px; background: conic-gradient(#fff3a6 0 36deg, #f5b93a 0 72deg, #ffe26a 0 108deg, #ffd0e6 0 144deg, #fff6c4 0 180deg, #f1ad2e 0 216deg, #ffe680 0 252deg, #c9ecff 0 288deg, #fff0a0 0 324deg, #f7c248 0); clip-path: polygon(50% 0%, 62.8% 32.4%, 97.6% 34.5%, 70.7% 56.7%, 79.4% 90.5%, 50% 71.8%, 20.6% 90.5%, 29.3% 56.7%, 2.4% 34.5%, 37.2% 32.4%); }
+.stk.new { animation: stick 0.36s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes stick { 0% { opacity: 0; transform: translateY(-26px) scale(1.5) rotate(calc(var(--tilt) - 8deg)); } 60% { opacity: 1; } }
+@container (min-width: 760px) {
+  [data-setup="a"] .leaf + .leaf { background: linear-gradient(90deg, #0000002e, #0000000d 18px, transparent 46px); border-left: 1px solid var(--rule); }
+  [data-setup="a"] .leaf:first-child { background: linear-gradient(270deg, #00000017, transparent 34px); }
+  .stickers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; height: auto; padding: 8px 6px; }
+  .stickers li { height: 78px; }
+  .stk b { font-size: 1.3125rem; }
+  .stk span { font-size: 0.875rem; }
+}
+
+/* B and C, the layers as a place: an answer turns up in the part of the scene its tier lives in, rare ones furthest in. */
+.env { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 330px; border-radius: 24px; overflow: hidden; }
+.zone { position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; }
+.zone h3 { margin: 0; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; opacity: 0.8; }
+.zone ul { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
+.crit { position: relative; font-weight: 800; line-height: 1.2; white-space: nowrap; animation: bob 3.2s ease-in-out var(--wait, 0s) infinite alternate; }
+@keyframes bob { to { translate: 0 -4px; } }
+#offbeat[data-setup="b"], #offbeat[data-setup="c"] { --r-box: 18px; --r-button: 18px; --gap: 14px; }
+[data-setup="b"] .leaf:first-child, [data-setup="c"] .leaf:first-child { background: var(--card); border-radius: 24px; box-shadow: 0 5px 0 #00000026; }
+[data-setup="b"] .leaf + .leaf, [data-setup="c"] .leaf + .leaf { padding: 0; }
+[data-setup="b"] .question, [data-setup="c"] .question { color: var(--ink); }
+[data-setup="b"] .oval, [data-setup="c"] .oval { display: inline-block; padding: 0 14px; border-radius: 99px; background: var(--pen); color: var(--on-pen); }
+
+/* B, the night drive: three lanes, an answer is a car in the lane of its tier. */
+#offbeat[data-setup="b"] {
+  color-scheme: dark; --bg: linear-gradient(#1b1f3a, #3a2a52 70%, #6b3a55); --on-bg: #f2f4ff; --card: #1b2030; --ink: #f2f4ff; --faint: #aab2cf;
+  --pen: #ffcf4a; --on-pen: #1b1400; --red: #ff8f85; --track: #ffffff26; --button: #ff5a5f; --soft: #ffffff1f; --hand: "Anton", var(--body);
+}
+#offbeat[data-setup="b"] .top h1 { font-style: italic; letter-spacing: 0.03em; text-transform: uppercase; }
+[data-setup="b"] .question { letter-spacing: 0.01em; }
+.road { background: #2a2d38; border-block: 5px solid #f2f4ffcc; }
+.road .zone { justify-content: center; }
+.road .zone + .zone { background: repeating-linear-gradient(90deg, #f2f4ffb0 0 34px, #0000 34px 70px) 0 0 / 100% 4px no-repeat; }
+.road .zone h3 { opacity: 0.55; }
+.road .zone ul { gap: 14px 10px; }
+/* A car driving right: a body, two wheels and a headlight beam. */
+.road .crit { margin-right: 26px; padding: 3px 20px 3px 14px; border-radius: 12px 26px 10px 8px / 12px 22px 8px 8px; background: var(--c); color: #14161c; animation: none; }
+.road .crit::after { content: ""; position: absolute; inset: auto 0 -6px; height: 12px; background: radial-gradient(circle at 16px 6px, #0c0d12 5px, #0000 5.5px), radial-gradient(circle at calc(100% - 18px) 6px, #0c0d12 5px, #0000 5.5px); }
+.road .crit::before { content: ""; position: absolute; left: 100%; top: 50%; width: 30px; height: 22px; translate: -2px -30%; background: linear-gradient(90deg, #fff3b0b0, #fff3b000); clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 65%); }
+.road [data-tier="common"] .crit { --c: #8fd3ff; }
+.road [data-tier="uncommon"] .crit { --c: #ff9a62; }
+.road [data-tier="rare"] .crit { --c: #ffd84d; box-shadow: 0 0 0 3px #ffd84d40, 0 0 22px #ffd84d99; }
+.road .crit.new { animation: drive 0.55s cubic-bezier(0.2, 1, 0.3, 1); }
+@keyframes drive { 0% { opacity: 0; transform: translateX(-260px); } }
+
+/* C, the radio: three lit bands, an answer is a station on the band of its tier. */
+#offbeat[data-setup="c"] {
+  color-scheme: light; --bg: repeating-linear-gradient(92deg, #0000 0 22px, #00000012 22px 24px, #0000 24px 61px, #ffffff0a 61px 63px), linear-gradient(#7a4a2b, #55301a); --on-bg: #fbeed3; --card: #f6ecd6; --ink: #2b1a10; --faint: #6b5444;
+  --pen: #d9480f; --on-pen: #fff; --red: #b3200b; --track: #2b1a1026; --button: #2b1a10; --soft: #ffffff1f; --hand: "Lilita One", var(--body);
+}
+.radio { gap: 10px; padding: 14px; background: #1d1410; box-shadow: inset 0 0 0 4px #c9a66b; }
+.deck { display: flex; align-items: center; gap: 12px; flex: none; }
+.dial { flex: none; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 50% 13%, #ff3b1f 0 4px, #0000 5px), radial-gradient(circle, #e9d3a6 0 44%, #0000 45%), repeating-conic-gradient(#c9a66b 0 6deg, #8a6a3a 6deg 12deg); box-shadow: 0 3px 0 #000000a0, inset 0 0 0 2px #5c4424; transition: rotate 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.scope { position: relative; flex: 1; min-width: 0; height: 76px; border-radius: 12px; overflow: hidden; background: linear-gradient(#ffffff0d 1px, #0000 1px) 0 50% / 100% 19px, linear-gradient(90deg, #ffffff0d 1px, #0000 1px) 0 0 / 19px 100%, #0f0b08; box-shadow: inset 0 0 0 2px #3a2a1e; }
+.scope canvas { display: block; width: 100%; height: 100%; }
+.scope p { position: absolute; left: 12px; top: 6px; margin: 0; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #ffcf8a; }
+.needle { position: absolute; top: 96px; bottom: 10px; left: 88%; width: 3px; border-radius: 2px; background: #ff3b1f; box-shadow: 0 0 10px #ff3b1f; pointer-events: none; transition: left 0.55s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.radio .crit small { margin-left: 8px; font-size: 0.72em; font-weight: 700; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.radio .zone { border-radius: 12px; background: linear-gradient(var(--lit), var(--lit2)); box-shadow: inset 0 0 26px #0000004d, 0 0 18px color-mix(in srgb, var(--lit2) 45%, #0000); }
+.radio .zone::after { content: ""; position: absolute; inset: auto 12px 7px; height: 9px; background: repeating-linear-gradient(90deg, #2b1a10 0 2px, #0000 2px 13px); opacity: 0.55; }
+.radio .zone h3 { color: #2b1a10; opacity: 0.75; }
+.radio [data-tier="common"] { --lit: #ffe0a0; --lit2: #ffb54d; }
+.radio [data-tier="uncommon"] { --lit: #c8f5e6; --lit2: #63cdb6; }
+.radio [data-tier="rare"] { --lit: #ffb199; --lit2: #ff5c3c; }
+.radio .crit { z-index: 1; padding: 2px 11px 0; border-radius: 6px; background: #2b1a10; color: #ffe9bf; animation: none; }
+.radio [data-tier="rare"] .crit { background: #fff6e0; color: #8f1a06; }
+.radio .crit.new { animation: tune 0.5s ease-out; }
+@keyframes tune { 0% { opacity: 0; filter: blur(7px); transform: translateX(-34px); } 60% { filter: blur(1.5px); } }
+@container (min-width: 760px) {
+  .zone { padding: 16px 20px; gap: 12px; }
+  .crit { font-size: 1.1875rem; }
+}
+
+/* ───────── Fragments: what all three setups share ───────── */
+#fragments { background: var(--bg); color: var(--ink); }
+#fragments .top h1 { font-family: var(--hand); font-size: 2.25rem; }
+.fscore { margin: 0; font-family: var(--hand); font-size: 2rem; line-height: 1; padding: 0 8px; }
+.fround { margin: 0; font-weight: 700; font-size: 0.9375rem; white-space: nowrap; }
+.cols { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.left, .right { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.slip { position: relative; container-type: inline-size; display: grid; place-items: center; height: 150px; }
+.word { margin: 0; font-family: var(--hand); line-height: 1; white-space: nowrap; font-size: min(var(--max, 6rem), calc(var(--fit, 165cqw) / var(--n, 3))); }
+.need { position: absolute; left: 14px; top: 8px; margin: 0; font-family: var(--hand); font-size: 1.5rem; line-height: 1; opacity: 0; }
+.need.show { opacity: 1; }
+.need b { font-weight: 400; }
+.bonus { position: absolute; right: -6px; top: -14px; z-index: 1; display: grid; place-items: center; width: 62px; height: 62px; margin: 0; line-height: 0.9; text-align: center; font-size: 0.6875rem; font-weight: 800; text-transform: uppercase; }
+.bonus b { display: block; font-family: var(--hand); font-weight: 400; font-size: 1.875rem; text-transform: uppercase; }
+.pts { position: absolute; right: 14px; bottom: 6px; margin: 0; font-family: var(--hand); font-size: 2rem; line-height: 1; }
+.pts.pop, .slip.done .word { animation: pop 0.3s ease-out; }
+.slip.out .word { color: var(--red); }
+.fclock { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.fclock b { font-family: var(--hand); font-weight: 400; font-size: 2.75rem; line-height: 1; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.fclock[data-low] b { color: var(--red); }
+.line { position: relative; flex: 1; height: 26px; }
+.line::before, .line i { content: ""; position: absolute; left: 0; top: 9px; height: 8px; border-radius: 5px; background: var(--clock); }
+.line::before { right: 0; opacity: 0.16; }
+.line i { width: calc(var(--left) * 100%); }
+.fclock[data-low] .line i { background: var(--red); }
+.line u { display: none; }
+.fform { display: flex; gap: 8px; }
+.fform input { flex: 1; min-width: 0; height: 60px; padding: 0 16px; border: 2.5px solid var(--edge); border-radius: var(--r); background: var(--card); font-size: 1.5rem; font-weight: 700; }
+.fform input::placeholder { color: var(--faint); opacity: 1; font-weight: 500; }
+.fmain { min-width: 96px; height: 56px; border: 2.5px solid var(--edge); border-radius: var(--r); background: var(--hl); color: var(--on-hl); font-weight: 800; font-size: 1.25rem; box-shadow: 0 4px 0 var(--edge); }
+.fmain:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.fmain.wide { flex: 1; }
+.why { min-height: 26px; margin: 0; font-weight: 700; color: var(--red); }
+.abc { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.abc li { display: grid; place-items: center; height: 34px; font-family: var(--hand); font-size: 1.375rem; line-height: 1; text-transform: uppercase; border: 2px solid transparent; }
+.abc .fresh { animation: pop 0.4s ease-out; }
+.count { margin: 0; font-weight: 700; font-size: 0.9375rem; }
+.rounds { margin: 0; padding: 0; list-style: none; }
+.rounds li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 36px; border-bottom: 1.5px solid var(--rule); font-size: 1.0625rem; }
+.rounds .chip { justify-self: start; padding: 0 9px; font-family: var(--hand); font-size: 1.25rem; line-height: 1.25; }
+.rounds b { overflow: hidden; text-overflow: ellipsis; }
+.rounds em { font-style: normal; color: var(--faint); }
+.rounds i { font-family: var(--hand); font-style: normal; font-size: 1.375rem; }
+@container (min-width: 760px) {
+  #fragments .col { padding: 18px 28px 22px 36px; gap: 18px; }
+  #fragments .top h1 { font-size: 3rem; }
+  .fscore { font-size: 2.5rem; }
+  .cols { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .left { gap: 16px; }
+  .slip { height: 250px; }
+  .word { --max: 9.5rem; }
+  .bonus { width: 78px; height: 78px; font-size: 0.75rem; }
+  .bonus b { font-size: 2.5rem; }
+  .fclock b { font-size: 3.5rem; }
+  .abc { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .abc li { height: 46px; font-size: 1.875rem; }
+  .rounds li { height: 40px; font-size: 1.1875rem; }
+  .right { gap: 14px; }
+}
+
+/* A, the marker doodle */
+#fragments[data-setup="a"] {
+  --paper: light-dark(#f8f6ee, #1f1724); --card: light-dark(#fffdf6, #2b2031); --rule: light-dark(#c3d5ef, #3b2e45);
+  --ink: light-dark(#3f1d44, #f4e9f6); --edge: var(--ink); --faint: light-dark(#543f59, #cbbcd2); --hl: #ffe14a; --on-hl: light-dark(#3f1d44, #2a1230);
+  --swipe: light-dark(#ffe14a, #7d5f00); --pink: light-dark(#ffa9cd, #7a2f55); --clock: light-dark(#5e5a55, #b9b0a8); --red: light-dark(#c3251c, #ff8a7a);
+  --soft: light-dark(#3f1d441a, #f4e9f61a); --r: 15px 225px 15px 255px / 255px 15px 225px 15px; --hand: "Caveat Brush", cursive;
+  --bg: linear-gradient(90deg, transparent 9px, light-dark(#f0a3ad, #6e3346) 9px 11px, transparent 11px), linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 18px 100%, var(--paper);
+}
+[data-setup="a"] .fscore, [data-setup="a"] .need b, [data-setup="a"] .rounds .chip { background: linear-gradient(transparent 30%, var(--swipe) 30% 92%, transparent 92%); border-radius: 3px 8px 4px 9px; }
+[data-setup="a"] .slip { border: 4px solid var(--ink); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; background: var(--card); transform: rotate(-1.2deg); }
+[data-setup="a"] .slip::before { content: ""; position: absolute; inset: -7px -5px -5px -8px; border: 3px solid var(--ink); border-radius: var(--r); transform: rotate(1.4deg); pointer-events: none; }
+[data-setup="a"] .word { letter-spacing: 0.04em; }
+[data-setup="a"] .word .has { background: linear-gradient(transparent 22%, var(--swipe) 22% 88%, transparent 88%); }
+[data-setup="a"] .word.missing { color: var(--clock); }
+[data-setup="a"] .bonus { border: 3px solid var(--ink); border-radius: 50% 46% 52% 44% / 48% 54% 44% 52%; background: var(--pink); transform: rotate(8deg); }
+[data-setup="a"] .line u { display: block; position: absolute; left: calc(var(--left) * (100% - 24px)); top: 3px; width: 26px; height: 15px; border: 2.5px solid var(--ink); border-radius: 4px; background: #f39bb0; transform: rotate(-24deg); }
+[data-setup="a"] .abc li { border-radius: 12px 5px 11px 6px / 6px 11px 5px 12px; color: var(--clock); }
+[data-setup="a"] .abc .used { background: var(--swipe); color: var(--ink); }
+[data-setup="a"] .abc .star { border: 2px dashed var(--ink); background: var(--pink); color: var(--ink); }
+[data-setup="a"] .abc .star.used { border-style: solid; }
+[data-setup="a"] .rounds .chip { transform: rotate(-2deg); }
+[data-setup="a"] .rounds .wait .chip { background: none; color: var(--clock); }
+[data-setup="a"] .rounds .now { background: var(--soft); border-radius: 8px; }
+
+/* B, cut paper: every letter is an odd-shaped piece of coloured paper. The round's letters come joined; each letter
+   typed lands as a loose piece, a deleted one drops off, and Enter snaps the lot together. */
+#fragments[data-setup="b"] {
+  color-scheme: light; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); --bg: var(--grain), #3b6a8f; --ink: #fff4dc; --edge: #0000; --card: #fbf1dc; --faint: #d5e3ee;
+  --hl: #ffc93c; --on-hl: #2c2a35; --clock: #fff4dc; --red: #ffb9ad; --rule: #d9ccb0; --soft: #ffffff24; --r: 8px; --hand: "Lilita One", var(--body);
+}
+[data-setup="b"] .word:has(svg) { width: 100%; height: 66%; align-self: end; }
+.word svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pc { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 3px 0 #0000003d); }
+.pc path { fill: var(--c); stroke: #00000024; stroke-width: 1.5; stroke-linejoin: round; }
+.pc text { font-family: var(--hand); font-size: 54px; fill: #2c2a35; text-anchor: middle; text-transform: uppercase; }
+.pc.loose { transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) rotate(var(--rot)); }
+.pc.on { animation: land 0.26s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes land { 0% { opacity: 0; transform: translate(calc(var(--dx) * 1px + 46px), -34px) rotate(26deg) scale(0.5); } }
+.pc.off { animation: drop 0.22s ease-in forwards; }
+@keyframes drop { 100% { opacity: 0; transform: translate(calc(var(--dx) * 1px + 8px), 46px) rotate(24deg) scale(0.6); } }
+.pc.snap { animation: snap 0.4s cubic-bezier(0.3, 1.9, 0.5, 1) calc(var(--k) * 28ms) both; }
+@keyframes snap { 0% { transform: translate(calc(var(--dx) * 1.6px), calc(var(--dy) * 2px)) rotate(var(--rot)); } }
+[data-setup="b"] .slip.done .word { animation: pop 0.3s ease-out 0.42s; }
+[data-setup="b"] .fscore { padding: 4px 14px 2px; border-radius: 7px; background: #f26b5b; color: #fff; transform: rotate(3deg); box-shadow: 0 3px 0 #0000003d; }
+.bonus svg { display: none; }
+.bonus span { position: relative; }
+[data-setup="b"] .slip { height: 190px; }
+[data-setup="b"] .bonus b { font-size: 1.5rem; }
+@container (min-width: 760px) {
+  [data-setup="b"] .slip { height: 250px; }
+  #fragments[data-setup="b"] .bonus { top: -30px; width: 104px; height: 92px; }
+  [data-setup="b"] .bonus b { font-size: 2.5rem; }
+}
+[data-setup="b"] .bonus { right: 4px; top: 0; width: 74px; height: 66px; color: #2c2a35; transform: rotate(7deg); transition: transform 0.22s cubic-bezier(0.3, 1.9, 0.5, 1); }
+[data-setup="b"] .bonus svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 0 #0000003d); }
+[data-setup="b"] .bonus path { fill: #ffbad8; stroke: #00000024; stroke-width: 1.5; transition: fill 0.2s; }
+[data-setup="b"] .bonus span { translate: -5px 0; }
+/* The word on the slip has the bonus letter in it: the bonus piece jumps and says what it pays. */
+[data-setup="b"] .slip.bonus-in .bonus { transform: rotate(-5deg) scale(1.2); }
+[data-setup="b"] .slip.bonus-in .bonus path { fill: #ff7fb6; }
+[data-setup="b"] .slip.bonus-in .bonus::after { content: "+50"; position: absolute; right: -10px; top: -12px; padding: 2px 8px 0; border-radius: 6px; background: var(--hl); color: var(--on-hl); font-family: var(--hand); font-size: 1.125rem; line-height: 1.2; box-shadow: 0 2px 0 #0000003d; animation: pop 0.3s ease-out; }
+[data-setup="b"] .need { left: 0; top: -8px; padding: 4px 10px 2px; border-radius: 6px; background: var(--hl); color: var(--on-hl); font-size: 1.25rem; transform: rotate(-3deg); box-shadow: 0 3px 0 #0000003d; }
+[data-setup="b"] .pts { right: 0; bottom: -12px; }
+[data-setup="b"] .line::before, [data-setup="b"] .line i { top: 7px; height: 12px; border-radius: 3px; }
+[data-setup="b"] .fform input { border: 0; background: var(--grain), var(--card); color: #2c2a35; box-shadow: 0 3px 0 #0000003d; }
+[data-setup="b"] .fform input::placeholder { color: #8a8290; }
+[data-setup="b"] .fmain { border: 0; transform: rotate(1.5deg); box-shadow: 0 4px 0 #0000003d; }
+[data-setup="b"] .fmain:active { transform: translateY(3px) rotate(1.5deg); box-shadow: 0 1px 0 #0000003d; }
+[data-setup="b"] .right { --ink: #2c2a35; --faint: #6a6570; --clock: #b3a892; padding: 14px 20px; border-radius: 5px; background: var(--grain), #fbf1dc; color: var(--ink); transform: rotate(0.7deg); box-shadow: 0 4px 0 #0000003d, 0 12px 22px #00000033; }
+[data-setup="b"] .abc li { border: 0; border-radius: 5px; color: var(--clock); }
+[data-setup="b"] .abc .used { background: #35a79c; color: #fff; box-shadow: 0 2px 0 #00000033; rotate: -3deg; }
+[data-setup="b"] .abc .used:nth-child(odd) { rotate: 3deg; }
+[data-setup="b"] .abc .star { background: #f59ac0; color: #2c2a35; }
+[data-setup="b"] .abc .star.used { box-shadow: 0 0 0 3px var(--hl), 0 2px 0 #00000033; }
+[data-setup="b"] .rounds .chip { padding: 2px 9px 0; border-radius: 5px; background: var(--hl); color: var(--on-hl); font-size: 1.125rem; transform: rotate(-2deg); box-shadow: 0 2px 0 #00000033; }
+[data-setup="b"] .rounds .wait .chip { background: #e6dcc6; color: #a39a88; box-shadow: none; }
+[data-setup="b"] .rounds .now { background: #2c2a3512; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="mockbar">
+  <div role="tablist" aria-label="Game">
+    <button role="tab" id="tab-offbeat" aria-controls="offbeat" aria-selected="true">Speed Dial</button>
+    <button role="tab" id="tab-fragments" aria-controls="fragments" aria-selected="false">Fragments</button>
+  </div>
+  <div role="group" aria-label="Setup" id="setups">
+    <button type="button" data-setup="a" aria-pressed="true"></button>
+    <button type="button" data-setup="b" aria-pressed="false"></button>
+    <button type="button" data-setup="c" aria-pressed="false"></button>
+  </div>
+  <p>Mock, playable. A is the first version of each. Points and seconds here are made up.</p>
+</div>
+<div class="stage">
+
+<section class="game" id="offbeat" role="tabpanel" aria-labelledby="tab-offbeat" data-setup="a">
+  <div class="col">
+    <div class="top">
+      <h1>Speed Dial</h1>
+      <span class="grow"></span>
+      <button class="flat" type="button">How to play</button>
+      <button class="x" type="button" aria-label="Back to Today">×</button>
+    </div>
+    <div class="book">
+      <div class="leaf">
+        <p class="place"><span id="o-place">Question 1 of 3</span><span><span class="oval" id="o-points">35</span><small>points</small></span></p>
+        <h2 class="question" id="o-question">Name a kind of cheese</h2>
+        <div class="oclock" id="o-clock" role="timer">
+          <b id="o-time">2:41</b>
+          <svg id="o-tally" viewBox="0 0 300 40" preserveAspectRatio="xMinYMid meet" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round"></svg>
+          <div class="obar" aria-hidden="true"><i></i></div>
+          <span class="gain" id="o-gain" aria-hidden="true">+4s</span>
+        </div>
+        <form class="entry" id="o-form">
+          <label class="sr" for="o-answer">Your answer</label>
+          <input id="o-answer" placeholder="Your answer" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send">
+        </form>
+        <p class="said" id="o-said" role="status"></p>
+        <div class="foot">
+          <p id="o-count">2 answers</p>
+          <button class="main" type="button" id="o-next">Next question</button>
+        </div>
+      </div>
+      <div class="leaf" id="o-collect"></div>
+    </div>
+  </div>
+</section>
+
+<section class="game" id="fragments" role="tabpanel" aria-labelledby="tab-fragments" data-setup="a" hidden>
+  <div class="col">
+    <div class="top">
+      <h1>Fragments</h1>
+      <p class="fround" id="f-round">Round 3 of 7</p>
+      <span class="grow"></span>
+      <p class="fscore"><span class="sr">Score </span><span id="f-score">120</span></p>
+      <button class="x" type="button" aria-label="Back to Today">×</button>
+    </div>
+    <div class="cols">
+      <div class="left">
+        <div class="slip" id="f-slip">
+          <p class="bonus"><svg viewBox="-4 -4 104 92" aria-hidden="true"><path id="f-bonus-shape"/></svg><span>bonus<b id="f-bonus">j</b></span></p>
+          <p class="need" id="f-need">needs <b></b></p>
+          <p class="word" id="f-word"></p>
+          <p class="pts" id="f-pts"></p>
+        </div>
+        <div class="fclock" id="f-clock" role="timer">
+          <b id="f-time">20</b>
+          <div class="line" aria-hidden="true"><i></i><u></u></div>
+        </div>
+        <form class="fform" id="f-form">
+          <label class="sr" for="f-input">Your word</label>
+          <input id="f-input" placeholder="Your word" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          <button class="fmain" type="submit" id="f-try">Try</button>
+        </form>
+        <p class="why" id="f-why" role="status"></p>
+      </div>
+      <div class="right">
+        <p class="count" id="f-count">Letters used: 0 of 26</p>
+        <ul class="abc" id="f-abc" aria-hidden="true"></ul>
+        <ol class="rounds" id="f-rounds" aria-label="Your rounds"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const replay = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
+
+// The game on show and each game's setup, kept in the hash as #offbeat-b.
+const SETUPS = {
+  offbeat: { a: "A · Sticker album", b: "B · Night drive", c: "C · Radio" },
+  fragments: { a: "A · Marker paper", b: "B · Cut paper" },
+};
+const view = { game: "offbeat", setup: { offbeat: "a", fragments: "a" } };
+function show() {
+  const { game } = view, setup = view.setup[game];
+  for (const g of Object.keys(SETUPS)) { $(g).hidden = g !== game; $("tab-" + g).setAttribute("aria-selected", String(g === game)); }
+  $("offbeat").dataset.setup = view.setup.offbeat;
+  $("fragments").dataset.setup = view.setup.fragments;
+  for (const b of $("setups").children) { b.hidden = !SETUPS[game][b.dataset.setup]; b.textContent = SETUPS[game][b.dataset.setup] ?? ""; b.setAttribute("aria-pressed", String(b.dataset.setup === setup)); }
+  try { history.replaceState(null, "", `#${game}-${setup}`); } catch {}
+  drawOffbeat();
+  drawFragments();
+  $(game === "offbeat" ? "o-answer" : "f-input").focus({ preventScroll: true });
+}
+for (const g of Object.keys(SETUPS)) $("tab-" + g).addEventListener("click", () => { view.game = g; show(); });
+for (const b of $("setups").children) b.addEventListener("click", () => { view.setup[view.game] = b.dataset.setup; show(); });
+
+// ── Offbeat ──
+const TIER = { common: { word: "Common", points: 10, secs: 2 }, uncommon: { word: "Uncommon", points: 25, secs: 4 }, rare: { word: "Rare", points: 50, secs: 6 } };
+const QUESTIONS = [
+  { prompt: "Name a kind of cheese", common: "cheddar mozzarella parmesan swiss brie cream cheese", uncommon: "gouda feta provolone ricotta camembert gruyere halloumi blue cheese goat cheese", rare: "manchego roquefort burrata paneer havarti emmental stilton gorgonzola mascarpone" },
+  { prompt: "Name something in a toolbox", common: "hammer screwdriver wrench pliers nails screws", uncommon: "tape measure level drill saw chisel", rare: "allen key spanner awl plane file rasp" },
+  { prompt: "Name a board game", common: "monopoly chess scrabble checkers clue", uncommon: "risk catan sorry life battleship", rare: "carcassonne pandemic azul go backgammon" },
+];
+const MULTI = ["cream cheese", "blue cheese", "goat cheese", "tape measure", "allen key"];
+function listOf(text) {
+  let rest = " " + text + " ";
+  const out = [];
+  for (const m of MULTI) if (rest.includes(" " + m + " ")) { out.push(m); rest = rest.replace(" " + m + " ", " "); }
+  return out.concat(rest.trim().split(/\s+/));
+}
+const o = { index: 0, points: 35, secs: 161, stuck: [[{ name: "cheddar", tier: "common" }, { name: "halloumi", tier: "uncommon" }], [], []] };
+const SLOTS = 12, START_SECS = 180;
+function tierOf(q, name) { for (const t of Object.keys(TIER)) if (listOf(q[t]).includes(name)) return t; return null; }
+const tilt = (i) => ((i * 37) % 7) - 3 + "deg";
+// Each setup draws the run's answers its own way.
+const COLLECT = {
+  a(stuck, fresh) {
+    const list = el("ul", "collect stickers");
+    for (let i = 0; i < Math.max(SLOTS, stuck.length); i++) {
+      const a = stuck[i];
+      if (!a) { list.append(el("li", "slot")); continue; }
+      const li = el("li", "stk" + (a === fresh ? " new" : ""));
+      li.dataset.tier = a.tier;
+      li.style.setProperty("--tilt", tilt(i));
+      li.append(el("b", null, a.name), el("span", null, `${TIER[a.tier].word} · +${TIER[a.tier].points}`));
+      list.append(li);
+    }
+    return [list];
+  },
+  b: (stuck, fresh) => place("road", { common: "Slow lane", uncommon: "Fast lane", rare: "Express" }, stuck, fresh),
+  // The radio: each tier is a frequency band, each answer a station on it, under a screen that shows the signal.
+  c(stuck, fresh) {
+    const [env] = place("radio", {}, stuck, fresh), last = stuck[stuck.length - 1];
+    for (const zone of env.children) {
+      const t = zone.dataset.tier;
+      zone.firstChild.textContent = `${BAND[t].name} · ${BAND[t].from} to ${BAND[t].to} MHz · +${TIER[t].points}`;
+      for (const chip of zone.querySelectorAll(".crit")) chip.append(el("small", null, station(chip.textContent, t)));
+    }
+    const deck = el("div", "deck"), scope = el("div", "scope"), screen = el("canvas"), dial = el("i", "dial");
+    screen.id = "o-wave";
+    dial.id = "o-dial";
+    dial.style.rotate = dialAt + "deg";
+    scope.append(screen, el("p", null, last ? `Tuned in · ${station(last.name, last.tier)} MHz` : "Scanning…"));
+    deck.append(scope, dial);
+    env.prepend(deck);
+    env.append(el("i", "needle"));
+    return [env];
+  },
+};
+// A scene in three parts, one a tier, each holding the answers of its tier.
+function place(scene, names, stuck, fresh) {
+  const env = el("div", "env " + scene);
+  for (const t of Object.keys(TIER)) {
+    const zone = el("div", "zone"), list = el("ul");
+    zone.dataset.tier = t;
+    zone.append(el("h3", null, `${names[t]} · ${TIER[t].word} +${TIER[t].points}`), list);
+    stuck.forEach((a, i) => {
+      if (a.tier !== t) return;
+      const li = el("li", "crit" + (a === fresh ? " new" : ""), a.name);
+      li.style.setProperty("--wait", -((i * 7) % 10) / 3 + "s");
+      list.append(li);
+    });
+    env.append(zone);
+  }
+  return [env];
+}
+// A made-up spot on the dial for an answer, always the same for the same answer.
+const BAND = { common: { name: "Top 40", from: 88, to: 96 }, uncommon: { name: "B-Sides", from: 96, to: 104 }, rare: { name: "Pirate Radio", from: 104, to: 108 } };
+const station = (name, tier) => (BAND[tier].from + ([...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % ((BAND[tier].to - BAND[tier].from) * 10), 7)) / 10).toFixed(1);
+// The dial's turn for a spot on the band: 88 is hard left, 108 hard right.
+const turnFor = (mhz) => ((mhz - 88) / 20) * 270 - 135;
+let dialAt = turnFor(88);
+// The radio's needle slides from where it stood to the newest station.
+let needleAt = null;
+function tune() {
+  const env = $("o-collect").querySelector(".radio");
+  if (!env) return;
+  const chips = env.querySelectorAll(".crit"), chip = env.querySelector(".crit.new") ?? chips[chips.length - 1], needle = env.querySelector(".needle");
+  const to = chip ? chip.getBoundingClientRect().left - env.getBoundingClientRect().left + chip.offsetWidth / 2 : null;
+  if (needleAt != null) { needle.style.left = needleAt + "px"; void needle.offsetWidth; }
+  if (to != null) needle.style.left = to + "px";
+  needleAt = to;
+  // The dial was drawn where it last stood; now it turns to the newest station.
+  const last = o.stuck[o.index][o.stuck[o.index].length - 1], dial = $("o-dial");
+  void dial.offsetWidth;
+  dialAt = turnFor(last ? station(last.name, last.tier) : 88);
+  dial.style.rotate = dialAt + "deg";
+}
+// Typing rocks the dial a little either side of where it stands.
+function rock() { const dial = $("o-dial"); if (dial) dial.style.rotate = dialAt + (Math.random() - 0.5) * 30 + "deg"; }
+// The signal on the radio's screen: a calm line that swells as you type, jumps in the tier's colour on an answer and
+// breaks into static on a miss.
+const LIT = { common: "#ffb54d", uncommon: "#63cdb6", rare: "#ff5c3c" };
+const CALM = 0.12, STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wave = { amp: CALM, to: CALM, hue: LIT.common, noise: 0, t: 0 };
+function kick(amp, hue, noise = 0) { wave.to = Math.max(wave.to, amp); wave.noise = noise; if (hue) wave.hue = hue; }
+function drawWave() {
+  const c = $("o-wave");
+  if (c && !$("offbeat").hidden) {
+    const w = c.clientWidth, h = c.clientHeight, r = devicePixelRatio || 1;
+    if (c.width !== Math.round(w * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
+    const g = c.getContext("2d");
+    g.setTransform(r, 0, 0, r, 0, 0);
+    g.clearRect(0, 0, w, h);
+    wave.amp += (wave.to - wave.amp) * 0.18;
+    wave.to += (CALM - wave.to) * 0.035;
+    wave.noise *= 0.93;
+    wave.t += 0.05 + wave.amp * 0.14;
+    g.lineWidth = 3; g.lineJoin = "round"; g.strokeStyle = wave.hue; g.shadowColor = wave.hue; g.shadowBlur = 10;
+    g.beginPath();
+    for (let x = 0; x <= w; x += 3) {
+      const u = x / w, swell = Math.sin(Math.PI * u) * wave.amp * (h / 2 - 8);
+      const y = h / 2 + swell * (Math.sin(u * 24 + wave.t * 2.1) * 0.6 + Math.sin(u * 9 - wave.t * 1.3) * 0.4) + (Math.random() - 0.5) * wave.noise * h * 0.5;
+      if (x) g.lineTo(x, y); else g.moveTo(x, y);
+    }
+    g.stroke();
+  }
+  if (!STILL) requestAnimationFrame(drawWave);
+}
+function drawTally() {
+  // Thirty marks in six bundles of five, six seconds a mark: a bundle is half a minute.
+  const left = Math.min(30, Math.ceil(o.secs / 6));
+  let d = "";
+  for (let i = 0; i < 30; i++) {
+    const g = Math.floor(i / 5), k = i % 5, x = 6 + g * 50, on = i < left ? "on" : "off";
+    d += k < 4 ? `<path class="${on}" d="M${x + k * 9} ${5 + (k % 2)} l${-1.5 + k} 30"/>` : `<path class="${on}" d="M${x - 5} 28 L${x + 33} 10"/>`;
+  }
+  $("o-tally").innerHTML = d;
+}
+function drawOffbeat(fresh) {
+  const q = QUESTIONS[o.index], stuck = o.stuck[o.index];
+  $("o-place").textContent = `Question ${o.index + 1} of ${QUESTIONS.length}`;
+  $("o-points").textContent = o.points;
+  $("o-question").textContent = q.prompt;
+  $("o-count").textContent = stuck.length === 1 ? "1 answer" : stuck.length + " answers";
+  $("o-next").textContent = o.index === QUESTIONS.length - 1 ? "Finish" : "Next question";
+  $("o-collect").replaceChildren(...COLLECT[view.setup.offbeat](stuck, fresh));
+  if (fresh) $("o-collect").querySelector(".new").scrollIntoView({ block: "nearest" });
+  tune();
+  if (STILL) drawWave();
+  drawClock();
+}
+function drawClock() {
+  $("o-time").textContent = Math.floor(o.secs / 60) + ":" + String(o.secs % 60).padStart(2, "0");
+  $("o-clock").toggleAttribute("data-low", o.secs <= 10);
+  $("o-clock").style.setProperty("--left", Math.min(1, o.secs / START_SECS));
+  drawTally();
+}
+$("o-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const box = $("o-answer"), text = box.value.trim().toLowerCase().replace(/\s+/g, " ");
+  if (!text) return;
+  const q = QUESTIONS[o.index], stuck = o.stuck[o.index], tier = tierOf(q, text);
+  box.value = "";
+  if (stuck.some((a) => a.name === text)) { kick(0.5, null, 1); $("o-said").textContent = "Already said"; replay($("o-said"), "shake"); return; }
+  if (!tier) { kick(0.5, null, 1); $("o-said").textContent = "Not on the list"; replay($("o-said"), "shake"); return; }
+  $("o-said").textContent = "";
+  const a = { name: text, tier };
+  stuck.push(a);
+  o.points += TIER[tier].points;
+  o.secs += TIER[tier].secs;
+  $("o-gain").textContent = `+${TIER[tier].secs}s`;
+  replay($("o-gain"), "go");
+  kick(1, LIT[tier]);
+  drawOffbeat(a);
+});
+$("o-answer").addEventListener("input", () => { kick(0.45); rock(); });
+$("o-next").addEventListener("click", () => {
+  needleAt = null;
+  if (o.index === QUESTIONS.length - 1) Object.assign(o, { index: 0, points: 0, secs: START_SECS, stuck: [[], [], []] });
+  else o.index++;
+  $("o-said").textContent = "";
+  drawOffbeat();
+  replay($("o-collect"), "turn");
+  $("o-answer").focus({ preventScroll: true });
+});
+setInterval(() => { if (!$("offbeat").hidden && o.secs > 0) { o.secs--; drawClock(); } }, 1000);
+
+// ── Fragments ──
+const ROUNDS = ["nk", "thr", "ock", "ea", "mp", "qu", "ing"];
+const BONUS = "j", ROUND_SECS = 20;
+const f = { played: [{ word: "blanket", points: 70 }, { word: "throw", points: 50 }], secs: ROUND_SECS, done: null, shown: "" };
+// The round on the slip: the one just played until Next, as the next one's letters stay hidden till then.
+const letters = () => ROUNDS[f.played.length - (f.done ? 1 : 0)];
+const usedLetters = () => new Set(f.played.flatMap((p) => (p.word ? [...p.word] : [])));
+// A word as one span a letter, the round's letters marked where they sit; from: letters past it are new.
+function marked(word, frag, into, from = word.length) {
+  const at = word.indexOf(frag);
+  into.replaceChildren(...[...word].map((c, i) => el("span", [at >= 0 && i >= at && i < at + frag.length && "has", i >= from && "on"].filter(Boolean).join(" "), c)));
+  return at >= 0;
+}
+const SVG = (tag, attrs = {}, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+// A number from 0 to 1 that is always the same for the same piece and use, so a piece keeps its shape as the word grows.
+const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+// From where the path stands to (x2, y2), with a knob sticking out to the side (1 right, -1 left), its middle c of the way along.
+function knob(x1, y1, x2, y2, side, c) {
+  if (!side) return `L${x2} ${y2}`;
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const P = (t, d) => `${(x1 + (x2 - x1) * t + side * d * len).toFixed(1)} ${(y1 + (y2 - y1) * t).toFixed(1)}`;
+  return `L${P(c - 0.13, 0)}C${P(c - 0.05, 0.03)} ${P(c - 0.17, 0.17)} ${P(c, 0.17)}C${P(c + 0.17, 0.17)} ${P(c + 0.05, 0.03)} ${P(c + 0.13, 0)}L${x2} ${y2}`;
+}
+$("f-bonus-shape").setAttribute("d", `M12 0L96 0${knob(96, 0, 96, 84, -1, 0.5)}L12 84${knob(12, 84, 12, 0, -1, 0.5)}Z`);
+const PH = 84, PAPER = ["#ff9d8c", "#84d9cb", "#cdb9f7", "#aede8a", "#ffbad8", "#a3c8ff"];
+// The word as cut paper pieces in a row, no two the same shape, each one's knob in its neighbour's side. Until the word
+// counts (open) its ends have knobs too and the typed pieces lie loose; gone: letters just deleted, which drop off.
+function pieces(word, frag, into, from, open, gone = "") {
+  const n = word.length, all = n + gone.length, at = word.indexOf(frag);
+  const inFrag = (i) => at >= 0 && i >= at && i < at + frag.length;
+  const joint = [];
+  for (let j = 0, x = 0; j <= all; x += 68 + rnd(j, 7) * 30, j++) {
+    joint.push({ x, tx: x + (rnd(j, 1) - 0.5) * 24, ty: (rnd(j, 2) - 0.5) * 20, bx: x + (rnd(j, 3) - 0.5) * 24, by: PH + (rnd(j, 4) - 0.5) * 20, side: rnd(j, 5) < 0.5 ? -1 : 1, c: 0.36 + rnd(j, 6) * 0.28 });
+  }
+  // Loose pieces sit a gap apart; the round's own letters stay joined.
+  const off = [0];
+  for (let i = 1; i < all; i++) off.push(off[i - 1] + (!open || (inFrag(i - 1) && inFrag(i)) ? 0 : 13));
+  const spread = off[Math.max(0, n - 1)];
+  const svg = SVG("svg", { viewBox: `${-30 - spread / 2} -30 ${joint[n].x + 60 + spread} ${PH + 60}`, role: "img", "aria-label": word });
+  [...word + gone].forEach((c, i) => {
+    const L = joint[i], R = joint[i + 1], has = i < n && inFrag(i);
+    const ls = open || i > 0 ? L.side : 0, rs = open || i < n - 1 ? R.side : 0;
+    const mid = (L.x + R.x) / 2;
+    const g = SVG("g", { class: ["pc", has && "has", open && "loose", i >= n ? "off" : i >= from && "on", !open && "snap"].filter(Boolean).join(" ") });
+    g.style.cssText = `--c:${has ? "var(--hl)" : c === BONUS && i < n ? "#ff7fb6" : PAPER[i % PAPER.length]};--dx:${off[i] - spread / 2};--dy:${has ? 0 : (rnd(i, 9) - 0.5) * 12};--rot:${has ? 0 : (rnd(i, 10) - 0.5) * 5}deg;--k:${Math.abs(i - (n - 1) / 2)}`;
+    g.append(
+      SVG("path", { d: `M${L.tx} ${L.ty}Q${mid} ${(L.ty + R.ty) / 2 + (rnd(i, 8) - 0.5) * 16} ${R.tx} ${R.ty}${knob(R.tx, R.ty, R.bx, R.by, rs, R.c)}Q${mid} ${(L.by + R.by) / 2 + (rnd(i, 11) - 0.5) * 16} ${L.bx} ${L.by}${knob(L.bx, L.by, L.tx, L.ty, ls, 1 - L.c)}Z` }),
+      SVG("text", { x: mid + 5 * ((ls > 0) - (rs < 0)), y: 19 + (L.ty + R.ty + L.by + R.by) / 4 }, c),
+    );
+    if (i >= n) g.addEventListener("animationend", () => g.remove());
+    svg.append(g);
+  });
+  into.replaceChildren(svg);
+  return at >= 0;
+}
+function drawSlip() {
+  const frag = letters(), typed = $("f-input").value.toLowerCase().replace(/[^a-z]/g, "");
+  const word = $("f-word"), need = $("f-need"), out = !!f.done && !f.done.word;
+  const shown = f.done ? f.done.word ?? "time's up" : typed || frag;
+  let same = 0;
+  while (same < shown.length && shown[same] === f.shown[same]) same++;
+  const from = typed && !f.done ? same : shown.length;
+  const gone = typed && !f.done && f.shown.length > shown.length && f.shown.startsWith(shown) ? f.shown.slice(shown.length) : "";
+  const has = view.setup.fragments === "b" && !out ? pieces(shown, frag, word, from, !f.done, gone) : marked(shown.replace(" ", "\u00a0"), out ? "\u0000" : frag, word, from);
+  f.shown = typed && !f.done ? shown : "";
+  word.style.setProperty("--n", Math.max(3, shown.length));
+  word.classList.toggle("missing", !f.done && typed !== "" && !has);
+  // The letters stay in view, small, while what's typed doesn't hold them yet.
+  need.classList.toggle("show", !f.done && typed !== "" && !has);
+  need.querySelector("b").textContent = frag;
+  $("f-slip").classList.toggle("out", out);
+  $("f-slip").classList.toggle("done", !!f.done);
+  $("f-slip").classList.toggle("bonus-in", (f.done ? f.done.word ?? "" : typed).includes(BONUS));
+  $("f-pts").textContent = f.done?.word ? "+" + f.done.points : "";
+}
+function drawFragments(freshLetters) {
+  const n = f.played.length, total = ROUNDS.length, used = usedLetters();
+  $("f-round").textContent = `Round ${Math.min(n + (f.done ? 0 : 1), total)} of ${total}`;
+  $("f-score").textContent = f.played.reduce((s, p) => s + p.points, 0);
+  $("f-bonus").textContent = BONUS;
+  $("f-count").textContent = `Letters used: ${used.size} of 26`;
+  $("f-abc").replaceChildren(...[..."abcdefghijklmnopqrstuvwxyz"].map((c) => el("li", [used.has(c) && "used", c === BONUS && "star", freshLetters?.has(c) && "fresh"].filter(Boolean).join(" "), c)));
+  $("f-rounds").replaceChildren(...ROUNDS.map((frag, i) => {
+    const p = f.played[i], li = el("li", p ? "" : i === n && !f.done ? "now" : "wait");
+    li.append(el("span", "chip", i < n || (i === n && !f.done) ? frag : "?"));
+    if (p?.word) { const b = el("b"); marked(p.word, frag, b); li.append(b, el("i", null, "+" + p.points)); }
+    else if (p) li.append(el("em", null, "Missed"), el("i"));
+    else li.append(el("b"), el("i"));
+    return li;
+  }));
+  $("f-input").hidden = !!f.done;
+  $("f-try").textContent = f.done ? (n === total ? "See results" : "Next") : "Try";
+  $("f-try").classList.toggle("wide", !!f.done);
+  $("f-clock").style.visibility = f.done ? "hidden" : "";
+  drawSlip();
+  drawFClock();
+  if (f.done && !$("fragments").hidden) $("f-try").focus({ preventScroll: true });
+}
+function drawFClock() {
+  $("f-time").textContent = f.secs;
+  $("f-clock").style.setProperty("--left", f.secs / ROUND_SECS);
+  $("f-clock").toggleAttribute("data-low", f.secs <= 5);
+}
+function endRound(result) {
+  const before = usedLetters();
+  f.played.push(result);
+  f.done = result;
+  $("f-input").value = "";
+  $("f-why").textContent = "";
+  drawFragments(new Set([...usedLetters()].filter((c) => !before.has(c))));
+  if (result.word) replay($("f-pts"), "pop");
+}
+$("f-input").addEventListener("input", drawSlip);
+$("f-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (f.done) {
+    if (f.played.length === ROUNDS.length) f.played = [];
+    f.done = null;
+    f.secs = ROUND_SECS;
+    drawFragments();
+    $("f-input").focus({ preventScroll: true });
+    return;
+  }
+  const frag = letters(), text = $("f-input").value.toLowerCase().replace(/[^a-z]/g, "");
+  if (!text) return;
+  const why = !text.includes(frag) ? `Needs the letters ${frag}.` : text.length < frag.length + 2 ? "Not in the dictionary." : f.played.some((p) => p.word === text) ? "Already used." : null;
+  if (why) { $("f-why").textContent = why; replay($("f-why"), "shake"); $("f-input").value = ""; drawSlip(); return; }
+  endRound({ word: text, points: text.length * 10 + (text.includes(BONUS) ? 50 : 0) });
+});
+setInterval(() => {
+  if ($("fragments").hidden || f.done) return;
+  f.secs--;
+  if (f.secs <= 0) endRound({ word: null, points: 0 });
+  else drawFClock();
+}, 1000);
+
+const [, hashGame, hashSetup] = /^#(offbeat|fragments)(?:-([abc]))?$/.exec(location.hash) ?? [];
+if (hashGame) { view.game = hashGame; if (hashSetup) view.setup[hashGame] = hashSetup; }
+show();
+if (!STILL) drawWave();
+</script>
+</body>
+</html>

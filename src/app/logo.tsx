@@ -24,7 +24,7 @@ export function Petals({ className }: { className?: string }) {
 }
 
 // The square and its petals in the 64 box. `corner` is 0 for an icon the phone cuts to its own shape.
-function Icon({ corner }: { corner: number }) {
+export function Icon({ corner }: { corner: number }) {
   const { turns, about, scale, from, at } = PETALS;
   return (
     <>

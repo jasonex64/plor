@@ -158,7 +158,7 @@ test("a guest plays a run on a clock from Start to the end", { tag: "@visual" },
   await expect(page.getByRole("link", { name: "Make an account", exact: true })).toBeVisible();
 });
 
-// The run's start moved back in the database, so its clock has seconds left rather than twenty: the end comes by itself.
+// The run's start moved back in the database, so its clock has seconds left rather than minutes: the end comes by itself.
 test("a run whose clock reaches zero shows its end without a tap", { tag: "@visual" }, async ({ page }) => {
   await page.goto("/");
   await signInAndPick(page, "ck2");
@@ -166,9 +166,9 @@ test("a run whose clock reaches zero shows its end without a tap", { tag: "@visu
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await say(page, "dog");
   await expect(chip(page, "10 points")).toBeVisible();
-  // The clock's 20 seconds and the 3 the answer added are private.clock_start_ms and clock_added_ms: 15 seconds back leaves
+  // The clock's 3 minutes and the 3 seconds the answer added are private.clock_start_ms and clock_added_ms: 175 seconds back leaves
   // 8 less the time since, so the page loads a run still in play and the end comes from its own count reaching zero.
-  await DB.query("update private.run set started_at = started_at - interval '15 seconds' where user_id = (select id from auth.users where email = $1)", [
+  await DB.query("update private.run set started_at = started_at - interval '175 seconds' where user_id = (select id from auth.users where email = $1)", [
     `${RUN}-ck2@example.test`,
   ]);
   await page.reload();

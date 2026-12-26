@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { FRAME_PRICES, SHOP } from "../src/config/tunables";
-import { FOUNDER_FRAME, FRAMES } from "../src/dabloons/frames";
+import { FRAMES, SPECIAL_FRAMES } from "../src/dabloons/frames";
 import { todaysFrames } from "../src/dabloons/rotation";
 import { RUN, openBoard, playToEnd, signInAndPick } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
@@ -74,22 +74,24 @@ test("the coin opens today's shop: a frame is bought in two presses and worn at 
   // Every frame there is, by rarity, each rarity shut until pressed, with its price; one of them is tried on from there.
   const catalog = shop(page).getByRole("region", { name: "All frames" });
   for (const tier of ["legendary", "epic", "rare", "uncommon"] as const) {
-    const all = FRAMES.filter((f) => f.tier === tier && f.id !== FOUNDER_FRAME);
+    const all = FRAMES.filter((f) => f.tier === tier && !SPECIAL_FRAMES.includes(f.id));
     await catalog.getByText(`${all.length} frames${FRAME_PRICES[tier].toLocaleString("en-US")} dabloons each`).click();
     await expect(catalog.getByRole("list", { name: new RegExp(`^${tier} frames$`, "i") }).getByRole("listitem")).toHaveCount(all.length);
   }
-  // The founder's frame is listed, to look at and try on, with nothing to buy it with (M34 34h).
-  await catalog.getByText("FounderNot for sale").click();
-  const founder = catalog.getByRole("list", { name: "Founder frames" }).getByRole("listitem");
-  await expect(founder).toHaveCount(1);
+  // The special frames are listed, to look at and try on, with nothing to buy them with (M34 34h and 34k).
+  await catalog.getByText("SpecialNot for sale").click();
+  const special = catalog.getByRole("list", { name: "Special frames" }).getByRole("listitem");
+  await expect(special).toHaveCount(SPECIAL_FRAMES.length);
+  await expect(special.filter({ hasText: "Knitted scarf" }).getByText("Not for sale")).toBeVisible();
+  const founder = special.filter({ hasText: "Founder" });
   await expect(founder.getByText("Not for sale")).toBeVisible();
   await expect(founder.getByRole("button")).toHaveAccessibleName("Preview Founder");
   await founder.getByRole("button").click();
   const own = page.getByRole("dialog", { name: "Founder" });
   await expect(own.getByText("Legendary")).toHaveCount(0);
-  // Its tier is Founder, under the seal of Plor's petals in place of a rarity's symbol.
-  await expect(own.locator("[data-tier=founder]")).toHaveText("Founder");
-  await expect(own.locator("[data-tier=founder] svg path")).toHaveCount(3);
+  // Its tier is Special, under Plor's logo in place of a rarity's symbol.
+  await expect(own.locator("[data-tier=special]")).toHaveText("Special");
+  await expect(own.locator("[data-tier=special] svg path")).toHaveCount(3);
   await expect(own.locator("[data-frame=founder] > span[aria-hidden]:last-child")).toHaveCount(2);
   await page.keyboard.press("Escape");
   await expect(catalog.locator("[data-frame] > span[aria-hidden]:last-child")).toHaveCount(FRAMES.length);
