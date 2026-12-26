@@ -40,7 +40,7 @@ input,select{width:100%;min-height:48px;padding:8px 14px;border:3px solid var(--
 #go{font-size:26px;min-height:62px}
 
 /* the game */
-#game{height:100%;display:grid;grid-template-rows:auto minmax(170px,1fr) clamp(216px,34%,262px)}
+#game{height:100%;display:grid;grid-template-rows:auto minmax(170px,1fr) clamp(246px,34%,274px)}
 #top{display:flex;gap:12px;align-items:center;justify-content:space-between;color:#fff;background:var(--ink);padding:8px 14px;font-size:15px}
 #top b{color:var(--gold);font-weight:900}
 #top button{min-height:36px;padding:2px 12px;font-size:15px;box-shadow:none}
@@ -54,22 +54,43 @@ input,select{width:100%;min-height:48px;padding:8px 14px;border:3px solid var(--
 .idle+.who b{color:#fff}
 .seat.me .av{outline:4px solid #fff}
 .seat.ready::after{content:"";position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);background:#5fd35f}
-.seat.shielded .av{filter:grayscale(.9)}
+.seat.out .av{filter:grayscale(1) brightness(.6)}
 .plate{position:absolute;transform:translateX(-50%);display:grid;justify-items:center;gap:4px;width:max-content}
 .plate .row{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
-.heart{width:26px;height:24px;background:var(--heart) center/contain no-repeat}
-.heart.gone{filter:grayscale(1) brightness(.45)}
+.hp{position:relative;width:118px;height:22px;border:3px solid var(--ink);border-radius:99px;background:#3b3360;overflow:hidden}
+.hp i{position:absolute;inset:0 auto 0 0;background:#3fae5a;transition:width .25s}
+.hp.low i{background:var(--red)}
+.hp b{position:absolute;inset:0;text-align:center;color:#fff;font:900 14px/16px Nunito,sans-serif;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink)}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;font-size:14px;line-height:1.45;white-space:nowrap}
 .chip.bad{background:#ffd0d0}
+.chip.bounty{background:var(--gold);font-weight:900;font-size:15px}
+.chip.bounty.on{background:var(--teal);color:#fff}
+.chip.slot{color:var(--dim);background:none;border-style:dashed;min-width:44px;justify-content:center}
+button.chip{min-height:36px;box-shadow:none;font:800 15px/1.2 Nunito,sans-serif;border-radius:99px;background:#fff}
+#mine{white-space:nowrap}
+.pips{display:flex;gap:4px;align-items:center}
+.pips i{display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:99px;font:800 13px/1 Nunito,sans-serif;background:#3b3360;color:#fff}
+.pips .past{min-width:9px;width:9px;height:9px;padding:0;font-size:0;opacity:.6}.pips .now{background:var(--gold);color:var(--ink)}
+.bubble,.answer{position:absolute;z-index:7;pointer-events:none;border:3px solid var(--ink);background:#fff;text-align:center;font:400 18px/1.1 "Lilita One",sans-serif}
+.bubble{transform:translate(-50%,-100%);padding:5px 11px;border-radius:14px;max-width:150px;width:max-content}
+.bubble.royal{background:var(--gold);font-size:22px;transform:translate(-50%,-85%)}
+.bubble{z-index:8}
+.answer{transform:translate(-50%,-100%);padding:7px 16px;border-radius:12px;font-size:clamp(20px,4.6vw,30px);min-width:90px;width:max-content;max-width:46vw}
+.answer small{display:block;font:800 14px/1.25 Nunito,sans-serif;color:var(--dim)}
+.big-say{font-size:20px;padding-top:14px;text-align:center}
+#panel .call{flex-wrap:nowrap}.call q{flex:1}.call button{padding-inline:14px}
+.call q{font:400 18px/1.1 "Lilita One",sans-serif;color:var(--ink)}
 .fly{position:absolute;left:0;top:0;width:44px;height:44px;pointer-events:none;z-index:6}
 .fly svg{width:100%;height:100%;display:block}
 .pop{position:absolute;transform:translate(-50%,-50%);z-index:8;pointer-events:none;font:400 24px/1 "Lilita One",sans-serif;color:var(--gold);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap}
+.pop.dmg{color:#ff8f7a;font-size:30px}
 .pop.hit{color:#fff;font-size:44px}
 .guard{position:absolute;border:7px solid #bfe9ff;border-radius:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;opacity:0}
+.guard.shield{border-width:12px;background:#bfe9ff99}
 #shout{position:absolute;left:0;right:0;top:57%;z-index:9;text-align:center;color:#fff;background:var(--red);border-block:5px solid var(--ink);padding:12px 14px;font-size:clamp(25px,6vw,50px);transform:translateY(-50%) rotate(-2deg) scale(1.04)}
 #shout small{display:block;font:800 16px/1.3 Nunito,sans-serif}
 #shout.good{background:var(--gold);color:var(--ink)}
-#panel{background:var(--cream);border-top:5px solid var(--ink);padding:0 max(16px,calc(50vw - 400px)) 12px;display:grid;align-content:start;gap:10px;overflow:auto}
+#panel{grid-auto-rows:max-content;background:var(--cream);border-top:5px solid var(--ink);padding:0 max(16px,calc(50vw - 400px)) 12px;display:grid;align-content:start;gap:10px;overflow:auto}
 #time{height:12px;margin-inline:calc(50% - 50vw);overflow:hidden;background:var(--sand)}
 #time i{display:block;height:100%;width:100%;background:var(--teal);transform-origin:0 50%}
 #time.low i{background:var(--red)}
@@ -84,7 +105,12 @@ form.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .list{display:flex;flex-wrap:wrap;gap:6px;max-height:112px;overflow:auto}
 .list .chip .av{--s:22px;border-width:2px;margin-left:-6px}
 .list .miss span{text-decoration:line-through;text-decoration-thickness:2px}
-.list .hit{background:var(--gold)}.list .trap{background:#ffd0d0}.list .shield{background:#d6f0ff}
+.chip em{font-style:normal;color:#b51f1f}
+.quest{font-size:15px}.quest b{color:#177a3a}
+.suspects button{display:flex;gap:8px;align-items:center;text-align:left;padding:4px 12px 4px 6px}
+.suspects small{display:block;font:800 13px/1.2 Nunito,sans-serif}
+.kit{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--dim);font-size:14px}
+.list .clash{background:#d6f0ff}.list .hit,.list .crit{background:var(--gold)}.list .trap{background:#ffd0d0}.list .shield{background:#d6f0ff}
 .opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .opts button{font-size:16px;min-height:44px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -99,6 +125,7 @@ form.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 #sheet #next,#sheet #again{position:sticky;bottom:0}
 #sheet #time{margin:-4px 0 0;border-radius:9px}
 .cards button:disabled{opacity:1}
+.cards button[aria-pressed=true]{background:var(--teal)}
 .tally{display:grid;gap:4px;list-style:none;margin:0;padding:0}
 .tally li{display:grid;grid-template-columns:34px minmax(0,1fr) auto 46px;gap:8px;align-items:center;padding:4px 8px;border-radius:12px}
 .tally li.me{background:var(--sand)}
@@ -109,6 +136,8 @@ form.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 [hidden]{display:none!important}
 .idle{animation:bob 2.4s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-4px)}}
+@media(max-width:480px){.pips{gap:2px}.pips i{min-width:19px;height:19px;font-size:12px;padding:0}#top{gap:6px;padding-inline:10px}.place{display:none}.chip.bounty{font-size:14px;padding-inline:8px}}
+@media(max-height:740px){#panel{gap:7px}.ask h2{font-size:22px}.quest,.kit{line-height:1.2}}
 @media(max-height:700px){.cards button{min-height:112px}.list{max-height:66px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
@@ -116,7 +145,7 @@ form.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 <main id="lobby">
   <div class="poster"><i class="av" id="face"></i><h1>Overthrown</h1></div>
   <div class="in">
-    <p class="how">The king hides an answer. Everyone else throws answers at the throne. Hit the king's word to knock off a heart, and land the last hit to become the king.</p>
+    <p class="how">The king hides an answer. Everyone else throws words at the throne. Every word does damage, and guessing the king's answer does a lot more. Land the last blow and you're the king. Pick upgrades as you go, and watch out for the ? rounds.</p>
     <section><h2>Pick your mascot</h2><div id="pick"></div></section>
     <div class="set">
       <label>Players<select id="players"></select></label>
