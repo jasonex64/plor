@@ -6,13 +6,16 @@
 // (docs/SOURCES.md): the button keeps the focus and names the choice the keyboard is on. Down, Up, Enter or Space open it; in
 // the list Down and Up move and wrap, Home and End jump, a letter goes to the next choice that starts with it, Enter or Space
 // pick. It closes as every menu here does (dismiss.ts).
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useDismiss } from "./dismiss";
 import styles from "./dropdown.module.css";
 
 // note: a second, smaller line. lead: a mark before the name; mark: one after it. apart: a line above it sets it off from the
 // choices before.
 export type Choice<T extends string> = { value: T; name: string; note?: string; lead?: ReactNode; mark?: ReactNode; apart?: boolean };
+
+// The page's side gutter, 16px (docs/DESIGN.md; as post-box.module.css, .dialog).
+const GUTTER = 16;
 
 // label names it for a screen reader. value null: nothing is picked yet, and the button says `empty`. title: drawn as a card's
 // title, not a field (a group's name).
@@ -43,9 +46,12 @@ export function Dropdown<T extends string>({
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
   useDismiss(open, useCallback(() => setOpen(false), []), root, button);
-  // Opened low on the screen, the page scrolls until the list shows whole; a long list then scrolls to its choice.
-  useEffect(() => {
+  // A list wider than its button, opened near the window's right edge, moves left to keep the page's gutter (GUTTER). Opened
+  // low on the screen, the page scrolls until the list shows whole; a long list then scrolls to its choice.
+  useLayoutEffect(() => {
     if (!open) return;
+    const over = list.current!.getBoundingClientRect().right - (document.documentElement.clientWidth - GUTTER);
+    if (over > 0) list.current!.style.marginLeft = `${-over}px`;
     list.current!.scrollIntoView({ block: "nearest" });
     list.current!.querySelector("[data-at]")?.scrollIntoView({ block: "nearest" });
   }, [open]);

@@ -165,6 +165,11 @@ test("an admin swaps, rewords, moves and re-rolls the questions of a day on a cl
   const menu = day.getByRole("combobox", { name: "Swap question 2 for another list" });
   await menu.click();
   const lists = day.getByRole("listbox", { name: "Swap question 2 for another list" });
+  // The list is wider than the small Swap button, and inside the window on a phone too.
+  const box = (await lists.boundingBox())!;
+  expect(box.width).toBeGreaterThan((await menu.boundingBox())!.width);
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await expect(lists.locator('[data-value="soup"]')).toHaveCount(0);
   await expect(lists.locator('[data-value="pasta"]')).toHaveText(new RegExp(`^${wordingOf("pasta")} .+`));
   await lists.locator('[data-value="pasta"]').click();
