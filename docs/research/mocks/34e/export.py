@@ -15,8 +15,8 @@ assert len(frames) == 175
 # The legendaries drawn again (34m) take the place of the drawings of the same name, so their ids and owners stay (legend.py).
 assert set(legend.REDRAWN) <= {x['name'] for x in frames if x['tier'].lower() == 'legendary'}, set(legend.REDRAWN)
 frames = [legend.REDRAWN.get(x['name'], x) for x in frames]
-# The founder's frame (34h): the last one, never for sale (src/dabloons/frames.ts, SPECIAL_FRAMES).
-frames.append(dict(founder.I4FRAMES[0], name='Founder'))
+# The founder's frame (34h, drawn fuller in 34o): the last one, never for sale (src/dabloons/frames.ts, SPECIAL_FRAMES).
+frames.append(dict(founder.I6FRAMES[0], name='Founder'))
 art, rows = {}, []
 for x in frames:
     aid = OLD.get(x['name']) or re.sub('[^a-z]', '', x['name'].lower())[:20]
