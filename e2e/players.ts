@@ -49,8 +49,9 @@ export async function signInAndPick(page: Page, name: string): Promise<void> {
   const email = `${RUN}-${name}@example.test`;
   await forwardPlayerIp(page, email);
   const field = page.getByLabel("Email");
-  // The front page's button in its friends card (M27 27b), or a guest game's "Sign in".
-  const link = page.getByRole("link", { name: /^Sign in( to see how your friends did)?$/ });
+  // The front page's "Sign in" beside its logo, the first of its two (M27 27c; the other is under "Better with
+  // friends", 27b), or a guest game's "Sign in".
+  const link = page.getByRole("link", { name: /^Sign in( to see how your friends did)?$/ }).first();
   await expect(field.or(link)).toBeVisible();
   const throughLink = !(await field.isVisible());
   const from = page.url();
@@ -67,7 +68,7 @@ export async function signInAndPick(page: Page, name: string): Promise<void> {
   await field.fill(email);
   const had = await emailsTo(email);
   await page.getByRole("button", { name: "Email me a sign-in code" }).click();
-  await page.getByLabel("Code").fill(await emailedCode(email, had));
+  await page.getByLabel("Code", { exact: true }).fill(await emailedCode(email, had));
   await page.getByRole("button", { name: "Sign in" }).click();
   // The visible step: signed in from a guest game, the game's page is still in the document, hidden, with a step of its
   // own (seen in guest-play.e2e.ts, 2026-11-12: two Username fields).
@@ -184,4 +185,15 @@ export async function sharedLink(page: Page, button: Locator): Promise<string> {
 // this send.
 export async function sent(page: Page, path: "/api/comments" | "/api/comments/delete" | "/api/reactions"): Promise<void> {
   await page.waitForResponse((r) => new URL(r.url()).pathname === path && r.request().method() === "POST" && r.ok());
+}
+
+// Types a name and presses a live game's Make a room or Join. Typed again until it is kept: what is typed before the page
+// has started up is lost, and a signed-in player's own name can land in the field while another is being typed.
+export async function enterRoom(page: Page, name: string, go: string): Promise<void> {
+  await expect(async () => {
+    await page.getByLabel("Your name").fill(name);
+    await expect(page.getByRole("button", { name: go })).toBeEnabled();
+    await expect(page.getByLabel("Your name")).toHaveValue(name);
+  }).toPass();
+  await page.getByRole("button", { name: go }).click();
 }

@@ -5,7 +5,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { Pool, type PoolClient } from "pg";
 import { afterAll, describe, expect, it } from "vitest";
-import { LETTER_VALUES_POINTS } from "@/config/tunables";
+import { LETTER_VALUES_GUESSES, LETTER_VALUES_POINTS } from "@/config/tunables";
 import { toldValues } from "@/app/tilt-notes";
 import { hashKey } from "@/lib/auth-limits";
 import type { Db } from "@/lib/db";
@@ -20,8 +20,9 @@ afterAll(() => admin.end());
 const VALUES = { ...Object.fromEntries([..."abcdefghijklmnopqrstuvwxyz"].map((l) => [l, 2])), z: 5, q: 9 };
 const WORDS = ["zqzqb", "zqzqc", "zqzqd", "zqa", "bb", "bbb", "bbbb", "bbbbb", "bbbbbb", "zan"];
 
-async function addDay(client: Db, date: string): Promise<void> {
-  const content = { format: 1, game_id: LETTER_VALUES.id, date, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 } };
+// more: a day drawn since 28j says how high its letters go.
+async function addDay(client: Db, date: string, more: { top?: number } = {}): Promise<void> {
+  const content = { ...more, format: 1, game_id: LETTER_VALUES.id, date, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 } };
   await client.query("insert into private.puzzle (game_id, puzzle_date, content) values ($1, $2::date, $3)", [LETTER_VALUES.id, date, content]);
   await client.query("insert into private.letter_values_key (puzzle_date, letter_values) values ($1::date, $2)", [date, VALUES]);
 }
@@ -97,9 +98,9 @@ describe.each(SIDES)("%s's run of Tilt", (_name, sideOf) => {
   it("shows the day only once started, each guess with its total, and the values only once won", async () => {
     await onDay(async (d) => {
       const side = await sideOf(d);
-      expect(await letterValuesState(d.client, side)).toEqual({ date: d.today, status: "not_started", clue: null, target: null, given: null, guesses: [], points: 1000, values: null });
+      expect(await letterValuesState(d.client, side)).toEqual({ date: d.today, status: "not_started", top: 9, clue: null, target: null, given: null, guesses: [], points: 1000, values: null });
       const started = await startLetterValuesRun(d.client, side);
-      const open = { date: d.today, status: "in_progress", clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
+      const open = { date: d.today, status: "in_progress", top: 9, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
       expect(started).toEqual(open);
       expect(await startLetterValuesRun(d.client, side)).toEqual(open);
 
@@ -130,16 +131,62 @@ describe.each(SIDES)("%s's run of Tilt", (_name, sideOf) => {
       const { run } = await guessLetterValues(d.client, side, d.today, "zqzqb");
       expect(run.guesses.at(-1)).toMatchObject({ word: "zqzqb", total: 30 });
       expect([{ letter: "z", value: 5 }, { letter: "q", value: 9 }]).toContainEqual(run.guesses.at(-1)!.revealed);
-      // The page works the other one out, and the database knows that it does: the next miss doesn't reveal it.
+      // The page works the other one out, and the database knows that it does: the next miss, with no letter of its own left, reveals
+      // one from outside it (28i). A miss that costs points always tells something.
       expect(toldValues(run)).toEqual({ b: 2, z: 5, q: 9 });
       await waited(d);
       const again = await guessLetterValues(d.client, side, d.today, "zan");
-      expect(again.run.guesses.at(-1)).toEqual({ word: "zan", total: 9, revealed: null });
+      expect(again.run.guesses.at(-1)).toEqual({ word: "zan", total: 9, revealed: { letter: expect.stringMatching(/^[eoishrdlucmfwyp]$/), value: 2 } });
       expect(run).toMatchObject({ status: "in_progress", points: 950, given: { a: 2, n: 2, t: 2 }, values: null });
       await waited(d);
       const won = await guessLetterValues(d.client, side, d.today, "zqa");
       expect(won.run).toMatchObject({ status: "won", points: 900 });
       expect(won.run.guesses.at(-1)!.revealed).toBeNull();
+    });
+  });
+
+  // The limit is counted twice, by the page and by the database, so this holds the two together.
+  it("ends with its last guess, for no points and with the values shown", async () => {
+    await onDay(async (d) => {
+      const side = await sideOf(d);
+      await d.asOwner("delete from private.puzzle where game_id = $1", [LETTER_VALUES.id]);
+      await d.client.query("reset role");
+      await addDay(d.client, d.today, { top: 7 });
+      await d.client.query("set local role plor_app");
+      expect(await startLetterValuesRun(d.client, side)).toMatchObject({ top: 7 });
+      await d.asOwner(
+        `insert into private.${side.guess} (${side.keyColumn}, puzzle_date, guess_no, word_key, word, total, created_at)
+         select $1, $2::date, n, 'miss' || n, 'miss' || n, 99, now() - interval '1 minute' from generate_series(1, $3::int) n`,
+        [side.key, d.today, LETTER_VALUES_GUESSES - 1],
+      );
+      expect(await letterValuesState(d.client, side)).toMatchObject({ status: "in_progress", points: 300, values: null });
+      const { outcome, run } = await guessLetterValues(d.client, side, d.today, "zqzqb");
+      expect(outcome).toBe("counted");
+      expect(run).toMatchObject({ status: "lost", points: 0, values: VALUES });
+      await waited(d);
+      expect(await guessLetterValues(d.client, side, d.today, "zqa")).toEqual({ outcome: "over", run });
+    });
+  });
+
+  // Runs from before the limit can be longer than it.
+  it.each([
+    ["a run with more misses than the limit is over", 99, { status: "lost", points: 0, values: VALUES }],
+    ["a win on a guess past the limit stays a win, with its points", 16, { status: "won", points: LETTER_VALUES_POINTS.floor, values: VALUES }],
+  ])("%s", async (_what, last, expected) => {
+    await onDay(async (d) => {
+      const side = await sideOf(d);
+      await startLetterValuesRun(d.client, side);
+      await d.asOwner(
+        `insert into private.${side.guess} (${side.keyColumn}, puzzle_date, guess_no, word_key, word, total, created_at)
+         select $1, $2::date, n, 'miss' || n, 'miss' || n, case when n = 25 then $3::int else 99 end, now() - interval '1 minute' from generate_series(1, 25) n`,
+        [side.key, d.today, last],
+      );
+      const run = await letterValuesState(d.client, side);
+      expect(run).toMatchObject(expected);
+      const view = side.run === "run" ? "run_status" : "guest_run_status";
+      const { rows } = await d.client.query<{ status: string }>(`select status from private.${view} where ${side.keyColumn} = $1 and game_id = $2`, [side.key, LETTER_VALUES.id]);
+      expect(rows).toEqual([{ status: "survived" }]);
+      expect(await guessLetterValues(d.client, side, d.today, "zqa")).toEqual({ outcome: "over", run });
     });
   });
 

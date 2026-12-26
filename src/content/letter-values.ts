@@ -12,6 +12,8 @@ export type LetterValuesDay = {
   game_id: typeof LETTER_VALUES.id;
   date: string;
   clue: string;
+  // The most a letter can be worth, for the player's notes.
+  top: number;
   values: Record<string, number>;
   given: string[];
 };
@@ -34,10 +36,11 @@ const variedEnough = (word: string) => new Set(word).size >= differentLetters;
 export function checkLetterValuesDay(data: unknown): string[] {
   if (!isObject(data)) return ["the day must be a JSON object"];
   const out: string[] = [];
-  checkKeys(out, "the day", data, ["format", "game_id", "date", "clue", "values", "given"]);
+  checkKeys(out, "the day", data, ["format", "game_id", "date", "clue", "top", "values", "given"]);
   if (data.format !== 1) out.push('"format" must be 1');
   if (data.game_id !== LETTER_VALUES.id) out.push(`"game_id" must be "${LETTER_VALUES.id}"`);
   if (!isCalendarDate(data.date)) out.push('"date" must be a calendar date YYYY-MM-DD');
+  if (data.top !== maxValue) out.push(`"top" must be ${maxValue}`);
   const { clue, values, given } = data;
   if (typeof clue !== "string" || !/^[a-z]+$/.test(clue)) out.push('"clue" must be lower-case letters');
   else {
@@ -74,7 +77,7 @@ export function drawLetterValuesDay(seed: string, date: string, words: string[])
     }
     const target = wordWorth(clue, values);
     const works = words.filter((w) => wordWorth(w, values) === target && lettersOf(w) !== lettersOf(clue)).length;
-    if (works >= everydayFloor) return { day: { format: 1, game_id: LETTER_VALUES.id, date, clue, values, given: given.sort() }, works };
+    if (works >= everydayFloor) return { day: { format: 1, game_id: LETTER_VALUES.id, date, clue, top: maxValue, values, given: given.sort() }, works };
   }
   return null;
 }

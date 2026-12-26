@@ -4,7 +4,7 @@
 import type { LetterValuesRun } from "@/game/letter-values-state";
 import { LETTER_VALUES } from "@/platform/game";
 import { ButtonLink } from "./button-link";
-import { Banner, BigScore, Facts, ResetCountdown } from "./game";
+import { Banner, BigScore, Facts, ResetCountdown } from "./banner";
 import styles from "./game.module.css";
 import { HowToPlay, TILT_STEPS } from "./how-to-play";
 import kit from "./kit.module.css";
@@ -33,10 +33,10 @@ export function TiltBanner({ run, msToReset, main }: { run: LetterValuesRun; msT
           </ButtonLink>
         </>
       )}
-      {run.status === "won" && (
+      {(run.status === "won" || run.status === "lost") && (
         <>
           <BigScore points={run.points} />
-          <Facts facts={[guesses]} />
+          <Facts facts={[run.status === "lost" ? "Out of guesses" : guesses]} />
           <ButtonLink href={LETTER_VALUES.path} transitionTypes={FORWARD} className={styles.play}>
             Result
           </ButtonLink>

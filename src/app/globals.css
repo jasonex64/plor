@@ -224,11 +224,32 @@ main > h1 .page-name > :last-child {
 }
 
 /* Inline and of no size, as the comma is, so "Plor, Friends" is still read with no space before the comma: taken out of
-   the line, the name read "Plor , Friends". */
-@media (min-width: 768px) {
-  body[data-shell] main > h1 .site-name {
-    font-size: 0;
+   the line, the name read "Plor , Friends". At every width since M27 27c: the word is only read, and without the shell
+   the logo beside it is what shows (src/app/shell-page.tsx), 2.25rem tall and 2.75rem from 700px, the mock's 36px and
+   44px (docs/research/mocks/27c/lp.css). With the shell, the top bar's or the sidebar's logo is the one shown. */
+main > h1 .site-name > span {
+  font-size: 0;
+}
+
+main > h1 .site-name > svg {
+  height: 2.25rem;
+}
+
+/* Without the shell the heading is as tall as its logo: side by side as flex items, the word's line has its own size,
+   none, where in a line of the heading's it kept the heading's height under the logo. The page's name is not drawn
+   there, so nothing is read after the word. */
+body:not([data-shell]) main > h1 .site-name {
+  display: flex;
+}
+
+@media (min-width: 700px) {
+  main > h1 .site-name > svg {
+    height: 2.75rem;
   }
+}
+
+body[data-shell] main > h1 .site-name > svg {
+  display: none;
 }
 
 /* A jump to a part of the page (the result, #result) stops below the top bar, not under it (14b-2c-1, item 14). */

@@ -4,70 +4,22 @@
 // each under its name, rarity and price (34l), a press on one tries it on (frame-preview.tsx), under them every frame there
 // is by rarity (34g), and one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off.
 // A frame bought is not worn until its Wear is pressed (34l), here or in the collection on Me (collection.tsx).
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FRAME_PRICES, SHOP } from "@/config/tunables";
-import { FRAMES, SPECIAL_FRAMES, SPECIAL_HOW, type FrameId, type Tier } from "@/dabloons/frames";
+import { FRAMES, SPECIAL_FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
 import { ButtonLink } from "./button-link";
 import type { Shop } from "@/dabloons/shop";
-import { api } from "@/lib/api-client";
-import { Avatar } from "./avatar";
+import { api, lastRead } from "@/lib/api-client";
 import { Coin } from "./dabloons";
 import { Folded } from "./fold";
-import { FrameArt, framed } from "./frame";
+import { FrameLook, HowToGet, SpecialChip, TIER_NAMES, TierChip } from "./frame-chips";
 import { FramePreview } from "./frame-preview";
 import kit from "./kit.module.css";
-import { Icon } from "./logo";
-import { BOX, CORNER } from "./logo-shape";
 import { errorText } from "./messages";
 import { CoinTabs } from "./missions";
 import { useOpen } from "./open";
 import styles from "./shop.module.css";
 import { Line, Skeleton } from "./skeleton";
-
-const TIER_NAMES: Record<Tier, string> = { uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
-
-// Each rarity's own shape in its own colour, so they are told apart without reading (the human, 2026-12-25: "rarities
-// should be displayed with different color symbols, not just text that's the same color"): a green dot, a blue diamond,
-// a purple star, a gold crown. The colours are shop.module.css's; the rarity's name is always written beside its symbol.
-const TIER_SHAPES: Record<Tier, string> = {
-  uncommon: "M8 2.5a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11z",
-  rare: "M8 1.200 14.200 8 8 14.800 1.800 8z",
-  epic: "M8 1l2.060 4.400 4.800.580-3.540 3.300.940 4.740L8 11.660 3.740 14.020l.940-4.740L1.140 5.980l4.800-.580z",
-  legendary: "M1.500 4.500 5 8l3-5.500L11 8l3.500-3.500-1.300 8.500H2.800z",
-};
-
-// named: the rarity's name after its symbol, left out where a heading beside the chip already says it.
-export function TierChip({ tier, named = true, children }: { tier: Tier; named?: boolean; children?: ReactNode }) {
-  return (
-    <span className={`${kit.chip} ${styles.tier}`} data-tier={tier}>
-      <svg className={styles.mark} width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-        <path d={TIER_SHAPES[tier]} />
-      </svg>
-      {named && TIER_NAMES[tier]}
-      {children}
-    </span>
-  );
-}
-
-// The special frames are a tier of their own, under Plor's logo in place of a rarity's symbol (the human, 2026-12-26:
-// "rename \"founder\" tier to just \"special\" tier (special will just be like all the unusual frames) and it will have the
-// plor logo as the symbol for rarity").
-export function SpecialChip({ named = true, children }: { named?: boolean; children?: ReactNode }) {
-  return (
-    <span className={`${kit.chip} ${styles.tier}`} data-tier="special">
-      <svg className={styles.seal} width="16" height="16" viewBox={`0 0 ${BOX} ${BOX}`} aria-hidden="true">
-        <Icon corner={CORNER} />
-      </svg>
-      {named && "Special"}
-      {children}
-    </span>
-  );
-}
-
-// A frame's tier wherever one is shown: a rarity's chip, or Special's (34k).
-export function FrameChip({ frame, tier }: { frame: FrameId; tier: Tier }) {
-  return SPECIAL_FRAMES.includes(frame) ? <SpecialChip /> : <TierChip tier={tier} />;
-}
 
 // The catalog's order, the dearest first, as the day's roll goes (rotation.ts).
 const TIERS: Tier[] = ["legendary", "epic", "rare", "uncommon"];
@@ -85,47 +37,12 @@ function chances(): [Tier, number][] {
   ];
 }
 
-// A picture of the player's row on a board in a frame, its points made up (docs/research/mocks/34d/index.html).
-export function FrameSample({ frame, name }: { frame: FrameId; name: string }) {
-  return (
-    <div aria-hidden="true" {...framed(`${kit.row} ${kit.board}`, frame)}>
-      <Avatar name={name} />
-      <span className={`${kit.grow} ${styles.name}`}>{name}</span>
-      <b>150 points</b>
-      <FrameArt frame={frame} />
-    </div>
-  );
-}
-
-// A frame's picture; the whole of it is the button that tries the frame on (frame-preview.tsx).
-export function FrameLook({ frame, title, name, onLook }: { frame: FrameId; title: string; name: string; onLook: (frame: FrameId) => void }) {
-  return (
-    <div className={styles.sample}>
-      <FrameSample frame={frame} name={name} />
-      <button type="button" className={styles.look} onClick={() => onLook(frame)}>
-        <span className="sr-only">Preview {title}</span>
-      </button>
-    </div>
-  );
-}
-
-// How a special frame is got, in a box under its picture (34l; the human, 2026-12-26: "there should be a little
-// detail/description box for each of the special frames for how u cna get it").
-export function HowToGet({ frame }: { frame: FrameId }) {
-  const how = SPECIAL_HOW[frame];
-  return how ? (
-    <p className={styles.how}>
-      <b>How to get it</b> {how}
-    </p>
-  ) : null;
-}
-
 // A double tap, or a key held down, is one press, not the two that buy (docs/milestones/M34-dabloons.md, Numbers).
 const ONE_PRESS_MS = 500;
 
 // onBought: the counter in the frame reads the total again.
 export function ShopScreen({ name, onBought }: { name: string; onBought: () => void }) {
-  const [shop, setShop] = useState<Shop | null>(null);
+  const [shop, setShop] = useState<Shop | null>(() => lastRead<{ shop: Shop }>("/api/shop")?.shop ?? null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // The frame pressed once, its button now asking; no longer once the page is left.

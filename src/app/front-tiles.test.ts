@@ -7,7 +7,7 @@ import type { Days } from "./today-cards";
 
 const fragments = (status: SubstringRun["status"], total = 0) => ({ date: "2026-12-24", status, score: status === "finished" ? { total } : null }) as SubstringRun;
 const tilt = (status: LetterValuesRun["status"], points = 0) => ({ date: "2026-12-24", status, points }) as LetterValuesRun;
-const offbeat = (status: "not_started" | "in_progress" | "over", points = 0): Days["offbeat"] => ({ run: { status, points, date: "2026-12-24", msToReset: 5000 } });
+const offbeat = (status: "not_started" | "in_progress" | "over", points = 0): Days["offbeat"] => ({ run: { status, points, date: "2026-12-24", msToReset: 5000, total: 3, answers: [] } });
 
 describe("the front page's tiles", () => {
   it("are the games with a day, in the app's order, each with where the run stands", () => {
@@ -27,6 +27,12 @@ describe("the front page's tiles", () => {
     const { tiles, front } = frontTiles({ offbeat: offbeat("over", 30), fragments: fragments("finished", 212), tilt: tilt("won", 850) });
     expect(tiles.map((t) => [t.state, t.points])).toEqual([["done", 30], ["done", 212], ["done", 850]]);
     expect(front).toBe(0);
+  });
+
+  it("a run of Tilt out of guesses is finished too, with its 0", () => {
+    const { tiles, front } = frontTiles({ offbeat: offbeat("over", 30), fragments: fragments("not_started"), tilt: tilt("lost") });
+    expect(tiles[2]).toEqual({ game: LETTER_VALUES, state: "done", points: 0 });
+    expect(front).toBe(1);
   });
 
   it("leave out a game with no day, and take the date and the reset from what is there", () => {

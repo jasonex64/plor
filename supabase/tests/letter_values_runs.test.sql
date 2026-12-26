@@ -1,11 +1,11 @@
 -- Tilt's judge (docs/milestones/M28-letter-values.md, 28b), for a player and a guest: a counted guess's total, each refusal, the
--- wait between guesses, the win, the letter each miss after the fifth reveals (28f), and that a day's values are given back only once its run is won.
+-- wait between guesses, the win, the letter each miss after the fifth reveals (28f), and that a day's values are given back only once its run is over: won, or out of its 20 guesses (28j).
 begin;
 -- Same preamble as plor_app_role.test.sql: remote runs log in as cli_login_postgres.
 set local role postgres;
 set local search_path to extensions, public;
 create extension if not exists pgtap with schema extensions;
-select plan(63);
+select plan(80);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000e283', 'm28-runs-admin@example.test'),
@@ -104,20 +104,49 @@ begin
   end loop;
   told := pg_temp.revealed(side);
   return next ok(told[6] in ('z5', 'q9'), side || ': the sixth reveals one of its letters, with its value');
-  return next is(told[7], null, side || ': the seventh doesn''t reveal its other letter, which the sixth''s total then told');
-  return next is(told[8], null, side || ': nor is a letter revealed that this miss''s own total tells');
-  return next ok(told[9] in ('d2', 'e2'), side || ': of two letters nothing tells, one is revealed');
+  return next ok(told[7] ~ '^[^abntzq]2$', side || ': the seventh, whose letters are all told, reveals one from outside it');
+  return next ok(told[8] ~ '^[^abcntzq]2$', side || ': so does a miss whose own total tells its last letter');
+  return next ok(told[9] ~ '^[^abcntzq]2$', side || ': and the ninth reveals one too');
+  return next is((select count(distinct l) from unnest(told[6:9]) l), 4::bigint, side || ': four paid misses, four different letters');
   return next is(told[10], null, side || ': the win reveals none, though its B is still unknown');
+end $$;
+-- A run ends after 20 guesses (28j), none of these worth the day's 16.
+insert into private.dictionary_word (word_key, spelling, plain) select w, w, w from generate_series(9, 29) n, repeat('b', n) w on conflict do nothing;
+create function pg_temp.status(side text) returns text language sql as $$
+  select status from private.run_status where side = 'player' and user_id = (select u from who) and game_id = 'letter-values'
+  union all select status from private.guest_run_status where side = 'guest' and token_hash = (select t from who) and game_id = 'letter-values'
+$$;
+create function pg_temp.out_of_guesses(side text) returns setof text language plpgsql as $$
+begin
+  if side = 'player' then delete from private.letter_guess where user_id = (select u from who);
+  else delete from private.guest_letter_guess where token_hash = (select t from who); end if;
+  for n in 9..27 loop
+    perform pg_temp.guess(side, repeat('b', n));
+    perform pg_temp.wait_over();
+  end loop;
+  return next ok(pg_temp.answer(side) is null and pg_temp.status(side) = 'in_progress', side || ': after 19 misses the run is still open');
+  return next is(pg_temp.guess(side, repeat('b', 28)), '{"outcome": "counted"}', side || ': the twentieth guess counts');
+  perform pg_temp.wait_over();
+  return next is(pg_temp.status(side), 'survived', side || ': and ends the run');
+  return next is(pg_temp.answer(side) ->> 'q', '9', side || ': whose values open');
+  return next is(pg_temp.guess(side, 'zqa'), '{"outcome": "over"}', side || ': a twenty-first is refused, even the right one');
 end $$;
 select pg_temp.script('player');
 select pg_temp.script('guest');
 select pg_temp.reveals('player');
 select pg_temp.reveals('guest');
 select is(pg_temp.revealed('player'), pg_temp.revealed('guest'), 'the same guesses on the same day reveal the same letters to everyone');
+select pg_temp.out_of_guesses('player');
+select pg_temp.out_of_guesses('guest');
 select set_eq($$ select unnest(private.letters_told('{u,n}', '{gun,dug}')) $$, '{u,n,g,d}'::text[], 'the only letter not known in a word is told, and what that tells in another');
 select set_eq($$ select unnest(private.letters_told('{x}', '{guns,gun}')) $$, '{x,s}'::text[], 'so is the only letter one word has more of than another');
 select set_eq($$ select unnest(private.letters_told('{x}', '{dog,god,dug,x}')) $$, '{x}'::text[], 'two letters apart, or none, tell nothing');
 select is((select (private.letter_to_reveal('guns', day, 6, '{}', '{gun}')).letter in ('g', 'u') from d), true, 'a letter told by two guesses together is not revealed');
+select is((select (private.letter_to_reveal('dig', day, 6, '{}', '{}')).letter in ('d', 'i', 'g') from d), true, 'a letter of the missed word goes before any other');
+select ok((select bool_and(strpos('etaoinshrdlucmfwyp', (private.letter_to_reveal(w, day, 6, '{}', '{}')).letter) > 0) from d, unnest('{a,n,t,ant,tan,nat}'::text[]) w), 'a word with none left reveals a common letter');
+select ok((select (private.letter_to_reveal('ant', day, 6, regexp_split_to_array('etaoinshrdlucmfwyp', ''), '{}')).letter ~ '^[bgjkqvxz]$' from d), 'and one of the rest once the common ones are told');
+select is((select array_agg(distinct r.letter || r.value order by r.letter || r.value) from d, generate_series(1, 60) n, private.letter_to_reveal(repeat('ant', n), day, 6, regexp_split_to_array('abcdefghijklmnoprstuvwxy', ''), '{}') r), '{q9,z5}'::text[], 'a letter from outside comes with its own value');
+select is((select (private.letter_to_reveal('ant', day, 6, regexp_split_to_array('abcdefghijklmnopqrstuvwxyz', ''), '{}')).letter from d), null, 'with all 26 told there is none to reveal');
 select is((select array_agg((private.letter_to_reveal(repeat('zq', n), day, 6, '{}', '{}')).letter order by n) from d, generate_series(1, 20) n),
   (select array_agg((private.letter_to_reveal(repeat('zq', n), day, 6, '{}', '{}')).letter order by n) from d, generate_series(1, 20) n), 'asked again, twenty words reveal the same letters');
 select is((select count(distinct (private.letter_to_reveal(repeat('zq', n), day, 6, '{}', '{}')).letter)::int from d, generate_series(1, 20) n), 2, 'which letter it is differs from word to word');

@@ -11,7 +11,7 @@ import kit from "./kit.module.css";
 import styles from "./play-frame.module.css";
 
 // steps: the game's How to play steps. out: what the × says to screen readers and where it goes ("Back to Today", "Back to Puzzles"); onLeave: what it does.
-// className: a game's own look draws the frame as its page (src/app/doodle.tsx, PAGE; docs/milestones/M20-20o-game-looks.md).
+// className: a game's own look draws the frame as its page (src/app/cut-paper.tsx, PAGE; docs/milestones/M20-20o-game-looks.md).
 // Focus: the shell's bars leave the page with the frame, so a control that had focus may be gone; if nothing inside the
 // frame has it once it shows, the × takes it, so focus is never lost (WCAG 2.2 2.4.3, 2.4.11). A control inside that
 // focuses itself, such as the answer box, has already done so by then.

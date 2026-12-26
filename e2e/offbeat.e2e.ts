@@ -125,6 +125,8 @@ test("Your Offbeat counts the run once it's over, and yesterday's answers say to
 
   // Opened again on the finished run, the stats load with the page and not again once the run's state arrives
   // (14a-2c, criterion 3).
+  // The page before has had its last reply, so what is seen is this one's.
+  await page.waitForLoadState("networkidle");
   const seen = timeline(page);
   await page.goto("/play");
   await expect(page.locator("#result")).toBeVisible();

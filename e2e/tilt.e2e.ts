@@ -90,10 +90,11 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await signInAndPick(page, `tiltl${info.project.name[0]}`);
   await expect(page.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
 
-  // The start: two short sentences, and the day's word not shown yet.
+  // The start: what to do, what a win earns and what a miss costs and gives (28k), and the day's word not shown yet.
   await page.goto(LETTER_VALUES.path);
   await expect(start(page)).toBeVisible();
   await expect(game(page).getByText("Every letter has a secret weight. Find a word that balances.")).toBeVisible();
+  await expect(game(page).getByText("Win for 1,000 points. After 5 free misses, each miss costs 50 but shows you a letter.")).toBeVisible();
   await expect(page.getByText(/triangle/i)).toHaveCount(0);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
   await expectFlat(look(page));
@@ -216,6 +217,9 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   await expect(guesses(page)).toHaveCount(5);
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
   await expect(game(page).getByText(/free miss/)).toHaveCount(0);
+  await expect(game(page).getByText("15 guesses left", { exact: true })).toBeVisible();
+  // Said as the last free miss is used, before the first that costs (28k).
+  await expect(game(page).getByText("Now each miss costs 50 points but shows you a letter.")).toBeVisible();
 
   await letter(page, "z").click();
   const marks = game(page).getByRole("group", { name: "Notes for z" });
@@ -223,8 +227,14 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   await guess(page, "zqzqb");
   await expect(guesses(page)).toHaveCount(6);
   await expect(game(page).getByText("★ 950 points")).toBeVisible();
-  // Said once, kept in the list, and on the letter's key in place of the note.
-  await expect(game(page).getByRole("status")).toHaveText(/^zqzqb weighs 30, too high\. (Z is worth 5, Q is worth 9|Q is worth 9, Z is worth 5)$/);
+  await expect(game(page).getByText(/Now each miss/)).toHaveCount(0);
+  await expect(game(page).locator("p[aria-hidden=true]", { hasText: /^−50 points, (Z|Q) is worth/ })).toBeVisible();
+  await expect(game(page).getByRole("status")).toHaveText(/^zqzqb weighs 30, too high\. −50 points, (Z is worth 5, Q is worth 9|Q is worth 9, Z is worth 5)$/);
+  // A refused word costs nothing, so the cost isn't said over it.
+  await guess(page, "zzzqqqzz");
+  await expect(game(page).getByRole("status")).toHaveText("not a word");
+  await expect(game(page).getByText(/−50 points/)).toHaveCount(0);
+  // Kept in the list, and on the letter's key in place of the note.
   const kept = /^6 zqzqb revealed (Z 5|Q 9) 30\s*$/;
   await expect(guesses(page).last()).toHaveText(kept);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Z 5", { exact: true })).toBeVisible();
@@ -240,6 +250,46 @@ test("a miss after the free ones costs points and reveals a letter, which can't 
   await page.reload();
   await expect(guesses(page).last()).toHaveText(kept);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Z 5", { exact: true })).toBeVisible();
+});
+
+// The last guess (28j), with nineteen made already.
+test("the last guess ends the run, for no points, and shows what every letter was worth", { tag: "@visual" }, async ({ page }, info) => {
+  await addDay();
+  const name = `tiltx${info.project.name[0]}`;
+  await page.goto("/");
+  await signInAndPick(page, name);
+  await page.goto(LETTER_VALUES.path);
+  await start(page).click();
+  await expect(page.getByLabel("Your word")).toBeVisible();
+  const { rows } = await ADMIN.query<{ id: string }>("select id from auth.users where email = $1", [`${RUN}-${name}@example.test`]);
+  for (let n = 1; n <= 19; n++) await ADMIN.query(GUESSED, [rows[0].id, today, n, "b".repeat(n + 8), (n + 8) * 2]);
+  await waited();
+  await page.reload();
+  await expect(guesses(page)).toHaveCount(19);
+  await expect(game(page).getByText("1 guess left", { exact: true })).toBeVisible();
+  await expect(game(page).getByText("★ 300 points")).toBeVisible();
+
+  await guess(page, "zqzqb");
+  await expect(game(page).getByRole("status")).toHaveText("zqzqb weighs 30, too high. Out of guesses. Here is what every letter was worth.");
+  await expect(guesses(page)).toHaveCount(20);
+  await expect(game(page).getByText("★ 0 points")).toBeVisible();
+  await expect(game(page).getByText(/−50 points/)).toHaveCount(0);
+  await expect(game(page).getByText(/guess(es)? left/)).toHaveCount(0);
+  await expect(page.getByLabel("Your word")).toHaveCount(0);
+  await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Q 9", { exact: true })).toBeVisible();
+  expect(await lowInBoth(page)).toEqual(NONE_LOW);
+  await expectFlat(look(page));
+  expect(await sideways(page)).toBe(0);
+  const done = game(page).getByRole("button", { name: "Done", exact: true });
+  await expect(done).toBeFocused();
+  await done.click();
+  await expect(page.getByRole("button", { name: "Share", exact: true })).toBeVisible();
+
+  // Finished on Today as well.
+  await page.goto("/");
+  await expect(game(page).getByText("Out of guesses", { exact: true })).toBeVisible();
+  await expect(game(page).getByText("0 points", { exact: true })).toBeVisible();
+  await expect(game(page).getByRole("link", { name: "Result", exact: true })).toBeVisible();
 });
 
 // What the totals already tell (28h): "zqzqb" less "zqqz" is B, though Z and Q aren't known; then "zan", whose A and N are given, is
@@ -500,7 +550,7 @@ test("a guess that is slow, sent twice, too quick, or fails, or whose run is gon
   // The next day in the same page, which the app keeps when the player leaves it: a new win has its own Done. The day is
   // changed in the server's answers, as the database's can't be.
   const tomorrow = "2099-01-01";
-  const next = { date: tomorrow, status: "in_progress", clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
+  const next = { date: tomorrow, status: "in_progress", top: 9, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
   await page.route("**/api/letter-values", (route) => route.fulfill({ json: { ok: true, run: next } }));
   await page.unroute("**/api/letter-values/guess");
   await page.route("**/api/letter-values/guess", (route) => route.fulfill({ json: { ok: true, outcome: "counted", run: { ...next, status: "won", guesses: [{ word: "zqa", total: 16, revealed: null }], values: VALUES } } }));

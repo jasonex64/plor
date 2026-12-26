@@ -11,7 +11,7 @@
 // comment takes a reaction (the human, 2026-12-25).
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { FeedItem, FeedPage } from "@/comments/feed-page";
-import { api } from "@/lib/api-client";
+import { api, lastRead } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { choose } from "@/reactions/choose";
 import type { Emoji } from "@/reactions/reactions";
@@ -49,9 +49,10 @@ function changed(feed: FeedPage | null, change: Change): FeedPage | null {
 
 const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-// The nearest focusable element after the feed, or before it (APG Feed: Control+End and Control+Home).
+// The nearest focusable element after the feed, or before it (APG Feed: Control+End and Control+Home). What Today's side cards
+// hold is inert (today-cards.tsx).
 function beyond(feed: HTMLElement, forward: boolean): HTMLElement | null {
-  const outside = [...document.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => !feed.contains(el) && !el.contains(feed) && el.checkVisibility());
+  const outside = [...document.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => !feed.contains(el) && !el.contains(feed) && !el.closest("[inert]") && el.checkVisibility());
   const side = forward ? Node.DOCUMENT_POSITION_FOLLOWING : Node.DOCUMENT_POSITION_PRECEDING;
   const after = outside.filter((el) => feed.compareDocumentPosition(el) & side);
   return (forward ? after[0] : after.at(-1)) ?? null;
@@ -61,7 +62,7 @@ function beyond(feed: HTMLElement, forward: boolean): HTMLElement | null {
 // from then on. nudge: a count that goes up when comments or reactions changed, from the player's own
 // Realtime topic (M08 8d; src/app/board-channel.ts): the first page is read again and merged into what is loaded.
 export function Feed({ username, name, runOver, nudge }: { username: string; name: string; runOver: boolean; nudge: number }) {
-  const [feed, setFeed] = useState<FeedPage | null>(null);
+  const [feed, setFeed] = useState<FeedPage | null>(() => lastRead<{ feed: FeedPage }>("/api/feed/items")?.feed ?? null);
   const [shown, showChange] = useHeldChanges(feed, changed);
   const [adding, setAdding] = useState(false);
   // The newest item when the feed first loaded ("" if it held none): a comment after it popped in, as in a thread

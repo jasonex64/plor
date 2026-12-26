@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { Footer } from "./footer";
 import { Frame } from "./home";
+import { Logo } from "./logo";
 import { PAGE_BACK } from "./page-back";
 import { PageName } from "./shell";
 
@@ -21,8 +22,13 @@ export function Shell({ children, lost = false }: { children: ReactNode; lost?: 
       {/* Focusable by the page's code only: where focus goes when the place it should go back to is gone
           (docs/milestones/M14-14b-21-screen-readers.md, answer 5). */}
       <h1 tabIndex={-1}>
-        {/* From 768px with the shell, read and not shown: the sidebar shows "Plor" (globals.css, .site-name; M20 answer 7). */}
-        <span className="site-name">Plor</span>
+        {/* The word is read, never shown (globals.css, .site-name). Without the shell, so signed out, the logo stands for
+            it (docs/milestones/M27-front-page.md, 27c: "the word plur doesn't even have like the watermark and the right
+            font"); with the shell, the top bar's or the sidebar's does (M20 answer 7). */}
+        <span className="site-name">
+          <Logo />
+          <span>Plor</span>
+        </span>
         <Suspense fallback={null}>
           <PageName lost={lost} />
         </Suspense>
