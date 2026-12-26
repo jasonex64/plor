@@ -1,6 +1,6 @@
 // The admin's review of the researched lists (docs/milestones/M23-23b-research-and-review.md, 23b-2): each list as the
 // page shows it, and an admin's strike, undo, add, seen mark, tier change or dismissal of a text typed on no list, through private.list_strike,
-// list_unstrike, list_add, list_mark_seen, list_set_tier, list_unset_tier, list_dismiss, list_unlisted and list_edits. The answers and their marks (tier, brand, borderline) live only in content/lists/, which
+// list_unstrike, list_add, list_mark_seen, list_set_tier, list_unset_tier, list_dismiss, list_unlisted, list_try and list_edits. The answers and their marks (tier, brand, borderline) live only in content/lists/, which
 // the routes read (next.config.ts traces the folder); the database holds what the admin did to them. The routes check the
 // admin first; the functions check again.
 import { readdirSync, readFileSync } from "node:fs";
@@ -9,8 +9,12 @@ import { DatabaseError } from "pg";
 import { TYPED_ANSWER_MAX_LENGTH } from "@/config/tunables";
 import { formsOf, type ListEdit, type Review } from "@/content/list-edits";
 import { parseBank, type Bank } from "@/content/bank";
+import { listAnswers } from "@/content/clock-day";
 import { LISTS_DIR, TIERS, parseList, type ListTier, type ResearchList } from "@/content/list";
-import { CATEGORY_KEY, normalize } from "@/content/puzzle";
+import { CATEGORY_KEY, normalize, tierOf } from "@/content/puzzle";
+import { judgeTyped, type Candidate } from "@/game/matching";
+import { named, thingNames } from "@/game/payload";
+import { assertTypedLength } from "@/game/run-shared";
 import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
@@ -151,14 +155,43 @@ export async function listView(db: Db, adminId: string, category: string): Promi
   return { list: rowOf(list, answers, promptsOf(), seen), answers, unlisted: await unlisted(db, adminId, category) };
 }
 
-// The request body is user input: one of ACTIONS, a category, for all but seen the answer's name (or, for dismiss, the text), and
-// for tier the tier. A typed form is what the database keeps, and an added name can be no longer than a player can type.
+// What the game would make of a typed text: the answer it counts as, with its tier (exact: typed as one of its names; typo: read as
+// `read`, one of its names); the answers it is as close to, when that is why the game refuses it; or nothing.
+export type Tried = { how: "exact" | "typo"; name: string; read: string; tier: ListTier } | { how: "tied"; names: string[] } | { how: "none" };
+
+// A typed text tried on a list, by the rule a run is judged by (judgeTyped), on the list as it stands from the next midnight.
+export async function tryTyped(db: Db, adminId: string, category: string, typed: string): Promise<Tried> {
+  const list = readLists().find((l) => l.category === category);
+  if (!list) throw new AppError("bad_request", STATUS.badRequest, "category");
+  assertTypedLength(typed);
+  const { edits } = await readReview(db, adminId);
+  const { levels } = listAnswers(list, edits);
+  const lookup = async (texts: string[]) => {
+    try {
+      return (await db.query<Candidate>("select alias, thing_id::text, ancestors::text[] from private.list_try($1, $2, $3)", [adminId, category, texts])).rows;
+    } catch (err) {
+      mapError(err);
+    }
+  };
+  const judged = await judgeTyped(lookup, levels, typed);
+  if (judged.how === "none") return judged;
+  const ids = judged.how === "tied" ? [...new Set(judged.tied.map((c) => c.thing_id))] : [judged.thingId];
+  const names = await thingNames(db, ids);
+  if (judged.how === "tied") return { how: "tied", names: ids.map((id) => named(names, id).name).sort((a, b) => a.localeCompare(b)) };
+  return { how: judged.how, name: named(names, judged.thingId).name, read: judged.alias, tier: tierOf(levels, judged.thingId) };
+}
+
+// The request body is user input: one of ACTIONS, a category (for seen, the categories: the page approves several lists at once, all or
+// none), for all but seen the answer's name (or, for dismiss, the text), and for tier the tier. A typed form is what the database keeps, and an added name can be no longer than a player can type.
 export async function edit(db: Db, adminId: string, body: Record<string, unknown>): Promise<void> {
-  const { action, category, name, tier } = body;
+  const { action, category, categories, name, tier } = body;
+  const isKey = (v: unknown): v is string => typeof v === "string" && CATEGORY_KEY.test(v);
   if (typeof action !== "string" || !(ACTIONS as readonly string[]).includes(action)) throw new AppError("bad_request", STATUS.badRequest, "action");
-  if (typeof category !== "string" || !CATEGORY_KEY.test(category)) throw new AppError("bad_request", STATUS.badRequest, "category");
-  const named = action !== "seen";
-  if (named ? typeof name !== "string" || name.includes("\0") || normalize(name) === "" : name !== undefined) throw new AppError("bad_request", STATUS.badRequest, "name");
+  const answers = action !== "seen";
+  if (answers ? !isKey(category) || categories !== undefined : category !== undefined || !Array.isArray(categories) || categories.length === 0 || !categories.every(isKey)) {
+    throw new AppError("bad_request", STATUS.badRequest, "category");
+  }
+  if (answers ? typeof name !== "string" || name.includes("\0") || normalize(name) === "" : name !== undefined) throw new AppError("bad_request", STATUS.badRequest, "name");
   if (action === "tier" ? typeof tier !== "string" || !TIERS.includes(tier) : tier !== undefined) throw new AppError("bad_request", STATUS.badRequest, "tier");
   const typed = typeof name === "string" ? name.trim() : "";
   if (action === "add" && typed.length > TYPED_ANSWER_MAX_LENGTH) throw new AppError("bad_request", STATUS.badRequest, "name");
@@ -166,7 +199,7 @@ export async function edit(db: Db, adminId: string, body: Record<string, unknown
     strike: ["private.list_strike($1, $2, $3)", [adminId, category, normalize(typed)]],
     unstrike: ["private.list_unstrike($1, $2, $3)", [adminId, category, normalize(typed)]],
     add: ["private.list_add($1, $2, $3, $4)", [adminId, category, typed, normalize(typed)]],
-    seen: ["private.list_mark_seen($1, $2)", [adminId, category]],
+    seen: ["private.list_mark_seen($1, c) from unnest($2::text[]) as c", [adminId, categories]],
     dismiss: ["private.list_dismiss($1, $2, $3)", [adminId, category, normalize(typed)]],
     tier: ["private.list_set_tier($1, $2, $3, $4)", [adminId, category, normalize(typed), tier]],
     untier: ["private.list_unset_tier($1, $2, $3)", [adminId, category, normalize(typed)]],

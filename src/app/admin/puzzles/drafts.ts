@@ -37,6 +37,17 @@ export function heldDays(drafts: Drafts, game: GameId, except: string | null): H
   return held.filter((h) => h.date !== except);
 }
 
+// A drafted Offbeat day built again from its picks, once one of its lists was changed or approved from this page, so it shows the answers
+// it would be approved with. Its counts and six come back; what else happened to the drafts meanwhile stands (withRebuilt).
+export const rebuildClockDay = (drafts: Drafts, d: ClockDraftDay): Promise<ClockDayView> =>
+  api<ClockDayView>("/api/admin/puzzles/clock", { method: "POST", body: { date: d.date, held: heldDays(drafts, GAME_ID, d.date), questions: d.picks } });
+
+// Only where the day is still drafted with the picks it was built from.
+export function withRebuilt(drafts: Drafts, from: ClockDraftDay, day: ClockDayView): Drafts {
+  const now = drafts[GAME_ID][from.date];
+  return now?.picks === from.picks ? withDraft(drafts, GAME_ID, from.date, { ...day, picks: now.picks, shown: now.shown }) : drafts;
+}
+
 // Drafts a day of a game for each date.
 export async function draftDays<G extends GameId>(drafts: Drafts, game: G, dates: string[]): Promise<Draft[G][]> {
   const { days } = await api<{ days: Draft[G][] }>("/api/admin/puzzles/draft", { method: "POST", body: { game, dates, held: heldDays(drafts, game, null).filter((h) => !dates.includes(h.date)) } });
