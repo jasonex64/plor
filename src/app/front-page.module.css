@@ -14,8 +14,9 @@
   margin: 0;
 }
 
-/* The tiles: one to a row on a phone; two from 640px, an odd last one taking its row; three side by side from 900px
-   (the mock's own widths, docs/research/mocks/27a/d-tidied.html). */
+/* The tiles: one to a row on a phone; two side by side from 640px, three from 900px (the mock's own widths,
+   docs/research/mocks/27a/d-tidied.html), and three stay in one column until then, so no tile is ever bigger than another
+   (the human, 2026-12-25: "having one card bigger than the other two doesn't make sense"). */
 .tiles {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -23,22 +24,14 @@
 }
 
 @container (min-width: 640px) {
-  .tiles {
+  .tiles[data-count="2"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tiles > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
 }
 
 @container (min-width: 900px) {
   .tiles[data-count="3"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .tiles[data-count="3"] > :last-child {
-    grid-column: auto;
   }
 }
 
