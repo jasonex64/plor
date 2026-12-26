@@ -20,6 +20,7 @@ import { Table } from "../table";
 import { Dropdown } from "../../dropdown";
 import kit from "../../kit.module.css";
 import { Line, Skeleton } from "../../skeleton";
+import styles from "./lists.module.css";
 import { TryAnswer } from "./try-answer";
 
 type Edit = { action: "strike" | "unstrike" | "add" | "dismiss" | "untier"; name: string } | { action: "tier"; name: string; tier: ListTier };
@@ -82,7 +83,7 @@ export function ListPage({ category, back: place, onBack, onChanged }: { categor
   );
   if (!view)
     return (
-      <>
+      <div className={styles.page}>
         {back}
         {error ? (
           <p role="alert">{error}</p>
@@ -91,14 +92,14 @@ export function ListPage({ category, back: place, onBack, onChanged }: { categor
             <Line />
           </Skeleton>
         )}
-      </>
+      </div>
     );
   const { list, answers } = view;
   const needle = normalize(query);
   const found = answers.filter((a) => normalize(a.name).includes(needle));
   const changed = answers.filter((a) => a.struck || a.added || a.tierWas);
   return (
-    <>
+    <div className={styles.page}>
       {back}
       <section aria-label={list.prompt} className={kit.card}>
         <div className={admin.cardHead}>
@@ -142,7 +143,7 @@ export function ListPage({ category, back: place, onBack, onChanged }: { categor
           </label>
         </div>
       </Answers>
-    </>
+    </div>
   );
 }
 
@@ -189,7 +190,7 @@ function Typed({ unlisted, busy, change }: { unlisted: Unlisted[]; busy: boolean
   );
 }
 
-const ANSWER_HEAD = ["Answer", "About it", "Change"];
+const ANSWER_HEAD = ["Answer", "Tier", "Tags", "Change"];
 
 // One card of answers. find: what its search holds, so another search starts at the top.
 function Answers({ label, answers, empty, busy, change, find = "", children }: {
@@ -217,7 +218,7 @@ function AnswerTable({ answers, busy, change }: { answers: AnswerView[]; busy: b
   const [shown, setShown] = useState(POOL_PAGE_SIZE);
   return (
     <>
-      <Table head={ANSWER_HEAD}>
+      <Table head={ANSWER_HEAD} className={styles.answers}>
         {answers.slice(0, shown).map((a) => (
           <AnswerRow key={a.name} answer={a} busy={busy} change={change} />
         ))}
@@ -231,53 +232,52 @@ function AnswerTable({ answers, busy, change }: { answers: AnswerView[]; busy: b
   );
 }
 
+// Every part has a place of its own, the same in every row (lists.module.css, .answers): Strike and its Undo share one, the tier's menu
+// and what stands in for it another. What an answer always is comes before what was done to it, so a strike moves no other tag.
 function AnswerRow({ answer: a, busy, change }: { answer: AnswerView; busy: boolean; change: (edit: Edit) => Promise<boolean> }) {
   return (
     <tr role="row" aria-label={a.name}>
       <td role="cell" className={admin.strong} data-label={ANSWER_HEAD[0]}>
         {a.struck ? <s>{a.name}</s> : a.name}
       </td>
-      <td role="cell" data-label={ANSWER_HEAD[1]}>
-        <span className={admin.muted}>{a.tier}</span>
-        {a.struck && <> <span className={kit.chip}>Struck</span></>}
-        {a.added && <> <span className={kit.chip}>Added</span></>}
-        {a.tierWas && <> <span className={kit.chip}>Was {a.tierWas}</span></>}
-        {a.borderline && <> <span className={`${kit.chip} ${admin.decide}`}>Doubtful</span></>}
-        {a.brand && <> <span className={kit.chip}>Brand</span></>}
-      </td>
-      <td role="cell">
-        <div className={admin.actions}>
-          {!a.struck && (
-            <button type="button" className={admin.button} disabled={busy} onClick={() => void change({ action: "strike", name: a.name })}>
-              <Icon name="strike" /> Strike<span className="sr-only"> {a.name}</span>
-            </button>
-          )}
-          {a.struck?.undoUntil && (
-            <>
-              <button type="button" className={admin.button} disabled={busy} onClick={() => void change({ action: "unstrike", name: a.name })}>
-                <Icon name="undo" /> Undo<span className="sr-only"> striking {a.name}</span>
-              </button>
-              <span className={admin.muted}>Until midnight</span>
-            </>
-          )}
-          {a.struck && !a.struck.undoUntil && <span className={admin.muted}>Not an answer now</span>}
-          {!a.struck && !a.added && (
-            <Dropdown
-              label={`Tier of ${a.name}`}
-              value={a.tier}
-              disabled={busy}
-              choices={TIER_NAMES.map((t) => ({ value: t, name: t }))}
-              onPick={(tier) => {
-                if (tier !== a.tier) void change({ action: "tier", name: a.name, tier });
-              }}
-            />
-          )}
-          {a.tierWas && (
+      <td role="cell" className={admin.muted} data-label={ANSWER_HEAD[1]}>{a.tier}</td>
+      <td role="cell" className={styles.tags}>
+        {a.borderline && <span className={`${kit.chip} ${admin.decide}`}>Doubtful</span>}
+        {a.brand && <span className={kit.chip}>Brand</span>}
+        {a.struck && <span className={kit.chip}>Struck</span>}
+        {a.added && <span className={kit.chip}>Added</span>}
+        {a.tierWas && (
+          <>
+            <span className={kit.chip}>Was {a.tierWas}</span>
             <button type="button" className={admin.button} disabled={busy} onClick={() => void change({ action: "untier", name: a.name })}>
               <Icon name="undo" /> Undo<span className="sr-only"> the tier change of {a.name}</span>
             </button>
-          )}
-        </div>
+          </>
+        )}
+      </td>
+      <td role="cell" className={styles.change}>
+        {!a.struck && (
+          <button type="button" className={admin.button} disabled={busy} onClick={() => void change({ action: "strike", name: a.name })}>
+            <Icon name="strike" /> Strike<span className="sr-only"> {a.name}</span>
+          </button>
+        )}
+        {a.struck?.undoUntil && (
+          <button type="button" className={admin.button} disabled={busy} onClick={() => void change({ action: "unstrike", name: a.name })}>
+            <Icon name="undo" /> Undo<span className="sr-only"> striking {a.name}</span>
+          </button>
+        )}
+        {a.struck && <span className={styles.until}>{a.struck.undoUntil ? "Until midnight" : "Not an answer now"}</span>}
+        {!a.struck && !a.added && (
+          <Dropdown
+            label={`Tier of ${a.name}`}
+            value={a.tier}
+            disabled={busy}
+            choices={TIER_NAMES.map((t) => ({ value: t, name: t }))}
+            onPick={(tier) => {
+              if (tier !== a.tier) void change({ action: "tier", name: a.name, tier });
+            }}
+          />
+        )}
       </td>
     </tr>
   );

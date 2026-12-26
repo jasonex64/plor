@@ -4,7 +4,7 @@
 // first where the stack has no base, as CI's fresh stack) and removes every row it made. A second test (23e-2) gives an answer
 // another tier and takes that back, and dismisses and adds the texts players typed on a clock day that no list has.
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import pg, { Pool } from "pg";
 import { expectFits } from "./fits";
 import { RUN, signInAndPick, pick } from "./players";
@@ -33,6 +33,35 @@ async function clean() {
   await DB.query("delete from private.list_dismissed where category = 'bed'");
   await DB.query("delete from private.run where puzzle_date = $1", [CLOCK_DAY]);
   await DB.query("delete from private.puzzle where puzzle_date = $1", [CLOCK_DAY]);
+}
+
+// Every row of an open list has its parts at one height and in the same places as every other row, whichever card it is in (the human,
+// 2026-12-26: "all should be lined up properly"). Read at once, so nothing moves between two rows.
+async function expectLinedUp(page: Page) {
+  const seen = await page.getByRole("row").evaluateAll((rows) => {
+    const places: Record<string, string[]> = {};
+    const crooked: string[] = [];
+    for (const row of rows) {
+      const menu = row.querySelector("[role=combobox]");
+      const press = [...row.querySelectorAll("button")].find((b) => /^\s*(Strike|Undo striking)/.test(b.textContent!));
+      if (!press) continue;
+      const [, tier, tags] = row.querySelectorAll("[role=cell]");
+      const at = (part: string, el: Element, ends = true) => {
+        const { left, right } = el.getBoundingClientRect();
+        (places[part] ??= []).push(ends ? `${Math.round(left)} to ${Math.round(right)}` : `${Math.round(left)}`);
+      };
+      at("press", press);
+      at("tier", tier);
+      if (menu) at("menu", menu);
+      if (tags.firstElementChild) at("first tag", tags.firstElementChild, false);
+      const middle = (el: Element) => (el.getBoundingClientRect().top + el.getBoundingClientRect().bottom) / 2;
+      if (menu && Math.abs(middle(menu) - middle(press)) > 1) crooked.push(row.getAttribute("aria-label")!);
+    }
+    return { places: Object.fromEntries(Object.entries(places).map(([part, all]) => [part, [...new Set(all)]])), rows: places.press?.length ?? 0, crooked };
+  });
+  expect(seen.rows).toBeGreaterThan(1);
+  for (const [part, places] of Object.entries(seen.places)) expect(places, part).toHaveLength(1);
+  expect(seen.crooked).toEqual([]);
 }
 
 test.beforeAll(async () => {
@@ -88,6 +117,7 @@ test("an admin strikes and undoes a doubtful answer, tries and adds one and appr
   await expect(answer).toContainText("Struck");
   await expect(answer).toContainText("Until midnight");
   await expect(answer.locator("s")).toHaveText(name!);
+  await expectLinedUp(page);
   await expect(page.getByRole("region", { name: "Changed by you" }).getByRole("row", { name: name!, exact: true })).toBeVisible();
   await answer.getByRole("button", { name: /^Undo/ }).click();
   await expect(answer).not.toContainText("Struck");
@@ -170,6 +200,8 @@ test("an admin gives an answer another tier and takes it back, and dismisses or 
   await pick(king, "Tier of king bed", "rare");
   await expect(king).toContainText("Was common");
   await expect(tier).toHaveText("rare");
+  await expectLinedUp(page);
+  await expectFits(page);
   const changes = page.getByRole("region", { name: "Changed by you" });
   await expect(changes.getByRole("row", { name: "king bed", exact: true })).toBeVisible();
   const waiting = await DB.query<{ kind: string; tier: string }>("select kind, tier from private.list_edit where category = 'bed' order by id");
