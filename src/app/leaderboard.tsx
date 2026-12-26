@@ -12,7 +12,7 @@ import type { Leaderboard as Board, Day, LeaderboardEntry, OverallBoard, Overall
 import { ranked } from "@/friends/rank";
 import { api, lastRead } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
-import { GAME, GAMES, OVERALL } from "@/platform/game";
+import { GAME, GAMES, LETTER_VALUES, OVERALL } from "@/platform/game";
 import { PlaceBadge } from "./place-badge";
 import { FrameArt, framed } from "./frame";
 import { PlayerAvatar, PlayerName } from "./player-link";
@@ -203,7 +203,7 @@ export function Leaderboard({
 // Offbeat has no par on a clock, so it is no part of the overall board for now (M23 23f-2, answer 60), and Tilt has none
 // until real runs give one (M28, Design): under every overall board, a line says so.
 function GamesToJoin() {
-  return <p className={styles.note}>Offbeat and Tilt join once their typical scores are known.</p>;
+  return <p className={styles.note}>{GAME.name} and {LETTER_VALUES.name} join once their typical scores are known.</p>;
 }
 
 // A board's address for one game; the board's own may name its group already.
