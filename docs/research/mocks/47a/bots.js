@@ -51,7 +51,7 @@ globalThis.OverthrownBots = (() => {
     return from.map((i) => [i, rank(i)]).sort((a, b) => b[1] - a[1]).slice(0, n).map(([i]) => i);
   }
   const wheel = (m) => 1 + Math.floor(R.roll(m) * R.N.wheel);
-  const trap = (m, k, known) => think(m, known.filter((i) => i !== k.answer));
+  const trap = (m) => Math.floor(R.roll(m) * m.bounties.length);
   const vote = (m, deck) => Math.floor(R.roll(m) * deck.length);
   // Any perk; a shield goes up against whoever has hurt this king most, then the leader.
   function perk(m, k, deck) {
