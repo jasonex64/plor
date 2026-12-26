@@ -1,0 +1,311 @@
+/* Speed Dial in play, as a radio (src/app/radio.tsx; docs/milestones/M44-bigger-game-screens.md, 44c). Drawn art keeps
+   its own colours (DECISIONS.md, Styling, and the 2026-11-28 entry), declared once here. The walnut, the cream card, the
+   ink, the dark glass and the three lit bands are the mock's (docs/research/mocks/44a/big-screens.html, Speed Dial's
+   setup C). The mock drew no dark version: the wood a step darker and the card as dark wood with cream writing are this
+   ticket's judgement; the set itself is the same in both, as a lit radio is. Where the mock's colours read under 4.5 to
+   1 they are changed (44c, Numbers): the main button is the amber with ink on it, not white on the orange. */
+.look {
+  --radio-wood: light-dark(#7a4a2b, #3d2415);
+  --radio-wood-deep: light-dark(#55301a, #24140b);
+  --radio-on-wood: #fbeed3;
+  --radio-card: light-dark(#f6ecd6, #2e1f16);
+  --radio-ink: light-dark(#2b1a10, #f6ecd6);
+  --radio-faint: light-dark(#6b5444, #d8c3a5);
+  --radio-field: light-dark(#fffaf0, #1d1410);
+  --radio-track: light-dark(#2b1a1026, #f6ecd633);
+  --radio-pen: light-dark(#c2410c, #ffb54d);
+  --radio-red: light-dark(#b3200b, #ff9d87);
+  /* The set: its cabinet, its brass, the glass of its screen and the glow of what is written on the glass. */
+  --radio-cabinet: #1d1410;
+  --radio-brass: #c9a66b;
+  --radio-glass: #0f0b08;
+  --radio-glow: #ffcf8a;
+  --radio-dark: #2b1a10;
+  --radio-amber: #ffb54d;
+  --radio-amber-deep: #b9742a;
+  --radio-needle: #ff3b1f;
+  --radio-display: var(--font-radio), sans-serif;
+
+  /* The kit's pieces read the theme's slots, so inside the look they draw in the look's colours: the page the wood,
+     writing on it the cream, the main button the amber on its own darker edge. A flat button is cut into the wood, a
+     darker fill with no outline. */
+  --bg: var(--radio-wood-deep);
+  --surface: var(--radio-wood-deep);
+  --text: var(--radio-on-wood);
+  --ink: var(--radio-on-wood);
+  --muted: var(--radio-on-wood);
+  --line: #fbeed366;
+  --edge: var(--radio-on-wood);
+  --accent: var(--radio-amber);
+  --on-accent: var(--radio-dark);
+  --under: var(--radio-amber-deep);
+  --soft: #00000033;
+  --soft-strong: #0000004d;
+  --fill: #00000033;
+  --danger: #ffd9cf;
+  --line-button: 1.5px solid transparent;
+  --line-main: 2px solid transparent;
+  --r-button: 18px;
+  --r-small: 12px;
+  /* It covers the window, as the play frame inside it does (play-frame.module.css, .frame). */
+  position: fixed;
+  inset: 0;
+  background-color: var(--radio-wood-deep);
+  color: var(--radio-on-wood);
+}
+
+/* The wood's grain (the mock's --bg): thin darker and lighter lines down it, over the wood from light to deep. */
+.look .page {
+  background:
+    repeating-linear-gradient(92deg, #0000 0 22px, #00000012 22px 24px, #0000 24px 61px, #ffffff0a 61px 63px),
+    linear-gradient(var(--radio-wood), var(--radio-wood-deep));
+}
+
+/* The set (the mock's .radio): the dark cabinet with a brass line round it, its parts 10px apart. */
+.set {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 4px solid var(--radio-brass);
+  border-radius: 24px;
+  background: var(--radio-cabinet);
+  color: var(--radio-glow);
+}
+
+/* The dial and the screen (the mock's .deck, .dial and .scope): a 70px brass knob with a red mark at its top, which
+   turns to the newest station over half a second with a little spring; a 76px screen of dark glass with a faint grid. */
+.deck {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dial {
+  flex: none;
+  box-sizing: border-box;
+  width: 70px;
+  height: 70px;
+  border: 2px solid #5c4424;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 13%, var(--radio-needle) 0 4px, #0000 5px), radial-gradient(circle, #e9d3a6 0 44%, #0000 45%),
+    repeating-conic-gradient(var(--radio-brass) 0 6deg, #8a6a3a 6deg 12deg);
+  transition: rotate 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.scope {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 76px;
+  border: 2px solid #3a2a1e;
+  border-radius: 12px;
+  background:
+    linear-gradient(#ffffff0d 1px, #0000 1px) 0 50% / 100% 19px,
+    linear-gradient(90deg, #ffffff0d 1px, #0000 1px) 0 0 / 19px 100%,
+    var(--radio-glass);
+  overflow: hidden;
+}
+
+.scope canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scope p {
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The scale: the three bands side by side, each as wide as its stretch of MHz, with marks along it and the red needle
+   (the mock's .needle, 3px wide, sliding over 0.55s) at the newest station's spot. The mock ran its needle down over the
+   bands to the station's label; here it runs along a scale, so its place is the station's own number. */
+.scale {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.scale span {
+  flex: 0 0 0;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--radio-dark) 0 2px, #0000 2px 13px) 0 100% / 100% 6px no-repeat, var(--lit2);
+}
+
+.needle {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: calc(var(--at) * (100% - 3px));
+  width: 3px;
+  border-radius: 2px;
+  background: var(--radio-needle);
+  transition: left 0.55s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* The bands (the mock's .zone): a lit strip a tier, amber, teal and red, its name and its stretch of the scale at its
+   top and its stations under them. They share what is left of the set's height. */
+.bands {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set [data-tier="common"] {
+  --lit: #ffe0a0;
+  --lit2: #ffb54d;
+}
+
+.set [data-tier="uncommon"] {
+  --lit: #c8f5e6;
+  --lit2: #63cdb6;
+}
+
+.set [data-tier="rare"] {
+  --lit: #ffb199;
+  --lit2: #ff5c3c;
+}
+
+.band {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 58px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: linear-gradient(var(--lit), var(--lit2)) var(--lit2);
+  color: var(--radio-dark);
+}
+
+.band p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+  max-width: none;
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.band p b {
+  font-family: var(--radio-display);
+  font-size: var(--text-body);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.band ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A station (the mock's .crit): a dark label with the answer and, smaller, its spot on the scale, cream on the red
+   band; it tunes in from the left out of a blur over half a second (the mock's `tune`). */
+.station {
+  padding: 2px 10px 0;
+  border-radius: 6px;
+  background: var(--radio-dark);
+  color: #ffe9bf;
+  font-size: var(--text-note);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.station small {
+  margin-left: 8px;
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.band[data-tier="rare"] .station {
+  background: #fff6e0;
+  color: #8f1a06;
+}
+
+.fresh {
+  animation: tune 0.5s ease-out both;
+}
+
+@keyframes tune {
+  0% {
+    opacity: 0;
+    filter: blur(7px);
+    translate: -34px 0;
+  }
+  60% {
+    filter: blur(1.5px);
+  }
+}
+
+/* The signal lamps: three small round lamps in the card's top row, dark until the run's points light them. */
+.lamps {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.lamps i {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--radio-ink);
+  border-radius: 50%;
+  background: var(--radio-track);
+  transition: background-color 0.3s;
+}
+
+.lamps i[data-on="true"] {
+  background: var(--radio-needle);
+}
+
+@container (min-width: 760px) {
+  .set {
+    height: 100%;
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .scope {
+    height: 96px;
+  }
+
+  .band {
+    padding: 12px 16px;
+  }
+}
+
+/* Nothing of the look moves for a player who asks for less (WCAG 2.2 2.3.3; MDN prefers-reduced-motion); the line on
+   the screen is drawn once at each change (radio.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  .dial,
+  .needle,
+  .lamps i {
+    transition: none;
+  }
+
+  .fresh {
+    animation: none;
+  }
+}

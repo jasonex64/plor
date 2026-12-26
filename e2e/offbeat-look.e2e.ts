@@ -1,12 +1,15 @@
-// Offbeat as the sticker album (docs/milestones/M20-20o-game-looks.md, 20o-2; the look is docs/research/mocks/20m-3/
-// e3-fancier-page-and-stickers.html): the clock game's start card, play screen and result each wear the look, marked
-// data-look="album", in a light and a dark version by the theme's color-scheme; the question and the score are in the
-// look's own font and the controls are not; the page is dressed up a step at a time as the run's points pass 100, 175
-// and 250, and never undressed; each accepted answer leaves one small sticker of its tier, in the order given; no
-// decoration covers what the player reads or presses; every text is at 4.5 to 1 in both versions; nothing moves for a
-// player who asks for less motion; and the font comes from the app's own host, asked for only once an Offbeat screen
-// is open. The day is the fixture's (src/test/answer-fixture.ts, as clock.e2e.ts): dog and bear are common, cat, fish and
-// horse uncommon, horde rare; apple and banana common, kiwi and mango uncommon, cherry rare; red common.
+// Speed Dial's two looks (docs/milestones/M20-20o-game-looks.md, 20o-2; docs/milestones/M44-bigger-game-screens.md, 44c).
+// The start card and the result wear the sticker album, marked data-look="album" (the look is docs/research/mocks/20m-3/
+// e3-fancier-page-and-stickers.html), and the play screen the radio, marked data-look="radio" (docs/research/mocks/44a/
+// big-screens.html, Speed Dial's setup C), each in a light and a dark version by the theme's color-scheme. In play the
+// question and the score are in the look's own font and the controls are not; a signal lamp lights as the run's points
+// pass 100, 175 and 250, and never goes out; each accepted answer of the question in play is listed as a station on its
+// tier's band, by its name, and the bands clear at the next question; no decoration covers what the player reads
+// or presses; every text is at 4.5 to 1 in both versions; nothing moves for a player who asks for less motion. The
+// result is the album at the step the run ended on, with a sticker for each of the run's answers in the order given.
+// The fonts come from the app's own host, each asked for only once its screen is open. The day is the fixture's
+// (src/test/answer-fixture.ts, as clock.e2e.ts): dog and bear are common, cat, fish and horse uncommon, horde rare;
+// apple and banana common, kiwi and mango uncommon, cherry rare; red common.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { GAME } from "../src/platform/game";
@@ -30,10 +33,31 @@ test.afterAll(async () => {
   await DB.end();
 });
 
-const look = (page: Page) => page.locator('[data-look="album"]').filter({ visible: true });
+const look = (page: Page) => page.locator("[data-look]").filter({ visible: true });
+const wears = (page: Page) => look(page).getAttribute("data-look");
 const step = (page: Page) => look(page).getAttribute("data-step");
-// The row's small stickers, as their tiers, in the order they lie in the page.
+// The result's small stickers, as their tiers, in the order they lie in the page.
 const stickers = (page: Page) => look(page).locator('[data-album="sticker"]').evaluateAll((els) => els.map((el) => el.getAttribute("data-tier")));
+// The set's stations, as their tiers, in the order they lie in the page: band by band, each band's in the order given.
+const stations = (page: Page) => look(page).locator('[data-radio="station"]').evaluateAll((els) => els.map((el) => el.getAttribute("data-tier")));
+// The dial's turn in degrees, the needle's place along the scale from 0 to 1, and the line on the screen as drawn.
+const turn = (page: Page) => look(page).locator('[data-radio="dial"]').evaluate((el) => parseFloat((el as HTMLElement).style.rotate));
+const needle = (page: Page) => look(page).locator('[data-radio="needle"]').evaluate((el) => Number((el as HTMLElement).style.getPropertyValue("--at")));
+const line = (page: Page) => look(page).locator('[data-radio="line"]').evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+// How many of the line's pixels are the rare band's red (src/app/radio.tsx, LIT: #ff5c3c), give or take its glow.
+const redInLine = (page: Page) =>
+  look(page)
+    .locator('[data-radio="line"]')
+    .evaluate((el) => {
+      const canvas = el as HTMLCanvasElement;
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      let red = 0;
+      // Red over 200 of 255 with green under 130 and blue under 110 is that red and no other colour the set draws.
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 200 && data[i + 1] < 130 && data[i + 2] < 110 && data[i + 3] > 200) red += 1;
+      return red;
+    });
+// The signal lamps that are lit.
+const lamps = (page: Page) => look(page).locator('[data-radio="lamps"] [data-on="true"]').count();
 const outcome = (page: Page) => page.getByRole("status", { name: "Last answer" });
 // The first fill behind a thing: its own background colour or the nearest one around it.
 const fillBehind = (thing: Locator) =>
@@ -75,7 +99,7 @@ const kept = (page: Page, prompt: string, points: number, count: string, button:
   page.getByRole("button", { name: "Back to Today" }),
 ];
 
-test("Offbeat's start card, play screen and result wear the album, light and dark, its page a step fancier at 100, 175 and 250 points, a sticker for each answer and nothing covered", { tag: "@visual" }, async ({ page, browser }) => {
+test("Speed Dial's start card and result wear the album and its play screen the radio, light and dark, a lamp lit at 100, 175 and 250 points, a station for each answer and nothing covered", { tag: "@visual" }, async ({ page, browser }) => {
   test.slow();
   await page.emulateMedia({ colorScheme: "light" });
   const fonts = new Set<string>();
@@ -104,6 +128,7 @@ test("Offbeat's start card, play screen and result wear the album, light and dar
   await expect(start).toBeVisible();
   await expect(look(page)).toHaveCount(1);
   await expect(look(page).getByRole("button", { name: "Start", exact: true })).toBeVisible();
+  expect(await wears(page)).toBe("album");
   expect(await step(page)).toBe("0");
   const rules = page.getByText("Every answer adds time.");
   await expectUncovered(look(page), [start, page.getByRole("button", { name: "How to play" }), rules, page.getByText("3 questions, one clock."), page.getByRole("heading", { name: GAME.name, exact: true })], "data-album");
@@ -115,7 +140,7 @@ test("Offbeat's start card, play screen and result wear the album, light and dar
   expect(dark.cover).not.toBe(light.cover);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
-  // The play screen. The run's clock is given ten minutes more in the database, so the checks below never race it;
+  // The play screen, the radio. The run's clock is given ten minutes more in the database, so the checks below never race it;
   // the page reads the run again.
   await start.click();
   const question = page.getByRole("heading", { name: "Name an animal", exact: true });
@@ -125,13 +150,36 @@ test("Offbeat's start card, play screen and result wear the album, light and dar
   await expect(question).toBeVisible();
   await expect(look(page)).toHaveCount(1);
   await expect(look(page).getByRole("heading", { name: "Name an animal", exact: true })).toBeVisible();
+  expect(await wears(page)).toBe("radio");
   expect(await step(page)).toBe("0");
-  expect(await stickers(page)).toEqual([]);
+  expect(await lamps(page)).toBe(0);
+  expect(await stations(page)).toEqual([]);
+  // The card and the set fill the frame's column (docs/milestones/M44-bigger-game-screens.md, 44c, criterion 1): side by
+  // side with no scroll on a window with 760px for them, the card first and the set under it on a phone.
+  const card = (await question.locator("xpath=..").boundingBox())!;
+  const set = (await look(page).locator('[data-radio="set"]').boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  if (width >= 760) {
+    expect(set.x).toBeGreaterThanOrEqual(card.x + card.width);
+    // 960px less the column's 16px each side and the 20px between the two.
+    expect(card.width + set.width).toBe(960 - 2 * 16 - 20);
+    expect(set.y + set.height).toBeLessThanOrEqual(height);
+  } else {
+    expect(set.y).toBeGreaterThanOrEqual(card.y + card.height);
+    expect(set.width).toBe(card.width);
+  }
+  // The line on the screen moves by itself, and typing rocks the dial 15 degrees off where it stands (criterion 4).
+  const drawn = await line(page);
+  await expect.poll(() => line(page)).not.toBe(drawn);
+  const rest = await turn(page);
+  await answerBox(page).fill("d");
+  expect(Math.abs((await turn(page)) - rest)).toBe(15);
+  await answerBox(page).fill("");
 
   // The question and the score in the look's font, which the page has loaded; the controls in the app's own.
   await page.evaluate(() => document.fonts.ready);
-  const family = (await look(page).evaluate((el) => getComputedStyle(el).getPropertyValue("--font-album"))).split(",")[0].trim();
-  expect(family).toMatch(/gochi/i);
+  const family = (await look(page).evaluate((el) => getComputedStyle(el).getPropertyValue("--font-radio"))).split(",")[0].trim();
+  expect(family).toMatch(/lilita/i);
   const bare = (name: string) => name.replace(/["']/g, "");
   const firstFont = (thing: Locator) => thing.evaluate((el) => getComputedStyle(el).fontFamily.split(",")[0]);
   expect(bare(await firstFont(question))).toBe(bare(family));
@@ -139,20 +187,26 @@ test("Offbeat's start card, play screen and result wear the album, light and dar
   expect(await page.evaluate((name) => [...document.fonts].some((face) => face.status === "loaded" && face.family.replace(/["']/g, "") === name), bare(family))).toBe(true);
   const next = page.getByRole("button", { name: "Next question", exact: true });
   for (const control of [next, answerBox(page), page.getByRole("button", { name: "How to play" }), page.getByRole("button", { name: "Back to Today" })]) {
-    expect(await control.evaluate((el) => getComputedStyle(el).fontFamily)).not.toMatch(/gochi/i);
+    expect(await control.evaluate((el) => getComputedStyle(el).fontFamily)).not.toMatch(/lilita/i);
   }
   // The last answer's line is empty but still there for a screen reader: a live region hidden until its words arrive is
   // not read out by some of them (docs/milestones/M14-14b-21-screen-readers.md).
   expect(await outcome(page).evaluate((el) => [el.textContent, el.checkVisibility({ visibilityProperty: true })])).toEqual(["", true]);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
-  // Step 0. An accepted answer leaves one sticker of its tier, coming in with the look's own motion.
+  // Step 0. An accepted answer lights one station on its tier's band, coming in with the look's own motion.
   await say(page, "dog");
   await expect(outcome(page)).toHaveText("dogCommon+3 s+10 points");
-  expect(await stickers(page)).toEqual(["common"]);
+  expect(await stations(page)).toEqual(["common"]);
   expect(await moving(page)).toBeGreaterThan(0);
+  // The needle is at the station, on the first band's two fifths of the scale (88 to 96 of 88 to 108), and the dial has
+  // turned to it and stands still: 270 degrees for the whole scale, from 135 left of upright.
+  const at = await needle(page);
+  expect(at).toBeGreaterThanOrEqual(0);
+  expect(at).toBeLessThan(0.4);
+  expect(await turn(page)).toBeCloseTo(at * 270 - 135);
   expect(await step(page)).toBe("0");
-  await expectUncovered(look(page), kept(page, "Name an animal", 10, "1 answer", "Next question"), "data-album");
+  await expectUncovered(look(page), kept(page, "Name an animal", 10, "1 answer", "Next question"), "data-radio");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
   // Text that names nothing and an answer already said leave none, and are read on the page.
   await say(page, "zzz qqq");
@@ -160,7 +214,7 @@ test("Offbeat's start card, play screen and result wear the album, light and dar
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
   await say(page, "dogs");
   await expect(outcome(page)).toHaveText("Already said");
-  expect(await stickers(page)).toEqual(["common"]);
+  expect(await stations(page)).toEqual(["common"]);
 
   // 95 points: still step 0.
   const steps: (string | null)[] = [];
@@ -170,26 +224,32 @@ test("Offbeat's start card, play screen and result wear the album, light and dar
     steps.push(await step(page));
   }
   expect(steps).toEqual(["0", "0", "0", "0"]);
-  expect(await stickers(page)).toEqual(["common", "uncommon", "uncommon", "uncommon", "common"]);
+  expect(await stations(page)).toEqual(["common", "common", "uncommon", "uncommon", "uncommon"]);
+  expect(await lamps(page)).toBe(0);
 
-  // Step 1 at 100 points: a rare answer takes the run to 145, and the page draws its doodles. The rare sticker has no
-  // foil star yet.
+  // Step 1 at 100 points: a rare answer takes the run to 145, and the first lamp lights.
   await say(page, "horde");
   await expect(page.getByText("145 points", { exact: true })).toBeVisible();
   await expect(outcome(page)).toContainText("Rare");
   expect(await step(page)).toBe("1");
   expect(await moving(page)).toBeGreaterThan(0);
-  expect(await stickers(page)).toEqual(["common", "uncommon", "uncommon", "uncommon", "common", "rare"]);
-  const foilOnRare = look(page).locator('[data-album="sticker"][data-tier="rare"] [data-album="foil-star"]');
-  await expect(foilOnRare.filter({ visible: true })).toHaveCount(0);
-  await expectUncovered(look(page), kept(page, "Name an animal", 145, "6 answers", "Next question"), "data-album");
+  expect(await lamps(page)).toBe(1);
+  expect(await stations(page)).toEqual(["common", "common", "uncommon", "uncommon", "uncommon", "rare"]);
+  // The bands list the question's answers, each under its tier and in the alphabet's order within it, with its spot on
+  // the scale beside it (docs/milestones/M44-bigger-game-screens.md, answer 8).
+  const listed = (band: string) => look(page).getByRole("list", { name: band, exact: true }).getByRole("listitem");
+  const named = (...names: string[]) => names.map((name) => new RegExp(`^${name}\\d+\\.\\d$`));
+  await expect(listed("Top 40")).toHaveText(named("bear", "dog"));
+  await expect(listed("B-Sides")).toHaveText(named("cat", "fish", "horse"));
+  await expect(listed("Pirate Radio")).toHaveText(named("horde"));
+  await expectUncovered(look(page), kept(page, "Name an animal", 145, "6 answers", "Next question"), "data-radio");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
-  // Next question: the stickers and the step stay, the run's own.
+  // Next question: the bands clear, the question's own; the step stays, the run's own.
   await next.click();
   await expect(page.getByRole("heading", { name: "Name a fruit", exact: true })).toBeVisible();
   expect(await step(page)).toBe("1");
-  expect((await stickers(page)).length).toBe(6);
+  expect(await stations(page)).toEqual([]);
   for (const [text, points] of [["apple", 155], ["banana", 165]] as const) {
     await say(page, text);
     await expect(page.getByText(`${points} points`, { exact: true })).toBeVisible();
@@ -200,27 +260,32 @@ test("Offbeat's start card, play screen and result wear the album, light and dar
   await say(page, "kiwi");
   await expect(page.getByText("190 points", { exact: true })).toBeVisible();
   expect(await step(page)).toBe("2");
-  await expectUncovered(look(page), kept(page, "Name a fruit", 190, "3 answers", "Next question"), "data-album");
+  await expectUncovered(look(page), kept(page, "Name a fruit", 190, "3 answers", "Next question"), "data-radio");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
-  // The step is read from the run's points, so a reload shows the same page and the same stickers, with nothing
-  // drawing itself on again.
+  // The step is read from the run's points and the stations from the run's answers, so a reload shows the same.
   await page.reload();
   await expect(page.getByRole("heading", { name: "Name a fruit", exact: true })).toBeVisible();
   expect(await step(page)).toBe("2");
-  expect(await stickers(page)).toEqual(["common", "uncommon", "uncommon", "uncommon", "common", "rare", "common", "common", "uncommon"]);
+  expect(await lamps(page)).toBe(2);
+  expect(await stations(page)).toEqual(["common", "common", "uncommon"]);
   await say(page, "mango");
   await expect(page.getByText("215 points", { exact: true })).toBeVisible();
   expect(await step(page)).toBe("2");
 
-  // Step 3 at 250 points, with Reduce motion on: the page changes at once and nothing of the look moves (WCAG 2.2
-  // 2.3.3). The row's rare stickers gain their foil star.
+  // Step 3 at 250 points, with Reduce motion on: the lamp is lit at once and nothing of the look moves (WCAG 2.2
+  // 2.3.3).
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await say(page, "cherry");
   await expect(page.getByText("265 points", { exact: true })).toBeVisible();
   expect(await step(page)).toBe("3");
+  expect(await lamps(page)).toBe(3);
   expect(await moving(page)).toBe(0);
-  await expect(foilOnRare.filter({ visible: true })).toHaveCount(2);
-  await expectUncovered(look(page), kept(page, "Name a fruit", 265, "5 answers", "Next question"), "data-album");
+  // The line is drawn once, in the rare band's red, and stays as drawn.
+  expect(await redInLine(page)).toBeGreaterThan(0);
+  const still = await line(page);
+  await page.waitForTimeout(300);
+  expect(await line(page)).toBe(still);
+  await expectUncovered(look(page), kept(page, "Name a fruit", 265, "5 answers", "Next question"), "data-radio");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
   await say(page, "zzz qqq");
   await expect(outcome(page)).toHaveText("Not on the list");
@@ -234,20 +299,22 @@ test("Offbeat's start card, play screen and result wear the album, light and dar
   await say(page, "red");
   await expect(page.getByText("275 points", { exact: true })).toBeVisible();
   expect(await step(page)).toBe("3");
-  const all = ["common", "uncommon", "uncommon", "uncommon", "common", "rare", "common", "common", "uncommon", "uncommon", "rare", "common"];
-  expect(await stickers(page)).toEqual(all);
-  await expectUncovered(look(page), kept(page, "Name a color", 275, "1 answer", "Finish"), "data-album");
+  expect(await stations(page)).toEqual(["common"]);
+  await expectUncovered(look(page), kept(page, "Name a color", 275, "1 answer", "Finish"), "data-radio");
 
-  // The result: the look at the step the run ended on, with the run's stickers.
+  // The result: the album at the step the run ended on, with a sticker for each of the run's answers in the order
+  // given, the rare ones with their foil star, and the points in the album's own font.
   await page.getByRole("button", { name: "Finish", exact: true }).click();
   const heading = page.getByRole("heading", { name: "Your answers", exact: true });
   await expect(heading).toBeVisible();
   await expect(look(page)).toHaveCount(1);
   await expect(look(page).getByRole("heading", { name: "Your answers", exact: true })).toBeVisible();
+  expect(await wears(page)).toBe("album");
   expect(await step(page)).toBe("3");
-  expect(await stickers(page)).toEqual(all);
+  expect(await stickers(page)).toEqual(["common", "uncommon", "uncommon", "uncommon", "common", "rare", "common", "common", "uncommon", "uncommon", "rare", "common"]);
+  await expect(look(page).locator('[data-album="sticker"][data-tier="rare"] [data-album="foil-star"]').filter({ visible: true })).toHaveCount(2);
   const total = page.getByText("275 points", { exact: true });
-  expect(bare(await firstFont(total))).toBe(bare(family));
+  expect(await firstFont(total)).toMatch(/gochi/i);
   await expectUncovered(
     look(page),
     [heading, total, page.getByText("12 answers", { exact: true }), page.locator("#result").getByRole("button", { name: "Share", exact: true }), page.locator("#result > ol"), page.getByRole("timer"), page.getByRole("heading", { name: GAME.name, exact: true })],
@@ -255,14 +322,15 @@ test("Offbeat's start card, play screen and result wear the album, light and dar
   );
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
-  // Every font came from the app's own host, and Offbeat's screens asked for one more than Today had: the look's.
+  // Every font came from the app's own host, and the game's screens asked for two more than Today had: the album's
+  // and the radio's.
   const host = new URL(localStack().appUrl).host;
   expect([...fonts].map((url) => new URL(url).host).filter((from) => from !== host)).toEqual([]);
-  expect(fonts.size - before).toBe(1);
+  expect(fonts.size - before).toBe(2);
 });
 
 // A guest's game is the same screen (src/app/guest-game.tsx), so it wears the look too.
-test("a guest's Offbeat wears the album", { tag: "@visual" }, async ({ page }) => {
+test("a guest's Speed Dial wears the album, and the radio in play", { tag: "@visual" }, async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto(GAME.path);
   await expect(look(page).getByRole("button", { name: "Start", exact: true })).toBeVisible();
@@ -271,6 +339,7 @@ test("a guest's Offbeat wears the album", { tag: "@visual" }, async ({ page }) =
   await look(page).getByRole("button", { name: "Start", exact: true }).click();
   await expect(look(page).getByRole("heading", { name: "Name an animal", exact: true })).toBeVisible();
   await say(page, "cat");
-  expect(await stickers(page)).toEqual(["uncommon"]);
+  expect(await wears(page)).toBe("radio");
+  expect(await stations(page)).toEqual(["uncommon"]);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 });

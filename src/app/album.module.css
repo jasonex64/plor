@@ -82,44 +82,8 @@
   outline-color: var(--album-pen);
 }
 
-/* In play the look covers the window, as the play frame inside it does (play-frame.module.css, .frame). The frame itself
-   is clear, so the cover and what is drawn on it show round the page; 12px of cover at the sides and the top, and under
-   the page the 35px band where the row of stickers lies (mock E3, .play: 27px, and the keys' own 8px). */
-.cover {
-  position: fixed;
-  inset: 0;
-}
-
-.look .page {
-  padding: 12px 12px 47px;
-  background: none;
-}
-
-/* The album's page (mock E3, .sheet): the play frame's column, 430px at its widest (.phone), its parts 8px apart, with
-   the edges of the pages under it showing at its right and foot, drawn as a flat double line: only what can be
-   pressed casts a shadow (docs/DESIGN.md, Rules). */
-.look .page > div,
-.leaf {
-  position: relative;
-  border-radius: var(--album-page-corners);
-  background: var(--album-page);
-  border: double var(--album-edge-mid);
-  border-width: 0 5px 6px 0;
-}
-
-.look .page > div {
-  max-width: 430px;
-  padding: 12px 14px 14px;
-  gap: 8px;
-}
-
-/* The frame's own two buttons sit in the page's top row without the buttons' 8px above and below. */
-.look .page > div > div:first-child button {
-  margin: 0;
-}
-
-/* Out of the frame (answer 140: the start card and the result were never drawn): the album lying shut-side up, its cover
-   round one page, the game's card. 12px of cover round the page, 18px at its foot for the pages' edges. */
+/* The album lying shut-side up (answer 140: the start card and the result were never drawn), its cover round one page,
+   the game's card. 12px of cover round the page, 18px at its foot for the pages' edges. */
 .sheet {
   position: relative;
   padding: 12px 12px 18px;
@@ -127,10 +91,16 @@
   overflow: clip;
 }
 
-/* The page holds the kit's card with no outline or fill of the card's own, 10px in from the page's edge, where the red
-   pen's lace runs at step 2. */
+/* The album's page (mock E3, .sheet), with the edges of the pages under it showing at its right and foot, drawn as a
+   flat double line: only what can be pressed casts a shadow (docs/DESIGN.md, Rules). It holds the kit's card with no
+   outline or fill of the card's own, 10px in from the page's edge, where the red pen's lace runs at step 2. */
 .leaf {
+  position: relative;
   padding: 10px;
+  border-radius: var(--album-page-corners);
+  background: var(--album-page);
+  border: double var(--album-edge-mid);
+  border-width: 0 5px 6px 0;
 }
 
 .leaf > div {
@@ -174,9 +144,8 @@
   pointer-events: none;
 }
 
-/* From 768px, where the shell's sidebar begins and the cover fills a computer's window round the page, what is drawn on
-   it is at 60% (this ticket's judgement, looked at in both versions: at full strength the whole window competes with
-   the page). */
+/* From 768px, where the shell's sidebar begins, what is drawn on the cover is at 60% (this ticket's judgement, looked at
+   in both versions: at full strength it competes with the page). */
 @media (min-width: 768px) {
   .art {
     opacity: 0.6;
@@ -200,11 +169,6 @@
 .cover3 {
   background: var(--album-foil);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 38.4'%3E%3Cpath d='M0-3.3l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9zM24-3.3l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9zM0 35.1l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9zM24 35.1l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z'/%3E%3C/svg%3E") 0 0 / 24px 38.4px;
-}
-
-/* A layer a step has just added comes up out of the cover over the fade's own time (--fade). */
-.art.fresh {
-  animation: surface var(--fade) ease-out both;
 }
 
 /* What the steps add to the page itself (mock E3, #dO), each piece a free-standing element marked data-album, so a test
@@ -345,34 +309,8 @@
   rotate: -14deg;
 }
 
-/* A step's new pieces draw themselves on once, then are still (mock E3: eDraw 0.26s a side, the sides 0.22s apart;
-   dPop 0.36s): the lace and the band are written along their sides in turn, the stars pop. */
-.lace.fresh,
-.foil.fresh {
-  animation: write 260ms ease-out both;
-}
-
-.fresh.right {
-  animation-name: write-down;
-  animation-delay: 220ms;
-}
-
-.fresh.bottom {
-  animation-name: write-back;
-  animation-delay: 440ms;
-}
-
-.fresh.left {
-  animation-name: write-up;
-  animation-delay: 660ms;
-}
-
-.star.fresh {
-  animation: pop 360ms var(--ease) both;
-}
-
-/* Step 1 on the page: doodles in the ballpoint, in the gaps of the page's top rows and beside a result's score (mock
-   E3, .bl: 1.5px, round ends; its second pass at half strength). */
+/* Step 1 on the page: doodles in the ballpoint, beside a result's score (mock E3, .bl: 1.5px, round ends; its second
+   pass at half strength). */
 .doodle {
   flex: none;
   overflow: visible;
@@ -388,58 +326,21 @@
   opacity: 0.5;
 }
 
-.doodle.fresh path {
-  stroke-dasharray: 1;
-  animation: draw 300ms ease-out both;
-}
-
-.doodle.fresh path + path {
-  animation-delay: 180ms;
-}
-
-/* In the gap of the frame's top row, between How to play and the ×: against the ×, 10px off it, and narrower as the gap
-   is (the row's two buttons and their gaps come to about 250px of the page). */
-.gap {
-  position: absolute;
-  top: 12px;
-  right: 68px;
-  width: clamp(0px, 100% - 250px, 104px);
-  height: 44px;
-}
-
-/* Between the question's place and the points, in the row's own flow, so it can cover neither. */
-.loops {
-  flex: 0 1 104px;
-  min-width: 0;
-  height: 28px;
-}
-
 .burst {
   width: 84px;
   height: 40px;
 }
 
-/* The row of small stickers (mock E3, .row and .ms): one for each accepted answer, with no words on it, in the band of
-   cover under the page; 7.5px under the page's edge, clear of the pages under it, 25.5px deep and 15px in from the
-   page's sides (rowGeo). Each sticker's size, tilt and place come from its own number in the run (album.tsx, place). */
+/* The row of small stickers (mock E3, .row and .ms): one for each accepted answer, with no words on it, on the result's
+   page in the card's own flow, 25.5px deep. Each sticker's size, tilt and place come from its own number in the run
+   (album.tsx, place). */
 .row {
-  position: absolute;
-  top: calc(100% + 7.5px);
-  right: 15px;
-  left: 15px;
-  height: 25.5px;
-  pointer-events: none;
-}
-
-/* On the result the same row lies on the page, in the card's own flow. */
-.row.kept {
   position: relative;
-  top: 0;
-  right: 0;
-  left: 0;
+  height: 25.5px;
   /* No wider than a phone's row (a 390px phone's page less the row's 15px each side), so a wide card doesn't spread it. */
   max-width: 336px;
   margin: 2px 15px;
+  pointer-events: none;
 }
 
 .mini {
@@ -496,127 +397,12 @@
   display: block;
 }
 
-/* A sticker only ever moves inside the band (mock E3, msIn): it comes in small from a little to the right, swells a
-   touch past its size (more for a rarer answer) and settles; 0.32s, 0.4s and 0.5s by tier, 0.14s after the answer. */
-.mini.landing {
-  animation: land 320ms var(--ease) 140ms both;
-}
-
-.mini.landing[data-tier="uncommon"] {
-  animation-duration: 400ms;
-}
-
-.mini.landing[data-tier="rare"] {
-  animation-duration: 500ms;
-}
-
-/* Under the stickers the cover is left clear of the lattice and the studs (mock E3: "the band under the page belongs to
-   the row of stickers"). */
-.look:is([data-step="2"], [data-step="3"]) .row:not(.kept)::before {
-  content: "";
-  position: absolute;
-  inset: -1px -8px;
-  border-radius: 9px;
-  background: var(--album-cover);
-}
-
 /* On the start card: one sticker of each kind, stuck beside the rules that tell them apart. */
 .samples {
   position: relative;
   flex: none;
   width: 58px;
   height: 64px;
-}
-
-@keyframes surface {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes write {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes write-down {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes write-back {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes write-up {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes pop {
-  0% {
-    scale: 0;
-    rotate: -50deg;
-  }
-  60% {
-    scale: 1.1;
-  }
-}
-
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes land {
-  0% {
-    translate: 16px 2px;
-    rotate: calc(var(--a) + 26deg);
-    scale: 0.3;
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  62% {
-    translate: 0 0;
-    rotate: var(--a);
-    scale: var(--pk);
-  }
-}
-
-/* Nothing of the look moves for a player who asks for less, and a step's new pieces are there at once (WCAG 2.2 2.3.3;
-   MDN prefers-reduced-motion). */
-@media (prefers-reduced-motion: reduce) {
-  .art.fresh,
-  .lace.fresh,
-  .foil.fresh,
-  .star.fresh,
-  .doodle.fresh path,
-  .mini.landing {
-    animation: none;
-  }
 }
 
 /* The game's band on its card on Today and the signed-out front page (src/app/game.tsx, Band; docs/milestones/
