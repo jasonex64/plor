@@ -6,13 +6,13 @@
 // has bought is worn from the collection on Me (collection.tsx).
 import { useEffect, useRef, useState } from "react";
 import { FRAME_PRICES, SHOP } from "@/config/tunables";
-import { FOUNDER_FRAME, FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
+import { FRAMES, SPECIAL_FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
 import { ButtonLink } from "./button-link";
 import type { Shop } from "@/dabloons/shop";
 import { api, lastRead } from "@/lib/api-client";
 import { Coin } from "./dabloons";
 import { Folded } from "./fold";
-import { FounderChip, FrameSample, TIER_NAMES, TierChip } from "./frame-chips";
+import { FrameSample, SpecialChip, TIER_NAMES, TierChip } from "./frame-chips";
 import { FramePreview } from "./frame-preview";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
@@ -172,20 +172,22 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
         // until it is pressed, so the page draws only the frames looked at.
         <section aria-label="All frames" className={kit.card}>
           <h2>All frames</h2>
-          <p className={styles.note}>Any of these but the founder&apos;s can turn up in your daily {SHOP.slots}.</p>
-          <Folded title="Founder" inCard chip={<FounderChip named={false}>Not for sale</FounderChip>}>
-            <ul className={styles.goods} aria-label="Founder frames">
-              <li>
-                {sample(FOUNDER_FRAME, "Founder")}
-                <div className={styles.act}>
-                  <b>Founder</b>
-                  <FounderChip named={false}>{shop.owned.includes(FOUNDER_FRAME) ? "Owned" : "Not for sale"}</FounderChip>
-                </div>
-              </li>
+          <p className={styles.note}>Any of these but the special ones can turn up in your daily {SHOP.slots}.</p>
+          <Folded title="Special" inCard chip={<SpecialChip named={false}>Not for sale</SpecialChip>}>
+            <ul className={styles.goods} aria-label="Special frames">
+              {FRAMES.filter((f) => SPECIAL_FRAMES.includes(f.id)).map((f) => (
+                <li key={f.id}>
+                  {sample(f.id, f.name)}
+                  <div className={styles.act}>
+                    <b>{f.name}</b>
+                    <SpecialChip named={false}>{shop.owned.includes(f.id) ? "Owned" : "Not for sale"}</SpecialChip>
+                  </div>
+                </li>
+              ))}
             </ul>
           </Folded>
           {TIERS.map((tier) => {
-            const all = FRAMES.filter((f) => f.tier === tier && f.id !== FOUNDER_FRAME);
+            const all = FRAMES.filter((f) => f.tier === tier && !SPECIAL_FRAMES.includes(f.id));
             return (
               <Folded
                 key={tier}

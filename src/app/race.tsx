@@ -78,7 +78,7 @@ export function Race({ label, week, picked, onPick }: { label: string; week: Wee
               <circle className={styles.dot} cx={l.points.at(-1)!.x} cy={l.points.at(-1)!.y} r={l.role === "other" ? 2.5 : 3.5 /* docs/milestones/M14-14b-14-leaderboard-graph.md, Numbers */} />
             </g>
           ))}
-          {/* The leader's end carries the List's first-place badge (answer 23). */}
+          {/* The leader's end carries the kit's accent badge (answer 23). */}
           <circle className={styles.badge} cx={view.badge.x} cy={view.badge.y} r={view.badge.r} />
           <text className={styles.badgeText} x={view.badge.x} y={view.badge.ty} textAnchor="middle">
             1

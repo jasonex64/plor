@@ -5,7 +5,7 @@
 // they've bought round their own row, dearest tier first, each worn or taken off with one button.
 import { useEffect, useState } from "react";
 import { FRAME_PRICES } from "@/config/tunables";
-import { FOUNDER_FRAME, FRAMES, type FrameId } from "@/dabloons/frames";
+import { FRAMES, SPECIAL_FRAMES, type FrameId } from "@/dabloons/frames";
 import type { Shop } from "@/dabloons/shop";
 import { api, lastRead } from "@/lib/api-client";
 import { ButtonLink } from "./button-link";
@@ -41,11 +41,11 @@ export function Collection({ name, onWorn, shop, setShop, error, setError }: { n
     setBusy(false);
   }
 
-  // The founder's frame comes first for its owner, and counts as a frame like any other (34h; the human, 2026-12-25:
+  // A special frame comes first for its owner, the founder's before the rest, and counts as a frame like any other (34h; the human, 2026-12-25:
   // "Technically, it still counts as a frame, so it should be 126. And I own one of them.").
-  const first = (id: FrameId) => (id === FOUNDER_FRAME ? 1 : 0);
+  const place = (id: FrameId) => (SPECIAL_FRAMES.indexOf(id) + 1 || SPECIAL_FRAMES.length + 1);
   const owned = shop
-    ? FRAMES.filter((f) => shop.owned.includes(f.id)).toSorted((a, b) => first(b.id) - first(a.id) || FRAME_PRICES[b.tier] - FRAME_PRICES[a.tier])
+    ? FRAMES.filter((f) => shop.owned.includes(f.id)).toSorted((a, b) => place(a.id) - place(b.id) || FRAME_PRICES[b.tier] - FRAME_PRICES[a.tier])
     : [];
   return (
     <section id="collection" aria-label="Collection" className={kit.card}>

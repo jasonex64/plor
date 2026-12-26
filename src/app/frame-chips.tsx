@@ -3,11 +3,12 @@
 // How a frame is shown wherever there is one: its rarity's chip, and the player's own row in it. Apart from the shop's screen
 // (shop.tsx), so Me's collection and the preview don't load that with them (docs/milestones/M46-faster-site.md).
 import type { ReactNode } from "react";
-import { FOUNDER_FRAME, type FrameId, type Tier } from "@/dabloons/frames";
+import { SPECIAL_FRAMES, type FrameId, type Tier } from "@/dabloons/frames";
 import { Avatar } from "./avatar";
 import { FrameArt, framed } from "./frame";
 import kit from "./kit.module.css";
-import { BOX, CORNER, PETAL, PETALS } from "./logo-shape";
+import { Icon } from "./logo";
+import { BOX, CORNER } from "./logo-shape";
 import styles from "./shop.module.css";
 
 export const TIER_NAMES: Record<Tier, string> = { uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
@@ -35,33 +36,24 @@ export function TierChip({ tier, named = true, children }: { tier: Tier; named?:
   );
 }
 
-// The red of the seal on the founder's frame (docs/research/mocks/34e/founder.py, `shrine('founder', …)`, its `red`).
-const SEAL = "#d2463c";
-
-// The founder's frame is a tier of its own, and its symbol is the frame's own seal: Plor's petals stamped in red (the
-// human, 2026-12-25: "The founder should just have like a founder tier, and then instead of a legendary like icon like
-// the rest of them, the icon should just be like the plur stamp"). The petals are the logo's, in the logo's 64 box.
-export function FounderChip({ named = true, children }: { named?: boolean; children?: ReactNode }) {
-  const { turns, about, scale, from, at } = PETALS;
+// The special frames are a tier of their own, under Plor's logo in place of a rarity's symbol (the human, 2026-12-26:
+// "rename \"founder\" tier to just \"special\" tier (special will just be like all the unusual frames) and it will have the
+// plor logo as the symbol for rarity").
+export function SpecialChip({ named = true, children }: { named?: boolean; children?: ReactNode }) {
   return (
-    <span className={`${kit.chip} ${styles.tier}`} data-tier="founder">
+    <span className={`${kit.chip} ${styles.tier}`} data-tier="special">
       <svg className={styles.seal} width="16" height="16" viewBox={`0 0 ${BOX} ${BOX}`} aria-hidden="true">
-        <rect width={BOX} height={BOX} rx={CORNER} fill={SEAL} />
-        <g fill="#fff" transform={`translate(${at[0]} ${at[1]}) scale(${scale}) translate(${-from[0]} ${-from[1]})`}>
-          {turns.map((deg) => (
-            <path key={deg} d={PETAL} transform={`rotate(${deg} ${about[0]} ${about[1]})`} />
-          ))}
-        </g>
+        <Icon corner={CORNER} />
       </svg>
-      {named && "Founder"}
+      {named && "Special"}
       {children}
     </span>
   );
 }
 
-// A frame's tier wherever one is shown: a rarity's chip, or the founder's (34h).
+// A frame's tier wherever one is shown: a rarity's chip, or Special's (34k).
 export function FrameChip({ frame, tier }: { frame: FrameId; tier: Tier }) {
-  return frame === FOUNDER_FRAME ? <FounderChip /> : <TierChip tier={tier} />;
+  return SPECIAL_FRAMES.includes(frame) ? <SpecialChip /> : <TierChip tier={tier} />;
 }
 
 // A picture of the player's row on a board in a frame, its points made up (docs/research/mocks/34d/index.html).

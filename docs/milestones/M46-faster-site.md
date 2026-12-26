@@ -103,9 +103,16 @@ A tap on a tab, until its page is there with no placeholder. "Again" goes round 
 - `npm test`: 93 files passed. `npx supabase test db`: 1,069 passed. The Fragments db tests pass but for 11 guest ones, which can't run in the cloud container (Cloudflare's check is blocked there). `npm run check:client-bundle`: `PAGE CODE OK: 7 pages, 4 pages' own code`.
 - e2e, the files this touches: 113 passed; `frame.e2e.ts`'s four can't start in the container (it opens a browser that isn't installed there). One groups test failed once: it began listening for the live board's reply after the page had loaded, and the reply now can come first. It listens from the start now, as `openBoard` does. CI runs the whole suite.
 
+**Again on 2026-12-26, after main's day of merges and the two fixes below** (main at `661bab5f` against this branch, same machine, same script): phone mean 2799 to 2194 ms (-22%): / 3050 to 2516, /friends 2835 to 2289, /me 2886 to 2073, /live 2514 to 2017, /shop 2708 to 2074. Computer mean 687 to 603 ms (**-12%**, against 17% in the first run, so 12 to 17%). Tabs gone back to on a phone: Friends 432 to 146, Me 460 to 110, Live 105 to 104, Today 532 to 188 ms.
+
+**What CI's browser tests caught, and the fixes:**
+- With styles split, a page's stylesheet that brought a font of its own made Chromium load every font again, Baloo 2 too, and a page sliding in waited for them (recorded in the browser: `FONT done font800,font700,font400` between the column's flag going and coming back; `controls-and-state.e2e.ts:200`). The looks' fonts are now all declared in `src/app/look-fonts.ts`, which the root layout loads; their files still come only when drawn. New test: "going from page to page never loads the site's font again" (`e2e/first-reads.e2e.ts`), red before, green after.
+- Speed Dial's left sticker lay 20px to the right, on the day, on a phone's card: `.band > *` and `.mini` set the same margin with equal weight, and the split changed which came last. The band's sticker now has its own rule. To look for others, every screen of the look audit was taken on main and on this branch in the Paper theme and compared pixel by pixel (81 pictures, phone and computer): the rest differ only in the test players' random names, clocks, and parts that had already loaded. Shop, Live, Missions and the admin area aren't in the audit; the browser tests cover those.
+- `offbeat.e2e.ts:82` counted a reply of the page before as this page's; it waits for that page to finish now. What it checks is unchanged.
+
 ## Review
 - Blocking findings and how each was fixed: the `reviewer` agent, 2026-12-26, three:
   1. After midnight a section starting again took yesterday's answers from `lastRead`. The day's end, as the server says it in every read of the run and the profile, now clears them (`noteDayEnd`; unit test, and "at the reset Today starts again" in `e2e/first-reads.e2e.ts`).
   2. Today's rewritten reset timer had no test. The same e2e test covers it.
-  3. A placeholder left in this section, and no link to the CI videos. Both filled in.
+  3. A placeholder left in this section: filled in. No link to the CI videos: it goes in the PR once its run is green.
 - Deferred to ROADMAP "Next revision": see "From M46".

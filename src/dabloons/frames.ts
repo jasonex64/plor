@@ -134,6 +134,7 @@ export const FRAMES = [
 ] as const satisfies readonly { id: string; name: string; tier: Tier }[];
 export type FrameId = (typeof FRAMES)[number]["id"];
 
-// The founder's frame (docs/milestones/M34-dabloons.md, 34h): shown in the shop, never offered or sold. Its one owner has
-// it by a row the 34h migration wrote (supabase/migrations/20261225230000_founder_frame.sql).
-export const FOUNDER_FRAME: FrameId = "founder";
+// The special frames (docs/milestones/M34-dabloons.md, 34h and 34k): shown in the shop, never offered or sold, and given by
+// a migration's rows: the founder's to its one owner (20261225230000_founder_frame.sql), Knitted scarf to every account
+// there was on Christmas 2026 (20261226010600_special_knitted_scarf.sql).
+export const SPECIAL_FRAMES: readonly FrameId[] = ["founder", "knittedscarf"];

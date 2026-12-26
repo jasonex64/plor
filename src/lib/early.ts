@@ -14,7 +14,7 @@ const SIGNED_IN: Record<string, string[]> = {
   "/live": ["/api/live/friends"],
   "/me": ["/api/me", "/api/shop"],
   "/missions": ["/api/missions"],
-  "/play": ["/api/run"],
+  "/play": ["/api/run", "/api/offbeat"],
   "/play2": ["/api/substrings"],
   "/play3": ["/api/letter-values"],
   "/shop": ["/api/shop"],
