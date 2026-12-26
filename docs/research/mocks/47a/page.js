@@ -217,7 +217,7 @@ function askHide(k, done, move = {}) {   // the human king: the answer, then, wi
   box("Your secret answer", "Hide it", (i) => R.problem(k, list, i), (i) => {
     move.answer = i; done(move);
     if (!foe) { $("say").innerHTML = `<b>You're hiding ${esc(worth(i))}.</b> You can change it until everyone is in.`; waiting(0); return; }
-    panel(`<div class="opts"><span>You're hiding ${esc(worth(i))}.</span><button type="button" class="quiet" id="swap">Change</button></div><p class="say" id="say">Now guess what ${esc(name(foe.p))} is hiding. If only you are right, they lose a heart.</p>`, foe);
+    panel(`<div class="opts" style="flex-wrap:nowrap"><span>You're hiding ${esc(worth(i))}.</span><button type="button" class="quiet" id="swap">Change</button></div><p class="say" id="say">Now guess what ${esc(name(foe.p))} is hiding. If only you are right, they lose a heart.</p>`, foe);
     $("swap").addEventListener("click", () => askHide(k, done, move));
     box(`${name(foe.p)}'s answer`, "Attack", (x) => R.problem(foe, list, x), (x) => { move.raid = x; done(move); $("say").innerHTML = `<b>Attacking with ${esc(word(x))}.</b> You can change it until everyone is in.`; waiting(0); });
   });
