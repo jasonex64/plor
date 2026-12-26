@@ -13,8 +13,8 @@ import styles from "./countdown-bar.module.css";
 // have one home, the database (DECISIONS.md, Config and tunables); a resumed one's bar starts full. Callers key it by
 // the state the server sent, so a retry restarts the count from the server's own time left.
 // The share of the bar left is also the row's --left, and data-low marks the last seconds, for a game's own look to draw
-// its clock from (Fragments' pencil line, its eraser and its red pen: src/app/substrings.module.css, .clock); the plain bar
-// reads neither.
+// its clock from (Fragments' line of paper, the coral in the last seconds: src/app/substrings.module.css, .clock); the plain
+// bar reads neither.
 // The last 5 seconds, as mock D turns its clock red (docs/research/mocks/20m/d-fragments-doodle.html, `left<=5`).
 const LOW_SECONDS = 5;
 

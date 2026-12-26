@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is being built; 44c (Speed Dial) is not started.
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is built and in review; 44c (Speed Dial) is not started.
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -61,3 +61,52 @@ Each gets its acceptance criteria, numbers, plan and removes written here before
 
 ## Acceptance criteria, Numbers, Plan, Removes
 44a: the mock opens with no page error at 1280 × 720 and 390 × 844 and its computer size needs no scroll (run 2026-12-26: no error; 670 of 670px). It removes nothing: no file in `src/` is changed. 44b's and 44c's are written before their code.
+
+## 44b, Fragments in play as cut paper
+**Status:** built, in review.
+
+**Source:** the mock the human said yes to (answers 5 to 7; `docs/research/mocks/44a/big-screens.html`, Fragments' setup B), WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md), and DESIGN.md's rule that only what can be pressed is raised.
+
+**Assumptions:** the start card and the result keep the marker doodle until they are drawn as cut paper (the coordinating session's choice, above: play screens first), so for now Fragments shows two looks and loads two fonts. How a run is started, judged and timed is not touched, so the TLA+ model of a run isn't rechecked.
+
+### Acceptance criteria
+1. In play the round fills the play frame's 960px, not 430px; at 1280 × 720 the sheet of letters and rounds is beside the word and the round needs no scroll; at 390 × 844 the sheet is under it.
+2. The word on the slip is one piece of paper a letter: the round's letters alone before anything is typed, a piece more for each letter typed, one fewer for each deleted; the round's letters are the yellow pieces wherever the word holds them, and a tag says them while it doesn't.
+3. When the word on the slip holds the day's bonus letter, the bonus piece says what the letter pays; when it no longer does, it stops.
+4. A word that counts stays on the slip in pieces, joined, and is on its line of the rounds beside it; rounds to come show no letters.
+5. The play screen is marked `data-look="cutpaper"`; every text on it is at 4.5 to 1 in the light and the dark version; nothing of it moves with Reduce motion on; no decoration covers what is read or pressed; nothing but a button is raised.
+6. What the play screen said before, it still says: `e2e/play2.e2e.ts`, `buttons.e2e.ts`, `fragments-test-run.e2e.ts` and `how-to-play.e2e.ts` pass unchanged.
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| Papers, ink, yellow, grain, piece shapes and sizes, land 260ms, drop 220ms, snap 400ms with 28ms a piece, slip 190px and 250px, two columns from 760px, 48px between | the look | the mock, setup B |
+| Backing paper `#1e3a52` and deeper `#173046` in the dark version | dark themes | this ticket's judgement: the mock drew none |
+| Ink `#2c2a35` on the coral score tag and on the pink bonus piece; `#ffe0d8` for warnings on the blue | contrast | the mock's white on coral was 3.0 to 1 and its `#ffb9ad` on the blue 3.5; these are over 4.5 (criterion 5) |
+| 120 on the bonus piece's tag | what the letter pays | `SUBSTRING_BONUS_LETTER_POINTS` (M16 16e, answers 12 and 13); the mock's +50 was made up |
+| Word box 44px tall | level with Try | the kit's control height (`e2e/buttons.e2e.ts`); the mock's was 60px |
+| Name 1.75rem in one column | fits a 390px phone on one line | this ticket's judgement: the mock's 2.25rem broke it in two |
+| Letters 9 a row at 40px in two columns | the round fits 720px | this ticket's judgement: the mock's 7 a row at 46px did not |
+
+### Plan
+1. The look and the pieces (`src/app/cut-paper.tsx`, `cut-paper.module.css`) → verify: `npx tsc --noEmit` and `npm run lint`.
+2. The round, its end and the sheet in `src/app/substrings.tsx` and `substrings.module.css` → verify: `npx playwright test play2 buttons fragments-test-run how-to-play` (criterion 6).
+3. `e2e/fragments-look.e2e.ts` holds criteria 1 to 5 at both sizes → verify: `npx playwright test fragments-look`.
+
+### Removes
+The doodle's play screen: `substrings.module.css`'s play rules (the slips, the tilted letters, the pencil-line clock and its eraser, the ringed bonus letter, the scribble under a refused try, the highlighter's swipe), `doodle.tsx`'s `PAGE`, its `sheet` option and its star drawing, and `doodle.module.css`'s `.cover`, 430px column, `.highlight` and `.star`.
+
+### Source diff
+| Source says | We built | Why different |
+|---|---|---|
+| Pieces and tags cast a hard 3px shadow | The same edge drawn as part of the piece; flat tags | Nothing but a button casts a shadow (DESIGN.md, Rules; `e2e/looks.ts`, `expectFlat`) |
+| White on the coral score tag; `#ffb9ad` warnings | Ink on the coral; `#ffe0d8` | 4.5 to 1 |
+| "+50" on the bonus piece, at its top | "+120", at its foot | The real points; the top lay over the score |
+| The clock hides between rounds and the box turns into Next | The round's end is its own screen, as before: the sentence, then Next | The play flow is not this ticket's to change |
+| A light version only | A darker backing paper in dark themes | Every look has both |
+| Word box 60px, name 2.25rem on a phone, letters 7 a row | 44px, 1.75rem, 9 a row | Numbers, above |
+| Used letters are white on teal squares; unused ones `#b3a892` | The ink on the teal; unused ones `#6b6256` | 4.5 to 1 |
+| Try is turned 1.5 degrees | The kit's main button, straight | It stands level with the box (`e2e/buttons.e2e.ts`) |
+| A "+points" tag on the slip at a round's end | None | The sentence under the slip and the round's line beside it both say the points |
+| Deleted letters drop only while something is still typed | The same | - |
+| The rounds list shows the open round's letters | Only played rounds show letters | The open round's letters are on the slip; twice on the page would break how tests and screen readers find them |
