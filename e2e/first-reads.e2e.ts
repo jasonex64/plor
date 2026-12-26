@@ -53,3 +53,25 @@ test("a tab opened again shows what it last did, with its new answers still on t
   await expect(page.locator("[data-loading]:visible")).toHaveCount(0);
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// Midnight comes 4 seconds after the run is first read. Today reads the day again, from placeholders: nothing of yesterday's stays.
+test("at the reset Today starts again with nothing of the day before", async ({ page }) => {
+  await page.goto("/");
+  await signInAndPick(page, "midnight");
+  let runs = 0;
+  await page.route("**/api/run", async (route) => {
+    const response = await route.fetch();
+    const state = await response.json();
+    if (runs++ === 0) (state.run ?? state).msToReset = 4000;
+    await route.fulfill({ response, json: state });
+  });
+  await page.reload();
+  const board = page.getByRole("region", { name: "Friends today" });
+  await expect(board).toBeVisible();
+  await expect(page.locator("[data-loading]:visible")).toHaveCount(0);
+  const before = runs;
+  await page.route("**/api/board*", () => {});
+  await expect.poll(() => runs, { timeout: 10_000 }).toBeGreaterThan(before);
+  await expect(board.locator("[data-loading]")).toBeVisible();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});

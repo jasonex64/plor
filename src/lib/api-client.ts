@@ -22,15 +22,27 @@ const starting = new Map<string, Promise<unknown>>();
 // Each address's last answer, for a page opened again (docs/milestones/M46-faster-site.md). Next.js keeps the last three pages with
 // what they show (node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md); with more tabs than that, a page it let go shows this in place of
 // a skeleton while it reads again. Anything the player sends may change any answer, so a send forgets them all, before and after,
-// and an answer asked for before then is not kept.
+// and an answer asked for before then is not kept. So does the day's end, as the server measured it: every section that shows a day
+// starts again from the new one (M11 H6), with nothing of yesterday's.
 const answers = new Map<string, unknown>();
-let sends = 0;
+let forgotten = 0;
+let dayEnds = Infinity;
 function forgetAnswers(): void {
-  sends++;
+  forgotten++;
   answers.clear();
 }
 
+// The earliest said, as an answer slow to come puts the same midnight later. Noted from every answer, kept or not.
+function noteDayEnd(answer: unknown): void {
+  const { msToReset, run } = answer as { msToReset?: number; run?: { msToReset?: number } | null };
+  dayEnds = Math.min(dayEnds, Date.now() + (msToReset ?? run?.msToReset ?? Infinity));
+}
+
 export function lastRead<T>(path: string): T | null {
+  if (Date.now() >= dayEnds) {
+    forgetAnswers();
+    dayEnds = Infinity;
+  }
   return (answers.get(path) as T | undefined) ?? null;
 }
 
@@ -43,10 +55,11 @@ export function api<T>(path: string, init: Init): Promise<T> {
   }
   const started = starting.get(path);
   if (started) return started as Promise<T>;
-  const asked = sends;
+  const asked = forgotten;
   const read = send<T>(path, init)
     .then((answer) => {
-      if (asked === sends) answers.set(path, answer);
+      noteDayEnd(answer);
+      if (asked === forgotten) answers.set(path, answer);
       return answer;
     })
     .finally(() => starting.delete(path));

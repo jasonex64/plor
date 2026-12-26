@@ -9,6 +9,8 @@ Pages open at least 20% faster, and a tap on a tab shows its page at once.
 - 2026-12-25: "in general, I want you to improve the efficiency of how the site runs. I believe there's something called like a heat graph, and then you can find out what's bottlenecking the site from running faster. And we can kind of try and optimize that so everything feels buttery smooth. [...] Let's try to shoot for like at least a 20% increase in efficiency."
 - "Heat graph" was read as a flame graph, the coordinator session's reading. The same message asks for unused code to go (#406) and for faster checks (M21 21d, #404); those are other sessions'.
 
+- No question round was held: the human handed the speed part to this session with a goal and wasn't there to ask. "20%" is read as the mean time to open a page on the phone.
+
 ## Who uses it / what breaks without it
 - Used by: every player, on every page; most on a phone.
 - Breaks without it: on a mid-range phone on slow 4G, 2.5 to 3.1 seconds of grey boxes on each page opened, and up to half a second more on each tab.
@@ -23,7 +25,7 @@ Found with `SPEED_PROFILE` (flame graphs), the network waterfall, and the live d
 2. **Data was asked for last,** once all the code had come, the profile first and the page's own reads after it. They now start from `<head>`, while the code is on its way (`src/lib/early.ts`).
 3. **Today read the day's run twice,** its Offbeat card showing a placeholder again for the second. The card uses the read the page already has. Me's collection waited for the stats before it asked for its frames; both are now asked for together.
 4. **Every game's styles were on every page,** 36 KB compressed in the way of the first paint. `cssChunking: "graph"` gives a page close to its own.
-5. **A tab came back empty.** Next.js keeps the last three pages; Plor has more tabs. `lastRead` shows what a page last did while it reads again, and anything the player sends clears it.
+5. **A tab came back empty.** Next.js keeps the last three pages; Plor has more tabs. `lastRead` shows what a page last did while it reads again, and anything the player sends, and the day's end, clears it.
 6. **A finished Fragments run read the whole dictionary** for each missed round's "could have played" words, on every load of Today: 307 ms a call on the live database, on average. The index holds the everyday words in the query's order, and the limit now stops the read at the third match.
 
 Scrolling and idling had no problem to fix: no long task in the flame graphs, and close to no work while a page sits still.
@@ -45,6 +47,8 @@ Scrolling and idling had no problem to fix: no long task in the flame graphs, an
 | 150 ms, 1.6 Mbps, 4× CPU | the phone | SOURCES.md, "Lighthouse throttling" |
 | 40 ms, 10 Mbps, CPU as it is | the computer | Claude's choice of a home connection, 2026-12-26; both versions get the same |
 | 3 loads, the median | each page's time | Claude, 2026-12-26: a run stays under three minutes a device |
+| 10 friends in frames, 14 days of points, 40 comments; 3,000 px scrolled, a fifth of a screen a frame; half a second's wait, then 1 second still | what the measure loads, scrolls and watches | Claude, 2026-12-26: a full feed and board, the same for both versions |
+| 15 minutes | the measure's time limit | Claude, 2026-12-26: well over the 2 to 3 minutes a device takes |
 | 2,000 ms | how long a tapped tab has to fill in, in the measure only | Claude, 2026-12-26: over four times the slowest seen |
 
 ## Removes
@@ -100,5 +104,8 @@ A tap on a tab, until its page is there with no placeholder. "Again" goes round 
 - e2e, the files this touches: 113 passed; `frame.e2e.ts`'s four can't start in the container (it opens a browser that isn't installed there). One groups test failed once: it began listening for the live board's reply after the page had loaded, and the reply now can come first. It listens from the start now, as `openBoard` does. CI runs the whole suite.
 
 ## Review
-- Blocking findings and how each was fixed: @@R@@
+- Blocking findings and how each was fixed: the `reviewer` agent, 2026-12-26, three:
+  1. After midnight a section starting again took yesterday's answers from `lastRead`. The day's end, as the server says it in every read of the run and the profile, now clears them (`noteDayEnd`; unit test, and "at the reset Today starts again" in `e2e/first-reads.e2e.ts`).
+  2. Today's rewritten reset timer had no test. The same e2e test covers it.
+  3. A placeholder left in this section, and no link to the CI videos. Both filled in.
 - Deferred to ROADMAP "Next revision": see "From M46".

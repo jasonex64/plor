@@ -160,6 +160,8 @@ These are non-blocking items found during work or review. Record each one here *
 
 **From M46** (2026-12-26)
 - [ ] Live's first tap takes 0.7 s on a phone, before M46 and after: probably the five game fonts its names bring, which the page change waits for. Not confirmed.
+- [ ] If the settings sheet's or the friends column's code fails to download (offline, or an old page after a deploy), opening it breaks the page until a reload; not tried (`src/app/shell.tsx`, `src/app/home.tsx`).
+- [ ] A shop or collection button pressed before the page's own read is back could be drawn over by that older read (`src/app/shop.tsx`, `src/app/collection.tsx`).
 - [ ] The group page still starts from its placeholders when it is opened again (`src/app/groups.tsx`); left out while #396 changes it.
 - [ ] The word check in an admin's test run of Fragments (`private.judge_test_word`) still reads the whole dictionary for its example words.
 - [ ] 80 colour schemes' colours (`src/app/schemes.css`, 33 KB before compression) load on every page, and a player uses one.

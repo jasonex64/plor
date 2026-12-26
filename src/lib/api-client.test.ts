@@ -64,6 +64,20 @@ describe("reads", () => {
     expect(lastRead("/api/older")).toBeNull();
   });
 
+  it("forgets every answer when the day ends, as the server's time to the reset says", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", async (path: string) => Response.json(path === "/api/day" ? { run: { msToReset: 5000 } } : { n: 1 }));
+    await api("/api/day", { method: "GET" });
+    // A send forgets the answers, not when the day ends.
+    await api("/api/send", { method: "POST" });
+    await api("/api/board-of-the-day", { method: "GET" });
+    vi.advanceTimersByTime(4999);
+    expect(lastRead("/api/board-of-the-day")).toEqual({ n: 1 });
+    vi.advanceTimersByTime(1);
+    expect(lastRead("/api/board-of-the-day")).toBeNull();
+    vi.useRealTimers();
+  });
+
   it("doesn't keep a failed read", async () => {
     vi.stubGlobal("fetch", async () => Response.json({ error: "internal" }, { status: 500 }));
     await api("/api/failed", { method: "GET" }).catch(() => {});
