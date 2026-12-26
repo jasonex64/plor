@@ -7,12 +7,12 @@ import { ButtonLink } from "./button-link";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Me } from "@/game/me";
 import type { Stats } from "@/game/offbeat";
-import { api } from "@/lib/api-client";
+import { api, lastRead } from "@/lib/api-client";
 import { Avatar } from "./avatar";
 import { Bio, BioForm, EditBio } from "./bio";
 import { Emblem } from "./emblem";
 import { errorText } from "./messages";
-import { Collection } from "./collection";
+import { Collection, useCollection } from "./collection";
 import { FrameArt, framed } from "./frame";
 import kit from "./kit.module.css";
 import { CountUp } from "./count-up";
@@ -29,10 +29,11 @@ const dateText = (date: string, options: Intl.DateTimeFormatOptions) =>
 // timeUps: the frame's count of questions timed out away from the game screen; each one ends a run, so the numbers are
 // read again (docs/milestones/M14-14b-19-controls-layout-and-state.md).
 export function MeStats({ timeUps }: { timeUps: number }) {
-  const [me, setMe] = useState<Me | null>(null);
+  const [me, setMe] = useState<Me | null>(() => lastRead<{ me: Me }>("/api/me")?.me ?? null);
   const [error, setError] = useState<string | null>(null);
   // The frame put on or taken off in the collection since the stats were read (M34 34e); stats read again are newer.
   const [worn, setWorn] = useState<Me["frame"] | undefined>(undefined);
+  const collection = useCollection();
   // The bio's form (docs/milestones/M38-bios.md): not opened yet, open, or closed again.
   const [form, setForm] = useState<"unopened" | "open" | "closed">("unopened");
   useEffect(() => {
@@ -80,7 +81,7 @@ export function MeStats({ timeUps }: { timeUps: number }) {
           onClose={() => setForm("closed")}
         />
       )}
-      <Collection name={me.username} onWorn={setWorn} />
+      <Collection name={me.username} onWorn={setWorn} {...collection} />
     </StatsCards>
   );
 }

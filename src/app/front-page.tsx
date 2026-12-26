@@ -11,7 +11,7 @@ import { useCountdown } from "./countdown";
 import { FrontArt } from "./front-art";
 import { TILE_BUTTON, frontTiles, type Tile } from "./front-tiles";
 import { Emblem } from "./emblem";
-import { BannerSkeleton, BigScore, NoPuzzleBanner, longDate } from "./game";
+import { BannerSkeleton, BigScore, NoPuzzleBanner, longDate } from "./banner";
 import { gameColour } from "./game-colour";
 import { GameIcon } from "./game-icons";
 import { CLOCK_STEPS, GAME_2_STEPS, HowToPlay, TILT_STEPS } from "./how-to-play";

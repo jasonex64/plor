@@ -13,24 +13,29 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { LetterValuesRun } from "@/game/letter-values-state";
 import type { SubstringRun } from "@/game/substring-state";
-import type { ClockState } from "@/game/clock-state";
-import { api } from "@/lib/api-client";
+import { api, lastRead } from "@/lib/api-client";
 import { GAME, LETTER_VALUES, SUBSTRINGS } from "@/platform/game";
-import { BannerSkeleton, TodayBanner } from "./game";
+import { BannerSkeleton, NoPuzzleBanner } from "./banner";
 import { errorText } from "./messages";
 import { letterValuesRoutes, runRoutes, substringRoutes, type RunFamily } from "./run-routes";
 import { todayCards } from "./today-games";
 import { FragmentsBanner } from "./today-fragments";
+import { ClockTodayBanner, type OffbeatCardRun } from "./today-offbeat";
 import { TiltBanner } from "./today-tilt";
 import styles from "./today-cards.module.css";
 
-type OffbeatState = { run: Pick<ClockState, "status" | "msToReset" | "points" | "date"> } | { run: null; msToReset: number };
+type OffbeatState = { run: OffbeatCardRun } | { run: null; msToReset: number };
 export type Days = { offbeat: OffbeatState; fragments: SubstringRun | null; tilt: LetterValuesRun | null };
 
 // The three games' states for the day, a player's or a guest's, read again on the new day, when the clock bar's time runs
 // out and when the page shows again.
 export function useDays(family: RunFamily, day: number, timeUps: number): { days: Days | null; error: string | null } {
-  const [days, setDays] = useState<Days | null>(null);
+  const [days, setDays] = useState<Days | null>(() => {
+    const offbeat = lastRead<OffbeatState>(runRoutes(family).state);
+    const fragments = lastRead<{ run: SubstringRun | null }>(substringRoutes(family).state);
+    const tilt = lastRead<{ run: LetterValuesRun | null }>(letterValuesRoutes(family).state);
+    return offbeat && fragments && tilt && { offbeat, fragments: fragments.run, tilt: tilt.run };
+  });
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     Promise.all([
@@ -63,20 +68,26 @@ export function TodayCards({ day, timeUps, onOver, onDayOver }: { day: number; t
         : { cards: [], front: 0 },
     [days],
   );
-  // Offbeat's banner sets the timer for the reset when it's there; the other games' states have no time to it.
+  // Offbeat's state holds the time to the reset for all three. Each read starts the timer again, even one that repeats the last
+  // (0 right at midnight), so the next reset still fires.
   const untilReset = days && (days.offbeat.run ? days.offbeat.run.msToReset : days.offbeat.msToReset);
-  const msToReset = cards[0] !== GAME.id ? untilReset : null;
   useEffect(() => {
-    if (msToReset === null) return;
-    const timer = setTimeout(onDayOver, msToReset);
+    if (!days) return;
+    const timer = setTimeout(onDayOver, untilReset!);
     return () => clearTimeout(timer);
-  }, [msToReset, onDayOver]);
+  }, [days, untilReset, onDayOver]);
+  // Whether today's run of Offbeat is over, said once its state has loaded and each time that changes, so the feed can open (M08 8a).
+  const over = days?.offbeat.run ? days.offbeat.run.status === "over" : null;
+  useEffect(() => {
+    if (over !== null) onOver(over);
+  }, [over, onOver]);
 
   // The card in front holds the main button, whichever game the player has moved to.
   const shown = (inFront: number) => cards.map((card, i) =>
     card === GAME.id ? (
       <section key={card} id="offbeat" aria-label={GAME.name}>
-        <TodayBanner key={`game-${day}-${timeUps}`} main={i === inFront} onOver={onOver} onDayOver={onDayOver} />
+        {/* A day with no puzzle in any game is this card alone (src/app/today-games.ts). */}
+        {days!.offbeat.run ? <ClockTodayBanner run={days!.offbeat.run} main={i === inFront} /> : <NoPuzzleBanner msToReset={untilReset!} />}
       </section>
     ) : card === LETTER_VALUES.id ? (
       <section key={card} aria-label={LETTER_VALUES.name}>

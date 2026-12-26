@@ -1,4 +1,5 @@
-import { Signed, StreakTab } from "../../home";
+import { Signed } from "../../home";
+import { StreakTab } from "../../tabs/streak";
 import { Slide } from "../../slide";
 
 // The streak's ranks, opened from the pill in the top bar or sidebar (docs/milestones/M14-14b-2a-streak-ranks.md).

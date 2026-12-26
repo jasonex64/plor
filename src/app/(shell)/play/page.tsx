@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GAME } from "@/platform/game";
-import { GameTab, Signed } from "../../home";
+import { Signed } from "../../home";
+import { GameTab } from "../../tabs/offbeat";
 import { GuestPlay } from "../../guest-play";
 import { Slide } from "../../slide";
 

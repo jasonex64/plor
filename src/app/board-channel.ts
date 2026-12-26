@@ -4,7 +4,7 @@
 // run states (M07), and nudges that comments or reactions changed (M08 8d), for the friends thread or a group's
 // (M10 10d, G5). The browser's only Supabase connection is this Realtime one (M07 D5), one per page, shared by every
 // part that listens.
-import { RealtimeClient } from "@supabase/realtime-js";
+import type { RealtimeClient } from "@supabase/realtime-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BoardGame } from "@/friends/leaderboard";
 import { api } from "@/lib/api-client";
@@ -109,12 +109,13 @@ function openShared(): Shared {
   };
 
   (async () => {
-    const first = await api<Session>("/api/realtime/session", { method: "GET" });
+    // The client's code comes with the connection, not with the page, whose first paint doesn't need it (M46).
+    const [first, realtime] = await Promise.all([api<Session>("/api/realtime/session", { method: "GET" }), import("@supabase/realtime-js")]);
     if (cancelled) return;
     session = first;
     const endpoint = new URL("realtime/v1", first.url);
     endpoint.protocol = endpoint.protocol.replace("http", "ws");
-    client = new RealtimeClient(endpoint.href, { params: { apikey: first.publishableKey }, accessToken: token });
+    client = new realtime.RealtimeClient(endpoint.href, { params: { apikey: first.publishableKey }, accessToken: token });
     // The token must be in place before the join: otherwise the first join goes out without it and the own-board
     // policy refuses it as Unauthorized, until a rejoin (observed in the e2e test, 2026-10-22).
     await client.setAuth();

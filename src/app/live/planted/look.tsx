@@ -3,18 +3,9 @@
 // Planted's look, in pieces (docs/milestones/M36-36b-match.md, "The look"; every shape and number here is
 // docs/research/mocks/36a/index.html's unless it says otherwise): the cutting mat, the ransom letters, a player's picture
 // (a desk tool with eyes, as a cut-out newspaper photo), pencil tally marks and the "is writing" scribble.
-import localFont from "next/font/local";
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
+import { PLANTED } from "../../look-fonts";
 import styles from "./planted.module.css";
-
-// The look's five fonts (docs/DECISIONS.md, 2026-12-25, "Planted's look has five fonts"), files in src/app/fonts/ with
-// their licences (docs/SOURCES.md), fetched only by a page that draws Planted.
-const head = localFont({ src: "../../fonts/AbrilFatface-latin.woff2", weight: "400", variable: "--font-planted-head", preload: false });
-const block = localFont({ src: "../../fonts/Anton-latin.woff2", weight: "400", variable: "--font-planted-block", preload: false });
-const body = localFont({ src: "../../fonts/Bitter-latin.woff2", weight: "100 900", variable: "--font-planted-body", preload: false });
-const pen = localFont({ src: "../../fonts/PermanentMarker-latin.woff2", weight: "400", variable: "--font-planted-pen", preload: false });
-const type = localFont({ src: "../../fonts/SpecialElite-latin.woff2", weight: "400", variable: "--font-planted-type", preload: false });
-export const FONTS = [head, block, body, pen, type].map((font) => font.variable).join(" ");
 
 // Class names of the look's sheet, the falsy ones left out.
 export const c = (...names: (string | false | null | undefined)[]): string =>
@@ -25,7 +16,7 @@ export const c = (...names: (string | false | null | undefined)[]): string =>
 
 // The mat, window to window. low: the clock is in its last 10 seconds; low5: its last 5.
 export function Mat({ low = false, low5 = false, children }: { low?: boolean; low5?: boolean; children: ReactNode }) {
-  return <div className={`${c("mat", low && "low", low5 && "low5")} ${FONTS}`}>{children}</div>;
+  return <div className={`${c("mat", low && "low", low5 && "low5")} ${PLANTED}`}>{children}</div>;
 }
 
 // Cut-out letters: the same text always gets the same cut-outs (docs/research/mocks/36a/index.html, ransom).

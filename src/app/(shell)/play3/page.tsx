@@ -1,5 +1,6 @@
 import { GuestPlay } from "../../guest-play";
-import { Signed, TiltTab } from "../../home";
+import { Signed } from "../../home";
+import { TiltTab } from "../../tabs/tilt";
 import { Slide } from "../../slide";
 
 // Tilt's screen (docs/milestones/M28-letter-values.md, 28c), with its own comments (28d). Signed out, it is the bare guest game

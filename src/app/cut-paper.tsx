@@ -3,23 +3,14 @@
 // coloured paper on it. The wrapper marks the screen with data-look="cutpaper" and carries the look's colours and font
 // (cut-paper.module.css); inside it the kit's pieces draw in the look's colours, as in the other looks. The start card and
 // the result still wear the marker doodle (src/app/doodle.tsx) until they are drawn in this look.
-import localFont from "next/font/local";
 import type { CSSProperties, ReactNode } from "react";
+import { lilitaOnePaper } from "./look-fonts";
 import styles from "./cut-paper.module.css";
-
-// The look's display font, Lilita One (SOURCES.md, Google Fonts), the file Tilt's look uses, asked for only once a round
-// is on the screen (`preload: false`; src/app/doodle.tsx says why).
-const lilitaOne = localFont({
-  src: "./fonts/LilitaOne-latin.woff2",
-  weight: "400",
-  variable: "--font-cutpaper",
-  preload: false,
-});
 
 // The look covers the window, as the play frame inside it does.
 export function CutPaper({ children }: { children: ReactNode }) {
   return (
-    <div data-look="cutpaper" className={`${lilitaOne.variable} ${styles.look}`}>
+    <div data-look="cutpaper" className={`${lilitaOnePaper.variable} ${styles.look}`}>
       {children}
     </div>
   );
