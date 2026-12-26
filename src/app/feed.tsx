@@ -49,9 +49,10 @@ function changed(feed: FeedPage | null, change: Change): FeedPage | null {
 
 const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-// The nearest focusable element after the feed, or before it (APG Feed: Control+End and Control+Home).
+// The nearest focusable element after the feed, or before it (APG Feed: Control+End and Control+Home). What Today's side cards
+// hold is inert (today-cards.tsx).
 function beyond(feed: HTMLElement, forward: boolean): HTMLElement | null {
-  const outside = [...document.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => !feed.contains(el) && !el.contains(feed) && el.checkVisibility());
+  const outside = [...document.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => !feed.contains(el) && !el.contains(feed) && !el.closest("[inert]") && el.checkVisibility());
   const side = forward ? Node.DOCUMENT_POSITION_FOLLOWING : Node.DOCUMENT_POSITION_PRECEDING;
   const after = outside.filter((el) => feed.compareDocumentPosition(el) & side);
   return (forward ? after[0] : after.at(-1)) ?? null;
