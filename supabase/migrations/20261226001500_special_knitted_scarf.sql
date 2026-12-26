@@ -1,5 +1,5 @@
 -- M34 34k: Knitted scarf is a special frame, given to every account there is today (docs/milestones/M34-dabloons.md,
--- "Design (34k)"; the human, 2026-12-26: "make knitted sweater a special frame, and give it to every single existing account
+-- the 34k line; the human, 2026-12-26: "make knitted sweater a special frame, and give it to every single existing account
 -- right now to celebrate christmas").
 
 -- A special frame is given, not bought: its row costs nothing, so it takes nothing off the balance (src/dabloons/shop.ts,
