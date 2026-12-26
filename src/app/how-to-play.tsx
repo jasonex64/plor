@@ -20,7 +20,7 @@ export const GAME_2_STEPS = [
   `Longer words score more, and each word with the day's bonus letter earns ${SUBSTRING_BONUS_LETTER_POINTS} more. At the end, every different letter you've used adds to your bonus.`,
 ];
 
-// Offbeat's four steps (docs/milestones/M23-23d-the-screens.md, Design). The clock's 20 seconds, the time each tier adds
+// Offbeat's four steps (docs/milestones/M23-23d-the-screens.md, Design). The clock's 3 minutes, the time each tier adds
 // and its points are judged in SQL (private.clock_start_ms, clock_added_ms, clock_points), so no number is typed here.
 export const CLOCK_STEPS = [
   "One clock runs for the whole run. Name answers to each question: every answer adds time to the clock, and the rarer the answer, the more time and the more points.",

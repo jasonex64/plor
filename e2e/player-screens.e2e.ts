@@ -103,13 +103,13 @@ test("a question's time running out on another page opens the friends feed there
   const feed = page.getByRole("complementary", { name: "Friends feed" });
   await expect(feed.getByText("Finish one of today's games to join in.")).toBeVisible();
   await expect(feed.getByRole("button", { name: "Post", exact: true })).toHaveCount(0);
-  // The browser's clock is faked, the database's isn't: question 1's deadline is the run's started_at plus 20 seconds
-  // (private.question_started_at), so the run is moved back past it, as if the time had passed there too.
+  // The browser's clock is faked, the database's isn't: question 1's deadline is the run's started_at plus 3 minutes
+  // (private.clock_start_ms), so the run is moved back past it, as if the time had passed there too.
   await DB.query(
-    "update private.run set started_at = started_at - interval '21 seconds' where user_id = (select id from auth.users where email = $1)",
+    "update private.run set started_at = started_at - interval '181 seconds' where user_id = (select id from auth.users where email = $1)",
     [`${RUN}-xc@example.test`],
   );
-  await page.clock.fastForward("00:21");
+  await page.clock.fastForward("03:01");
   await expect(page.getByRole("region", { name: "Question in play" }).getByRole("status")).toHaveText("Time's up on question 1");
   // The feed's Post button, which opens the writing box (M26).
   await expect(feed.getByRole("button", { name: "Post", exact: true })).toBeVisible();
@@ -123,12 +123,14 @@ test("a question's time running out on Today shows the run's end on its card", a
   const page = await player(browser, "xj", WIDE);
   await play(page);
   await expect(answerBox(page)).toBeVisible();
+  // 160 of the clock's 180 seconds (private.clock_start_ms) are passed in the database; the last 20 run out for real.
+  await DB.query("update private.run set started_at = started_at - interval '160 seconds' where user_id = (select id from auth.users where email = $1)", [`${RUN}-xj@example.test`]);
   // Mid-question the game is full screen with no tabs: the browser's Back is the way to Today.
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   const board = page.getByRole("region", { name: "Friends today" });
   await expect(board).toBeVisible();
-  // Question 1's 20 seconds, then the clock bar's zero.
+  // The seconds left, then the clock bar's zero.
   await expect(page.getByRole("region", { name: "Question in play" }).getByRole("status")).toHaveText("Time's up on question 1", { timeout: 30_000 });
   // The cards read the run again: today's card for the game has the run's end, with its Result.
   await expect(page.getByRole("region", { name: GAME.name, exact: true }).getByRole("link", { name: "Result" })).toBeVisible();
