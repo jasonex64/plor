@@ -190,14 +190,14 @@ Chosen for last week's refusals where there were any (knot 6, bone 4, hat 3, bag
 |---|---|---|
 | 3 | Questions in a day | Human, 2026-11-23, answer 5 |
 | 180 s | The clock at Start (20 s until 23h) | Human, 2026-12-25, "I would say 3 minutes" (`M23-23h-three-minutes.md`); 20 s was answer 10 |
-| 3, 5, 8 s | Time a common, uncommon, rare answer adds | Human, 2026-11-23, answer 10; to tune |
+| 1.5, 2.5, 4 s | Time a common, uncommon, rare answer adds (3, 5, 8 s until 23i) | Claude's pick, 2026-12-26, for the human's "the reward for answers needs to decrease" (`M23-23i-shorter-runs.md`); 3, 5, 8 s was answer 10 |
 | 5% per accepted answer | How fast the added time shrinks | Human, 2026-11-23, answer 10 ("about 5%"); to tune |
 | 10, 25, 50 | Points for a common, uncommon, rare answer | Human, 2026-11-23, answer 11; to tune |
 | 30 days | Gap before a question's category repeats | Existing (`bank.ts`); kept |
 | 2 | Research passes a question needs | Human, 2026-11-23, answer 3 |
 | 21 | Questions researched before the first week can be drafted | 7 days of 3 (answer 5) |
 | | Offbeat's new par | Blank: the human picks after the first week of real runs (answer 14) |
-| 1 s | The least time an accepted answer adds | Human, 2026-11-24, answer 31 |
+| 0.5 s | The least time an accepted answer adds (1 s until 23i) | Claude's pick, 2026-12-26 (`M23-23i-shorter-runs.md`); 1 s was answer 31 |
 | 7 | Days approved before the switch | Answer 61 |
 
 ## Still to ask (each in its sub-ticket, before that part is designed)

@@ -345,8 +345,10 @@
   --lit2: var(--r, #ff5c3c);
 }
 
+/* Each band is at least as tall as its stations and shares what is left over, so a long list makes its band, and the set,
+   taller and never spills (the human, 2026-12-26: "it doesnt fit in the little box thing"). */
 .band {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   gap: 6px;

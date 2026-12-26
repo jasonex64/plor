@@ -269,6 +269,11 @@ h2.question {
   animation: shake 340ms var(--ease);
 }
 
+/* Answers that never reached the server, in the refusals' pale red. */
+.unsent {
+  color: #ff9d87;
+}
+
 @container (min-width: 760px) {
   .cols {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -287,18 +292,18 @@ h2.question {
 
 /* An answer's tier as a small label of its band's colour, in the result's lists, as the play screen's last answer has
    (.heard): Common the amber, Uncommon the teal, Rare the red, each with the set's dark writing. */
-.given [data-tier] {
+.tiers [data-tier] {
   border-radius: 6px;
   background: var(--radio-amber);
   color: var(--radio-dark);
   font-weight: 800;
 }
 
-.given [data-tier="uncommon"] {
+.tiers [data-tier="uncommon"] {
   background: #63cdb6;
 }
 
-.given [data-tier="rare"] {
+.tiers [data-tier="rare"] {
   background: #ff5c3c;
 }
 
@@ -331,40 +336,71 @@ h2.question {
   margin: 0 auto 0 0;
 }
 
-/* The answers a question was given, on the result: one per line, its tier beside it. The missed answers use it too. */
-.given {
+/* A question's answers on the result, given and then missed: a small label over a row per tier (clock-game.tsx,
+   ByTier). The tier's label is one width in every row and the names stand in equal columns, so every edge on the result
+   lines up (the human, 2026-12-26). On a phone the label is over its names, in two columns; with 480px of card, beside
+   them, in three, and in four with 720px. */
+.group {
+  align-self: stretch;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+}
+
+.group + .group {
+  margin-top: 8px;
+}
+
+.tiers,
+.tiers ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.given li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-/* A missed line keeps its names beside their tier, the tiers one width, however many lines the names take. */
-.missed .given li {
-  display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  align-items: baseline;
-}
-
-.missed .given li > :first-child {
-  justify-self: start;
-}
-
-/* What a question's answers missed, under the answers given: a small label, a line per tier and the count of the rest, 4px
-   apart as the answers given are. */
-.missed {
+.tiers {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
+}
+
+.tiers > li {
+  display: grid;
+  gap: 4px 16px;
+  align-items: start;
+}
+
+.tiers [data-tier] {
+  box-sizing: border-box;
+  justify-content: center;
+  width: 92px;
+}
+
+.tiers ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+
+.tiers ul > li {
+  overflow-wrap: break-word;
+}
+
+@container (min-width: 480px) {
+  .tiers > li {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .tiers ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 720px) {
+  .tiers ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* A refusal is shaken once as it arrives (mock E3, eNo). */

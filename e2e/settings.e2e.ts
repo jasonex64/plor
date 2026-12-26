@@ -56,7 +56,8 @@ test("on a phone the gear opens the settings sheet, which closes with Close, Esc
   expect(await isModal(page)).toBe(true);
   // Focus starts on Close, the first thing in it that takes focus (MDN <dialog>, Accessibility).
   await expect(sheet.getByRole("button", { name: "Close settings" })).toBeFocused();
-  // Along the bottom, the full width a fixed bar gets (fixed-width.ts).
+  // Along the bottom, the full width a fixed bar gets (fixed-width.ts), once it has slid up (M48).
+  await still(page);
   const box = (await sheet.boundingBox())!;
   expect([box.x, box.width, Math.round(box.y + box.height)]).toEqual([0, await fixedWidth(page), 800]);
   // The page behind is inert: a point on it hits the dialog (its backdrop), and focus never leaves the sheet.

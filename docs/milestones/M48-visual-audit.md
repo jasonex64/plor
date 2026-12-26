@@ -84,7 +84,7 @@ Run on a Mac against the built site and its own local stack, with made-up player
 | Widths, wider | A one-off measure of every page at 320, 360, 390, 430, 768, 1024, 1280 and 1440px | No sideways scroll; what wraps is in the Source diff's first row |
 | No thin text | `npm run test:e2e -- --trace off polish`, every drawn text's weight on every page of the first row | None under 500 |
 | Motion | A one-off measure of 19 openings, closings, slides and tab changes with the processor slowed four times | 52 to 60 frames a second; the slowest is settings opening, 52, its longest frame 67ms |
-| The rest | `npm run test:e2e -- --trace off` | One whole run, 327 passed; its misses held the old look or caught two slips (Today's Play under an arrow, a label on two lines at 320px), were put right, and pass when run again. CI runs the whole suite on the pull request |
+| The rest | `npm run test:e2e -- --trace off` | One whole run, 327 passed; its misses held the old look or caught two slips (Today's Play under an arrow, a label on two lines at 320px), were put right, and pass when run again. CI runs the whole suite on the pull request; its first run there found five more (settings measured while it slid in, a mission's words, one heading on two lines at 320px), all put right |
 | Unit, database | `npm test`, `npm run test:db` | 4,045 and 683 pass |
 
 ## Review

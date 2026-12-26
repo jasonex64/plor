@@ -212,7 +212,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
 
   // Step 0. An accepted answer lights one station on its tier's band, coming in with the look's own motion.
   await say(page, "dog");
-  await expect(outcome(page)).toHaveText("dogCommon+3 s+10 points");
+  await expect(outcome(page)).toHaveText("dogCommon+1.5 s+10 points");
   expect(await stations(page)).toEqual(["common"]);
   expect(await moving(page)).toBeGreaterThan(0);
   // The needle is at the station, on the first band's two fifths of the scale (88 to 96 of 88 to 108), and the dial has
@@ -396,6 +396,7 @@ test("a guest's Speed Dial wears the radio, out of a run and in play", { tag: "@
   await expect(look(page).getByRole("heading", { name: "Name an animal", exact: true })).toBeVisible();
   await say(page, "cat");
   expect(await wears(page)).toBe("radio");
-  expect(await stations(page)).toEqual(["uncommon"]);
+  // The box empties before the answer comes back (M23 23i).
+  await expect.poll(() => stations(page)).toEqual(["uncommon"]);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 });

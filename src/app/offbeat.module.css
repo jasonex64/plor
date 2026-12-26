@@ -56,6 +56,7 @@
 
 .heading {
   margin: 0;
+  white-space: nowrap;
   font-size: min(1.25rem, 5.6vw);
   line-height: 1.1;
 }
@@ -71,6 +72,7 @@
   align-items: baseline;
   gap: 8px;
   white-space: nowrap;
+  flex-wrap: wrap;
 }
 
 /* Three stats side by side: the number above, its label below. */

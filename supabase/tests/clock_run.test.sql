@@ -99,16 +99,16 @@ end $$;
 
 -- ---- The numbers (the ticket's Numbers) ----
 select is(private.clock_start_ms(), 180000, 'the clock starts at 3 minutes');
-select is(private.clock_added_ms('common', 0), 3000, 'a first common answer adds 3 seconds');
-select is(private.clock_added_ms('uncommon', 0), 5000, 'a first uncommon answer adds 5 seconds');
-select is(private.clock_added_ms('rare', 0), 8000, 'a first rare answer adds 8 seconds');
-select is(private.clock_added_ms('common', 19), 1132, 'the twentieth answer, a common one, adds 3 seconds x 0.95^19');
-select is(private.clock_added_ms('common', 21), 1022, 'a common answer still shrinks at the twenty-second');
-select is(private.clock_added_ms('common', 22), 1000, 'no answer adds under a second');
-select is(private.clock_added_ms('rare', 60), 1000, 'nor a rare one, however late');
+select is(private.clock_added_ms('common', 0), 1500, 'a first common answer adds 1.5 seconds');
+select is(private.clock_added_ms('uncommon', 0), 2500, 'a first uncommon answer adds 2.5 seconds');
+select is(private.clock_added_ms('rare', 0), 4000, 'a first rare answer adds 4 seconds');
+select is(private.clock_added_ms('common', 19), 566, 'the twentieth answer, a common one, adds 1.5 seconds x 0.95^19');
+select is(private.clock_added_ms('common', 21), 511, 'a common answer still shrinks at the twenty-second');
+select is(private.clock_added_ms('common', 22), 500, 'no answer adds under half a second');
+select is(private.clock_added_ms('rare', 60), 500, 'nor a rare one, however late');
 select is(array[private.clock_points('common'), private.clock_points('uncommon'), private.clock_points('rare')], array[10, 25, 50],
   'points are 10, 25 and 50 by tier');
-select is(private.clock_added_ms('rare', 19), 3019, 'the twentieth answer, a rare one, adds 8 seconds x 0.95^19');
+select is(private.clock_added_ms('rare', 19), 1509, 'the twentieth answer, a rare one, adds 4 seconds x 0.95^19');
 
 -- ---- A run ----
 select pg_temp.run(side, 1, private.today()) from sides;
@@ -116,20 +116,20 @@ select is(pg_temp.status(side, 1, 'status'), 'in_progress', side || ': a started
 select is(pg_temp.lasts(side, 1), interval '3 minutes', side || ': it ends 3 minutes after its start') from sides order by side;
 
 select pg_temp.ans(side, 1, private.today(), 0, 'c1') from sides;
-select is(pg_temp.got(side, 1, 0, 'c1'), 'common 3000 10', side || ': a first common answer') from sides order by side;
+select is(pg_temp.got(side, 1, 0, 'c1'), 'common 1500 10', side || ': a first common answer') from sides order by side;
 select pg_temp.ans(side, 1, private.today(), 0, 'u1') from sides;
-select is(pg_temp.got(side, 1, 0, 'u1'), 'uncommon 4750 25', side || ': then an uncommon one, 5% less time') from sides order by side;
+select is(pg_temp.got(side, 1, 0, 'u1'), 'uncommon 2375 25', side || ': then an uncommon one, 5% less time') from sides order by side;
 select pg_temp.ans(side, 1, private.today(), 0, 'zz') from sides;
-select is(pg_temp.got(side, 1, 0, 'zz'), 'rare 7220 50', side || ': then one the levels do not name, rare, 5% less again') from sides order by side;
-select is(pg_temp.lasts(side, 1), interval '194.97 seconds', side || ': the end moved by what the answers added') from sides order by side;
+select is(pg_temp.got(side, 1, 0, 'zz'), 'rare 3610 50', side || ': then one the levels do not name, rare, 5% less again') from sides order by side;
+select is(pg_temp.lasts(side, 1), interval '187.485 seconds', side || ': the end moved by what the answers added') from sides order by side;
 
 select pg_temp.forged(side, 1, 0, 'c2') from sides;
-select is(pg_temp.got(side, 1, 0, 'c2'), 'common 2572 10', side || ': an insert that names its own tier, time and points gets the trigger''s') from sides order by side;
+select is(pg_temp.got(side, 1, 0, 'c2'), 'common 1286 10', side || ': an insert that names its own tier, time and points gets the trigger''s') from sides order by side;
 select ok((select pg_temp.rows_of(side, 1, 'clock_answer') = 4), side || ': four answers so far') from sides order by side;
 
 select lives_ok(format('select pg_temp.ans(%L, 1, private.today(), 0, ''c1'')', side), side || ': a repeated answer raises nothing') from sides order by side;
 select is(pg_temp.rows_of(side, 1, 'clock_answer'), 4, side || ': and stores nothing') from sides order by side;
-select is(pg_temp.lasts(side, 1), interval '197.542 seconds', side || ': and moves no clock') from sides order by side;
+select is(pg_temp.lasts(side, 1), interval '188.771 seconds', side || ': and moves no clock') from sides order by side;
 
 select throws_ok(format('select pg_temp.ans(%L, 1, private.today(), 1, ''c1'')', side), 'OB006', null, side || ': no answer to a question that is not open') from sides order by side;
 select throws_ok(format('select pg_temp.open(%L, 1, private.today(), 2)', side), 'OB002', null, side || ': Next cannot skip a question') from sides order by side;
@@ -138,7 +138,7 @@ select lives_ok(format('select pg_temp.open(%L, 1, private.today(), 1)', side), 
 select is(pg_temp.status(side, 1, 'answered'), '1', side || ': the status names the open question') from sides order by side;
 select throws_ok(format('select pg_temp.ans(%L, 1, private.today(), 0, ''new'')', side), 'OB006', null, side || ': no going back to question 1') from sides order by side;
 select pg_temp.ans(side, 1, private.today(), 1, 'c1') from sides;
-select is(pg_temp.got(side, 1, 1, 'c1'), 'common 2444 10', side || ': the shrink counts the whole run''s answers, not the question''s') from sides order by side;
+select is(pg_temp.got(side, 1, 1, 'c1'), 'common 1222 10', side || ': the shrink counts the whole run''s answers, not the question''s') from sides order by side;
 
 select throws_ok(format('select pg_temp.fin(%L, 1, private.today())', side), 'OB019', null, side || ': no Finish before the last question') from sides order by side;
 select lives_ok(format('select pg_temp.open(%L, 1, private.today(), 2)', side), side || ': Next opens question 3') from sides order by side;
@@ -160,8 +160,8 @@ select throws_ok(format('select pg_temp.fin(%L, 2, private.today())', side), 'OB
 
 select pg_temp.run(side, 3, private.today(), '179 seconds') from sides;
 select lives_ok(format('select pg_temp.ans(%L, 3, private.today(), 0, ''c1'')', side), side || ': an answer in the last second') from sides order by side;
-select pg_temp.pass(side, 3, '3 seconds') from sides;
-select is(pg_temp.status(side, 3, 'status'), 'in_progress', side || ': 182 seconds in, the run lives on the answer''s 3 seconds') from sides order by side;
+select pg_temp.pass(side, 3, '2 seconds') from sides;
+select is(pg_temp.status(side, 3, 'status'), 'in_progress', side || ': 181 seconds in, the run lives on the answer''s 1.5 seconds') from sides order by side;
 select pg_temp.pass(side, 3, '2 seconds') from sides;
 select is(pg_temp.status(side, 3, 'status'), 'survived', side || ': and is over once those have passed') from sides order by side;
 

@@ -43,7 +43,7 @@ test("the Live tab leads to this week's missions, which fill as live games are f
   const done = missions.filter(({ have, need }) => have(results) >= need);
   expect(done.length).toBeGreaterThan(0);
   await expect(week(page).getByText("Done", { exact: true })).toHaveCount(done.length);
-  await expect(page.getByRole("status").filter({ hasText: /You got/ })).toContainText(`You got ${done.reduce((sum, m) => sum + m.pay, 0)} dabloons: mission`);
+  await expect(page.getByRole("status").filter({ hasText: /You got/ })).toContainText(`You got ${done.reduce((sum, m) => sum + m.pay, 0)} dabloons: live mission`);
 
   if (project.name === "phone") await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Live" })).toHaveAttribute("aria-current", "true");
   const tabs = page.getByRole("navigation", { name: "Dabloons" }).filter({ visible: true });
