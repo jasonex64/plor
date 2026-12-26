@@ -34,6 +34,7 @@
 - **Curses** stack until the king falls: a forbidden letter (two at most), the answer's rarity shown, its length shown, half the time to hide.
 - **Two kings from 9 players:** the crowd splits in half, each half with its own king. Once a round each king guesses the other's answer: if only one is right, the other loses a heart; if both are, nobody does.
 - **The throne** goes to whoever landed the last hit: with several, the most hits this reign, then the faster. If only the other king landed it, it goes to the fallen king's crowd: the most hits, then the lowest score.
+- **A crowd whose king is done for the round,** while the other kingdom plays on, keeps throwing by the same limits, for points only.
 - **Everyone scores alone.** Most points after the last round wins.
 
 ## Acceptance criteria
@@ -57,7 +58,7 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 | 16 players at most | the room | human, 2026-12-26: "maybe 16 players max" |
 | 3 players at least | the room | Claude: with 2 there is no crowd |
 | 9 players | the second king | Claude, told to the human 2026-12-26; keeps a crowd at 7 or fewer |
-| 2 hearts | a reign | Claude, simulated: with 1, reigns last 1.8 to 3.3 rounds and nearly every winner had been king |
+| 2 hearts | a reign | Claude, simulated: with 1 (`sim.mjs 100 1`), finished reigns last 3.0 to 3.8 rounds in place of 4.2 to 5.1, and 98% to 100% of winners had been king |
 | waves 1, 2, 3; letters any, 6, 3, 1 | the ramp | the human's ramp; the values are Claude's, simulated |
 | 1, 2, 3 | a common, uncommon, rare throw | the human's "rarity system"; the values are Claude's |
 | 5, 2, 2, 2 | a hit, the throne, a king's wave survived, a trap | Claude, simulated (Evidence), told to the human 2026-12-26 |
@@ -88,18 +89,22 @@ Nothing: a new game beside Biggest Fan and Planted.
 ## Evidence
 47a, 2026-12-26:
 - **The mock:** a private page, https://claude.ai/artifact/RhPq4jwCWz9B8GGskgkKxL (source `docs/research/mocks/47a/`).
-- `npx vitest run docs/research/mocks/47a`: 16 passed. `npx eslint docs/research/mocks/47a`: clean.
-- **Made-up matches** (200 a size, bots from `bots.js`; how much a bot knows is a guess):
+- `npx vitest run docs/research/mocks/47a`: 17 passed. `npx eslint docs/research/mocks/47a`: clean.
+- **Made-up matches** (`node docs/research/mocks/47a/sim.mjs 200`: seeds 1 to 200 at each size, bots from `bots.js`; how much a bot knows is a guess):
 
 | Players | King found, by round of the reign | King's points a round | Crowd's points a round | Winners who had been king | The leader before the last round won |
 |---|---|---|---|---|---|
 | 4 | 0, 10, 28, 68% | 3.4 | 3.7 | 93% | 86% |
 | 8 | 0, 17, 58, 86% | 3.1 | 3.3 | 79% | 79% |
-| 16 | 1, 20, 59, 89% | 3.5 | 3.6 | 88% | 63% |
+| 16 | 1, 19, 58, 89% | 3.5 | 3.7 | 88% | 63% |
 
-- **Playwright, by clicks,** four rounds each, to the final scores, no page or console error, no sideways scroll: 390 × 844 as king with 16 players, 1280 × 800 as crowd with 16, 700 × 640 with 4. The page checks after each round that the points it listed add up to the score, and logs an error if not.
+- **Playwright, by clicks** (a throwaway script, not in the repo), four rounds each, to the final scores, no page or console error, no sideways scroll: 390 × 844 as king with 16 players, 1280 × 800 as crowd with 16, 700 × 640 with 4. The page checks after each round that the points it listed add up to the score, and logs an error if not.
 - Not checked: real people, a real phone, and movement beyond still frames. With 4 players the leader is seldom caught in the last round.
 
 ## Review
 - Blocking findings and how each was fixed:
-- Deferred to ROADMAP "Next revision":
+  1. "You start as: The crowd" could still seat the person as the second king (11% of matches at 10 players). `newMatch` takes `last`, and a test checks both choices over 100 seeds a size.
+  2. The page said an answer could still be changed when locking it ended the wave. It now says it can be changed until everyone is in.
+  3. The simulated numbers had no script. `sim.mjs` prints the table, and the tests play their matches with it.
+- Fixed too: a word could be thrown for points again and again once a king was done; the king couldn't change the hidden answer with two kings; a resize during the throws redrew the stage; the last round's points weren't broken down; the lobby skipped some sizes.
+- Deferred to ROADMAP "Next revision": one item, the shared clock under "Hurry up".

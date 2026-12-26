@@ -35,7 +35,7 @@ const ARENA = `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" 
 </svg>`;
 
 // --- one match ---
-let m = null, me = 0, list = null, pace = 1, live = 0, tally = [], words = [], waiting = null;
+let m = null, me = 0, list = null, pace = 1, live = 0, tally = [], words = [], waiting = null, moving = false;   // moving: throws are in the air, so a resize waits for the redraw after them
 // Every pause goes through here, so leaving a match stops its loop: a sleep from an old match never comes back.
 const wait = (ms) => { const id = live; return new Promise((ok) => setTimeout(() => { if (id === live) ok(); }, ms)); };
 const faces = [];   // which mascot each player wears
@@ -82,7 +82,7 @@ function draw() {
     return `<div class="throne" style="left:${x}px;top:${y}px;width:${size * 1.75}px">${THRONE}</div><div class="plate" id="plate${k.side}" style="left:${x}px;top:${y + size * 0.68}px">${plate(k)}</div>`;
   }).join("") + m.score.map((score, p) => {
     const { x, y, size, tight } = spots[p], k = m.kings.find((q) => q.p === p);
-    return `<div class="seat${p === me ? " me" : ""}" id="seat${p}" style="left:${x}px;top:${y}px;${k ? "z-index:3" : ""}"><div class="${k ? "idle" : ""}">${av(p, size, !!k)}</div><div class="who"${k ? ' style="top:auto;bottom:calc(100% + 14px)"' : ""}>${tight && p !== me ? "" : esc(name(p))}<b>${score}</b></div></div>`;
+    return `<div class="seat${p === me ? " me" : ""}${m.kings.some((q) => q.shield === p && R.open(m, q)) ? " shielded" : ""}" id="seat${p}" style="left:${x}px;top:${y}px;${k ? "z-index:3" : ""}"><div class="${k ? "idle" : ""}">${av(p, size, !!k)}</div><div class="who"${k ? ' style="top:auto;bottom:calc(100% + 14px)"' : ""}>${tight && p !== me ? "" : esc(name(p))}<b>${score}</b></div></div>`;
   }).join("");
   const mine = m.score[me], rank = 1 + m.score.filter((s) => s > mine).length;
   $("round").textContent = `Round ${m.round} of ${m.rounds}`;
@@ -205,26 +205,27 @@ const worth = (i) => `${word(i)}, ${TIERS[list[i][1]]}`;
 
 function askThrow(k) {
   const open = R.open(m, k), shielded = open && k.shield === me;
-  panel(`${open ? crossed(k) : ""}<p class="say" id="say">${open ? (shielded ? `${esc(name(k.p))} shielded against you. Your throw will bounce, but it still pays.` : "Throw what you think the king is hiding.") : "Your king is done for this round. Throw any answer for points."}</p>`, k);
-  box("Your answer", "Throw", (i) => (open ? R.shotProblem(k, list, i) : null), (i) => {
-    $("say").innerHTML = `<b>Locked in: ${esc(worth(i))}.</b> You can still change it.`;
+  panel(`${crossed(k)}<p class="say" id="say">${open ? (shielded ? `${esc(name(k.p))} shielded against you. Your throw will bounce, but it still pays.` : "Throw what you think the king is hiding.") : "Your king is done for this round. Keep throwing for points."}</p>`, k);
+  box("Your answer", "Throw", (i) => R.shotProblem(k, list, i), (i) => {
+    $("say").innerHTML = `<b>Locked in: ${esc(worth(i))}.</b> You can change it until everyone is in.`;
     waiting(i);
   });
 }
-function askHide(k, done) {   // the human king: the answer, then, with two kings, the guess at the other one
-  const foe = m.kings.find((x) => x !== k), move = {};
+function askHide(k, done, move = {}) {   // the human king: the answer, then, with two kings, the guess at the other one
+  const foe = m.kings.find((x) => x !== k);
   panel('<p class="say" id="say">Hide an answer nobody will throw. If you run out of time, the game picks a common one.</p>', k);
   box("Your secret answer", "Hide it", (i) => R.problem(k, list, i), (i) => {
     move.answer = i; done(move);
-    if (!foe) { $("say").innerHTML = `<b>You're hiding ${esc(worth(i))}.</b> You can still change it.`; waiting(0); return; }
-    panel(`<p>You're hiding ${esc(worth(i))}.</p><p class="say" id="say">Now guess what ${esc(name(foe.p))} is hiding. If only you are right, they lose a heart.</p>`, foe);
-    box(`${name(foe.p)}'s answer`, "Attack", (x) => R.problem(foe, list, x), (x) => { move.raid = x; done(move); $("say").innerHTML = `<b>Attacking with ${esc(word(x))}.</b> You can still change it.`; waiting(0); });
+    if (!foe) { $("say").innerHTML = `<b>You're hiding ${esc(worth(i))}.</b> You can change it until everyone is in.`; waiting(0); return; }
+    panel(`<div class="opts"><span>You're hiding ${esc(worth(i))}.</span><button type="button" class="quiet" id="swap">Change</button></div><p class="say" id="say">Now guess what ${esc(name(foe.p))} is hiding. If only you are right, they lose a heart.</p>`, foe);
+    $("swap").addEventListener("click", () => askHide(k, done, move));
+    box(`${name(foe.p)}'s answer`, "Attack", (x) => R.problem(foe, list, x), (x) => { move.raid = x; done(move); $("say").innerHTML = `<b>Attacking with ${esc(word(x))}.</b> You can change it until everyone is in.`; waiting(0); });
   });
 }
 function askTrap(k) {   // the king's job while the crowd picks a throw
   if (!R.open(m, k)) { panel(`${crossed(k)}<p class="say">They found ${esc(word(k.answer))}. You're safe until the next round.</p>`, k); waiting(null); return; }
   panel(`${crossed(k)}<p class="say" id="say">You're hiding ${esc(worth(k.answer))}. Plant a trap: whoever throws it gets nothing, and you get ${R.N.trap} each.</p>`, k);
-  box("A word they'll throw", "Set trap", (i) => R.trapProblem(k, list, i), (i) => { $("say").innerHTML = `<b>Trap set on ${esc(word(i))}.</b> You can still change it.`; waiting(i); });
+  box("A word they'll throw", "Set trap", (i) => R.trapProblem(k, list, i), (i) => { $("say").innerHTML = `<b>Trap set on ${esc(word(i))}.</b> You can change it until everyone is in.`; waiting(i); });
 }
 
 // --- showing a wave ---
@@ -267,11 +268,11 @@ function sheet(html) {
   $("sheet")?.remove();
   $("game").insertAdjacentHTML("beforeend", `<div id="sheet" role="dialog" aria-modal="true"><div>${html}</div></div>`);
 }
-const ranks = (gain) => {
+const ranks = () => {
   const order = m.score.map((_, p) => p).sort((a, b) => m.score[b] - m.score[a] || a - b);
   return `<ol class="tally">${order.map((p) => {
     const why = Object.entries(tally[p]).map(([w, n]) => `${w} ${n}`).join(", "), plus = Object.values(tally[p]).reduce((a, b) => a + b, 0);
-    return `<li class="${p === me ? "me" : ""}">${av(p, 32, R.isKing(m, p))}<span>${esc(name(p))}${gain ? `<span class="why"><br>${esc(why || "nothing this round")}</span>` : ""}</span><span class="plus">${gain && plus ? "+" + plus : ""}</span><span class="sum">${m.score[p]}</span></li>`;
+    return `<li class="${p === me ? "me" : ""}">${av(p, 32, R.isKing(m, p))}<span>${esc(name(p))}<span class="why"><br>${esc(why || "nothing this round")}</span></span><span class="plus">${plus ? "+" + plus : ""}</span><span class="sum">${m.score[p]}</span></li>`;
   }).join("")}</ol>`;
 };
 // Between rounds, on one screen and one clock: the points, the crowd's vote on a curse, and the king's shield.
@@ -284,7 +285,7 @@ async function rest() {
   let shield = null;
   const cards = deck.map((c, i) => `<button type="button" id="card${i}"${king ? " disabled" : ""}>${CURSES[c.id][0]}${c.letter ? c.letter.toUpperCase() : ""}<small>${CURSES[c.id][1]}</small><span class="votes"></span></button>`).join("");
   const shields = king && mine.reign && !mine.shielded ? `<h3>Shield against one player next round?</h3><div class="opts">${crowd.map((p) => `<button type="button" class="quiet" data-p="${p}">${esc(name(p))}</button>`).join("")}</div><p class="say">Their throws bounce off. You get one shield per reign.</p>` : "";
-  sheet(`<div id="time"><i></i></div>${deck.length ? `<h2>${king ? "Your crowd is picking your curse" : `Pick a curse for ${esc(name(mine.p))}`}</h2><div class="cards">${cards}</div>` : `<h2>${king && !mine.reign ? "You're the king now" : mine.reign ? "Every curse is on" : `${esc(name(mine.p))} is the new king`}</h2>`}${shields}<h3>After round ${m.round}</h3>${ranks(true)}<button id="next" class="quiet">${deck.length && !king ? "Skip" : "Ready"}</button>`);
+  sheet(`<div id="time"><i></i></div>${deck.length ? `<h2>${king ? "Your crowd is picking your curse" : `Pick a curse for ${esc(name(mine.p))}`}</h2><div class="cards">${cards}</div>` : `<h2>${king && !mine.reign ? "You're the king now" : mine.reign ? "Every curse is on" : `${esc(name(mine.p))} is the new king`}</h2>`}${shields}<h3>After round ${m.round}</h3>${ranks()}<button id="next" class="quiet">${deck.length && !king ? "Skip" : "Ready"}</button>`);
   const cast = (p, i) => { $("card" + i)?.querySelectorAll(".votes").forEach((e) => { document.querySelector(`#sheet [data-v="${p}"]`)?.remove(); e.insertAdjacentHTML("beforeend", `<span data-v="${p}">${av(p, 24)}</span>`); }); };
   const times = lockTimes(m.score.map((_, p) => p), R.N.voteSecs), picks = votes.get(mine);
   if (picks) { delete picks[me]; for (const [p, i] of Object.entries(picks)) if (deck.length) wait(times[p]).then(() => cast(+p, i)); }
@@ -295,7 +296,7 @@ async function rest() {
     $("sheet").querySelectorAll("[data-p]").forEach((x) => x.setAttribute("aria-pressed", x === b));
     waiting?.(0);
   }));
-  $("next").addEventListener("click", () => waiting?.(0));
+  $("next").addEventListener("click", () => { $("next").textContent = "Waiting for the others"; waiting?.(0); });
   await done;
   for (const j of jobs) {
     const p = j.k.p === me ? shield : B.shield(m, j.k);
@@ -319,7 +320,6 @@ async function round() {
   await shout(C.ask[m.topic], `Round ${m.round} of ${m.rounds}${m.kings.length > 1 ? ". Two kings, one question" : ""}`, true, 1400);
   // Everyone writes at once: the kings hide while the crowd picks its first throw.
   let move = {}, throwing = null;
-  m.kings.forEach((k) => k.shield !== null && seat(k.shield).classList.add("shielded"));
   for (const k of m.kings) if (k.p !== me) R.hide(m, k, list, B.hide(m, k, list, words[k.p]));
   const everyone = m.score.map((_, p) => p), secs = mineK ? R.hideSecs(mineK) : R.N.hideSecs;
   m.kings.forEach((k) => { $("plate" + k.side).innerHTML = plate(k); });
@@ -337,10 +337,9 @@ async function round() {
     const before = { held: m.kings.map((k) => k.held), kings: m.kings.map((k) => k.p) }, events = R.wave(m, list, shots);
     m.kings.forEach((k) => { $("plate" + k.side).innerHTML = plate({ ...k, hearts: k.hearts + (events.some((e) => e.kind === "hit" && e.king === k.p) ? 1 : 0) }); });
     document.querySelectorAll(".ready").forEach((e) => e.classList.remove("ready"));
-    await show(events, before);
+    moving = true; await show(events, before); moving = false;
     draw();
     if (R.roundOver(m)) break;
-    m.kings.forEach((k) => seat(k.shield)?.classList.toggle("shielded", R.open(m, k)));
     const next = clock(R.N.waveSecs, lockTimes(everyone, R.N.waveSecs));
     if (mineK) askTrap(mineK); else askThrow(m.kings[m.side[me]]);
     throwing = await next;
@@ -351,19 +350,19 @@ async function round() {
   const old = m.kings, events = R.endRound(m), falls = events.filter((e) => e.kind === "fell");
   const now = m.kings;
   m.kings = old;   // the stage still shows the round's kings while they fall
-  for (const e of falls) { if (e.own) add(e.heir, "took the throne", R.N.throne); await usurp(e); m.kings = m.kings.map((k) => (k.side === e.side ? now[e.side] : k)); draw(); await shout(`${name(e.heir)} ${e.heir === me ? "take" : "takes"} the throne`, e.own ? `${name(e.king)} ${e.king === me ? "are" : "is"} out. +${R.N.throne} for the crown` : "The other king knocked them out, so the crown passes on"); }
+  for (const e of falls) { if (e.own) add(e.heir, "took the throne", R.N.throne); moving = true; await usurp(e); moving = false; m.kings = m.kings.map((k) => (k.side === e.side ? now[e.side] : k)); draw(); await shout(`${name(e.heir)} ${e.heir === me ? "take" : "takes"} the throne`, e.own ? `${name(e.king)} ${e.king === me ? "are" : "is"} out. +${R.N.throne} for the crown` : "The other king knocked them out, so the crown passes on"); }
   m.kings = now;
   tally.forEach((t, p) => { const sum = Object.values(t).reduce((a, b) => a + b, 0); if (sum !== m.score[p] - start[p]) console.error("tally", p, t, m.score[p] - start[p]); });
   draw();
   await rest();
 }
 async function match() {
-  live++;
+  live++; moving = false;
   $("lobby").hidden = true; $("game").hidden = false; $("stage").innerHTML = ""; $("sheet")?.remove();
   while (!R.matchOver(m)) await round();
   const top = Math.max(...m.score), winners = m.score.flatMap((s, p) => (s === top ? [name(p)] : []));
   draw();
-  sheet(`<h2>${esc(winners.join(" and "))} ${winners.length > 1 || winners[0] === "You" ? "win" : "wins"} with ${top}</h2>${ranks(false)}<button id="again">Back to the lobby</button>`);
+  sheet(`<h2>${esc(winners.join(" and "))} ${winners.length > 1 || winners[0] === "You" ? "win" : "wins"} with ${top}</h2><p class="say">With what everyone made in the last round.</p>${ranks()}<button id="again">Back to the lobby</button>`);
   $("again").addEventListener("click", lobby);
 }
 
@@ -382,16 +381,17 @@ function choose(i) {
 document.querySelector(".poster").insertAdjacentHTML("afterbegin", ARENA);
 $("pick").innerHTML = NAMES.map((n, i) => `<button type="button"><i class="av" style="--c:${i % 8};--r:${i >> 3}"></i>${n}</button>`).join("");
 document.querySelectorAll("#pick button").forEach((b, i) => b.addEventListener("click", () => choose(i)));
+$("players").innerHTML = Array.from({ length: R.N.players[1] - R.N.players[0] + 1 }, (_, i) => `<option${i + R.N.players[0] === 8 ? " selected" : ""}>${i + R.N.players[0]}`).join("");
 $("quit").addEventListener("click", lobby);
 $("go").addEventListener("click", () => {
   const players = +$("players").value, seed = parseInt($("seed").value, 10) || 1, as = $("as").value;
   me = 0; pace = +$("pace").value;
   faces.splice(0, faces.length, mascot, ...NAMES.map((_, i) => i).filter((i) => i !== mascot).slice(0, players - 1));
-  m = R.newMatch({ players, seed, rounds: +$("rounds").value, topics: Object.keys(C.lists), first: as === "king" ? 0 : as === "crowd" ? 1 : undefined });
+  m = R.newMatch({ players, seed, rounds: +$("rounds").value, topics: Object.keys(C.lists), first: as === "king" ? 0 : undefined, last: as === "crowd" ? 0 : undefined });
   match();
 });
 let raf = 0;
-addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (m && !$("game").hidden) draw(); }); });
+addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (m && !moving && !$("game").hidden) draw(); }); });
 
 // A new version of this page picks the match up from the start of its round.
 let kept = null;

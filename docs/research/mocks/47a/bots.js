@@ -31,7 +31,7 @@ globalThis.OverthrownBots = (() => {
     const from = known.filter((i) => !R.shotProblem(k, list, i));
     return think(m, from.filter(fits)) ?? think(m, from);
   }
-  const shoot = (m, p, list, known) => (R.open(m, R.target(m, p)) ? guess(m, R.target(m, p), list, known) : think(m, known));
+  const shoot = (m, p, list, known) => guess(m, R.target(m, p), list, known);
   const vote = (m, deck) => Math.floor(R.roll(m) * deck.length);
   return { know, hide, trap, shield, guess, shoot, vote };
 })();

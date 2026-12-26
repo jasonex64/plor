@@ -58,11 +58,12 @@ globalThis.Overthrown = (() => {
 
   const king = (p, side) => ({ p, side, hearts: N.hearts, reign: 0, curses: [], shield: null, shielded: false, hits: {} });
 
-  function newMatch({ players, seed, rounds = N.rounds, topics, first }) {
+  function newMatch({ players, seed, rounds = N.rounds, topics, first, last }) {
     if (players < N.players[0] || players > N.players[1]) throw new Error("Overthrown takes 3 to 16 players");
     const m = { r: seed >>> 0, rounds, round: 0, score: Array(players).fill(0), side: Array(players).fill(0), kings: [], topics: [] };
     let order = shuffle(m, [...Array(players).keys()]);
-    if (first !== undefined) order = [first, ...order.filter((p) => p !== first)];   // the lobby's "start as king"
+    if (first !== undefined) order = [first, ...order.filter((p) => p !== first)];   // starts as a king
+    if (last !== undefined) order = [...order.filter((p) => p !== last), last];      // starts in a crowd
     const sides = players >= N.twoKingsFrom ? 2 : 1;
     order.forEach((p, i) => { m.side[p] = i % sides; });
     m.kings = order.slice(0, sides).map((p, s) => king(p, s));
@@ -83,7 +84,7 @@ globalThis.Overthrown = (() => {
     if (k.start.length && !k.start.includes(name[0])) return "has to start with " + k.start.map((c) => c.toUpperCase()).join(", ");
     return null;
   }
-  // Why a shot can't be thrown, or null: the same, and nothing that has already missed.
+  // Why a shot can't be thrown, or null: the same, and nothing thrown at that king before this round, right or wrong.
   function shotProblem(k, list, i) {
     return k.missed.includes(i) ? "was already thrown" : problem(k, list, i);
   }
@@ -156,8 +157,8 @@ globalThis.Overthrown = (() => {
     for (const s of shots) {
       if (isKing(m, s.p)) throw new Error("a king doesn't throw with the crowd");
       const k = target(m, s.p), e = { ...s, king: k.p, kind: "miss", pts: by(N.shot, list[s.i][1]) };
+      if (shotProblem(k, list, s.i)) throw new Error("that shot " + shotProblem(k, list, s.i));
       if (!open(m, k)) e.kind = "late";                 // the king is done for the round: the word still pays
-      else if (shotProblem(k, list, s.i)) throw new Error("that shot " + shotProblem(k, list, s.i));
       else if (s.p === k.shield) e.kind = "shield";     // nobody learns if it was right, so it isn't crossed off
       else if (s.i === k.trap) { e.kind = "trap"; e.pts = 0; }
       else if (s.i === k.answer) hit(k, e);
@@ -177,12 +178,13 @@ globalThis.Overthrown = (() => {
       m.score[e.p] += e.pts;
       const k = m.kings.find((x) => x.p === e.king);
       if (e.kind === "trap") m.score[k.p] += N.trap;
-      if ((e.kind === "miss" || e.kind === "trap") && !k.missed.includes(e.i)) k.missed.push(e.i);
+      if (["miss", "late", "trap"].includes(e.kind) && !k.missed.includes(e.i)) k.missed.push(e.i);
     }
     for (const k of m.kings) {
       if (hits.has(k.p)) {
         k.found = { wave: m.wave, by: hits.get(k.p).map((e) => ({ p: e.p, t: e.t })) };
         k.hearts--;   // one heart, however many hit
+        k.missed.push(k.answer);
         for (const { p } of k.found.by) if (!isKing(m, p)) k.hits[p] = (k.hits[p] || 0) + 1;
       } else if (open(m, k)) { m.score[k.p] += N.survive; k.held++; }
     }

@@ -4,7 +4,8 @@ import { test } from "vitest";
 import "./rules.js";   // plain scripts, as the page loads them: they set globalThis.Overthrown, OverthrownBots and OverthrownContent
 import "./bots.js";
 import "./content.js";
-const R = globalThis.Overthrown, B = globalThis.OverthrownBots, C = globalThis.OverthrownContent;
+import { play } from "./sim.mjs";
+const R = globalThis.Overthrown, C = globalThis.OverthrownContent;
 
 // A small list: six fruits on b, six on c, and a few others.
 const LIST = [["banana", 0], ["blueberry", 0], ["cherry", 0], ["coconut", 0], ["blackberry", 0], ["boysenberry", 1], ["breadfruit", 1], ["bilberry", 1],
@@ -25,6 +26,13 @@ test("one king up to 8 players, two from 9, and the crowd split evenly", () => {
   }
   assert.throws(() => R.newMatch({ players: 2, seed: 1, topics }));
   assert.throws(() => R.newMatch({ players: 17, seed: 1, topics }));
+});
+
+test("a player can ask to start as a king, or in a crowd", () => {
+  for (const n of [3, 8, 9, 10, 16]) for (let seed = 1; seed <= 100; seed++) {
+    assert.ok(R.isKing(R.newMatch({ players: n, seed, topics, first: 0 }), 0));
+    assert.ok(!R.isKing(R.newMatch({ players: n, seed, topics, last: 0 }), 0), `${n} players, seed ${seed}`);
+  }
 });
 
 test("typed answers: capitals, accents, other names and one typo count; short words need to be exact", () => {
@@ -71,7 +79,7 @@ test("shots pay their rarity whether they hit or not; a hit pays 5 more and cost
   R.wave(m, LIST, [shot(1, "banana"), shot(2, "breadfruit"), shot(3, "yuzu")]);
   assert.deepEqual(m.score, [0, 1, 2, 3 + 5]);
   assert.equal(k.hearts, 1);
-  assert.deepEqual(k.missed.map((i) => LIST[i][0]), ["banana", "breadfruit"]);
+  assert.deepEqual(k.missed.map((i) => LIST[i][0]), ["banana", "breadfruit", "yuzu"]);
   assert.ok(R.roundOver(m));
   assert.deepEqual([m.score[0], R.endRound(m)], [0, []]);   // found, so no pay for the wave, but still king
   assert.equal(m.kings[0].p, 0);
@@ -175,6 +183,7 @@ test("a crowd whose king is done for the round still scores, and can't hit the o
   assert.ok(!R.roundOver(m));
   const [e] = R.wave(m, LIST, [shot(x, "yuzu")]);
   assert.deepEqual([e.kind, m.score[x], b.hearts], ["late", 3, 2]);
+  assert.match(R.shotProblem(a, LIST, at("yuzu")), /already thrown/);   // so one rare word can't pay every wave
 });
 
 test("curses: the most voted card wins, they stack without repeating, and a new king starts clean", () => {
@@ -188,32 +197,6 @@ test("curses: the most voted card wins, they stack without repeating, and a new 
   assert.deepEqual(R.tells(k, LIST), { tier: 1, size: 10 });
   assert.equal(R.hideSecs(k), 15);
 });
-
-// Bots play whole matches. The page plays by the same calls in the same order.
-export function play(players, seed, first) {
-  const m = R.newMatch({ players, seed, topics: Object.keys(C.lists), first }), log = { reigns: [], found: [], waves: 0, kings: new Set(m.kings.map((k) => k.p)), before: null };
-  while (!R.matchOver(m)) {
-    if (m.round === m.rounds - 1) log.before = m.score.slice();
-    R.startRound(m, C.lists);
-    const list = C.lists[m.topic], known = m.score.map(() => B.know(m, list)), reign = m.kings.map((k) => k.reign);
-    for (const k of m.kings) R.hide(m, k, list, B.hide(m, k, list, known[k.p]));
-    if (m.kings.length === 2) m.kings.forEach((k, i) => R.raid(m, k, list, B.guess(m, m.kings[1 - i], list, known[k.p])));
-    while (!R.roundOver(m)) {
-      if (m.wave) for (const k of m.kings) if (R.open(m, k)) R.trap(m, k, list, B.trap(m, k, list, known[k.p]));
-      const shots = known.flatMap((kn, p) => { if (R.isKing(m, p)) return []; const i = B.shoot(m, p, list, kn); return i === null ? [] : [{ p, i, t: Math.floor(R.roll(m) * 20000) }]; });
-      R.wave(m, list, shots); log.waves++;
-    }
-    m.kings.forEach((k, i) => log.found.push([reign[i], k.found !== null]));
-    for (const e of R.endRound(m)) if (e.kind === "fell") { log.kings.add(e.heir); log.reigns.push(reign[e.side] + 1); }
-    for (const k of m.kings) if (k.reign && !R.matchOver(m)) {
-      const deck = R.cards(m, k);
-      const p = B.shield(m, k);
-      if (p !== null) R.shield(m, k, p);
-      if (deck.length) R.curse(m, k, deck, R.crowd(m, k.side).map(() => B.vote(m, deck)));
-    }
-  }
-  return { m, log };
-}
 
 test("bots finish whole matches at every size, and the same seed plays the same match", () => {
   for (const n of [3, 4, 8, 9, 13, 16]) for (let seed = 1; seed <= 5; seed++) {
