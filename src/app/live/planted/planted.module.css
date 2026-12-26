@@ -1,11 +1,11 @@
-/* Planted's look (docs/milestones/M36-36b-match.md, "The look"; every value from docs/research/mocks/36a/index.html
-   unless it says otherwise): one world, a cutting mat with newspaper clippings, typewriter strips taped in and red
+/* Planted's look (docs/milestones/M36-36b-match.md, "The look", and M36-36d-new-look.md, the layout; every value from
+   docs/research/mocks/36d/index.html, or docs/research/mocks/36a/index.html where that has none): one world, a cutting mat with newspaper clippings, typewriter strips taped in and red
    grease pencil for guesses. Everything paper jitters a little, like stop-motion. The same in every theme: the mat is
    drawn art's own, as the crayon sheet is (docs/DECISIONS.md, 2026-12-24). */
 .mat {
   color-scheme: light;
   --mat: #1f6a59;
-  --mat-line: rgba(255, 255, 255, 0.1);
+  --mat-line: rgba(255, 255, 255, 0.05);
   --mat-deep: #164d41;
   --paper: #efe7d3;
   --strip: #fffdf6;
@@ -30,14 +30,8 @@
   background-color: var(--mat);
   background-image:
     linear-gradient(var(--mat-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px),
-    linear-gradient(rgba(255, 255, 255, 0.08) 2px, transparent 2px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 2px, transparent 2px);
-  background-size:
-    24px 24px,
-    24px 24px,
-    120px 120px,
-    120px 120px;
+    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 .mat *,
 .mat *::before,
@@ -129,8 +123,14 @@
   text-transform: uppercase;
   transform: rotate(calc(var(--r) * 1deg)) translateY(calc(var(--y) * 1px));
 }
-.ransom .gap {
-  width: 0.3em;
+.ransom .word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.06em;
+  margin-right: 0.3em;
+}
+.ransom .word:last-child {
+  margin-right: 0;
 }
 .ransom .k0 {
   font-family: var(--head);
@@ -171,46 +171,46 @@
 .mat .top {
   flex: none;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  padding: 10px 16px;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 24px;
   background: var(--mat-deep);
-  border-bottom: 2px solid rgba(0, 0, 0, 0.25);
-  position: relative;
-  z-index: 3;
+  color: #fff;
 }
 .mat .top .ransom {
   font-size: 22px;
 }
 .mat .where {
-  font: 400 15px/1 var(--pen);
-  color: #fff;
+  font: 400 15px/1.2 var(--pen);
 }
+/* The clock stands in the middle, large: the one number everyone plays against. */
 .mat .clock {
-  font: 400 20px/1 var(--block);
-  color: var(--ink);
-  background: var(--marker);
-  padding: 6px 10px 4px;
-  transform: rotate(-2deg);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 30px/1 var(--block);
+  color: var(--marker);
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+.mat .clock .prop {
+  height: 42px;
 }
 .mat.low .clock {
-  background: var(--red);
   color: #fff;
-  font-size: 26px;
-}
-.mat .scores {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  background: var(--red);
+  padding: 2px 12px;
 }
 .mat .tools {
+  flex: none;
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.mat .clock + .tools {
+  margin-left: 0;
 }
 /* Not in the mock, which had no room: the room's code, and its small buttons, as typewriter labels on the bar. */
 .mat .roomcode {
@@ -219,15 +219,16 @@
   color: #fff;
 }
 .mat .tool {
-  font: 400 13px/1 var(--type);
+  white-space: nowrap;
+  font: 400 14px/1 var(--type);
   background: var(--strip);
   color: var(--ink);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   border: 0;
-  padding: 8px 9px 6px;
-  min-height: 32px;
+  padding: 3px 12px 0;
+  min-height: 36px;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
   position: relative;
 }
@@ -240,38 +241,37 @@
   color: #fff;
   padding: 3px 5px 2px;
 }
-.mat .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--strip);
-  padding: 2px 8px 2px 3px;
-  font: 400 13px/1 var(--type);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
-}
-.mat .chip b {
-  font: 400 16px/1 var(--block);
-  font-variant-numeric: tabular-nums;
-}
-.mat .chip.gone,
 .mat .gone {
   opacity: 0.55;
 }
+/* The pictures: a face on its paper, a character head to foot, and the newsroom's things. */
 .mat .face {
   display: inline-block;
   flex: none;
   vertical-align: middle;
-  background: #fffdf6;
-  padding: 2px;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
-  transform: rotate(var(--ft, -3deg));
+  background: var(--hue);
+  border: 2px solid var(--strip);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.mat .figure {
+  width: auto;
+  max-width: 100%;
+}
+.mat .prop {
+  flex: none;
+  width: auto;
 }
 
 .mat .stage {
   flex: 1;
+  width: 100%;
+  max-width: none;
   min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
   overflow-y: auto;
-  padding: 22px 16px 40px;
   position: relative;
 }
 .mat .stage::after {
@@ -285,21 +285,71 @@
 .mat.low .stage::after {
   box-shadow: inset 0 0 60px 6px rgba(211, 32, 47, 0.55);
 }
-.mat .col {
-  max-width: 720px;
+/* the desk: the paper on the left, the work on the right */
+.mat .desk {
+  position: relative;
+  max-width: 1240px;
+  min-height: 100%;
   margin: 0 auto;
+  padding: 16px 32px 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  gap: 34px;
+  align-items: center;
+}
+.mat .lying {
+  position: absolute;
+  left: -50px;
+  bottom: 34px;
+  height: 150px;
+  pointer-events: none;
+}
+.mat .paper {
+  position: relative;
+  display: grid;
+  gap: 14px;
+}
+.mat .ask b {
+  display: none;
+}
+.mat .ask {
+  font-size: 16px;
+  line-height: 1.45;
+  color: #fff;
+  max-width: 68ch;
+}
+/* It stays in view beside a story longer than the window. */
+.mat .side {
+  position: sticky;
+  top: 16px;
+  bottom: 34px;
+  background: var(--strip);
+  padding: 22px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
+}
+.mat .side h3 {
+  font: 400 25px/1.1 var(--head);
+  text-wrap: balance;
+}
+.mat .lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mat .lead .prop {
+  height: 58px;
 }
 
 /* a clipping */
 .mat .clipwrap {
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.28));
+  filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.28));
 }
 .mat .clip {
   background: var(--paper);
-  padding: 20px 22px 22px;
+  padding: 16px 30px 18px;
   clip-path: polygon(
     0 0.6%,
     6% 0,
@@ -316,22 +366,19 @@
     0 64%,
     0.8% 30%
   );
-  transform: rotate(-0.4deg);
 }
 .mat .mast {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font: 400 11px/1.2 var(--type);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font: 400 13px/1.2 var(--type);
   color: var(--faded);
   border-bottom: 3px double var(--ink);
   padding-bottom: 5px;
   margin-bottom: 9px;
 }
 .mat .clip h2 {
-  font: 400 clamp(24px, 6vw, 34px)/1.05 var(--head);
+  font: 400 clamp(25px, 3vw, 38px)/1.05 var(--head);
   text-wrap: balance;
   margin-bottom: 10px;
 }
@@ -339,24 +386,93 @@
   font-size: 16.5px;
   line-height: 1.6;
 }
-.mat .torn h2 {
-  font-size: clamp(18px, 4.5vw, 24px);
+.mat .front .mast {
+  justify-content: center;
+  font: 400 clamp(34px, 5vw, 62px)/1 var(--head);
+  color: var(--ink);
+  padding-bottom: 8px;
+}
+/* the photograph on a front page, its characters in a row */
+.mat .photo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 18px 8px 10px;
+  border: 3px solid var(--ink);
+  background: #ddd3bb radial-gradient(rgba(28, 26, 22, 0.13) 1.3px, transparent 1.5px) 0 0 / 8px 8px;
+}
+.mat .photo li {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font: 400 15px/1.1 var(--pen);
+}
+.mat .photo .figure {
+  height: clamp(90px, 9vw, 116px);
+}
+.mat .large .figure {
+  height: clamp(150px, 17vw, 210px);
+}
+.mat .host {
+  font: 400 13px/1 var(--block);
+  letter-spacing: 0.04em;
+  background: var(--marker);
+  padding: 3px 5px 2px;
+}
+.mat .kick {
+  position: absolute;
+  top: -12px;
+  right: 0;
+  font: 400 13px/1 var(--type);
+  background: var(--strip);
+  border: 2px solid var(--ink);
+  width: 28px;
+  height: 28px;
+}
+.mat .how {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.mat .how b {
+  display: block;
+  font: 400 20px/1.15 var(--head);
+  margin-bottom: 3px;
 }
 
-/* a pasted strip */
+/* a pasted strip: who wrote it on top, with the calls on it beside them */
 .mat .strip {
   display: block;
   position: relative;
   background: var(--strip);
-  font: 400 17px/1.9 var(--type);
-  padding: 7px 12px 4px 16px;
-  margin: 14px -8px 18px;
+  font: 400 18px/1.75 var(--type);
+  padding: 12px 16px 8px;
+  margin: 15px -10px 14px;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
-  border-left: 12px solid var(--hue, #ccc);
   transform: rotate(var(--tilt, 0.35deg));
   overflow-wrap: anywhere;
 }
 .mat .strip::before,
+.mat .strip::after {
+  content: "";
+  position: absolute;
+  width: 52px;
+  height: 17px;
+  background: var(--tape);
+  top: -9px;
+}
+.mat .strip::before {
+  left: 18px;
+  transform: rotate(-5deg);
+}
 .mat .strip::after {
   content: "";
   position: absolute;
@@ -365,59 +481,100 @@
   background: var(--tape);
   top: -8px;
 }
-.mat .strip::before {
-  left: 18px;
-  transform: rotate(-5deg);
-}
-.mat .strip::after {
-  right: 14px;
-  transform: rotate(4deg);
-}
 .mat .who {
-  position: absolute;
-  right: 8px;
-  bottom: -13px;
-  font: 400 13px/1 var(--pen);
-  background: var(--hue);
-  padding: 3px 7px 2px 3px;
-  transform: rotate(-2deg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 4px;
+  font: 400 16px/1 var(--pen);
+}
+.mat .foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.mat .tag {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  min-height: 40px;
+  padding: 2px 11px 0;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 14.5px/1 var(--type);
 }
-.mat .empty {
-  color: var(--faded);
-  border-left-style: dashed;
-  background: repeating-linear-gradient(
-    -45deg,
-    #fffdf6,
-    #fffdf6 10px,
-    #f3eee0 10px,
-    #f3eee0 20px
-  );
-  font-size: 15px;
+:root .mat button.tag:disabled {
+  border-color: var(--ink);
+  background: var(--paper);
 }
-.mat .live {
-  min-height: 46px;
+.mat .tag .prop {
+  height: 24px;
 }
-.mat .live mark {
+.mat .tag[aria-pressed="true"],
+:root .mat button.tag[aria-pressed="true"]:disabled {
+  background: var(--ink);
+  color: #fff;
+}
+.mat .kudo[aria-pressed="true"] {
   background: var(--marker);
-  padding: 2px 1px;
+  color: var(--ink);
+}
+.mat .side .kudo {
+  align-self: flex-start;
+}
+/* someone else's gap, while they write */
+.mat .empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: repeating-linear-gradient(-45deg, #fffdf6, #fffdf6 10px, #f3eee0 10px, #f3eee0 20px);
+  font-size: 16px;
+}
+.mat .empty .who {
+  margin: 0;
+}
+/* the player's own sentence, typed in its place: the field lies over the same text, whose code words are marked */
+.mat .live {
+  outline: 3px solid var(--marker);
+}
+.mat .typing {
+  scroll-margin: 70px 0 60px;
+  display: block;
+  position: relative;
+}
+.mat .ghost,
+.mat .typing textarea {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  font: 400 18px/1.75 var(--type);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mat .ghost {
+  color: transparent;
+}
+.mat .typing textarea {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  outline: 0;
+}
+.mat .strip mark {
+  background: var(--marker);
   color: inherit;
 }
-.mat .caret {
-  display: inline-block;
-  width: 9px;
-  height: 1.1em;
-  background: var(--ink);
-  vertical-align: -3px;
-  margin-left: 2px;
-}
 .mat .big {
-  font-size: clamp(18px, 4.6vw, 22px);
-  line-height: 3.1;
-  padding: 12px 14px 12px 18px;
-  margin: 18px -6px 22px;
+  font-size: clamp(19px, 2.1vw, 26px);
+  line-height: 2.7;
+}
+.mat .big .who {
+  margin-bottom: 12px;
 }
 .mat .w {
   background: none;
@@ -461,32 +618,21 @@
   display: inline-block;
   line-height: 1.25;
 }
+/* who circled a word in a review, standing on it */
 .mat .gs {
   position: absolute;
   left: 50%;
   bottom: calc(100% + 1px);
-  transform: translateX(-50%) rotate(-5deg);
+  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   gap: 2px;
   white-space: nowrap;
-  background: var(--strip);
-  border: 2px solid var(--ink);
-  padding: 2px 4px 2px 2px;
-  font: 400 12px/1 var(--block);
+  font: 400 13px/1 var(--block);
   letter-spacing: 0.04em;
-  color: var(--ink);
   text-transform: uppercase;
+  color: var(--red);
   z-index: 1;
-}
-.mat .gs.right {
-  background: var(--red);
-  border-color: var(--red);
-  color: #fff;
-}
-.mat .gs .face {
-  padding: 1px;
-  box-shadow: none;
 }
 .mat .bigstamp {
   position: absolute;
@@ -506,7 +652,6 @@
 .mat .struck {
   background: linear-gradient(var(--red), var(--red)) no-repeat 0 54% / 100% 3px;
 }
-
 .mat .w.hl {
   background: var(--marker);
   border-radius: 3px;
@@ -540,70 +685,92 @@
   stroke-linecap: round;
   stroke-dasharray: 1;
 }
-.mat .reader {
-  display: inline-grid;
-  justify-items: center;
-  gap: 4px;
-  font: 400 13px/1 var(--pen);
-  min-width: 78px;
+.mat .feat {
+  display: block;
+  font: 400 15px/1.3 var(--pen);
+  color: var(--red);
+}
+
+/* what a player does: words to pick, picks made, buttons */
+.mat .words {
+  display: grid;
+  gap: 10px;
+}
+.mat .wordchip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px 14px 0;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  font: 400 20px/1 var(--type);
+}
+.mat .wordchip i {
+  font: 400 14px/1 var(--type);
+  color: var(--faded);
+}
+.mat .wordchip.on {
+  background: var(--marker);
+  box-shadow: 0 3px 0 var(--ink);
+}
+.mat .wordchip.on i {
+  color: var(--ink);
 }
 .mat .typed {
   font: 400 18px/1 var(--type);
   border: 2px dashed var(--ink);
   background: #fff;
   padding: 10px 12px 7px;
-  min-height: 44px;
-  width: min(100%, 220px);
+  min-height: 48px;
+  width: 100%;
 }
 .mat .typed.on {
   border-style: solid;
   background: var(--marker);
 }
-.mat .feat {
+.mat .rival {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font: 400 15px/1.3 var(--pen);
-  color: var(--red);
-  margin: -6px 0 14px;
+  gap: 12px;
+  font-size: 15.5px;
+  line-height: 1.4;
+  border-top: 2px dashed #cfc6b0;
+  padding-top: 14px;
 }
-.mat .calls {
+.mat .picks {
+  display: grid;
+  gap: 14px;
+}
+.mat .pick {
   display: flex;
   align-items: center;
+  gap: 14px;
+  font: 400 15px/1.2 var(--type);
+}
+.mat .pick b {
+  display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 2px 0 6px;
+  gap: 4px;
+  font: 400 22px/1.25 var(--type);
+  margin-top: 4px;
 }
-.mat .call {
-  font: 400 14px/1 var(--type);
-  background: var(--paper);
-  border: 2px dashed var(--ink);
-  padding: 8px 10px 6px;
-  min-height: 36px;
+.mat .pick b span {
+  border: 3px solid var(--red);
+  border-radius: 50%;
+  padding: 3px 12px 0;
+  margin-left: -6px;
 }
-.mat .call.on {
-  background: var(--red);
-  color: #fff;
-  border-style: solid;
-  border-color: var(--red);
+.mat .pick em {
+  font-style: normal;
+  color: var(--faded);
 }
-.mat .kudo {
-  border-style: solid;
-  background: var(--strip);
-}
-.mat .kudo.on {
-  background: var(--marker);
-  color: var(--ink);
-  border-color: var(--ink);
-  rotate: -2deg;
-}
-
 /* notes, cards and buttons */
 .mat .note {
   background: var(--strip);
   padding: 14px 16px;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
-  transform: rotate(0.3deg);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -612,28 +779,23 @@
   font: 400 22px/1.1 var(--head);
   text-wrap: balance;
 }
-.mat .note p {
-  max-width: 62ch;
-}
 .mat .pen {
   font-family: var(--pen);
   color: var(--red);
 }
 .mat .btn {
-  align-self: flex-start;
-  font: 400 19px/1 var(--block);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 400 21px/1 var(--block);
+  letter-spacing: 0.03em;
   background: var(--ink);
   color: #fff;
   border: 0;
-  padding: 12px 18px 10px;
-  min-height: 44px;
+  padding: 2px 22px 0;
+  min-height: 54px;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
-  transform: rotate(-1deg);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
 }
 .mat .btn.go {
   background: var(--red);
@@ -642,8 +804,9 @@
   background: none;
   color: var(--ink);
   box-shadow: inset 0 0 0 2px var(--ink);
-  font-size: 15px;
-  padding: 9px 12px 7px;
+  font: 400 16px/1 var(--type);
+  min-height: 44px;
+  padding: 2px 14px 0;
 }
 :root .mat .btn:disabled {
   background: #8d887b;
@@ -651,7 +814,7 @@
   box-shadow: none;
 }
 .mat .btn:not(:disabled):active {
-  transform: rotate(-1deg) translateY(2px);
+  transform: translateY(2px);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 .mat .row {
@@ -660,39 +823,17 @@
   gap: 10px;
   align-items: center;
 }
-.mat .wordchip {
-  font: 400 18px/1 var(--type);
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  padding: 10px 12px 7px;
-  min-height: 44px;
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-}
-.mat .wordchip i {
-  font: 400 13px/1 var(--block);
-  font-style: normal;
-  background: var(--ink);
-  color: #fff;
-  padding: 3px 5px 2px;
-}
-.mat .wordchip.on {
-  background: var(--marker);
-  transform: rotate(-1.5deg);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
-}
 .mat .seg {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: flex;
+  gap: 4px;
 }
 .mat .seg button {
   font: 400 15px/1 var(--type);
   background: var(--paper);
   border: 2px solid var(--ink);
-  padding: 8px 10px 6px;
-  min-height: 38px;
+  flex: 1;
+  padding: 3px 2px 0;
+  min-height: 44px;
 }
 .mat .seg button.on {
   background: var(--ink);
@@ -700,29 +841,11 @@
 }
 .mat .set {
   display: grid;
-  grid-template-columns: minmax(0, 150px) 1fr;
-  gap: 8px 12px;
-  align-items: center;
-  font: 400 14px/1.3 var(--type);
+  gap: 6px;
+  font: 400 14.5px/1.3 var(--type);
 }
-@media (max-width: 520px) {
-  .set {
-    grid-template-columns: 1fr;
-  }
-}
-.mat textarea {
-  width: 100%;
-  min-height: 84px;
-  resize: vertical;
-  border: 0;
-  border-left: 12px solid var(--hue);
-  background: #fff;
-  font: 400 17px/1.5 var(--type);
-  padding: 10px 12px;
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-.mat.low textarea {
-  box-shadow: inset 0 0 0 3px var(--red);
+.mat .set b {
+  margin-bottom: 6px;
 }
 .mat .small {
   font: 400 14px/1.4 var(--type);
@@ -762,108 +885,46 @@
   color: var(--red);
   background: var(--strip);
   padding: 8px 12px;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
-}
-
-.mat .hero {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  align-items: flex-start;
-}
-.mat .hero .ransom {
-  font-size: clamp(32px, 10.5vw, 84px);
-  gap: 0.08em;
-  flex-wrap: nowrap;
-}
-.mat .wins {
-  font-size: clamp(30px, 8vw, 52px);
-}
-.mat .how li {
-  display: grid;
-  grid-template-columns: 30px 1fr;
-  gap: 8px;
-  align-items: baseline;
-  margin-top: 6px;
-}
-.mat .how li b {
-  font: 400 20px/1 var(--block);
-  background: var(--ink);
-  color: #fff;
-  text-align: center;
-  padding: 4px 0 2px;
-}
-.mat .cast {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.mat .cast li {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  font: 400 13px/1 var(--pen);
-  color: #fff;
+  margin: 12px auto 0;
+  max-width: 720px;
   position: relative;
 }
-.mat .cast .tag {
-  font: 400 11px/1 var(--block);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: var(--marker);
-  color: var(--ink);
-  padding: 2px 4px 1px;
-}
-.mat .cast .seatless {
-  width: 50px;
-  height: 55px;
-  border: 2px dashed rgba(255, 255, 255, 0.45);
-}
-.mat .kick {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  font: 400 12px/1 var(--block);
-  background: var(--red);
-  color: #fff;
-  border: 0;
-  width: 22px;
-  height: 22px;
+.mat .wins {
+  font-size: clamp(28px, 4.6vw, 54px);
 }
 /* The room's code, as cut-out letters. */
 .mat .codeline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 10px 16px;
 }
 .mat .codeline .ransom {
-  font-size: clamp(34px, 9vw, 54px);
+  font-size: 44px;
 }
 
-/* the reveal's caption and tally */
-.mat .cap {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  background: var(--strip);
-  padding: 14px 16px;
-  box-shadow:
-    0 -3px 0 rgba(0, 0, 0, 0.2),
-    0 3px 0 rgba(0, 0, 0, 0.28);
+/* a review: who wrote it stands by what is said of it, and the panel keeps its height as lines come */
+.mat .reviewing .side {
+  min-height: 400px;
+}
+.mat .star {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 120px;
+  align-items: flex-end;
+  gap: 16px;
+}
+.mat .star .figure {
+  flex: none;
+  height: 210px;
+  margin: -76px 0 0;
 }
 .mat .say {
-  font: 700 clamp(17px, 4.4vw, 21px)/1.3 var(--body);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
+  flex: 1;
+  padding-bottom: 10px;
+  font: 400 22px/1.25 var(--head);
 }
 .mat .stamp {
+  align-self: flex-start;
   display: inline-block;
   font: 400 17px/1 var(--block);
   letter-spacing: 0.08em;
@@ -879,39 +940,26 @@
 }
 .mat .trow {
   display: grid;
-  grid-template-columns: 96px auto 1fr auto;
-  gap: 8px;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 10px;
   align-items: center;
-  font: 400 14px/1.2 var(--type);
-  padding: 4px 0;
-  border-bottom: 1px dashed #b9b2a0;
+  padding: 9px 0;
+  border-top: 2px dashed #cfc6b0;
+  font: 400 16px/1.2 var(--type);
 }
 .mat .faces {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
-.mat .tally {
-  color: var(--red);
-}
-.mat .tally path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-}
 .mat .got {
-  font: 400 clamp(24px, 6vw, 32px)/1 var(--pen);
+  font: 400 28px/1 var(--pen);
   color: var(--red);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 .mat .board li {
   display: grid;
-  grid-template-columns: 26px 40px 1fr auto auto;
+  grid-template-columns: 22px 44px minmax(0, 1fr) auto auto;
   gap: 10px;
   align-items: center;
   padding: 8px 0;
@@ -929,6 +977,77 @@
 .mat .rank {
   font: 400 18px/1 var(--head);
   color: var(--faded);
+}
+
+/* the staff, standing along the edge of the desk */
+.mat .staff {
+  flex: none;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 0 24px 8px;
+  background: var(--mat-deep);
+  border-top: 6px solid #103a31;
+  color: #fff;
+}
+.mat .staff li {
+  position: relative;
+  flex: 0 1 150px;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 7px;
+  font: 400 15px/1 var(--pen);
+}
+.mat .staff .figure {
+  grid-column: 1 / -1;
+  justify-self: center;
+  height: 92px;
+  margin: -20px 0 5px;
+  /* a cream edge, so black shoes show on the dark green */
+  filter: drop-shadow(0 0 1.5px var(--strip)) drop-shadow(0 0 1px var(--strip));
+}
+.mat .staff .face {
+  display: none;
+}
+.mat .staff .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mat .staff b {
+  font: 400 20px/1 var(--block);
+  color: var(--marker);
+  font-variant-numeric: tabular-nums;
+}
+.mat .idle .figure {
+  opacity: 0.45;
+}
+.mat .state {
+  position: absolute;
+  z-index: 1;
+  top: -14px;
+  left: calc(50% + 24px);
+  white-space: nowrap;
+  background: var(--strip);
+  color: var(--ink);
+  padding: 4px 7px 2px;
+  font: 400 14px/1 var(--type);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+.mat .state svg {
+  width: 13px;
+  height: 12px;
+}
+.mat .state .scribble {
+  width: 44px;
+}
+.mat .state:not(.wide) path {
+  fill: none;
+  stroke: var(--mat);
+  stroke-width: 3;
 }
 
 /* Not in the mock: the room's chat, a strip of typewriter lines down the side of a wide window, up from the foot of a phone. */
@@ -1001,6 +1120,167 @@
   font: 400 20px/1 var(--head);
 }
 
+/* A phone, or a narrow window: the players are faces under the bar, the paper is the page, and the work is at the foot. */
+@media (max-width: 860px) {
+  .mat .top {
+    gap: 10px;
+    min-height: 52px;
+    padding: 6px 12px;
+  }
+  .mat .playing .ransom,
+  .mat .playing:has(.clock) .where,
+  .mat .playing .roomcode {
+    display: none;
+  }
+  .mat .clock {
+    margin: 0 0 0 auto;
+    font-size: 26px;
+  }
+  .mat .clock .prop {
+    height: 34px;
+  }
+  .mat .top {
+    order: -2;
+  }
+  .mat .ask b {
+    display: inline;
+  }
+  .mat .typing {
+    scroll-margin-bottom: 260px;
+  }
+  .mat .staff {
+    order: -1;
+    border: 0;
+    padding: 0 6px 7px;
+  }
+  .mat .staff li {
+    flex: 1 1 0;
+    grid-template-columns: auto;
+    justify-items: center;
+    gap: 4px;
+  }
+  .mat .staff .figure,
+  .mat .staff .name,
+  .mat .staff .wide {
+    display: none;
+  }
+  .mat .staff .face {
+    display: block;
+  }
+  .mat .staff b {
+    font-size: 16px;
+  }
+  .mat .idle .face {
+    opacity: 0.45;
+  }
+  .mat .state {
+    top: -4px;
+    left: calc(50% + 6px);
+    padding: 2px 3px 1px;
+    font-size: 13px;
+  }
+  .mat .desk {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    max-width: 640px;
+    min-height: 0;
+    padding: 14px 12px 20px;
+  }
+  .mat .lying {
+    display: none;
+  }
+  .mat .clip {
+    padding: 16px 18px 18px;
+  }
+  .mat .side {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    padding: 16px;
+  }
+  .mat .first .side {
+    order: -1;
+  }
+  .mat .bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -12px -20px;
+    padding: 12px;
+    gap: 9px;
+    box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.25);
+  }
+  .mat .bar h3 {
+    font-size: 19px;
+  }
+  .mat .bar .lead .prop,
+  .mat .bar .rival,
+  .mat .bar .extra {
+    display: none;
+  }
+  .mat .bar .words {
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 6px;
+  }
+  .mat .bar .wordchip {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 4px 0;
+    font-size: 17px;
+  }
+  .mat .bar .picks {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+  }
+  .mat .bar .pick {
+    gap: 8px;
+  }
+  .mat .bar .pick .face svg {
+    width: 34px;
+    height: 34px;
+  }
+  .mat .bar .pick b {
+    margin: 0;
+    font-size: 16px;
+  }
+  .mat .bar .for {
+    display: none;
+  }
+  .mat .photo li {
+    flex: 0 0 calc(25% - 8px);
+  }
+  .mat .large li {
+    flex-basis: auto;
+  }
+  .mat .foot {
+    margin-left: 0;
+  }
+  .mat .tag .prop {
+    display: none;
+  }
+  .mat .photo .figure {
+    height: 104px;
+  }
+  .mat .large .figure {
+    height: 150px;
+  }
+  .mat .how {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .mat .reviewing .side {
+    min-height: 0;
+    margin-top: 20px;
+  }
+  .mat .star .figure {
+    height: 130px;
+    margin-top: -36px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .ransom .rl {
     animation: jit 1.3s steps(1) infinite;
@@ -1010,15 +1290,6 @@
     50% {
       transform: rotate(calc(var(--r) * 1deg + 3deg))
         translateY(calc(var(--y) * 1px - 1.5px));
-    }
-  }
-  .mat .face {
-    animation: nod 1.9s steps(1) infinite;
-    animation-delay: calc(var(--fi, 0) * -0.37s);
-  }
-  @keyframes nod {
-    50% {
-      transform: rotate(calc(var(--ft, -3deg) + 5deg));
     }
   }
   .mat .strip {
@@ -1036,42 +1307,9 @@
       transform: rotate(calc(var(--tilt, 0.35deg) + 0.45deg));
     }
   }
-  .mat .clip {
-    animation: drift 9s ease-in-out infinite alternate;
-  }
-  @keyframes drift {
-    to {
-      transform: rotate(0.35deg) translateY(-2px);
-    }
-  }
-  .mat .caret {
-    animation: blink 0.9s steps(1) infinite;
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
-  }
-  .mat .tick {
-    animation: tick 0.09s linear;
-  }
-  @keyframes tick {
-    50% {
-      translate: 0 2px;
-    }
-  }
   .mat .w.on,
   .mat .wordchip.on {
     transition: transform 0.12s;
-  }
-  .mat .pop {
-    animation: pop 0.3s ease-out;
-  }
-  @keyframes pop {
-    from {
-      transform: scale(0.94) rotate(-2deg);
-      opacity: 0.4;
-    }
   }
   .mat .slam {
     animation: slam 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -1159,5 +1397,27 @@
     50% {
       box-shadow: inset 0 0 20px 0 rgba(211, 32, 47, 0.2);
     }
+  }
+  .mat .busy .figure {
+    animation: bob 0.9s steps(2) infinite;
+    transform-origin: 50% 100%;
+  }
+  @keyframes bob {
+    50% {
+      transform: rotate(3deg) scaleY(0.97);
+    }
+  }
+  .mat .hop .figure {
+    animation: hop 0.35s ease-out 3;
+  }
+  @keyframes hop {
+    50% {
+      transform: translateY(-16px);
+    }
+  }
+  /* A sentence being typed, or its words tapped, holds still. */
+  .mat .live,
+  .mat .strip:has(button.w) {
+    animation: none;
   }
 }

@@ -13,9 +13,9 @@ import type { LiveRoom } from "@/live/state";
 import { liveErrorText } from "../../messages";
 import { useVisitor } from "../entry";
 import { cleanCode, cleanName, keepName } from "../rooms";
-import { Btn, Mat, Note, Ransom } from "./look";
+import { Btn, Desk, Figure, Mat, Photo, Ransom, STAFF } from "./look";
 import { PLANTED_NAME } from "./name";
-import { HowTo } from "./room";
+import { FrontPage } from "./room";
 import styles from "./planted.module.css";
 
 // code: the room this page is for, when it is a room's page. onMade: given on the page that can make a room.
@@ -56,7 +56,7 @@ function Entry({ siteKey, code = "", onMade, onJoined }: { siteKey: string; code
   };
 
   return (
-    <Note>
+    <>
       <label className={styles.label}>
         Your name
         <input className={styles.field} value={name} maxLength={LIVE_NAME_MAX_LENGTH} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(event) => setTyped(cleanName(event.target.value))} />
@@ -84,16 +84,16 @@ function Entry({ siteKey, code = "", onMade, onJoined }: { siteKey: string; code
         </p>
       )}
       {widget}
-    </Note>
+    </>
   );
 }
 
-// A Planted page with no room on it yet: the mat, the title and the way back to the Live tab.
+// A Planted page with no room on it yet: the front page, the title and the way back to the Live tab.
 function Front({ children }: { children: ReactNode }) {
   return (
     <Mat>
       <header className={styles.top}>
-        <Ransom text={PLANTED_NAME} />
+        <Ransom as="h1" text={PLANTED_NAME} />
         <div className={styles.tools}>
           <Link href="/live" className={styles.tool} aria-label="Back to Live">
             Back
@@ -101,12 +101,17 @@ function Front({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className={styles.stage}>
-        <div className={styles.col}>
-          <section className={styles.hero}>
-            <Ransom as="h1" text={PLANTED_NAME} />
-            {children}
-          </section>
-        </div>
+        <Desk on="gluepot" first side={children}>
+          <FrontPage>
+            <Photo>
+              {STAFF.map((player) => (
+                <li key={player.id}>
+                  <Figure player={player} />
+                </li>
+              ))}
+            </Photo>
+          </FrontPage>
+        </Desk>
       </main>
     </Mat>
   );
@@ -118,7 +123,6 @@ export function PlantedLanding({ siteKey }: { siteKey: string }) {
   return (
     <Front>
       <Entry siteKey={siteKey} onMade={open} onJoined={(room) => open(room.code)} />
-      <HowTo />
     </Front>
   );
 }
@@ -130,15 +134,13 @@ export function PlantedGate({ siteKey, code, state, onJoined, onRetry }: { siteK
     <Front>
       {state === "join" && <Entry siteKey={siteKey} code={code} onJoined={onJoined} />}
       {state === "removed" && (
-        <Note>
-          <h3>The host removed you.</h3>
-        </Note>
+        <h3>The host removed you.</h3>
       )}
       {typeof state === "object" && (
-        <Note>
+        <>
           <p role="alert">{state.error}</p>
           <Btn onClick={onRetry}>Try again</Btn>
-        </Note>
+        </>
       )}
     </Front>
   );
