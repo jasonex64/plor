@@ -1,13 +1,14 @@
 // The database's side of a run of Tilt (docs/milestones/M28-letter-values.md, "A run"), once, for a signed-in player and for a
 // guest: they differ only in the tables, the key column and the functions (a LetterSide), as src/game/clock-play.ts does
-// it. The database judges every guess and alone reads the letter values; before the win this module sees only the given ones
+// it. The database judges every guess and alone reads the letter values; before the run is over this module sees only the given ones
 // and those the database revealed for a miss.
+import { LETTER_VALUES_OLD_MAX } from "@/config/tunables";
 import type { Db } from "@/lib/db";
 import { AppError } from "@/lib/http";
 import { STATUS } from "@/lib/status";
 import { LETTER_VALUES } from "@/platform/game";
 import { orFilled } from "./fill-today";
-import { letterValuesPoints } from "./letter-values-scoring";
+import { guessesLeft, letterValuesPoints } from "./letter-values-scoring";
 import type { GuessOutcome, LetterValuesRun } from "./letter-values-state";
 import { assertTypedLength } from "./run-shared";
 import { cleanedTry, plainText, tryKey } from "./substring-try";
@@ -48,7 +49,7 @@ export const guestLetterSide = (tokenHash: string | null): LetterSide => ({
 type Row = {
   date: string;
   day_over: boolean;
-  content: { clue: string; target: number; given: Record<string, number> };
+  content: { top?: number; clue: string; target: number; given: Record<string, number> };
   started: boolean;
   guesses: (LetterValuesRun["guesses"][number] & { in_time: boolean })[];
   values: Record<string, number> | null;
@@ -69,25 +70,28 @@ async function stateOf(db: Db, side: LetterSide, date: string | null): Promise<L
   );
   if (rows.length === 0) return null;
   const { date: day, day_over, content, started, guesses, values } = rows[0];
-  if (!started) return { date: day, status: "not_started", clue: null, target: null, given: null, guesses: [], points: letterValuesPoints(1), values: null };
+  const top = content.top ?? LETTER_VALUES_OLD_MAX;
+  if (!started) return { date: day, status: "not_started", top, clue: null, target: null, given: null, guesses: [], points: letterValuesPoints(1), values: null };
   const last = guesses.at(-1);
   const won = last !== undefined && last.total === content.target;
+  const lost = !won && guessesLeft(guesses.length) === 0;
   // Points count only what was scored before the day's midnight (DECISIONS.md, Points ledger).
   const inTime = won ? last.in_time : !day_over;
   return {
     date: day,
-    status: won ? "won" : "in_progress",
+    status: won ? "won" : lost ? "lost" : "in_progress",
+    top,
     clue: content.clue,
     target: content.target,
     given: content.given,
     guesses: guesses.map(({ word, total, revealed }) => ({ word, total, revealed })),
-    points: inTime ? letterValuesPoints(won ? guesses.length : guesses.length + 1) : 0,
+    points: inTime && !lost ? letterValuesPoints(won ? guesses.length : guesses.length + 1) : 0,
     values,
   };
 }
 
 // Today's run; a day nobody approved is filled in, and null when it can't be. A run left open at midnight goes on where it is open, as each guess
-// names its day, but this shows the new day's: a run has no clock or limit to end it, so resuming it would keep its player
+// names its day, but this shows the new day's: a run has no clock to end it, so resuming it would keep its player
 // from every day after.
 export const letterValuesState = (db: Db, side: LetterSide) => orFilled(db, LETTER_VALUES.id, () => stateOf(db, side, null));
 

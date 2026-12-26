@@ -245,18 +245,25 @@ export const SUBSTRING_WORD_POINTS = { at: 3, points: 20, growth: 1.25, stepFrom
 export const SUBSTRING_LETTERS_POINTS = { at: 18, points: 350, growth: 1.15 } as const; // docs/milestones/M16-16e-points-and-boards.md, answers 10, 12 and 13
 export const SUBSTRING_BONUS_LETTER_POINTS = 120; // docs/milestones/M16-16e-points-and-boards.md, answers 12 and 13
 
-// A day of game 3, Tilt (docs/milestones/M28-letter-values.md, Numbers). maxValue and given: human, 2026-12-24, "1-9 with 3
-// given". The word's length, its different letters, and the everyday words that must work: Claude's, as simulated,
+// A day of game 3, Tilt (docs/milestones/M28-letter-values.md, Numbers). maxValue: human, 2026-12-25, "maybe lower the values
+// from 1-9 to maybe 1-7". given: human, 2026-12-24, "1-9 with 3 given". The word's length and its different letters: Claude's,
+// as simulated, for the human's "targets be a little easier to hit" (answer 21). The everyday words that must work: Claude's,
 // approved with the ticket (human, 2026-12-24, answer 8).
-export const LETTER_VALUES_DAY = { maxValue: 9, given: 3, minLetters: 8, maxLetters: 10, differentLetters: 6, everydayFloor: 50 } as const;
+export const LETTER_VALUES_DAY = { maxValue: 7, given: 3, minLetters: 5, maxLetters: 7, differentLetters: 5, everydayFloor: 50 } as const;
+// What a letter could be worth on a day drawn before days said it themselves (28j).
+export const LETTER_VALUES_OLD_MAX = 9; // docs/milestones/M28-letter-values.md, answer 3
 // Tries at one draw before it gives up: every simulated day (700 a setting) passed the floor on its first try, with 145
 // words or more, so only a missing or tiny word list gets this far (docs/milestones/M28-letter-values.md, Hypothesis).
 export const LETTER_VALUES_DRAW_TRIES = 100;
 
 // Tilt's points for a win: first with freeMisses misses or fewer, step less for each one after, never under floor (human,
-// 2026-12-24 and 25, docs/milestones/M28-letter-values.md, answers 5 and 12, and Numbers). The misses after the free ones
+// 2026-12-24 and 25, docs/milestones/M28-letter-values.md, answers 5 and 12, and Numbers). Since the limit of guesses below, only
+// a win from before it can reach the floor. The misses after the free ones
 // each reveal a letter, which the database counts for itself (private.letter_to_reveal).
 export const LETTER_VALUES_POINTS = { first: 1000, freeMisses: 5, step: 50, floor: 250 } as const;
+// A run of Tilt ends after this many guesses, won or not (human, 2026-12-25, docs/milestones/M28-letter-values.md, answer 22: "cap at
+// 20 guesses"). The database counts for itself (private.letter_guess_limit).
+export const LETTER_VALUES_GUESSES = 20;
 
 // A game's par, by its permanent ID: the day's points that count as a full 100 on the overall board
 // (docs/milestones/M15-15i-par-scores.md; each game's own board is in points since issue #265; human, 2026-11-15: Offbeat "1,250: perfect plus half the bonus", Fragments

@@ -1,14 +1,14 @@
-// What Tilt's screen works out by itself (docs/milestones/M28-letter-values.md, "A run"): a player's notes, 1 to 9 on any letter, which
+// What Tilt's screen works out by itself (docs/milestones/M28-letter-values.md, "A run"): a player's notes, 1 to the day's highest value on any letter, which
 // stay in this browser and never reach the server; the running total of the word being typed; and the board's rows and tilt.
-import { LETTER_VALUES_DAY } from "@/config/tunables";
+import { LETTER_VALUES_OLD_MAX } from "@/config/tunables";
 import type { LetterValuesRun } from "@/game/letter-values-state";
 import { tryKey } from "@/game/substring-try";
 
 export type Notes = Record<string, number[]>;
 
 export const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
-// What a letter can be worth: 1 to 9.
-export const VALUES = Array.from({ length: LETTER_VALUES_DAY.maxValue }, (_, i) => i + 1);
+// What a letter can be worth on a day whose highest value is top.
+export const valuesTo = (top: number): number[] => Array.from({ length: top }, (_, i) => i + 1);
 
 export function toggleNote(notes: Notes, letter: string, value: number): Notes {
   const before = notes[letter] ?? [];
@@ -20,7 +20,7 @@ const KEY = "plor.letter-values.notes";
 export const savedNotes = (date: string, notes: Notes): string => JSON.stringify({ date, notes });
 
 const isNotes = (notes: unknown): notes is Notes =>
-  typeof notes === "object" && notes !== null && Object.entries(notes).every(([letter, marks]) => letter.length === 1 && ALPHABET.includes(letter) && Array.isArray(marks) && marks.every((v) => VALUES.includes(v)));
+  typeof notes === "object" && notes !== null && Object.entries(notes).every(([letter, marks]) => letter.length === 1 && ALPHABET.includes(letter) && Array.isArray(marks) && marks.every((v) => valuesTo(LETTER_VALUES_OLD_MAX).includes(v)));
 
 // The day's notes in a saved copy: none from another day's, or from text this screen didn't write.
 export function readNotes(saved: string | null, date: string): Notes {
@@ -56,7 +56,7 @@ export function keepNotes(date: string, notes: Notes): void {
 const ROOM = 3;
 export const noted = (marks: number[]): string => (marks.length > ROOM ? `${marks.slice(0, 2).join("")}…` : marks.join(""));
 
-// The values the game has told, apart from the given ones: every one once the run is won; before that the letters misses
+// The values the game has told, apart from the given ones: every one once the run is over; before that the letters misses
 // revealed (28f), and those the totals already tell (28h): the only letter not known in a guess or in the day's word, or the
 // only one left when one word is taken from another ("guns" less "gun" is S). Each one worked out can leave another word with
 // only one, so it goes round until nothing new comes. A player's notes are guesses, so they are never counted on.

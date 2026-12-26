@@ -4,7 +4,7 @@
 // host removes can't. The rules themselves are src/live/rooms.plor-app.db.test.ts's and src/app/api/live/live.db.test.ts's.
 import { expect as patiently, test, type Browser, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, signInAndPick } from "./players";
+import { enterRoom, RUN, signInAndPick } from "./players";
 import { LIVE_HERE_MS, LIVE_NAME_MAX_LENGTH } from "../src/config/tunables";
 import { localStack } from "../scripts/slot.ts";
 
@@ -40,8 +40,7 @@ async function friend(browser: Browser, address: string): Promise<Page> {
 
 async function makeRoom(page: Page, name: string): Promise<string> {
   await page.goto("/live/biggest-fan");
-  await page.getByLabel("Your name").fill(name);
-  await page.getByRole("button", { name: "Make a room" }).click();
+  await enterRoom(page, name, "Make a room");
   await expect(page).toHaveURL(/\/live\/[A-Z]{4}$/);
   const code = page.url().slice(-4);
   codes.push(code);
@@ -52,8 +51,7 @@ async function makeRoom(page: Page, name: string): Promise<string> {
 async function joinByLink(page: Page, code: string, name: string): Promise<void> {
   await page.goto(`/live/${code}`);
   await expect(page.getByLabel("Room code")).toHaveValue(code);
-  await page.getByLabel("Your name").fill(name);
-  await page.getByRole("button", { name: "Join" }).click();
+  await enterRoom(page, name, "Join");
   await expect(page.getByRole("list", { name: "Players" })).toBeVisible();
 }
 
@@ -163,8 +161,7 @@ test("someone who closes the page comes back to their seat, and someone the host
   await bea.getByLabel("Room code").fill(code.toLowerCase());
   await bea.getByRole("button", { name: "Join" }).click();
   await expect(bea).toHaveURL(`/live/${code}`);
-  await bea.getByLabel("Your name").fill("Bea");
-  await bea.getByRole("button", { name: "Join" }).click();
+  await enterRoom(bea, "Bea", "Join");
   await expect(seat(page, "Bea")).toBeVisible();
 
   const context = bea.context();

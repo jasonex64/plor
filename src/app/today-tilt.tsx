@@ -33,10 +33,10 @@ export function TiltBanner({ run, msToReset, main }: { run: LetterValuesRun; msT
           </ButtonLink>
         </>
       )}
-      {run.status === "won" && (
+      {(run.status === "won" || run.status === "lost") && (
         <>
           <BigScore points={run.points} />
-          <Facts facts={[guesses]} />
+          <Facts facts={[run.status === "lost" ? "Out of guesses" : guesses]} />
           <ButtonLink href={LETTER_VALUES.path} transitionTypes={FORWARD} className={styles.play}>
             Result
           </ButtonLink>

@@ -12,7 +12,7 @@ export function frontTiles(days: Days): { tiles: Tile[]; front: number; date: st
   const of: Record<GameRecord["id"], Omit<Tile, "game"> | null> = {
     [GAME.id]: offbeat.run && (offbeat.run.status === "over" ? { state: "done", points: offbeat.run.points } : { state: offbeat.run.status === "in_progress" ? "going" : "new", points: null }),
     [SUBSTRINGS.id]: fragments && (fragments.status === "finished" ? { state: "done", points: fragments.score!.total } : { state: fragments.status === "in_progress" ? "going" : "new", points: null }),
-    [LETTER_VALUES.id]: tilt && (tilt.status === "won" ? { state: "done", points: tilt.points } : { state: tilt.status === "in_progress" ? "going" : "new", points: null }),
+    [LETTER_VALUES.id]: tilt && (tilt.status === "won" || tilt.status === "lost" ? { state: "done", points: tilt.points } : { state: tilt.status === "in_progress" ? "going" : "new", points: null }),
   };
   const tiles = GAMES.flatMap((game) => (of[game.id] ? [{ game, ...of[game.id]! }] : []));
   const { front } = todayCards({
