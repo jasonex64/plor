@@ -257,7 +257,7 @@ function askHide(k, move, then) {
 }
 const hiding = (move, back) => `<div class="opts"><span>You're hiding <b>${esc(word(move.answer))}</b>.</span>${back ? '<button type="button" class="quiet" id="swap">Change</button>' : ""}</div>`;
 function askTrap(k, move, back) {
-  panel(`${hiding(move, back)}<p class="say" id="say">Now set a trap. Anyone who throws that word hands you ${R.N.trap} points.</p>`, k);
+  panel(`${hiding(move, back)}<p class="say" id="say">Now set a trap. Anyone who throws that word hands you ${R.N.trap[0] * R.worth(m)} points, up to ${R.N.trap[1] * R.worth(m)}.</p>`, k);
   if (back) $("swap").addEventListener("click", back);
   box("A word they'll throw", "Set trap", (i) => (i === move.answer ? "is your own answer" : null), (i) => { move.trap = i; say(`<b>Trap set on ${esc(word(i))}.</b> You can change it until everyone is in.`); waiting?.(); });
 }
@@ -298,7 +298,6 @@ async function show(events) {
       await fly(who, k.p, h.kind);
       if (h.kind === "word" || h.kind === "crit") hurt(k, h);
       if (h.kind === "shield") pop(k.p, "Shielded!");
-      if (k.trap === w.i) pop(k.p, "+" + R.N.trap * R.worth(m));
     }));
     if (w.kind === "trap") pop(who, "Trap!");
     if ($("thrown")) { $("thrown").insertAdjacentHTML("beforeend", `<span class="chip ${w.kind}">${who === "mask" ? "" : av(who, 22)}<span>${esc(word(w.i))}</span></span>`); $("thrown").scrollTop = 9999; }
@@ -325,7 +324,7 @@ async function show(events) {
     await shout(`${k.p === me ? "Your" : name(k.p) + "'s"} clue was ${k.clue.real ? "true" : "a lie"}`, `"${clueText(k.clue)}." ${right.length} of ${calls.length} called it`, k.clue.real, 2600);
   }
   for (const k of m.kings) {
-    if (k.copyPts) pop(k.p, "Copycats! +" + k.copyPts); else if (k.kept + k.won) pop(k.p, "+" + (k.kept + k.won));
+    if (k.trapPts + k.copyPts) pop(k.p, "+" + (k.trapPts + k.copyPts));
     add(k.p, "trap", k.trapPts); add(k.p, "copycats", k.copyPts); add(k.p, "fooled them", k.foolPts); add(k.p, "still king", k.kept); add(k.p, "bounty", k.won);
   }
   const lost = m.kings.filter((k) => k.down !== null), stands = m.kings.filter((k) => k.down === null);
@@ -393,9 +392,9 @@ const ranks = () => {
 const PERKS = {
   shield: ["Shield", "One player's throws bounce off. They won't know until they throw"],
   whisper: ["Whispers", "Get three obscure answers to choose from"],
-  pick: ["Your question", "Choose what gets asked next"],
-  double: ["Double down", "Your bounty pays double if nobody guesses you"],
-  copy: ["Copycats", "Two players throw the same word? You get a point for each of them"],
+  pick: ["Your question", "Choose the next question, unless the crowd forces a strict one"],
+  double: ["Double down", "Your bounty counts double, for you or for whoever guesses you"],
+  copy: ["Copycats", `You get ${R.N.copyPerk[0]} points for every word the crowd doubles up on, up to ${R.N.copyPerk[1]}`],
   armor: ["Armor", "Every word does 1 less damage"],
   heal: ["Patch up", "Get a quarter of your health back"]
 };
@@ -435,6 +434,7 @@ async function rest() {
     const pick = k.p === me ? chosen : perks[j].length ? B.perk(m, k, perks[j]) : null;
     if (pick) R.perk(m, k, ...pick);
   });
+  for (const [p, i] of Object.entries(picks)) cast(+p, i);   // whoever hasn't shown their vote yet
   if (deck.length) { const won = R.vote(m, deck, Object.values(picks), C.strict); $("card" + deck.indexOf(won)).classList.add("won"); await wait(1300); }
   $("sheet").remove();
 }
@@ -495,6 +495,7 @@ async function hunt(words, everyone, crowd, mineK) {
   const throws = crowd.map((p) => (p === me ? { p, ...draft } : { p, is: B.guess(m, p, list, words[p], tale ? 1 : m.throws) }));
   if (tale) {
     unready();
+    panel('<p class="say big-say">Time for a clue.</p>');
     for (const k of m.kings) await shout(`"${clueText(k.clue)}"`, `${name(k.p)} said it. True or a lie?`, true, m.kings.length > 1 ? 2000 : 2600);
     const next = clock(R.N.clueSecs, lockTimes(everyone, R.N.clueSecs));
     if (mineK) askTrap(mineK, move); else askCall(draft);

@@ -11,9 +11,9 @@ globalThis.Overthrown = (() => {
     throws: [1, 2, 3],        // words each player throws in a king's 1st, 2nd and later rounds; the longest-standing king counts
     word: 1,                  // a word's damage before upgrades. Damage is also the thrower's points
     crit: 5,                  // more for the king's own answer, and the king's bounty on top if they went for one
-    stay: [2, 4, 6, 8],       // a king's pay for still standing after their 1st, 2nd, 3rd and later rounds
+    stay: [1, 3, 5, 7],       // a king's pay for still standing after their 1st, 2nd, 3rd and later rounds
     throne: 2,                // for taking it with your own throw
-    trap: 2,                  // the king's pay for each player who throws the trap word; the thrower gets nothing
+    trap: [2, 4],             // the king's pay for each player who throws the trap word, and the most in a round; the thrower gets nothing
     small: [1, 12, 40],       // the easy bounty: its pay, and the fewest and most common answers that fit it
     big: [3, 4, 11],          // the narrow one, the same
     rush: 3, last: 2,         // a gold rush triples the bounties; the last round doubles every point
@@ -24,7 +24,8 @@ globalThis.Overthrown = (() => {
     hunt: [3, 5],             // king strikes back: the king throws one word for each player hiding, within these; two kings throw as many each
     safe: 2, caught: 2,       // in that round: for staying hidden, plus the bounty; and the king's pay for each one found
     armor: 1, heal: 0.25,     // perks: off every word's damage; the share of full health a king gets back
-    copy: [2, 8],             // the copycats perk: the king's pay for each word that more than one player threw, and the most in a round
+    copy: [1, 2], copyPerk: [2, 6],   // every king's pay for each word that more than one player threw, and the most in a round; and with the copycats perk
+    masksFrom: 5,             // players; with fewer, who threw it is too easy to tell
     ideas: 3,                 // obscure answers the whisper perk suggests
     cards: 3,                 // curses, perks or upgrades to pick from
     typoFrom: 4,              // letters a typed answer needs before one typo is forgiven
@@ -114,7 +115,7 @@ globalThis.Overthrown = (() => {
     const m = { r: seed >>> 0, rounds, round: 0, score: Array(players).fill(0), kings: [], topics: [], twists: {}, upgrades: Array.from({ length: players }, () => []) };
     m.topics = shuffle(m, topics);
     if (m.topics.length < rounds) throw new Error("a match needs a question for every round");
-    const deck = shuffle(m, TWISTS);   // every second round has a twist, and the last is the last stand
+    const deck = shuffle(m, TWISTS.filter((id) => id !== "masks" || players >= N.masksFrom));   // every second round has a twist, and the last is the last stand
     for (let n = 2; n < rounds; n += 2) m.twists[n] = deck[(n / 2 - 1) % deck.length];
     m.twists[rounds] = "last";
     if (kings.length) enthrone(m, kings);
@@ -231,7 +232,7 @@ globalThis.Overthrown = (() => {
     for (const e of out) {
       for (const w of e.words) m.kings.forEach((k, j) => {
         const h = w.hits[j];
-        if (k.trap === w.i) k.trapPts += N.trap * x;
+        if (k.trap === w.i) k.trapPts = Math.min(N.trap[1] * x, k.trapPts + N.trap[0] * x);
         if (h.kind === "word" || h.kind === "crit") k.health = Math.max(0, k.health - h.pts);
         h.left = k.health;
         k.dealt[e.p] = (k.dealt[e.p] || 0) + h.pts;
@@ -241,9 +242,11 @@ globalThis.Overthrown = (() => {
       });
       m.score[e.p] += e.pts + e.callPts + e.questPts;
     }
+    const matched = [...new Set(thrown)].filter((i) => thrown.indexOf(i) !== thrown.lastIndexOf(i)).length;
     for (const [j, k] of m.kings.entries()) {
       if (!k.health && k.down === null) k.down = crowd(m).filter((p) => !m.kings.some((q) => q.down === p)).sort((a, b) => (k.dealt[b] || 0) - (k.dealt[a] || 0) || m.score[a] - m.score[b] || a - b)[0];
-      if (k.perk === "copy") k.copyPts = x * Math.min(N.copy[1], N.copy[0] * [...new Set(thrown)].filter((i) => thrown.indexOf(i) !== thrown.lastIndexOf(i)).length);
+      const [pay, most] = k.perk === "copy" ? N.copyPerk : N.copy;
+      k.copyPts = x * Math.min(most, pay * matched);
       k.foolPts = out.filter((e) => e.calls[j] === false).length * N.call * x;
       k.kept = k.down === null ? by(N.stay, k.reign) * x : 0;
       k.won = k.found ? 0 : stake(m, k, list) * x;

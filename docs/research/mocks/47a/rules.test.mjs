@@ -62,6 +62,10 @@ const hid = (players, answer, { twist = null, seed = 1 } = {}) => {
 };
 const shot = (p, names, ...calls) => ({ p, is: [].concat(names).map(at), calls });
 
+test("who threw it needs 5 players", () => {
+  for (let seed = 1; seed <= 40; seed++) assert.ok(!Object.values(R.newMatch({ players: 4, seed, topics }).twists).includes("masks"));
+});
+
 test("every second round has a twist, none twice, and the match ends on the last stand", () => {
   for (const [rounds, at_] of [[4, [2]], [6, [2, 4]], [8, [2, 4, 6]], [10, [2, 4, 6, 8]]]) for (let seed = 1; seed <= 30; seed++) {
     const { twists } = R.newMatch({ players: 5, seed, rounds, topics });
@@ -77,7 +81,7 @@ test("the ramp: 1, 2, then 3 throws each; one more with extra ammo; a tall tale 
   const seen = [], paid = [];
   for (let i = 0; i < 5; i++) { const had = m.score[0]; R.startRound(m, LISTS); m.bounties = []; seen.push(m.throws); R.hide(m, k, LIST); R.land(m, LIST, []); R.endRound(m); paid.push(m.score[0] - had); }
   assert.deepEqual(seen, [1, 2, 3, 3, 3]);
-  assert.deepEqual(paid, [2, 4, 6, 8, 8]);   // still being king pays more the longer it lasts
+  assert.deepEqual(paid, [1, 3, 5, 7, 7]);   // still being king pays more the longer it lasts
   k.curse = { id: "ammo" }; R.startRound(m, LISTS);
   assert.equal(m.throws, 4);
   const t = R.newMatch({ players: 4, seed: 5, topics, kings: [0] });
@@ -112,7 +116,7 @@ test("every word does 1 damage and pays its player 1, however rare; the king is 
   const [m, k] = hid(4, "cherry");   // a double letter
   m.throws = 2;
   R.land(m, LIST, [shot(1, ["banana", "yuzu"]), shot(2, "mango"), shot(3, [])]);
-  assert.deepEqual(m.score, [2 + 3, 2, 1, 0]);
+  assert.deepEqual(m.score, [1 + 3, 2, 1, 0]);
   assert.deepEqual([k.full, k.health], [3 * 8, 24 - 3]);
   assert.deepEqual(R.endRound(m), []);
   assert.deepEqual([k.reign, k.health], [1, 21]);   // health stays down between rounds
@@ -123,7 +127,7 @@ test("the king's answer does 6 and the king's bounty more, doubled if the king d
     const [m, k] = hid(4, "blueberry");   // both bounties
     k.perk = perk; m.throws = 2; k.health = k.full = 100;
     R.land(m, LIST, [shot(1, "blueberry"), shot(2, ["mango", "blueberry"]), shot(3, "mango")]);
-    assert.deepEqual(m.score, [2, 6 + stake, 6 + stake + 1, 1]);
+    assert.deepEqual(m.score, [1 + 2, 6 + stake, 6 + stake + 1, 1]);
     assert.equal(k.health, 100 - 2 * (6 + stake) - 2);
   }
 });
@@ -163,11 +167,19 @@ test("the king's defence: armor takes 1 off each word, patching up gives a quart
   const [c, q] = hid(4, "mango");
   q.perk = "copy";
   R.land(c, LIST, [shot(1, "apple"), shot(2, "apple"), shot(3, "yuzu")]);
-  assert.deepEqual(c.score, [2 + 2, 1, 1, 1]);   // 2 for each word that was matched
+  assert.deepEqual(c.score, [1 + 2, 1, 1, 1]);   // 2 for each word that was matched
   const [d, w] = hid(8, "mango"), six = ["banana", "cherry", "apple", "coconut", "cranberry", "blueberry"];
   w.perk = "copy"; d.throws = 6;
   R.land(d, LIST, [shot(1, six), shot(2, six)]);
-  assert.equal(w.copyPts, 8);   // and never more than 8
+  assert.equal(w.copyPts, 6);   // and never more than 6
+  const [f, u] = hid(8, "mango");
+  f.throws = 6;
+  R.land(f, LIST, [shot(1, "apple"), shot(2, "apple"), shot(3, "apple")]);
+  assert.equal(u.copyPts, 1);   // without the perk: 1 a matched word
+  const [g, v] = hid(8, "mango");
+  g.throws = 6;
+  R.land(g, LIST, [shot(1, six), shot(2, six)]);
+  assert.equal(v.copyPts, 2);   // and never more than 2
 });
 
 test("nobody throws more words than they have, or the same word twice, and a king doesn't throw with the crowd", () => {
@@ -186,7 +198,7 @@ test("whoever empties the health bar takes the throne, the king's answer landing
     assert.equal(order[3], 1);
     assert.deepEqual([k.health, k.down], [0, 1]);
     assert.deepEqual(R.endRound(m), [{ king: 0, seat: 0, heir: 1, blow: 1, pts: 2 }]);
-    assert.deepEqual(m.score, [0, 6 + 2, 1, 1, 1]);
+    assert.deepEqual(m.score, [1, 6 + 2, 1, 1, 1]);
     assert.deepEqual([m.kings[0].p, m.kings[0].reign, m.kings[0].health], [1, 0, 4 * 8]);
   }
   const [m, k] = hid(5, "mango");   // without the king's answer: the word that gets there first
@@ -209,12 +221,16 @@ test("the shield: that player's words cost the king nothing for one round, but s
   assert.equal(k.shield, null);
 });
 
-test("the trap: throwing it pays nothing and the king 2 a player; never the king's own answer", () => {
+test("the trap: throwing it pays nothing and the king 2 a player, 4 at most; never the king's own answer", () => {
   const [m, k] = hid(4, "mango");
   assert.throws(() => R.trap(m, k, at("mango")), /own answer/);
   R.trap(m, k, at("banana"));
   R.land(m, LIST, [shot(1, "banana"), shot(2, "banana"), shot(3, "cherry")]);
-  assert.deepEqual(m.score, [2 + 2 + 2, 0, 0, 1]);
+  assert.deepEqual(m.score, [1 + 4 + 1, 0, 0, 1]);   // standing, the trap, a matched word
+  const [c, q] = hid(8, "mango");
+  R.trap(c, q, at("banana"));
+  R.land(c, LIST, [1, 2, 3, 4, 5].map((p) => shot(p, "banana")));
+  assert.equal(q.trapPts, 4);   // never more than 4
 });
 
 test("tall tale: two true clues and two lies; a right call pays the caller, a wrong one the king, no call nobody", () => {
@@ -227,7 +243,7 @@ test("tall tale: two true clues and two lies; a right call pays the caller, a wr
   const [m, k] = hid(4, "mango", { twist: "tale" });
   k.clue = { kind: "start", x: "b", real: false };
   R.land(m, LIST, [shot(1, [], false), shot(2, [], true), shot(3, [])]);
-  assert.deepEqual(m.score, [2 + 2, 2, 0, 0]);
+  assert.deepEqual(m.score, [1 + 2, 2, 0, 0]);
 });
 
 test("gold rush: the bounties triple and the king has to fit one; the double perk adds it once more", () => {
@@ -241,7 +257,7 @@ test("gold rush: the bounties triple and the king has to fit one; the double per
   const got = m.bounties.reduce((n, b) => n + (R.fits(b, LIST, k.answer) ? b.once * 4 : 0), 0);
   R.land(m, LIST, []);
   assert.ok(got > 0);
-  assert.equal(m.score[0], 2 + got);
+  assert.equal(m.score[0], 1 + got);
 });
 
 test("last stand: damage and every point count double", () => {
@@ -286,7 +302,7 @@ test("two kings: every word hits both and pays once; a king's answer hurts only 
   const m = pair(["mango", "yuzu"]);
   R.land(m, LIST, [shot(2, "apple"), shot(3, ["mango", "banana"])]);
   assert.deepEqual(m.kings.map((k) => k.health), [56 - 1 - 6 - 1, 28 - 3]);
-  assert.deepEqual(m.score.slice(0, 4), [2, 2, 1, 7]);
+  assert.deepEqual(m.score.slice(0, 4), [1, 1, 1, 7]);
   assert.deepEqual(m.kings.map((k) => k.found), [true, false]);
 });
 
@@ -295,7 +311,7 @@ test("two kings: a trap word does nothing to either and pays the king who set it
   R.trap(m, m.kings[0], at("apple")); R.trap(m, m.kings[1], at("mango"));
   R.land(m, LIST, [shot(2, "apple"), shot(3, "mango")]);
   assert.deepEqual(m.kings.map((k) => k.health), [56 - 6, 28]);
-  assert.deepEqual(m.score.slice(0, 4), [2 + 2, 2 + 2, 0, 6]);
+  assert.deepEqual(m.score.slice(0, 4), [1 + 2, 1 + 2, 0, 6]);
 });
 
 test("two kings: a shield covers only the king who raised it", () => {
@@ -326,7 +342,7 @@ test("two kings strike together, and a tall tale is called once for each", () =>
   const t = pair(["mango", "yuzu"]);
   t.kings[0].clue = { kind: "start", x: "m", real: true }; t.kings[1].clue = { kind: "start", x: "b", real: false };
   R.land(t, LIST, [shot(2, [], true, false), shot(3, [], true, true), shot(4, [], null, true)]);
-  assert.deepEqual(t.score.slice(0, 5), [2, 2 + 4, 4, 2, 0]);
+  assert.deepEqual(t.score.slice(0, 5), [1, 1 + 4, 4, 2, 0]);
 });
 
 test("curses: a new king has none, the most voted card wins, it lasts one round, and none comes before a twist", () => {

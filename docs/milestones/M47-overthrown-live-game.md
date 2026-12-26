@@ -41,10 +41,10 @@ After playing the first version (2026-12-26):
 `docs/research/mocks/47a/rules.js` is the rules in full, `rules.test.mjs` what they promise.
 - **A round:** one question with two bounties, an easy one (+1) and a narrow one (+3). The king hides an answer and plants a trap word while everyone else picks 1, 2, then 3 words, more the longer the king has lasted. Everyone locks in, the king's answer is shown, and the words fly one by one.
 - **Damage:** every word does 1 damage plus the thrower's upgrades, and the thrower scores what it does. The king's own answer does 5 more, plus the bounty the king went for. Rare words pay nothing extra by themselves.
-- **The throne** goes to whoever empties the health bar, 8 health for each player in the crowd. Health stays down between rounds. A king is paid 2, 4, 6, then 8 a round for standing, plus the bounty if nobody guesses the answer, and 2 for each player who throws the trap word.
+- **The throne** goes to whoever empties the health bar, 8 health for each player in the crowd. Health stays down between rounds. A king is paid 1, 3, 5, then 7 a round for standing, plus the bounty if no guess at the answer gets through (a shield stops one), 2 for each player who throws the trap word (4 at most), and 1 for each word more than one player threw (2 at most).
 - **Spin for the crown:** everyone picks a number on a wheel of 100 and the closest is the first king. 100 is next to 1, so no number is better than another.
 - **Two kings from 9 players:** every word hits both, and a word pays its thrower once, for the most it did. The second king starts on half health, so they don't fall together every time. Nobody takes both crowns. Kings don't attack each other.
-- **Twists** in every second round, none twice: the king strikes back (the crowd hides, the kings throw), tall tale (the king's clue may be a lie), gold rush (bounties pay triple and the king has to go for one), who threw it? (one anonymous word, everyone names the thrower). The last round doubles everything.
+- **Twists** in every second round, none twice: the king strikes back (the crowd hides, the kings throw; kings are paid only for who they find, and lose no health), tall tale (the king's clue may be a lie), gold rush (bounties pay triple and the king has to go for one), who threw it? (one anonymous word, everyone names the thrower; from 5 players). The last round doubles everything.
 - **Between rounds,** all at once: each player picks an upgrade to keep, or the crowd votes one curse for the next round (never on a new king): no letter X, half the time, the answer's length shown, whether it fits a bounty shown, one more throw, or a strict question such as a day of the week. A king secretly picks one of three perks: shield, whispers, your question, double down, copycats, armor, patch up.
 - **Quests:** each player has a small secret goal a round for 3 points.
 - **Everyone scores alone.** Most points after the last round wins.
@@ -78,11 +78,17 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 | 1 to 100 | the opening wheel | the human's "guess a number"; joining the ends is Claude's answer to "picking the middle is probably better" |
 | 1, 2, 3 | throws by the king's round | the human's ramp ("add more waves"), all at once now |
 | 1; 5 | a word's damage; more for the king's answer | the human's "answers deal damage to it regardless"; Claude, simulated |
-| 2, 4, 6, 8; 2; 2 | standing; the throne; the trap, a player | the human's "points awarded for being the king longer"; Claude, simulated |
+| 1, 3, 5, 7; 2; 2 a player, 4 at most | standing; the throne; the trap | the human's "points awarded for being the king longer"; Claude, simulated |
 | +1, +3 | bounties | the human's "point incentives for the questions"; Claude, simulated |
 | +1 to +5 | upgrades | the human's "I want my common answers to deal more damage"; the values are Claude's guess |
 | 3; 2 and 4, 3; 6 suspects | a quest; who threw it, the players', the king's and the thrower's pay; the line-up | Claude's guess, simulated |
-| 2 a matched word, 8 at most | the copycats perk | the human's "if anyone in the crowd matches each other"; capped after a made-up king earned 19 in one round |
+| 1 a matched word, 2 at most; 2 and 6 with the copycats perk | the king's pay when the crowd doubles up | the human's "if anyone in the crowd matches each other"; Claude, simulated: without the caps a king of 16 earned 10.0 a round to the crowd's 6.8 |
+| x3; x2 | bounties in a gold rush; everything in the last round | Claude's guess, simulated; the last round doubling keeps the leader from being safe |
+| 2; 3 to 5 throws; 2, 2 | a tall tale's right call, or the king's pay for a wrong one; the king's throws in a strike; staying hidden, and the king's pay for each player found | Claude's guess, simulated |
+| 1 off a word; a quarter; 3 answers | the armor, patch up and whispers perks | Claude's guess |
+| 3 cards; half | cards to pick from; the "Hurry up" curse's time | Claude's guess |
+| 12 to 40, 4 to 11 | common answers that fit the easy and the narrow bounty | Claude, read off the 42 lists: every one has both |
+| 5 players | who threw it | the review: with 3 there is one suspect |
 | 45, 30, 25, 25, 20 seconds | writing, a clue's round, naming the thrower, the break, the wheel | the human's "a little bit more time in between"; the lobby scales them |
 | 3 of 4 players, 15 seconds | the last ones to lock in | Claude, told to the human 2026-12-26 (6 seconds in the first version) |
 | 4 letters | one typo forgiven | `TYPO_MIN_LETTERS`, `src/config/tunables.ts` |
@@ -111,21 +117,27 @@ From the first version of the mock: hearts, waves, stacked curses, pay for rare 
 ## Evidence
 47a, 2026-12-26:
 - **The mock:** a private page, https://claude.ai/artifact/RhPq4jwCWz9B8GGskgkKxL (source `docs/research/mocks/47a/`).
-- `npx vitest run docs/research/mocks/47a`: 34 passed. `npx eslint docs/research/mocks/47a`: clean.
+- `npx vitest run docs/research/mocks/47a`: 35 passed. `npx eslint docs/research/mocks/47a`: clean.
 - **Made-up matches** (`node docs/research/mocks/47a/sim.mjs 200`: seeds 1 to 200 at each size, bots from `bots.js`; how much a bot knows is a guess, matched to the October survey, where 10 of 110 answers matched the host's):
 
 | Players | King's answer guessed, 1st, 2nd, later rounds | Greedy, safe king guessed | Points a round, king, crowd | Kings who fall a match | Winners who had been king | The leader before the last round won |
 |---|---|---|---|---|---|---|
-| 4 | 6, 21, 29% | 20, 8% | 4.8, 5.8 | 2.7 | 67% | 56% |
-| 8 | 14, 31, 47% | 32, 10% | 6.2, 5.8 | 2.8 | 48% | 57% |
-| 9 | 22, 34, 44% | 35, 10% | 6.2, 6.8 | 6.1 | 69% | 52% |
-| 12 | 27, 44, 55% | 43, 15% | 7.3, 6.8 | 6.2 | 57% | 51% |
-| 16 | 31, 46, 60% | 47, 18% | 8.4, 6.8 | 6.3 | 52% | 48% |
+| 4 | 8, 24, 31% | 22, 8% | 4.8, 5.8 | 2.6 | 69% | 68% |
+| 8 | 14, 31, 47% | 32, 10% | 6.3, 5.8 | 2.8 | 49% | 55% |
+| 9 | 22, 34, 44% | 35, 10% | 6.3, 6.8 | 6.1 | 67% | 49% |
+| 12 | 27, 44, 55% | 43, 15% | 7.0, 6.8 | 6.2 | 53% | 52% |
+| 16 | 31, 46, 60% | 47, 18% | 7.7, 6.8 | 6.3 | 44% | 42% |
 
-- **Playwright, by clicks** (a throwaway script, not in the repo), whole four-round matches to the final scores, no page or console error, no sideways scroll: 390 × 700 with 16 and 12 players, 375 × 667 with 8 and 16 (as king), 390 × 844 with 12 and 9, 1280 × 720 with 16 (as king). All four twists and the wheel were seen. After that, the call screen, the wheel's text and the crowd's place on a small phone changed; those were replayed at 390 × 700 and 375 × 667 through two rounds, not to the end. The page checks after each round that the points it listed add up to the score, and logs an error if not.
+- **Playwright, by clicks** (a throwaway script, not in the repo), whole four-round matches to the final scores, no page or console error, no sideways scroll: 390 × 700 with 16 and 12 players, 375 × 667 with 8 and 16 (as king), 390 × 844 with 12 and 9, 1280 × 720 with 16 (as king). All four twists and the wheel were seen. After the last changes: 375 × 667 with 5 (as king) and 1280 × 720 with 16 to the final scores; 390 × 700 with 12, from the wheel, ran into the script's time limit in the last round, without an error. The page checks after each round that the points it listed add up to the score, and logs an error if not.
 - Not checked: real people, a real phone, and movement beyond still frames.
 
 ## Review
+The second version, blocking findings and how each was fixed:
+  1. Four card texts were wrong: Copycats, Double down (it doubles for the guesser too), the trap in the last round, and the bounty with a shield (in this ticket). Reworded.
+  2. The king was paid for a doubled-up word only with a perk, against the human's words. Every king is now, and the perk pays more; standing pays one less and the trap has a cap to keep the points level.
+  3. A strike pays nothing for standing, and a dozen numbers had no origin here. Both are written down.
+- Fixed too: a king could change the answer on screen after it was locked, during a tall tale; the winning curse could disagree with the votes shown; who threw it had one suspect with 3 players.
+
 The first version:
 - Blocking findings and how each was fixed:
   1. "You start as: The crowd" could still seat the person as the second king (11% of matches at 10 players). `newMatch` takes `last`, and a test checks both choices over 100 seeds a size.
