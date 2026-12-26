@@ -1,6 +1,6 @@
 # M47 — Overthrown, the boss battle live game (working name)
 
-**Status:** in review: 47a, the rules and a playable mock, now its sixth version, built from what the human said after the fifth (the king hides an answer first while the crowd writes down ideas, then hints come out while everyone throws, none of them in a king's first round). Waits on the human: playing it, and the word to go on. No migration.
+**Status:** in review: 47a, the rules and a playable mock, now its seventh version: the sixth's rules (the king hides an answer first, then hints come out while everyone throws, none in a king's first round) with no small print on any screen and a slideshow for the tutorial. Waits on the human: playing it, and the word to go on. No migration.
 
 ## Goal
 3 to 16 friends in a live room fight over one throne: the king hides an answer to a question, and everyone else throws answers at it to take the crown.
@@ -58,6 +58,11 @@ After the fifth version (2026-12-26), told that catching the king is rare and fe
 - **Hints:** "mayne the king should type his answer first and then have the other people do smtn to pass the time and then that way u actually know what the answer is and can give hints over time to maek it easier". ("mayne" read as "maybe".)
 - **No hints about a new king,** told that with a hint in the first round half of new kings were found: "yes first round no hints at all it shluld only ramp up if needed". Read as: none in the first round, then one more for each round the king survives.
 
+After the sixth version (2026-12-26):
+- **The tutorial:** "the tutorial should be more of a slideshow no point having 16 ppl playing a demo, but i guess for my intensive purposes its fine."
+- **No subtext:** "please get rid of all subtext everywhere. if it needs subtext for more context, find a way to display it on screen in a better/more visual way."
+- **Not a slideshow between the slides** (said in the art session): "the screens/menus look a bit too slideshow-like. i.e. the prompt like name a sea creature shouldnt really take up the entire screen momemtarily, and each twist/trap/powerup should have unique icons/logos". The icons and the layout are being drawn there.
+
 ## Source
 - No outside source: the rules are the human's words above and Claude's design from them, tested in made-up matches (Evidence).
 - The answers are Plor's own researched lists, `content/lists/` (M23).
@@ -78,7 +83,7 @@ After the fifth version (2026-12-26), told that catching the king is rare and fe
 - **Twists** in every second round, none twice: the king strikes back (the crowd hides, the kings throw; kings are paid only for who they find, and lose no health), tall tale (the king's clue may be a lie), gold rush (bounties pay triple and the king has to go for one), who threw it? (one anonymous word, everyone names the thrower; from 5 players), bounty auction (everyone votes on which bounty pays double, and sees the winner before anyone hides or throws). The last round doubles everything.
 - **Between rounds,** all at once: each player picks an upgrade to keep, or the crowd votes one curse (never on a new king). It stays until the king falls, and more pile on: three letters banned and one more each round survived, to five; a combo of two letters the answer must have; half the time; one more hint; whether it fits a bounty shown; one more throw. A strict question, such as a day of the week, is for one round and everyone throws one word. The king always has 5 answers or more to pick from. A king secretly picks one of three perks: shield, whispers, your question, double down, a bet on whether enough of the crowd throws the same word, armor, patch up, steel trap (trapped words bounce off), leech trap (trapped words heal), rush them (the crowd gets half the time).
 - **Quests:** from round 3, each player has a small secret goal a round for 3 points.
-- **Explaining itself:** whatever is new gets the whole screen before it happens (a twist and its steps, more words to throw, the curse that won, the first time as king, the first quest). Where a player types, the limits, bounties, quest and upgrades are tiles that light up when the typed word fits. After every round a board shows what everyone wrote. Tapping a face shows what that player has. How to play is a button on every screen, the lobby too. The lobby offers two practice rounds first.
+- **Explaining itself:** no screen has a second, smaller line: each thing is said in one line, and what it needs besides is a picture, a face or a number next to it. Whatever is new gets a card over the arena before it happens (a twist and its steps, more words to throw, the curse that won, the first time as king, the first quest); the question itself goes straight to where the answer is typed. Where a player types, the limits, bounties, quest and upgrades are tiles that light up when the typed word fits. After every round a board shows what everyone wrote. Tapping a face shows what that player has. How to play is a slideshow of nine pictures with a line each, behind a button on every screen; the lobby offers it before the first match, and it can be skipped.
 - **Everyone scores alone.** Most points after the last round wins.
 
 ## Acceptance criteria
@@ -143,14 +148,14 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 1. Rules as `rules.js` → verify: `npx vitest run docs/research/mocks/47a` passes.
 2. Points → verify: made-up matches keep a king's and the crowd's pay a round within about 20%. Winners who had nearly always been king would disprove the table.
 3. The mock page → verify: Playwright clicks through whole matches at phone and desktop size with no page error.
-4. The game explains itself (third version) → verify: the same matches show a full screen before each twist, curse and change in words thrown, and the walkthrough reaches the match.
+4. The game explains itself (third version) → verify: the same matches show a card before each twist, curse and change in words thrown, and the slides lead into the match.
 
 5. Fairer for every kind of player (fourth version) → verify: `lab.mjs` over thousands of matches: experts and readers win more than an even share, but under 2.5 times it, and the leader before the last round wins less than half. Beginners still at 0.05 of an even share with 8 players would disprove it.
 6. New twists and a new throne rule (fifth version) → verify: the same runs, where beginners win more often than before with 8 and 14 players, and the leader before the last round still wins less than half. Tests cover who takes the crown, the giant slayer, the bet and the auction.
 7. The king hides first, then hints (sixth version) → verify: `lab.mjs` has a casual player guess the king about twice as often as with no hints, with the leader before the last round still winning less than half. Every king found in their first round would disprove the hint counts. Tests cover what each hint shows, that the last letter stays hidden, and the falling price.
 
 ## Removes
-From the fifth version: hiding and throwing at the same time, the tall tale's throw before its clue, the curse that showed the answer's length (now one more hint). From the fourth version: the rule that the last blow takes the crown. From the third version: the trap's block (now the steel perk), the copycats perk, curses that last one round, the king drawings. From the first version of the mock: hearts, waves, stacked curses, pay for rare words, split crowds and kings attacking each other. From the second: the trap word, the points list in the break, the thrown fruit. Nothing from the app.
+From the sixth version: the two practice rounds with their coach and spotlight, the written How to play list, the full-screen question, and every small line under a title, tile, card or score. From the fifth version: hiding and throwing at the same time, the tall tale's throw before its clue, the curse that showed the answer's length (now one more hint). From the fourth version: the rule that the last blow takes the crown. From the third version: the trap's block (now the steel perk), the copycats perk, curses that last one round, the king drawings. From the first version of the mock: hearts, waves, stacked curses, pay for rare words, split crowds and kings attacking each other. From the second: the trap word, the points list in the break, the thrown fruit. Nothing from the app.
 
 ---
 *Fill in the sections below at the end.*
@@ -198,11 +203,17 @@ From the fifth version: hiding and throwing at the same time, the tall tale's th
 - **The throne** (the same runs, 4, 8, 14 players): a crown goes to someone who guessed the king 47, 65 and 69% of the time, to a giant slayer 16, 22 and 22%, and otherwise to last place. Double or nothing works 74, 58 and 47% of the time, for 7.2, 8.7 and 9.2 points. The winner has 101, 112 and 135 points, shown as about 5,040, 5,590 and 6,730.
 - **What pays** (the same runs): a word on a bounty earns 4.9 to 6.2, a word off one 2.9 to 3.9.
 - **Other hint counts tried:** 2, 3, 3 found kings in 48 to 76% of first rounds; 1, 2, 3 in 33 to 61%; 0, 1, 2 was about the same as 0, 1, 2, 3.
-- **How the fifth version's loop felt, one match played by hand** (Claude's own answers, 8 players, 8 rounds): fifth place, never guessed a king, and guessing the king felt like luck. That answer led to the hints. The sixth has not been played this way.
-- **Playwright, by clicks** (a throwaway script, not in the repo), no page or console error, no sideways scroll: to the final scores at 390 × 844 with 8 in the crowd and at 1280 × 720 with 10 in the crowd (4 rounds each); at 390 × 844 with 9, through the walkthrough as king, into the last of 4 rounds, where the script's time ran out. A wrong word in the walkthrough is turned down, and a half-typed word survives from the idea phase into the throwing.
+- **How the fifth version's loop felt, one match played by hand** (Claude's own answers, 8 players, 8 rounds): fifth place, never guessed a king, and guessing the king felt like luck. That answer led to the hints. The sixth and seventh have not been played this way.
+- **Playwright, by clicks** (a throwaway script, not in the repo), no page or console error, no sideways scroll, all four to the final scores: 390 × 844 with 6 in the crowd (4 rounds), with 9 in the crowd (4) and with 4 as king through the slides (6); 1280 × 720 with 10 as king (4). The nine slides fit their pictures at 320, 390 and 1280 wide. `grep -n "<small" page.js` finds one, the order number on a letter the king gives away.
 - Not checked: real people, a real phone, and movement beyond still frames.
 
 ## Review
+The seventh version, the page only (the rules did not change). Blocking findings, all fixed:
+  1. The king's suggested answers got an icon as wide as the screen, which pushed them out of sight.
+  2. The slides never said that a trapped word still lands and pays the king, or that an empty health bar is what makes a king fall. Both are slides now, with a king's rising pay.
+  3. Screen readers lost the results of a round, because the pictures had an empty name. They read the numbers and names now.
+- Fixed too: a slide that priced a guess wrong for the hints shown, a banned letter that can't be banned, the most a trap and a tall tale can pay, a king able to type after time was up, an error that stayed on screen, slides wider than a small phone.
+
 The sixth version, blocking findings and how each was fixed:
   1. In the walkthrough a wrong first word lost the crown and left the page stuck. Only the king's answer is taken there now, and a wrong word says so.
   2. The crowd's time to write ideas ended after 0.3 to 2.7 seconds, because the page counted the person as done. The kings now take their own time, and a half-typed word is kept.
