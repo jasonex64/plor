@@ -104,8 +104,15 @@
   flex-basis: auto;
 }
 
-.entry b {
+.entry b,
+.entry .state {
   margin-left: auto;
+}
+
+/* "not played yet" is never broken over two lines, whatever the name beside it or the text size (human, 2026-12-25: "the
+   not played yet shouldnt ever bleed into another line"). */
+.entry .state {
+  white-space: nowrap;
 }
 
 /* At the default text size a long name is cut with an ellipsis and the points stay on its row
@@ -125,9 +132,13 @@
     white-space: nowrap;
   }
 
-  /* The name gives way, the points don't: "0 points" stays on one line. */
-  .entry b {
+  /* The name gives way, the points and "not played yet" don't: "0 points" stays on one line. */
+  .entry b,
+  .entry .state {
     flex: none;
+  }
+
+  .entry b {
     white-space: nowrap;
   }
 }
