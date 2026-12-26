@@ -1,7 +1,7 @@
 """The legendaries drawn again, richer (docs/milestones/M34-dabloons.md, 34m; the human, 2026-12-26: "can i get a redraw on
 these (not extravagant enough): molten, honeycomb, cherry blossom, gilded, nebula, actually most of the legendaries need to
 feel extravagant (aurora feels pretty good )"). Each keeps its name, so its id and whoever owns it stay; export.py takes a
-frame here in place of the one of the same name in its set. Every piece stays within 20px above and below the row and 8px
+frame here in place of the one of the same name in its set. Every piece stays within 20px above and below the row and 12px
 at its sides (kit.py, fit and tuck; measure.mjs). `python3 legend.py` writes preview_L1.html."""
 import math
 from kit import svg, fit, build, f
