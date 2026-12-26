@@ -90,7 +90,7 @@ async function bothViews(page: Page, board: string, x: string, y: string) {
   const count = region.getByRole("radiogroup", { name: "Count" });
   await expect(count.getByRole("radio", { name: "Sum" })).toBeChecked();
   await expect(region.getByText("Each day adds your score out of 100 in each game.")).toBeVisible();
-  await expect(region.getByText("Offbeat and Tilt join once their typical scores are known.")).toBeVisible();
+  await expect(region.getByText("Speed Dial and Tilt join once their typical scores are known.")).toBeVisible();
   // One period shows at a time, Today on load (docs/milestones/M20-design-rules-and-clean-up.md, 20i).
   await lastWeekChoice.check();
   await expect(lastWeek(page, board)).toHaveText([new RegExp(`${y}: 60$`), new RegExp(`${x} \\(you\\): 0$`)]);

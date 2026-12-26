@@ -1,39 +1,39 @@
-/* Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2): on phones a row "Today's games" with the
-   arrows, then the cards in a scrolling strip, the front one 82% of the row (human, 2026-11-14: "B. Medium, front card
-   82%") so the next shows beside it; once this row is 560px wide (.wide, set by today-cards.tsx; M20 answer 78) the two sit side by side. */
+/* Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2): one card at a time in a scrolling strip, filling
+   the row at every size, with a big arrow at each side of the card itself (the human, 2026-12-25: "we should just have one
+   screen and then have like arrows that like do a carousel"; "should just be the card, and the arrow should be large and
+   somewhere on the on the card itself"). --arrow and --arrow-edge, an arrow's width and its gap from the card's edge, are
+   Claude's choice, so both fit beside Play on a 390px phone. */
 .cards {
-  display: flex;
-  flex-direction: column;
-  /* A card's gap (kit.module.css, .card). */
-  gap: 10px;
+  --arrow: 56px;
+  --arrow-edge: 8px;
+  position: relative;
 }
 
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+/* The arrows stay put, halfway down the card, while the cards slide under them. */
+.arrow {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--arrow);
+  height: var(--arrow);
+  margin: calc(var(--arrow) / -2) 0 0;
+  padding: 0;
+  border-radius: 50%;
 }
 
-.label {
-  margin: 0;
-  font-weight: 700;
+.arrow > svg {
+  width: 32px;
+  height: 32px;
 }
 
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.previous {
+  left: var(--arrow-edge);
 }
 
-.nav button {
-  margin: 0;
-}
-
-/* 14px, as How to play's place (how-to-play.module.css, .place). */
-.place {
-  color: var(--muted);
-  font-size: var(--text-note);
+.next {
+  right: var(--arrow-edge);
 }
 
 /* Position: relative, so a card's offsetLeft counts from the strip (today-cards.tsx). The arrows and the keyboard scroll it,
@@ -57,29 +57,19 @@
 
 .slide {
   display: flex;
-  flex: 0 0 82%;
+  flex: 0 0 100%;
   min-width: 0;
   scroll-snap-align: start;
 }
 
-.wide .strip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  overflow: visible;
-}
-
-.wide .slide {
-  flex: none;
-}
-
-/* A third card (Tilt, docs/milestones/M28-letter-values.md, 28d) has the row under the two to itself: a third of 560px holds no
-   card's words. */
-.wide .slide:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+/* What is under the band keeps clear of the arrows, wrapping between them on a narrow phone. How to play's dialog, which
+   stands in the card's markup but opens over the page, keeps its own width. */
+.slide [data-look-band] ~ :not(dialog) {
+  max-width: calc(100% - 2 * (var(--arrow) + 2 * var(--arrow-edge) - var(--pad-card)));
 }
 
 /* The cards are one height whatever they hold (inbox #246; human, 2026-11-17: "the same content"): the slide, its section
-   and the banner each fill the row the taller card sets. */
+   and the banner each fill the row the tallest card sets. */
 .slide > section {
   display: flex;
   flex: 1;

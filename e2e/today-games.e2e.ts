@@ -1,12 +1,12 @@
 // Today's game cards (docs/milestones/M16-16f-the-shared-pieces.md, 16f-2): Fragments' card before, during and after a
-// run, and the cards as a carousel on phones (the card left to play in front, arrows and keyboard, one card a day when
-// only one game has a day) and side by side once their row is 560px wide. Fragments' day and words are this file's own, as the real list
+// run, and the cards as a carousel at every size (the card left to play in front, arrows and keyboard, one card a day when
+// only one game has a day), each card filling the row. Fragments' day and words are this file's own, as the real list
 // isn't in git (as play2.e2e.ts); its runs are put in their states in the database, as each state's screens are other
 // files' (play2.e2e.ts plays a whole day).
 import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { PERCENTILE_MIN_PLAYERS, SUBSTRING_ROUNDS } from "../src/config/tunables";
-import { GAME, SUBSTRINGS } from "../src/platform/game";
+import { GAME, LETTER_VALUES, SUBSTRINGS } from "../src/platform/game";
 import { finishClockRun } from "./game";
 import { RUN, signInAndPick, playToEnd } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
@@ -18,7 +18,7 @@ const ADMIN = new Pool({ connectionString: localStack().adminDatabaseUrl, max: 1
 const PHONE = { width: 390, height: 844 };
 // The app's tablet width (src/app/min-width.ts, used by src/app/today-cards.tsx).
 const TABLET = { width: 768, height: 1024 };
-// Wide enough that the cards' own row, beside the 280px sidebar, is far past the 560px it needs.
+// Beside the 280px sidebar, a row wide enough for a card's band to read on one line.
 const ROOMY = { width: 1100, height: 900 };
 // The desktop size every @visual test runs at (CLAUDE.md, Testing): the right column leaves the row 592px.
 const DESKTOP = { width: 1280, height: 720 };
@@ -44,6 +44,14 @@ const addDay = () =>
     today,
     { format: 1, game_id: "substrings", date: today, rounds: ROUNDS, bonus_letter: "j" },
   ]);
+// Tilt's day, as look-bands.e2e.ts's.
+const addTilt = () =>
+  DB.query("insert into private.puzzle (game_id, puzzle_date, content) values ($1, $2::date, $3) on conflict do nothing", [
+    LETTER_VALUES.id,
+    today,
+    { format: 1, game_id: LETTER_VALUES.id, date: today, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 } },
+  ]);
+const removeTilt = () => DB.query("delete from private.puzzle where game_id = $1 and puzzle_date = $2::date", [LETTER_VALUES.id, today]);
 const removeDay = () => DB.query("delete from private.puzzle where game_id = 'substrings' and puzzle_date = $1::date", [today]);
 
 // Each test leaves nothing the next depends on: its pages are closed, so none is still fetching, and its players' runs
@@ -52,6 +60,7 @@ const contexts: BrowserContext[] = [];
 test.afterEach(async () => {
   await Promise.all(contexts.splice(0).map((context) => context.close()));
   await DB.query("delete from private.run where game_id = 'substrings' and user_id in (select id from auth.users where email like $1)", [`${RUN}-gc%@example.test`]);
+  await removeTilt();
 });
 
 async function player(browser: Browser, name: string, viewport = PHONE) {
@@ -67,17 +76,44 @@ const idOf = async (name: string) => (await DB.query<{ id: string }>("select id 
 
 const offbeat = (page: Page) => page.getByRole("region", { name: GAME.name, exact: true });
 const fragments = (page: Page) => page.getByRole("region", { name: SUBSTRINGS.name, exact: true });
+const tilt = (page: Page) => page.getByRole("region", { name: LETTER_VALUES.name, exact: true });
 const previous = (page: Page) => page.getByRole("button", { name: "Previous game", exact: true });
 const next = (page: Page) => page.getByRole("button", { name: "Next game", exact: true });
-const place = (page: Page, text: string) => page.getByText(text, { exact: true });
+// A card's place in the carousel, "1 of 3", which its slide is named by; the slide in front is the one in view.
+const slide = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
+const inFront = (page: Page, name: string) => expect(slide(page, name)).toBeInViewport({ ratio: 0.99 });
 const carousel = (page: Page) => page.getByRole("group", { name: "Today's games", exact: true });
 const noArrows = async (page: Page) => {
   await expect(previous(page)).toHaveCount(0);
   await expect(next(page)).toHaveCount(0);
-  // The carousel's own place, not every "N of M" on the page (the board and the leaderboard have theirs from 768px).
-  for (const text of ["1 of 2", "2 of 2"]) await expect(place(page, text)).toHaveCount(0);
   await expect(carousel(page)).toHaveCount(0);
 };
+// The arrows stand on the card (the human, 2026-12-25: "the arrow should be large and somewhere on the on the card itself"),
+// each a finger's size or more, and cover none of its words or buttons.
+async function expectArrowsOnCard(page: Page, card: Locator) {
+  const box = (await card.boundingBox())!;
+  const things = await card.evaluate((el) => {
+    const boxes = [...el.querySelectorAll("a, button, [data-look-band]")].map((e) => ({ name: e.textContent ?? "", box: e.getBoundingClientRect().toJSON() as DOMRect }));
+    const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(words.currentNode);
+      for (const rect of range.getClientRects()) if (rect.width > 1) boxes.push({ name: words.currentNode.textContent ?? "", box: rect.toJSON() as DOMRect });
+    }
+    return boxes;
+  });
+  expect(things.length).toBeGreaterThan(2);
+  for (const button of [previous(page), next(page)]) {
+    const arrow = (await button.boundingBox())!;
+    expect(Math.min(arrow.width, arrow.height)).toBeGreaterThanOrEqual(44);
+    expect(arrow.x).toBeGreaterThanOrEqual(box.x);
+    expect(arrow.x + arrow.width).toBeLessThanOrEqual(box.x + box.width);
+    expect(arrow.y).toBeGreaterThanOrEqual(box.y);
+    expect(arrow.y + arrow.height).toBeLessThanOrEqual(box.y + box.height);
+    const covered = things.filter(({ box: b }) => b.left < arrow.x + arrow.width && b.right > arrow.x && b.top < arrow.y + arrow.height && b.bottom > arrow.y);
+    expect(covered.map((c) => c.name)).toEqual([]);
+  }
+}
 
 // Plays Offbeat's run on a clock from Today's card to its result, with no answer, and leaves the player on Today.
 async function finishOffbeat(page: Page) {
@@ -115,71 +151,145 @@ async function finishFragments(userId: string) {
   }
 }
 
-test("on a phone Today opens on the game left to play, 82% of the row, with the next beside it", async ({ browser }) => {
+test("on a phone Today opens on the game left to play, one card in the row, and the arrows on it go round", async ({ browser }) => {
   await addDay();
   const page = await player(browser, "gca");
-  await expect(place(page, "1 of 2")).toBeVisible();
+  await inFront(page, "1 of 2");
   await expect(offbeat(page).getByRole("link", { name: "Play", exact: true })).toBeInViewport();
-  // The front card is 82% of the row (human, 2026-11-14: "B. Medium, front card 82%"); the next shows beside it.
-  const [slide, row] = await Promise.all([page.getByRole("group", { name: "1 of 2", exact: true }).boundingBox(), carousel(page).boundingBox()]);
-  expect(slide!.width / row!.width).toBeCloseTo(0.82, 2);
-  await expect(fragments(page)).toBeInViewport();
-  await expect(fragments(page)).not.toBeInViewport({ ratio: 0.5 });
+  const [front, row] = await Promise.all([slide(page, "1 of 2").boundingBox(), carousel(page).boundingBox()]);
+  expect(front!.width).toBeCloseTo(row!.width, 0);
+  await expect(fragments(page)).not.toBeInViewport();
+  await expectArrowsOnCard(page, offbeat(page));
+  // The narrowest phone too, on the card with the most under its band.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expectArrowsOnCard(page, offbeat(page));
+  await next(page).click();
+  await inFront(page, "2 of 2");
+  await expectArrowsOnCard(page, fragments(page));
+  await page.setViewportSize(PHONE);
+  // How to play, opened from the card, isn't narrowed with the card's words: it is as wide as the same dialog outside it.
+  await fragments(page).getByRole("button", { name: "How to play", exact: true }).click();
+  const [inCard, outside] = await page.getByRole("dialog").evaluate((el) => {
+    const copy = el.cloneNode(true) as HTMLDialogElement;
+    copy.close();
+    document.body.append(copy);
+    copy.showModal();
+    const widths = [(el as HTMLElement).offsetWidth, copy.offsetWidth];
+    copy.close();
+    copy.remove();
+    return widths;
+  });
+  expect(inCard).toBe(outside);
+  await page.keyboard.press("Escape");
 
   // Offbeat over, Fragments left to play: Fragments is in front, and Offbeat's Result is out of view.
   await finishOffbeat(page);
-  await expect(place(page, "2 of 2")).toBeVisible();
+  await inFront(page, "2 of 2");
   await expect(fragments(page).getByRole("link", { name: "Play", exact: true })).toBeInViewport();
   await expect(offbeat(page).getByRole("link", { name: "Result", exact: true })).not.toBeInViewport();
-  await expect(next(page)).toHaveAttribute("aria-disabled", "true");
+  await expectArrowsOnCard(page, fragments(page));
 
   // The arrows move between the cards, and so does the keyboard on them.
   await previous(page).click();
-  await expect(place(page, "1 of 2")).toBeVisible();
+  await inFront(page, "1 of 2");
   await expect(offbeat(page).getByRole("link", { name: "Result", exact: true })).toBeInViewport();
-  await expect(previous(page)).toHaveAttribute("aria-disabled", "true");
-  await next(page).click();
-  await expect(place(page, "2 of 2")).toBeVisible();
+  await expectArrowsOnCard(page, offbeat(page));
+  // Past an end is the other end.
+  await previous(page).click();
+  await inFront(page, "2 of 2");
   await previous(page).focus();
   await page.keyboard.press("Enter");
-  await expect(place(page, "1 of 2")).toBeVisible();
+  await inFront(page, "1 of 2");
   await next(page).focus();
   await page.keyboard.press("Space");
-  await expect(place(page, "2 of 2")).toBeVisible();
+  await inFront(page, "2 of 2");
   // A swipe is a scroll: the place follows it.
   await carousel(page).locator("> div").last().evaluate((el) => el.scrollTo({ left: 0, behavior: "instant" }));
-  await expect(place(page, "1 of 2")).toBeVisible();
+  await inFront(page, "1 of 2");
 
   // Both over, Offbeat is in front again.
   await finishFragments(await idOf("gca"));
   await page.goto("/");
-  await expect(place(page, "1 of 2")).toBeVisible();
+  await inFront(page, "1 of 2");
+  await next(page).click();
+  await inFront(page, "2 of 2");
+  await expect(fragments(page).getByRole("link", { name: "Result", exact: true })).toBeVisible();
+  await expectArrowsOnCard(page, fragments(page));
 });
 
-test("the two cards sit side by side, with no arrows, once their row is 560px wide; a tablet keeps the carousel", async ({ browser }) => {
+// The human, 2026-12-25: "we should just have one screen and then have like arrows that like do a carousel [...] having one
+// card bigger than the other two doesn't make sense".
+test("in a wider row too one card fills the row, every card is one size, and the arrows bring the others", async ({ browser }) => {
   await addDay();
-  // At 768px the sidebar leaves the row too narrow for two cards (human, 2026-11-14: "Side by side only with room").
-  const tablet = await player(browser, "gcb", TABLET);
-  await expect(place(tablet, "1 of 2")).toBeVisible();
-  await expect(next(tablet)).toBeVisible();
-  const name = await fragments(tablet).getByRole("heading").boundingBox();
-  expect(name!.height).toBeLessThan(60);
-  const page = tablet;
-  await page.setViewportSize(ROOMY);
+  await addTilt();
+  const page = await player(browser, "gcb", ROOMY);
+  const cards = [offbeat(page), fragments(page), tilt(page)];
+  for (const viewport of [ROOMY, DESKTOP]) {
+    await page.setViewportSize(viewport);
+    await inFront(page, "1 of 3");
+    const row = (await carousel(page).boundingBox())!;
+    for (const card of cards) {
+      const [box, first] = [(await card.boundingBox())!, (await cards[0].boundingBox())!];
+      expect(box.width).toBeCloseTo(row.width, 0);
+      expect(box.height).toBeCloseTo(first.height, 0);
+    }
+    for (const [i, card] of cards.entries()) {
+      if (i > 0) await next(page).click();
+      await inFront(page, `${i + 1} of 3`);
+      await expect(card).toBeInViewport({ ratio: 1 });
+      // The page's one main button is the card in front's.
+      await expect(page.locator("a[class*='primary'], button[class*='primary']").filter({ visible: true })).toHaveCount(1);
+      await expect(card.locator("a[class*='primary']")).toHaveText("Play");
+      await expectArrowsOnCard(page, card);
+      for (const other of cards.filter((c) => c !== card)) await expect(other).not.toBeInViewport();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // Two presses in a row are two cards back, though the strip is still gliding at the second.
+    await previous(page).click();
+    await previous(page).click();
+    await inFront(page, "1 of 3");
+    await expect(offbeat(page)).toBeInViewport({ ratio: 1 });
+    // Before the first card is the last, and past the last the first.
+    await previous(page).click();
+    await inFront(page, "3 of 3");
+    await next(page).click();
+    await inFront(page, "1 of 3");
+  }
+  // The last card stays in front through a change of width, too.
+  await next(page).click();
+  await next(page).click();
+  await inFront(page, "3 of 3");
+  await expect(tilt(page)).toBeInViewport({ ratio: 1 });
+  for (const viewport of [PHONE, ROOMY]) {
+    await page.setViewportSize(viewport);
+    await inFront(page, "3 of 3");
+    await expect(tilt(page)).toBeInViewport({ ratio: 1 });
+  }
+  await previous(page).click();
+  await previous(page).click();
   await expect(offbeat(page)).toBeInViewport({ ratio: 1 });
+  // A window made narrower keeps the card in front in front.
+  await next(page).click();
+  await inFront(page, "2 of 3");
   await expect(fragments(page)).toBeInViewport({ ratio: 1 });
-  const [left, right] = await Promise.all([offbeat(page).boundingBox(), fragments(page).boundingBox()]);
-  expect(right!.x).toBeGreaterThan(left!.x + left!.width - 1);
-  expect(right!.y).toBeCloseTo(left!.y, 0);
-  await noArrows(page);
-  // M20 20n-2 (the second look audit's finding 4; answer 78, "560px"): at 1280 x 720 the right column leaves the row
-  // 592px, and the two cards still sit side by side, each with its name on one line.
-  await page.setViewportSize(DESKTOP);
-  await noArrows(page);
-  const [l, r] = await Promise.all([offbeat(page).boundingBox(), fragments(page).boundingBox()]);
-  expect(r!.x).toBeGreaterThan(l!.x + l!.width - 1);
-  expect(r!.y).toBeCloseTo(l!.y, 0);
-  for (const card of [offbeat(page), fragments(page)]) expect((await card.getByRole("heading").boundingBox())!.height).toBeLessThan(60);
+  await page.setViewportSize(PHONE);
+  await inFront(page, "2 of 3");
+  await expect(fragments(page).getByRole("link", { name: "Play", exact: true })).toBeInViewport();
+});
+
+test("signed out, the front page's three tiles are one size at every width", async ({ browser }) => {
+  await addDay();
+  await addTilt();
+  const context = await browser.newContext({ viewport: DESKTOP });
+  contexts.push(context);
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(tilt(page)).toBeVisible();
+  for (const width of [1280, 1100, 800, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const widths = await Promise.all([offbeat(page), fragments(page), tilt(page)].map(async (tile) => (await tile.boundingBox())!.width));
+    for (const other of widths) expect(other, `at ${width}px`).toBeCloseTo(widths[0], 0);
+  }
 });
 
 test("a day with an approved day in only one game shows that card and no arrows", async ({ browser }) => {
@@ -225,9 +335,9 @@ test("Fragments' card has Play before the run, Continue during it, and the score
   await expect(card.getByText(/^better than \d+(\.\d+)?% of players$/)).toBeVisible();
 });
 
-// Inbox #246 (human, 2026-11-17: "you should just have the same content"): side by side, the two cards are one height
+// Inbox #246 (human, 2026-11-17: "you should just have the same content"): the two cards are one height
 // in each state, and a finished Fragments card holds the next-puzzle line a finished Offbeat card does.
-test("side by side the cards are the same height before and after the runs, both with the next-puzzle line once over", async ({ browser }) => {
+test("the cards are the same height before and after the runs, both with the next-puzzle line once over", async ({ browser }) => {
   await addDay();
   const page = await player(browser, "gce", ROOMY);
   const heights = async () => {
@@ -265,7 +375,7 @@ test("each game's card is a white card with its game's band, and once played the
       return color;
     }, name);
   const cardOf = (region: Locator) => region.locator("[class*='banner']").first();
-  const band = (region: Locator) => region.getByRole("heading", { level: 2, name: /^(Offbeat|Fragments)$/ }).locator("..");
+  const band = (region: Locator) => region.getByRole("heading", { level: 2, name: /^(Speed Dial|Fragments)$/ }).locator("..");
   const score = (region: Locator) => region.locator("[class*='score']").first();
   const fill = (el: Locator) => el.evaluate((e) => getComputedStyle(e).backgroundColor);
   // Before playing: white cards, each with its band.
