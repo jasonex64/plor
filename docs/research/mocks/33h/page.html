@@ -43,7 +43,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
 
 /* Biggest Fan */
 .fan{--ground:#f6efe0;background:radial-gradient(circle at 78% 45%,#fffaf0 0,#f6efe0 60%);color:#2a211c;color-scheme:light}
-.fan .ttl{max-width:350px}.fan,.fan button{font-family:"Gochi Hand","Comic Sans MS",cursive;font-weight:400}
+.fan .ttl{max-width:360px}.fan,.fan button{font-family:"Gochi Hand","Comic Sans MS",cursive;font-weight:400}
 .fan .what{font-size:clamp(23px,7.2cqw,27px)}.fan .seats{font-size:22px}
 .fan .go button{font-size:25px;border-radius:16px 13px 18px 12px/13px 17px 12px 16px;background:#2a211c;color:#fffaf0;--lean:-1deg}
 .fan .go .how{background:none;box-shadow:inset 0 0 0 3px #2a211c;color:#2a211c;--lean:1deg}
@@ -51,18 +51,12 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
 .card{left:50%;top:15%;width:31%;aspect-ratio:130/176;margin-left:-15.5%;transform-origin:50% 165%;transform:rotate(var(--t));transition:transform .45s var(--ease)}
 .card>div{position:relative;height:100%;animation:sway 5s ease-in-out infinite alternate;animation-delay:var(--d);will-change:transform}
 .card svg.bg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.card span{position:absolute;left:11%;right:9%;line-height:1}
-.card .a{top:10%;font-size:6.6cqw;white-space:nowrap}
-.card .r{font-family:"Patrick Hand",cursive;font-weight:700;left:9%;right:auto;bottom:7%;font-size:8.5cqw;width:1.35em;height:1.35em;border-radius:52% 48% 50% 50%;background:#fffaf0;display:grid;place-items:center;box-shadow:inset 0 0 0 .5cqw #2a211c}
-.card .r svg{width:.85em;height:.85em}
 @keyframes sway{from{transform:translateY(-1.6%) rotate(-.8deg)}to{transform:translateY(1.6%) rotate(.8deg)}}
 @media(hover:hover){.game:hover .card{transform:rotate(calc(var(--t)*1.16)) translateY(-3%)}}
 .dood{animation:bob 6s ease-in-out infinite alternate;animation-delay:var(--d);will-change:transform}
 .dood svg{display:block;width:100%;height:auto;overflow:visible}
 @keyframes bob{from{transform:translateY(-5%) rotate(-5deg)}to{transform:translateY(5%) rotate(5deg)}}
-.heart{transform-box:fill-box;transform-origin:50% 60%;animation:beat 2.6s ease-in-out infinite}
-@keyframes beat{0%,55%,100%{transform:none}65%{transform:scale(1.1)}75%{transform:scale(.98)}85%{transform:scale(1.06)}}
-.line{stroke-dasharray:1200;animation:draw 1.3s var(--ease) both .2s}@keyframes draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+.wax{filter:url(#wax)}
 
 /* Planted */
 .news{--paper:#efe7d3;--k:#1c1a16;--red:#d3202f;--marker:#ffe14d;color:#fff;color-scheme:light;background:linear-gradient(#ffffff16 1px,#0000 1px),linear-gradient(90deg,#ffffff16 1px,#0000 1px),radial-gradient(circle at 72% 40%,#2a8270,#1f6a59 65%);background-size:24px 24px,24px 24px,auto}
@@ -74,10 +68,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
 .news .go .how{background:var(--paper);color:var(--k);transform:rotate(1deg)}
 .news :focus-visible{outline-color:var(--marker)}
 .clip{left:18%;top:2%;width:64%;height:88%;background:var(--paper);color:var(--k);padding:3.2cqw 3.6cqw;transform:rotate(-2.5deg);box-shadow:0 1.2cqw 0 #0003;clip-path:polygon(0 1%,18% 0,40% 1.4%,63% 0,82% 1.2%,100% 0,99.4% 34%,100% 66%,99% 100%,71% 98.8%,44% 100%,21% 98.6%,0 100%,.8% 60%)}
-.clip h3{margin:0;font:400 6.5cqw/1.04 "Abril Fatface",Georgia,serif}
-.clip p{margin:2.2cqw 0 0;border-top:.5cqw double var(--k);padding-top:1.8cqw;font:600 3.35cqw/1.35 Bitter,serif;columns:2;column-gap:3cqw}
-.strip{left:6%;top:59%;width:88%;height:15%;background:#fffdf6;color:var(--k);transform:rotate(1.6deg);box-shadow:0 .8cqw 0 #0003;font-size:4.5cqw;display:flex;align-items:center;justify-content:center;white-space:pre;border-left:2.4cqw solid var(--marker)}
-.strip em{font-style:normal;position:relative}.strip em svg{position:absolute;left:-10%;top:-55%;width:125%;height:200%;overflow:visible}
+.clip svg{display:block;width:100%}
+.strip{left:6%;top:60%;width:88%;height:19%;background:#fffdf6;transform:rotate(1.6deg);box-shadow:0 .8cqw 0 #0003;border-left:2.4cqw solid var(--marker)}.strip svg{display:block;width:100%;height:100%;overflow:visible}
+.sprout{left:60%;top:41%;width:15%;overflow:visible;transform-origin:50% 100%;animation:grow 6s var(--ease) infinite}@keyframes grow{0%,8%{transform:scale(0)}24%{transform:scale(1.08)}30%,94%{transform:rotate(-3deg)}60%{transform:rotate(4deg)}100%{transform:scale(0)}}
 .ring{stroke-dasharray:100;animation:ring 6s var(--ease) infinite}@keyframes ring{0%,30%{stroke-dashoffset:100}42%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
 .tape{background:#ffe98cd9;width:13%;height:6%}
 .who{will-change:transform;transform-origin:50% 100%}.who img{display:block;width:100%}
@@ -117,25 +110,26 @@ dialog[open]{animation:up .32s var(--ease)}@keyframes up{from{opacity:0;transfor
 
 <section class="game fan" aria-label="Biggest Fan"><div class="in"><div class="left">
 <h2 class="ttl">{{biggest-fan.svg}}</h2><p class="what">Guess each other's favorites.</p>
-<p class="seats">{{seats}} 3 to 8 players</p>
+<p class="seats">{{seats}} <span aria-label="3 to 8 players">3 to 8</span></p>
 <div class="go"><button>Play</button><button class="how" data-how="fan">How to play</button></div></div>
 <div class="art" id="fanart" aria-hidden="true"></div></div></section>
 
 <section class="game news" aria-label="Planted"><div class="in"><div class="left">
 <h2 class="ttl ransom" id="ransom" aria-label="Planted"></h2><p class="what">Sneak a code word into the news.</p>
-<p class="seats">{{seats}} 4 to 8 players</p>
+<p class="seats">{{seats}} <span aria-label="4 to 8 players">4 to 8</span></p>
 <div class="go"><button>Play</button><button class="how" data-how="news">How to play</button></div></div>
 <div class="art" aria-hidden="true">
-<div class="clip"><h3>Record pumpkin stuns harvest fair</h3><p>The harvest fair drew its biggest crowd in years. Two thousand came before lunch.</p></div>
-<div class="strip">Judges blamed a rogue <em>trombone<svg viewBox="0 0 100 50" preserveAspectRatio="none"><path class="ring" pathLength="100" d="M18 12C50 1 97 6 96 25C95 45 50 49 24 45C1 40 0 20 30 9C45 4 60 4 74 8" fill="none" stroke="#d3202f" stroke-width="3.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></em>.</div>
-<div class="tape" style="left:9%;top:56%;transform:rotate(-7deg)"></div><div class="tape" style="left:78%;top:57%;transform:rotate(6deg)"></div>
+<div class="clip"><svg viewBox="0 0 300 270" fill="none"><path d="M4 16H178M4 44H128" stroke="#1c1a16" stroke-width="20"/><path d="M0 66H292M0 71H292" stroke="#1c1a16" stroke-width="2"/><g transform="translate(-168 0)"><rect x="172" y="84" width="118" height="82" fill="#cfc4a6"/><path d="M172 148H290V166H172Z" fill="#8d8468"/><g stroke="#1c1a16" stroke-width="4"><path d="M231 156C196 158 186 142 192 122C197 104 215 102 231 106C247 102 265 104 270 122C276 142 266 158 231 156Z" fill="#fffdf6"/><path d="M231 106C218 116 218 148 231 156C244 148 244 116 231 106M210 108C200 122 202 144 212 154M252 108C262 122 260 144 250 154"/><path d="M231 106C230 98 234 92 242 91" stroke-width="7" stroke-linecap="round"/></g></g><path d="M136 90H290M136 106H274M136 122H290M136 138H282M136 154H250M4 226H290M4 242H270M4 258H180" stroke="#5c564a" stroke-width="6" opacity=".45"/></svg></div>
+<div class="strip"><svg viewBox="0 0 420 60" fill="none"><path d="M26 32H74M88 32H120M134 32H196M210 32H234M362 32H398" stroke="#1c1a16" stroke-width="8"/><path d="M252 13L343 9L346 50L250 53Z" fill="#d3202f"/><path d="M268 32Q276 22 284 32T300 32T316 32T330 30" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path class="ring" pathLength="100" d="M262 2C310 -9 366 2 364 30C362 60 300 66 258 58C222 50 226 8 276 -2C300 -7 324 -5 344 0" stroke="#d3202f" stroke-width="5" stroke-linecap="round"/></svg></div>
+<svg class="sprout" viewBox="0 0 80 90" fill="none" stroke="#1c1a16" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M40 88C42 66 36 56 40 38" stroke-width="13"/><path d="M40 88C42 66 36 56 40 38" stroke="#7cc36a" stroke-width="5"/><path d="M39 44C14 46 4 30 6 12C28 10 42 22 39 44Z" fill="#7cc36a"/><path d="M41 38C40 16 54 4 74 6C78 26 64 40 41 38Z" fill="#a5dc7c"/><path d="M16 21L32 36M65 15L48 31" stroke-width="3.5"/></svg>
+<div class="tape" style="left:9%;top:57%;transform:rotate(-7deg)"></div><div class="tape" style="left:80%;top:59%;transform:rotate(6deg)"></div>
 <div class="who hop" style="left:-3%;top:12%;width:21%"><img src="planted/ink.webp" alt=""></div>
 <div class="who gulp" style="left:82%;top:3%;width:21%"><img src="planted/notepad.webp" alt=""></div>
 <div class="who" style="left:67%;top:75%;width:14%;transform:rotate(8deg)"><img src="planted/prop-stamp.webp" alt=""></div>
 <div class="who hop" style="left:22%;top:75%;width:26%;animation-duration:2.1s;transform-origin:50% 50%"><img src="planted/prop-scissors.webp" alt="" style="rotate:80deg;width:62%"></div>
 </div></div></section>
 
-<section class="next" aria-label="Overthrown's title">{{overthrown.svg}}<p>Overthrown's title, for when it goes live. It isn't on the page yet.</p></section>
+<section class="next" aria-label="Overthrown's title">{{overthrown.svg}}<p>Just the title. It isn't on the page yet.</p></section>
 </main>
 <dialog id="how" aria-labelledby="ht"><div class="top"><h2 id="ht">How to play</h2><button class="x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="slides" aria-live="polite"></div><div class="nav"><button class="prev">Previous</button><span class="dots"></span><button class="nxt">Next</button></div></dialog>
 <script>{
@@ -152,13 +146,22 @@ const FROWN='<path d="M4 4L20 20M20 4L4 20" stroke="#b8322a" stroke-width="4.5" 
 const HEART='M12 21C3 14 1 9 3 5.5C6 1 11 3 12 7C13 3 18 1 21 5.5C23 9 21 14 12 21Z',STAR='M50 5L62 37L96 39L69 60L79 94L50 74L21 95L31 60L4 40L38 37Z';
 const dood=(l,t,w,d,vb,s)=>`<div class="dood" style="left:${l}%;top:${t}%;width:${w}%;--d:${d}s"><svg viewBox="${vb}" fill="none" stroke-linecap="round" stroke-linejoin="round"><g filter="url(#wax)">${s}</g></svg></div>`;
 const face=(c,mouth,hair)=>`<circle cx="50" cy="52" r="40" fill="${C[c][0]}" stroke="${C[c][1]}" stroke-width="6"/>${hair}<g stroke="${INK}" stroke-width="6"><path d="M36 44v5M64 43v5"/><path d="${mouth}"/></g>`;
-const cards=[['y','Naps','1'],['p','Rain','2'],['b','Cake','4'],['o','Mold','x'],['g','Pickles','1']];
+const wavy=(x,y,w,n=5)=>{let d=`M${x} ${y}`;for(let i=0;i<n;i++)d+=`q${w/n/2} ${i%2?7:-7} ${w/n} 0`;return`<path d="${d}"/>`};
+// What a player might have answered, as they would doodle it: 100 by 100, in ink.
+const D={pizza:'<path d="M14 26Q50 6 86 26L50 92Z"/><path d="M20 36Q50 20 80 36"/><circle cx="44" cy="48" r="6"/><circle cx="60" cy="52" r="6"/><circle cx="50" cy="68" r="5"/>',
+cat:'<path d="M20 44L18 12L38 28Q50 24 62 28L82 12L80 44Q88 84 50 86Q12 84 20 44Z"/><path d="M38 50v6M62 50v6M46 64l4 4 4-4M50 68v5M8 58l16 3M8 72l16-3M92 58l-16 3M92 72l-16-3"/>',
+rain:'<path d="M26 56Q6 54 12 38Q18 26 32 30Q40 10 60 18Q72 22 72 34Q92 32 90 48Q88 58 74 56Z"/><path d="M30 68l-5 16M50 68l-5 18M70 68l-5 16"/>',
+sock:'<path d="M36 10L68 12L66 52Q66 62 56 68L34 84Q20 92 12 80Q8 70 20 62L38 50Z"/><path d="M36 24L68 26M80 30q8 6 0 12t0 12M92 34q6 5 0 10"/>',
+cone:'<path d="M28 48L50 94L72 48"/><path d="M24 48Q14 34 30 28Q34 8 54 12Q70 14 70 30Q86 34 76 48Z"/><path d="M36 50L56 80M64 50L44 80"/>'};
+const HATE='<path d="M4 4L20 20M20 4L4 20" stroke="#b8322a" stroke-width="5"/>',LOVE=`<path d="${HEART}" fill="#fffaf0" stroke="${INK}" stroke-width="2.4"/>`;
+const ans=(c,s,d,mark)=>wax(130,176,c,s)+`<g fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" filter="url(#wax)"><g stroke-width="4.5">${wavy(16,20,52)}</g><g transform="translate(15 38) scale(.72)" stroke-width="6.6">${D[d]}</g><g stroke-width="4.5" opacity=".75">${wavy(16,126,60)}${wavy(16,144,38,3)}</g>${mark?`<g transform="translate(86 134) scale(1.35)">${mark}</g>`:''}</g>`;
+const cards=[['y','pizza',LOVE],['p','cat',LOVE],['b','rain'],['o','sock',HATE],['g','cone',LOVE]];
 $('#fanart').innerHTML=
  dood(1,3,15,-1,'0 0 100 100',`<path d="${STAR}" fill="${C.y[0]}" stroke="${C.y[1]}" stroke-width="6"/>`)+
  dood(86,2,11,-3,'0 0 24 24',`<path d="${HEART}" fill="${C.r[0]}" stroke="${C.r[1]}" stroke-width="1.6"/>`)+
  dood(30,0,17,-2,'0 0 120 40',`<path d="M4 26C14 2 22 2 24 20S34 40 44 18S60 2 62 22S76 36 84 18S104 6 114 20" stroke="${C.b[1]}" stroke-width="6"/>`)+
  dood(66,1,8,-5,'0 0 100 100',`<path d="${STAR}" stroke="${C.v[1]}" stroke-width="9"/>`)+
- cards.map(([c,a,r],i)=>`<div class="card" style="--t:${(i-2)*17}deg;--d:${-i*1.1}s"><div><svg class="bg" viewBox="0 0 130 176">${wax(130,176,c,i+5)}</svg><span class="a">${a}</span><span class="r">${r==='x'?`<svg viewBox="0 0 24 24">${FROWN}</svg>`:r}</span></div></div>`).join('')+
+ cards.map(([c,d,m],i)=>`<div class="card" style="--t:${(i-2)*17}deg;--d:${-i*1.1}s"><div><svg class="bg" viewBox="0 0 130 176">${ans(c,i+5,d,m)}</svg></div></div>`).join('')+
  dood(-1,71,18,-2,'0 0 100 100',face('v','M34 64Q50 82 66 63',`<path d="M22 24Q30 2 40 16Q48 -2 56 14Q68 0 76 24" stroke="${C.v[1]}" stroke-width="7"/>`))+
  dood(83,71,18,-4,'0 0 100 100',face('r','M40 70Q50 58 62 70',`<path d="M12 34Q50 0 88 34M50 14V2" stroke="${C.r[1]}" stroke-width="7"/>`));
 
@@ -167,24 +170,26 @@ $('#ransom').innerHTML=[..."PLANTED"].map((ch,i)=>{const k=[1,1,4,0,3,5,2][i];re
 
 // The slides' pictures, 480 by 230.
 const T=(x,y,s,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`,mid='text-anchor="middle"';
-const card=(x,y,rot,c,txt,rank,s,k=1)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">${wax(92,124,c,s,11)}${T(46,50,21,txt,mid+` fill="${INK}"`)}${rank?`<circle cx="46" cy="90" r="19" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>${rank==='x'?`<g transform="translate(34 78)">${FROWN}</g>`:T(46,99,27,rank,mid+` fill="${INK}" font-family="'Patrick Hand',cursive" font-weight="700"`)}`:''}</g>`;
+const card=(x,y,rot,c,d,rank,s,k=1)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">${wax(92,124,c,s,11)}<g transform="translate(17 10) scale(.58)" fill="none" stroke="${INK}" stroke-width="7">${D[d]}</g>${rank?`<circle cx="46" cy="95" r="19" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>${rank==='x'?`<g transform="translate(34 83)">${HATE}</g>`:T(46,104,27,rank,mid+` fill="${INK}" font-family="'Patrick Hand',cursive" font-weight="700"`)}`:`<g fill="none" stroke="${INK}" stroke-width="4">${wavy(16,90,58)}${wavy(16,106,38,3)}</g>`}</g>`;
 const svg=(ff,s)=>`<svg viewBox="0 0 480 230" aria-hidden="true" font-family="${ff}" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
 const G=s=>svg("'Gochi Hand',cursive",s),N=s=>svg("'Special Elite',monospace",s);
-const row=(y,n,t)=>`${T(140,y,25,n,`fill="#8f231c" font-weight="700" font-family="'Patrick Hand',cursive"`)}${T(170,y,25,t,`fill="${INK}"`)}`;
+const row=(y,n,w)=>`${T(140,y+7,25,n,`fill="#8f231c" font-weight="700" font-family="'Patrick Hand',cursive"`)}<g fill="none" stroke="${INK}" stroke-width="5">${wavy(172,y,w,7)}</g>`;
+const word=(x,y,r,t=1)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect y="4" width="400" height="44" fill="#0003"/><rect width="400" height="44" fill="#fffdf6"/><rect width="10" height="44" fill="#ffe14d"/><path d="M30 24H84M98 24H136M150 24H214M344 24H380" stroke="#1c1a16" stroke-width="7" stroke-linecap="butt"/>${T(280,31,27,'pickle',mid+` fill="${t?'#d3202f':'#1c1a16'}"`)}`;
 const paper=(x,y,w,h,r,s='')=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect y="5" width="${w}" height="${h}" fill="#0003"/><rect width="${w}" height="${h}" fill="#efe7d3"/>${s}</g>`;
 const strip=(x,y,w,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect y="4" width="${w}" height="38" fill="#0003"/><rect width="${w}" height="38" fill="#fffdf6"/><rect width="9" height="38" fill="#ffe14d"/>${s}</g>`;
 const lines=(w,ys)=>ys.map(y=>`<path d="M16 ${y}H${w-16}" stroke="#5c564a" stroke-width="4" opacity=".45"/>`).join('');
 const img=(n,x,y,w)=>`<image href="planted/${n}.webp" x="${x}" y="${y}" width="${w}" height="${w*2}" preserveAspectRatio="xMidYMin meet"/>`;
+const leaf=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="#1c1a16" stroke-width="4" stroke-linejoin="round"><path d="M0 0C2 -20 -4 -30 0 -46" stroke-width="10"/><path d="M0 0C2 -20 -4 -30 0 -46" stroke="#7cc36a" stroke-width="4"/><path d="M0 -40C-22 -38 -32 -52 -30 -68C-10 -70 2 -58 0 -40Z" fill="#7cc36a"/><path d="M0 -46C0 -66 12 -76 30 -74C34 -56 20 -44 0 -46Z" fill="#a5dc7c"/></g>`;
 const HOW={fan:[
- [G(`<g transform="translate(112 6)">${wax(256,214,'b',3,16)}</g>`+T(240,42,27,'Snacks',mid+` fill="${INK}"`)+row(74,1,'Pickles')+row(100,2,'Popcorn')+row(126,3,'Mango')+row(152,4,'Toast')+row(178,5,'Peanuts')+`<g transform="translate(134 184)">${FROWN}</g>`+T(170,206,25,'Licorice',`fill="${INK}"`)),'Rank your top five, plus one thing you hate.'],
- [G(card(66,60,-20,'y','Rain')+card(134,34,-10,'p','Pickles')+card(204,26,0,'o','Naps')+card(276,34,10,'g','Dishes')+card(340,58,20,'v','Mango')),"Everyone's answers get shuffled and dealt out."],
- [G(card(62,64,-7,'y','Rain','3',5)+card(178,22,2,'p','Pickles','1',8,1.32)+card(330,64,8,'g','Dishes','x',11)+`<g transform="translate(300 4) scale(.5)"><path d="${STAR}" fill="${C.y[0]}" stroke="${C.y[1]}" stroke-width="7"/></g>`),'Play the card its writer likes most. Best rank wins.'],
- [G([['g','1'],['b','2'],['y','4'],['r','x']].map(([c,r],i)=>card(34+i*106,48+i*8,[-2,1,-1,3][i],c,['Naps','Toast','Rain','Dishes'][i],r,i+20)).join('')+`<path d="M40 24C150 6 320 8 430 34M414 20L432 35L410 44" fill="none" stroke="${INK}" stroke-width="5"/>`),'Final round: stack from loved to hated. One slip and it falls.']],
+ [G(`<g transform="translate(112 6)">${wax(256,214,'b',3,16)}</g>`+[[34,1,120],[68,2,90],[102,3,140],[136,4,76],[170,5,108]].map(a=>row(...a)).join('')+`<g transform="translate(134 190)">${HATE}</g><g fill="none" stroke="${INK}" stroke-width="5">${wavy(172,203,100,6)}</g>`),'Rank your top five, plus one thing you hate.'],
+ [G(card(66,60,-20,'y','rain')+card(134,34,-10,'p','cat')+card(204,26,0,'o','pizza')+card(276,34,10,'g','sock')+card(340,58,20,'v','cone')),'Every answer gets shuffled and dealt.'],
+ [G(card(62,64,-7,'y','rain',3,5)+card(178,22,2,'p','cat',1,8,1.32)+card(330,64,8,'g','sock','x',11)+`<g transform="translate(300 4) scale(.5)"><path d="${STAR}" fill="${C.y[0]}" stroke="${C.y[1]}" stroke-width="7"/></g>`),'Play the card its writer likes most.'],
+ [G([['g','pizza',1],['b','cat',2],['y','rain',4],['r','sock','x']].map(([c,d,r],i)=>card(34+i*106,48+i*8,[-2,1,-1,3][i],c,d,r,i+20)).join('')+`<path d="M40 24C150 6 320 8 430 34M414 20L432 35L410 44" fill="none" stroke="${INK}" stroke-width="5"/>`),'Last round: stack them from loved to hated.']],
 news:[
- [N(img('ink',50,34,120)+`<g transform="translate(200 62) rotate(-3)"><rect y="6" width="230" height="104" fill="#0003"/><rect width="230" height="104" fill="#ffe14d"/>${T(115,38,20,'your word',mid+' fill="#1c1a16"')}${T(115,82,38,'trombone',mid+' fill="#d3202f"')}</g>`),'You get a secret code word.'],
- [N(paper(70,14,320,200,-1.5,T(16,38,23,'Record pumpkin stuns fair','font-family="\'Abril Fatface\',serif" fill="#1c1a16"')+lines(320,[60,76,150,166,182]))+strip(40,92,380,1.5,T(26,26,20,'Judges blamed a rogue trombone.','fill="#1c1a16"'))+img('prop-pencil',392,120,80)),'Hide it in one sentence of a news story.'],
- [N(paper(60,20,360,186,1,lines(360,[24,40,56,132,148,164]))+strip(40,82,400,-1,T(30,26,20,'Judges blamed a rogue trombone.','fill="#1c1a16"')+'<ellipse cx="343" cy="19" rx="58" ry="24" fill="none" stroke="#d3202f" stroke-width="4.5" transform="rotate(-3 343 19)"/>')+img('prop-lens',360,112,96)),"Read the others' stories. Tap the word you think was planted."],
- [N(['hat','pudding','trombone'].map((w,i)=>`<g transform="translate(${34+i*142} ${84-i*22}) rotate(${[-3,2,-2][i]})"><rect y="5" width="128" height="${80+i*22}" fill="#0003"/><rect width="128" height="${80+i*22}" fill="${['#efe7d3','#bfe0ee','#ffe14d'][i]}"/>${T(64,32,20,w,mid+' fill="#1c1a16"')}${T(64,76+i*14,40+i*8,'+'+(i+1),mid+' fill="#d3202f" font-family="Anton,sans-serif"')}</g>`).join('')),'Score for every reader you fool. Weirder words pay more.']]};
+ [N(img('ink',50,34,120)+`<g transform="translate(200 66) rotate(-3)"><rect y="6" width="230" height="92" fill="#0003"/><rect width="230" height="92" fill="#ffe14d"/>${T(115,60,46,'pickle',mid+' fill="#d3202f"')}</g>`),'You get a secret word.'],
+ [N(paper(70,14,330,200,-1.5,'<path d="M16 32H210" stroke="#1c1a16" stroke-width="18"/>'+lines(330,[58,74,150,166,182]))+word(36,92,1.5)+'</g>'+img('prop-pencil',400,124,76)),'Sneak it into a news story.'],
+ [N(paper(60,20,360,186,1,lines(360,[24,40,56,132,148,164]))+word(36,82,-1,0)+'<ellipse cx="280" cy="22" rx="58" ry="27" fill="none" stroke="#d3202f" stroke-width="5" transform="rotate(-3 280 22)"/></g>'+img('prop-lens',350,116,92)),"Spot everyone else's."],
+ [N([1,2,3].map((n,i)=>`${leaf(98+i*142,[136,122,108][i],.8+i*.32)}<g transform="translate(${36+i*142} ${[134,120,106][i]}) rotate(${[-2,1,-1][i]})"><rect y="5" width="124" height="${70+i*14}" fill="#0003"/><rect width="124" height="${70+i*14}" fill="${['#efe7d3','#bfe0ee','#ffe14d'][i]}"/>${T(62,50+i*10,40+i*7,'+'+n,mid+' fill="#d3202f" font-family="Anton,sans-serif"')}</g>`).join('')),'Weirder words pay more.']]};
 const dlg=$('#how');let at=0,n=0;
 const show=(i,dir=1)=>{at=i;dlg.style.setProperty('--from',dir*28+'px');dlg.querySelectorAll('.slide').forEach((e,k)=>e.hidden=k!==at);dlg.querySelectorAll('.dots i').forEach((e,k)=>e.className=k===at?'on':'');$('.prev').setAttribute('aria-disabled',at===0);$('.nxt').textContent=at===n-1?'Close':'Next'};
 document.querySelectorAll('[data-how]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.how;n=HOW[k].length;dlg.className=k;$('#slides').innerHTML=HOW[k].map(([p,t],i)=>`<div class="slide" role="group" aria-label="${i+1} of ${n}">${p}<p>${t}</p></div>`).join('');$('.dots').innerHTML='<i></i>'.repeat(n);show(0);dlg.showModal()}));
