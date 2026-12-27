@@ -1,6 +1,6 @@
 # M33 33h — The Live page: a row a game, and titles drawn by hand
 
-**Status:** in review: the mock's second version (`docs/research/mocks/33h/`). Waits on the human: a look at it, and the word to build. No app code yet. No migration.
+**Status:** in review: the mock's third version (`docs/research/mocks/33h/`). Waits on the human: a look at it, and the word to build. No app code yet. No migration.
 
 ## Goal
 Each live game sells itself in a whole row of the Live page, under a title drawn for it, and says how it is played before anyone makes a room.
@@ -17,6 +17,8 @@ Each live game sells itself in a whole row of the Live page, under a title drawn
 
 - The human, of the first mock, 2026-12-26: "i dindt need the font from overthrown to look like peak, just the idea of having the motifs. please redraw that but the other two look okay but i would try not to have too much text as it distracts from the visuals of the thing. like for biggest fan, the cards shouldnt have words on them maybe it can have some scribbles/etc. idk how ur gonna do it for planted though. also im not the biggest fan (hah get it) of the font used for the first card because its really blocky compared to the actual text/look of the game. good start though"
 
+- The human, of the second mock, 2026-12-26: "the first one looks too close to just like a normal font u can get. otherwise it looks good, except the plant motif in the second card isnt integrated seamlessly enough it kind of sticks out in an odd way. either make it a bigger part of the card or more subtle. overthrown looks okay except im not sure if it will blend well considering the actual art style of the game now that i think about it"
+
 ## Readings Claude chose
 1. "favorite things" is Biggest Fan, which was called Favorites.
 2. Planted keeps its cut-out letters: the human asked for those (2026-12-25), and they are not one font.
@@ -26,9 +28,9 @@ Each live game sells itself in a whole row of the Live page, under a title drawn
 ## The design
 - **Room code:** one line on the page's own ground: the label, four boxes, Join.
 - **A row:** the title, one line, the player count, Play and How to play on the left, the game's scene on the right; on a phone the scene comes under the title.
-- **Biggest Fan:** "Biggest" is written in crayon and FAN is big letters coloured in with it; a star dots the i, a heart is the hole of the A, and a crayon is still drawing the line under it. Scene: a fan of cards with doodles and scribbles, two crayon faces, stars and hearts.
-- **Planted:** a clipping whose print is only bars and lines, a pasted strip with one red word circled, and a sprout growing out of it; the ink bottle watches and the notepad sweats.
-- **Overthrown:** storybook letters on an arch, cel-shaded as the arena is; a crown tipping over is the W, and someone hides in the first O, eyes moving.
+- **Biggest Fan:** no letter is set or repeats a shape. The B's bowls are a heart, a star dots the i, the F is a crayon with the two arms it has drawn, the A is a star and the N is one scribble. Scene: a fan of cards with doodles and scribbles, two crayon faces, stars and hearts.
+- **Planted:** a clipping whose print is only bars and lines and a pasted strip with one red word. A vine climbs out of that word, up the clipping and over its top to a flower, in the characters' ink line; the ink bottle watches and the notepad sweats.
+- **Overthrown:** fat round blocks with one ink line, a lit cream face and a wooden side, as its arena and platform are drawn (`docs/research/mocks/47a`, branch `claude/project-thread-rhd4ax`). The arena's own crown is the W, knocked askew, and a dot-eyed purple cat hides in the first O. Checked on that mock's lobby.
 - **No words in a picture:** a row's words are its title, one line and its buttons.
 - The titles are shapes, written by `titles.py`; no font is added to the app.
 

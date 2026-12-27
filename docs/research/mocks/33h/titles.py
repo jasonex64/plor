@@ -2,11 +2,11 @@
 
 python3 docs/research/mocks/33h/titles.py   writes biggest-fan.svg and overthrown.svg beside this file.
 Needs shapely 2 (pip install shapely). The same input always gives the same files: every wobble is seeded.
-Each title is drawn the way its own game is: Biggest Fan in crayon, Overthrown as a storybook kingdom's sign.
+Each title is drawn the way its own game is: Biggest Fan in crayon, Overthrown as its arena is built.
 """
 import math, random
 from pathlib import Path
-from shapely import affinity, segmentize, transform
+from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -64,17 +64,6 @@ def stroke(pts, w, colour, seed=0, cls="", again=True):
     return out + (f'<path d="{curve(pts, 2.2, seed + 50)}" stroke="{colour}" stroke-width="{w * 0.45:.1f}" opacity=".55"/>' if again else "")
 
 
-# Each letter's strokes; a small letter's body stands from y 34 to 74, a tall one starts near 4.
-HAND = {
-    "B": ([[(6, 8), (8, 40), (7, 75)], [(4, 10), (28, 4), (42, 14), (36, 30), (12, 38)], [(12, 38), (42, 40), (50, 56), (36, 73), (6, 75)]], 56),
-    "i": ([[(7, 38), (8, 56), (9, 74)]], 20),
-    "g": ([[(38, 40), (22, 33), (7, 44), (8, 62), (22, 69), (37, 58), (39, 40)], [(39, 38), (41, 66), (37, 92), (20, 99), (6, 90)]], 48),
-    "e": ([[(8, 54), (36, 50), (35, 37), (21, 32), (7, 45), (8, 64), (22, 75), (39, 67)]], 45),
-    "s": ([[(35, 39), (22, 32), (9, 40), (16, 51), (31, 57), (33, 69), (18, 76), (5, 69)]], 41),
-    "t": ([[(17, 10), (17, 45), (19, 68), (31, 74)], [(2, 35), (18, 33), (34, 31)]], 34),
-}
-
-
 def coloured_in(shape, colour, seed, gap=6.4, angle=-52):
     """The scribble that fills a letter: one zigzag from edge to edge, straying over the line now and then."""
     rand = random.Random(seed)
@@ -103,144 +92,156 @@ def coloured_in(shape, colour, seed, gap=6.4, angle=-52):
     return f'<path d="{out}" stroke="{colour}" stroke-width="{gap * 1.12:.1f}"/>'
 
 
+def sketch(pts, w, colour, seed):
+    """A line drawn the way a hand presses a crayon: three loose passes that part and meet again."""
+    return "".join(f'<path d="{curve(pts, stray, seed + n)}" stroke="{colour}" stroke-width="{w * part:.1f}"/>' for n, (stray, part) in enumerate([(0.6, 0.72), (2.6, 0.5), (3.4, 0.34)]))
+
+
+def star(cx, cy, r, turn=0.0, inner=0.47):
+    return Polygon([(cx + q * math.sin(t * math.pi / 5 + turn), cy - q * math.cos(t * math.pi / 5 + turn)) for t in range(10) for q in [r if t % 2 == 0 else r * inner]])
+
+
+def filled(shape, colour, seed, w=6.0, gap=6.4, angle=-52, hole=None):
+    """A shape coloured in and gone round, in one crayon and the ink."""
+    body = shape.difference(hole.buffer(4)) if hole else shape
+    out = f'<path d="{closed(shape, 6, 0.6, seed)}" fill="#fffaf0"/>' + coloured_in(body.buffer(-2), WAX[colour][0], seed, gap, angle)
+    return out + f'<path d="{closed(shape, 7, 1.0, seed + 1)}" stroke="{INK}" stroke-width="{w}"/><path d="{closed(shape, 7, 2.6, seed + 2)}" stroke="{INK}" stroke-width="{w * .4:.1f}" opacity=".55"/>'
+
+
 def biggest_fan():
-    out, x = ['<g class="wax" fill="none" stroke-linecap="round" stroke-linejoin="round">'], 16
-    turns, ups = [-4, 3, -3, 4, 2, -3, 5], [0, 3, -2, 3, 0, 2, -2]
-    k = 1.06
-    for i, ch in enumerate("Biggest"):
-        strokes, w = HAND[ch]
-        a = math.radians(turns[i])
-        put = lambda p: (x + k * (p[0] * math.cos(a) - (p[1] - 40) * math.sin(a)), 6 + ups[i] + k * (40 + p[0] * math.sin(a) + (p[1] - 40) * math.cos(a)))
-        for j, s in enumerate(strokes):
-            out.append(stroke([put(p) for p in s], 10.5, INK, i * 9 + j))
-        if ch == "i":  # its dot is a star
-            cx, cy = put((8, 16))
-            star = Polygon([(cx + r * math.sin(t * math.pi / 5 + 0.15), cy - r * math.cos(t * math.pi / 5 + 0.15)) for t in range(10) for r in [13 if t % 2 == 0 else 6]])
-            out.append(f'<path class="star" d="{closed(star.buffer(1.5), 2.5)}" fill="{WAX["yellow"][0]}" stroke="{WAX["yellow"][1]}" stroke-width="3.5"/>')
-        x += (w + 5) * k
-    right = x
-    top, h = 110, 118
-    half = 17
-    fat = lambda *lines: unary_union([LineString(l).buffer(half) for l in lines])
-    F = fat([(20, 20), (24, 60), (20, 102)], [(20, 20), (50, 21), (80, 16)], [(22, 62), (66, 59)])
-    A = Polygon([(56, 10), (12, 104), (104, 102)]).buffer(16).difference(Polygon([(42, 124), (58, 100), (76, 124)]).buffer(4))
-    hole = heart(58, 66, 40)
-    N = fat([(20, 104), (22, 60), (18, 18)], [(18, 18), (52, 64), (84, 104)], [(84, 104), (86, 60), (82, 16)])
-    x = 12
-    for i, (shape, colour, w) in enumerate([(F, "blue", 96), (A, "red", 118), (N, "yellow", 104)]):
-        g = affinity.translate(affinity.rotate(shape, [-4, 0, 4][i], origin=(50, 60)), x, top + [2, 0, 3][i])
-        wax, edge = WAX[colour]
-        body = g
-        if i == 1:
-            hl = affinity.translate(hole, x, top)
-            body = g.difference(hl.buffer(5))
-        out.append(f'<path d="{closed(g, 7, 0.6, i)}" fill="#fffaf0"/>')
-        out.append(coloured_in(body.buffer(-2), wax, 70 + i))
-        out.append(f'<path d="{closed(g, 8, 1.1, 10 + i)}" stroke="{INK}" stroke-width="7"/><path d="{closed(g, 8, 2.4, 20 + i)}" stroke="{INK}" stroke-width="2.6" opacity=".5"/>')
-        if i == 1:
-            out.append(f'<g class="heart"><path d="{closed(hl, 5, 0.6, 5)}" fill="#fffaf0" stroke="{INK}" stroke-width="5.5"/></g>')
-        x += w + 6
-    end = x + 6
-    y = top + h + 32
-    # The line under it, still being drawn by the crayon at its end.
-    out.append(stroke([(14, y + 2), (90, y - 5), (180, y - 1), (268, y - 8), (300, y - 4), (220, y + 5), (130, y + 9), (200, y + 13), (296, y + 9)], 7, WAX["blue"][1], 90, "line", False))
-    cx, cy = 298, y + 7
-    turn = f'<g class="crayon" transform="rotate(74 {cx} {cy})">'
-    wax, edge = WAX["blue"]
-    out.append(turn + f'<path d="M{cx - 4} {cy}L{cx - 11} {cy - 20}H{cx + 11}L{cx + 4} {cy}Z" fill="{edge}" stroke="{INK}" stroke-width="4"/><path d="M{cx - 13} {cy - 21}H{cx + 13}V{cy - 82}H{cx - 13}Z" fill="{wax}" stroke="{INK}" stroke-width="4.5"/><path d="M{cx - 12} {cy - 32}H{cx + 12}M{cx - 12} {cy - 71}H{cx + 12}" stroke="{edge}" stroke-width="4.5"/></g>')
+    out = ['<g class="wax" fill="none" stroke-linecap="round" stroke-linejoin="round">']
+    # B: a post, and a heart lying on its side for its two bowls.
+    lying = affinity.rotate(heart(0, 0, 96), 90, origin=(0, 0))
+    lying = affinity.translate(affinity.scale(lying, 0.94, 1.12, origin=(0, 0)), 54, 62)
+    out.append(f'<g class="heart">{filled(lying, "red", 11)}</g>')
+    out.append(sketch([(20, 116), (24, 88), (18, 50), (20, 12), (44, 9), (66, 11)], 13, INK, 21) + sketch([(20, 115), (44, 117), (66, 113)], 12, INK, 25))
+    # The rest is written, no two letters the same size.
+    out.append(sketch([(120, 62), (118, 84), (123, 108)], 12, INK, 31))
+    out.append(f'<g class="star">{filled(star(120, 34, 18, .2).buffer(1.5), "yellow", 33, 4.5, 5)}</g>')
+    out.append(sketch([(176, 60), (158, 52), (143, 68), (148, 90), (166, 92), (178, 74), (179, 58), (182, 92), (174, 124), (156, 130), (144, 118)], 11.5, INK, 41))
+    out.append(sketch([(232, 44), (210, 36), (194, 54), (200, 82), (222, 84), (235, 62), (234, 42), (240, 84), (232, 116), (214, 122), (206, 110)], 12.5, INK, 51))
+    out.append(sketch([(256, 78), (274, 74), (284, 60), (272, 48), (256, 60), (254, 84), (268, 101), (292, 92)], 11.5, INK, 61))
+    out.append(sketch([(332, 46), (314, 38), (304, 52), (316, 66), (330, 78), (324, 97), (302, 94)], 12, INK, 71))
+    out.append(sketch([(360, 6), (356, 44), (359, 82), (368, 98), (384, 90)], 13, INK, 81))
+    out.append(sketch([(338, 38), (360, 33), (394, 24)], 11.5, INK, 85))
+    # F: a crayon standing on its point, and the two arms it has drawn.
+    blue, navy = WAX["blue"]
+    out.append(sketch([(52, 166), (78, 158), (104, 163), (126, 152)], 25, navy, 91) + sketch([(52, 163), (78, 157), (104, 160), (124, 151)], 15, blue, 93))
+    out.append(sketch([(54, 212), (78, 206), (106, 208)], 23, navy, 95) + sketch([(54, 210), (78, 205), (104, 206)], 14, blue, 97))
+    body = Polygon([(21, 146), (57, 143), (60, 236), (24, 238)]).buffer(3)
+    tip = Polygon([(27, 240), (57, 238), (47, 264), (41, 265)]).buffer(2)
+    out.append('<g class="crayon">' + filled(tip, "blue", 101, 5.5) + filled(body, "blue", 104, 6.5))
+    out.append(f'<path d="M23 164Q40 160 57 162M24 220Q42 216 59 218" stroke="{navy}" stroke-width="6"/><path d="M33 176q8 -5 13 1t-10 9t11 9t-10 9" stroke="{INK}" stroke-width="4"/></g>')
+    # A: a star with the hole of an A in it.
+    big = affinity.scale(star(190, 212, 74, 0, .52), 1, 1).buffer(4)
+    hole = Polygon([(190, 188), (203, 212), (177, 212)]).buffer(3)
+    out.append(filled(big, "yellow", 111, 7, 6.6, -40, hole))
+    out.append(f'<path d="{closed(hole, 5, .6, 114)}" fill="#fffaf0" stroke="{INK}" stroke-width="6"/>')
+    # N: one scribble, up and down and up, that never leaves the paper.
+    pen, pts = random.Random(5), []
+    for (x0, y0), (x1, y1) in [((290, 262), (286, 156)), ((286, 156), (372, 258)), ((372, 258), (376, 148))]:
+        d = math.hypot(x1 - x0, y1 - y0)
+        ax, ay = (x1 - x0) / d, (y1 - y0) / d
+        n = int(d / 7)
+        for t in range(n + 1):
+            side = 12 if len(pts) % 2 else -12
+            f = t / n
+            # Each swing runs across the letter's leg and a little along it.
+            pts.append((x0 + (x1 - x0) * f + abs(ay) * side + pen.uniform(-2.4, 2.4), y0 + (y1 - y0) * f - side * 0.42 + pen.uniform(-3, 3)))
+    d = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+    purple = ("#a583e0", "#6b46b0")
+    out.append(f'<path d="{d}" stroke="{purple[1]}" stroke-width="11"/><path class="scribble" d="{d}" stroke="{purple[0]}" stroke-width="7"/>')
     out.append("</g>")
-    wide = max(right, end, 380)
-    write("biggest-fan.svg", "Biggest Fan", f"0 0 {wide + 4:.0f} {y + 24:.0f}", out)
+    write("biggest-fan.svg", "Biggest Fan", "4 -4 402 290", out)
 
 
-# ---- Overthrown: swelling, sharp-footed storybook letters on an arch, cel-shaded as the arena and the mascots are.
-NIGHT, CREAM, SAND, GOLD, AMBER, RED, TEAL = "#17122b", "#fff1d6", "#f0c98c", "#ffc22e", "#e08a12", "#ef4444", "#1f9a94"  # docs/research/mocks/47a/index.html, :root
+# ---- Overthrown: fat, soft-cornered blocks with one ink line, a lit face and a wooden side, as its arena and mascots are drawn.
+INKY, CREAM, SAND, WOOD, GOLD, AMBER, RED = "#17122b", "#fff1d6", "#f3d9a6", "#b8743a", "#ffc22e", "#e3a528", "#ef4444"  # docs/research/mocks/47a/index.html, :root, and art/throne.svg
+CAT, CAT_DARK = "#9b63dd", "#7a45bd"
 
 
-def flare(x1, y1, x2, y2, w, e1, e2=None):
-    """A stroke that is w wide in its waist and spreads to e1 and e2 at its ends."""
-    e2 = e1 if e2 is None else e2
+def limb(x1, y1, x2, y2, w1, w2):
     d = math.hypot(x2 - x1, y2 - y1)
-    nx, ny = -(y2 - y1) / d, (x2 - x1) / d
-    left, right = [], []
-    for i in range(25):
-        t = i / 24
-        half = (w + (e1 - w) * max(0, 1 - 2 * t) ** 2.6 + (e2 - w) * max(0, 2 * t - 1) ** 2.6) / 2
-        x, y = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
-        left.append((x + nx * half, y + ny * half))
-        right.append((x - nx * half, y - ny * half))
-    return Polygon(left + right[::-1])
+    nx, ny = -(y2 - y1) / d / 2, (x2 - x1) / d / 2
+    return Polygon([(x1 + nx * w1, y1 + ny * w1), (x2 + nx * w2, y2 + ny * w2), (x2 - nx * w2, y2 - ny * w2), (x1 - nx * w1, y1 - ny * w1)])
 
 
-def oval(cx, cy, rx, ry, turn=0):
-    return affinity.rotate(affinity.scale(Point(cx, cy).buffer(1, 48), rx, ry), turn)
+def oval(cx, cy, rx, ry):
+    return affinity.scale(Point(cx, cy).buffer(1, 48), rx, ry)
 
 
-def royal():
-    stem = lambda x: flare(x, 0, x, 100, 21, 36)
-    ring = lambda: oval(42, 50, 42, 53).difference(oval(42, 50, 19, 32, 12))
-    bowl = oval(32, 29, 34, 30).difference(oval(33, 29, 14, 14)).intersection(box(16, -10, 90, 70))
+def blocks():
+    bowl = oval(42, 32, 40, 34).union(box(14, -2, 42, 66)).difference(oval(47, 32, 11, 9))
     return {
-        "O": (ring(), 84),
-        "V": (unary_union([flare(10, 0, 44, 98, 23, 38, 20), flare(80, 0, 46, 98, 14, 28, 16), Polygon([(33, 84), (57, 84), (45, 110)])]), 90),
-        "E": (unary_union([stem(18), flare(16, 10, 62, 9, 15, 15, 34), flare(16, 49, 52, 49, 13, 13, 30), flare(16, 90, 66, 91, 16, 16, 38)]), 68),
-        "R": (unary_union([stem(18), bowl, flare(34, 50, 76, 100, 21, 18, 36)]), 84),
-        "T": (unary_union([stem(39), flare(0, 10, 78, 10, 16, 40)]), 78),
-        "H": (unary_union([stem(18), stem(66), box(18, 41, 66, 56)]), 84),
-        "N": (unary_union([flare(14, 0, 14, 100, 15, 32), flare(70, 0, 70, 100, 15, 32), flare(10, 2, 74, 98, 23, 24)]), 84),
+        "V": (unary_union([limb(17, 0, 46, 100, 40, 30), limb(79, 0, 50, 100, 38, 30)]), 96),
+        "E": (unary_union([limb(19, 0, 17, 100, 36, 38), limb(10, 14, 70, 12, 28, 30), limb(10, 50, 62, 50, 24, 24), limb(10, 87, 74, 86, 27, 30)]), 74),
+        "R": (unary_union([limb(18, 0, 17, 100, 36, 38), bowl, limb(44, 54, 68, 100, 34, 40)]), 86),
+        "T": (unary_union([limb(0, 15, 86, 13, 32, 32), limb(43, 10, 43, 100, 34, 40)]), 86),
+        "H": (unary_union([limb(18, 0, 17, 100, 36, 38), limb(70, 0, 72, 100, 36, 38), box(18, 36, 72, 64)]), 90),
+        "N": (unary_union([limb(15, 0, 14, 100, 28, 31), limb(83, 0, 84, 100, 28, 31), limb(17, 10, 81, 90, 31, 31)]), 99),
     }
 
 
 def overthrown():
-    letters = royal()
-    middle, reach, rise = 250, 250, 34
-    bend = lambda g: transform(segmentize(g, 4), lambda x, y: (x, y - rise * (1 - ((x - middle) / reach) ** 2)), interleaved=False)
-    path = lambda g, fill, cls="": f'<path{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} d="{closed(g, 5.4)}" fill="{fill}"/>'
-    soft = lambda g: g.buffer(-1.6).buffer(3.2).buffer(-1.6)
-    faces, places = [], {}
-    def line(word, y, h, gap, squeeze=1.0):
-        k = h / 100
-        widths = [letters[c][1] if c != "W" else 140 for c in word]
-        x = middle - (sum(widths) * k * squeeze + gap * (len(word) - 1)) / 2
-        for c, w in zip(word, widths):
-            if c == "W":
-                places["crown"] = (x, y, k)
-            else:
-                g = affinity.translate(affinity.scale(letters[c][0], k * squeeze, k, origin=(0, 0)), x, y)
-                faces.append(soft(bend(g)))
-                if c == "O":
-                    places.setdefault("hide", (x + 42 * k * squeeze, y + 50 * k, k))
-            x += w * k * squeeze + gap
-    line("OVER", 46, 100, 9, 1.05)
-    line("THROWN", 164, 116, 4, 0.72)
-    # The crown: three high points, tipping over, where the W would be.
-    x, y, k = places["crown"]
-    s = k * 0.86
-    at = lambda g: affinity.rotate(affinity.translate(affinity.scale(g, s, s, origin=(0, 0)), x - 4, y - 14), 13, origin=(x + 50, y + 100))
-    lift = lambda g: affinity.translate(at(g), 0, -rise * (1 - ((x + 45 - middle) / reach) ** 2))
-    crown = lift(Polygon([(0, 20), (12, 27), (33, 62), (45, 40), (57, 4), (69, 40), (81, 62), (102, 27), (114, 20), (102, 106), (57, 113), (12, 106)]).buffer(2))
-    shade = lift(Polygon([(72, 50), (81, 62), (102, 27), (114, 20), (102, 106), (76, 111)]))
-    balls = [lift(Point(px, py).buffer(r)) for px, py, r in ((0, 14, 10), (57, -6, 12), (114, 14, 10))]
-    band = lift(Polygon([(9, 84), (57, 92), (105, 84), (102, 106), (57, 113), (12, 106)]))
-    gems = [(lift(Polygon([(57, 92), (66, 102), (57, 112), (48, 102)])), RED), (lift(Point(30, 98).buffer(5.5)), TEAL), (lift(Point(84, 98).buffer(5.5)), TEAL)]
-    solid = unary_union([Polygon(r) for f in faces for r in [rings(f)[0]]])
-    depth = unary_union([affinity.translate(solid.buffer(8), 0, dy) for dy in range(0, 15, 2)])
-    out = [path(depth.buffer(7).buffer(-7), NIGHT, "edge")]
-    hx, hy, hk = places["hide"]
-    hy -= rise * (1 - ((hx - middle) / reach) ** 2)
-    out.append('<g class="eyes">')
-    for side in (-1, 1):
-        out.append(f'<ellipse cx="{hx + side * 8:.1f}" cy="{hy + 4:.1f}" rx="7.4" ry="10.5" fill="#fff"/><circle class="pupil" cx="{hx + side * 8 + 2.6:.1f}" cy="{hy + 6:.1f}" r="4.1" fill="{NIGHT}"/>')
-    out.append("</g>")
-    for f in faces:
-        x0, y0, x1, y1 = f.bounds
-        out.append(path(f, CREAM))
-        out.append(path(f.intersection(f.buffer(0).difference(affinity.translate(f, -4.5, -5.5))).buffer(-0.4), SAND))
-    whole = unary_union([crown, *balls])
-    out += ['<g class="crown">', path(unary_union([affinity.translate(whole.buffer(8), 0, dy) for dy in range(0, 11, 2)]), NIGHT), path(crown, GOLD), path(shade.intersection(crown), AMBER), path(band, "#b3541e")]
-    out += [path(b, GOLD) for b in balls] + [path(g, c) for g, c in gems] + ["</g>"]
-    x0, y0, x1, y1 = unary_union([depth, whole.buffer(9)]).bounds
-    write("overthrown.svg", "Overthrown", f"{x0 - 2:.0f} {y0 - 2:.0f} {x1 - x0 + 4:.0f} {y1 - y0 + 4:.0f}", out)
+    letters, out = blocks(), []
+    path = lambda g, fill, more="": f'<path d="{closed(g, 4.5)}" fill="{fill}"{more}/>'
+    soft = lambda g: g.buffer(-6).buffer(11).buffer(-5)
+
+    def block(face, side=13):
+        solid = Polygon(rings(face)[0])
+        deep = unary_union([affinity.translate(solid, 0, dy) for dy in range(0, side + 1, 2)])
+        ink = deep.buffer(6)
+        lit = face.intersection(affinity.translate(face, -6, -7)).buffer(-0.2)
+        return path(ink, INKY) + path(deep, WOOD) + path(face.buffer(3), INKY) + path(face, SAND) + path(lit, CREAM)
+
+    def put(g, x, y, k, turn, squeeze=1.0):
+        return affinity.rotate(affinity.translate(affinity.scale(g, k * squeeze, k, origin=(0, 0)), x, y), turn, origin=(x + 45 * k, y + 50 * k))
+
+    # OVER, with a cat hiding in the O.
+    ox, oy = 66, 74
+    ring = oval(ox, oy, 60, 60).difference(oval(ox, oy + 2, 32, 33))
+    hole = oval(ox, oy + 2, 32, 33)
+    x = 134
+    row = []
+    for ch, turn, dy in (("V", -4, 6), ("E", 3, 0), ("R", -3, 8)):
+        g, w = letters[ch]
+        row.append(soft(put(g, x, 18 + dy, 1.08, turn)))
+        x += w * 1.08 + 7
+    out.append(block(ring))
+    out.append(f'<clipPath id="hide"><path d="{closed(hole, 4)}"/></clipPath><g clip-path="url(#hide)">' + path(hole.buffer(2), "#372c63"))
+    out.append('<g class="cat">')
+    cat = unary_union([oval(ox, oy + 30, 27, 30), Polygon([(ox - 26, oy + 22), (ox - 23, oy - 10), (ox - 4, oy + 5)]).buffer(2), Polygon([(ox + 26, oy + 22), (ox + 23, oy - 10), (ox + 4, oy + 5)]).buffer(2)])
+    out.append(path(cat.buffer(4), INKY) + path(cat, CAT_DARK) + path(cat.intersection(affinity.translate(cat, -5, -3)), CAT))
+    out.append(f'<g class="blink" fill="{INKY}"><circle cx="{ox - 10}" cy="{oy + 19}" r="3.8"/><circle cx="{ox + 10}" cy="{oy + 19}" r="3.8"/></g><path d="M{ox - 5} {oy + 28}H{ox + 5}" stroke="{INKY}" stroke-width="3.6" stroke-linecap="round"/></g></g>')
+    out.append(path(hole.buffer(3).difference(hole.buffer(-1)), INKY, ' fill-rule="evenodd"'))
+    out += [block(g) for g in row]
+    top = x
+    # THROWN, with the crown knocked loose for its W.
+    k, sq = 0.98, 0.9
+    x, y = -34, 150
+    second, spot = [], None
+    for ch, turn, dy in (("T", -4, 6), ("H", 2, 0), ("R", -2, 5), ("O", 0, 0), ("W", 0, 0), ("N", 4, 2)):
+        if ch == "O":
+            second.append(oval(x + 43, y + 51, 46, 52).difference(oval(x + 43, y + 51, 13, 17)))
+            x += 95
+        elif ch == "W":
+            spot = x
+            x += 124
+        else:
+            g, w = letters[ch]
+            second.append(soft(put(g, x, y + dy, k, turn, sq)))
+            x += w * k * sq + 8
+    out += [block(g) for g in second]
+    # The arena's own crown (art/icons/crown.svg), taller.
+    cx, cy = spot + 57, y + 52
+    at = lambda pts: affinity.rotate(Polygon([(cx + px * 1.92, cy + (py + 3) * 2.75) for px, py in pts]), 9, origin=(cx, cy))
+    crown = at([(-24, 14), (-29, -13), (-13, -1), (0, -20), (13, -1), (29, -13), (24, 14)]).buffer(3)
+    half = at([(7, 16), (7, -9), (13, -1), (31, -15), (26, 16)])
+    band = at([(-27, 9), (27, 9), (26, 18), (-26, 18)])
+    out.append('<g class="crown">' + path(unary_union([affinity.translate(crown, 0, d) for d in (0, 4, 8)]).buffer(6), INKY) + path(crown, GOLD) + path(crown.intersection(half), AMBER) + path(crown.intersection(band), "#c98a12"))
+    gem = affinity.rotate(oval(cx, cy + 14, 9, 9), 9, origin=(cx, cy))
+    out.append(path(gem.buffer(3.5), INKY) + path(gem, RED) + "</g>")
+    write("overthrown.svg", "Overthrown", f"{-50} {0} {max(top, x) + 62:.0f} 282", out)
 
 
 biggest_fan()

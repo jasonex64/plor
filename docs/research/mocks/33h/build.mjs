@@ -7,3 +7,4 @@ const read = (name) => (name === "seats" ? seats : readFileSync(new URL(name, he
 mkdirSync(`${out}/planted`, { recursive: true });
 writeFileSync(`${out}/index.html`, readFileSync(new URL("page.html", here), "utf8").replace(/\{\{(.+?)\}\}/g, (_, name) => read(name)));
 for (const art of ["ink", "notepad", "prop-stamp", "prop-scissors", "prop-pencil", "prop-lens"]) cpSync(new URL(`../../../../public/planted/${art}.webp`, here), `${out}/planted/${art}.webp`);
+cpSync(new URL("arena.webp", here), `${out}/arena.webp`);
