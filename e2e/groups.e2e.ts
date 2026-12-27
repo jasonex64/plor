@@ -40,7 +40,7 @@ test("a group is made on the Groups tab and joined by its link", async ({ browse
   await expect(creator.getByRole("heading", { name: "Book Club" })).toBeVisible();
   // How old it is, from the Pacific day it was made (inbox #233: "Started Nov 2"), on the group's card (M42).
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
-  await expect(creator.getByText(`1 member, started ${today}`, { exact: true })).toBeVisible();
+  await expect(creator.getByText(`Since ${today}`, { exact: true })).toBeVisible();
   await openInvite(creator);
   // Shared from a button, never shown (M14 14b-3, answer 9), on /g/ with a 10-character code.
   const link = await sharedLink(creator, creator.getByRole("button", { name: "Share group link" }));
@@ -65,7 +65,7 @@ test("a group is made on the Groups tab and joined by its link", async ({ browse
   await expect(joiner).toHaveURL(groupUrl);
   await openCard(joiner, "Members");
   const members = joiner.getByRole("region", { name: "Members", exact: true }).getByRole("listitem");
-  await expect(members).toHaveText([`ga${RUN} (creator)`, `gb${RUN}`]);
+  await expect(members).toHaveText([`ga${RUN}Creator`, `gb${RUN}`]);
   // The page's order is the board, then the comments, then the members (inbox #247; human, 2026-11-17: "Board, comments, members").
   const top = async (name: string) => (await joiner.getByRole("heading", { name, exact: true }).boundingBox())!.y;
   const [boardY, commentsY, membersY] = [await top("Group leaderboard"), await top("Comments"), await top("Members")];
@@ -277,7 +277,7 @@ test("a group's thread and members are closed headings that open on a tap", { ta
   await expect(thread.getByRole("button", { name: "Earlier day" })).toBeVisible();
   await members.locator("summary").focus();
   await page.keyboard.press("Enter");
-  await expect(members.getByRole("listitem")).toHaveText([/\(creator\)$/]);
+  await expect(members.getByRole("listitem")).toHaveText([/Creator$/]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
   // Closed again after a reload, and after leaving the tab and coming back.
@@ -343,7 +343,7 @@ test("a group's ⋯ renames, resets, leaves and deletes, the creator's powers on
   await signInAndPick(member, `gmb${s}`);
   await member.getByRole("button", { name: "Join group" }).click();
   await expect(member).toHaveURL(url);
-  await expect(member.getByText(/^2 members, started /)).toBeVisible();
+  await expect(member.getByRole("region", { name: "Group", exact: true }).getByText("2 members", { exact: true })).toBeVisible();
   await member.getByRole("button", { name: "Group options" }).click();
   await expect(lines(member)).toHaveText(["Open this group first", "Leave group"]);
   member.once("dialog", (d) => void d.accept());
@@ -352,7 +352,7 @@ test("a group's ⋯ renames, resets, leaves and deletes, the creator's powers on
   await member.close();
 
   await page.reload();
-  await expect(page.getByText(/^1 member, started /)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Group", exact: true }).getByText("1 member", { exact: true })).toBeVisible();
   page.once("dialog", (d) => void d.accept());
   await groupOption(page, "Delete group");
   await expect(page).toHaveURL((u) => u.pathname === "/");

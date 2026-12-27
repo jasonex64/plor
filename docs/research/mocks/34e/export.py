@@ -2,18 +2,21 @@
 and src/app/frame-art/<id>.json (each frame's CSS, the HTML laid over its row, and what that names). Run it from this folder after changing a frame.
 The eight frames the first shop sold keep their ids, so what a player bought stays theirs."""
 import json, re, sys, os
-import flat_a, flat_b, flat_c, flat_d, flat_e, flat_g, flat_h, founder, legend
+import flat_a, flat_b, flat_c, flat_d, flat_e, flat_g, flat_h, flat_i, flat_j, flat_i_kit, founder, legend
 from flavor import FLAVOR, HOW
 
 OLD = {'Vines': 'vines', 'Frost': 'frost', 'Gilded': 'gilded', 'Neon': 'neon', 'Ticket': 'ticket', 'Taped note': 'tape', 'Molten': 'molten', 'Circuit': 'circuit'}
 ORDER = ['uncommon', 'rare', 'epic', 'legendary']
 frames = [x for x in flat_a.FRAMES + flat_b.FRAMES + flat_c.FRAMES + flat_d.FRAMES + flat_e.FRAMES + flat_g.FRAMES + flat_h.FRAMES if x['no'] != '1b']
 assert len(frames) == 125
+# 34n's fifty, their names and flavor text GPT's (flat_i.py and flat_j.py draw them), after the rest of their tier.
+frames += [flat_i_kit.FRAMES[n] for n in sorted(flat_i_kit.FRAMES)]
+assert len(frames) == 175
 # The legendaries drawn again (34m) take the place of the drawings of the same name, so their ids and owners stay (legend.py).
 assert set(legend.REDRAWN) <= {x['name'] for x in frames if x['tier'].lower() == 'legendary'}, set(legend.REDRAWN)
 frames = [legend.REDRAWN.get(x['name'], x) for x in frames]
-# The founder's frame (34h): the last one, never for sale (src/dabloons/frames.ts, SPECIAL_FRAMES).
-frames.append(dict(founder.I4FRAMES[0], name='Founder'))
+# The founder's frame (34h, drawn fuller in 34o): the last one, never for sale (src/dabloons/frames.ts, SPECIAL_FRAMES).
+frames.append(dict(founder.I6FRAMES[0], name='Founder'))
 art, rows = {}, []
 for x in frames:
     aid = OLD.get(x['name']) or re.sub('[^a-z]', '', x['name'].lower())[:20]

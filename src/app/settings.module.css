@@ -1,6 +1,6 @@
 /* The settings sheet (docs/milestones/M14-14a-3b-settings.md), sized from round 7's boards 2 and 3: on phones a sheet
    at the bottom, from 768px a 440px panel at the right (M14 L44, L42). It is one card, the card's
-   fill and corners with no outline, its rows split by hairlines (docs/milestones/M30-filled-kit.md). */
+   fill and corners with no outline, its rows set apart by their space (docs/milestones/M48-visual-audit.md, answer 3). */
 .dialog {
   box-sizing: border-box;
   width: 100%;
@@ -11,6 +11,8 @@
   border-radius: var(--r-card) var(--r-card) 0 0;
   background: var(--surface);
   color: var(--text);
+  /* It slides up from the foot of the screen, and from 768px in from the right (globals.css, dialog). */
+  --away: translateY(100%);
 }
 
 .dialog::backdrop {
@@ -22,15 +24,6 @@
   display: flex;
   flex-direction: column;
   padding: 10px 16px 20px;
-}
-
-.handle {
-  align-self: center;
-  width: 40px;
-  height: 5px;
-  margin-bottom: 10px;
-  border-radius: 3px;
-  background: var(--edge);
 }
 
 .top {
@@ -50,10 +43,6 @@
   margin: 0;
 }
 
-.fields > :first-child {
-  border-top: 0;
-}
-
 /* A row: its words, then its one control in a column as wide in every row, so Change, Set and the rest are one size and
    line up. 8.25rem holds the widest, "Sign out", and grows with the text. */
 .row,
@@ -63,7 +52,6 @@
   align-items: center;
   column-gap: 12px;
   padding: 12px 0;
-  border-top: 1px solid var(--line);
 }
 
 .row > :is(button, a),
@@ -77,6 +65,7 @@
 }
 
 .rowTitle {
+  white-space: nowrap;
   font-size: var(--text-body);
   line-height: 1.25;
 }
@@ -119,7 +108,6 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 0;
-  border-top: 1px solid var(--line);
 }
 
 .blockedRows {
@@ -167,6 +155,9 @@
   border-radius: 15px;
   background: var(--surface);
   cursor: pointer;
+  transition:
+    background-color var(--quick) var(--ease),
+    border-color var(--quick) var(--ease);
 }
 
 .switch::before {
@@ -178,6 +169,9 @@
   height: 21px;
   border-radius: 11px;
   background: var(--muted);
+  transition:
+    transform var(--quick) var(--ease),
+    background-color var(--quick) var(--ease);
 }
 
 .switch:checked {
@@ -186,22 +180,27 @@
 }
 
 .switch:checked::before {
-  left: auto;
-  right: 3px;
+  transform: translateX(22px);
   background: var(--on-accent);
 }
 
-/* The theme picker (round 7's .themes and .theme; M14 L47): three to a row, the chosen one outlined thick in the
-   page's text colour, the rest in the control outline; each tile wears its own theme inside. */
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::before {
+    transition: none;
+  }
+}
+
+/* The theme picker (round 7's .themes and .theme; M14 L47): two to a row, three where a name fits in a third, the chosen one ringed
+   thick in the page's text colour, the rest with a hairline; each tile wears its own theme inside. */
 .themes {
   margin: 0;
   padding: 12px 0;
   border: 0;
-  border-top: 1px solid var(--line);
 }
 
 .themes legend {
-  /* Floated, so it sits under the row's line, not on it, as a fieldset's legend does. */
+  /* Floated, so the fieldset's own space is above it. */
   float: left;
   width: 100%;
   padding: 0 0 6px;
@@ -217,8 +216,8 @@
 .tiles {
   clear: both;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .tile {
@@ -227,13 +226,22 @@
   display: flex;
   min-height: 48px;
   overflow: hidden;
-  border: 1.5px solid var(--edge);
   border-radius: var(--r-small);
   cursor: pointer;
 }
 
-.tile:has(:checked) {
-  border: 3px solid var(--text);
+/* Drawn over the tile, so choosing it moves nothing in it. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+
+.tile:has(:checked)::after {
+  box-shadow: inset 0 0 0 3px var(--text);
 }
 
 /* The radio itself is hidden, so its focus shows on the tile (WCAG 2.2 2.4.7). */
@@ -251,6 +259,7 @@
   color: var(--accent);
   font-size: var(--text-caption);
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .dangerText {
@@ -263,21 +272,18 @@
     height: 100%;
     max-height: 100%;
     margin: 0 0 0 auto;
-    border-radius: 0;
+    border-radius: var(--r-card) 0 0 var(--r-card);
+    --away: translateX(100%);
+  }
+
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .sheet {
     box-sizing: border-box;
     min-height: 100%;
     padding: 24px;
-  }
-
-  .handle {
-    display: none;
-  }
-
-  .title {
-    font-size: var(--text-heading);
   }
 
   /* Sign out and Delete account sit at the panel's foot (round 7, board 3). */

@@ -10,6 +10,11 @@
   text-align: center;
 }
 
+/* Its button stands in the middle, between Today's arrows (kit.module.css puts a plain card's link at the start). */
+.banner > a {
+  align-self: center;
+}
+
 .band {
   align-self: stretch;
   display: flex;

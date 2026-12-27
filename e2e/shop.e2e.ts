@@ -115,6 +115,18 @@ test("the coin opens today's shop: a frame is bought in two presses and worn wit
   await expect(row).toHaveCount(SHOP.slots);
   await noSideScroll(page);
 
+  // A last row that isn't full is in the middle, and the odds fill their row to both ends (the human, 2026-12-27).
+  const today = shop(page).getByRole("region", { name: "Today's frames" });
+  const spare = (list: Locator) =>
+    list.evaluate((ul) => {
+      const [box, all] = [ul.getBoundingClientRect(), [...ul.children].map((li) => li.getBoundingClientRect())];
+      const last = all.filter((li) => Math.abs(li.bottom - all.at(-1)!.bottom) < 1);
+      return { left: Math.round(last[0].left - box.left), right: Math.round(box.right - last.at(-1)!.right) };
+    });
+  const frames = await spare(today.getByRole("list").first());
+  expect(Math.abs(frames.left - frames.right)).toBeLessThanOrEqual(1);
+  expect(await spare(today.getByRole("list", { name: "Odds" }))).toEqual({ left: 0, right: 0 });
+
   // A frame's name, rarity and price are over its picture, its button under it (34l).
   const offer = shop(page).getByRole("region", { name: "Today's frames" }).getByRole("listitem").filter({ has: page.getByRole("button", { name: `Preview ${first.name}`, exact: true }) });
   const [head, picture, buy] = await Promise.all(
@@ -129,6 +141,11 @@ test("the coin opens today's shop: a frame is bought in two presses and worn wit
   await shop(page).getByRole("button", { name: `Buy ${second.name}`, exact: true }).click();
   await expect(shop(page).getByRole("button", { name: /^Buy for/ })).toHaveCount(1);
   await confirm(page, second);
+  // It says it is owned, and its price is gone (the human, 2026-12-27).
+  const bought = shop(page).getByRole("region", { name: "Today's frames" }).getByRole("listitem").filter({ has: page.getByRole("button", { name: `Preview ${second.name}`, exact: true }) });
+  await expect(bought.getByText("Owned", { exact: true })).toBeVisible();
+  await expect(bought.getByText(`${second.cost} dabloons`)).toHaveCount(0);
+  await expect(shop(page).getByRole("region", { name: "Today's frames" }).getByText("Owned", { exact: true })).toHaveCount(1);
   // Bought is not worn: its button now offers to wear it (34l).
   await expect(shop(page).getByRole("button", { name: `Wear ${second.name}`, exact: true })).toBeVisible();
   await expect(shop(page).getByRole("button", { name: /^Wearing/ })).toHaveCount(0);
@@ -320,13 +337,14 @@ test("every frame keeps its row's words at 4.5:1 over what it draws, in a light 
   const rows = collection.locator("[data-frame]");
   await expect(rows).toHaveCount(FRAMES.length);
   await expect(rows.locator("> span[aria-hidden]:last-child")).toHaveCount(FRAMES.length);
+  // In as many columns as fit, so each is read from its own row's edge.
   // No frame moves its row or what is in it (the human, 2026-12-25: "i dont really want frames to shift the actual text"):
   // every row starts and ends where the others do, and so do its picture, its name and its points' last digit. (Ticket's
   // dotted stub line is to the left of its points, inside their own box.)
   const places = await rows.evaluateAll((all) =>
     all.map((row) => {
       const at = (el: Element) => el.getBoundingClientRect();
-      return [at(row).left, at(row).right, at(row.children[0]).left, at(row.children[0]).right, at(row.children[1]).left, at(row.querySelector("b")!).right].map(Math.round).join(" ");
+      return [at(row).right, at(row.children[0]).left, at(row.children[0]).right, at(row.children[1]).left, at(row.querySelector("b")!).right].map((x) => Math.round(x - at(row).left)).join(" ");
     }),
   );
   const moved = await rows.evaluateAll((all, at) => all.filter((_, i) => at[i] !== at[0]).map((row) => row.getAttribute("data-frame")), places);

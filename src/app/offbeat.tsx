@@ -3,7 +3,6 @@
 // The game's screen, at its record's address (src/platform/game.ts) (docs/milestones/M14-14a-2b-game-screen.md; L25, L29, L34, L35):
 // the run, the player's stats, yesterday's answers and the feed; from 1200px the feed in the right column (L42;
 // SideColumn). Laid out from round 5's mockup.
-import { ButtonLink } from "./button-link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Counted, Stats, Yesterday } from "@/game/offbeat";
 import { api } from "@/lib/api-client";
@@ -14,7 +13,7 @@ import { Game } from "./game";
 import { expectingPlay } from "./to-play";
 import { errorText } from "./messages";
 import { SideColumn } from "./side-column";
-import { BACK } from "./slide";
+import { BackTo } from "./home";
 import kit from "./kit.module.css";
 import { PointsChart } from "./points-chart";
 import { CountUp } from "./count-up";
@@ -62,11 +61,7 @@ export function OffbeatScreen({ username, name, onStarted }: { username: string;
   return (
     <div className={styles.screen}>
       {/* In a run the game is full screen, with its own way out (the play frame, src/app/play-frame.tsx). */}
-      <p className={styles.back} hidden={playing}>
-        <ButtonLink href="/" transitionTypes={BACK}>
-          <span aria-hidden="true">‹ </span>Today
-        </ButtonLink>
-      </p>
+      {!playing && <BackTo href="/">Today</BackTo>}
       <section id="offbeat" aria-label={GAME.name} className={styles.game}>
         <Game key={`game-${gameDay}`} family="account" onOver={reportOver} onDayOver={nextDay} onStarted={onStarted} onPlaying={setPlaying} />
       </section>
@@ -113,7 +108,7 @@ function OffbeatInfo() {
 const dateText = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
 
-// The stats (M23 23f-2, answer 66): "1,050 best score", "310 avg. points a day", and the points of each day.
+// The stats (M23 23f-2, answer 66): "1,050 best score", "310 daily average", and the points of each day.
 function YourOffbeat({ stats }: { stats: Stats }) {
   return (
     <section aria-label={`Your ${GAME.name}`} className={kit.card}>
@@ -130,11 +125,12 @@ function YourOffbeat({ stats }: { stats: Stats }) {
           <dd>{stats.best === null ? "–" : <CountUp name="offbeat.best" value={stats.best} />}</dd>
         </div>
         <div className={kit.stat}>
-          <dt>avg. points a day</dt>
+          <dt>daily average</dt>
           <dd>{stats.average === null ? "–" : stats.average.toLocaleString("en-US")}</dd>
         </div>
       </dl>
-      <PointsChart days={stats.days} />
+      {/* Nothing to draw until a day has a score. */}
+      {stats.days.some((d) => d.points !== null) && <PointsChart days={stats.days} />}
     </section>
   );
 }

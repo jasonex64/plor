@@ -1,7 +1,7 @@
 // Themes and the About page (docs/milestones/M14-14b-1-themes.md): the settings sheet's six themes, saved on the
 // account and painted from this browser's copy before the profile loads; Follow device; sign-out clearing the copy;
 // and /about, linked from every footer and the sheet.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { SCHEMES } from "../src/lib/schemes";
 import { RUN, signInAndPick } from "./players";
@@ -43,13 +43,11 @@ test("a player picks a theme, which paints before the profile loads, and Follow 
   await pick(page, "Ink");
   await expect(group.getByRole("radio", { name: "Ink" })).toBeChecked();
   expect([await attribute(page), await copy(page), await background(page)]).toEqual(["ink", "ink", "rgb(0, 0, 0)"]);
-  // The chosen one outlined thick in the text colour, the others in the control outline (L47).
+  // The chosen one ringed thick in the text colour, the others with a hairline (L47; drawn over the tile since M48).
   const ink = group.locator("label", { has: page.getByRole("radio", { name: "Ink", exact: true }) });
-  expect(await ink.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("3px");
-  // Chrome snaps the 1.5px outline to whole device pixels (1px here), so: thinner, and in Ink's outline colour.
-  const other = await sky.evaluate((el) => [parseFloat(getComputedStyle(el).borderTopWidth), getComputedStyle(el).borderTopColor]);
-  expect(other[0]).toBeLessThan(3);
-  expect(other[1]).toBe("rgb(96, 96, 96)");
+  const ring = (tile: Locator) => tile.evaluate((el) => getComputedStyle(el, "::after").boxShadow);
+  expect(await ring(ink)).toBe("rgb(255, 255, 255) 0px 0px 0px 3px inset");
+  expect(await ring(sky)).toMatch(/ 1px inset$/);
 
   // A reload paints Ink while the profile request is held back: the <head> script, from this browser's copy.
   let release!: () => void;

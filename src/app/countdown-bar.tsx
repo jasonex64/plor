@@ -11,6 +11,8 @@ import styles from "./countdown-bar.module.css";
 // The bar runs from the time left when this showed, as the run doesn't carry a whole round's length and the starting times
 // have one home, the database (DECISIONS.md, Config and tunables); a resumed one's bar starts full. Callers key it by
 // the state the server sent, so a retry restarts the count from the server's own time left.
+// It drains without a step between the seconds, as an animation of its whole length the browser runs by itself; with Reduce
+// motion on it steps once a second with the number, by the share set here.
 // data-low marks the last seconds, for a game's own look to turn its clock (Fragments' line of paper, the coral in the
 // last seconds: src/app/substrings.module.css, .clock; Speed Dial's, the red: src/app/clock-game.module.css, .clock); the
 // plain bar doesn't read it.
@@ -32,7 +34,7 @@ export function Countdown({ msLeft, onTimeUp }: { msLeft: number; onTimeUp: () =
         <span aria-hidden="true">seconds left</span>
       </div>
       <div aria-hidden="true" className={styles.track}>
-        <div className={styles.fill} style={{ transform: `scaleX(${share})` }} />
+        <div className={styles.fill} style={{ transform: `scaleX(${share})`, animationDuration: `${msLeft}ms` }} />
       </div>
     </div>
   );

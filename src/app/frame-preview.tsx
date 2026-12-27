@@ -4,9 +4,10 @@
 // show examples of how it looks on a mock leaderboard and bio/other places where it can go"): a modal <dialog> (MDN <dialog>,
 // SOURCES.md) with the two places a frame shows, a board and the card that heads a profile, both made up but for the name,
 // under the frame's line of flavor text and, for a special frame, how it is got (34l). The collection opens it too.
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FRAMES, type FrameId } from "@/dabloons/frames";
 import { Avatar } from "./avatar";
+import { CloseButton } from "./close-button";
 import { useBackdropClose } from "./backdrop";
 import { FrameArt, framed } from "./frame";
 import styles from "./frame-preview.module.css";
@@ -31,7 +32,10 @@ export function FramePreview({ frame, name, onClose }: { frame: FrameId | null; 
     if (frame && !dialog.current!.open) dialog.current!.showModal();
   }, [frame]);
   const close = () => dialog.current!.close();
-  const shown = FRAMES.find((f) => f.id === frame);
+  // The last one looked at stays drawn while the dialog goes.
+  const [last, setLast] = useState(frame);
+  if (frame && frame !== last) setLast(frame);
+  const shown = FRAMES.find((f) => f.id === last);
   return (
     <dialog ref={dialog} aria-labelledby={title} className={styles.dialog} onClose={onClose} {...useBackdropClose(close)}>
       {shown && (
@@ -41,9 +45,7 @@ export function FramePreview({ frame, name, onClose }: { frame: FrameId | null; 
               {shown.name}
             </h2>
             <FrameChip frame={shown.id} tier={shown.tier} />
-            <button type="button" className={kit.close} aria-label="Close" onClick={close}>
-              ×
-            </button>
+            <CloseButton onClick={close} />
           </div>
           <p className={styles.flavor}>{shown.flavor}</p>
           <HowToGet frame={shown.id} />

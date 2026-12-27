@@ -10,7 +10,7 @@ import { PageSkeleton } from "../../../skeleton";
 export default function Page({ params }: PageProps<"/g/[code]">) {
   return (
     <>
-      <p>You were invited to a group on Plor, a small site with a daily word game. Everyone gets the same puzzle each day.</p>
+      <p>You were invited to a group on Plor, a small site with three daily word games. Everyone gets the same puzzles each day.</p>
       <Suspense fallback={<PageSkeleton />}>
         <WithCode params={params} />
       </Suspense>

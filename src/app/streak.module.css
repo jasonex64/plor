@@ -1,7 +1,6 @@
 /* /streak (docs/milestones/M14-14b-2a-streak-ranks.md): spaced as Me is (round 7, me.module.css), the ranks as the
-   kit's cards (M14 14b-8c), 10px apart as Me's totals now are (mockup 3), each flower 96px, 128px from 768px
-   (Numbers), wrapping at their own width and sharing each row; the player's rank outlined thick in the page's text
-   colour, as the chosen theme is (M14 L47). */
+   kit's cards (M14 14b-8c), 12px apart in equal columns, two and from 768px three (M48), each flower 96px, 128px from 768px
+   (Numbers); the player's rank lit. */
 .streak {
   display: flex;
   flex-direction: column;
@@ -24,23 +23,24 @@
 }
 
 .ranks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .rank {
-  flex: 1 0 auto;
   align-items: center;
+  gap: 4px;
   text-align: center;
 }
 
-/* Your own rank is the tinted one (M30). Scoped above the kit's .card, so the CSS load order can't decide (14b-8b review). */
+/* Your own rank is the lit one (M30). Scoped above the kit's .card, so the CSS load order can't decide (14b-8b review). */
 .ranks .current {
-  background: var(--soft-card);
+  /* A glow behind the flower you're growing: --soft-card's 14% at its middle, fading to the card (M48). */
+  background: radial-gradient(ellipse 80% 65% at 50% 36%, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface));
 }
 
 .name {
@@ -53,6 +53,12 @@
 .yours {
   color: var(--muted);
   font-size: var(--text-note);
+  font-weight: 600;
+}
+
+.streak .rules {
+  color: var(--muted);
+  font-size: var(--text-note);
 }
 
 .yours {
@@ -61,6 +67,10 @@
 }
 
 @media (min-width: 768px) {
+  .ranks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .rank svg {
     width: 128px;
     height: 128px;

@@ -111,6 +111,13 @@ test("one leaderboard card switches between yesterday and this week, for friends
   const groupYesterday = page.waitForRequest((r) => path(r.url()) === "/api/leaderboard/yesterday" && new URL(r.url()).searchParams.has("group"));
   await card.getByRole("radio", { name: "Yesterday" }).check();
   await groupYesterday;
+  // The board already picked, picked again, keeps its rows: nothing is read, so nothing is cleared (M48).
+  const rows = card.getByRole("region", { name: "Yesterday" });
+  await expect(card.locator("[data-loading]")).toHaveCount(0);
+  const before = await rows.innerText();
+  await pick(card, "Board", "Owls");
+  await expect(card.locator("[data-loading]")).toHaveCount(0);
+  expect(await rows.innerText()).toBe(before);
 });
 
 // Finding 11 of M20's second look audit (20n-1): the three choices sit on one line, with no empty fourth cell. The card

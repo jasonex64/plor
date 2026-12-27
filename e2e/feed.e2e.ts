@@ -10,7 +10,7 @@ import { Pool } from "pg";
 import { FEED_PAGE_SIZE } from "../src/config/tunables";
 import { GAME, SUBSTRINGS } from "../src/platform/game";
 import { fixtureId } from "../src/test/answer-fixture";
-import { RUN, openCard, playToEnd, sent, signInAndPick, commentBox, postButton } from "./players";
+import { RUN, openCard, playToEnd, sent, signInAndPick, commentBox, postButton, still } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
 
@@ -128,6 +128,24 @@ async function finishOffbeat(page: Page) {
 const feedOf = (page: Page) => page.getByRole("feed", { name: "Feed" });
 const articles = (page: Page) => feedOf(page).getByRole("article");
 
+// Every comment is on the page, so there is no next page to ask for: Try again reads the newest again (M48).
+test("Try again reads the feed again after a read failed on a feed that is all loaded", async ({ page }) => {
+  await page.goto("/");
+  await signInAndPick(page, "ftr");
+  await finishOffbeat(page);
+  const feed = page.getByRole("region", { name: "Feed" });
+  await page.route("**/api/feed/items*", (route) => route.abort("failed"));
+  await (await commentBox(feed)).fill("Read me again.");
+  await postButton(feed).click();
+  await sent(page, "/api/comments");
+  const again = feed.getByRole("alert").getByRole("button", { name: "Try again" });
+  await expect(again).toBeVisible();
+  await page.unroute("**/api/feed/items*");
+  await again.click();
+  await expect(feed.getByRole("alert")).toHaveCount(0);
+  await expect(feed.getByRole("article").filter({ hasText: "Read me again." })).toBeVisible();
+});
+
 // M26 26a (docs/milestones/M26-post-box.md, answers 1 to 8): the Feed has a flat Post button where its comment box was;
 // it opens a writing box in the middle of a faded screen, which posts at once, keeps unsent text and closes three ways.
 test("Post opens a writing box over a faded screen, which posts at once and keeps unsent text", { tag: "@visual" }, async ({ page }) => {
@@ -139,8 +157,8 @@ test("Post opens a writing box over a faded screen, which posts at once and keep
   await finishOffbeat(page);
   const feed = page.getByRole("region", { name: "Feed" });
   const opener = feed.getByRole("button", { name: "Post", exact: true });
-  const box = feed.getByRole("dialog", { name: "Comment to your friends" });
-  const text = box.getByRole("textbox", { name: "Comment to your friends" });
+  const box = feed.getByRole("dialog", { name: "Comment to friends" });
+  const text = box.getByRole("textbox", { name: "Comment to friends" });
 
   // The card: a flat Post button, 44px, and no comment box.
   await expect(opener).toBeVisible();
@@ -153,6 +171,7 @@ test("Post opens a writing box over a faded screen, which posts at once and keep
   await expect(box).toBeVisible();
   await expect(text).toBeFocused();
   expect(await box.evaluate((el) => el.matches(":modal"))).toBe(true);
+  await still(page);
   const [frame, view] = [(await box.boundingBox())!, page.viewportSize()!];
   expect(frame.x).toBeGreaterThanOrEqual(0);
   expect(frame.x + frame.width).toBeLessThanOrEqual(view.width);
@@ -254,7 +273,7 @@ test("the threads under each game and in a group post through the writing box", 
   };
   for (const game of [GAME, SUBSTRINGS]) {
     await page.goto(game.path);
-    await postIn(page.getByRole("region", { name: "Comments", exact: true }), "Comment to your friends", `under ${game.name} ${RUN}${size}`);
+    await postIn(page.getByRole("region", { name: "Comments", exact: true }), "Comment to friends", `under ${game.name} ${RUN}${size}`);
   }
   // One thread a day, whichever game's screen it is read on (docs/milestones/M29-declutter.md): Fragments' has Offbeat's too.
   await expect(page.getByRole("region", { name: "Comments", exact: true }).getByRole("listitem").filter({ hasText: `under ${GAME.name} ${RUN}${size}` })).toBeVisible();

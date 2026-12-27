@@ -1,7 +1,7 @@
 "use client";
 
 // /shop, opened from the coin (docs/milestones/M34-dabloons.md, 34d and 34e): today's few frames round the player's own row,
-// each under its name, rarity and price (34l), a press on one tries it on (frame-preview.tsx), under them every frame there
+// each under its name, rarity and price (34l), the price gone and Owned beside its button once it is bought, a press on one tries it on (frame-preview.tsx), under them every frame there
 // is by rarity (34g), and one button each: buy it, in two presses as nothing can be given back, or wear it, or take it off.
 // A frame bought is not worn until its Wear is pressed (34l), here or in the collection on Me (collection.tsx).
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +12,7 @@ import type { Shop } from "@/dabloons/shop";
 import { api, lastRead } from "@/lib/api-client";
 import { Coin } from "./dabloons";
 import { Folded } from "./fold";
-import { FrameLook, HowToGet, SpecialChip, TIER_NAMES, TierChip } from "./frame-chips";
+import { FrameLook, HowToGet, OwnedChip, SpecialChip, TIER_NAMES, TierChip } from "./frame-chips";
 import { FramePreview } from "./frame-preview";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
@@ -49,6 +49,8 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
   const [asked, setAsked] = useState<FrameId | null>(null);
   const [asking, setAsking] = useOpen();
   const lastPress = useRef(0);
+  // The frame bought last on this visit, whose Owned pops in.
+  const [bought, setBought] = useState<FrameId | null>(null);
   // The frame being tried on in the preview, if any (frame-preview.tsx).
   const [look, setLook] = useState<FrameId | null>(null);
   useEffect(() => {
@@ -61,7 +63,10 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
     try {
       setShop((await api<{ shop: Shop }>(path, { method: "POST", body: { frame } })).shop);
       setError(null);
-      if (path === "/api/shop/buy") onBought();
+      if (path === "/api/shop/buy") {
+        setBought(frame);
+        onBought();
+      }
     } catch (err) {
       setError(errorText(err));
     }
@@ -120,12 +125,12 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
         </Skeleton>
       )}
       {shop && (
-        <section aria-label="Today's frames" className={kit.card}>
+        <section aria-label="Today's frames" className={`${kit.card} ${styles.today}`}>
           <h2>Today&apos;s frames</h2>
           <p className={styles.note}>
             {shop.today.length > 0 ? "New frames every day." : "You have every frame."}
           </p>
-          <ul className={styles.goods}>
+          <ul className={`${styles.goods} ${styles.offers}`}>
             {FRAMES.filter((f) => shop.today.includes(f.id)).map((f) => (
               <li key={f.id}>
                 {/* Its name, rarity and price over its picture (34l; the human, 2026-12-26: "title of the frame and rarity
@@ -133,14 +138,19 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
                 <div className={styles.head}>
                   <b>{f.name}</b>
                   <TierChip tier={f.tier} />
-                  <span className={styles.price}>
-                    <Coin size={20 /* docs/research/mocks/34d/index.html */} />
-                    {FRAME_PRICES[f.tier].toLocaleString("en-US")}
-                    <span className="sr-only"> dabloons</span>
-                  </span>
+                  {!shop.owned.includes(f.id) && (
+                    <span className={styles.price}>
+                      <Coin size={20 /* docs/research/mocks/34d/index.html */} />
+                      {FRAME_PRICES[f.tier].toLocaleString("en-US")}
+                      <span className="sr-only"> dabloons</span>
+                    </span>
+                  )}
                 </div>
                 {sample(f.id, f.name)}
-                <div className={styles.act}>{action(f.id, f.name, FRAME_PRICES[f.tier], shop)}</div>
+                <div className={styles.act}>
+                  {shop.owned.includes(f.id) && <OwnedChip fresh={bought === f.id} />}
+                  {action(f.id, f.name, FRAME_PRICES[f.tier], shop)}
+                </div>
               </li>
             ))}
           </ul>
@@ -171,7 +181,7 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
                 <li key={f.id}>
                   <div className={styles.head}>
                     <b>{f.name}</b>
-                    <SpecialChip named={false}>{shop.owned.includes(f.id) ? "Owned" : "Not for sale"}</SpecialChip>
+                    {shop.owned.includes(f.id) ? <OwnedChip /> : <SpecialChip named={false}>Not for sale</SpecialChip>}
                   </div>
                   {sample(f.id, f.name)}
                   <HowToGet frame={f.id} />
@@ -188,7 +198,8 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
                 inCard
                 chip={
                   <TierChip tier={tier} named={false}>
-                    {all.length} frames
+                    {all.length}
+                    <span className={styles.wide}> frames</span>
                     <Coin size={16 /* the rarity's symbol beside it (TierChip) */} />
                     {FRAME_PRICES[tier].toLocaleString("en-US")}
                     <span className="sr-only"> dabloons each</span>
@@ -200,7 +211,7 @@ export function ShopScreen({ name, onBought }: { name: string; onBought: () => v
                     <li key={f.id}>
                       <div className={styles.head}>
                         <b>{f.name}</b>
-                        {shop.owned.includes(f.id) && <span className={kit.chip}>Owned</span>}
+                        {shop.owned.includes(f.id) && <OwnedChip />}
                       </div>
                       {sample(f.id, f.name)}
                     </li>

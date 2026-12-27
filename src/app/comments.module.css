@@ -1,25 +1,90 @@
 /* The feed (docs/milestones/M14-14a-2a-today.md, L40), a card of the new look with its comments as rows
    (kit.module.css; M14 14b-8b). */
 
-/* A comment's row: its avatar beside the words, at the top. */
-.comment {
-  align-items: flex-start;
+/* A comment's row: its author on the first line, the picture level with the name and the ⋯ at its end, then the words from the name's
+   edge to the row's end. Doubled, so it wins over the kit's .row whatever order the CSS loads in. */
+.comment.comment {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "face head menu"
+    ". said said";
+  align-items: center;
+  gap: 0 10px;
+}
+
+.comment > :first-child {
+  grid-area: face;
+}
+
+.head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  /* As tall as the ⋯, which isn't there on a comment still held for Undo. */
+  min-height: 44px;
+  align-content: center;
+}
+
+.said {
+  grid-area: said;
+  min-width: 0;
 }
 
 .comment p {
   margin: 0;
 }
 
-/* A time or a name that stays whole when its chip wraps, so "1:06 PM" isn't split across lines in a narrow column. */
-.nowrap {
+/* The name with its author's games beside it; a name too long for the line is cut, and its games stay. */
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.who > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* The name with its author's games beside it, the icons under a name too long for one line with them. */
-.who {
+/* Which group and when: a quiet label, not a chip, as every comment has one. */
+.when {
   display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
+  gap: 4px;
   min-width: 0;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.group {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Post, and the way through the days at the line's other end. */
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tools:empty {
+  display: none;
+}
+
+.days {
+  display: flex;
+  gap: 8px;
+  margin: 0;
 }

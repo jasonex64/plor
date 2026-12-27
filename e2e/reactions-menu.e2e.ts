@@ -85,8 +85,9 @@ test("reactions sit behind each comment's ⋯, and its popover closes the APG di
   const row = await box(theirs);
   expect(dots.width).toBeGreaterThanOrEqual(44);
   expect(dots.height).toBeGreaterThanOrEqual(44);
-  expect(dots.x).toBeGreaterThanOrEqual(words.x + words.width);
-  expect(dots.y).toBeLessThan(words.y);
+  // The words have the row's whole width, under the name and the ⋯ (M48).
+  expect(words.y).toBeGreaterThanOrEqual(dots.y + dots.height);
+  expect(words.x + words.width).toBeGreaterThan(dots.x);
   expect(row.x + row.width - (dots.x + dots.width)).toBeLessThan(16);
 
   // Open: the five emoji, none yours yet, each 44px, then Report (someone else's comment), and no counts.
@@ -106,10 +107,11 @@ test("reactions sit behind each comment's ⋯, and its popover closes the APG di
   const report = theirs.getByRole("button", { name: "Report", exact: true });
   expect((await box(report)).height).toBeGreaterThanOrEqual(44);
   await expect(theirs.getByRole("button", { name: "Delete", exact: true })).toHaveCount(0);
-  // Right edges aligned, directly under the ⋯ (approved placement).
+  // Right edges aligned, directly under the ⋯ (approved placement), or over it where the screen ends first (M48).
   const [panel, open] = [await box(popover), await box(more)];
   expect(Math.abs(panel.x + panel.width - (open.x + open.width))).toBeLessThan(1);
-  expect(Math.abs(panel.y - (open.y + open.height))).toBeLessThan(1);
+  const under = open.y + open.height + panel.height <= (await box(page.getByRole("navigation", { name: "Main" }))).y;
+  expect(Math.abs(under ? panel.y - (open.y + open.height) : panel.y + panel.height - open.y)).toBeLessThan(1);
   // Nothing scrolls sideways on a phone with it open.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
@@ -135,6 +137,8 @@ test("reactions sit behind each comment's ⋯, and its popover closes the APG di
 
   // Your own comment's ⋯ holds Delete, not Report; opening another ⋯ closes the first. (An open popover lies over the row
   // below it, and the feed lists newest first, so yours is the row above: the lower ⋯ is opened first.)
+  // On a taller screen, where a ⋯ has the room to open under itself (M48).
+  await page.setViewportSize({ width: PHONE.width, height: 1200 });
   const mineMore = mine.getByRole("button", { name: `Actions for rb${RUN}'s comment` });
   const del = mine.getByRole("button", { name: "Delete", exact: true });
   await more.click();

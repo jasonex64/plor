@@ -82,7 +82,7 @@ test("a phone's top bar shows the streak's rank beside the gear, and it grows wh
   await expect(page).toHaveURL("/streak");
   const streak = page.getByRole("region", { name: "Streak" });
   await expect(streak.getByRole("heading", { name: "Your streak: 0 days" })).toBeVisible();
-  await expect(streak).toContainText("A day with no puzzle neither counts nor breaks it.");
+  await expect(streak).toContainText("a day with no puzzle doesn't break it.");
   const ranks = streak.getByRole("listitem");
   await expect(ranks).toHaveCount(RANKS.length);
   for (const [i, [name, days]] of RANKS.entries()) {

@@ -104,6 +104,12 @@
   transform-origin: top right;
 }
 
+.menu .panel[data-up] {
+  top: auto;
+  bottom: 100%;
+  transform-origin: bottom right;
+}
+
 .emojis {
   display: flex;
 }
@@ -143,30 +149,25 @@
   text-align: left;
 }
 
-/* A step that can't be undone, in the danger colour, under a hairline that sets it off from the others. */
+/* A step that can't be undone, in the danger colour, under a space that sets it off from the others. */
 .action.final {
   color: var(--danger);
 }
 
 .action:not(.final) + .final {
-  position: relative;
-  margin-top: 13px;
-}
-
-.action:not(.final) + .final::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  right: 4px;
-  left: 4px;
-  height: 1px;
-  background: var(--line);
+  margin-top: 10px;
 }
 
 @media (hover: hover) {
   .pick:hover:not(:disabled),
   .action:hover:not(:disabled) {
     background: var(--soft);
+  }
+
+  /* Danger text on the soft fill falls under 4.5:1 in many of the schemes, so its fill is the one made for it. */
+  .action.final:hover:not(:disabled) {
+    background: var(--fill-danger);
+    text-decoration: underline;
   }
 
   /* Your own stays filled under the pointer, where you'd tap to take it back (14b-19 review). */

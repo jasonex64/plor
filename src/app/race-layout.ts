@@ -91,8 +91,14 @@ export function layout({ players, days, hidden, picked, width, height, long, tex
   for (const p of named) byTotal.set(total(p), [...(byTotal.get(total(p)) ?? []), p]);
   const labels = [...byTotal].map(([points, who]) => {
     const role: Role = who.some((p) => p.you) ? "you" : who.includes(found!) ? "found" : "other";
-    const text = `${who.map((p) => (p.you ? p.name : shortName(p.name))).join(" & ")} ${points}`;
-    return { points, role, text, width: measure(text, role === "other" ? 700 : 800) };
+    const weight = role === "other" ? 700 : 800;
+    const said = (names: string) => `${names} ${points}`;
+    const names = who.map((p) => (p.you ? p.name : shortName(p.name)));
+    // A tie whose names would take half the drawing names one, the player picked before any other, and counts the rest, so the
+    // lines keep the other half (Claude's choice; docs/milestones/M48-visual-audit.md, Numbers).
+    const whole = said(names.join(" & "));
+    const text = names.length > 1 && measure(whole, weight) > width / 2 ? said(`${names[Math.max(0, who.indexOf(found!))]} +${names.length - 1}`) : whole;
+    return { points, role, text, width: measure(text, weight) };
   });
 
   // The last day's line ends where the widest label still fits after it: room is that x. A week not yet over keeps

@@ -13,6 +13,7 @@
 // side panel's own border, leaves it open (closedby="any" isn't in Safari; docs/milestones/M14-14b-2c-review-items.md,
 // item 26).
 import { useBackdropClose } from "./backdrop";
+import { CloseButton } from "./close-button";
 import { ButtonLink } from "./button-link";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Friend } from "@/friends/friends";
@@ -62,16 +63,11 @@ export function SettingsSheet({
       {...backdrop}
     >
       <div className={styles.sheet}>
-        <span className={styles.handle} aria-hidden="true" />
         <div className={styles.top}>
           <h2 id="settings-title" className={styles.title}>
             Settings
           </h2>
-          <button type="button" className={kit.close} aria-label="Close settings" onClick={close}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+          <CloseButton label="Close settings" onClick={close} />
         </div>
         <dl className={styles.fields} key={closings}>
           <Username username={profile.username} changeableAt={profile.usernameChangeableAt} onChanged={onChanged} />
@@ -266,7 +262,7 @@ function DisplayName({ name, onChanged }: { name: string | null; onChanged: () =
 }
 
 const SWITCHES: { key: "skipGameScreen"; label: string; line: string }[] = [
-  { key: "skipGameScreen", label: "Skip the game screen", line: "Play goes straight to question 1." },
+  { key: "skipGameScreen", label: "Skip the game screen", line: "Straight to question 1." },
 ];
 
 // Plor's six themes (L21), each tile drawn in its own theme's background and accent through its data-theme; Follow

@@ -7,7 +7,7 @@ import { Pool } from "pg";
 import { short } from "./fits";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
-import { RUN, sent, signInAndPick, befriend, openCard, playToEnd, commentBox, postButton } from "./players";
+import { RUN, befriend, commentBox, openCard, openFind, playToEnd, postButton, sent, signInAndPick } from "./players";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
 const PHONE = { width: 390, height: 844 };
@@ -44,7 +44,9 @@ const slot = (page: Page, name: string) =>
 const shadowed = (page: Page) =>
   page.evaluate(() => {
     const shown = [...document.querySelectorAll("body *")].filter((el) => el.getClientRects().length > 0);
-    const cast = (shadow: string) => shadow !== "none" && shadow.split(/,(?![^(]*\))/).some((layer) => !layer.includes("inset"));
+    // The top bar and the tab bar are edged in the page's own colour, which what scrolls under them fades into (M48): no shadow.
+    const page = getComputedStyle(document.body).backgroundColor;
+    const cast = (shadow: string) => shadow !== "none" && shadow.split(/,(?![^(]*\))/).some((layer) => !layer.includes("inset") && !layer.trim().startsWith(page));
     const all = shown.filter((el) => cast(getComputedStyle(el).boxShadow));
     const pressable = all.filter((el) => (el.tagName === "BUTTON" && !(el as HTMLButtonElement).disabled) || el.tagName === "A");
     const stray = all.filter((el) => !pressable.includes(el)).map((el) => `${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 40)}"`);
@@ -91,7 +93,10 @@ test("only what can be pressed has a shadow, and every control is 44px tall", as
       // Measured once every section has loaded: no skeleton left, and the page's own small controls on screen.
       await expect(page.locator("[data-loading]")).toHaveCount(0);
       // The Friends tab's lists are closed headings (M25 25c): opened, so their controls are measured too.
-      if (path === "/friends") for (const card of ["Find a player", "Your friends"]) await openCard(page, card);
+      if (path === "/friends") {
+        await openFind(page);
+        await openCard(page, "Your friends");
+      }
       // So are a group's thread and members (25d); the Groups tab opens the player's group.
       if (path === "/groups" || path === group) for (const card of ["Comments", "Members"]) await openCard(page, card);
       for (const name of SHOWN[path] ?? (path === group ? SHOWN["/groups"] : [])) await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();
@@ -153,13 +158,11 @@ test("the streak pill is round and tinted, and the sizes are the new ones", asyn
   expect(await pill.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(soft);
 
   // The game screen's stats, after the run: on a phone the best score's most, "1,500", fits its cell; on a desktop
-  // the numbers are 40px. They're cells on the card with a 1px --line between neighbours, no tile of their own (14b-15).
+  // the numbers are 40px. They're cells on the card, no tile of their own (14b-15) and no line between them (M48).
   const stats = page.getByRole("region", { name: /^Your / }).locator("dd");
   await expect(stats.first()).toBeVisible();
-  const line = await slot(page, "--line");
-  const edges = await stats.evaluateAll((all) => all.map((dd) => { const s = getComputedStyle(dd.parentElement!); return [s.borderTopWidth, s.borderLeftWidth, s.borderLeftColor]; }));
-  expect(edges.map(([top, left]) => [top, left])).toEqual([["0px", "0px"], ["0px", "1px"], ["0px", "1px"]]);
-  expect(edges[1][2]).toBe(line);
+  const edges = await stats.evaluateAll((all) => all.map((dd) => { const s = getComputedStyle(dd.parentElement!); return [s.borderTopWidth, s.borderLeftWidth]; }));
+  expect(edges).toEqual([["0px", "0px"], ["0px", "0px"], ["0px", "0px"]]);
   expect(await fits(stats.nth(1), "1,500")).toBe(true);
   await page.setViewportSize(WIDE);
   await page.reload();

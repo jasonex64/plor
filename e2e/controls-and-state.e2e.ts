@@ -127,9 +127,14 @@ test("your own reaction in the ⋯ menu is filled with the accent", async ({ bro
   }
 });
 
-test("the comment box and the pickers are 16px, and follow the browser's text size", async ({ page }) => {
+test("the comment box and the text fields are 16px, and follow the browser's text size", async ({ page }) => {
   await page.goto("/");
   await signInAndPick(page, "cf");
+  // The card's board picker is there for a player in a group (M48).
+  await page.goto("/groups");
+  await page.getByLabel("New group's name").fill("Text Club");
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
   await caught(page);
   await page.goto("/");
   // The comment box is the writing box's, opened by the Feed's Post (M26).

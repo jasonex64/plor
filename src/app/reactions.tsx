@@ -7,10 +7,11 @@
 // (docs/milestones/M14-14b-6-feel-and-polish.md, 14b-6b), so no button waits.
 import { LONG_PRESS_MS, REACTIONS } from "@/config/tunables";
 import type { Emoji, Reactions as ReactionsData } from "@/reactions/reactions";
-import { Fragment, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "./dismiss";
 import { Emote } from "./emotes";
 import kit from "./kit.module.css";
+import { usePresence } from "./presence";
 import styles from "./reactions.module.css";
 
 // The reactions used, in the set's order, each with its count: nothing if there are none (answer 2). The player's own is
@@ -124,7 +125,7 @@ function useGrown(reactions: ReactionsData): Partial<Record<Emoji, number>> {
 }
 
 // An action under the emoji in the popover: a comment's Delete or Report.
-// danger: a step that can't be undone, in the danger colour under a line (a group's Leave and Delete).
+// danger: a step that can't be undone, in the danger colour under a space (a group's Leave and Delete).
 export type MenuAction = { name: string; run: () => void; danger?: boolean };
 
 // The ⋯ at a comment's top right (answers 1, 3 and 5), a disclosure button (WAI-ARIA APG Disclosure): it shows
@@ -151,8 +152,16 @@ export function ReactMenu({
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const drawn = usePresence(open, box);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(open, close, root, button);
+  // Over the ⋯ where there isn't the room under it: down to the tab bar, which the page keeps as its scroll padding (globals.css).
+  useLayoutEffect(() => {
+    if (!open) return;
+    const foot = window.innerHeight - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0);
+    box.current!.toggleAttribute("data-up", button.current!.getBoundingClientRect().bottom + box.current!.offsetHeight > foot);
+  }, [open]);
   const pick = (run: () => void) => () => {
     setOpen(false);
     button.current?.focus();
@@ -172,8 +181,8 @@ export function ReactMenu({
       >
         <Dots />
       </button>
-      {open && (
-        <div id={panel} className={`${kit.card} ${styles.panel} ${kit.pop}`}>
+      {drawn && (
+        <div ref={box} id={panel} className={`${kit.card} ${styles.panel} ${kit.pop} ${kit.float}`} data-closing={!open || undefined} inert={!open}>
           {onReact && (
             <div role="group" aria-label="Reactions" className={styles.emojis}>
               {REACTIONS.map((emoji) => {

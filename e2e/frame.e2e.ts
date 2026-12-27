@@ -34,7 +34,8 @@ const frame = (page: Page) =>
     });
     const first = flowing[0].getBoundingClientRect();
     const box = flowing[0].children.length > 1 && !/card/.test(String(flowing[0].className)) ? flowing[0] : main;
-    const cards = [...box.children].filter((el) => /card/.test(String(el.className)) && el.getBoundingClientRect().height > 0);
+    // Friends' search row stands between two cards, at the same gap (M48).
+    const cards = [...box.children].filter((el) => (/card/.test(String(el.className)) || el.getAttribute("aria-label") === "Find a player") && el.getBoundingClientRect().height > 0);
     const gaps = cards.slice(1, 3).map((c, i) => Math.round(c.getBoundingClientRect().top - cards[i].getBoundingClientRect().bottom));
     return { left: first.left, top: first.top, gaps, scrolls: document.documentElement.scrollHeight > innerHeight };
   });

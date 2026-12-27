@@ -8,13 +8,20 @@
   gap: 16px;
 }
 
-/* The day, once, and the time to the next puzzles: two chips under the headline (docs/research/mocks/27c/lp.css,
-   .lp-when). */
+/* The day, once, and the time to the next puzzles: a plain line under the headline (docs/research/mocks/27c/lp.css,
+   .lp-when; unboxed, M48). */
 .when {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0 12px;
+  max-width: none;
   margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.next {
+  color: var(--muted);
 }
 
 /* The tiles: one to a row on a phone; two side by side from 640px, three from 900px (the mock's own widths,
@@ -183,7 +190,7 @@
 
 .say > h2 {
   margin: 0 0 6px;
-  font-size: var(--text-display);
+  font-size: min(var(--text-display), 7.6vw);
   line-height: 1.15;
 }
 

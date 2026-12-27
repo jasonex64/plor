@@ -36,6 +36,8 @@ html:has(.frame) { scrollbar-gutter: auto; }
 }
 :root .frame button:disabled { background: none; color: inherit; cursor: default; }
 .frame :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+/* A card is a button that holds a player's own answer, which takes the lines it needs (src/app/globals.css keeps a button on one). */
+.frame :is(.scard, .hcard, .pickcard, .tcard) { white-space: normal; }
 .frame .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .frame .game { flex: 1; min-width: 0; max-width: 1600px; margin: 0 auto; padding: 0; display: flex; flex-direction: column; position: relative; }
@@ -168,9 +170,10 @@ html:has(.frame) { scrollbar-gutter: auto; }
 @keyframes bubin { from { transform: scale(.4); opacity: 0; } }
 
 /* ---------- dialogs: the drawing pad, and the host's "Remove?" ---------- */
-.frame .modal[open] {
+.frame .modal[open] { display: grid; }
+.frame .modal {
   position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 16px;
-  display: grid; place-items: center; background: rgba(246, 239, 224, .96); color: var(--ink); overflow: auto;
+  place-items: center; background: rgba(246, 239, 224, .96); color: var(--ink); overflow: auto;
 }
 .frame .modal::backdrop { background: none; }
 .frame .padsheet { display: flex; flex-direction: column; gap: 14px; align-items: stretch; width: min(320px, 100%); }

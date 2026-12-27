@@ -34,7 +34,7 @@ export async function writeClockRun(
       await client.query("insert into private.question_open (user_id, game_id, puzzle_date, question_idx) values ($1, $2, $3::date, $4)", [userId, GAME_ID, date, question]);
     }
     for (const a of answers) {
-      // added_ms is at least a second, as the table's check holds it.
+      // added_ms is at least half a second, as the table's check holds it.
       await client.query(
         `insert into private.clock_answer (user_id, game_id, puzzle_date, question_idx, entry_id, tier, added_ms, points, created_at)
          values ($2, $3, $1::date, $4, $5, $6, 1000, $7, ${WHEN[a.when]})`,

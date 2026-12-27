@@ -8,6 +8,7 @@
 // step. The words are neutral (docs/milestones/M14-14c-2-neutral-words.md).
 import { useId, useRef, useState } from "react";
 import { LETTER_VALUES_DAY, LETTER_VALUES_GUESSES, LETTER_VALUES_POINTS, SUBSTRING_BONUS_LETTER_POINTS, SUBSTRING_ROUNDS } from "@/config/tunables";
+import { CloseButton } from "./close-button";
 import kit from "./kit.module.css";
 import styles from "./how-to-play.module.css";
 
@@ -58,9 +59,7 @@ export function HowToPlay({ steps }: { steps: readonly string[] }) {
           <h2 id={title} className={styles.title}>
             How to play
           </h2>
-          <button type="button" className={kit.close} aria-label="Close" onClick={close}>
-            ×
-          </button>
+          <CloseButton onClick={close} />
         </div>
         <div role="group" aria-roledescription="carousel" aria-label="Rules">
           <div className={styles.steps} aria-live="polite" aria-atomic="false">
