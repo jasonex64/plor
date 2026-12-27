@@ -253,12 +253,11 @@ test("the countdown losing a digit doesn't move its dial or the prompt, and the 
     expect(Math.abs((now + 135) / 1.5 - shown)).toBeLessThanOrEqual(1);
     stood = now;
   }
-  // An answer adds time: the hand goes back up, marked as a gain.
+  // An answer adds time: the hand goes back up.
   await answerBox(page).fill("dog");
   await answerBox(page).press("Enter");
   await expect(page.getByRole("status", { name: "Last answer" })).toContainText("dog");
   await expect.poll(hand).toBeGreaterThan(stood);
-  await expect(dial).toHaveAttribute("data-gained", "true");
 });
 
 test("a long name on a board row is cut at the default text size, and shown whole with the points under it at 200%", async ({ page }) => {

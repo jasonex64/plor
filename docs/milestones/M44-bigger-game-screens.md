@@ -365,6 +365,7 @@ Nothing: a new row on the set.
 | The last 20 seconds red | the dial | this ticket's judgement: a mark of the face wide enough to be seen coming; the plain bar's 5 was mock D's for a 20-second round |
 | 200 units across, line at 84, marks 74 to 69 or 65, numbers at 57, the hand 22 long from 8 in | the dial's drawing | this ticket's judgement |
 | 190px in two columns; 132px, or 38% of a narrower card, on a phone; no numbers on the face under 170px | the dial's size | this ticket's judgement: the box stays above a phone's keyboard, and no number is under 11px |
+| A 9-unit line, a hand 12 wide, a 4px rim, the number 26% and its words 7% of the dial's width (11px at least), the words 13% up from its foot | the dial's drawing | this ticket's judgement: the rim is the set's (44c) |
 | 1s even, 0.5s with a spring when time is added | the hand | the number's own second; the set's dial's spring (44c) |
 | Stars 14px on a 60 by 32px label | the bands | this ticket's judgement |
 
@@ -374,6 +375,13 @@ Nothing: a new row on the set.
 
 ### Removes
 The names Top 40, B-Sides and Pirate Radio and the MHz in the bands' heads; Speed Dial's use of the shared `Countdown` and its styles (`clock-game.module.css`, `.clock`); the pill round the points; the count's own row (`.last`).
+
+### Evidence (2026-12-27, the cloud container, local stack)
+- `npx tsc --noEmit`, `npx eslint src/app e2e`: clean. `npm test`: 4046 passed.
+- `npx playwright test offbeat-look e2e/clock.e2e controls-and-state --grep-invert guest`, both sizes: 30 passed, 3 failed: `offbeat-look` twice, which looked for the card one level too low in the page and then read the dial's number against the card, not its glass (now its CSS background), and "many answers" once, a reply cut off by the test's own reload. Run again after the fixes: all passed (criteria 1 to 5).
+- `text-size screen-readers feel how-to-play buttons player-screens paused-note e2e/play.e2e e2e/play2 calm --grep-invert guest`: 58 passed. The guest tests need the bot check's host, blocked in the cloud; CI runs them.
+- The `reviewer` agent's blocking findings are fixed (a race in the new dial test, the unused `--radio-pen`, this section, numbers and DESIGN.md cites).
+- Pictures: the human's project files, `game-screens/speed-dial-44g/`.
 
 ### Source diff
 | Source | Built | Why |
