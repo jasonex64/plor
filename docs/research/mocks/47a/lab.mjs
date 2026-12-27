@@ -24,8 +24,10 @@ function run({ from, to, players, mix, numbers }) {
     const order = log.before.map((s, p) => [s, p]).sort((a, b) => b[0] - a[0]).map(([, p]) => p), half = log.half.map((s, p) => [s, p]).sort((a, b) => b[0] - a[0]).map(([, p]) => p);
     add(t.race, "all", won(order[0]), order.slice(Math.ceil(players / 2)).reduce((n, p) => n + won(p), 0), won(half[0]), half.slice(Math.ceil(players / 2)).reduce((n, p) => n + won(p), 0), log.falls, log.kings.has(m.score.indexOf(top)), m.kings.reduce((n, k) => n + won(k.p), 0));
     for (const [id, hit] of log.hits) { add(t.hits, id, hit); add(t.hits, "all", hit); }
-    for (const c of log.crowns) add(t.crowns, "all", ...c);
+    for (const c of log.crowns) add(t.crowns, "all", c[1], c[2]);
     for (const d of log.dares) add(t.dares, "all", ...d);
+    add(t.race, "first", log.first.reduce((n, p) => n + won(p), 0) / log.first.length);
+    add(t.race, "slayer", log.crowns.some((c) => c[0] === m.rounds && c[2] && won(c[3])));
     add(t.race, "top", top);
     add(t.race, "pay", log.kingPay.reduce((a, b) => a + b, 0) / log.kingPay.length, log.crowdPay.reduce((a, b) => a + b, 0) / log.crowdPay.length);
   }
@@ -44,7 +46,7 @@ else {
   const pct = (row, i) => Math.round((100 * row[i]) / row[0]) + "%", avg = (row, i) => (row[i] / row[0]).toFixed(1), rows = (table) => Object.entries(all[table]).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]);
   const [n, lead, back, early, late, falls, was, last] = all.race.all, pay = all.race.pay;
   console.log(`${n} matches of ${players} (${mix}). An even share of wins is ${Math.round(100 / players)}%.`);
-  console.log(`  points a round: king ${avg(pay, 1)}, crowd ${avg(pay, 2)}; ${(falls / n).toFixed(1)} kings fall a match; ${Math.round((100 * was) / n)}% of winners had been king, ${Math.round((100 * last) / n)}% wear a crown at the end`);
+  console.log(`  points a round: king ${avg(pay, 1)}, crowd ${avg(pay, 2)}; ${(falls / n).toFixed(1)} kings fall a match; ${Math.round((100 * was) / n)}% of winners had been king, ${Math.round((100 * last) / n)}% wear a crown at the end; the first king wins ${pct(all.race.first, 1)}; ${pct(all.race.slayer, 1)} of matches go to a kingslayer of the last round`);
   console.log(`  wins by whoever leads at half time ${Math.round((100 * early) / n)}%, before the last round ${Math.round((100 * lead) / n)}%; by the bottom half at half time ${Math.round((100 * late) / n)}%, before the last round ${Math.round((100 * back) / n)}%`);
   console.log(`  a crown goes to someone who guessed the king ${pct(all.crowns.all, 1)}, to a giant slayer from the bottom ${pct(all.crowns.all, 2)}, or else to last place; double or nothing works ${pct(all.dares.all, 1)}, for ${avg(all.dares.all, 2)} points either way; the winner has ${avg(all.race.top, 1)} points`);
   console.log(`  a player guesses the king ${(all.hits.all[1] / n / players).toFixed(1)} times a match; by round in the crowd: ${Object.entries(all.hits).map(([id]) => `${id} ${pct(all.hits[id], 1)}`).join(", ")}`);

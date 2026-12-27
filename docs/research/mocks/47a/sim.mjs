@@ -11,7 +11,7 @@ export function play(players, seed, styles = Array(players).fill("casual")) {
   const S = styles.map((id) => B.STYLES[id]);
   const m = R.newMatch({ players, seed, topics: Object.keys(C.lists).filter((t) => !C.strict.includes(t)) });
   R.spin(m, m.score.map(() => B.wheel(m)));
-  const log = { found: [], kingPay: [], crowdPay: [], reigns: [], kings: new Set(m.kings.map((k) => k.p)), before: null, half: null, greedy: [], blank: [], quests: [], falls: 0, sprung: [], reigning: [], words: [], hits: [], crowns: [], dares: [] };
+  const log = { found: [], kingPay: [], crowdPay: [], reigns: [], kings: new Set(m.kings.map((k) => k.p)), before: null, half: null, first: m.kings.map((k) => k.p), greedy: [], blank: [], quests: [], falls: 0, sprung: [], reigning: [], words: [], hits: [], crowns: [], dares: [] };
   while (!R.matchOver(m)) {
     if (m.round === m.rounds - 1) log.before = m.score.slice();
     if (m.round === m.rounds / 2) log.half = m.score.slice();
@@ -38,11 +38,11 @@ export function play(players, seed, styles = Array(players).fill("casual")) {
       m.kings.forEach((k) => log.sprung.push(k.trapPts / R.worth(m)));
       m.kings.forEach((k, i) => { if (m.twist !== "last") log.found.push([reign[i], k.found]); const b = R.bounty(m, list, k.answer); log.greedy.push([b > 0, k.found]); });
     }
-    for (const e of R.endRound(m)) { log.kings.add(e.heir); log.crowns.push([e.guessed, e.slayer > 0]); log.reigns.push(reign[e.seat] + 1); log.falls++; }
+    for (const e of R.endRound(m)) { log.kings.add(e.heir); log.crowns.push([m.round, e.guessed, e.slayer > 0, e.heir]); log.reigns.push(reign[e.seat] + 1); log.falls++; }
     for (const q of log.reigning) if (q.pts === undefined) { q.pts = m.score[q.p] - q.before; q.stood = m.kings.some((k) => k.p === q.p); }
     if (m.twist !== "last") m.score.forEach((s, p) => (on.includes(p) ? log.kingPay : log.crowdPay).push(s - start[p]));
     if (R.matchOver(m)) break;
-    const deck = R.curses(m), perks = m.kings.map((k) => R.perks(m, k));
+    const deck = R.curses(m), perks = m.kings.map((k) => R.perks(m, k, deck));
     if (!deck.length) for (const p of R.crowd(m)) { const ups = R.upgrades(m, p); if (ups.length) R.upgrade(m, p, ups[B.vote(m, ups)]); }
     m.kings.forEach((k, i) => { if (perks[i].length) R.perk(m, k, ...B.perk(m, k, perks[i])); });
     if (deck.length) R.vote(m, deck, R.crowd(m).map(() => B.vote(m, deck)), C.strict);

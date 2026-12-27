@@ -4,7 +4,7 @@ globalThis.Overthrown = (() => {
   const N = {
     show: 50,                 // the page shows every point, damage and health times this; the rules count in small numbers
     players: [3, 16],
-    twoKingsFrom: 9,          // players; from here there are two kings, and every word hits both
+    twoKingsFrom: 9,          // players; from here there are two kings, and every word hits both, but for a new king beside an older one: only a player's first word and a right guess reach that one
     rounds: 8,                // the lobby's default
     health: 12,               // a king's, for each player in the crowd
     second: 0.5,              // of that for the second king of a match, so the two don't fall together every time
@@ -14,9 +14,10 @@ globalThis.Overthrown = (() => {
     crit: [6, 5, 4, 3, 2],    // more for the king's own answer, by the hints about it that were out when it was thrown; the king's bounty on top if they went for one
     hints: [0, 1, 2, 3],      // hints about a king's answer while the crowd throws, in the king's 1st, 2nd, 3rd and later rounds: its blanks, then a letter each time
     stay: [4, 5, 6, 7],       // a king's pay for still standing after their 1st, 2nd, 3rd and later rounds
+    few: { 3: 2 },            // on top of that in a room of three, where fewer words pay the king and starting on the throne was a handicap
     throne: 2,                // for taking it by guessing the king's answer
-    slayer: 10, bottom: 0.25, // on top, for a player at the bottom; and that share of all players, rounded down but at least one, is the bottom
-    finale: 15,               // for wearing a crown when the match ends
+    slayer: 10, bottom: 0.25, // on top, the same in the last round, for a player at the bottom; and that share of all players, rounded down but at least one, is the bottom
+    finale: 10,               // for wearing a crown when the match ends
     trap: [1, 3],             // the king's pay for each word caught by the trap on a bounty, and the most in a round; the word still lands
     small: [1, 12, 40],       // the easy bounty: its pay, and the fewest and most common answers that fit it
     big: [2, 4, 11],          // the narrow one, the same
@@ -30,7 +31,7 @@ globalThis.Overthrown = (() => {
     hunt: [3, 5],             // king strikes back: the king throws one word for each player hiding, within these; two kings throw as many each
     safe: 2, caught: 2,       // in that round: for staying hidden, plus the bounty; and the king's pay for each one found
     armor: 1, heal: 0.25,     // perks: off every word's damage; the share of full health a king gets back
-    leech: 2,                 // and the health a caught word gives back
+    leech: 2,                 // and the health a caught word gives back, once every word has landed
     under: [10, 5],           // underdogs: every word does 1 more damage for each this many points its player is behind the leader, and the most
     copy: [1, 2],             // every king's pay for each word that more than one player threw, and the most in a round
     bet: 4, alike: [2, 3, 4], // the bet perk: its pay, and how many players on one word it is about, in a crowd of up to 5, up to 10, and more
@@ -205,6 +206,7 @@ globalThis.Overthrown = (() => {
     for (const k of m.kings) Object.assign(k, { answer: null, trap: null, clue: null, dare: false, guessers: [], hinted: 0, letters: [] });
     m.under = underdogs(m);
     m.low = lowest(m);
+    m.from = m.score.slice();   // who is next in line for a crown goes by these, so a better throw never costs anyone the crown
     m.bounties = [];
     const twist = m.twist;
     m.twist = null;   // a gold rush king has no bounties to fit until they are dealt
@@ -242,13 +244,14 @@ globalThis.Overthrown = (() => {
   // Hints: the king hides first. Then, while the crowd throws, everyone gets hints about the answer: its blanks, then one more
   // letter in its place each time, which the king picks. A guess pays less the more hints were out. None about a new king, on a short list,
   // where the blanks alone would give it away, or in a tall tale, where the king's clue takes their place.
-  const hints = (m, k) => (m.strict || m.twist === "tale" ? 0 : by(N.hints, k.reign) + (has(k, "mouth") ? 1 : 0));
+  // With the list it counts only the hints that tell something: a short answer has no more letters to give, and an empty hint would only make a guess pay less.
+  const hints = (m, k, list = null) => { const n = m.strict || m.twist === "tale" ? 0 : by(N.hints, k.reign) + (has(k, "mouth") ? 1 : 0); return list ? Math.min(n, size(list[k.answer][0])) : n; };
   const stages = (m) => Math.max(...m.kings.map((k) => hints(m, k)));   // two kings: their hints come together, and one may have more
   const hidden = (k, list) => { const all = [...norm(list[k.answer][0])].flatMap((c, i) => (c !== " " && !k.letters.includes(i) ? [i] : [])); return all.length > 1 ? all : []; };   // the letters a king can still give; never the last one
   function hint(m, k, list, at = null) {   // `at` is the letter's place in the answer; none picked is drawn
-    if (k.hinted >= hints(m, k)) return false;
+    if (k.hinted >= hints(m, k, list)) return false;
     const open = hidden(k, list);
-    if (k.hinted++ && open.length) k.letters.push(open.includes(at) ? at : open[Math.floor(roll(m) * open.length)]);
+    if (k.hinted++) k.letters.push(open.includes(at) ? at : open[Math.floor(roll(m) * open.length)]);
     return true;
   }
   // The answer as the crowd sees it after n hints, "_a__ ___", or null before the first.
@@ -282,29 +285,36 @@ globalThis.Overthrown = (() => {
   const stake = (m, k, list) => m.bounties.reduce((n, b) => n + (fits(b, list, k.answer) ? b.pay + (k.perk === "double" ? b.once : 0) : 0), 0);
 
   // The damage one of p's words does if nothing stops it: a bounty pays the crowd what it pays the king. `crit` is for the
-  // king's own answer: what guessing it adds, and its bounty is the king's stake instead. No armor in it.
-  const damage = (m, p, list, i, crit = 0) => m.upgrades[p].reduce((n, u) => n + (UPGRADES[u.id].on(m, list, i, u.x, crit > 0) ? UPGRADES[u.id].more : 0), N.word + m.under[p] + (crit || bounty(m, list, i)));
+  // king's own answer: what guessing it adds, and its bounty is the king's stake instead. No armor in it. Of a player's upgrades only
+  // the best one counts, so a stack of them on a wrong word doesn't beat a right guess.
+  const boost = (m, p, list, i, crit = false) => m.upgrades[p].reduce((best, u) => (UPGRADES[u.id].on(m, list, i, u.x, crit) && UPGRADES[u.id].more > (best ? UPGRADES[best.id].more : 0) ? u : best), null);
+  const damage = (m, p, list, i, crit = 0) => { const u = boost(m, p, list, i, crit > 0); return N.word + m.under[p] + (crit || bounty(m, list, i)) + (u ? UPGRADES[u.id].more : 0); };
+  // A new king beside an older one: the crowd has extra words because of the other king, so only a player's first word reaches them.
+  const fresh = (m, k) => k.reign === 0 && m.kings.some((q) => q.reign > 0);
 
+  const stays = (m, reign) => by(N.stay, reign) + (N.few[m.score.length] || 0);   // a king's pay for a round they get through
   // Everyone's throws land, and every word hits every king. throws: [{ p, is: [places in the list], at: [how many
   // hints were out for each word; all of them if not given], calls: [a call for each
   // king: true, false or null] }]. Returns one event a thrower in the order they throw: drawn, with whoever has a king's
-  // answer last. A word pays its player the most damage it is worth against one king, not both added up. Who takes
-  // a fallen king's crown is up to endRound.
+  // answer last. A word pays its player the most damage it is worth against one king, not both added up. Every word lands before
+  // anyone falls, so their order never decides it. Who takes a fallen king's crown is up to endRound.
+  // How a word meets each king, its `kind`: a plain word, the king's answer, snapped by a steel trap, stopped by a shield, or
+  // `past` when it doesn't reach a new king. A shield stops only the damage: `guess` still says whether it was the answer.
   const alike = (m) => { const n = crowd(m).length; return N.alike[n <= 5 ? 0 : n <= 10 ? 1 : 2]; };
   function land(m, list, throws) {
     const x = worth(m), thrown = throws.flatMap((s) => s.is), out = [];
-    for (const k of m.kings) Object.assign(k, { found: false, guessers: [], darePts: 0, lostPts: 0, trapPts: 0, copyPts: 0, foolPts: 0 });
+    for (const k of m.kings) Object.assign(k, { found: false, guessers: [], darePts: 0, lostPts: 0, trapPts: 0, copyPts: 0, foolPts: 0, drank: 0 });
     for (const s of shuffle(m, throws)) {
       if (isKing(m, s.p)) throw new Error("a king doesn't throw with the crowd");
       if (s.is.length > m.throws || new Set(s.is).size < s.is.length) throw new Error("too many throws, or the same word twice");
       const words = s.is.map((i, n) => {
         const hits = m.kings.map((k) => {
-          const caught = trapped(m, k, list, i), kind = caught && k.perk === "steel" ? "trap" : k.shield === s.p ? "shield" : i === k.answer ? "crit" : "word";
-          const pts = kind === "trap" ? 0 : x * (Math.max(0, damage(m, s.p, list, i, kind === "crit" ? by(N.crit, Math.min(s.at?.[n] ?? k.hinted, k.hinted)) : 0) - (k.perk === "armor" ? N.armor : 0)) + (kind === "crit" ? stake(m, k, list) : 0));
-          if (kind === "crit") { k.found = true; k.guessers.push(s.p); }
-          return { kind, pts, caught };
+          const guess = i === k.answer, past = n > 0 && !guess && fresh(m, k), caught = !past && trapped(m, k, list, i), kind = past ? "past" : caught && k.perk === "steel" ? "trap" : k.shield === s.p ? "shield" : guess ? "crit" : "word";
+          const pts = kind === "trap" || past ? 0 : x * (Math.max(0, damage(m, s.p, list, i, guess ? by(N.crit, Math.min(s.at?.[n] ?? k.hinted, k.hinted)) : 0) - (k.perk === "armor" ? N.armor : 0)) + (guess ? stake(m, k, list) : 0));
+          if (guess) { k.found = true; k.guessers.push(s.p); }
+          return { kind, pts, caught, guess };
         });
-        return { i, kind: ["crit", "trap", "shield", "word"].find((id) => hits.some((h) => h.kind === id)), hits, pts: Math.max(...hits.map((h) => h.pts)) };   // a shielded word still pays its player: only the king is spared
+        return { i, kind: hits.some((h) => h.guess) ? "crit" : ["trap", "shield", "word"].find((id) => hits.some((h) => h.kind === id)), hits, pts: Math.max(...hits.map((h) => h.pts)) };   // a shielded word still pays its player: only the king is spared
       });
       const calls = m.kings.map((k, j) => (k.clue && typeof s.calls?.[j] === "boolean" ? s.calls[j] === k.clue.real : null));   // right, wrong or none
       const id = m.quests[s.p];
@@ -319,21 +329,24 @@ globalThis.Overthrown = (() => {
       for (const w of e.words) m.kings.forEach((k, j) => {
         const h = w.hits[j];
         if (h.caught) k.trapPts = Math.min(N.trap[1] * x, k.trapPts + N.trap[0] * x);
-        const had = k.health;
-        if (h.kind === "word" || h.kind === "crit") k.health = Math.max(0, k.health - h.pts);
-        if (h.caught && k.perk === "leech" && k.health) k.health = Math.min(k.full, k.health + N.leech);
-        h.left = k.health;
+        if (h.caught && k.perk === "leech") k.drank += N.leech;
+        if (h.kind === "word" || h.kind === "crit") k.health -= h.pts;
+        h.left = Math.max(0, k.health);   // what the bar shows once this word has landed
         k.dealt[e.p] = (k.dealt[e.p] || 0) + h.pts;
-        if (!k.health && h.pts && had) h.last = true;   // the word that empties the bar
       });
       m.score[e.p] += e.pts + e.callPts + e.questPts;
+    }
+    for (const [j, k] of m.kings.entries()) {
+      k.health = Math.max(0, Math.min(k.full, k.health + k.drank));
+      const last = !k.health && out.flatMap((e) => e.words.map((w) => w.hits[j])).find((h) => !h.left);
+      if (last) last.last = true;   // the word that empties the bar for good
     }
     const matched = [...new Set(thrown)].filter((i) => thrown.indexOf(i) !== thrown.lastIndexOf(i)).length;
     for (const [j, k] of m.kings.entries()) {
       k.copyPts = x * Math.min(N.copy[1], N.copy[0] * matched);
       k.betPts = k.perk === "bet" && thrown.length && k.bet === thrown.some((i) => thrown.filter((o) => o === i).length >= alike(m)) ? N.bet * x : 0;
       k.foolPts = Math.min(out.filter((e) => e.calls[j] === false).length * N.call, N.fooled) * x;
-      k.kept = k.health ? by(N.stay, k.reign) * x : 0;
+      k.kept = k.health ? stays(m, k.reign) * x : 0;
       k.won = k.found ? 0 : stake(m, k, list) * x;
       const pay = k.kept + k.won + k.trapPts + k.copyPts + k.betPts + k.foolPts;
       if (k.dare && k.found) Object.assign(k, { lostPts: pay, kept: 0, won: 0, trapPts: 0, copyPts: 0, betPts: 0, foolPts: 0 });
@@ -377,10 +390,10 @@ globalThis.Overthrown = (() => {
     });
   }
 
-  // Who gets each fallen king's crown, by seat: whoever guessed that king's answer this round, or else whoever has the fewest
-  // points. More than one guessed it: the one with the fewest. Nobody gets two, so a king someone guessed goes first.
+  // Who gets each fallen king's crown, by seat: whoever guessed that king's answer this round, or else whoever had the fewest
+  // points when the round started. More than one guessed it: the one with the fewest. Nobody gets two, so a king someone guessed goes first.
   function heirs(m) {
-    const out = {}, line = shuffle(m, crowd(m)).sort((a, b) => m.score[a] - m.score[b]);   // a tie is drawn
+    const out = {}, line = shuffle(m, crowd(m)).sort((a, b) => m.from[a] - m.from[b]);   // a tie is drawn
     for (const k of m.kings.filter((q) => !q.health).sort((a, b) => Boolean(b.guessers.length) - Boolean(a.guessers.length) || a.guessers.length - b.guessers.length)) {
       const free = line.filter((p) => !Object.values(out).some((h) => h.heir === p)), by = free.find((p) => k.guessers.includes(p));
       out[k.seat] = { heir: by ?? free[0], guessed: by !== undefined };
@@ -394,7 +407,7 @@ globalThis.Overthrown = (() => {
     m.kings = m.kings.map((k) => {
       Object.assign(k, { shield: null, bet: null, lastPerk: k.perk, perk: null });
       if (k.health > 0) { k.reign++; grow(m, k, N.letters[1]); return k; }
-      const { heir, guessed } = next[k.seat], pts = guessed ? N.throne * worth(m) : 0, slayer = guessed && m.low.includes(heir) ? N.slayer * worth(m) : 0;
+      const { heir, guessed } = next[k.seat], pts = guessed ? N.throne * worth(m) : 0, slayer = guessed && m.low.includes(heir) ? N.slayer : 0;
       m.score[heir] += pts + slayer;
       out.push({ king: k.p, seat: k.seat, heir, guessed, pts, slayer });
       return king(heir, k.seat);
@@ -437,9 +450,10 @@ globalThis.Overthrown = (() => {
   }
   const upgrade = (m, p, u) => { m.upgrades[p].push(u); };
   // Three perks, never the last one again. With two kings, they take turns at being offered the question.
-  function perks(m, k) {
+  // `deck` is what the crowd votes on: a short list would come before the king's question, so with that card out nobody is offered it.
+  function perks(m, k, deck = []) {
     if (quiet(m)) return [];
-    const can = PERKS.filter((id) => id !== k.lastPerk && (id !== "heal" || k.health < k.full) && (id !== "pick" || (m.kings.length < 2 || m.round % 2 === k.seat)));
+    const can = PERKS.filter((id) => id !== k.lastPerk && (id !== "heal" || k.health < k.full) && (id !== "pick" || !deck.some((c) => c.id === "strict") && (m.kings.length < 2 || m.round % 2 === k.seat)));
     return shuffle(m, can).slice(0, N.cards);
   }
   const questions = (m) => m.topics.slice(m.round, m.round + N.cards);   // what "pick" chooses from
@@ -471,5 +485,5 @@ globalThis.Overthrown = (() => {
   const hideSecs = (m, k) => (N.hideSecs + (m.twist === "tale" ? N.clueSecs : 0)) * (has(k, "hurry") ? N.hurry : 1);
   const writeSecs = (m) => N.writeSecs * (m.kings.some((q) => q.perk === "clock") ? N.hurry : 1);
 
-  return { N, TWISTS, PERKS, CURSES, UPGRADES, QUESTS, cursing, mask, accuse, damage, upgrades, upgrade, roll, shuffle, norm, size, find, fits, bounty, newMatch, thrones, spin, isKing, crowd, has, worth, problem, startRound, auction, dare, hide, fill, alike, trap, trapped, clues, stake, land, hunts, strike, endRound, matchOver, quiet, curses, vote, perks, questions, perk, whisper, tells, rushed, hideSecs, writeSecs, hints, stages, hidden, hint, seen, matches };
+  return { N, TWISTS, PERKS, CURSES, UPGRADES, QUESTS, cursing, mask, accuse, damage, boost, fresh, stays, upgrades, upgrade, roll, shuffle, norm, size, find, fits, bounty, newMatch, thrones, spin, isKing, crowd, has, worth, problem, startRound, auction, dare, hide, fill, alike, trap, trapped, clues, stake, land, hunts, strike, endRound, matchOver, quiet, curses, vote, perks, questions, perk, whisper, tells, rushed, hideSecs, writeSecs, hints, stages, hidden, hint, seen, matches };
 })();
