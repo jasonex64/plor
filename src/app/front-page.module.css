@@ -60,6 +60,7 @@
   --quiet: color-mix(in srgb, var(--game) 85%, #000000);
   --quiet-hover: color-mix(in srgb, var(--game) 75%, #000000);
   position: relative;
+  isolation: isolate;
   flex: 1;
   background: var(--game);
   color: var(--on-game);

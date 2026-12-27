@@ -103,6 +103,13 @@
    both over a framed row's own places for its parts (frame.module.css). */
 .opens {
   position: relative;
+  /* Its own layer, so its link stays under a bar that sticks over the list. */
+  isolation: isolate;
+}
+
+/* With its menu open it lies over the boxes after it, whose links would otherwise take the menu's presses. */
+.opens:has([aria-expanded="true"]) {
+  z-index: 1;
 }
 
 .cover,
@@ -126,7 +133,7 @@
   position: absolute;
 }
 
-:root .opens > :is(a, button, label):not(.cover) {
+:root .opens > :is(a, button, label, div:has(button)):not(.cover) {
   position: relative;
   z-index: 2;
 }
@@ -281,11 +288,17 @@
 
   .card.opens:hover {
     background: var(--soft-card);
+    --chip-fill: var(--soft-card-chip);
   }
 
   /* The box lights, so its link in view doesn't light again on top. */
   .opens > .hover {
     --hover-own: transparent;
+  }
+
+  /* A framed row keeps its frame's own fill, so its name lights for all of it. */
+  .opens[data-frame]:hover > .hover {
+    background: var(--chip-fill);
   }
 
   /* A warning keeps its danger text under the pointer: the rule changes the fill, not the warning (20a's review). */

@@ -1,9 +1,10 @@
 // A box that only goes to one place is itself what is pressed (src/app/cover.tsx; the human, 2026-12-27: "u should probably
 // just go there by clicking anywhere on that entire row, so the button doesnt even need to exist").
+import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { GAME, LETTER_VALUES, SUBSTRINGS } from "../src/platform/game";
-import { RUN, signInAndPick } from "./players";
+import { RUN, openCard, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -67,4 +68,42 @@ test("a live game's row plays wherever it is pressed, and How to play still expl
   await row.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await expect(row.getByRole("link")).toHaveCount(1);
   await pressEdge(page, row, "/live/planted");
+});
+
+test("what else a row holds stays its own: a friend's star and menu, a framed row that lights and opens", { tag: "@visual" }, async ({ page }, { project }) => {
+  const name = `co${project.name[0]}`;
+  await page.goto("/");
+  await signInAndPick(page, name);
+  const { rows } = await DB.query<{ id: string }>("select id from auth.users where email = $1", [`${RUN}-${name}@example.test`]);
+  // Two friends who never sign in, so one's row is under the other's; both wear a frame.
+  for (const friend of [`${name}a`, `${name}b`]) {
+    const id = randomUUID();
+    await DB.query("insert into auth.users (id, email) values ($1, $2)", [id, `${RUN}-${friend}@example.test`]);
+    await DB.query("insert into private.profile (user_id, username) values ($1, $2)", [id, `${friend}${RUN}`]);
+    await DB.query("insert into private.dabloon_purchase (user_id, frame, price) values ($1, 'botanical', 1)", [id]);
+    await DB.query("update private.profile set frame = 'botanical' where user_id = $1", [id]);
+    await DB.query("insert into private.friendship (user_a, user_b) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))", [rows[0].id, id]);
+  }
+  await page.goto("/friends");
+  await openCard(page, "Your friends");
+  const row = page.getByRole("region", { name: "Your friends" }).getByRole("listitem").first();
+  await row.getByRole("button", { name: /^Favourite / }).click();
+  await expect(row.getByRole("button", { name: /^Favourite / })).toHaveAttribute("aria-pressed", "true");
+  // The menu lies over the next friend's row, whose own link must not take its presses.
+  await row.getByRole("button", { name: /^Actions for / }).click();
+  for (const action of ["Remove", "Block"]) await row.getByRole("button", { name: action }).click({ trial: true });
+  await page.keyboard.press("Escape");
+
+  // A framed row keeps its frame's fill, so its name lights; away from the name, the row still opens the profile.
+  const board = page.getByRole("region", { name: "Friends leaderboard" });
+  await board.getByRole("radiogroup", { name: "Period", exact: true }).getByText("This week", { exact: true }).click();
+  const framed = board.locator(`li[data-frame]:has(a[href="/u/${name}a${RUN}"])`).filter({ visible: true });
+  const link = framed.getByRole("link");
+  const fill = () => link.evaluate((a) => getComputedStyle(a).backgroundColor);
+  await expect(framed).toBeVisible();
+  const rest = await fill();
+  await framed.hover({ position: { x: 6, y: 20 } });
+  await expect.poll(fill).not.toBe(rest);
+  await framed.click({ position: { x: 6, y: 20 } });
+  await expect(page).toHaveURL(`/u/${name}a${RUN}`);
 });

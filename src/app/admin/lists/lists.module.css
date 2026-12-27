@@ -63,8 +63,11 @@
   display: grid;
   flex: none;
   place-items: center start;
-  width: 34px;
+  box-sizing: border-box;
+  width: 44px;
   min-height: 44px;
+  margin-left: -10px;
+  padding-left: 10px;
   cursor: pointer;
 }
 
