@@ -82,10 +82,16 @@ describe("letterValue", () => {
 describe("runningTotal", () => {
   const value = (l: string) => ({ a: 4, t: 7 })[l] ?? null;
   it("adds up the letters known, with a plus when some aren't, and says nothing when none are", () => {
-    expect(runningTotal("tat", value)).toBe("18");
-    expect(runningTotal("tate", value)).toBe("18+");
-    expect(runningTotal("e", value)).toBe("");
-    expect(runningTotal("", value)).toBe("");
+    expect(runningTotal("tat", value, [])).toBe("18");
+    expect(runningTotal("tate", value, [])).toBe("18+");
+    expect(runningTotal("e", value, [])).toBe("");
+    expect(runningTotal("", value, [])).toBe("");
+  });
+
+  it("is the told total of a word already guessed, whatever its letters are known or noted to be", () => {
+    const guesses = [{ word: "tate", total: 41 }, { word: "tat", total: 20 }, { word: "he'll", total: 9 }];
+    expect(["tate", "tat", "hell"].map((word) => runningTotal(word, value, guesses))).toEqual(["41", "20", "9"]);
+    expect(runningTotal("tates", value, guesses)).toBe("18+");
   });
 });
 
