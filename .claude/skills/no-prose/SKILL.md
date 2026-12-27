@@ -20,7 +20,7 @@ List every unstructured agent-facing file in scope, including `CLAUDE.md`, `.cla
 If a rule can be a check, only the check stays. If it needs judgment and can't be a check, make it more prominent and add an example of the failure.
 
 1. Delete claims that restate code, types, package scripts, or rules an existing linter or compiler check already enforces.
-2. Convert remaining mechanically enforceable claims in scope into types, typed APIs, lints whose error messages name the replacement, or tests. A code rule goes in `eslint-rules/` with a test that shows the mistake failing, switched on in `eslint.config.mjs`. Verify each new check fails on a real violation, then delete the replaced prose completely. Never leave duplicate prose beside the check.
+2. Convert remaining mechanically enforceable claims in scope into types, typed APIs, lints whose error messages name the replacement, or tests. A code rule goes in `eslint-rules/` with a test that shows the mistake failing, switched on in `eslint.config.mjs`. Verify each new check fails on a real violation, then, once the human agrees, delete the replaced prose completely. Never leave duplicate prose beside the check.
 3. Never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit. Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification.
 4. Shrink `CLAUDE.md` to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills instead of moving them into always-on root files.
 
@@ -28,9 +28,9 @@ If zero prose survives Step 2, or if you are reviewing a single short file whose
 
 ## 3. Run a blinded ablation eval on surviving prose
 
-This step runs at least 9 agents (3 conditions, 3 runs each) for each task, plus a judge. Say the count and models, and get the human's yes before starting. Without it, stop after step 2 and report.
+This step runs at least 9 agents (3 conditions, 3 runs each) for each task, plus a judge, in temporary clones, which CLAUDE.md otherwise forbids ("Never make another folder"). Say the count, the models and that it makes clones, and get the human's yes before starting. Without it, stop after step 2 and report.
 
-Each run works in its own temporary clone outside the repo, on a clean commit, with no `.env.local`. Delete the clones afterwards. The prompt reads like an ordinary request: no "eval", "test", "judge" or "candidate" in it or in a folder name, and no mention of other runs.
+Each run is its own `claude -p --model opus` process started inside its own clone, on a clean commit, with no `.env.local`. Never use the `Agent` tool for a run: a subagent gets this session's CLAUDE.md, so every condition would read the same text. Cloud sessions refuse `claude -p` (not signed in), so there, stop after step 2 and say so. Delete the clones afterwards. The prompt reads like an ordinary request: no "eval", "test", "judge" or "candidate" in it or in a folder name, and no mention of other runs.
 
 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
 2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
@@ -39,7 +39,7 @@ Each run works in its own temporary clone outside the repo, on a clean commit, w
    - Condition B has domain-only instructions.
    - Condition C has minimal root instructions only, with zero skills and zero extra docs. CLAUDE.md's Security section stays in every condition.
 4. Audit every run's raw transcript for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
-5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus one judge in a fresh context, on a different Claude model from the runs. Say in the report that the judge is from the same vendor. Counterbalance the order for pairwise comparisons.
+5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus one `sonnet` judge in a fresh context. Say in the report that the judge is from the same vendor. Counterbalance the order for pairwise comparisons.
 
 ## 4. Report, prune by the rule, and encode failures
 
