@@ -128,6 +128,19 @@ const T = {
   show: 16000, least: 0.45,                                                    // what a round's words should fit in, but never shorter than this much of their own length
   sparks: 10, coins: 6, scraps: 16, parts: 28                                  // bits that fly out, and the most in the air at once
 };
+// A thrown word is a weapon: a dart, a sword when it is worth more, a battering ram when it catches a king. The word is the shaft
+// between a tail and a head, which point right, or left with side -1. A long one goes on two lines, and shrinks to fit the screen.
+const INK = 'stroke="#17122b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"', end = (w, art) => `<svg viewBox="0 0 ${w} 40" aria-hidden="true">${art}</svg>`;
+const ENDS = {
+  n: [end(30, `<path d="M4 6H18L28 20L18 34H4L12 20Z" fill="#ef4444" ${INK}/><path d="M12 20H30" ${INK}/>`), end(30, `<path d="M3 5L28 20L3 35L8 20Z" fill="#cbd3e2" ${INK}/><path d="M8 20H20" stroke="#f4f7fc" stroke-width="3" stroke-linecap="round"/>`)],
+  b: [end(38, `<path d="M10 15H28V25H10Z" fill="#8a4f2a" ${INK}/><circle cx="8" cy="20" r="6" fill="#ffc22e" ${INK}/><path d="M26 3H34V37H26Z" fill="#ffc22e" ${INK}/>`), end(34, `<path d="M0 6.500H12L32 20L12 33.500H0" fill="#e9eef8" ${INK}/><path d="M0 30H12L24 22" stroke="#b9c4d8" stroke-width="4" fill="none"/>`)],
+  x: [end(38, `<path d="M36 7Q22 2 4 9Q14 12 12 16Q6 17 1 22Q10 23 12 27Q9 31 7 36Q24 39 36 33Z" fill="#ff7a1a" ${INK}/><path d="M36 14Q26 12 19 16Q24 19 18 22Q24 24 22 28Q30 29 36 27Z" fill="#ffd84a"/>`), end(46, `<path d="M2 6H20Q40 8 43 22Q43 30 34 31Q26 34 2 34Z" fill="#9aa5bd" ${INK}/><path d="M29 10Q12-4 7 10Q5 22 16 22Q23 20 20 14" fill="none" stroke="#17122b" stroke-width="11" stroke-linecap="round"/><path d="M29 10Q12-4 7 10Q5 22 16 22Q23 20 20 14" fill="none" stroke="#ffe2a8" stroke-width="4.500" stroke-linecap="round"/><circle cx="32" cy="18" r="2.500" fill="#17122b"/><path d="M33 26H39" stroke="#17122b" stroke-width="3" stroke-linecap="round"/>`)]
+};
+function weapon(text, cls, side) {
+  const gaps = [...text].flatMap((c, i) => (c === " " ? [i] : [])), at = text.length > 20 && gaps.length ? gaps.reduce((a, b) => (Math.abs(b - text.length / 2) < Math.abs(a - text.length / 2) ? b : a)) : 0;
+  const lines = at ? [text.slice(0, at), text.slice(at + 1)] : [text], [tail, head] = ENDS[cls || "n"];
+  return `<span class="weapon ${cls}${at ? " two" : ""}${side < 0 ? " left" : ""}" style="--n:${Math.max(...lines.map((l) => l.length))}">${tail}<span>${lines.map(esc).join("<br>")}</span>${head}</span>`;
+}
 const face = (p) => seat(p)?.querySelector(".face");
 const anim = (e, frames, ms, more = {}) => (STILL || !e ? null : e.animate(frames, { duration: ms, fill: "backwards", ...more }));
 const size = (w) => (w.kind === "crit" ? "x" : w.pts >= T.big * R.N.word * R.worth(m) ? "b" : "");
@@ -172,7 +185,7 @@ function jaws(x, y, width, id = "trap") {   // the trap shuts on a word, and let
 async function toss(from, targets, text, cls = "", q = 1) {
   const a = spots[from], power = { "": 1, b: 2, x: 3 }[cls], me1 = face(from), side = targets.length && a.x > spots[targets[0].p].x ? -1 : 1;
   const [hold, wind, flight] = { "": [T.hold, T.wind, T.fly], b: [T.bHold, T.bWind, T.bFly], x: [T.xHush, T.xWind, T.xFly] }[cls].map((ms) => ms * (cls === "x" ? 1 : q));
-  const said = bubble(from, text, cls);
+  const said = bubble(from, weapon(text, cls, side), "arm " + cls);
   if (cls === "x") $("stage").classList.add("hush");
   await wait(hold);
   // The wind-up: a small shake with the word held up, a squash and a lean back, then the release.
@@ -183,27 +196,28 @@ async function toss(from, targets, text, cls = "", q = 1) {
   if (cls !== "x") await wait((cls ? T.bGap : T.gap) * q);
 }
 async function arrive(a, { p, kind, land }, text, cls, flight, first) {   // first: of those it hits this hard, so the screen flashes and shakes once
-  const b = spots[p], s = a.x < b.x ? 1 : -1, y0 = a.y - a.size * 0.8, end = kind === "trap" ? T.turn : 1, grow = { "": 1, b: 1.3, x: 1.7 }[cls], arc = { "": 90, b: 40, x: 130 }[cls];
-  let half = 0;   // of the word's width, so a long one never leaves the screen
+  const b = spots[p], s = a.x > b.x ? -1 : 1, art = weapon(text, cls, s), y0 = a.y - a.size * 0.8, reach = kind === "trap" ? T.turn : 1, arc = { "": 90, b: 40, x: 130 }[cls];
+  let grow = { "": 1, b: 1.2, x: 1.35 }[cls], half = 0;   // it grows on the way, but no wider than the screen; half: of its full width, to keep it on there
   const spot = (t) => ({ x: Math.max(half, Math.min(spots.W - half, a.x + (b.x - a.x) * t)), y: y0 + (b.y - y0) * t - Math.sin(Math.PI * t) * arc }), pose = ({ x, y }, turn, z = 1) => `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${turn}deg) scale(${z})`;
-  const turns = (t) => t * 16 * s * (cls === "b" ? 3 : 1), path = () => Array.from({ length: 13 }, (_, i) => { const t = i / 12 * end; return { transform: pose(spot(t), turns(t), 1 + (grow - 1) * t) }; });
+  // The point leads: it turns along the arc as it flies.
+  const turns = (t) => Math.max(-68, Math.min(68, Math.atan2((b.y - y0 - Math.PI * Math.cos(Math.PI * t) * arc) * s, Math.max(1, Math.abs(b.x - a.x))) * 180 / Math.PI)), path = () => Array.from({ length: 13 }, (_, i) => { const t = i / 12 * reach; return { transform: pose(spot(t), turns(t), 1 + (grow - 1) * t) }; });
   let f = null;
   if (!STILL) {
     const easing = { "": "linear", b: "ease-in", x: "cubic-bezier(.5,0,.9,.6)" }[cls], send = (late) => {
-      const e = put(`fly word ${cls}`, esc(text), 0, 0);
-      half = Math.min(e.offsetWidth, spots.W) / 2;
-      anim(e, path(), flight * end, { delay: late, fill: "both", easing });
+      const e = put("fly", art, 0, 0);
+      grow = Math.min(grow, Math.max(1, (spots.W - 8) / e.offsetWidth)); half = Math.min(e.offsetWidth * grow, spots.W) / 2;
+      anim(e, path(), flight * reach, { delay: late, fill: "both", easing });
       return e;
     };
-    if (cls) for (let g = 1; g <= 3; g++) { const e = send(g * 30); e.style.opacity = 0.5 - g * 0.12; setTimeout(() => e.remove(), flight * end + g * 30); }   // the trail
+    if (cls) for (let g = 1; g <= 3; g++) { const e = send(g * 30); e.style.opacity = 0.5 - g * 0.12; setTimeout(() => e.remove(), flight * reach + g * 30); }   // the trail
     f = send(0);
-    await wait(flight * end);
+    await wait(flight * reach);
   }
   const drop = (at) => {   // the word goes no further, and falls
-    anim(f, [{ transform: pose(at, turns(end), grow) }, { transform: pose({ x: at.x - s * 40, y: at.y - 50 }, -s * 70), offset: 0.3, easing: "ease-in" }, { transform: pose({ x: at.x - s * 90, y: at.y + b.size * 1.3 }, -s * 200), opacity: 0 }], T.fall, { fill: "both", easing: "ease-out" });
+    anim(f, [{ transform: pose(at, turns(reach), grow) }, { transform: pose({ x: at.x - s * 40, y: at.y - 50 }, -s * 70), offset: 0.3, easing: "ease-in" }, { transform: pose({ x: at.x - s * 90, y: at.y + b.size * 1.3 }, -s * 200), opacity: 0 }], T.fall, { fill: "both", easing: "ease-out" });
     setTimeout(() => f?.remove(), T.fall);
   };
-  if (kind === "trap") { const at = spot(end); jaws(at.x, at.y, b.size * 0.8, "steel"); drop(at); land(-s); await wait(T.fall); return; }
+  if (kind === "trap") { const at = spot(reach); jaws(at.x, at.y, b.size * 0.8, "steel"); drop(at); land(-s); await wait(T.fall); return; }
   if (kind === "shield") {
     if (!STILL) { const g = put("guard shield", "", b.x, b.y); g.style.width = g.style.height = b.size * 1.25 + "px"; flash(g); }
     drop(b); land(-s); await wait(T.fall); return;
@@ -301,11 +315,13 @@ function hand(html = "") {
   $("hand").innerHTML = html;
   if (html && !STILL) $("hand").animate([{ transform: "translate(-50%,60%)", opacity: 0 }, { transform: "translate(-50%,0)", opacity: 1 }], { duration: 220, easing: "ease-out" });
 }
-// The fuse along the top of the sign burns down with the clock. `left` is 1 to 0, null when nothing is timed.
-function fuse(left = null, low = false, ms = 0) {   // `ms`: what is really left, for the number
-  $("time").hidden = left === null;
-  $("time").style.setProperty("--t", Math.max(0, left || 0)); $("time").classList.toggle("low", low);
-  $("secs").textContent = Math.max(0, Math.ceil(ms / 1000));
+// The hourglass on the sign's corner: the sand and the number run with the clock. `left` is 1 to 0, null when nothing is timed;
+// `ms` is what is really left. Near the end it turns red and rattles.
+function timer(left = null, ms = 0, hurry = false) {
+  const e = $("timer"), n = Math.max(0, Math.ceil(ms / 1000));
+  e.hidden = left === null;
+  e.style.setProperty("--t", Math.max(0, left || 0)); e.classList.toggle("low", hurry && n <= 5);
+  if ($("secs").textContent !== String(n)) $("secs").textContent = n;
 }
 // A badge comes up big in the middle, then flies to where it stays: the sign's corner or beside a throne.
 async function splash(id, title, to) {
@@ -401,8 +417,8 @@ function clock(secs, ready = {}, calm = false, alone = false) {
       if (mine && !alone) seat(me)?.classList.add("ready");
       const locked = inNow.length + mine;
       if (!calm && !short && R.rushed(locked, all)) { short = true; end = Math.min(end, now + R.N.lastFew[1] * 1000 * pace); }
-      fuse((end - now) / (secs * 1000 * pace), !calm && end - now < 6000, end - now);
-      if (now >= end || locked === all) { waiting = null; fuse(); ok(); } else setTimeout(tick, 60);
+      timer((end - now) / (secs * 1000 * pace), end - now, !calm);
+      if (now >= end || locked === all) { waiting = null; timer(); ok(); } else setTimeout(tick, 60);
     };
     tick();
   });
@@ -429,8 +445,8 @@ function volley(plans, draft, move, mineK) {
       const inNow = Object.keys(ready).filter((p) => t > ready[p]);
       for (const p of inNow) seat(p)?.classList.add("ready");
       seat(me)?.classList.toggle("ready", mine);
-      fuse(1 - t / secs, secs - t < 6000, secs - t);
-      if (t >= secs || (mine && inNow.length === Object.keys(ready).length)) { fuse(); ok(); } else setTimeout(tick, 60);
+      timer(1 - t / secs, secs - t, true);
+      if (t >= secs || (mine && inNow.length === Object.keys(ready).length)) { timer(); ok(); } else setTimeout(tick, 60);
     };
     tick();
   });
@@ -469,7 +485,7 @@ function askWords(into, n, label, button, worth = null, chips = null) {
     $("mine-list").hidden = n < 2 && !into.length;
     $("mine-list").classList.toggle("done", full);
     if (form.hidden !== full) { form.hidden = full; if (!full && matchMedia("(hover:hover)").matches) $("word").focus({ preventScroll: true }); }   // all in: only the words are left, to tap and take back
-    $("mine-list").innerHTML = into.map((i, j) => `<button type="button" class="slot full" data-j="${j}" aria-label="Take back ${esc(word(i))}">${tag(i)} <b aria-hidden="true">×</b></button>`).join("") + rep(Math.max(0, n - into.length), (i) => `<span class="slot${i ? "" : " next"}">${into.length + i + 1}</span>`);
+    $("mine-list").innerHTML = into.map((i, j) => `<button type="button" class="slot full" data-j="${j}" aria-label="Take back ${esc(word(i))}">${tag(i)} <b aria-hidden="true">×</b></button>`).join("") + rep(Math.max(0, n - into.length), () => `<i class="dart" role="img" aria-label="A throw left"></i>`);
     $("mine-list").querySelectorAll("[data-j]").forEach((b) => b.addEventListener("click", () => { into.splice(+b.dataset.j, 1); show(); }));
     chips?.(put);
   };
@@ -577,7 +593,7 @@ function askClue(k, move) {
 // --- the reveal ---
 let said = [];   // this round's words by player, for the board after it: [{ i, kind, tag }]
 const add = (p, why, pts) => { if (pts) tally[p][why] = (tally[p][why] || 0) + pts; };
-const bubble = (p, text, cls = "") => { const { x, y, size } = spots[p]; const e = put("bubble " + cls, esc(text), 0, y - size * 0.62), half = e.offsetWidth / 2 + 4; e.style.left = Math.max(half, Math.min(spots.W - half, x)) + "px"; return e; };
+const bubble = (p, html, cls = "") => { const { x, y, size } = spots[p]; const e = put("bubble " + cls, html, 0, y - size * 0.62), half = e.offsetWidth / 2 + 4; e.style.left = Math.max(half, Math.min(spots.W - half, x)) + "px"; return e; };
 const nudge = (p) => { if (!STILL && p !== null) seat(p).animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-50%,-50%) scale(1.35)", offset: 0.4 }, { transform: "translate(-50%,-50%) scale(1.15)" }], { duration: 420 }); };
 function theatre(on) { if (on) { unready(); hand('<div id="log" aria-live="polite"></div>'); } draw(); moving = on; }
 // The words of whoever is throwing now, big, at the bottom. The last word of everyone before them stays over their heads.
@@ -807,16 +823,16 @@ async function news(mineK) {
   }
   if (m.twist === "auction") await bidding();
   if (!strike && !m.strict) for (const k of m.kings) {   // a letter ban that has gained a letter since it was last on screen
-    if (k.banned.length > (bans[k.p] ?? Infinity)) await moment({ art: "letter", title: `No ${caps(k.banned)}`, html: pics("", who(k.p, 84, true), num("+1")), ms: 3400 });
+    if (k.banned.length > (bans[k.p] ?? Infinity)) await moment({ art: "letter", title: CALLED.letter, html: pics("", who(k.p, 84, true), wd(`No ${caps(k.banned)}`)), ms: 3400 });
     bans[k.p] = k.banned.length || undefined;
   }
-  if (!mineK && m.kings.some((k) => k.perk === "clock") && !strike) await moment({ art: "clock", title: "Half the time!", html: who(m.kings.find((k) => k.perk === "clock").p, 84, true), ms: 2800 });
+  if (!mineK && m.kings.some((k) => k.perk === "clock") && !strike) await moment({ art: "clock", title: CALLED.clock, html: pics("", who(m.kings.find((k) => k.perk === "clock").p, 84, true), wd("Half the time")), ms: 2800 });
   if (!mineK && !strike && m.under[me] && !seen.has("under")) { seen.add("under"); await moment({ art: "underdog", title: `You're behind, so +${pt(m.under[me] * R.worth(m))} a word`, ms: 3600 }); }
   if (!mineK && !strike && m.low.includes(me) && !seen.has("slayer")) { seen.add("slayer"); await moment({ art: "slayer", title: "Guess the king as they fall", html: pics("", av(me, 84), GO, av(me, 84, true), num("+" + pt(R.N.slayer * R.worth(m)))), ms: 4200 }); }
   if (m.strict) await moment({ art: "strict", title: `Only ${C.lists[m.topic].length} answers`, html: `<div class="deal"><i style="--i:0">1 word each</i></div>`, ms: 3200 });
   else if (!strike && m.throws !== before.throws) {
     const n = m.throws, ammo = m.kings.some((k) => R.has(k, "ammo"));   // why: a king with a crown for each round survived, and the curse
-    await moment({ title: `${mineK ? "Everyone throws" : "You throw"} ${n} word${n > 1 ? "s" : ""} now`, html: pics(`${name(long.p)}: ${long.reign} survived${ammo ? ", extra ammo" : ""}`, av(long.p, 72, true), rep(long.reign, () => ic("crown")), ammo ? ic("ammo") : "") + `<div class="deal">${rep(n, (i) => `<i style="--i:${i}">${i + 1}</i>`)}</div>`, ms: 4200 });
+    await moment({ title: `${mineK ? "Everyone throws" : "You throw"} ${n} word${n > 1 ? "s" : ""} now`, html: pics(`${name(long.p)}: ${long.reign} survived${ammo ? `, ${CALLED.ammo}` : ""}`, av(long.p, 72, true), rep(long.reign, () => ic("crown")), ammo ? ic("ammo") : "") + `<div class="deal">${rep(n, (i) => `<i style="--i:${i}">${i + 1}</i>`)}</div>`, ms: 4200 });
   }
   if (!strike && !m.strict) before = { throws: m.throws, p: long.p, reign: long.reign };
   if (!mineK && m.quests[me] && !seen.has("quest")) { seen.add("quest"); await moment({ art: "quest", title: "Your secret quest", html: pics("", wd(QUESTS[m.quests[me]]), num("+" + pt(R.N.quest * R.worth(m)), "good")), gate: true }); }
@@ -903,7 +919,7 @@ async function hunt(words, everyone, crowd, mineK) {
     move.answer = mineK.answer;
     if (tale) mineK.clue = move.clue || B.clue(m, R.clues(m, mineK, list));
   }
-  if (tale) for (const k of m.kings) { const b = bubble(k.p, clueText(k.clue), "royal"); await wait(m.kings.length > 1 ? 2600 : 3200); b.remove(); }
+  if (tale) for (const k of m.kings) { const b = bubble(k.p, esc(clueText(k.clue)), "royal"); await wait(m.kings.length > 1 ? 2600 : 3200); b.remove(); }
   else await shout(mineK ? "They throw now" : "Throw now", pics("", ic(R.stages(m) ? "hint" : "nohint"), num(R.stages(m) ? "Hints coming" : "No hints")), true, 1500);
   const plans = Object.fromEntries(crowd.filter((p) => p !== me).map((p) => [p, B.plan(m, m.throws, kinds[p])]));
   const half = $("word")?.value;   // a word still being typed isn't lost
@@ -986,7 +1002,7 @@ async function opener() {
 async function match() {
   live++; moving = false; tapped = null; before = { throws: 1 }; bans = {}; seen.clear(); typing = false;
   $("splash")?.remove(); $("about")?.remove();
-  $("lobby").hidden = true; $("game").hidden = false; $("stage").innerHTML = ""; $("hand").inert = false; fuse(); raise();
+  $("lobby").hidden = true; $("game").hidden = false; $("stage").innerHTML = ""; $("hand").inert = false; timer(); raise();
   if (!m.kings.length) { save(); await opener(); }
   while (!R.matchOver(m)) await round();
   const top = Math.max(...m.score), winners = m.score.flatMap((s, p) => (s === top ? [name(p)] : []));
