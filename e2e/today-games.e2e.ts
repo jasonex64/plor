@@ -588,7 +588,9 @@ test("each game's start is Back to Today and one card with its name, the rules, 
         const { width, height } = (await card.boundingBox())!;
         return { width, height };
       };
-      // The first game's is every game's; polled, as a page's comments column comes in a moment after its card.
+      // The comments column comes in, or goes, a moment after the window is its new size (src/app/side-column.tsx).
+      await expect(page.locator("body[data-column]")).toHaveCount(window >= 1200 ? 1 : 0);
+      // The first game's is every game's.
       if (game === GAME) sizes[window] = await size();
       else await expect.poll(size, `${game.name} at ${window}px`).toEqual(sizes[window]);
     }

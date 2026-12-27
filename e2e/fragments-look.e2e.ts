@@ -205,8 +205,10 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   await expectUncovered(look(page), [heading, game(page).getByRole("definition").last(), game(page).getByRole("list", { name: "Your rounds" })], "data-cutpaper");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
-  // With Reduce motion on, the ending's pieces are still too.
+  // With Reduce motion on, the ending's pieces are still too as it opens.
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(heading).toBeVisible();
   expect(await moving(page)).toBe(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
 

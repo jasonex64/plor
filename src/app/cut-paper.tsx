@@ -165,7 +165,7 @@ const LOOSE: { at: CSSProperties; wide?: boolean }[] = [
   { at: { left: "-4%", bottom: "5%" } },
   { at: { right: "-44px", top: "-5%" } },
   { at: { right: "24%", bottom: "2%" } },
-  { at: { left: "-3%", top: "-11%" } },
+  { at: { left: "-44px", top: "-11%" } },
   { at: { right: "14%", top: "-14%" }, wide: true },
   { at: { left: "22%", bottom: "-2%" }, wide: true },
 ];
