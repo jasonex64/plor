@@ -133,7 +133,7 @@ function draw() {
   pose();
   if (!m?.kings.length) return;
   $("round").innerHTML = track();
-  $("mine").innerHTML = `${av(me, 26)}<span>My stuff</span><b>${pt(m.score[me])}</b><span class="place">#${rankOf(me)}</span>`;
+  $("mine").innerHTML = `${av(me, 26, R.isKing(m, me))}<span>My stuff</span><b>${pt(m.score[me])}</b><span class="place">#${rankOf(me)}</span>`;
 }
 const rankOf = (p) => 1 + m.score.filter((s) => s > m.score[p]).length;   // 1 for the leader
 // Where the match is: this round, the next one with a twist, and the last one.
@@ -440,7 +440,7 @@ function gear() {
   if (m.twist === "strike") { const king = R.isKing(m, me); return `<div class="bon">${banner("strike", king ? "Each player you find" : "If they don't find you", king ? R.N.caught : R.N.safe, "King strikes back", "", "wide")}</div>`; }
   const x = R.worth(m), ups = m.upgrades[me], many = ups.length > 4, all = [
     ...(m.quests[me] ? [banner("quest", many ? "Quest" : QUESTS[m.quests[me]], R.N.quest * x, QUESTS[m.quests[me]], ' data-q="1"', many ? "" : "wide")] : []),
-    ...(m.under[me] ? [banner("underdog", TAGS.underdog, m.under[me] * x, "Every word", ' data-w="1"')] : []), ...(m.low.includes(me) ? [banner("slayer", TAGS.slayer, R.N.slayer * x, "Guess the king as they fall")] : []),
+    ...(m.under[me] ? [banner("underdog", TAGS.underdog, m.under[me] * x, "Every word", ' data-w="1"')] : []), ...(m.low.includes(me) ? [banner("slayer", TAGS.slayer, R.N.slayer, "Guess the king as they fall")] : []),
     ...ups.map((u, i) => banner(u.id, u.id === "piece" ? u.x.toUpperCase() : TAGS[u.id], R.UPGRADES[u.id].more * x, UPS[u.id](u.x), ` data-u="${i}"`))];
   return all.length ? `<div class="bon">${all.join("")}</div>` : "";
 }
@@ -910,7 +910,7 @@ let bans = {};   // the letters each king was shown to be without
 let before = { throws: 1 };   // last round: words thrown, and the longest king with their rounds
 async function news(mineK) {
   const strike = m.twist === "strike", long = [...m.kings].sort((a, b) => b.reign - a.reign)[0];
-  if (mineK && !strike && !seen.has("king")) await moment({ art: "crown", title: "You're the king", steps: [[ic("nohint"), "Hide a hard answer"], [ic("trap"), "Trap a bounty"], [num("+" + pt(R.N.stay[0])), "Survive the round"]], gate: true });
+  if (mineK && !strike && !seen.has("king")) await moment({ art: "crown", title: "You're the king", steps: [[ic("nohint"), "Hide a hard answer"], [ic("trap"), "Trap a bounty"], [num("+" + pt(R.stays(m, mineK.reign) * R.worth(m))), "Survive the round"]], gate: true });
   if (mineK && !strike) seen.add("king");
   if (m.twist) {
     await splash(m.twist, TWISTS[m.twist].name, () => { corner(m.twist); return $("corner").firstChild; });
@@ -923,7 +923,7 @@ async function news(mineK) {
   }
   if (!mineK && m.kings.some((k) => k.perk === "clock") && !strike) await moment({ art: "clock", title: CALLED.clock, html: pics("", who(m.kings.find((k) => k.perk === "clock").p, 84, true), wd("Half the time")), ms: 2800 });
   if (!mineK && !strike && m.under[me] && !seen.has("under")) { seen.add("under"); await moment({ art: "underdog", title: `You're behind, so +${pt(m.under[me] * R.worth(m))} a word`, ms: 3600 }); }
-  if (!mineK && !strike && m.low.includes(me) && !seen.has("slayer")) { seen.add("slayer"); await moment({ art: "slayer", title: "Guess the king as they fall", html: pics("", av(me, 84), GO, av(me, 84, true), num("+" + pt(R.N.slayer * R.worth(m)))), ms: 4200 }); }
+  if (!mineK && !strike && m.low.includes(me) && !seen.has("slayer")) { seen.add("slayer"); await moment({ art: "slayer", title: "Guess the king as they fall", html: pics("", av(me, 84), GO, av(me, 84, true), num("+" + pt(R.N.slayer))), ms: 4200 }); }
   if (m.strict) await moment({ art: "strict", title: `Only ${C.lists[m.topic].length} answers`, html: `<div class="deal"><i style="--i:0">1 word each</i></div>`, ms: 3200 });
   else if (!strike && m.throws !== before.throws) {
     const n = m.throws, ammo = m.kings.some((k) => R.has(k, "ammo"));   // why: a king with a crown for each round survived, and the curse
@@ -1049,7 +1049,7 @@ function about(p) {
     if (p === me && k.perk) row(ic(k.perk), tells(k.perk, perkText(k)));
   }
   if (p === me && !k && m.quests?.[me]) row(ic("quest") + "+" + pt(R.N.quest * R.worth(m)), tells("quest", QUESTS[m.quests[me]]));
-  if (m.low?.includes(p) && !k) row(ic("slayer") + "+" + pt(R.N.slayer * R.worth(m)), tells("slayer", "Guess the king as they fall"));
+  if (m.low?.includes(p) && !k) row(ic("slayer") + "+" + pt(R.N.slayer), tells("slayer", "Guess the king as they fall"));
   if (m.under[p]) row(ic("underdog") + "+" + pt(m.under[p] * R.worth(m)), tells("underdog", "Every word"));
   for (const u of m.upgrades[p]) row(ic(u.id) + "+" + pt(R.UPGRADES[u.id].more * R.worth(m)), tells(u.id, `${UPS[u.id](u.x)}${k ? ", off as king" : ""}`), !!k);   // an upgrade rests while its player is king
   if (!rows.length) row(ic("upgrade"), say("No upgrades yet"));

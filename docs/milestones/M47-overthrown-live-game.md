@@ -1,6 +1,6 @@
 # M47 — Overthrown, the boss battle live game (working name)
 
-**Status:** in review: 47a, the rules and a playable mock, now its tenth version: the ninth with new names for the curses, powers and upgrades, each shown with what it does, an hourglass with the seconds left on the sign, thrown words as weapons (a dart, a sword when it is worth more, a battering ram when it catches a king) and thrones the crowns stand out on. After it, every word is on screen at once and flies one at a time, the same word from several players as one volley. Waits on the human: playing it, and the word to go on. No migration.
+**Status:** in review: 47a, the rules and a playable mock, now its eleventh version: every fix the human accepted from GPT's review of the tenth, ten in the rules and ten on the screens, with the new throwing (every word on screen at once, flying one at a time, the same word from several players as one volley), round 5 of the drawings and a typed number for the crown. Waits on the human: playing it, and the word to go on. No migration.
 
 ## Goal
 3 to 16 friends in a live room fight over one throne: the king hides an answer to a question, and everyone else throws answers at it to take the crown.
@@ -71,6 +71,11 @@ After seeing the arena drawn (2026-12-26, said in the art session; the round num
 After the ninth version (2026-12-26, said in the art session):
 - "its fine but timer should have a number as well as the fuse going down (fuse going down isnt really that thematic as well, maybe we can have another visual representation of things ticking down. some of the curses/powerups the name is too on the nose. like "hurry up" is hella tacky. maybe the text bubbles for throwing things can look a bit more thematic/weaponized. also yellow on yellow for the crown on the throne clashes, and the crown drawing is cut off a bit on the edges." The tenth version has all of it, with the pictures from the art session.
 
+After GPT's review of the tenth version (2026-12-26; the review: https://claude.ai/artifact/Lzq9fv9kQj2BD1kWq4XvaN):
+- "for the look, for #7 u can have text as long as it doesnt look like a footnote that is just slapped on the bottom. we can probably revert that change as long as the text is written tastefully. for the rules, we can have a smaller kingslayer bonus and yes blocking someone shouldnt prevent them for scoring, but only the damage (and count as a correct guess)."
+- "take all suggestions otherwise (the stuff marked no). we can drop the crown score to be 500 if u wear it at the end. and for two kings, we can just do the brand new king take damage only from each player's first word and any right guess as well."
+- On the drawings (said in the art session): "i dont like the shield motif behind the king stuff, especially kings ransom, where its yellow on yellow. [...] behind shouldnt be a dog probably and the rest looks okay. also a small thing is when u start and u pick a random number, pls let us type having to do a slider is like super not fun. also there should be a crown on the king even on mobile." Of the drawings made after that, and of "Comeback" as a name: "looks good". Of the new throwing and its speed: "yes looks good to me".
+
 ## Source
 - No outside source: the rules are the human's words above and Claude's design from them, tested in made-up matches (Evidence).
 - The answers are Plor's own researched lists, `content/lists/` (M23).
@@ -81,13 +86,13 @@ After the ninth version (2026-12-26, said in the art session):
 - **A round:** one question with two bounties, an easy one (+1) and a narrow one (+2). The king hides an answer first (20 seconds) while everyone else writes down ideas. Then the crowd throws 1, 2, then 3 words, more the longer the king has lasted, each an idea picked with a tap or a new word, while hints come out and the king traps one of the two bounties. Everyone locks in, the king's answer is shown, and the words fly one by one.
 - **Hints:** none in a king's first round, then 1, 2 and 3 in the next ones, spread over the time to throw. The first is how many letters the answer has, each later one a letter in its place, picked by the king (or for them). The last letter is never given. None on a strict question or in a tall tale. A word keeps the price of the moment it was thrown, so an early guess pays more.
 - **The trap:** every word that fits the trapped bounty pays that king 1, 3 at most, and still does its damage. Two perks make it do more. The crowd knows one of the two is trapped, not which, so a bounty is a hint and a risk. It is set with one tap.
-- **Damage:** every word does 1 damage, plus the bounties it fits and the thrower's upgrades, and the thrower scores what it does. The king's own answer does 6 more before the first hint and 1 less after each one, plus the bounty the king went for. Rare words pay extra only when rarity is the bounty.
-- **Catching up:** a player does 1 more damage a word for every 10 points behind the leader, 5 at most. Whoever wears a crown when the match ends gets 15. A player short of words when time is up gets common ones drawn for them.
-- **The throne:** when the health bar (12 for each player in the crowd) is empty, the crown goes to a player who guessed the king's answer that round, the one with the fewest points if there are several, for 2 points. If nobody guessed it, it goes to the player with the fewest points. Health stays down between rounds. A king is paid 4, 5, 6, then 7 a round for standing, plus the bounty if no guess at the answer gets through (a shield stops one), 1 for each trapped word (3 at most), and 1 for each word more than one player threw (2 at most).
-- **Giant slayer:** a player in the bottom quarter who takes the throne by guessing the king gets 10 more.
+- **Damage:** every word does 1 damage, plus the bounties it fits and the best one of the thrower's upgrades that fits, and the thrower scores what it does. The king's own answer does 6 more before the first hint and 1 less after each one, plus the bounty the king went for. Rare words pay extra only when rarity is the bounty.
+- **Catching up:** a player does 1 more damage a word for every 10 points behind the leader, 5 at most. Whoever wears a crown when the match ends gets 10. A player short of words when time is up gets common ones drawn for them.
+- **The throne:** when the health bar (12 for each player in the crowd) is empty, the crown goes to a player who guessed the king's answer that round, the one with the fewest points if there are several, for 2 points. If nobody guessed it, it goes to the player with the fewest points. Both go by the scores when the round started, so a better throw never costs anyone the crown. Every word lands before anyone falls, and a Bloodsucker trap heals after the last one. Health stays down between rounds. A king is paid 4, 5, 6, then 7 a round for standing (2 more in a room of 3), plus the bounty if no guess at the answer gets through (a shield stops the damage of one: it still counts as a guess, scores, and can take the crown), 1 for each trapped word (3 at most), and 1 for each word more than one player threw (2 at most).
+- **Giant slayer:** a player in the bottom quarter who takes the throne by guessing the king gets 10 more, the same in the last round (the page calls it Kingslayer).
 - **Double or nothing:** once a reign, a king can bet the round while setting the trap. If nobody guesses the answer, the round pays the king double; if somebody does, nothing.
 - **Spin for the crown:** everyone picks a number on a wheel of 100 and the closest is the first king. 100 is next to 1, so no number is better than another.
-- **Two kings from 9 players:** every word hits both, and a word pays its thrower once, for the most it did. The second king starts on half health, so they don't fall together every time. Nobody takes both crowns. Kings don't attack each other.
+- **Two kings from 9 players:** every word hits both, but a new king beside an older one takes only each player's first word and any right guess (the crowd has the extra words because of the older king). A word that doesn't reach a king springs no trap of theirs. A word pays its thrower once, for the most it did. The second king starts on half health, so they don't fall together every time. Nobody takes both crowns. Kings don't attack each other.
 - **Twists** in every second round, none twice: the king strikes back (the crowd hides, the kings throw; kings are paid only for who they find, and lose no health), tall tale (the king's clue may be a lie), gold rush (bounties pay triple and the king has to go for one), who threw it? (one anonymous word, everyone names the thrower; from 5 players), bounty auction (everyone votes on which bounty pays double, and sees the winner before anyone hides or throws). The last round doubles everything.
 - **Between rounds,** all at once: each player picks an upgrade to keep, or the crowd votes one curse (never on a new king). It stays until the king falls, and more pile on: three letters banned and one more each round survived, to five; a combo of two letters the answer must have; half the time; one more hint; whether it fits a bounty shown; one more throw. A strict question, such as a day of the week, is for one round and everyone throws one word. The king always has 5 answers or more to pick from. A king secretly picks one of three perks: shield, whispers, your question, double down, a bet on whether enough of the crowd throws the same word, armor, patch up, steel trap (trapped words bounce off), leech trap (trapped words heal), rush them (the crowd gets half the time).
 - **Quests:** from round 3, each player has a small secret goal a round for 3 points.
@@ -102,7 +107,7 @@ After the ninth version (2026-12-26, said in the art session):
 - [x] No king lasts for ever: a finished reign is about 2 to 3 rounds (2.5 to 3 before the human asked for "multiple king swaps per game").
 - [x] With two kings, a king falls about twice as often as with one.
 - [x] No number on the opening wheel wins more often than another.
-- [ ] A king and a member of the crowd earn about the same a round. The crowd earns 7 to 27% more (Evidence). For the human to judge.
+- [ ] A king and a member of the crowd earn about the same a round. The crowd earns 5 to 25% more (Evidence). For the human to judge.
 - [x] Every kind of player wins sometimes, and the better ones win more.
 - [x] A person can play whole matches against scripted players, as king and as crowd, with one king and with two, on a phone and a computer, with no page error.
 - [ ] The human has played it and said whether to build it.
@@ -112,6 +117,7 @@ After the ninth version (2026-12-26, said in the art session):
 - Linearizability: the server settles one order for all throws, and everyone sees that order.
 - Vacuously true: a round where nobody throws pays no bonus for what "no word" did. Already a rule and a test in 47a.
 - Coyote time: the server takes a word that arrives just after the clock runs out.
+Also for 47b, from GPT's review: whoever leaves is taken out of the match, their crown passed on as if nobody guessed it, and a reported missing answer reaches the admin (in the mock the button only marks it).
 
 ## Out of scope
 - Anything in the app, and rooms of 16: rooms are capped at 8 by the database (one of eight colours a seat, `20261225020000_live_rooms.sql`), so 47b needs a migration, proposed to the human first.
@@ -128,7 +134,7 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 | 12 health a crowd player | a reign | the human's health bar and "multiple king swaps per game"; Claude, simulated: a finished reign of about 2.2 to 2.6 rounds |
 | half health | the second king's start | Claude, so that two kings with the same damage don't always fall together |
 | 1 to 100 | the opening wheel | the human's "guess a number"; joining the ends is Claude's answer to "picking the middle is probably better" |
-| 10; a quarter of the players | the giant slayer's bonus; who counts as the bottom | the human's "David versus Goliath"; Claude, simulated |
+| 10, also in the last round; a quarter of the players | the giant slayer's bonus; who counts as the bottom | the human's "David versus Goliath" and "a smaller kingslayer bonus" (it was doubled in the last round); Claude, simulated |
 | x2; once a reign | the auction's bounty, and double or nothing | the human's picks of Claude's suggestions |
 | 1, 2, 3 | throws by the king's round | the human's ramp ("add more waves"), all at once now |
 | 1; 6, 5, 4, 3, 2 | a word's damage; more for the king's answer, by the hints out | the human's "answers deal damage to it regardless" and "give hints over time"; Claude, simulated |
@@ -139,10 +145,12 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 | 3; 2 and 4, 3; 6 suspects | a quest; who threw it, the players', the king's and the thrower's pay; the line-up | Claude's guess, simulated |
 | 1 a matched word, 2 at most | the king's pay when the crowd doubles up | the human's "if anyone in the crowd matches each other"; Claude, simulated: without the caps a king of 16 earned 10.0 a round to the crowd's 6.8 |
 | x3; x2 | bounties in a gold rush; everything in the last round | Claude's guess, simulated; the last round doubling keeps the leader from being safe |
-| 1 for every 10 points behind, 5 at most; 15 | underdog damage; the last crown | the human's "enough catch up"; Claude, simulated. At 1 for every 5 points, earning points before the last round was worth less than nothing |
+| 1 for every 10 points behind, 5 at most; 10 | underdog damage; the last crown | the last crown is the human's "500"; the rest the human's "enough catch up"; Claude, simulated. At 1 for every 5 points, earning points before the last round was worth less than nothing |
 | 3 letters, 1 a round, 5 at most; a combo that 4 to 10 common answers have; 5 answers left | the letter curses | the human's "remove more than one letter" and "keep building"; Claude, simulated: 2 letters were no harder than no curse, 3 are about as hard as a combo |
 | 4; 2, 3 or 4 players on one word (crowds of up to 5, up to 10, more) | the bet | the human's "betting on that"; Claude, simulated |
 | 1 word each | a strict question | the human's "way too powerful": a surviving king was found 82% of the time with 8 players, 67% now |
+| 2 more a round | a king's pay with 3 players | GPT's review; Claude, simulated: the first king won 27% of matches there without it, 31% with it (even is 33%) |
+| 1 to 100, typed; a wheel tap works too | the number for the crown | the human's "let us type" |
 | 2 health | the leech trap, a word | Claude, simulated |
 | 2; 8 at most; 3 to 5 throws; 2, 2 | a tall tale's right call, or the king's pay for a wrong one, and the most from it; the king's throws in a strike; staying hidden, and the king's pay for each player found | Claude's guess, simulated |
 | 1 off a word; a quarter; 3 answers | the armor, patch up and whispers perks | Claude's guess |
@@ -166,8 +174,10 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 6. New twists and a new throne rule (fifth version) → verify: the same runs, where beginners win more often than before with 8 and 14 players, and the leader before the last round still wins less than half. Tests cover who takes the crown, the giant slayer, the bet and the auction.
 7. The king hides first, then hints (sixth version) → verify: `lab.mjs` has a casual player guess the king about twice as often as with no hints, with the leader before the last round still winning less than half. Every king found in their first round would disprove the hint counts. Tests cover what each hint shows, that the last letter stays hidden, and the falling price.
 
+8. The fixes from GPT's review (eleventh version) → verify: a test for each rule; `lab.mjs` before and after, with casual players only, on whether the leader at half time wins more than an even share; whole matches by clicks at phone and desktop size with no page error; rounds forced with a shield, a leech trap and a new king beside an older one, where the health bars end on the rules' numbers.
+
 ## Removes
-From the ninth version: the fuse and its spark, the plain tiles for thrown words, the numbered throw slots, and the old names. From the eighth version: the straight throw with its red drops, the old takeover, the copied second throne and crown. From the seventh version: the icons and the arena drawn in code, the "maybe trapped" and player panels under the question, the full-screen moments, and the long lines on upgrades, quests and perks. From the sixth version: the two practice rounds with their coach and spotlight, the written How to play list, the full-screen question, and every small line under a title, tile, card or score. From the fifth version: hiding and throwing at the same time, the tall tale's throw before its clue, the curse that showed the answer's length (now one more hint). From the fourth version: the rule that the last blow takes the crown. From the third version: the trap's block (now the steel perk), the copycats perk, curses that last one round, the king drawings. From the first version of the mock: hearts, waves, stacked curses, pay for rare words, split crowds and kings attacking each other. From the second: the trap word, the points list in the break, the thrown fruit. Nothing from the app.
+From the tenth version: the slider, the bonus badges over the text box, the bounty tiles on the sign's edge, the full-width power and curse cards, the row of dots for rounds, the "×3" counts, the title set in type, the doubled Kingslayer in the last round. From the ninth version: the fuse and its spark, the plain tiles for thrown words, the numbered throw slots, and the old names. From the eighth version: the straight throw with its red drops, the old takeover, the copied second throne and crown. From the seventh version: the icons and the arena drawn in code, the "maybe trapped" and player panels under the question, the full-screen moments, and the long lines on upgrades, quests and perks. From the sixth version: the two practice rounds with their coach and spotlight, the written How to play list, the full-screen question, and every small line under a title, tile, card or score. From the fifth version: hiding and throwing at the same time, the tall tale's throw before its clue, the curse that showed the answer's length (now one more hint). From the fourth version: the rule that the last blow takes the crown. From the third version: the trap's block (now the steel perk), the copycats perk, curses that last one round, the king drawings. From the first version of the mock: hearts, waves, stacked curses, pay for rare words, split crowds and kings attacking each other. From the second: the trap word, the points list in the break, the thrown fruit. Nothing from the app.
 
 ---
 *Fill in the sections below at the end.*
@@ -183,7 +193,24 @@ From the ninth version: the fuse and its spark, the plain tiles for thrown words
 | "make 20 so that ppl have a few more options" | 25 mascots, and no separate king drawing: a king wears a tilted crown | the human picked the 25 on 2026-12-26 ("lck it there") and said "a tilted crown on their profile is enough" |
 
 ## Evidence
-47a, 2026-12-26:
+47a, the eleventh version, 2026-12-27:
+- `npx vitest run docs/research/mocks/47a`: 58 passed. `npx eslint docs/research/mocks/47a`: clean.
+- **Does leading at half time matter now?** GPT's review found the leader at half time won no more than luck. With casual players only (`node docs/research/mocks/47a/lab.mjs 4000 8 casual`, and `16 casual`), before → after the new rules:
+
+| | 8 players (an even share is 12.5%) | 16 players (6.3%) |
+|---|---|---|
+| The leader at half time won | 14% → 12 to 13% | 7% → 6% |
+| The leader before the last round won | 25% → 29% | 15% → 16% |
+| Someone from the bottom half at half time won | 50% → 58% | 52% → 61% |
+
+  So it is still no better than luck among equals. Giving the crown by the scores at the round's start sends it to whoever is lowest more often (a giant slayer took 37% of crowns before, 50% now). Tried and not built: no last-crown pay and no giant slayer gives the half-time leader 20% and the last-round leader 35%; a giant slayer at half gives 13% and 24%. The last crown's pay is the lever, for the human to judge.
+- **Kinds of player, mixed** (`lab.mjs 3000 8 mix`, `3000 4 mix`, `1500 14 mix`; shares of an even one with 4, 8, 14 players): reader 1.67, 2.01, 2.77; expert 1.50, 1.53, 1.22; casual 1.06, 1.15, 1.02; misreader 0.83, 0.54, 0.35; random 0.54 with 4 and 0.40 with 8; beginner 0.44 with 4 and 0.41 with 8. The leader at half time won 35, 21 and 15%, the leader before the last round 44, 35 and 27%, so skill does carry a lead. A reader with 14 is further past the 2.5 of step 5 than before (2.62).
+- **Points a round, king and crowd** (`sim.mjs 200`): 7.5 and 9.4 with 4 players, 8.8 and 9.2 with 8, 9.1 and 11.3 with 9, 9.0 and 11.2 with 12, 9.1 and 11.3 with 16: the crowd earns 5 to 25% more. A finished reign is 2.3 to 2.5 rounds. The tables below are the tenth version's.
+- **By clicks** (throwaway scripts, not in the repo): whole matches to the final scores with no page error and no sideways scroll at 390 × 844 (8, 10 as king, 16 twice), 1280 × 720 (8 as king, 16 as crowd and as king), 360 × 640 (12, 14, 14 as king) and 390 × 520, a phone with its keyboard open (8). Rounds forced at 390 and 1280 wide with Royal guard, Bloodsucker, Iron jaw and a new king beside an older one, up to 16 players: the health bars end on the rules' numbers, up to 35 words pass a new king by, and the rack of words never covers the bars.
+- On a phone with two kings and long answers the sign covers 22 to 33 px of the kings (about 54 before). At 360 × 640 with 12 or more players the crowd is hidden while a tall tale is thrown at, so that both kings fit.
+- Not checked: real people, a real phone and its keyboard, a tall tale whose time runs out before the clues are judged.
+
+47a, the first ten versions, 2026-12-26:
 - **The mock:** a private page, https://claude.ai/artifact/RhPq4jwCWz9B8GGskgkKxL (source `docs/research/mocks/47a/`).
 - `npx vitest run docs/research/mocks/47a`: 54 passed. `npx eslint docs/research/mocks/47a`: clean.
 - Points in this section are the rules' small numbers; the page shows them times 50.
@@ -226,6 +253,12 @@ From the ninth version: the fuse and its spark, the plain tiles for thrown words
 - Not checked: real people, a real phone, and movement beyond still frames.
 
 ## Review
+The eleventh version, the rules and the page. No finding against the rules. Blocking findings, all fixed:
+  1. The giant slayer's bonus was shown doubled in the last round, where the rules no longer double it.
+  2. With 3 players, "You're the king" showed 200 for surviving a round, which pays 300. Checked again by a click: it shows 300.
+  3. The player's own portrait at the top had no crown when they were king. Checked the same way.
+- The fixes had no second review. The rest is in ROADMAP's "Next revision".
+
 The tenth version, the page only. Blocking findings, both fixed, with no second review of the fixes:
   1. A weapon could fly tail first: at two kings on either side of the thrower, or at a king straight above. Each weapon now points by its own target; a check at 390 wide with 12 players and at 360 with 8 finds none pointing away.
   2. "Swift justice" was announced to the crowd only as "Half the time!", and a grown letter ban without its name. Both show the name and what it does.
