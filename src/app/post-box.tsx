@@ -9,6 +9,7 @@
 import { useId, useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { COMMENT_MAX_LENGTH } from "@/config/tunables";
 import { useBackdropClose } from "./backdrop";
+import { CloseButton } from "./close-button";
 import kit from "./kit.module.css";
 import styles from "./post-box.module.css";
 
@@ -76,9 +77,7 @@ export function PostBox({
             <h2 id={title} className={styles.title}>
               {label}
             </h2>
-            <button type="button" className={kit.close} aria-label="Close" onClick={close}>
-              ×
-            </button>
+            <CloseButton onClick={close} />
           </div>
           {children}
           <textarea

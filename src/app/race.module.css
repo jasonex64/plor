@@ -108,46 +108,7 @@
   font-weight: 800;
 }
 
-/* Find a player: the field with its ✕, its suggestions in the flow under it as the kit's card, and its notes. */
-.findLabel {
-  color: var(--muted);
-  font-size: var(--text-note);
-  font-weight: 700;
-}
-
-.field {
-  position: relative;
-  margin-top: 4px;
-}
-
-.field input {
-  width: 100%;
-  padding-right: 44px;
-}
-
-/* No border: a mark inside the field. */
-.clear {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  --fill: transparent;
-  color: var(--muted);
-}
-
-.clear svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-
+/* Find a player (search-row.tsx): its suggestions in the flow under it as the kit's card, and its notes. */
 .options {
   margin: 4px 0 0;
   padding: 0;
@@ -167,10 +128,6 @@
   cursor: pointer;
 }
 
-.option + .option {
-  border-top: 1px solid var(--line);
-}
-
 .option[aria-selected="true"] {
   background: var(--soft);
 }
@@ -186,16 +143,7 @@
 }
 
 .hint {
-  font-size: var(--text-label);
-}
-
-/* A week's head: the date chip and Show standings side by side, wrapping when the text is bigger (14b-17, answer 6). */
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
+  font-size: var(--text-caption);
 }
 
 /* This week on a Monday, before any points (answer 5): a box as wide as the graph would be, not a paragraph held to

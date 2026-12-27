@@ -25,7 +25,7 @@
   display: flex;
   flex-direction: column;
   color: var(--ink);
-  font: 400 16px/1.5 var(--body);
+  font: 500 16px/1.5 var(--body);
   -webkit-text-size-adjust: 100%;
   background-color: var(--mat);
   background-image:
@@ -183,6 +183,7 @@
 }
 .mat .where {
   font: 400 15px/1.2 var(--pen);
+  white-space: nowrap;
 }
 /* The clock stands in the middle, large: the one number everyone plays against. */
 .mat .clock {
@@ -1134,6 +1135,10 @@
   .mat .playing .ransom,
   .mat .playing:has(.clock) .where,
   .mat .playing .roomcode {
+    display: none;
+  }
+  /* The page under it says it: "Friends join with this code". */
+  .mat .top:not(.playing) .where {
     display: none;
   }
   .mat .clock {

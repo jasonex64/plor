@@ -6,12 +6,11 @@
 // comments and reactions make the thread read again (16f-6).
 import { useCallback, useState } from "react";
 import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
-import { ButtonLink } from "./button-link";
 import { Comments } from "./comments";
 import { LiveStatus } from "./live-status";
+import { BackTo } from "./home";
 import styles from "./offbeat.module.css";
 import { SideColumn } from "./side-column";
-import { BACK } from "./slide";
 import { SubstringsScreen } from "./substrings";
 
 export function FragmentsScreen({ username, name }: { username: string; name: string }) {
@@ -33,11 +32,7 @@ export function FragmentsScreen({ username, name }: { username: string; name: st
     // Offbeat's screen's layout (offbeat.module.css): Back to Today, the game, then the thread, 16px apart (M20 20n-4,
     // answer 83; the second look audit's finding 6: the card and the comments touched).
     <div className={styles.screen}>
-      <p className={styles.back} hidden={playing}>
-        <ButtonLink href="/" transitionTypes={BACK}>
-          <span aria-hidden="true">‹ </span>Today
-        </ButtonLink>
-      </p>
+      {!playing && <BackTo href="/">Today</BackTo>}
       <div className={styles.game}>
         <SubstringsScreen onOver={reportOver} onPlaying={setPlaying} />
       </div>

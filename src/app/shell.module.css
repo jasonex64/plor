@@ -8,8 +8,10 @@
   z-index: 10;
   box-sizing: border-box;
   height: 64px;
-  background: var(--surface);
-  border-top: 1px solid var(--line);
+  /* The page's own colour with no line (the human, 2026-12-26: "I want some fewer alignment lines"): what scrolls under a bar fades
+     out over its last few pixels instead. */
+  background: var(--bg);
+  box-shadow: 0 -4px 10px 4px var(--bg);
 }
 
 .word,
@@ -34,7 +36,7 @@
   align-items: center;
   justify-content: space-between;
   background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  box-shadow: 0 4px 10px 4px var(--bg);
 }
 
 /* The logo, drawn (src/app/logo.tsx; M32, Numbers): as tall as the old word was, the sidebar's 2.125rem less by the
@@ -130,7 +132,7 @@
   height: 100%;
   color: var(--muted);
   font-size: var(--text-label);
-  font-weight: 400;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -238,12 +240,11 @@
     width: 280px;
     height: auto;
     box-sizing: border-box;
-    padding: 28px 16px;
+    padding: 24px 16px;
     display: flex;
     flex-direction: column;
     gap: 20px;
-    border-top: 0;
-    border-right: 1px solid var(--line);
+    box-shadow: none;
   }
 
   .word {
@@ -352,7 +353,7 @@
     gap: 8px;
     min-height: 46px;
     padding: 0 12px;
-    border-top: 1px solid var(--line);
+    border-radius: var(--r-small);
     color: var(--muted);
     font-weight: 700;
     text-decoration: none;
@@ -360,8 +361,6 @@
 
   /* In the admin area, Admin is the current section, as a tab is (round 10). */
   .admin[aria-current] {
-    border-top-color: transparent;
-    border-radius: var(--r-small);
     background: var(--soft);
     color: var(--text);
   }
@@ -382,8 +381,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: var(--surface);
-  border-top: 1px solid var(--line);
+  background: var(--soft-card);
   font-weight: 700;
 }
 
@@ -393,8 +391,6 @@
     bottom: auto;
     left: 280px;
     right: var(--right-column, 0);
-    border-top: 0;
-    border-bottom: 1px solid var(--line);
   }
 }
 

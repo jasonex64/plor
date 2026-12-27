@@ -168,32 +168,34 @@ export function Comments({
   const on = shown && !isToday ? ` on ${dayText(shown)}` : "";
   const body = (
     <>
-      {/* Post at the top of the card, as on the Feed (M26, answer 2). */}
-      {shownThread?.canPost && (
-        // The friends thread's box says so (M11 H2 (a); M12 12f, F5).
-        <PostBox
-          label={group ? "Comment" : "Comment to your friends"}
-          draft={draft}
-          onDraft={(text) => {
-            setDraft(text);
-            setRefused(null);
-          }}
-          refused={refused}
-          onPost={post}
-        />
-      )}
-      {shown && (
-        <p>
-          <button type="button" className={kit.link} onClick={() => setDate(shiftDay(shown, -1))}>
-            Earlier day
-          </button>{" "}
-          {!isToday && today && (
-            <button type="button" className={kit.link} onClick={() => setDate(shiftDay(shown, 1) === today ? null : shiftDay(shown, 1))}>
-              Later day
+      {/* Post at the top of the card, as on the Feed (M26, answer 2), the days at the other end of its line. */}
+      <div className={styles.tools}>
+        {shownThread?.canPost && (
+          // The friends thread's box says so (M11 H2 (a); M12 12f, F5).
+          <PostBox
+            label={group ? "Comment" : "Comment to friends"}
+            draft={draft}
+            onDraft={(text) => {
+              setDraft(text);
+              setRefused(null);
+            }}
+            refused={refused}
+            onPost={post}
+          />
+        )}
+        {shown && (
+          <p className={styles.days}>
+            <button type="button" className={kit.link} onClick={() => setDate(shiftDay(shown, -1))}>
+              Earlier day
             </button>
-          )}
-        </p>
-      )}
+            {!isToday && today && (
+              <button type="button" className={kit.link} onClick={() => setDate(shiftDay(shown, 1) === today ? null : shiftDay(shown, 1))}>
+                Later day
+              </button>
+            )}
+          </p>
+        )}
+      </div>
       {shownThread && !shownThread.canReact && (isToday || shownThread.comments.length > 0) && <p>Finish one of today&apos;s games to join in.</p>}
       {shownThread && shownThread.comments.length === 0 && <p>No comments{isToday ? " yet" : " that day"}.</p>}
       {shownThread && shownThread.comments.length > 0 && (
@@ -357,26 +359,24 @@ export function CommentContent({
   return (
     <>
       <PlayerAvatar name={comment.name} username={comment.username} me={mine} />
-      <div className={kit.grow}>
-        <div className={kit.head}>
-          <span className={styles.who}>
-            <strong id={ids?.name}>
-              <PlayerName username={comment.username} me={mine}>
-                {comment.name}
-              </PlayerName>
-            </strong>
-            <PlayedIcons id={ids?.played} played={comment.played} />
-          </span>
-          <span className={kit.chip}>
-            {/* One flex item, so the chip's words wrap as text rather than as separate boxes. */}
-            <span>
-              {group && <>{group} · </>}
-              <time id={ids?.time} dateTime={comment.createdAt} className={styles.nowrap}>
-                {new Date(comment.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
-              </time>
-            </span>
-          </span>
-        </div>
+      <div className={styles.head}>
+        <span className={styles.who}>
+          <strong id={ids?.name}>
+            <PlayerName username={comment.username} me={mine}>
+              {comment.name}
+            </PlayerName>
+          </strong>
+          <PlayedIcons id={ids?.played} played={comment.played} />
+        </span>
+        <span className={styles.when}>
+          {group && <span className={styles.group}>{group}</span>}
+          {group && <span aria-hidden="true">·</span>}
+          <time id={ids?.time} dateTime={comment.createdAt}>
+            {new Date(comment.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+          </time>
+        </span>
+      </div>
+      <div className={styles.said}>
         <p id={ids?.body}>{comment.body}</p>
         <Reactions reactions={comment.reactions} />
       </div>

@@ -147,7 +147,7 @@ function Shown({ payments, onLanded, onError }: { payments: Payment[]; onLanded:
       : kind === "all_games"
         ? "every game done"
         : kind === "missions"
-          ? `${payments.length === 1 ? "mission" : "missions"} done, ${payments.map(lineOf).join(" and ")}`
+          ? `${payments.length === 1 ? "live mission" : "live missions"} done, ${payments.map(lineOf).join(" and ")}`
           : `${payments.map(weeklyText).join(" and ").toLowerCase()} last week`;
   return (
     <>

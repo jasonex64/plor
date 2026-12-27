@@ -4,9 +4,10 @@
 // and 13): the heading and its count are the control, a native <details> summary, which says whether it is open; the
 // card's own parts are drawn only while it is open. Closed on each visit (open.ts), or, with byItself, open until the
 // player closes it.
-import type { ReactNode, Ref } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 import kit from "./kit.module.css";
 import { useOpen } from "./open";
+import { usePresence } from "./presence";
 
 type Part = {
   title: string;
@@ -19,17 +20,39 @@ type Part = {
   children: ReactNode;
 };
 
+// What a heading or a button opens, rolling down as it opens and up as it closes. part: for usePresence.
+export function Unfurled({ part, closing, children }: { part: Ref<HTMLDivElement>; closing: boolean; children: ReactNode }) {
+  return (
+    <div ref={part} className={kit.unfurled} data-closing={closing || undefined} inert={closing}>
+      <div className={kit.folded}>{children}</div>
+    </div>
+  );
+}
+
 // The heading line and what it opens.
 export function Folded({ title, chip, byItself = false, inCard = false, focusRef, children }: Part) {
   const [open, setOpen] = useOpen(byItself);
+  const body = useRef<HTMLDivElement>(null);
+  const shown = usePresence(open, body);
   return (
-    // The toggle is also heard when the page itself opens or closes the part; only the player's own change is kept.
-    <details className={kit.fold} open={open} onToggle={(e) => e.currentTarget.open !== open && setOpen(e.currentTarget.open)}>
-      <summary ref={focusRef}>
+    // The browser would hide the part at once as it closes, so its own toggle is stopped and the part goes once it has rolled up
+    // (presence.ts).
+    <details className={kit.fold} open={shown} data-closing={(shown && !open) || undefined}>
+      <summary
+        ref={focusRef}
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen(!open);
+        }}
+      >
         {inCard ? <h3>{title}</h3> : <h2>{title}</h2>}
         {chip}
       </summary>
-      {open && <div className={kit.folded}>{children}</div>}
+      {shown && (
+        <Unfurled part={body} closing={!open}>
+          {children}
+        </Unfurled>
+      )}
     </details>
   );
 }

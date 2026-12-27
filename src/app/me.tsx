@@ -116,14 +116,14 @@ export function StatsCards({
   return (
     <div className={styles.me}>
       {/* Mockup 3's Me (M14 14b-8c): the player as a card, the big avatar, the name, how many friends they have
-          (docs/milestones/M29-declutter.md) and when they began as chips, in the frame they wear (M34 34d). */}
+          (docs/milestones/M29-declutter.md) and when they began, each a quiet line (M48), in the frame they wear (M34 34d). */}
       <div {...framed(`${kit.card} ${styles.header}`, frame)}>
         <Avatar name={name} large />
         <div className={styles.who}>
           <h2 className={styles.name}>{name}</h2>
-          {username && username !== name && <span className={kit.chip}>{username}</span>}
-          <span className={kit.chip}>{friends === 1 ? "1 friend" : `${friends.toLocaleString("en-US")} friends`}</span>
-          {since && <span className={kit.chip}>Playing since {dateText(since, { day: "numeric", month: "short", year: "numeric" })}</span>}
+          {username && username !== name && <span className={styles.fact}>{username}</span>}
+          <span className={styles.fact}>{friends === 1 ? "1 friend" : `${friends.toLocaleString("en-US")} friends`}</span>
+          {since && <span className={styles.fact}>Playing since {dateText(since, { day: "numeric", month: "short", year: "numeric" })}</span>}
         </div>
         {bio}
         <FrameArt frame={frame} />
@@ -134,7 +134,7 @@ export function StatsCards({
         <h2>All games</h2>
         <dl className={styles.totals}>
           <Total value={count("me.points", me.totals.points)} label="points all time" />
-          <Total value={String(me.totals.daysPlayed)} label="days played" />
+          <Total value={String(me.totals.daysPlayed)} label={me.totals.daysPlayed === 1 ? "day played" : "days played"} />
           <Total value={count("me.streak", me.totals.streak)} label="day streak now" />
           <Total value={count("me.longest", me.totals.longestStreak)} label="longest streak" />
         </dl>
@@ -151,12 +151,12 @@ export function StatsCards({
         </div>
         <dl className={styles.stats}>
           <Chip value={me.offbeat.best === null ? "–" : me.offbeat.best.toLocaleString("en-US")} label="best score" />
-          <Chip value={me.offbeat.average === null ? "–" : me.offbeat.average.toLocaleString("en-US")} label="avg. points a day" />
+          <Chip value={me.offbeat.average === null ? "–" : me.offbeat.average.toLocaleString("en-US")} label="daily average" />
         </dl>
         {recent && <PointsChart days={recent} />}
         {own && (
           <ButtonLink href={GAME.path} transitionTypes={FORWARD}>
-            {GAME.name}&apos;s game screen
+            Open {GAME.name}
           </ButtonLink>
         )}
       </section>
@@ -193,11 +193,11 @@ function LedgerCard({ game, colour, numbers }: { game: GameRecord; colour: strin
       </div>
       <dl className={styles.stats}>
         <Chip value={numbers.best === null ? "–" : numbers.best.toLocaleString("en-US")} label="best score" />
-        <Chip value={numbers.average === null ? "–" : numbers.average.toFixed(1)} label="avg. score" />
-        <Chip value={String(numbers.daysPlayed)} label="days played" />
+        <Chip value={numbers.average === null ? "–" : numbers.average.toFixed(1)} label="average" />
+        <Chip value={String(numbers.daysPlayed)} label={numbers.daysPlayed === 1 ? "day played" : "days played"} />
       </dl>
       <ButtonLink href={game.path} transitionTypes={FORWARD}>
-        {game.name}&apos;s game screen
+        Open {game.name}
       </ButtonLink>
     </section>
   );
@@ -224,8 +224,8 @@ function Chip({ value, label }: { value: string; label: string }) {
   );
 }
 
-// This month, Sunday first: a played day (a run started in any game) shaded, an earlier day without one outlined,
-// today outlined thick, and the days after it dashed (human, 2026-11-13: "Played or not"; it was four shades of
+// This month, Sunday first, each day its number: a played day (a run started in any game) shaded, an earlier day without one on
+// the quiet fill, today outlined thick, and the days after it plain (M48; human, 2026-11-13: "Played or not"; it was four shades of
 // questions survived, M14 L46; the number setting was removed, human, 2026-11-13: "Remove the setting"). The shade reaches 3:1 on
 // the card (WCAG 2.2 1.4.11; globals.css), and one text
 // alternative names each played day and, when it has one, its points, so the shade isn't the only way to tell (1.1.1, 1.4.1; human, 2026-10-25: "Meet
@@ -242,7 +242,7 @@ function Calendar({ month }: { month: Me["month"] }) {
     <section aria-label="Calendar" className={kit.card}>
       <div className={kit.head}>
         <h2>{dateText(first, { month: "long", year: "numeric" })}</h2>
-        <span className={kit.chip}>
+        <span className={styles.fact}>
           {played} of {sofar.length} days
         </span>
       </div>
@@ -265,10 +265,12 @@ function Calendar({ month }: { month: Me["month"] }) {
             data-date={d.date}
             className={[
               styles.day,
-              d.played ? styles.played : d.date > month.today ? styles.later : styles.missed,
+              d.played ? styles.played : d.date > month.today ? "" : styles.missed,
               d.date === month.today ? styles.today : "",
             ].join(" ")}
-          />
+          >
+            {Number(d.date.slice(-2))}
+          </span>
         ))}
       </div>
     </section>

@@ -3,7 +3,7 @@
 // at once while it saves, its radio still enabled and focused, a refused one going back to the saved theme.
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, signInAndPick } from "./players";
+import { RUN, signInAndPick, still } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -142,6 +142,7 @@ test("the settings sheet's buttons are one size, in one column", { tag: "@visual
     sheet.getByRole("button", { name: "Sign out", exact: true }),
     sheet.getByRole("button", { name: "Delete…" }),
   ];
+  await still(page);
   const boxes: { x: number; width: number; height: number }[] = [];
   for (const control of controls) {
     await expect(control).toBeVisible();

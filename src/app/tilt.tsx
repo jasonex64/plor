@@ -13,10 +13,11 @@ import { ApiError, api } from "@/lib/api-client";
 import { LETTER_VALUES_POINTS as POINTS } from "@/config/tunables";
 import { LETTER_VALUES } from "@/platform/game";
 import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
-import { ButtonLink } from "./button-link";
 import { Comments } from "./comments";
 import { GuestPeek } from "./guest-peek";
 import { HowToPlay, TILT_STEPS } from "./how-to-play";
+import { BackTo } from "./home";
+import { BACK } from "./slide";
 import kit from "./kit.module.css";
 import switches from "./leaderboard.module.css";
 import { LiveStatus } from "./live-status";
@@ -28,7 +29,6 @@ import { ShareResult } from "./share";
 import { SideColumn } from "./side-column";
 import { lessMotion } from "./shown";
 import { LoadingStatus } from "./skeleton";
-import { BACK } from "./slide";
 import { ALPHABET, keepNotes, letterValue, listed, loadNotes, noted, runningTotal, toggleNote, toldValues, valuesTo, type GuessOrder, type Notes } from "./tilt-notes";
 import { hopping, keepSoundOn, landing as landingHits, loadSoundOn, play, tipping, typing, wakeSound, type Hit } from "./tilt-sound";
 import styles from "./tilt.module.css";
@@ -57,11 +57,7 @@ export function TiltScreen({ username, name, onStarted }: { username: string; na
   });
   return (
     <div className={offbeat.screen}>
-      <p className={offbeat.back} hidden={playing}>
-        <ButtonLink href="/" transitionTypes={BACK}>
-          <span aria-hidden="true">‹ </span>Today
-        </ButtonLink>
-      </p>
+      {!playing && <BackTo href="/">Today</BackTo>}
       <div className={offbeat.game}>
         <TiltGame family="account" onPlaying={setPlaying} onOver={setRunOver} onStarted={onStarted} />
       </div>

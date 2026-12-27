@@ -19,10 +19,20 @@
 
 .note {
   color: var(--muted);
-  font-size: var(--text-note);
+  font-size: var(--text-caption);
+  font-weight: 600;
 }
 
-/* A long mission on a narrow phone takes two lines, and its pay stays whole beside it. */
+/* A mission starts at its card's own edge, under the heading; what it says is one line, and its pay stays whole beside it. */
+.mission.mission {
+  padding-inline: 0;
+}
+
+.mission b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .mission > :last-child {
   flex: none;
 }
@@ -33,13 +43,15 @@
   gap: 8px;
   margin-top: 6px;
   color: var(--muted);
-  font-size: var(--text-note);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* How far a mission is, said by the words beside it. */
 .bar {
   flex: 1;
-  max-width: 160px;
+  max-width: 280px;
   height: 8px;
   overflow: hidden;
   border-radius: 4px;
@@ -49,7 +61,8 @@
 .bar::before {
   content: "";
   display: block;
-  width: calc(var(--part) * 100%);
+  transform: scaleX(var(--part));
+  transform-origin: left;
   height: 100%;
   border-radius: 4px;
   background: var(--accent);

@@ -6,6 +6,7 @@ import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes,
 import { INK, SHEET } from "./crayon-lines";
 import { Outline } from "./crayon";
 import styles from "./live.module.css";
+import { settled } from "../presence";
 
 // A button in a crayon outline: paper white, or the main one in solid ink.
 export function Btn({ main = false, small = false, className = "", children, ...rest }: { main?: boolean; small?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -39,7 +40,7 @@ export function Modal({ label, onClose, children }: { label: string; onClose: ()
     if (!dialog.current!.open) dialog.current!.showModal();
   }, []);
   return (
-    <dialog ref={dialog} className={styles.modal} aria-label={label} onClose={onClose}>
+    <dialog ref={dialog} className={styles.modal} aria-label={label} onClose={(e) => void settled(e.currentTarget).then(onClose)}>
       <form method="dialog" className={styles.padsheet}>
         {children}
       </form>

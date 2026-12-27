@@ -188,10 +188,10 @@ test("comments and reactions show at once, with Undo before they're sent", async
   await (await commentBox(thread)).fill(`earlier ${RUN}`);
   await postButton(thread).click();
   await thread.getByRole("button", { name: "Earlier day" }).click();
-  await expect(thread.getByRole("heading", { level: 2 })).toContainText("Comments on");
+  await expect(thread.getByRole("heading", { name: /^Comments/ })).toContainText("Comments on");
   await expect(thread.getByRole("listitem").filter({ hasText: `earlier ${RUN}` })).toHaveCount(0);
   await sent(page, "/api/comments");
-  await expect(thread.getByRole("heading", { level: 2 })).toContainText("Comments on");
+  await expect(thread.getByRole("heading", { name: /^Comments/ })).toContainText("Comments on");
   await thread.getByRole("button", { name: "Later day" }).click();
   await expect(thread.getByRole("listitem").filter({ hasText: `earlier ${RUN}` })).toBeVisible();
 
@@ -225,9 +225,9 @@ test("a question shows its seconds with the prompt, and nothing else until the r
   for (const part of hidden) await expect(part).toBeVisible();
 });
 
-// A link into a detail page slides forward and its back button slides back, 200 ms (answer 24); a tab switch doesn't
-// slide; with reduced motion the slide takes 0 s (criterion 6; design 6).
-test("detail pages slide in and back, tabs don't, and reduced motion stills them", async ({ page }) => {
+// A link into a detail page slides forward and its back button slides back, 200 ms (answer 24); a tab switch rises
+// in place; with reduced motion the slide takes 0 s (criterion 6; design 6).
+test("detail pages slide in and back, tabs rise in place, and reduced motion stills them", async ({ page }) => {
   await page.goto("/");
   await signInAndPick(page, "fv");
   const slides = await watchSlides(page);
@@ -248,14 +248,15 @@ test("detail pages slide in and back, tabs don't, and reduced motion stills them
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Me" }).click();
   await expect(page.getByRole("region", { name: "All games" })).toBeVisible();
   const after = (await slides()).slice(before);
-  expect(after.flatMap((s) => s.types)).toEqual([]);
+  // It rises into place instead (M48, answer 1).
+  expect(after.flatMap((s) => s.types)).toEqual(["nav-tab"]);
   expect(after.flatMap((s) => s.animations).filter((a) => a.name === "slide")).toEqual([]);
 
   // With reduced motion every slide in the transition takes 0 s (the new page's has already finished when the
   // transition is ready; the old page's is still listed, held by its fill).
   await page.emulateMedia({ reducedMotion: "reduce" });
   const count = (await slides()).length + 1;
-  await page.getByRole("link", { name: `${GAME.name}'s game screen` }).click();
+  await page.getByRole("link", { name: `Open ${GAME.name}` }).click();
   await expect(page).toHaveURL(/\/play$/);
   await expect.poll(async () => (await slides()).length).toBeGreaterThanOrEqual(count);
   await expect.poll(async () => (await slides())[count - 1].types).toEqual(["nav-forward"]);

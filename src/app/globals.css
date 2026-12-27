@@ -166,6 +166,8 @@ body {
   font-family: var(--font), system-ui, sans-serif;
   /* Every digit the same width, so counting and lined-up numbers don't shift (M14 14b-6d; MDN font-variant-numeric). */
   font-variant-numeric: tabular-nums;
+  /* No thin text (the human, 2026-12-26): 500 is the lightest weight on the site. */
+  font-weight: 500;
   /* A word too long for its box, such as a 20-character username at a bigger text size, breaks rather than push the
      page sideways (docs/milestones/M14-14b-17-lines-and-text-size.md, answer 6). */
   overflow-wrap: anywhere;
@@ -221,6 +223,14 @@ body[data-shell] main > h1 .page-name {
 main > h1 .page-name > :last-child {
   display: block;
   font-size: var(--text-display);
+  line-height: 44px;
+}
+
+/* With the shell, the heading is the page's name alone, one 44px line, Back's height, and 16px over the first card. Its own text has no
+   size, as an empty line of it stood over the name. */
+body[data-shell] main > h1 {
+  margin: 0 0 16px;
+  font-size: 0;
 }
 
 /* Inline and of no size, as the comma is, so "Plor, Friends" is still read with no space before the comma: taken out of
@@ -240,6 +250,14 @@ main > h1 .site-name > svg {
    there, so nothing is read after the word. */
 body:not([data-shell]) main > h1 .site-name {
   display: flex;
+}
+
+/* One line with Sign in, which stands at its other end. */
+body:not([data-shell]) main > h1 {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
 }
 
 @media (min-width: 700px) {
@@ -337,12 +355,11 @@ html {
 }
 
 /* A detail page's Back (src/app/shell-page.tsx; M20 answer 44): at the right end of the heading's line, floated beside
-   the h1 and as far down as the h1's own top margin (the browser's 0.67em of its 2em, so 1.34em here). Below 768px the
+   the h1, which is its height. Below 768px the
    heading isn't shown, so Back takes the top bar's wordmark's place: at its 16px left padding, centred in its 56px
    ((56 - 44) / 2), above the bar (z-index 10, shell.module.css .top). */
 .page-back {
   float: right;
-  margin-top: 1.34em;
 }
 
 @media (max-width: 767px) {
@@ -368,9 +385,21 @@ main {
   overflow-x: clip;
 }
 
+@media (min-width: 768px) {
+  main {
+    padding-block: 24px;
+  }
+}
+
 h1,
 h2 {
   font-weight: 800;
+}
+
+/* What is pressed says itself on one line, whatever the width (the human, 2026-12-26: "All buttons should be on one line"). In
+   :where(), as a row that is a button holds more than a label. */
+:where(button) {
+  white-space: nowrap;
 }
 
 /* Headings wrap into even lines, paragraphs avoid a lone last word (M14 14b-6d; MDN text-wrap). */
@@ -459,6 +488,8 @@ label {
      and 26). */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --quick: 200ms;
+  /* A part rolling open (kit.module.css, .unfurled) and a box coming up: long enough to be followed. */
+  --unfurl: 280ms;
   /* The moments' motions, picked by eye on /admin/kit (docs/milestones/M20-design-rules-and-clean-up.md): the pop at
      Connections' 300ms (answer 35), the fade at Atlassian's xlong 400ms (answer 36). */
   --pop: 300ms;
@@ -588,6 +619,57 @@ footer {
   margin-top: 32px;
 }
 
+/* Every box over the dimmed page, a modal <dialog>, comes up and goes with a motion, the page behind it dimming with it
+   (docs/milestones/M48-visual-audit.md, answer 1; MDN @starting-style and transition-behavior, whose allow-discrete keeps the
+   dialog drawn, and on top, until it has gone). --away is where it comes from; a sheet or a side panel sets its own edge. In
+   :where(), so a dialog's own look wins. */
+:where(dialog) {
+  --away: translateY(14px) scale(0.98);
+  opacity: 0;
+  transform: var(--away);
+  transition:
+    opacity var(--quick) var(--ease),
+    transform var(--quick) var(--ease),
+    overlay var(--quick) allow-discrete,
+    display var(--quick) allow-discrete;
+}
+
+:where(dialog)::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--quick) var(--ease),
+    overlay var(--quick) allow-discrete,
+    display var(--quick) allow-discrete;
+}
+
+:where(dialog[open]) {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--unfurl);
+}
+
+:where(dialog[open])::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  :where(dialog[open]) {
+    opacity: 0;
+    transform: var(--away);
+  }
+
+  :where(dialog[open])::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(dialog),
+  :where(dialog)::backdrop {
+    transition: none;
+  }
+}
+
 /* Detail pages slide (M14 14b-6e; node_modules/next/dist/docs/01-app/02-guides/view-transitions.md, Step 3, its CSS):
    60px, the old page fading out as the new one fades in, the guide's timing halved to the human's 200 ms (answer 24).
    Forward slides left, back slides right. */
@@ -619,13 +701,27 @@ footer {
     200ms ease-in-out both slide;
 }
 
+/* A tab opens in place: the old page goes at once, the new one fades in as it rises the last 8px. */
+::view-transition-old(.nav-tab) {
+  animation: 60ms ease-in both fade reverse;
+}
+
+::view-transition-new(.nav-tab) {
+  animation: 220ms var(--ease) both rise;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
 @keyframes fade {
   from {
-    filter: blur(3px);
     opacity: 0;
   }
   to {
-    filter: blur(0);
     opacity: 1;
   }
 }

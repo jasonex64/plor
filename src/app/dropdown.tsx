@@ -8,9 +8,11 @@
 // pick. It closes as every menu here does (dismiss.ts).
 import { useCallback, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useDismiss } from "./dismiss";
+import kit from "./kit.module.css";
+import { usePresence } from "./presence";
 import styles from "./dropdown.module.css";
 
-// note: a second, smaller line. lead: a mark before the name; mark: one after it. apart: a line above it sets it off from the
+// note: a second, smaller line. lead: a mark before the name; mark: one after it. apart: a space above it sets it off from the
 // choices before.
 export type Choice<T extends string> = { value: T; name: string; note?: string; lead?: ReactNode; mark?: ReactNode; apart?: boolean };
 
@@ -45,6 +47,7 @@ export function Dropdown<T extends string>({
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const shown = usePresence(open, list);
   useDismiss(open, useCallback(() => setOpen(false), []), root, button);
   // A list wider than its button, opened near the window's right edge, moves left to keep the page's gutter (GUTTER). Opened
   // low on the screen, the page scrolls until the list shows whole, clear of a phone's tab bar (globals.css, scroll-padding);
@@ -117,10 +120,10 @@ export function Dropdown<T extends string>({
       >
         <span className={styles.value}>{choices.find((c) => c.value === value)?.name ?? empty}</span>
       </button>
-      {open && (
+      {shown && (
         // The button keeps the focus: a press in the list doesn't take it (as in find-player.tsx), nor does Tab, which some
         // browsers send into a list long enough to scroll.
-        <ul ref={list} id={`${id}-list`} role="listbox" tabIndex={-1} aria-label={label} className={styles.list} onMouseDown={(e) => e.preventDefault()}>
+        <ul ref={list} id={`${id}-list`} role="listbox" tabIndex={-1} aria-label={label} className={`${styles.list} ${kit.float}`} data-closing={!open || undefined} inert={!open} onMouseDown={(e) => e.preventDefault()}>
           {choices.map((c, i) => (
             <li
               key={c.value}

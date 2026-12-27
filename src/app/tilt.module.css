@@ -11,6 +11,7 @@
   font-size: 2.125rem;
   font-weight: 400;
   line-height: 1.05;
+  white-space: nowrap;
 }
 
 .start {
@@ -40,13 +41,17 @@
 }
 
 .points {
-  margin: 0;
+  margin: 0 0 0 auto;
   font-family: var(--toy-display);
   font-size: 1.5rem;
   line-height: 1;
 }
 
 /* Beside the points it protects, so nothing moves when the last one is used. */
+.free ~ .points {
+  margin-left: 0;
+}
+
 .free {
   margin: 0 0 0 auto;
   color: var(--toy-dim);

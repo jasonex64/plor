@@ -213,7 +213,7 @@ test("a guest who makes an account the same day starts clean and plays today's g
   // It counts as a player's run does (as e2e/me.e2e.ts reads a finished run). Me's points all time add a day only once it
   // has closed (src/game/me.ts, allTimePoints), so today's points are the result's.
   await page.goto("/me");
-  await expect(total(page, "All games", "days played")).toHaveText("1");
+  await expect(total(page, "All games", "day played")).toHaveText("1");
   await expect(total(page, "All games", "day streak now")).toHaveText("1");
 });
 

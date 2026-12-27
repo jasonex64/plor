@@ -112,7 +112,7 @@ export function InvitePlayers({ group, members, invited, onInvited }: { group: s
       )}
       <form onSubmit={lookUp} className={kit.chips}>
         <label className={kit.grow}>
-          Someone else&apos;s exact username
+          Any exact username
           <input value={find} onChange={(e) => setFind(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
         </label>
         <button type="submit" disabled={busy}>

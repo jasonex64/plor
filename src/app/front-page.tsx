@@ -62,7 +62,7 @@ export function FrontPage({ signInOpen, day, onDayOver }: { signInOpen: boolean;
           and beside it when the next puzzles start. */}
       {date && (
         <p className={styles.when}>
-          <span className={kit.chip}>{longDate(date)}</span>
+          <span>{longDate(date)}</span>
           {tiles.length > 0 && <NextPuzzles key={msToReset} msToReset={msToReset!} />}
         </p>
       )}
@@ -134,7 +134,7 @@ const BOARD: readonly { name: string; points: string; frame: FrameId | null }[] 
   { name: "mossy", points: "412", frame: "botanical" },
   { name: "quietfox", points: "388", frame: null },
   { name: "dee", points: "351", frame: "ticket" },
-  { name: "you?", points: "", frame: null },
+  { name: "you", points: "", frame: null },
 ];
 
 function Friends({ signInOpen }: { signInOpen: boolean }) {
@@ -193,7 +193,7 @@ function NextPuzzles({ msToReset }: { msToReset: number }) {
   const total = Math.ceil(useCountdown(msToReset, NOTHING) / 1000);
   const two = (n: number) => String(n).padStart(2, "0");
   return (
-    <span role="timer" className={kit.chip}>
+    <span role="timer" className={styles.next}>
       Next puzzles in {Math.floor(total / (60 * 60))}:{two(Math.floor(total / 60) % 60)}:{two(total % 60)}
     </span>
   );

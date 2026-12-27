@@ -1,5 +1,4 @@
-/* The right column from 1200px (docs/milestones/M14-14b-2b-1-shell.md, Numbers): 360px, the full height, behind a 1px
-   line, padded 28px 24px as round 10 draws it. The page's room for it is in globals.css (body[data-column]). */
+/* The right column from 1200px (docs/milestones/M14-14b-2b-1-shell.md, Numbers): 360px, the full height, padded 24px 16px, so a comment in it has the width to read (M48). The page's room for it is in globals.css (body[data-column]). */
 .column {
   position: fixed;
   top: 0;
@@ -8,14 +7,13 @@
   z-index: 5;
   box-sizing: border-box;
   width: 360px;
-  padding: 28px 24px;
+  padding: 24px 16px;
   overflow-y: auto;
   /* A frame's drawing that reaches past its row is cut at the column's edge (docs/milestones/M34-dabloons.md, 34g). */
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  border-left: 1px solid var(--line);
   background: var(--bg);
 }
 

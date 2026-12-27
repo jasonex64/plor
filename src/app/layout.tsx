@@ -17,14 +17,11 @@ export const metadata: Metadata = {
 // tabular, the old body font's weren't), as a file in the repo so no build downloads it
 // (docs/milestones/M14-14b-5-local-fonts.md: three CI runs failed when fonts.gstatic.com didn't answer), exposed as a
 // CSS variable (DECISIONS.md: Styling). It's Google Fonts' one variable Latin file with its OFL licence beside it
-// (src/app/fonts/; SOURCES.md, Google Fonts), declared at 400, 700 and 800 as Google's CSS declares it, so a weight
-// between them renders as it did before.
+// (src/app/fonts/; SOURCES.md, Google Fonts), declared from 500, the lightest the site draws
+// (docs/milestones/M48-visual-audit.md: no thin text), to 800.
 const font = localFont({
-  src: [
-    { path: "./fonts/Baloo2-latin.woff2", weight: "400" },
-    { path: "./fonts/Baloo2-latin.woff2", weight: "700" },
-    { path: "./fonts/Baloo2-latin.woff2", weight: "800" },
-  ],
+  src: "./fonts/Baloo2-latin.woff2",
+  weight: "500 800",
   variable: "--font",
 });
 

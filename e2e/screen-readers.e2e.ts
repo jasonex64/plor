@@ -39,6 +39,8 @@ const focused = (page: Page) =>
 async function post(page: Page, body: string) {
   await (await commentBox(page)).fill(body);
   await postButton(page).click();
+  // The writing box has gone, so the page's one Post is the card's (M48).
+  await expect(page.locator("dialog").filter({ visible: true })).toHaveCount(0);
 }
 
 test("a loading page says Loading once, however many parts load", async ({ page }) => {

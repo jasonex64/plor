@@ -3,7 +3,7 @@
 // Night following the device; fonts served by Plor, not Google; and the focus ring on the tabs.
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { RUN, openCard, play, signInAndPick } from "./players";
+import { RUN, openFind, play, signInAndPick } from "./players";
 import { answerBox } from "./game";
 import { fixedWidth } from "./fixed-width";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
@@ -100,14 +100,15 @@ test("a phone gets a bottom tab bar, and each tab holds its sections", async ({ 
       sameFamily: first(h1) === first(document.body),
       headingWeight: getComputedStyle(h1).fontWeight,
       files: files(first(document.body)),
-      loaded: [await loads("400"), await loads("700"), await loads("800")],
+      loaded: [await loads("500"), await loads("700"), await loads("800")],
     };
   });
   expect(fonts).toEqual({
     sameFamily: true,
     headingWeight: "800",
-    files: ["400 Baloo2_latin", "700 Baloo2_latin", "800 Baloo2_latin"],
-    loaded: [["400 loaded"], ["700 loaded"], ["800 loaded"]],
+    // One file for every weight the site uses, 500 to 800 (M48: no thin text).
+    files: ["500 800 Baloo2_latin"],
+    loaded: [["500 800 loaded"], ["500 800 loaded"], ["500 800 loaded"]],
   });
 });
 
@@ -117,8 +118,8 @@ test("on a phone, a control scrolled into view stops above the tab bar", async (
   // A small phone (iPhone SE, 320 by 568: the 320px reflow floor), where Find starts below the screen (Reset link was the control until 17c took it away).
   const { page, nav } = await player(browser, "tx", { width: 320, height: 568 });
   await nav.getByRole("link", { name: "Friends" }).click();
-  await openCard(page, "Find a player");
-  const find = page.getByRole("region", { name: "Find a player" }).getByRole("button", { name: "Find" });
+  await openFind(page);
+  const find = page.getByRole("region", { name: "Find a player" }).getByRole("button", { name: "Find", exact: true });
   await expect(find).toBeVisible();
   const bar = (await nav.boundingBox())!.y;
   const bottom = async () => {
@@ -332,7 +333,7 @@ test("every tab shows the focus ring from the keyboard", async ({ browser }) => 
 });
 
 // The wider shell (docs/milestones/M14-14b-2b-1-shell.md, criteria 1 to 4): the 280px sidebar; from 1200px the right
-// column, 360px behind a line, with the friends feed on pages without a column of their own; no footer signed in; and
+// column, 360px, with the friends feed on pages without a column of their own; no footer signed in; and
 // no control drawn as a text link (an underlined link) on any tab.
 test("the sidebar is 280px, the right column holds the feed from 1200px, and no control is a text link", async ({ browser }) => {
   const { page, nav } = await player(browser, "sw", { width: 1440, height: 900 });
@@ -344,7 +345,7 @@ test("the sidebar is 280px, the right column holds the feed from 1200px, and no 
   // At the right edge of what a fixed bar gets, less the scrollbar's room the page keeps (M20 answer 43).
   const room = await fixedWidth(page);
   expect(await feed.boundingBox()).toEqual({ x: room - 360, y: 0, width: 360, height: 900 });
-  expect(await feed.evaluate((el) => getComputedStyle(el).borderLeftWidth)).toBe("1px");
+  expect(await feed.evaluate((el) => getComputedStyle(el).borderLeftWidth)).toBe("0px");
   // The page's own content stops at the column.
   const main = (await page.locator("main").filter({ visible: true }).boundingBox())!;
   expect(main.x + main.width).toBeLessThanOrEqual(room - 360);

@@ -20,37 +20,46 @@
   flex: 1 1 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
 }
 
 .name {
+  max-width: 100%;
   margin: 0;
   font-size: var(--text-heading);
-  line-height: 1;
+  line-height: 1.2;
 }
 
-/* The totals: two to a row, each a stat with its number above its label, split by a thin cross of --line (14b-15,
-   answer 5). */
+/* A quiet line: how many friends, when they began, how much of the month. */
+.fact {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* The totals: two to a row, each a stat with its number above its label, their space keeping them apart (M48,
+   answer 3). */
 .totals {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 8px;
   margin: 0;
+}
+
+@media (min-width: 1200px) {
+  .totals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .totals > div {
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
-  gap: 2px;
-}
-
-.totals > :nth-child(even) {
-  border-left: 1px solid var(--line);
-}
-
-.totals > :nth-child(n + 3) {
-  border-top: 1px solid var(--line);
+  gap: 4px;
 }
 
 .totals dd,
@@ -117,7 +126,7 @@
   background: var(--tilt);
 }
 
-/* The calendar: seven columns, 4px apart, square days with the cells' 2px corners. */
+/* The calendar: seven columns, 4px apart, its days no taller than their number needs, so a month is not most of a screen (M48). */
 .calendar {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -126,7 +135,7 @@
 
 .weekday {
   color: var(--muted);
-  font-size: var(--text-label);
+  font-size: var(--text-caption);
   font-weight: 700;
   text-align: center;
 }
@@ -134,21 +143,28 @@
 /* A day of the calendar (round 7; L46). A played day
    is its fill alone (M30). */
 .day {
-  box-sizing: border-box;
-  aspect-ratio: 1 / 1;
-  border: 1.5px solid transparent;
+  display: grid;
+  place-items: center;
+  height: 36px;
   border-radius: var(--r-cell);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .day {
+    height: 40px;
+  }
 }
 
 .missed {
   background: var(--fill);
 }
 
-.later {
-  border-color: var(--line);
-}
-
 .today {
+  color: var(--text);
+  font-weight: 800;
   outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
@@ -156,4 +172,5 @@
 /* A played day, in the strongest of the calendar's four shades (--shade-4); the others stay for the guest peek's drawing. */
 .played {
   background: var(--shade-4);
+  color: var(--on-accent);
 }
