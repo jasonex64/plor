@@ -138,7 +138,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await page.evaluate(() => document.fonts.ready);
   const before = fonts.size;
 
-  // The start card: the look at step 0, its page light in a light theme and dark in a dark one.
+  // The start card: the look at step 0, its wood darker in a dark theme.
   await page.goto(GAME.path);
   const start = page.getByRole("button", { name: "Start", exact: true });
   await expect(start).toBeVisible();
@@ -146,17 +146,22 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await expect(look(page).getByRole("button", { name: "Start", exact: true })).toBeVisible();
   expect(await wears(page)).toBe("radio");
   expect(await step(page)).toBe("0");
-  // The three bands beside the rules, for the eye.
+  // The three bands as the set's preset keys, for the eye.
   await expect(look(page).locator('[data-radio="sample"] p')).toHaveText(["Top 4088 to 96", "B-Sides96 to 104", "Pirate Radio104 to 108"]);
   const rules = page.getByText("Every answer adds time.");
   await expectUncovered(look(page), [start, page.getByRole("button", { name: "How to play" }), rules, page.getByText("3 questions, one clock."), page.getByRole("heading", { name: GAME.name, exact: true })], "data-radio");
-  const light = { page: await fillBehind(rules), cover: await fillBehind(look(page)) };
+  // The rules are on the set's own wood (44f), the darker of the two in a dark theme.
+  const light = await fillBehind(rules);
   await page.emulateMedia({ colorScheme: "dark" });
-  const dark = { page: await fillBehind(rules), cover: await fillBehind(look(page)) };
-  expect(lightness(light.page)).toBeGreaterThan(200);
-  expect(lightness(dark.page)).toBeLessThan(80);
-  expect(dark.cover).not.toBe(light.cover);
+  expect(lightness(await fillBehind(rules))).toBeLessThan(lightness(light));
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
+  // As it opens the needle and the dial tune in; with Reduce motion on, nothing moves (WCAG 2.2 2.3.3).
+  await page.reload();
+  await expect(start).toBeVisible();
+  expect(await moving(page)).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await moving(page)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 
   // The play screen, the radio. The run's clock is given ten minutes more in the database, so the checks below never race it;
   // the page reads the run again.

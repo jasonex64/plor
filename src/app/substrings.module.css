@@ -5,44 +5,8 @@
    One) is on the name, the scores, the clock, the tags and the letters. Everything else is the app's Baloo 2, inherited
    (DECISIONS.md, 2026-11-28). */
 
-/* Out of a run the card is one sheet of the cream paper on the blue, its corners cut a little off square and its band
-   cut to them; a sheet of paper has no outline. */
-section.onSheet {
-  border: 0;
-  border-radius: 6px 12px 8px 14px / 12px 6px 14px 8px;
-  background: var(--paper-cream);
-  overflow: clip;
-}
-
-/* On the sheet the band reads down, the name over the day, so a phone's width never leaves the dot between them at a
-   line's end; the dot isn't drawn. */
-section.onSheet > div:first-child {
-  flex-direction: column;
-}
-
-section.onSheet > div:first-child > span {
-  display: none;
-}
-
-/* The game's name in the look's font on the band. */
-section.onSheet > div:first-child h2 {
-  margin: 0;
-  font-family: var(--paper-display);
-  font-size: 1.625rem;
-  font-weight: 400;
-  line-height: 1.1;
-}
-
 .heading {
   margin: 0;
-}
-
-/* Start with a word in pieces beside it, under it on a card too narrow for both. */
-.go {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
 }
 
 /* In play (44b) the kit's card is the page itself, with no outline or fill: the name and the top row share its first
@@ -603,15 +567,13 @@ section.onPaper > .top {
   }
 }
 
-/* The result (answer 140), in two parts: the score and what made it, then the rounds. One under the other on a phone, side
-   by side once the card has 640px. */
-section.onSheet {
-  container-type: inline-size;
-}
-
+/* The result's sheet (the card is start-card.module.css's, which measures itself): what made the points beside the rounds
+   from 640px, one over the other before that. */
 .result {
   display: grid;
   gap: 16px;
+  width: 100%;
+  text-align: left;
 }
 
 .result > div {
@@ -631,27 +593,6 @@ section.onSheet {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: 40px;
   }
-}
-
-/* The big score in the look's font on a strip of the yellow paper, cut a little off square, with three scraps beside
-   it, at every game's 30px (game.module.css, .score). */
-.big {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.big p {
-  padding: 6px 14px 2px;
-  border-radius: 4px 9px 5px 10px / 9px 4px 10px 5px;
-  background: var(--paper-yellow);
-  color: var(--paper-ink);
-  font-family: var(--paper-display);
-  font-weight: 400;
-}
-
-.big p span {
-  font-weight: 400;
 }
 
 /* The score's lines on ruled lines, their numbers in the look's font as every number of points here is. */
@@ -686,12 +627,12 @@ section.onSheet {
   line-height: 1.1;
 }
 
-/* Each round on a ruled line in three columns every row shares, so the words start at one edge and the points end at
-   one: its letters in the look's font on a piece of the yellow paper, its word, its points. */
+/* Each round on a ruled line in two columns every row shares, so the words start at one edge and the points end at one:
+   its word in pieces, then its points. */
 .results {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 6px 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -702,7 +643,7 @@ section.onSheet {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;
-  gap: 2px 10px;
+  gap: 2px 12px;
   padding-bottom: 6px;
   border-bottom: 1.5px solid var(--line);
 }
@@ -712,35 +653,30 @@ section.onSheet {
   border-bottom: 0;
 }
 
-.results .fragment {
-  justify-self: start;
-  padding: 0 9px 1px;
-  border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
-  background: var(--paper-yellow);
-  color: var(--paper-ink);
-  font-family: var(--paper-display);
-  font-size: 1.25rem;
-  font-weight: 400;
-  line-height: 1.15;
-  transform: rotate(-2deg);
-}
-
+/* The drawing keeps 30 of its units clear round the pieces (cut-paper.tsx, PIECE), which the row takes back. */
 .word {
-  font-size: 1.0625rem;
+  position: relative;
+  height: 62px;
+  margin: -9px 0;
 }
 
 .points {
   text-align: right;
 }
 
-.none,
+.results .none {
+  color: var(--muted);
+  font-weight: 700;
+  text-align: right;
+}
+
 .under {
+  grid-column: 1 / -1;
   color: var(--muted);
 }
 
 /* What a round's points were made of, or what a missed one could have been: small, under its word. */
-.under {
-  grid-column: 2 / -1;
+.results .under {
   margin: 0;
   font-size: 0.875rem;
 }
