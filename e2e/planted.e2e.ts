@@ -11,7 +11,7 @@ import {
 } from "@playwright/test";
 import { Pool } from "pg";
 import { enterRoom, RUN, signInAndPick } from "./players";
-import { LIVE_HERE_MS } from "../src/config/tunables";
+import { LIVE_HERE_MS, LIVE_NAME_MAX_LENGTH } from "../src/config/tunables";
 import type { Match } from "../src/live/planted/match";
 import { localStack } from "../scripts/slot.ts";
 
@@ -336,5 +336,74 @@ test(
     await expect(
       others[1].getByRole("list", { name: "Players" }),
     ).toBeVisible();
+  },
+);
+
+// The human, 2026-12-26: "it looks a bit choppy the loading screen/menu area at least [...] just like biggest fan if ur
+// logged in it should default to ur user name and say like @jasonex64 somewhere".
+test(
+  "the lobby shows a signed-in player's @username, and Planted's letters move without steps",
+  { tag: "@visual" },
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await from(page);
+    const phone = test.info().project.name === "phone";
+    await page.goto("/");
+    await signInAndPick(page, `qs${phone ? "p" : ""}`);
+    const username = `qs${phone ? "p" : ""}${RUN}`;
+    await page.goto("/live/planted");
+    await expect(page.getByLabel("Your name")).toHaveValue(
+      username.slice(0, LIVE_NAME_MAX_LENGTH),
+    );
+
+    // The eight characters stand in one row, or in two of four on a phone.
+    const rows = await page
+      .getByRole("main")
+      .locator("li:has(image)")
+      .evaluateAll((all) => new Set(all.map((li) => (li as HTMLElement).offsetTop)).size);
+    expect(rows).toBe(phone ? 2 : 1);
+
+    // How many places the title's first letter is drawn at in a second of its movement, read 60 times: a step holds it
+    // still. More than 24 is the human's own number (docs/milestones/M48-visual-audit.md).
+    const places = await heading(page, "Planted").evaluate((title) => {
+      const [moving] = title.getAnimations({ subtree: true });
+      const letter = (moving.effect as KeyframeEffect).target!;
+      moving.pause();
+      const seen = new Set<string>();
+      for (let frame = 0; frame < 60; frame++) {
+        moving.currentTime = (frame * 1000) / 60;
+        seen.add(getComputedStyle(letter).transform);
+      }
+      moving.play();
+      return seen.size;
+    });
+    expect(places).toBeGreaterThan(24);
+    // Nor does anything else step, in any style sheet here: Planted's clock and staff move only in a match.
+    const stepped = await page.evaluate(() => {
+      const found: string[] = [];
+      const read = (rules: CSSRuleList) => {
+        for (const rule of rules) {
+          if (
+            rule instanceof CSSStyleRule &&
+            /steps\(|step-/.test(rule.style.animationTimingFunction)
+          )
+            found.push(rule.selectorText);
+          else if (rule instanceof CSSGroupingRule) read(rule.cssRules);
+        }
+      };
+      for (const sheet of document.styleSheets) read(sheet.cssRules);
+      return found;
+    });
+    expect(stepped).toEqual([]);
+
+    await page.getByRole("button", { name: "Make a room" }).click();
+    await expect(page).toHaveURL(/\/live\/planted\/[A-Z]{4}$/);
+    codes.push(page.url().slice(-4));
+    await expect(
+      page
+        .getByRole("list", { name: "Players" })
+        .getByText(`@${username}`, { exact: true }),
+    ).toBeVisible();
+    expect(await fits(page)).toBe(true);
   },
 );
