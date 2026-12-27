@@ -61,18 +61,12 @@
   margin: 0;
 }
 
-/* The game screen (docs/milestones/M14-14a-2b-game-screen.md; round 5): the banner, then the stakes, Start and How to
-   play, full width. */
+/* The game screen (docs/milestones/M14-14a-2b-game-screen.md; round 5): the result's banner and what is
+   under it. */
 .game {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-/* Start, full width under the stakes: mockup 3's main button (kit.module.css's .primary). */
-.start {
-  width: 100%;
-  margin: 0;
 }
 
 .prompt {

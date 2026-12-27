@@ -15,7 +15,7 @@ import { LETTER_VALUES } from "@/platform/game";
 import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
 import { Comments } from "./comments";
 import { GuestPeek } from "./guest-peek";
-import { HowToPlay, TILT_STEPS } from "./how-to-play";
+import { TILT_STEPS } from "./how-to-play";
 import { BackTo } from "./home";
 import { BACK } from "./slide";
 import kit from "./kit.module.css";
@@ -28,11 +28,12 @@ import { letterValuesRoutes, startBody, type RunFamily } from "./run-routes";
 import { ShareResult } from "./share";
 import { SideColumn } from "./side-column";
 import { lessMotion } from "./shown";
+import { StartCard } from "./start-card";
 import { LoadingStatus } from "./skeleton";
 import { ALPHABET, keepNotes, letterValue, listed, loadNotes, noted, runningTotal, toggleNote, toldValues, valuesTo, type GuessOrder, type Notes } from "./tilt-notes";
 import { hopping, keepSoundOn, landing as landingHits, loadSoundOn, play, tipping, typing, wakeSound, type Hit } from "./tilt-sound";
 import styles from "./tilt.module.css";
-import { Balance, StartBalance, Toy, Way, type Step } from "./toy";
+import { Balance, TiltRoom, Toy, Way, type Step } from "./toy";
 
 type RunResponse = { run: LetterValuesRun | null };
 
@@ -158,6 +159,21 @@ export function TiltGame({
   useEffect(() => onPlaying(inFrame), [onPlaying, inFrame]);
   useEffect(() => onOver?.(over), [onOver, over]);
 
+  if (run?.status === "not_started")
+    return (
+      <Toy as="card">
+        <StartCard
+          name={LETTER_VALUES.name}
+          stage={<TiltRoom name={LETTER_VALUES.name} />}
+          lead="Every letter has a secret weight. Find a word that balances."
+          rules={[`Win for ${POINTS.first.toLocaleString("en-US")} points. After ${POINTS.freeMisses} free misses, each miss costs ${POINTS.step} but shows you a letter.`]}
+          error={error}
+          busy={starting}
+          onStart={() => void start()}
+          steps={TILT_STEPS}
+        />
+      </Toy>
+    );
   const game = (
     <section aria-label={LETTER_VALUES.name} className={endedHere && !inFrame ? `${styles.game} ${styles.arriving}` : styles.game}>
       {error && <p role="alert">{error}</p>}
@@ -168,19 +184,6 @@ export function TiltGame({
           <h2 className={styles.title}>{LETTER_VALUES.name}</h2>
           <p>{"There's no puzzle today."}</p>
         </>
-      ) : run.status === "not_started" ? (
-        <div className={styles.start}>
-          <h2 className={styles.title}>{LETTER_VALUES.name}</h2>
-          <StartBalance />
-          <p>Every letter has a secret weight. Find a word that balances.</p>
-          <p>
-            Win for {POINTS.first.toLocaleString("en-US")} points. After {POINTS.freeMisses} free misses, each miss costs {POINTS.step} but shows you a letter.
-          </p>
-          <button type="button" className={kit.primary} disabled={starting} onClick={() => void start()}>
-            Start
-          </button>
-          <HowToPlay steps={TILT_STEPS} />
-        </div>
       ) : (
         // Its own component per day, so a new day's run starts with that day's notes and an empty box.
         <Run key={run.date} run={run} onGuess={guess} inFrame={inFrame} focus={endedHere} share={family === "account"} />
@@ -188,14 +191,14 @@ export function TiltGame({
     </section>
   );
   return inFrame ? (
-    <Toy>
+    <Toy as="play">
       <PlayFrame steps={TILT_STEPS} out="Back to Today" onLeave={() => router.push("/", { transitionTypes: BACK })}>
         {game}
       </PlayFrame>
     </Toy>
   ) : (
     <>
-      <Toy sheet>{game}</Toy>
+      <Toy as="sheet">{game}</Toy>
       {over && family === "guest" && <GuestPeek />}
     </>
   );

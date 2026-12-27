@@ -56,7 +56,7 @@
 }
 
 /* In play it covers the window, as the play frame inside it does (play-frame.module.css, .frame). */
-.cover {
+.play {
   position: fixed;
   inset: 0;
 }
@@ -427,37 +427,206 @@
   }
 }
 
-/* On the start card, beside the rules: the three bands as small lit strips, one over the other 4px apart, each with
-   its name in the look's font and its stretch of the scale. */
-.sample {
-  flex: none;
+/* The start screen (radio.tsx, RadioFront; src/app/start-card.module.css): the whole card is the wood, and the front of
+   the set is let into it, the dark cabinet with its brass rim. On a phone the glass is over the loudspeaker and the
+   dial; from 540px the dial is beside it, and from 760px the loudspeaker too. The three preset keys are under them all. */
+.card {
+  --start-ground: var(--radio-grain), radial-gradient(120% 120% at 50% 0, var(--radio-wood), var(--radio-wood-deep)) var(--radio-wood-deep);
+  --start-base: none;
+  --start-ink: var(--radio-on-wood);
+  border-radius: 24px;
+}
+
+.front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  grid-template-areas:
+    "glass glass"
+    "speaker dial"
+    "keys keys";
+  grid-template-rows: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 14px 0;
+  padding: 14px;
+  border: 4px solid var(--radio-brass);
+  border-radius: 20px;
+  background: var(--radio-cabinet);
+  color: var(--radio-glow);
+}
+
+.glass {
+  grid-area: glass;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 14px 14px 8px;
+  border: 2px solid #3a2a1e;
+  border-radius: 14px;
+  background:
+    linear-gradient(#ffffff0d 1px, #0000 1px) 0 0 / 100% 19px,
+    linear-gradient(90deg, #ffffff0d 1px, #0000 1px) 0 0 / 19px 100%,
+    radial-gradient(80% 90% at 50% 40%, #4a2c10, #0000) var(--radio-glass);
+  text-align: center;
+  overflow: hidden;
+}
+
+.glass h2 {
+  font-family: var(--radio-display);
+  text-shadow: 0 0 22px #ff9d2e8c;
+}
+
+.frontLine {
+  flex: 1;
   width: 100%;
+  min-height: 24px;
+  max-height: 60px;
+  overflow: visible;
+}
+
+.frontLine path {
+  fill: none;
+  stroke: var(--radio-amber);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The scale's numbers over its marks, and the needle at 100 MHz. */
+.numbers {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  font-size: var(--text-note);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--radio-glow) 0 2px, #0000 2px 12px);
+}
+
+.frontNeedle {
+  position: absolute;
+  top: 20px;
+  bottom: -4px;
+  left: 56%;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--radio-needle);
+  animation: tune-in 1.1s cubic-bezier(0.3, 1.3, 0.5, 1) 0.2s backwards;
+}
+
+@keyframes tune-in {
+  from {
+    left: 0;
+  }
+}
+
+/* The loudspeaker: holes in a pressed panel. */
+.speaker {
+  grid-area: speaker;
+  box-sizing: border-box;
+  height: 84px;
+  border: 2px solid #3a2a1e;
+  border-radius: 14px;
+  background: radial-gradient(circle, #0b0705 0 3px, #0000 3.6px) 50% 50% / 13px 13px, #4a3222;
+}
+
+.frontDial {
+  grid-area: dial;
+  width: 84px;
+  height: 84px;
+  rotate: 24deg;
+  animation: spin-in 1.1s cubic-bezier(0.3, 1.3, 0.5, 1) 0.2s backwards;
+}
+
+@keyframes spin-in {
+  from {
+    rotate: -135deg;
+  }
+}
+
+.sample {
+  grid-area: keys;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .sample p {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
   max-width: none;
   margin: 0;
-  padding: 3px 8px 1px;
-  border-radius: 8px;
+  padding: 7px 4px 5px;
+  border-radius: 10px;
   background: radial-gradient(90% 130% at 50% 0, var(--lit), var(--lit2)) var(--lit2);
   color: var(--radio-dark);
-  font-size: var(--text-label);
+  font-size: min(var(--text-caption), 3.8cqi);
   font-weight: 800;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .sample b {
   font-family: var(--radio-display);
-  font-size: var(--text-note);
+  font-size: min(var(--text-note), 3.8cqi);
   font-weight: 400;
+}
+
+@container (min-width: 540px) {
+  .front {
+    grid-template-columns: minmax(0, 1fr) 124px;
+    grid-template-areas:
+      "glass dial"
+      "keys keys";
+    grid-template-rows: 1fr auto;
+    gap: 14px 18px;
+    margin: 18px 18px 0;
+    padding: 16px 18px;
+  }
+
+  .speaker {
+    display: none;
+  }
+
+  .sample b {
+    font-size: var(--text-body);
+  }
+
+  .frontDial {
+    width: 124px;
+    height: 124px;
+  }
+}
+
+@container (min-width: 760px) {
+  .front {
+    grid-template-columns: 170px minmax(0, 1fr) 150px;
+    grid-template-areas:
+      "speaker glass dial"
+      "keys keys keys";
+  }
+
+  .speaker {
+    display: block;
+    height: 100%;
+  }
+
+  .frontDial {
+    width: 150px;
+    height: 150px;
+  }
 }
 
 /* On the result: the scale on a strip of the set's cabinet, with a mark for each answer at its own spot, 3px wide in
@@ -619,6 +788,8 @@
   }
 
   .fresh,
+  .frontNeedle,
+  .frontDial,
   .retune .dial,
   .retune .needle {
     animation: none;

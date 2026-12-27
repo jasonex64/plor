@@ -7,10 +7,11 @@ import { lilitaOne } from "./look-fonts";
 import { boardAngle, landsAt, tileRows, type LetterValue } from "./tilt-notes";
 import styles from "./toy.module.css";
 
-// sheet: out of the play frame the look is a panel in the page; in play it covers the window, as the frame inside it does.
-export function Toy({ sheet = false, children }: { sheet?: boolean; children: ReactNode }) {
+// as: "play" covers the window, as the play frame inside it does; "sheet" is a panel in the page round the result; "card" is the start
+// screen's card, which the look only colours (src/app/start-card.tsx).
+export function Toy({ as, children }: { as: "play" | "sheet" | "card"; children: ReactNode }) {
   return (
-    <div data-look="toy" className={`${lilitaOne.variable} ${styles.look} ${sheet ? styles.sheet : styles.cover}`}>
+    <div data-look="toy" className={`${lilitaOne.variable} ${styles.look} ${styles[as]}`}>
       {children}
     </div>
   );
@@ -203,17 +204,72 @@ export function Balance({
   );
 }
 
-// The start card's board: level, with the game's name on it.
-export function StartBalance() {
+// The start screen's drawing (docs/milestones/M44-bigger-game-screens.md, 44f): the toy's room, with the bird on its box
+// and the game's name in four big blocks on its board, two a side. No block has a number, as every weight is secret, and none is a
+// day's letter told.
+const NAME_AT = { left: 104, right: 256, scale: 1.9 } as const; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
+// The flags along the wall: how many, how far apart, each one's two ends and its point, and the string's height, sag and half a wave.
+const FLAG = { count: 24, step: 40, from: 6, to: 34, point: 20, drop: 32, string: 14, sag: 13, wave: 240 } as const; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
+const FLAGS = ["red", "yellow", "teal"] as const;
+// The spare blocks at each side: a letter, its paint, how far along it stands and on which level.
+type Spare = [string, "clue" | "guess" | "given", number, 0 | 1];
+const LEFT: Spare[] = [["a", "clue", 6, 0], ["k", "guess", 52, 0], ["e", "given", 30, 1]]; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
+const RIGHT: Spare[] = [["o", "guess", 8, 0], ["z", "given", 56, 0], ["s", "clue", 36, 1]]; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
+
+export function TiltRoom({ name }: { name: string }) {
   const none = () => null;
+  const word = name.toLowerCase();
+  const half = word.length / 2;
+  const side = (part: string, at: number, paint: "clue" | "guess") => (
+    <g transform={`translate(${at} ${SCENE.boardTop}) scale(${NAME_AT.scale}) translate(0 ${-SCENE.boardTop})`}>
+      <Tiles word={part} centre={0} paint={paint} known={none} />
+    </g>
+  );
   return (
-    <svg className={styles.scene} viewBox="0 80 360 198" aria-hidden="true">
-      <ellipse className={styles.floor} cx="180" cy="264" rx="120" ry="11" />
-      <Bird look={0} happy />
-      <rect className={styles.plankBase} x="0" y={SCENE.boardTop} width="360" height="16" rx="8" />
-      <rect className={styles.plank} x="0" y={SCENE.boardTop} width="360" height="11" rx="5.5" />
-      <Tiles word="ti" centre={SCENE.left} paint="clue" known={none} />
-      <Tiles word="lt" centre={SCENE.right} paint="guess" known={none} />
+    <div className={styles.room}>
+      <h2 className="sr-only">{name}</h2>
+      <svg aria-hidden="true" data-toy="flags" className={styles.flags} viewBox="0 0 960 72">
+        <path d="M0 14q120 26 240 0t240 0 240 0 240 0" />
+        {Array.from({ length: FLAG.count }, (_, i) => (
+          <path key={i} data-paint={FLAGS[i % FLAGS.length]} d={`M${onString(i, FLAG.from)}L${onString(i, FLAG.to)}L${onString(i, FLAG.point, FLAG.drop)}z`} />
+        ))}
+      </svg>
+      <Tower side="left" blocks={LEFT} />
+      <Tower side="right" blocks={RIGHT} />
+      <svg aria-hidden="true" className={styles.scene} viewBox="0 82 360 252">
+        <GivenBox given={{}} />
+        {[-1, 0, 1].map((i) => (
+          <g key={i} className={styles.givenBlock}>
+            <Block letter="?" x={BOX.middle + i * BOX.step - TILE.width / 2} y={BOX.top + BOX.blockAt} value={null} />
+          </g>
+        ))}
+        <Bird look={0} happy />
+        <g className={styles.board}>
+          <rect className={styles.plankBase} x="0" y={SCENE.boardTop} width="360" height="16" rx="8" />
+          <rect className={styles.plank} x="0" y={SCENE.boardTop} width="360" height="11" rx="5.5" />
+          {side(word.slice(0, half), NAME_AT.left, "clue")}
+          {side(word.slice(half), NAME_AT.right, "guess")}
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+// A flag's corner, x along from its start and down below the string, which sags and rises as its path is drawn.
+function onString(i: number, x: number, down = 0) {
+  const at = i * FLAG.step + x;
+  return `${at} ${(FLAG.string + FLAG.sag * Math.sin((at / FLAG.wave) * Math.PI) + down).toFixed(1)}`;
+}
+
+// Three spare blocks, two with one on them.
+function Tower({ side, blocks }: { side: "left" | "right"; blocks: Spare[] }) {
+  return (
+    <svg aria-hidden="true" data-toy="tower" data-side={side} className={`${styles.tower} ${styles.scene}`} viewBox="0 0 96 104">
+      {blocks.map(([letter, paint, x, level]) => (
+        <g key={letter} className={paint === "given" ? styles.givenBlock : styles[paint]}>
+          <Block letter={letter} x={x} y={(1 - level) * TILE.base + TILE.plateIn} value={null} />
+        </g>
+      ))}
     </svg>
   );
 }

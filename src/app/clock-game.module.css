@@ -7,27 +7,6 @@
    2026-11-28). Every size of text is one of the kit's (kit.module.css; src/app/font-sizes.test.ts), the nearest to
    the mock's. */
 
-/* Before the run: the rules, four short lines, 4px apart, read from the left as the game's card reads, with the three
-   bands beside them, under them on a card too narrow for both. */
-.intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.rules {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.rules p {
-  margin: 0;
-  line-height: 1.4;
-}
-
 /* In play the kit's card is only the place the screen is laid out in: it fills the play frame's column, 960px at most
    (play-frame.module.css, .inner), and measures itself, so the cream card and the set are side by side once it has
    760px, whatever the window (the mock's @container), and one over the other on a phone, the card first, so the input

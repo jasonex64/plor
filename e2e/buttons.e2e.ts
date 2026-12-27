@@ -128,11 +128,11 @@ test("the sign-in form, How to play, the settings sheet, the game screen and a r
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await page.goto("/");
   await signInAndPick(page, "bs");
-  // How to play is on the game screen's card, under Start.
+  // How to play is on the game's start card, beside Start.
   await page.goto("/play");
-  // On the game's card a flat button takes the card's text colour (answer 49; since 20k-3 the card is white, so the theme's text).
+  // On the game's card a flat button takes the card's text colour (answer 49; since M44 44f the card is the game's look, so the look's).
   const howToPlay = page.getByRole("region", { name: GAME.name, exact: true }).getByRole("button", { name: "How to play" });
-  const [own, card] = await howToPlay.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el.closest("[class*='banner']")!).color]);
+  const [own, card] = await howToPlay.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el.closest("[data-base]")!).color]);
   expect(own).toBe(card);
   await howToPlay.click();
   await expect(page.getByRole("dialog")).toBeVisible();

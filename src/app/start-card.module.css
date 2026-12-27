@@ -1,0 +1,112 @@
+/* A daily game's start screen (src/app/start-card.tsx; docs/milestones/M44-bigger-game-screens.md, 44f): the size, the
+   layout and the type all three games share. Each look gives its ground (--start-ground), its base's ground and writing
+   (--start-base, --start-ink) and its drawing in its own file. */
+
+/* One size: as wide as the game's column, and 580px tall, or 500px where the card itself is 540px wide or more (the
+   sidebar takes room from 768px of window, so the window's width doesn't say), room for the longest of the three games'
+   rules at each. It grows only with larger text. */
+.card {
+  container-type: inline-size;
+}
+
+.face {
+  display: flex;
+  flex-direction: column;
+  min-height: 580px;
+  border-radius: 24px;
+  background: var(--start-ground);
+  overflow: clip;
+}
+
+/* The room the drawing has; what is drawn in it is placed by the look. */
+.stage {
+  position: relative;
+  flex: 1;
+  display: grid;
+  min-height: 0;
+}
+
+.base {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px 20px;
+  background: var(--start-base);
+  color: var(--start-ink);
+}
+
+/* The card's own lines, not How to play's panel, which is in it too. */
+.base > p,
+.words > p {
+  max-width: none;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.words > .lead {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* Start and How to play, one size, side by side at every width. */
+.go {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(100%, 400px);
+}
+
+/* Said with the card's three classes, as the kit's main button sets the same sizes, more when it is disabled
+   (kit.module.css, .primary), and which file comes last changes by page. */
+.face .base .go > button {
+  min-height: 48px;
+  margin: 0;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+}
+
+/* The game's name where it is written, not drawn. */
+.name {
+  margin: 0;
+  /* Smaller only on a card narrower than a 390px phone's, so the name stays on its one line. */
+  font-size: min(2.875rem, 13.4cqi);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@container (min-width: 540px) {
+  .face {
+    min-height: 500px;
+  }
+
+  .base {
+    padding: 16px 24px 24px;
+  }
+
+  .words > .lead {
+    font-size: 1.5rem;
+  }
+
+  .name {
+    font-size: 3.5rem;
+  }
+}
+
+@container (min-width: 760px) {
+  .name {
+    font-size: 4.5rem;
+  }
+}
