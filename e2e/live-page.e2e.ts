@@ -21,14 +21,24 @@ test("a row a game, one under the other, each as wide as the page's column, its 
   expect([fan.x, fan.width, planted.x, planted.width]).toEqual([column.x, column.width, column.x, column.width]);
   // The code is above both.
   expect(fan.y).toBeGreaterThanOrEqual(column.y + column.height);
-  // Nothing drawn inside a row reaches past what the row shows of it: a title or a button cut off is a break.
+  // Nothing written is cut off: a row hides what reaches past it, so no scroll would tell. That each is on one line is
+  // polish.e2e.ts's, at five widths.
+  const lines = page.locator("main").locator("label, section p, section a, section button").filter({ visible: true });
+  const cut = await lines.evaluateAll((all) =>
+    all
+      .filter((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const box = text.getBoundingClientRect();
+        const room = el.closest("section")!.getBoundingClientRect();
+        return box.left < room.left || box.right > room.right;
+      })
+      .map((el) => el.textContent),
+  );
+  expect(cut).toEqual([]);
   for (const { name } of GAMES) {
-    const shown = (await row(page, name).boundingBox())!;
-    for (const part of [row(page, name).getByRole("heading").locator("> *").first(), row(page, name).getByRole("button", { name: "How to play" })]) {
-      const box = (await part.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(shown.x);
-      expect(box.x + box.width).toBeLessThanOrEqual(shown.x + shown.width);
-    }
+    const title = (await row(page, name).getByRole("heading").locator("> *").first().boundingBox())!;
+    expect(title.x + title.width).toBeLessThanOrEqual(column.x + column.width);
   }
 });
 
@@ -69,7 +79,7 @@ for (const { name, first, last } of GAMES) {
   });
 }
 
-test("with reduced motion nothing on the page moves", async ({ page }) => {
+test("with reduced motion nothing on the page moves", { tag: "@visual" }, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/live");
   await expect(row(page, "Planted")).toBeVisible();

@@ -87,7 +87,7 @@ function Row({ game: { name, title, line, players, href, Art, steps, slides, loo
             <span className="sr-only"> players</span>
           </p>
           <div className={styles.ways}>
-            <Link href={href} transitionTypes={FORWARD} className={styles.play}>
+            <Link href={href} transitionTypes={FORWARD}>
               Play
             </Link>
             <HowToPlay steps={steps} pictures={slides(id)} look={styles.how} />
@@ -107,6 +107,7 @@ function Row({ game: { name, title, line, players, href, Art, steps, slides, loo
 function JoinRoom() {
   const router = useRouter();
   const field = useId();
+  const heading = useId();
   const [code, setCode] = useState("");
   const join = (event: FormEvent) => {
     event.preventDefault();
@@ -115,7 +116,10 @@ function JoinRoom() {
     setCode("");
   };
   return (
-    <section aria-label="Join a room">
+    <section aria-labelledby={heading}>
+      <h2 id={heading} className="sr-only">
+        Join a room
+      </h2>
       <form className={styles.join} onSubmit={join}>
         <label htmlFor={field}>Room code</label>
         <span className={styles.code}>

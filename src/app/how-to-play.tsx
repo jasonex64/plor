@@ -67,7 +67,7 @@ export function HowToPlay({ steps, pictures, look = "" }: { steps: readonly stri
             {steps.map((text, i) => (
               <div key={text} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${steps.length}`} hidden={i !== at}>
                 {pictures?.[i]}
-                {text}
+                <p>{text}</p>
               </div>
             ))}
           </div>

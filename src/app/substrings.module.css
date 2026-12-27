@@ -604,7 +604,7 @@ section.onPaper > .top {
 }
 
 /* The result (answer 140), in two parts: the score and what made it, then the rounds. One under the other on a phone, side
-   by side once the card has 640px, as the Live tab's games go (live-games.module.css). */
+   by side once the card has 640px. */
 section.onSheet {
   container-type: inline-size;
 }

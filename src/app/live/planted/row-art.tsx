@@ -37,8 +37,11 @@ export function PlantedArt() {
             <path d="M231 106C218 116 218 148 231 156C244 148 244 116 231 106M210 108C200 122 202 144 212 154M252 108C262 122 260 144 250 154" />
             <path d="M231 106C230 98 234 92 242 91" strokeWidth="7" />
           </g>
-          <path className={styles.leaf} d="M64 93C46 97 40 86 41 80C54 78 62 84 64 93ZM64 93C66 81 76 78 84 80C83 89 76 95 64 93Z" fill="#7cc36a" strokeWidth="3" strokeLinejoin="round" />
           <path d="M136 90H290M136 106H274M136 122H290M136 138H282M136 154H250M4 226H290M4 242H270M4 258H180" stroke="#5c564a" strokeWidth="6" opacity="0.45" />
+        </svg>
+        {/* What moves is a drawing of its own, so the browser slides it without painting the clipping again. */}
+        <svg className={styles.leaf} viewBox="0 0 300 270" fill="#7cc36a" stroke={INK} strokeWidth="3" strokeLinejoin="round">
+          <path d="M64 93C46 97 40 86 41 80C54 78 62 84 64 93ZM64 93C66 81 76 78 84 80C83 89 76 95 64 93Z" />
         </svg>
       </div>
       <div className={styles.strip}>
@@ -46,7 +49,9 @@ export function PlantedArt() {
           <path d="M26 32H74M88 32H120M134 32H196M210 32H234M362 32H398" strokeWidth="8" />
           <path d="M252 13L343 9L346 50L250 53Z" fill={RED} stroke="none" />
           <path d="M268 32Q276 22 284 32T300 32T316 32T330 30" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
-          <path className={styles.ring} pathLength="100" d="M262 2C310 -9 366 2 364 30C362 60 300 66 258 58C222 50 226 8 276 -2C300 -7 324 -5 344 0" stroke={RED} strokeWidth="5" strokeLinecap="round" />
+        </svg>
+        <svg className={styles.ring} viewBox="0 0 420 60" fill="none" stroke={RED} strokeWidth="5" strokeLinecap="round">
+          <path d="M262 2C310 -9 366 2 364 30C362 60 300 66 258 58C222 50 226 8 276 -2C300 -7 324 -5 344 0" />
         </svg>
       </div>
       <div className={styles.tape} style={{ left: "9%", top: "57%", rotate: "-7deg" }} />

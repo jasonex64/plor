@@ -121,7 +121,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
     if (request.resourceType() === "font") fonts.add(request.url());
   });
   // Signed in through a page of its own, and the session carried over: the signed-out front page draws the live games'
-  // tiles in Gochi Hand (M27 27c; src/app/live-games.tsx), the same file as this look's font, and the count below is of
+  // rows in Gochi Hand (M27 27c; src/app/live-games.tsx), the same file as this look's font, and the count below is of
   // what Today and Offbeat's screens ask for.
   const door = await browser.newContext();
   const entry = await door.newPage();

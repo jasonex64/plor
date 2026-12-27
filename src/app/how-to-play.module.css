@@ -43,6 +43,10 @@
   margin: 0;
 }
 
+.steps p {
+  margin: 0;
+}
+
 .steps > [hidden] {
   display: block;
   visibility: hidden;
