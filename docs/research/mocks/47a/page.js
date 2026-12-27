@@ -53,10 +53,10 @@ function place() {
     if (wide) {   // both sides of the throne, in one row or two
       const half = Math.ceil(n / 2), left = i < half, j = left ? i : i - half, rows = half > 3 ? 2 : 1, per = Math.ceil(half / rows), row = Math.floor(j / per), c = j % per;
       const x = (row ? 125 : 85) + c * (n > 8 ? 118 : 142), y = rows > 1 ? (row ? 822 : 655) - c * 10 : 760 - c * 18;
-      spots[p] = { x: left ? x * S : W - x * S, y: at(0, y).y, size: Math.round(Math.min(104 * S, 96)), cell: (n > 8 ? 118 : 142) * S, tight: 118 * S < 92 };
+      spots[p] = { x: left ? x * S : W - x * S, y: at(0, y).y, size: Math.round(Math.min(104 * S, 96)), tight: 118 * S < 92 };
     } else {   // rows in front of it, down to where the person types
       const per = low ? Math.max(4, Math.ceil(n / 2)) : n > 8 ? 5 : 4, rows = Math.ceil(n / per), row = Math.floor(i / per), inRow = Math.min(per, n - row * per), top = at(0, low ? 850 : 930).y, step = Math.min(104, (H - 134 - top) / Math.max(1, rows - 1));
-      spots[p] = { x: W / 2 + (i % per - (inRow - 1) / 2) * W / per * 0.96, y: top + row * step, size: Math.round(Math.min(W / per * 0.6, 64, step - 24)), cell: W / per * 0.96, tight: true };
+      spots[p] = { x: W / 2 + (i % per - (inRow - 1) / 2) * W / per * 0.96, y: top + row * step, size: Math.round(Math.min(W / per * 0.6, 64, step - 24)), tight: true };
     }
   });
 }
@@ -127,7 +127,7 @@ const T = {
   bite: 260, turn: 0.72, fall: 420,                                            // the trap's jaws; a steel trap snaps a word this far (0 to 1) along, and it drops
   show: 14000, least: 0.45,                                                    // what a round's words should fit in, but never shorter than this much of their own length
   read: 1200, readWord: 70, readMost: 3000,                                    // the rack is up: a pause to read it, more for each word, and the longest
-  text: [30, 22, 12],                                                          // the rack's text in px: the largest, the smallest beside the crowd, the smallest in the crowd's place
+  text: [30, 22, 12],                                                          // the rack's text in px: the largest, the smallest beside the crowd, the smallest in the crowd's place before the rack packs tighter
   sparks: 10, coins: 6, scraps: 16, parts: 28                                  // bits that fly out, and the most in the air at once
 };
 // A thrown word is a weapon: a dart, a sword when it is worth more, a battering ram when it catches a king. The word is the shaft
@@ -624,7 +624,11 @@ function rack(all, masked) {
   e.setAttribute("role", "group"); e.setAttribute("aria-label", "Everyone's words"); e.setAttribute("aria-live", "polite");
   const fits = (width, height, to) => { e.style.width = width + "px"; for (let px = big; px >= to; px--) { e.style.fontSize = px + "px"; if (e.offsetHeight <= height && e.scrollWidth <= e.clientWidth) return true; } return false; };
   const beside = wide ? [2 * Math.min(...crowd.map((s) => Math.abs(s.x - W / 2) - s.size / 2)) - 24, H - 10 - top] : [W - 16, H - 10 - Math.max(...crowd.map((s) => s.y + s.size / 2)) - 28], walled = !fits(...beside, small);
-  if (walled) { $("stage").classList.add("walled"); fits(Math.min(W - 16, 1180), H - 10 - top, least); }
+  if (walled) {   // never over the health bars: with many long words on a small phone the rack packs tighter, then the text goes on shrinking
+    const room = [Math.min(W - 16, 1180), H - 10 - top];
+    $("stage").classList.add("walled");
+    if (!fits(...room, least)) { e.classList.add("tight"); fits(...room, 1); }
+  }
   if (!STILL) [...e.children].forEach((w, i) => anim(w, [{ transform: "translateY(60%) scale(.6)", opacity: 0 }, { transform: "translateY(-8%) scale(1.06)", opacity: 1, offset: 0.7 }, { transform: "none" }], 260, { delay: Math.min(30, 600 / all.length) * i }));
   return { all, tiles: [...e.children], walled, down: () => { e.remove(); $("stage").classList.remove("walled"); } };
 }
