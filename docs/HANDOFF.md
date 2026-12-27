@@ -2,6 +2,8 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
+**2026-12-27, the owned-frames session (cloud, `claude/project-thread-pya5kf`). A quick fix, no ticket or migration, in the shop's "Today's frames": a frame the player has shows a green "Owned" chip and no price, a last row that isn't full is centred, and the four odds fill their row (the human, 2026-12-27). One PR. Waits on the human: the word to merge. Nothing left running.**
+
 **2026-12-27, the pstack skills session (cloud, `claude/project-thread-rw4kx7`). No ticket, a change to how agents work (DECISIONS.md's log, 2026-12-27): `reframe`, `sharpen`, `swarm` and `no-prose` are in `.claude/skills`, run when the human names them. No app code, no migration. Merged once its checks pass, on the human's "yes thats fine and add the next one" (2026-12-27, #432). Waits on the human: nothing.**
 
 **2026-12-26, the answer-rows session (cloud, `claude/project-thread-qyxciq`). A quick fix, no ticket or migration: the rows of an open list on `/admin/lists` are one grid of set widths, so tiers, tags, buttons and menus line up down every card (the human: "like this all should be lined up properly"; `src/app/admin/lists/lists.module.css`, `.answers`). Merged on the human's "looks fine to me" (2026-12-26) once its checks pass (#431). Waits on the human: nothing. Nothing left running.**
