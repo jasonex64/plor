@@ -253,6 +253,7 @@ function Lobby({ live, room, siteKey }: { live: Live; room: Room; siteKey: strin
             <li key={player.id} className={player.away ? styles.gone : undefined}>
               <Figure player={player} />
               {player.name}
+              {player.username && <span className={styles.un}>@{player.username}</span>}
               {player.id === live.hostId && <span className={styles.host}>Host</span>}
               {player.away && <span className={styles.vh}>away</span>}
               {hosting && player.id !== live.me && (
