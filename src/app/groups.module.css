@@ -15,9 +15,11 @@
   gap: 12px;
 }
 
+/* All the room up to Invite, so Invite stands at the card's right edge: a paragraph's own 55ch (globals.css) stopped it short. */
 .about p {
   display: flex;
   flex: 1;
+  max-width: none;
   flex-wrap: wrap;
   gap: 0 8px;
   margin: 0;

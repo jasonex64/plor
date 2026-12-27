@@ -307,6 +307,15 @@ test("a group's ⋯ renames, resets, leaves and deletes, the creator's powers on
   await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
   const url = page.url();
   const lines = (p: Page) => p.getByRole("region", { name: "Group", exact: true }).locator('[aria-expanded="true"] + div').getByRole("button");
+  // Invite ends where the ⋯ over it ends, at the card's right edge, also on a wide window, whose card is wider than a
+  // paragraph may be (the human's screenshot, 2026-12-27: Invite stood mid-card).
+  const rightEdge = async (name: string) => {
+    const box = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
+    return box.x + box.width;
+  };
+  if (size.width >= 768) await page.setViewportSize({ width: 1600, height: 900 });
+  await expect.poll(async () => Math.abs((await rightEdge("Invite")) - (await rightEdge("Group options")))).toBeLessThan(1);
+  await page.setViewportSize(size);
   await page.getByRole("button", { name: "Group options" }).click();
   await expect(lines(page)).toHaveText(["Open this group first", "Rename group", "Reset invite link", "Leave group", "Delete group"]);
   await page.keyboard.press("Escape");
