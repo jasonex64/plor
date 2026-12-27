@@ -157,7 +157,7 @@ function Toys() {
 
 // The board: left, the day's word under its goal; right, the player's word under its own total. While a word is held the
 // day's word holds its side down; landing, the board comes level and trembles, and gives nothing away; down, it tips by the
-// total. guess.total is null until it is told, and running is what the player can add up so far. label is what a screen
+// total. guess.total is null until it is told, and running is what the player can add up so far, or a repeated word's total. label is what a screen
 // reader hears: the two words weighed, not the one being typed.
 export function Balance({
   clue,

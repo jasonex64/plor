@@ -68,17 +68,14 @@
   align-self: flex-end;
 }
 
-/* The count under the text, in the muted 13px; past the limit, the danger colour
-   (docs/milestones/M14-14b-20-comments-and-undo.md, answer 9). Empty, it takes no room. */
+/* The count under the text, in the muted 13px, its digits one width so it doesn't jitter as it climbs; past the limit, the
+   danger colour (docs/milestones/M14-14b-20-comments-and-undo.md, answer 9). Holds its own hidden status (.sr-only). */
 .count {
-  margin: 0;
+  position: relative;
   color: var(--muted);
   font-size: var(--text-caption);
   font-weight: 700;
-}
-
-.count:empty {
-  display: none;
+  font-variant-numeric: tabular-nums;
 }
 
 .over {
