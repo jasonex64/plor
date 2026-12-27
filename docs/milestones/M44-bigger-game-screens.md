@@ -326,6 +326,7 @@ Nothing: a new row on the set.
 - Before the review's fixes, `offbeat.e2e fragments-test-run e2e/clock.e2e look-bands e2e/look.e2e polish controls-and-state calm player-screens paused-note feel first-reads`: passed, but the guest tests, which can't run in the cloud (the bot check's host is blocked); CI runs them.
 - The three cards measured at 23 window widths from 320 to 1920px: the same width and height as each other at every one, and nothing wider than the window.
 - The `reviewer` agent's blocking findings are fixed (the card's height followed the window, not the card, so sizes drifted from 768 to 851px; How to play's text was centred; "Missed" in play had moved; tests for Reduce motion and for Tilt's drawing; the records here and in DECISIONS.md); the rest are in ROADMAP's "Next revision".
+- After the name went on one line, and three by three on a tall card: `npx playwright test fragments-look today-games --grep "wear cut paper, light|one card" --grep-invert guest`, both sizes: 6 passed, the one-size check at 820, 1200 and the test's own width among them. Fragments' card measured 273 by 580px at a 320px window, 343 by 580 at 390, 513 by 580 at 1200 and 593 by 500 at 1280, as before. After main's Tilt change was merged in, `tilt.e2e` at desktop size: 11 passed; `npm test`: 4046 passed.
 - Pictures: the human's project files, `game-screens/start-screens/`.
 
 ### Removes
