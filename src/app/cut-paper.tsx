@@ -162,9 +162,9 @@ export function Scraps() {
 // The loose pieces of a jigsaw on the table: where each lies on it (wide: only where the card has the room), and their size
 // and turn, which are by the same steady chance as the letters' pieces.
 const LOOSE: { at: CSSProperties; wide?: boolean }[] = [
-  { at: { left: "-4%", bottom: "5%" } },
+  { at: { left: "-44px", bottom: "1%" } },
   { at: { right: "-44px", top: "-5%" } },
-  { at: { right: "24%", bottom: "2%" } },
+  { at: { right: "24%", bottom: "3%" }, wide: true },
   { at: { left: "-44px", top: "-11%" } },
   { at: { right: "14%", top: "-14%" }, wide: true },
   { at: { left: "22%", bottom: "-2%" }, wide: true },
@@ -224,15 +224,64 @@ export function Table({ children }: { children: ReactNode }) {
   );
 }
 
-// The start screen's drawing: the game's name as pieces in one row, with three of its letters in the yellow, as a
-// round's letters are inside a word, so the rule is seen before it is read.
+// The name as a block of jigsaw pieces, three to a row, for a card taller than it is wide: every inner side is shared by
+// two pieces, one's knob in the other's side. The pieces snap together as the row's do.
+const BLOCK = { across: 3, width: 96, height: 88, slant: 14, gap: 13, turn: 8, room: 16 } as const; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
+function Block({ word, fragment }: { word: string; fragment: string }) {
+  const [across, down] = [BLOCK.across, Math.ceil(word.length / BLOCK.across)];
+  const at = word.indexOf(fragment);
+  // Where four pieces meet, and which way the knob goes on the side to its right (k 3) and under it (k 4); none at the edge.
+  const corner = (c: number, r: number) => {
+    const i = r * (across + 1) + c;
+    return [c * BLOCK.width + (rnd(i, 1) - 1 / 2) * BLOCK.slant, r * BLOCK.height + (rnd(i, 2) - 1 / 2) * BLOCK.slant];
+  };
+  const way = (c: number, r: number, k: 3 | 4) => ((k === 3 ? r % down : c % across) === 0 ? 0 : rnd(r * (across + 1) + c, k) < 1 / 2 ? -1 : 1);
+  const edge = (from: number[], to: number[], knob: number) => (knob === 0 ? `L${to[0]} ${to[1]}` : `${side(to[0] - from[0], to[1] - from[1], knob)}${to[0]} ${to[1]}`);
+  const { room } = BLOCK;
+  return (
+    <svg aria-hidden="true" className={styles.pieces} viewBox={`${-room} ${-room} ${across * BLOCK.width + 2 * room} ${down * BLOCK.height + 2 * room}`}>
+      {[...word].map((letter, i) => {
+        const [c, r] = [i % across, Math.floor(i / across)];
+        const [a, b, d, e] = [corner(c, r), corner(c + 1, r), corner(c + 1, r + 1), corner(c, r + 1)];
+        const shape = `M${a[0]} ${a[1]}${edge(a, b, way(c, r, 3))}${edge(b, d, way(c + 1, r, 4))}${edge(d, e, -way(c, r + 1, 3))}${edge(e, a, -way(c, r, 4))}Z`;
+        const [x, y] = [(a[0] + b[0] + d[0] + e[0]) / 4, (a[1] + b[1] + d[1] + e[1]) / 4];
+        const has = i >= at && i < at + fragment.length;
+        const lie = {
+          "--paper": has ? "var(--paper-yellow)" : PAPER[i % PAPER.length],
+          "--dx": (c - (across - 1) / 2) * BLOCK.gap,
+          "--dy": (r - (down - 1) / 2) * BLOCK.gap,
+          "--rot": `${(rnd(i, 10) - 1 / 2) * BLOCK.turn}deg`,
+          "--k": Math.abs(i - (word.length - 1) / 2),
+        } as CSSProperties;
+        return (
+          <g key={i} data-letter={letter} data-held={has || undefined} className={`${styles.piece} ${styles.snap}`} style={lie}>
+            <path className={styles.under} d={shape} />
+            <path d={shape} />
+            <rect x={x - PIECE.ground} y={y - PIECE.ground} width={2 * PIECE.ground} height={2 * PIECE.ground} />
+            <text x={x} y={y + PIECE.baseline} fontSize={PIECE.letter}>
+              {letter.toUpperCase()}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+// The start screen's drawing: the game's name as pieces, in one row on a wide card and in a block of three rows on a tall
+// one (cut-paper.module.css shows the one that fits), with three of its letters in the yellow, as a round's letters are
+// inside a word, so the rule is seen before it is read.
 export function CutTable({ name }: { name: string }) {
+  const word = name.toLowerCase();
   return (
     <Table>
       <h2 className={styles.cutName}>
         <span className="sr-only">{name}</span>
-        <span aria-hidden="true" data-cutpaper="sample">
-          <Pieces word={name.toLowerCase()} fragment="rag" bonus={null} open={false} />
+        <span aria-hidden="true" data-cutpaper="sample" className={styles.inRow}>
+          <Pieces word={word} fragment="rag" bonus={null} open={false} start />
+        </span>
+        <span aria-hidden="true" data-cutpaper="sample" className={styles.inBlock}>
+          <Block word={word} fragment="rag" />
         </span>
       </h2>
     </Table>

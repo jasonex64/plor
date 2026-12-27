@@ -161,8 +161,9 @@
   stroke-linecap: round;
 }
 
-/* The name, one row of pieces across the table (the human, 2026-12-26: "fragments should be on one line"), over the table's
-   own padding, as tall as its nine pieces are at its width with the room round them (cut-paper.tsx, PIECE). */
+/* The name as pieces (the human, 2026-12-26): a block of three rows of three on a card taller than it is wide ("fra gme
+   nts vertical column 3x3 style"), and from 540px of card, where it is wider than tall, one row across the table ("on one
+   line"), over the table's own padding. Each is as tall as its pieces are at its width (cut-paper.tsx, BLOCK and PIECE). */
 .cutName {
   position: relative;
   align-self: center;
@@ -172,14 +173,31 @@
   margin: 0 -16px;
 }
 
-.cutName > [data-cutpaper] {
-  position: relative;
+.inBlock {
   display: block;
-  aspect-ratio: 807 / 144;
+  width: min(76%, 300px);
+  aspect-ratio: 320 / 296;
+  margin: 0 auto;
+}
+
+.inRow {
+  display: none;
+  position: relative;
+  /* The row's room is less at its left than at its right (cut-paper.tsx, Pieces' start), so it is set to the middle. */
+  left: 1.1%;
+  aspect-ratio: 789 / 144;
 }
 
 @container (min-width: 540px) {
   .lying[data-wide] {
+    display: block;
+  }
+
+  .inBlock {
+    display: none;
+  }
+
+  .inRow {
     display: block;
   }
 

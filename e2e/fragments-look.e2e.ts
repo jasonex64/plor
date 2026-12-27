@@ -83,8 +83,19 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   expect(await wears(page)).toBe("cutpaper");
   await expect(look(page).getByRole("button", { name: "Start", exact: true })).toBeVisible();
   // The game's name in pieces, three of its letters the yellow ones as a round's are in a word, for the eye.
-  await expect(look(page).locator('[data-cutpaper="sample"] [data-letter]')).toHaveText([..."FRAGMENTS"]);
-  await expect(look(page).locator('[data-cutpaper="sample"] [data-held]')).toHaveText([..."RAG"]);
+  const sample = look(page).locator('[data-cutpaper="sample"]').filter({ visible: true });
+  await expect(sample.locator("[data-letter]")).toHaveText([..."FRAGMENTS"]);
+  await expect(sample.locator("[data-held]")).toHaveText([..."RAG"]);
+  // On one line on a computer, and FRA over GME over NTS on a phone (the human, 2026-12-26).
+  const lines = await sample.locator("text").evaluateAll((letters) =>
+    letters.reduce<string[]>((rows, letter, i) => {
+      const [box, last] = [letter.getBoundingClientRect(), letters[i - 1]?.getBoundingClientRect()];
+      if (last && box.left > last.left) rows[rows.length - 1] += letter.textContent;
+      else rows.push(letter.textContent!);
+      return rows;
+    }, []),
+  );
+  expect(lines).toEqual(page.viewportSize()!.width < 768 ? ["FRA", "GME", "NTS"] : ["FRAGMENTS"]);
   await expectUncovered(look(page), [start, game(page).getByRole("button", { name: "How to play" }), game(page).getByText("7 rounds, 20 seconds each.")], "data-cutpaper");
   const light = await paper(page);
   await page.emulateMedia({ colorScheme: "dark" });
