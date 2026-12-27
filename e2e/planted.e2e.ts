@@ -356,6 +356,13 @@ test(
       username.slice(0, LIVE_NAME_MAX_LENGTH),
     );
 
+    // The eight characters stand in one row, or in two of four on a phone.
+    const rows = await page
+      .getByRole("main")
+      .locator("li:has(image)")
+      .evaluateAll((all) => new Set(all.map((li) => (li as HTMLElement).offsetTop)).size);
+    expect(rows).toBe(phone ? 2 : 1);
+
     // How many places the title's first letter is drawn at in a second of its movement, read 60 times: a step holds it
     // still. More than 24 is the human's own number (docs/milestones/M48-visual-audit.md).
     const places = await heading(page, "Planted").evaluate((title) => {
@@ -371,7 +378,7 @@ test(
       return seen.size;
     });
     expect(places).toBeGreaterThan(24);
-    // Nor does anything else of Planted's step: its clock and its staff move only in a match.
+    // Nor does anything else step, in any style sheet here: Planted's clock and staff move only in a match.
     const stepped = await page.evaluate(() => {
       const found: string[] = [];
       const read = (rules: CSSRuleList) => {

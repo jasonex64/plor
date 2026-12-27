@@ -426,7 +426,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 400 14px/1.2 var(--type);
+  font: 400 13px/1.2 var(--type);
 }
 .mat .large .figure {
   height: clamp(150px, 17vw, 210px);
@@ -1274,11 +1274,14 @@
     display: none;
   }
   .mat .photo li {
-    flex: none;
-    min-width: calc(25% - 8px);
+    flex: 0 0 calc(25% - 8px);
+  }
+  /* Three a row once one has an @username under it, which a quarter of a phone is too narrow for. */
+  .mat .photo:has(.un) li {
+    flex-basis: calc(100% / 3 - 8px);
   }
   .mat .large li {
-    min-width: 0;
+    flex-basis: auto;
   }
   .mat .foot {
     margin-left: 0;
@@ -1308,7 +1311,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Between the mock's two tilts, but gliding: held steps read as dropped frames (the human, 2026-12-26: "it looks a bit
-     choppy"). The pace is Biggest Fan's (src/app/live/live.module.css, .sway); each letter is out of time with the last. */
+     choppy"). The pace is Biggest Fan's (src/app/live/live.module.css, .sway); each letter is as far
+     behind the last as the mock's 0.21s was in its 1.3s. */
   .ransom .rl {
     animation: jit 2.8s ease-in-out infinite alternate;
     animation-delay: calc(var(--i) * -0.9s);
