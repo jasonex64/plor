@@ -2,7 +2,7 @@
 
 Read this first; rewrite it last (CLAUDE.md, "Sessions are independent"). It holds only what isn't in ROADMAP.md or the tickets. Older notes are in git (`git log -p docs/HANDOFF.md`); this file was cut down on 2026-11-11 (audit W10).
 
-**2026-12-27, the Tilt ending session (cloud, `claude/project-thread-g0mbov`). A quick fix, no ticket or migration: a finished Tilt run goes to its result by itself 2.5 seconds after the win or the last guess is told, with no Done button (the human: "when u finish tilt, u shouldnt have to click done it should autotransition"; `src/app/tilt.tsx`, `END_MS`). Fragments and Speed Dial are as they were. Waits on the human: the word to merge. Nothing left running.**
+**2026-12-27, the Tilt ending session (cloud, `claude/project-thread-g0mbov`). A quick fix, no ticket or migration: a finished Tilt run goes to its result by itself 2.5 seconds after the win or the last guess is told, with no Done button (the human: "when u finish tilt, u shouldnt have to click done it should autotransition"; `src/app/tilt.tsx`, `END_MS`). Fragments and Speed Dial are as they were. Merged on the human's "yes looks good" (2026-12-26) once its checks pass (#436). Waits on the human: nothing. Nothing left running.**
 
 **2026-12-27, the pstack skills session (cloud, `claude/project-thread-rw4kx7`). No ticket, a change to how agents work (DECISIONS.md's log, 2026-12-27): `reframe`, `sharpen`, `swarm` and `no-prose` are in `.claude/skills`, run when the human names them. No app code, no migration. Merged once its checks pass, on the human's "yes thats fine and add the next one" (2026-12-27, #432). Waits on the human: nothing.**
 
