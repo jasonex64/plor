@@ -8,7 +8,8 @@
 /* The way between the coin's two pages on a phone; the sidebar has it from 768px (shell.tsx). */
 @media (min-width: 768px) {
   /* Over the strip's own display (leaderboard.module.css), whatever order the CSS loads in. */
-  nav.tabs {
+  nav.tabs,
+  p.link {
     display: none;
   }
 }
@@ -17,7 +18,11 @@
   text-decoration: none;
 }
 
-.note {
+/* How long the week has left, then the card's arrow. */
+.ends {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--muted);
   font-size: var(--text-caption);
   font-weight: 600;

@@ -385,6 +385,23 @@
   font-weight: 700;
 }
 
+.barWay {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The bar fills the window's width, so its focus ring is drawn inside it. */
+.clock > a:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .clock:hover {
+    background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  }
+}
+
 @media (min-width: 768px) {
   .clock {
     top: 0;

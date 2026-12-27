@@ -64,6 +64,17 @@
   justify-self: end;
 }
 
+/* A row that opens a page lights up 10px past its words on each side, inside the sheet's own 16px. */
+.page {
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: var(--r-small);
+}
+
+.page > :global([aria-hidden]) {
+  justify-self: end;
+}
+
 .rowTitle {
   white-space: nowrap;
   font-size: var(--text-body);

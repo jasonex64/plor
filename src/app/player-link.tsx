@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Avatar } from "./avatar";
+import { PointerCover } from "./cover";
 import kit from "./kit.module.css";
 import styles from "./player-link.module.css";
 
@@ -29,6 +30,11 @@ export function PlayerName({ username, me = false, className, children }: { user
       {children}
     </Link>
   );
+}
+
+// The rest of a row that is one player's (a board, Your friends) goes the same way; the row takes the kit's .opens.
+export function PlayerCover({ username, me = false }: { username: string; me?: boolean }) {
+  return <PointerCover href={hrefOf(username, me)} />;
 }
 
 // The avatar beside that name goes the same way for a pointer or a finger; the name is the one stop for the keyboard

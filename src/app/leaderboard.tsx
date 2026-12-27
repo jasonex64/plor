@@ -16,7 +16,7 @@ import { GAME, GAMES, LETTER_VALUES, OVERALL } from "@/platform/game";
 import { Placed } from "./place-badge";
 import { Dropdown } from "./dropdown";
 import { FrameArt, framed } from "./frame";
-import { PlayerAvatar, PlayerName } from "./player-link";
+import { PlayerAvatar, PlayerCover, PlayerName } from "./player-link";
 import kit from "./kit.module.css";
 import { GameIcon } from "./game-icons";
 import styles from "./leaderboard.module.css";
@@ -341,12 +341,13 @@ function TodayStandings({ board, game, average }: { board: TodayBoard; game: Cho
       {board.rest.length > 0 && (
         <ul className={kit.rows}>
           {board.rest.map((r) => (
-            <li key={r.username} {...framed(r.you ? `${kit.row} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.board} ${styles.entry}`, r.frame)}>
+            <li key={r.username} {...framed(r.you ? `${kit.row} ${kit.opens} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.opens} ${kit.board} ${styles.entry}`, r.frame)}>
               <PlayerAvatar name={r.name} username={r.username} me={r.you} />
               <PlayerName username={r.username} me={r.you} className={`${kit.grow} ${styles.name}`}>
                 {r.name}
                 {r.you && " (you)"}
               </PlayerName>
+              <PlayerCover username={r.username} me={r.you} />
               <span className="sr-only">: </span>
               <span className={styles.state}>{r.state === "playing" ? "playing" : "not played yet"}</span>
               <FrameArt frame={r.frame} />
@@ -408,7 +409,7 @@ function Entries({ entries, places = false }: { entries: LeaderboardEntry[]; pla
   return (
     <ol className={kit.rows}>
       {entries.map((e) => (
-        <li key={e.username} {...framed(e.you ? `${kit.row} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.board} ${styles.entry}`, e.frame)}>
+        <li key={e.username} {...framed(e.you ? `${kit.row} ${kit.opens} ${kit.board} ${kit.you} ${styles.entry}` : `${kit.row} ${kit.opens} ${kit.board} ${styles.entry}`, e.frame)}>
           <Placed place={placeOf(entries, e)}>
             <PlayerAvatar name={e.name} username={e.username} me={e.you} />
           </Placed>
@@ -416,6 +417,7 @@ function Entries({ entries, places = false }: { entries: LeaderboardEntry[]; pla
             {e.name}
             {e.you && " (you)"}
           </PlayerName>
+          <PlayerCover username={e.username} me={e.you} />
           <span className="sr-only">: </span>
           <b>{places ? e.points : e.points === 1 ? "1 point" : `${e.points} points`}</b>
           <FrameArt frame={e.frame} />

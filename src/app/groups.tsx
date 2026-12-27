@@ -479,9 +479,6 @@ export function JoinGroup({ code }: { code: string }) {
         </>
       )}
       {error && <p role="alert">{error}</p>}
-      <p>
-        <ButtonLink href="/">Go to today&apos;s puzzle</ButtonLink>
-      </p>
     </section>
   );
 }

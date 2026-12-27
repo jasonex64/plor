@@ -14,7 +14,7 @@
 // item 26).
 import { useBackdropClose } from "./backdrop";
 import { CloseButton } from "./close-button";
-import { ButtonLink } from "./button-link";
+import { Cover, OpensArrow } from "./cover";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Friend } from "@/friends/friends";
 import type { Profile, Settings, Theme } from "@/lib/profile";
@@ -75,16 +75,8 @@ export function SettingsSheet({
         </dl>
         <Preferences settings={profile.settings} onSettings={onSettings} />
         <div>
-          <Row title="About Plor" line="What it is, and its credits.">
-            <ButtonLink href="/about" prefetch={false} onClick={close}>
-              Open<span className="sr-only"> About Plor</span>
-            </ButtonLink>
-          </Row>
-          <Row title="Privacy policy" line="How your data is used.">
-            <ButtonLink href="/privacy" prefetch={false} onClick={close}>
-              Open<span className="sr-only"> Privacy policy</span>
-            </ButtonLink>
-          </Row>
+          <PageRow title="About Plor" line="What it is, and its credits." href="/about" onOpen={close} />
+          <PageRow title="Privacy policy" line="How your data is used." href="/privacy" onOpen={close} />
         </div>
         <Blocked key={opens} />
         <div className={styles.end}>
@@ -107,6 +99,22 @@ function Row({ title, line, children }: { title: ReactNode; line: string; childr
         <span className={styles.line}>{line}</span>
       </span>
       {children}
+    </div>
+  );
+}
+
+// A row that is the way to a page: all of it is pressed, and an arrow at the controls' right edge says so (cover.tsx).
+function PageRow({ title, line, href, onOpen }: { title: string; line: string; href: string; onOpen: () => void }) {
+  return (
+    <div className={`${styles.row} ${styles.page} ${kit.opens}`}>
+      <span>
+        <strong className={styles.rowTitle}>{title}</strong>
+        <span className={styles.line}>{line}</span>
+      </span>
+      <OpensArrow />
+      <Cover href={href} prefetch={false} onClick={onOpen}>
+        Open {title}
+      </Cover>
     </div>
   );
 }

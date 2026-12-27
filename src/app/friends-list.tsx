@@ -14,7 +14,7 @@ import { Fold } from "./fold";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
 import { useOpen } from "./open";
-import { PlayerAvatar, PlayerLink, PlayerName } from "./player-link";
+import { PlayerAvatar, PlayerCover, PlayerLink, PlayerName } from "./player-link";
 import { ReactMenu } from "./reactions";
 import { SearchRow } from "./search-row";
 import { Line, Skeleton } from "./skeleton";
@@ -168,8 +168,9 @@ export function FriendsList({ onRequestsChanged }: { onRequestsChanged: () => vo
         {friends && friends.length > 0 && (
           <ul className={kit.rows}>
             {friends.map((f) => (
-              <li key={f.username} className={kit.row}>
+              <li key={f.username} className={`${kit.row} ${kit.opens}`}>
                 <PlayerLink name={f.name} username={f.username} />
+                <PlayerCover username={f.username} />
                 {/* The player's own star on a friend, whom it puts first here and on Friends today; the friend isn't
                     told (M24 24c, answers 16 and 19). Filled or outlined, not only coloured (WCAG 1.4.1). */}
                 <button

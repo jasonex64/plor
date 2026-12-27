@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { LIVE_CODE_LENGTH, LIVE_MIN_PLAYERS, LIVE_SEATS, PLANTED_MIN_PLAYERS } from "@/config/tunables";
+import { PointerCover } from "./cover";
 import { HowToPlay } from "./how-to-play";
 import { FAN_STEPS, FanArt, FanTitle, fanSlides } from "./live/fan-art";
 import { GAME_NAME } from "./live/name";
@@ -75,6 +76,8 @@ function Row({ game: { name, title, line, players, href, Art, steps, slides, loo
   const [few, many] = players;
   return (
     <section aria-label={name} className={`${styles.row} ${look}`}>
+      {/* Anywhere on the row plays, as Play does (cover.tsx). */}
+      <PointerCover href={href} transitionTypes={FORWARD} />
       <div className={styles.inside}>
         <div className={styles.words}>
           <h2>{title}</h2>
