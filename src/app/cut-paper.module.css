@@ -161,28 +161,21 @@
   stroke-linecap: round;
 }
 
-/* The name, two rows of pieces, the second set a little to the right; a row is as tall as its pieces are at its width,
-   with the room round them (cut-paper.tsx, PIECE). */
+/* The name, one row of pieces across the table (the human, 2026-12-26: "fragments should be on one line"), over the table's
+   own padding, as tall as its nine pieces are at its width with the room round them (cut-paper.tsx, PIECE). */
 .cutName {
   position: relative;
   align-self: center;
-  width: min(100%, 440px);
-  margin: 0 auto;
+  justify-self: center;
+  width: calc(100% + 32px);
+  max-width: 820px;
+  margin: 0 -16px;
 }
 
 .cutName > [data-cutpaper] {
   position: relative;
   display: block;
-  aspect-ratio: 475 / 144;
-  margin: -14px 0;
-}
-
-.cutName > [data-cutpaper]:nth-of-type(2) {
-  left: -9%;
-}
-
-.cutName > [data-cutpaper]:nth-of-type(3) {
-  left: 5%;
+  aspect-ratio: 807 / 144;
 }
 
 @container (min-width: 540px) {

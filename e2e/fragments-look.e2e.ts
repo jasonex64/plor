@@ -98,7 +98,10 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   await page.reload();
   await expect(start).toBeVisible();
   expect(await moving(page)).toBeGreaterThan(0);
+  // It is on as the card opens, as a player has it: a glide already begun (cut-paper.tsx, useGlide) would play out.
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(start).toBeVisible();
   expect(await moving(page)).toBe(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
 

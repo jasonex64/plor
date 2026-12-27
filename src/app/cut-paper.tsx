@@ -164,10 +164,10 @@ export function Scraps() {
 const LOOSE: { at: CSSProperties; wide?: boolean }[] = [
   { at: { left: "-4%", bottom: "5%" } },
   { at: { right: "-44px", top: "-5%" } },
-  { at: { right: "24%", bottom: "9%" } },
-  { at: { left: "14%", top: "-13%" }, wide: true },
-  { at: { left: "-3%", top: "22%" }, wide: true },
-  { at: { right: "3%", top: "42%" }, wide: true },
+  { at: { right: "24%", bottom: "2%" } },
+  { at: { left: "-3%", top: "-11%" } },
+  { at: { right: "14%", top: "-14%" }, wide: true },
+  { at: { left: "22%", bottom: "-2%" }, wide: true },
 ];
 const LYING = { least: 74, more: 20, turn: 60, turnBy: 7, room: 20 } as const; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
 
@@ -224,22 +224,16 @@ export function Table({ children }: { children: ReactNode }) {
   );
 }
 
-// How many of the name's letters are in its first row.
-const ROW = 4; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
-
-// The start screen's drawing: the game's name as pieces in two rows, with three of its letters in the yellow, as a
+// The start screen's drawing: the game's name as pieces in one row, with three of its letters in the yellow, as a
 // round's letters are inside a word, so the rule is seen before it is read.
 export function CutTable({ name }: { name: string }) {
-  const word = name.toLowerCase();
   return (
     <Table>
       <h2 className={styles.cutName}>
         <span className="sr-only">{name}</span>
-        {[word.slice(0, ROW), word.slice(ROW)].map((row, i) => (
-          <span key={row} aria-hidden="true" data-cutpaper="sample">
-            <Pieces word={row} fragment={i === 0 ? "rag" : "?"} bonus={null} open={false} />
-          </span>
-        ))}
+        <span aria-hidden="true" data-cutpaper="sample">
+          <Pieces word={name.toLowerCase()} fragment="rag" bonus={null} open={false} />
+        </span>
       </h2>
     </Table>
   );

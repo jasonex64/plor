@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is built and in review in its own PR.
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye").
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -282,7 +282,7 @@ Nothing: a new row on the set.
 | "score wise" | "85 pts" | The full word wraps on a phone |
 
 ## 44f, the start screens, one size, and Fragments' ending
-**Status:** built, in review in its own PR.
+**Status:** done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye", once the name was on one line and the checks had passed).
 
 **Source:** the human, 2026-12-26, with a picture of Fragments' start card: "this screen is not detailed/stylistic enough ( just looks like the front card) and a different size than the card for tilt and the other game. all 3 should be stylized and the same size"; then "also the ending screen of fragments looks too much like the starting card on the front page, make it look similar to the start page as well". Their standing words on size and buttons: "if it's in the same like area of the screen, I want it to be the same size, roughly" (2026-12-24), "All buttons should be on one line" (2026-12-26), and on the day, "it should be somewhere on the screen that shows one time" (2026-12-24). The three looks' own parts: the mocks `docs/research/mocks/44a/big-screens.html` (setups B and C) and `docs/research/mocks/m28/balance.html`. No mock drew these screens, so how each is laid out is this ticket's judgement, shown to the human in pictures before the merge. WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md).
 
@@ -292,7 +292,7 @@ Nothing: a new row on the set.
 
 ### Acceptance criteria
 1. The three start screens are one card, the same width and height as each other at phone and desktop size.
-2. Each has its game's name drawn in its look (lit on the radio's glass; cut from puzzle pieces; painted on Tilt's blocks), the rules, then Start and How to play, one size, side by side.
+2. Each has its game's name drawn in its look (lit on the radio's glass; cut from puzzle pieces, on one line; painted on Tilt's blocks), the rules, then Start and How to play, one size, side by side.
 3. Fragments' ending is the same card: the points as pieces on the same blue table over the same cream sheet, then what made them and the rounds, each word in its pieces.
 4. Every text is at 4.5 to 1 in the light and the dark version, and no decoration covers what is read or pressed.
 5. What the screens said they still say, to a screen reader too, but the date, which the start cards and Fragments' ending no longer carry.
@@ -306,11 +306,11 @@ Nothing: a new row on the set.
 | Name blocks 1.9 times a block's size, at 104 and 256 of 360 (`NAME_AT`) | Tilt's drawing | this ticket's judgement: two words' blocks fill the board without touching |
 | 24 flags 40 apart, 28 wide, 32 deep, on a string at 14 sagging 13 over 240 (`FLAG`); the spare blocks' places (`LEFT`, `RIGHT`) | Tilt's drawing | this ticket's judgement |
 | Loose pieces 74 to 94 units, turned up to 30 degrees either way, 20 of room for their knobs (`LYING`) and their places (`LOOSE`) | Fragments' drawing | this ticket's judgement: about a letter piece's size (84), and clear of the heading and the words at both sizes |
-| 4 letters in the name's first row (`ROW`), "rag" yellow | Fragments' drawing | this ticket's judgement: "frag" and "ments" read as the word's halves; "rag" is a word's letters inside a word, the game's rule |
+| The name in one row, 820px at most; "rag" yellow | Fragments' drawing | the human, 2026-12-26, of two rows, FRAG over MENTS: "fragments should be on one line otherwise ye"; 820px is a piece at about its drawn size; "rag" is a word's letters inside a word, the game's rule |
 | The name 2.875rem, 3.5rem and 4.5rem (13.4% of a card narrower than a phone's 343px); the bold line 1.25rem and 1.5rem; the buttons 1.0625rem; the keys' words 3.8% of a narrow card | type (`src/app/font-sizes.test.ts` lists the file) | this ticket's judgement: the name is the drawing's title, as large as its place holds on one line at 320px and up; the buttons' is the kit's main button's |
 | 1.1s after 0.2s, with a small overshoot, from -135 degrees (dial), the scale's low end (needle) and -9 degrees (board); at rest the needle at 56% and the dial at 24 degrees | one move as a start screen opens | this ticket's judgement: Tilt's board takes 0.8s in play, slowed so it is seen from the first paint; -135 is the dial's low end (44c), 56% is under the scale's 100, and 24 its turn there |
 | Dial 84, 124, 150px; loudspeaker 84px tall or 170px wide; glass grid 19px | Speed Dial's drawing | this ticket's judgement: they fill the card at each width |
-| Name row at most 440px, its rows 9% left and 5% right; the ending's points 340 by 148px at most; a round's word 62px tall; scissors 76 and 104px | Fragments' drawing | this ticket's judgement: a word of 12 letters and its points share a 343px line |
+| The ending's points 340 by 148px at most; a round's word 62px tall; scissors 76 and 104px | Fragments' drawing | this ticket's judgement: a word of 12 letters and its points share a 343px line |
 | Scene at most 248px tall; spare blocks 128 by 139px, 5% in | Tilt's drawing | this ticket's judgement: what is left of 500px over the words |
 | A 600 by 60 line in steps of 6 (`FRONT`); 88 to 108 by fours (`FRONT_NUMBERS`) | Speed Dial's drawing | the set's line (`WAVE`) held still; 44c's scale |
 
