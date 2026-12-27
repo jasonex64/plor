@@ -133,19 +133,6 @@
   stroke-linejoin: round;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .owned[data-fresh] {
-    animation: pop var(--pop) var(--ease);
-  }
-}
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
 /* How a special frame is got: a quiet box, filled and padded as a chip is (kit.module.css, .chip). */
 .how {
   /* Clear of the next frame's name by the gap between a name and its chip (.head). */

@@ -61,7 +61,7 @@ export function FrameChip({ frame, tier }: { frame: FrameId; tier: Tier }) {
 // most obvious but probably not the most tasteful"). fresh: bought just now, so it pops in.
 export function OwnedChip({ fresh = false }: { fresh?: boolean }) {
   return (
-    <span className={`${kit.chip} ${kit.safe} ${styles.owned}`} data-fresh={fresh || undefined}>
+    <span className={`${kit.chip} ${kit.safe} ${styles.owned}${fresh ? ` ${kit.pop}` : ""}`}>
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
         <circle cx="8" cy="8" r="7" />
         <path d="M4.800 8.300 7.100 10.500 11.200 5.900" />
