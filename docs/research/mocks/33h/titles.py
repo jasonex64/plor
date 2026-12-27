@@ -1,6 +1,6 @@
 """The live games' titles, drawn as shapes and not set in a font (docs/milestones/M33-33h-live-rows.md).
 
-python3 docs/research/mocks/33h/titles.py   writes biggest-fan.svg and overthrown.svg beside this file.
+python3 docs/research/mocks/33h/titles.py   writes biggest-fan.svg, biggest-fan-coloured.svg and overthrown.svg beside this file.
 Needs shapely 2 (pip install shapely). The same input always gives the same files: every wobble is seeded.
 Each title is drawn the way its own game is: Biggest Fan in crayon, Overthrown as its arena is built.
 """
@@ -41,7 +41,7 @@ def write(name, label, view, body):
     print(name, len(text), "bytes")
 
 
-# ---- Biggest Fan: "Biggest" written in crayon, FAN as big letters coloured in with it.
+# ---- Biggest Fan: letters cut by hand and rubbed in with crayon.
 INK = "#2a211c"  # src/app/live/crayon-lines.ts, INK
 WAX = {"red": ("#f0685c", "#b8322a"), "yellow": ("#f7d04a", "#b88d0c"), "blue": ("#6eb4ee", "#2c6fb5")}  # the same file, CRAYONS
 
@@ -55,13 +55,6 @@ def curve(pts, stray=0.0, seed=0):
     for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
         s += f"C{b[0] + (c[0] - a[0]) / 6:.1f} {b[1] + (c[1] - a[1]) / 6:.1f} {c[0] - (d[0] - b[0]) / 6:.1f} {c[1] - (d[1] - b[1]) / 6:.1f} {c[0]:.1f} {c[1]:.1f}"
     return s
-
-
-def stroke(pts, w, colour, seed=0, cls="", again=True):
-    """A crayon line: gone over twice, the second time thinner and a little off."""
-    c = f' class="{cls}"' if cls else ""
-    out = f'<path{c} d="{curve(pts, 0.5, seed)}" stroke="{colour}" stroke-width="{w}"/>'
-    return out + (f'<path d="{curve(pts, 2.2, seed + 50)}" stroke="{colour}" stroke-width="{w * 0.45:.1f}" opacity=".55"/>' if again else "")
 
 
 def coloured_in(shape, colour, seed, gap=6.4, angle=-52):
@@ -92,67 +85,76 @@ def coloured_in(shape, colour, seed, gap=6.4, angle=-52):
     return f'<path d="{out}" stroke="{colour}" stroke-width="{gap * 1.12:.1f}"/>'
 
 
-def sketch(pts, w, colour, seed):
-    """A line drawn the way a hand presses a crayon: three loose passes that part and meet again."""
-    return "".join(f'<path d="{curve(pts, stray, seed + n)}" stroke="{colour}" stroke-width="{w * part:.1f}"/>' for n, (stray, part) in enumerate([(0.6, 0.72), (2.6, 0.5), (3.4, 0.34)]))
+# Letters cut by hand, each its own outline in a box 100 high: (outline, holes, width).
+CUT = {
+    "B": ([(0, 3), (46, -2), (67, 10), (68, 32), (55, 47), (75, 62), (74, 85), (54, 101), (2, 102)], [[(28, 23), (41, 21), (45, 30), (40, 38), (28, 38)], [(29, 60), (45, 58), (50, 69), (44, 79), (29, 80)]], 75),
+    "G": ([(38, -2), (62, 4), (72, 17), (57, 35), (44, 25), (33, 29), (27, 50), (33, 74), (47, 77), (49, 66), (38, 65), (38, 45), (75, 44), (75, 91), (42, 102), (14, 95), (0, 70), (0, 32), (14, 8)], [], 75),
+    "E": ([(0, 1), (58, -2), (60, 23), (28, 25), (28, 38), (52, 36), (53, 60), (28, 62), (29, 77), (62, 75), (61, 100), (1, 102)], [], 62),
+    "S": ([(64, 8), (57, 31), (38, 23), (29, 28), (35, 37), (58, 46), (70, 65), (63, 90), (39, 102), (10, 98), (-1, 88), (8, 66), (30, 78), (42, 73), (35, 63), (12, 54), (0, 36), (6, 12), (31, -2)], [], 70),
+    "T": ([(0, 1), (72, -3), (73, 23), (51, 25), (52, 101), (22, 100), (23, 25), (1, 27)], [], 73),
+    "F": ([(0, 0), (66, -3), (65, 23), (29, 25), (29, 42), (57, 40), (56, 64), (29, 66), (30, 101), (1, 100)], [], 64),
+    "A": ([(41, 0), (69, -2), (111, 100), (80, 102), (55, 40), (31, 101), (-2, 99)], [], 109),
+    "N": ([(0, 0), (29, -2), (57, 48), (56, 0), (84, -1), (85, 100), (59, 102), (28, 52), (29, 101), (1, 100)], [], 85),
+}
 
 
-def star(cx, cy, r, turn=0.0, inner=0.47):
-    return Polygon([(cx + q * math.sin(t * math.pi / 5 + turn), cy - q * math.cos(t * math.pi / 5 + turn)) for t in range(10) for q in [r if t % 2 == 0 else r * inner]])
+def letter(ch, x, y, h, lean, soft, wide=1.0):
+    outline, holes, w = CUT[ch]
+    k = h / 100
+    g = affinity.scale(Polygon(outline, holes), k * wide, k, origin=(0, 0))
+    g = affinity.translate(affinity.rotate(g, lean, origin=(w * k * wide / 2, h / 2)), x, y)
+    return g.buffer(-soft).buffer(2 * soft).buffer(-soft), w * k * wide
 
 
-def filled(shape, colour, seed, w=6.0, gap=6.4, angle=-52, hole=None):
-    """A shape coloured in and gone round, in one crayon and the ink."""
-    body = shape.difference(hole.buffer(4)) if hole else shape
-    out = f'<path d="{closed(shape, 6, 0.6, seed)}" fill="#fffaf0"/>' + coloured_in(body.buffer(-2), WAX[colour][0], seed, gap, angle)
-    return out + f'<path d="{closed(shape, 7, 1.0, seed + 1)}" stroke="{INK}" stroke-width="{w}"/><path d="{closed(shape, 7, 2.6, seed + 2)}" stroke="{INK}" stroke-width="{w * .4:.1f}" opacity=".55"/>'
-
-
-def biggest_fan():
-    out = ['<g class="wax" fill="none" stroke-linecap="round" stroke-linejoin="round">']
-    # B: a post, and a heart lying on its side for its two bowls.
-    lying = affinity.rotate(heart(0, 0, 96), 90, origin=(0, 0))
-    lying = affinity.translate(affinity.scale(lying, 0.94, 1.12, origin=(0, 0)), 54, 62)
-    out.append(f'<g class="heart">{filled(lying, "red", 11)}</g>')
-    out.append(sketch([(20, 116), (24, 88), (18, 50), (20, 12), (44, 9), (66, 11)], 13, INK, 21) + sketch([(20, 115), (44, 117), (66, 113)], 12, INK, 25))
-    # The rest is written, no two letters the same size.
-    out.append(sketch([(120, 62), (118, 84), (123, 108)], 12, INK, 31))
-    out.append(f'<g class="star">{filled(star(120, 34, 18, .2).buffer(1.5), "yellow", 33, 4.5, 5)}</g>')
-    out.append(sketch([(176, 60), (158, 52), (143, 68), (148, 90), (166, 92), (178, 74), (179, 58), (182, 92), (174, 124), (156, 130), (144, 118)], 11.5, INK, 41))
-    out.append(sketch([(232, 44), (210, 36), (194, 54), (200, 82), (222, 84), (235, 62), (234, 42), (240, 84), (232, 116), (214, 122), (206, 110)], 12.5, INK, 51))
-    out.append(sketch([(256, 78), (274, 74), (284, 60), (272, 48), (256, 60), (254, 84), (268, 101), (292, 92)], 11.5, INK, 61))
-    out.append(sketch([(332, 46), (314, 38), (304, 52), (316, 66), (330, 78), (324, 97), (302, 94)], 12, INK, 71))
-    out.append(sketch([(360, 6), (356, 44), (359, 82), (368, 98), (384, 90)], 13, INK, 81))
-    out.append(sketch([(338, 38), (360, 33), (394, 24)], 11.5, INK, 85))
-    # F: a crayon standing on its point, and the two arms it has drawn.
-    blue, navy = WAX["blue"]
-    out.append(sketch([(52, 166), (78, 158), (104, 163), (126, 152)], 25, navy, 91) + sketch([(52, 163), (78, 157), (104, 160), (124, 151)], 15, blue, 93))
-    out.append(sketch([(54, 212), (78, 206), (106, 208)], 23, navy, 95) + sketch([(54, 210), (78, 205), (104, 206)], 14, blue, 97))
-    body = Polygon([(21, 146), (57, 143), (60, 236), (24, 238)]).buffer(3)
-    tip = Polygon([(27, 240), (57, 238), (47, 264), (41, 265)]).buffer(2)
-    out.append('<g class="crayon">' + filled(tip, "blue", 101, 5.5) + filled(body, "blue", 104, 6.5))
-    out.append(f'<path d="M23 164Q40 160 57 162M24 220Q42 216 59 218" stroke="{navy}" stroke-width="6"/><path d="M33 176q8 -5 13 1t-10 9t11 9t-10 9" stroke="{INK}" stroke-width="4"/></g>')
-    # A: a star with the hole of an A in it.
-    big = affinity.scale(star(190, 212, 74, 0, .52), 1, 1).buffer(4)
-    hole = Polygon([(190, 188), (203, 212), (177, 212)]).buffer(3)
-    out.append(filled(big, "yellow", 111, 7, 6.6, -40, hole))
-    out.append(f'<path d="{closed(hole, 5, .6, 114)}" fill="#fffaf0" stroke="{INK}" stroke-width="6"/>')
-    # N: one scribble, up and down and up, that never leaves the paper.
-    pen, pts = random.Random(5), []
-    for (x0, y0), (x1, y1) in [((290, 262), (286, 156)), ((286, 156), (372, 258)), ((372, 258), (376, 148))]:
-        d = math.hypot(x1 - x0, y1 - y0)
-        ax, ay = (x1 - x0) / d, (y1 - y0) / d
-        n = int(d / 7)
-        for t in range(n + 1):
-            side = 12 if len(pts) % 2 else -12
-            f = t / n
-            # Each swing runs across the letter's leg and a little along it.
-            pts.append((x0 + (x1 - x0) * f + abs(ay) * side + pen.uniform(-2.4, 2.4), y0 + (y1 - y0) * f - side * 0.42 + pen.uniform(-3, 3)))
-    d = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
-    purple = ("#a583e0", "#6b46b0")
-    out.append(f'<path d="{d}" stroke="{purple[1]}" stroke-width="11"/><path class="scribble" d="{d}" stroke="{purple[0]}" stroke-width="7"/>')
-    out.append("</g>")
-    write("biggest-fan.svg", "Biggest Fan", "4 -4 402 290", out)
+def biggest_fan(name, coloured):
+    """Two motifs only: a crayon for the i and a heart in the A. coloured: FAN filled in with three crayons instead of ink."""
+    out, (red, dark) = ['<g class="wax" fill="none" stroke-linecap="round" stroke-linejoin="round">'], WAX["red"]
+    solid = lambda g, seed: f'<path d="{closed(g, 5, 0.7, seed)}" fill="{INK}"/>'
+    x = 8
+    for i, (ch, lean, up) in enumerate(zip("BIGGEST", [-3, 0, 2, -2, 1, -3, 3], [4, 0, 5, 1, 4, 0, 3])):
+        if ch == "I":  # a crayon standing on its end
+            cx = x + 13
+            tip, body = Polygon([(cx - 9, 25), (cx - 4, 1), (cx + 4, 0), (cx + 9, 25)]).buffer(1), Polygon([(cx - 11, 27), (cx + 11, 26), (cx + 12, 76), (cx - 11, 77)]).buffer(1.5)
+            out.append(f'<g class="crayon"><path d="{closed(tip, 4, .3, 21)}" fill="{dark}"/><path d="{closed(body, 5, .4, 22)}" fill="{red}"/><path d="M{cx - 11} 35L{cx + 11} 34M{cx - 11} 69L{cx + 11} 68" stroke="{dark}" stroke-width="3.4"/></g>')
+            x += 32
+            continue
+        g, w = letter(ch, x, up, 70, lean, 4.6)
+        out.append(solid(g, 100 + i))
+        x += w + 6
+    right = x - 6
+    top, h = 88, 118
+    if coloured:
+        half = 17
+        fat = lambda *lines: unary_union([LineString(l).buffer(half) for l in lines])
+        F = fat([(20, 20), (24, 60), (20, 102)], [(20, 20), (50, 21), (80, 16)], [(22, 62), (66, 59)])
+        A = Polygon([(56, 10), (12, 104), (104, 102)]).buffer(16).difference(Polygon([(42, 124), (58, 100), (76, 124)]).buffer(4))
+        N = fat([(20, 104), (22, 60), (18, 18)], [(18, 18), (52, 64), (84, 104)], [(84, 104), (86, 60), (82, 16)])
+        k = (right - 8) / 344
+        x = 8
+        for i, (shape, colour, w) in enumerate([(F, "blue", 96), (A, "red", 118), (N, "yellow", 104)]):
+            place = lambda g: affinity.translate(affinity.scale(g, k, k, origin=(0, 0)), x, top + [2, 0, 3][i])
+            g = place(affinity.rotate(shape, [-4, 0, 4][i], origin=(50, 60)))
+            hole = place(heart(58, 66, 40)) if i == 1 else None
+            out.append(f'<path d="{closed(g, 7, 0.6, i)}" fill="#fffaf0"/>' + coloured_in((g.difference(hole.buffer(4)) if hole else g).buffer(-2), WAX[colour][0], 70 + i))
+            out.append(f'<path d="{closed(g, 8, 1.1, 10 + i)}" stroke="{INK}" stroke-width="7"/>')
+            if hole:
+                out.append(f'<g class="heart"><path d="{closed(hole, 5, 0.6, 5)}" fill="#fffaf0" stroke="{INK}" stroke-width="5.5"/></g>')
+            x += (w + 8) * k
+    else:
+        gap = 9
+        wide = (right - 8 - 2 * gap) / (sum(CUT[c][2] for c in "FAN") * h / 100)
+        x = 8
+        for i, ch in enumerate("FAN"):
+            g, w = letter(ch, x, top + [2, 0, 3][i], h, [-1.5, 0, 1.5][i], 6.5, wide)
+            if ch == "A":
+                cut = heart(x + w / 2, top + 86, 74)
+                g = g.difference(cut.buffer(6))
+                out.append(f'<g class="heart"><path d="{closed(cut, 5, 0.5, 5)}" fill="{red}"/></g>')
+            out.append(solid(g, 200 + i))
+            x += w + gap
+    y = top + h + (20 if coloured else 14)
+    out.append(f'<path class="line" d="{curve([(12, y + 4), (110, y - 2), (220, y), (right - 12, y - 3), (right - 20, y + 5), (230, y + 8), (134, y + 13), (210, y + 16), (300, y + 13)], 0.4, 90)}" stroke="{red}" stroke-width="6.5"/></g>')
+    write(name, "Biggest Fan", f"0 -4 {right + 8:.0f} {y + 26:.0f}", out)
 
 
 # ---- Overthrown: fat, soft-cornered blocks with one ink line, a lit face and a wooden side, as its arena and mascots are drawn.
@@ -244,5 +246,6 @@ def overthrown():
     write("overthrown.svg", "Overthrown", f"{-50} {0} {max(top, x) + 62:.0f} 282", out)
 
 
-biggest_fan()
+biggest_fan("biggest-fan.svg", False)
+biggest_fan("biggest-fan-coloured.svg", True)
 overthrown()
