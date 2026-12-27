@@ -74,7 +74,7 @@ test("an admin plays a whole Fragments day as a test run, sees its result and go
   await tryWord(admin, "azyb");
   await expect(admin.getByText("Needs the letters zx.")).toBeVisible();
   await tryWord(admin, "azxzyb");
-  await expect(game(admin).getByText(/You played azxzyb: \d+ points/).first()).toBeVisible();
+  await expect(game(admin).getByText(/^azxzyb \+\d+$/)).toBeVisible();
 
   // Round 2: its time runs out. Round 3: a word. Rounds 4 to 6 run out. Round 7: a word with the bonus letter.
   await next(admin).click();
@@ -83,21 +83,21 @@ test("an admin plays a whole Fragments day as a test run, sees its result and go
   await tryWord(admin, "azxzyb");
   await expect(admin.getByText("Already used.")).toBeVisible();
   await admin.clock.fastForward("00:20");
-  await expect(game(admin).getByText("Time's up.").first()).toBeVisible();
+  await expect(game(admin).locator("[data-tier='missed']")).toBeVisible();
   await next(admin).click();
   await letters(admin, "zqp");
   await tryWord(admin, "azqpb");
-  await expect(game(admin).getByText(/You played azqpb: \d+ points/).first()).toBeVisible();
+  await expect(game(admin).getByText(/^azqpb \+\d+$/)).toBeVisible();
   for (const set of ["zrs", "ztv", "zwu"]) {
     await next(admin).click();
     await letters(admin, set);
     await admin.clock.fastForward("00:20");
-    await expect(game(admin).getByText("Time's up.").first()).toBeVisible();
+    await expect(game(admin).locator("[data-tier='missed']")).toBeVisible();
   }
   await next(admin).click();
   await letters(admin, "zkl");
   await tryWord(admin, "ajzklb");
-  await expect(game(admin).getByText(/You played ajzklb: \d+ points, and 120 for the bonus letter/).first()).toBeVisible();
+  await expect(game(admin).getByText(/^ajzklb \+\d+ with the bonus letter$/)).toBeVisible();
 
   // The result: the score, each round, a missed round's examples; no Share, comments or board; the way back stays.
   await game(admin).getByRole("button", { name: "See results", exact: true }).click();
