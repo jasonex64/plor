@@ -209,8 +209,8 @@ test("a fallen king's crown goes to whoever guessed them, the king's answer land
   for (let seed = 1; seed <= 20; seed++) {
     const [m, k] = hid(5, "mango", { seed });
     k.health = 5;
-    const order = R.land(m, LIST, [shot(1, "mango"), shot(2, "coconut"), shot(3, "yuzu"), shot(4, "coconut")]).map((e) => e.p);
-    assert.equal(order[3], 1);
+    const order = R.volleys(R.land(m, LIST, [shot(1, "mango"), shot(2, "coconut"), shot(3, "yuzu"), shot(4, "coconut")])).map((v) => v.by.map((b) => b.p).sort());
+    assert.deepEqual(order, [[3], [2, 4], [1]]);
     assert.deepEqual([k.health, k.guessers], [0, [1]]);
     assert.deepEqual(R.endRound(m), [{ king: 0, seat: 0, heir: 1, guessed: true, pts: 2, slayer: 0 }]);
     assert.deepEqual(m.score, [1, 7 + 2, 1, 1, 1]);
@@ -221,6 +221,20 @@ test("a fallen king's crown goes to whoever guessed them, the king's answer land
   R.land(m, LIST, [shot(1, "mango"), shot(2, "mango"), shot(3, "coconut"), shot(4, "coconut")]);
   m.score[1]++;
   assert.equal(R.endRound(m)[0].heir, 2);   // two guessed it: the one with fewer points
+});
+
+test("the words fly one at a time, the same word from several players as one volley, and the king's health drops in that order", () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const [m, k] = hid(5, "mango", { seed });
+    m.throws = 2; m.bounties = [];
+    const events = R.land(m, LIST, [shot(1, ["mango", "coconut"]), shot(2, ["coconut", "yuzu"]), shot(3, ["mango", "yuzu"]), shot(4, ["coconut", "apple"])]), all = R.volleys(events);
+    assert.deepEqual(all.map((v) => [LIST[v.i][0], v.by.length, v.crit]), [["apple", 1, false], ["yuzu", 2, false], ["coconut", 3, false], ["mango", 2, true]]);
+    assert.equal(all.reduce((n, v) => n + v.pts, 0), events.reduce((n, e) => n + e.pts, 0));
+    let left = k.full;
+    for (const v of all) for (const b of v.by) { left = Math.max(0, left - b.w.hits[0].pts); assert.equal(b.w.hits[0].left, left); }
+    assert.equal(k.health, left);
+  }
+  assert.deepEqual(R.volleys([]), []);
 });
 
 test("nobody guessed the king: the crown goes to whoever has the fewest points after the round, for no extra points; a tie is drawn", () => {
