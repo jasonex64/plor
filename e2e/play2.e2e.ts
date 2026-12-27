@@ -30,6 +30,8 @@ const wayOut = (page: Page) => page.getByRole("button", { name: "Back to Today" 
 const said = (page: Page) => page.getByRole("status").filter({ hasText: /\S/ });
 // A round's sentence as the eye sees it (the same words are also the status message, which is for screen readers).
 const sentence = (page: Page, text: string) => game(page).locator("p:not([role='status'])", { hasText: text });
+// A missed round's line, whatever it says that day (src/app/fragments-lines.ts).
+const missed = (page: Page) => game(page).locator("[data-tier='missed']");
 // The running score in the top row.
 const score = (page: Page) => game(page).locator("p:has(small) b");
 const scoreNow = async (page: Page) => Number(await score(page).textContent());
@@ -112,7 +114,7 @@ for (const [size, viewport] of [["a phone", PHONE], ["a desktop", DESKTOP]] as c
 
     await box.fill("aqkqmb");
     await box.press("Enter");
-    await expect(sentence(page, "You played aqkqmb: 40 points.")).toBeVisible();
+    await expect(sentence(page, "aqkqmb +40")).toBeVisible();
     expect(await focused(page, "Next")).toBe(true);
     for (const bar of bars) await expect(bar).toBeHidden();
     await expect(wayOut(page)).toBeVisible();
@@ -194,9 +196,9 @@ test("a whole day: a word, each reason, a lockout, a timeout, Next, round 7's se
 
   // Between rounds there's no clock and no letters yet, and Next has the focus at once, so Enter goes on. The word's points
   // show, and the tracker has its letters (M16 16e, answer 20). One status message says the sentence, once.
-  await expect(sentence(page, "You played aqkqmb: 40 points.")).toBeVisible();
+  await expect(sentence(page, "aqkqmb +40")).toBeVisible();
   expect(await focused(page, "Next")).toBe(true);
-  await expect(said(page)).toHaveText(["You played aqkqmb: 40 points."]);
+  await expect(said(page)).toHaveText([/^You played aqkqmb: 40 points\. ./]);
   await expect(page.getByText("Round 1 of 7")).toBeVisible();
   await expect(page.getByText("Letters used: 5 of 26")).toBeVisible();
   // The row of letters marks just those: a marked letter is the only one with a class.
@@ -220,7 +222,7 @@ test("a whole day: a word, each reason, a lockout, a timeout, Next, round 7's se
   // A word holding the bonus letter earns its points too, once.
   await box.fill("aqmjb");
   await box.press("Enter");
-  await expect(sentence(page, "You played aqmjb: 30 points, and 120 for the bonus letter.")).toBeVisible();
+  await expect(sentence(page, "aqmjb +150 with the bonus letter")).toBeVisible();
   await expect(page.getByText("Letters used: 6 of 26")).toBeVisible();
   await expect(marked).toHaveText(["a", "b", "j", "k", "m", "q"]);
   expect(await scoreNow(page)).toBeGreaterThanOrEqual(afterOne + 30 + 120);
@@ -231,7 +233,7 @@ test("a whole day: a word, each reason, a lockout, a timeout, Next, round 7's se
   await runOut();
   await box.fill("aqmb");
   await box.press("Enter");
-  await expect(sentence(page, "Time's up.")).toBeVisible();
+  await expect(missed(page)).toBeVisible();
   expect(await focused(page, "Next")).toBe(true);
   await next(page).click();
   await expect(page.getByText("qrs", { exact: true })).toBeVisible();
@@ -241,7 +243,7 @@ test("a whole day: a word, each reason, a lockout, a timeout, Next, round 7's se
   await page.reload();
   await expect(page.getByText("qrs", { exact: true })).toBeVisible();
   // The six seconds left, past Playwright's own five.
-  await expect(sentence(page, "Time's up.")).toBeVisible({ timeout: 10_000 });
+  await expect(missed(page)).toBeVisible({ timeout: 10_000 });
   expect(await focused(page, "Next")).toBe(true);
   await next(page).click();
   await expect(page.getByText("qtv", { exact: true })).toBeVisible();
@@ -250,7 +252,7 @@ test("a whole day: a word, each reason, a lockout, a timeout, Next, round 7's se
   for (let i = 4; i < 6; i++) {
     await runOut();
     await page.reload();
-    await expect(sentence(page, "Time's up.")).toBeVisible();
+    await expect(missed(page)).toBeVisible();
     await next(page).click();
     await expect(page.getByText(ROUNDS[i + 1], { exact: true })).toBeVisible();
   }
@@ -272,9 +274,9 @@ test("a whole day: a word, each reason, a lockout, a timeout, Next, round 7's se
   await runOut();
   await box.fill("aqyzb");
   await box.press("Enter");
-  await expect(sentence(page, "Time's up.")).toBeVisible();
+  await expect(missed(page)).toBeVisible();
   await expect(page.getByText("Round 7 of 7")).toBeVisible();
-  await expect(said(page)).toHaveText(["Time's up."]);
+  await expect(said(page)).toHaveText([/^Time's up\. ./]);
   expect(await focused(page, "See results")).toBe(true);
   await expect(next(page)).toHaveCount(0);
   await expect(page.locator("body[data-game]")).toHaveCount(1);

@@ -17,6 +17,7 @@ import { SUBSTRINGS } from "@/platform/game";
 import { Countdown } from "./countdown-bar";
 import { CutPaper, CutScore, CutTable, PAGE, Pieces, Scraps } from "./cut-paper";
 import { GAME_2_STEPS } from "./how-to-play";
+import { lineFor } from "./fragments-lines";
 import kit from "./kit.module.css";
 import { gameColour } from "./game-colour";
 import { errorText, PAUSED_NOTE } from "./messages";
@@ -346,7 +347,9 @@ function Top({ round, total, score }: { round: number; total: number; score: num
 
 function Between({ run, onNext }: { run: SubstringRun; onNext: () => void }) {
   const last = run.rounds[run.rounds.length - 1];
-  const sentence = last.word === null ? "Time's up." : `You played ${last.word}: ${scored(last)}.`;
+  const { tier, line } = lineFor(run.rounds);
+  // For a screen reader, the same line after what happened in plain words, as the pieces and the tag say it to the eye.
+  const sentence = `${last.word === null ? "Time's up." : `You played ${last.word}: ${scored(last)}.`} ${line}`;
   return (
     <>
       <Top round={run.rounds.length} total={run.total} score={run.score!.total} />
@@ -356,19 +359,25 @@ function Between({ run, onNext }: { run: SubstringRun; onNext: () => void }) {
           {last.word === null ? (
             <div className={styles.slip}>
               <Bonus letter={run.bonusLetter} held={false} />
-              <p className={`${styles.played} ${styles.missed}`}>{sentence}</p>
+              <p data-tier={tier} className={styles.line}>
+                {line}
+              </p>
             </div>
           ) : (
             <>
-              {/* The word that counted, its pieces snapped together, and the same in words under it. */}
+              {/* The word that counted, its pieces snapped together, then its line and what it made. */}
               <div className={styles.slip}>
                 <Bonus letter={run.bonusLetter} held={last.bonus > 0} />
                 <div className={styles.lie}>
                   <Pieces word={typedOf(last.word)} fragment={last.letters} bonus={run.bonusLetter} open={false} />
                 </div>
               </div>
+              <p data-tier={tier} className={styles.line}>
+                {line}
+              </p>
               <p className={styles.played}>
-                You played <mark>{last.word}</mark>: {scored(last)}.
+                <mark>{last.word}</mark> +{last.points + last.bonus}
+                {last.bonus > 0 && " with the bonus letter"}
               </p>
             </>
           )}
