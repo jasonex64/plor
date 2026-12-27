@@ -408,7 +408,9 @@
 .mat .photo li {
   position: relative;
   min-width: 0;
+  max-width: calc(50% - 8px);
   display: grid;
+  align-content: start;
   justify-items: center;
   gap: 6px;
   text-align: center;
@@ -417,6 +419,14 @@
 }
 .mat .photo .figure {
   height: clamp(90px, 9vw, 116px);
+}
+/* An account's name under the one played by, on one line. */
+.mat .photo .un {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 13px/1.2 var(--type);
 }
 .mat .large .figure {
   height: clamp(150px, 17vw, 210px);
@@ -1266,6 +1276,10 @@
   .mat .photo li {
     flex: 0 0 calc(25% - 8px);
   }
+  /* Three a row once one has an @username under it, which a quarter of a phone is too narrow for. */
+  .mat .photo:has(.un) li {
+    flex-basis: calc(100% / 3 - 8px);
+  }
   .mat .large li {
     flex-basis: auto;
   }
@@ -1296,12 +1310,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Between the mock's two tilts, but gliding: held steps read as dropped frames (the human, 2026-12-26: "it looks a bit
+     choppy"). The pace is Biggest Fan's (src/app/live/live.module.css, .sway); each letter is as far
+     behind the last as the mock's 0.21s was in its 1.3s. */
   .ransom .rl {
-    animation: jit 1.3s steps(1) infinite;
-    animation-delay: calc(var(--i) * -0.21s);
+    animation: jit 2.8s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.9s);
   }
   @keyframes jit {
-    50% {
+    to {
       transform: rotate(calc(var(--r) * 1deg + 3deg))
         translateY(calc(var(--y) * 1px - 1.5px));
     }
@@ -1394,7 +1411,7 @@
     }
   }
   .mat.low .clock {
-    animation: alarm 0.5s steps(2) infinite;
+    animation: alarm 0.5s ease-in-out infinite;
   }
   @keyframes alarm {
     50% {
@@ -1413,7 +1430,7 @@
     }
   }
   .mat .busy .figure {
-    animation: bob 0.9s steps(2) infinite;
+    animation: bob 0.9s ease-in-out infinite;
     transform-origin: 50% 100%;
   }
   @keyframes bob {
