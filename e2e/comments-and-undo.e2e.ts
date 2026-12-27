@@ -1,5 +1,5 @@
 // 14b-20, comments and Undo (docs/milestones/M14-14b-20-comments-and-undo.md): a comment that can't be posted is
-// stopped at Post with the reason, a count shows from 20 characters left, and signing out sends a held post first,
+// stopped at Post with the reason, a count shows as they type, and signing out sends a held post first,
 // staying signed in to say so when that fails.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
@@ -55,16 +55,25 @@ test("a comment of only spaces, or over 280 characters, is stopped at Post with 
   expect(posts).toEqual([]);
 });
 
-test("the count shows from 20 characters left, counting an emoji as one, and past the limit says how many too many", async ({ page }) => {
-  await ready(page, "uc");
+test("the count shows from the first letter, counting an emoji as one, and past the limit turns red and says how many too many", { tag: "@visual" }, async ({ page }, { project }) => {
+  await ready(page, `uc${project.name[0]}`);
   const box = await commentBox(page);
-  const count = page.getByText(/ (left|too many)$/);
+  const count = page.getByText(/^\d+ \/ 280$/);
+  // What a screen reader hears: nothing until 20 are left.
+  const heard = page.getByRole("dialog").getByRole("status");
+  await expect(count).toHaveText("0 / 280");
+  await box.pressSequentially("hey");
+  await expect(count).toBeInViewport();
+  await expect(count).toHaveText("3 / 280");
   await box.fill("a".repeat(259));
-  await expect(count).toHaveCount(0);
+  await expect(count).toHaveText("259 / 280");
+  await expect(heard).toHaveText("");
   await box.fill(`😀${"a".repeat(259)}`);
-  await expect(count).toHaveText("20 left");
+  await expect(count).toHaveText("260 / 280");
+  await expect(heard).toHaveText("20 left");
   await box.fill(`😀${"a".repeat(282)}`);
-  await expect(count).toHaveText("3 too many");
+  await expect(count).toHaveText("283 / 280");
+  await expect(heard).toHaveText("3 too many");
   const danger = await page.evaluate(() => {
     const probe = document.createElement("span");
     probe.style.color = "var(--danger)";
@@ -76,7 +85,7 @@ test("the count shows from 20 characters left, counting an emoji as one, and pas
   expect(await count.evaluate((el) => getComputedStyle(el).color)).toBe(danger);
   // 280 exactly posts.
   await box.fill(`😀${"a".repeat(279)}`);
-  await expect(count).toHaveText("0 left");
+  await expect(count).toHaveText("280 / 280");
   await postButton(page).click();
   await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
 });

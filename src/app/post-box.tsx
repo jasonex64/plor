@@ -17,14 +17,22 @@ import styles from "./post-box.module.css";
 // for counting it as two). Trimmed, as the comment is sent.
 export const characters = (text: string) => Array.from(text.trim()).length;
 
-// The count under the box, from 20 left (docs/milestones/M14-14b-20-comments-and-undo.md, answer 9); past the limit, how many too many, in
-// the danger colour. A status, so screen readers hear it without leaving the box (WCAG 2.2, 4.1.3).
+// The count under the box, there from the first letter ("12 / 280"; the human, 2026-12-27: "it should show as u type"), in
+// the danger colour past the limit. A screen reader hears how many are left only from 20 left, and how many too many past
+// the limit (docs/milestones/M14-14b-20-comments-and-undo.md, answer 9), as a status that spoke at every letter would talk
+// over the typing (WCAG 2.2, 4.1.3).
 export function Count({ text, max }: { text: string; max: number }) {
-  const left = max - characters(text);
+  const used = characters(text);
+  const left = max - used;
   return (
-    <p role="status" className={left < 0 ? `${styles.count} ${styles.over}` : styles.count}>
-      {left <= 20 && (left >= 0 ? `${left} left` : `${-left} too many`)}
-    </p>
+    <div className={left < 0 ? `${styles.count} ${styles.over}` : styles.count}>
+      <span aria-hidden="true">
+        {used} / {max}
+      </span>
+      <span role="status" className="sr-only">
+        {left <= 20 && (left >= 0 ? `${left} left` : `${-left} too many`)}
+      </span>
+    </div>
   );
 }
 

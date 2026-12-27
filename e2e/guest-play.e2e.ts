@@ -125,7 +125,7 @@ test("a visitor plays game 2 as a guest from the front page, through the guest r
   await box.fill("axkb");
   await box.press("Enter");
   // The sentence as the eye sees it; the same words are also the status message (as e2e/play2.e2e.ts's `sentence`).
-  await expect(game2(page).locator("p:not([role='status'])", { hasText: "You played axkb: 25 points." })).toBeVisible();
+  await expect(game2(page).locator("p:not([role='status'])", { hasText: "axkb +25" })).toBeVisible();
   await game2(page).getByRole("button", { name: "Next", exact: true }).click();
 
   // Rounds 2 to 7 run out in the database, and the next try finds it.
@@ -134,7 +134,7 @@ test("a visitor plays game 2 as a guest from the front page, through the guest r
     await runOut();
     await box.fill("axmb");
     await box.press("Enter");
-    await expect(game2(page).getByText("Time's up.").first()).toBeVisible();
+    await expect(game2(page).locator("[data-tier='missed']")).toBeVisible();
     if (round < 7) await game2(page).getByRole("button", { name: "Next", exact: true }).click();
   }
   await game2(page).getByRole("button", { name: "See results", exact: true }).click();

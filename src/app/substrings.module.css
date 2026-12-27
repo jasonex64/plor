@@ -318,8 +318,56 @@ section.onPaper > .top {
   animation: shake 340ms var(--ease);
 }
 
-/* A round's sentence, on a tag of the cream paper at the list's 17px bold: the word on the yellow. A round with no word
-   is said where the word would lie, in the look's font at 2.5rem, in the paler warning. */
+/* What a round's end says (src/app/fragments-lines.ts), in the look's font on one line, from 320px. A word's line lies
+   straight on the blue; a great one is on a strip of the yellow paper, a huge one of the coral and an unreal one of the
+   pink, each a little larger and more askew. A missed round's lies where the word would, in the paler warning. */
+.line {
+  --size: 1.75rem;
+  --fit: 7vw;
+  align-self: flex-start;
+  font-family: var(--paper-display);
+  font-size: min(var(--size), var(--fit));
+  font-weight: 400;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* The middle of where the word lies (.lie), clear of the bonus piece above it. */
+.line[data-tier="missed"] {
+  --size: 2.25rem;
+  position: absolute;
+  top: 67%;
+  justify-self: center;
+  margin: 0;
+  color: var(--paper-warn);
+  translate: 0 -50%;
+}
+
+.line:is([data-tier="great"], [data-tier="huge"], [data-tier="unreal"]) {
+  --fit: 6.4vw;
+  padding: 8px 14px 6px;
+  border-radius: 6px;
+  color: var(--paper-ink);
+}
+
+.line[data-tier="great"] {
+  background: var(--paper-yellow);
+  rotate: -1deg;
+}
+
+.line[data-tier="huge"] {
+  --size: 2rem;
+  background: var(--paper-coral);
+  rotate: -1.5deg;
+}
+
+.line[data-tier="unreal"] {
+  --size: 2.25rem;
+  background: var(--paper-hot);
+  rotate: -2deg;
+}
+
+/* What the word made, on a tag of the cream paper at the list's 17px bold: the word on the yellow. */
 .played {
   align-self: flex-start;
   padding: 6px 14px 4px;
@@ -335,17 +383,6 @@ section.onPaper > .top {
   border-radius: 4px;
   background: var(--paper-yellow);
   color: inherit;
-}
-
-.missed {
-  align-self: center;
-  margin: 0;
-  padding: 0;
-  background: none;
-  color: var(--paper-warn);
-  font-family: var(--paper-display);
-  font-size: 2.5rem;
-  font-weight: 400;
 }
 
 /* The scraps at the foot of a round, at the right. */
@@ -543,14 +580,15 @@ section.onPaper > .top {
   }
 }
 
-/* The bonus piece turns over 220ms with a little spring, and its tag pops (the mock's times), only for a player who
+/* The bonus piece turns over 220ms with a little spring, and its tag and a round's line pop (the mock's times), only for a player who
    hasn't asked for less motion; for one who has, nothing of the look moves (WCAG 2.2 2.3.3; MDN prefers-reduced-motion). */
 @media (prefers-reduced-motion: no-preference) {
   .bonus {
     transition: transform 220ms cubic-bezier(0.3, 1.9, 0.5, 1);
   }
 
-  .pays {
+  .pays,
+  .line {
     animation: tag 300ms ease-out;
   }
 }
