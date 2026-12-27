@@ -204,19 +204,17 @@ const WHY: Partial<Record<TryOutcome, (letters: string) => string>> = {
 // What is typed as the pieces show it: its letters in lower case, with no spaces.
 const typedOf = (text: string) => [...text.toLowerCase()].filter((c) => c.trim() !== "").join("");
 
-// The word box and what its last change did to the pieces: from, where the new letters start; gone, the letters just
-// deleted from its end, which drop off while something is still typed; an emptied box shows the round's letters alone.
-type Slip = { text: string; from: number; gone: string };
+// The word box and the letters just deleted from its end, which drop off while something is still typed: those still
+// dropping stay as more are deleted, and an emptied box shows the round's letters alone.
+type Slip = { text: string; gone: string };
 function written(was: Slip, text: string): Slip {
   const [before, now] = [typedOf(was.text), typedOf(text)];
-  let same = 0;
-  while (same < now.length && now[same] === before[same]) same++;
-  return { text, from: same, gone: now !== "" && before.startsWith(now) ? before.slice(now.length) : "" };
+  return { text, gone: now !== "" && before.startsWith(now) ? before.slice(now.length) + was.gone : "" };
 }
 
 function Round({ run, tryWord, onChange, onTimeUp }: { run: SubstringRun; tryWord: SubstringsSource["tryWord"]; onChange: (run: SubstringRun) => void; onTimeUp: () => void }) {
   const open = run.open!;
-  const [slip, setSlip] = useState<Slip>({ text: "", from: 0, gone: "" });
+  const [slip, setSlip] = useState<Slip>({ text: "", gone: "" });
   const [reason, setReason] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // A ref, not state: two Enters in one tick must see it. One try at a time, or the second comes back "locked" and hides
@@ -270,9 +268,9 @@ function Round({ run, tryWord, onChange, onTimeUp }: { run: SubstringRun; tryWor
                 fragment={open.letters}
                 bonus={run.bonusLetter}
                 open
-                from={typed === "" ? undefined : slip.from}
+                typed={typed !== ""}
                 gone={slip.gone}
-                onGone={() => setSlip((was) => ({ ...was, gone: "" }))}
+                onGone={() => setSlip((was) => ({ ...was, gone: was.gone.slice(0, -1) }))}
               />
             </div>
           </div>

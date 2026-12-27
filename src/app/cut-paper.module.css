@@ -207,6 +207,8 @@
 /* Loose, a piece lies a little off the row; a typed one lands, a deleted one drops off, and when the word counts they
    snap together from the middle out (the mock's land, drop and snap, with their times and curves). */
 .loose {
+  /* As the row grows its pieces ease to their new places with it (cut-paper.tsx, useGlide). */
+  transition: transform 260ms var(--ease);
   transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) rotate(var(--rot));
 }
 
@@ -238,7 +240,7 @@
 
 @keyframes snap {
   0% {
-    transform: translate(calc(var(--dx) * 1.6px), calc(var(--dy) * 2px)) rotate(var(--rot));
+    transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) rotate(var(--rot));
   }
 }
 
@@ -264,6 +266,10 @@
   .on,
   .snap {
     animation: none;
+  }
+
+  .loose {
+    transition: none;
   }
 
   .off {

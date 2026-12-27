@@ -4,8 +4,9 @@
 // (cut-paper.module.css); inside it the kit's pieces draw in the look's colours, as in the other looks. Out of a run the
 // same look is a sheet of the blue paper round the game's cream card (44d): the mock drew neither the start card nor
 // the result, so both are this ticket's judgement, in the play screen's parts.
-import type { CSSProperties, ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { lilitaOnePaper } from "./look-fonts";
+import { lessMotion } from "./shown";
 import styles from "./cut-paper.module.css";
 
 // In play the look covers the window, as the play frame inside it does. sheet: out of a run, a sheet of the blue paper
@@ -47,10 +48,10 @@ const PIECE = { height: 84, width: 68, wider: 30, slantX: 24, slantY: 20, bow: 1
 
 // The word as cut paper pieces in a row, no two the same shape, each one's knob in its neighbour's side (the mock's
 // `pieces`). The round's letters, where the word holds them, are the yellow ones and stay joined. open: the word doesn't
-// count yet, so its ends have knobs too and the other pieces lie loose; from: pieces from here on were just typed, and
-// land; gone: letters just deleted, which drop off (onGone: they have). Closed, the pieces snap together. For the eye
-// only: the screen says the letters and the word in text.
-export function Pieces({ word, fragment, bonus, open, from = word.length, gone = "", onGone }: { word: string; fragment: string; bonus: string | null; open: boolean; from?: number; gone?: string; onGone?: () => void }) {
+// count yet, so its ends have knobs too and the other pieces lie loose; typed: the word is the player's, so each
+// piece lands as it is typed; gone: letters just deleted, which drop off (onGone: one has). Closed, the pieces snap
+// together from where they lay loose. For the eye only: the screen says the letters and the word in text.
+export function Pieces({ word, fragment, bonus, open, typed = false, gone = "", onGone }: { word: string; fragment: string; bonus: string | null; open: boolean; typed?: boolean; gone?: string; onGone?: () => void }) {
   const letters = [...word];
   const n = letters.length;
   const all = [...letters, ...gone];
@@ -70,42 +71,77 @@ export function Pieces({ word, fragment, bonus, open, from = word.length, gone =
       c: 0.36 + rnd(j, 6) * 0.28,
     });
   }
-  // Loose pieces sit a gap apart; the round's own letters stay joined.
+  // Where each piece lies while loose: a gap apart; the round's own letters stay joined.
   const off = [0];
-  for (let i = 1; i < all.length; i++) off.push(off[i - 1] + (!open || (held(i - 1) && held(i)) ? 0 : PIECE.gap));
+  for (let i = 1; i < all.length; i++) off.push(off[i - 1] + (held(i - 1) && held(i) ? 0 : PIECE.gap));
   const spread = off[Math.max(0, n - 1)];
+  const loose = joints[n].x + 2 * PIECE.room + spread;
+  const width = open ? loose : loose - spread;
+  const mid = joints[n].x / 2;
+  const row = useGlide(mid, width, loose);
   return (
-    <svg aria-hidden="true" data-pieces="" className={styles.pieces} viewBox={`${-PIECE.room - spread / 2} ${-PIECE.room} ${joints[n].x + 2 * PIECE.room + spread} ${PIECE.height + 2 * PIECE.room}`}>
-      {all.map((letter, i) => {
-        const [L, R] = [joints[i], joints[i + 1]];
-        const has = i < n && held(i);
-        const left = open || i > 0 ? L.side : 0;
-        const right = open || i < n - 1 ? R.side : 0;
-        const mid = (L.x + R.x) / 2;
-        const shape = `M${L.tx} ${L.ty}Q${mid} ${(L.ty + R.ty) / 2 + (rnd(i, 8) - 0.5) * PIECE.bow} ${R.tx} ${R.ty}${knob(R.tx, R.ty, R.bx, R.by, right, R.c)}Q${mid} ${(L.by + R.by) / 2 + (rnd(i, 11) - 0.5) * PIECE.bow} ${L.bx} ${L.by}${knob(L.bx, L.by, L.tx, L.ty, left, 1 - L.c)}Z`;
-        // The letter stands clear of a knob in its side: 5 units toward the other one (the mock's `text`).
-        const x = mid + 5 * (Number(left > 0) - Number(right < 0));
-        const y = (L.ty + R.ty + L.by + R.by) / 4;
-        const kind = i >= n ? styles.off : [open ? styles.loose : styles.snap, i >= from && styles.on].filter(Boolean).join(" ");
-        const paper = has ? "var(--paper-yellow)" : letter === bonus && i < n ? "var(--paper-hot)" : PAPER[i % PAPER.length];
-        // How a piece lies while loose (the mock's --dy and --rot: up to 6 units up or down and 2.5 degrees round), and its
-        // turn in the snap, the middle pieces first.
-        const lie = { "--paper": paper, "--dx": off[i] - spread / 2, "--dy": has ? 0 : (rnd(i, 9) - 0.5) * 12, "--rot": `${has ? 0 : (rnd(i, 10) - 0.5) * 5}deg`, "--k": Math.abs(i - (n - 1) / 2) } as CSSProperties; // docs/research/mocks/44a/big-screens.html
-        return (
-          <g key={i} data-letter={letter} data-held={has || undefined} data-gone={i >= n || undefined} className={`${styles.piece} ${kind}`} style={lie} onAnimationEnd={i >= n ? onGone : undefined}>
-            <path className={styles.under} d={shape} />
-            <path d={shape} />
-            {/* The letter is drawn as a capital, so the drawing's text is never the round's letters as the page says them
-                (e2e/play2.e2e.ts finds those by their text). Its ground: the paper again, right under the letter, where e2e/looks.ts reads what a drawn text stands on. */}
-            <rect x={x - PIECE.ground} y={y - PIECE.ground} width={2 * PIECE.ground} height={2 * PIECE.ground} />
-            <text x={x} y={y + PIECE.baseline} fontSize={PIECE.letter}>
-              {letter.toUpperCase()}
-            </text>
-          </g>
-        );
-      })}
+    <svg aria-hidden="true" data-pieces="" className={styles.pieces} viewBox={`${mid - width / 2} ${-PIECE.room} ${width} ${PIECE.height + 2 * PIECE.room}`}>
+      <g ref={row}>
+        {all.map((letter, i) => {
+          const [L, R] = [joints[i], joints[i + 1]];
+          const has = i < n && held(i);
+          const left = open || i > 0 ? L.side : 0;
+          const right = open || i < n - 1 ? R.side : 0;
+          const mid = (L.x + R.x) / 2;
+          const shape = `M${L.tx} ${L.ty}Q${mid} ${(L.ty + R.ty) / 2 + (rnd(i, 8) - 0.5) * PIECE.bow} ${R.tx} ${R.ty}${knob(R.tx, R.ty, R.bx, R.by, right, R.c)}Q${mid} ${(L.by + R.by) / 2 + (rnd(i, 11) - 0.5) * PIECE.bow} ${L.bx} ${L.by}${knob(L.bx, L.by, L.tx, L.ty, left, 1 - L.c)}Z`;
+          // The letter stands clear of a knob in its side: 5 units toward the other one (the mock's `text`).
+          const x = mid + 5 * (Number(left > 0) - Number(right < 0));
+          const y = (L.ty + R.ty + L.by + R.by) / 4;
+          const kind = i >= n ? styles.off : [open ? styles.loose : styles.snap, typed && styles.on].filter(Boolean).join(" ");
+          const paper = has ? "var(--paper-yellow)" : letter === bonus && i < n ? "var(--paper-hot)" : PAPER[i % PAPER.length];
+          // How a piece lies while loose (the mock's --dy and --rot: up to 6 units up or down and 2.5 degrees round), and its
+          // turn in the snap, the middle pieces first.
+          const lie = { "--paper": paper, "--dx": off[i] - spread / 2, "--dy": has ? 0 : (rnd(i, 9) - 0.5) * 12, "--rot": `${has ? 0 : (rnd(i, 10) - 0.5) * 5}deg`, "--k": Math.abs(i - (n - 1) / 2) } as CSSProperties; // docs/research/mocks/44a/big-screens.html
+          return (
+            <g key={`${i}${letter}`} data-letter={letter} data-held={has || undefined} data-gone={i >= n || undefined} className={`${styles.piece} ${kind}`} style={lie} onAnimationEnd={i >= n ? onGone : undefined}>
+              <path className={styles.under} d={shape} />
+              <path d={shape} />
+              {/* The letter is drawn as a capital, so the drawing's text is never the round's letters as the page says them
+                  (e2e/play2.e2e.ts finds those by their text). Its ground: the paper again, right under the letter, where e2e/looks.ts reads what a drawn text stands on. */}
+              <rect x={x - PIECE.ground} y={y - PIECE.ground} width={2 * PIECE.ground} height={2 * PIECE.ground} />
+              <text x={x} y={y + PIECE.baseline} fontSize={PIECE.letter}>
+                {letter.toUpperCase()}
+              </text>
+            </g>
+          );
+        })}
+      </g>
     </svg>
   );
+}
+
+// How long the row takes to its new place and size as the word changes: as long as a typed piece takes to land
+// (cut-paper.module.css, .on; docs/research/mocks/44a/big-screens.html, `land`).
+const GLIDE_MS = 260;
+
+// The row of pieces is drawn to fit its place, so each letter moves and resizes all of it. This carries the row there from
+// wherever it is on the screen, part of the way through its last move included, so a fast typist never sees it jump. mid
+// and width: the drawing's middle and width in its own units; from: the width it is first carried from.
+function useGlide(mid: number, width: number, from: number) {
+  const row = useRef<SVGGElement>(null);
+  const last = useRef({ mid, width: from });
+  useLayoutEffect(() => {
+    const was = last.current;
+    last.current = { mid, width };
+    if ((was.mid === mid && was.width === width) || lessMotion()) return;
+    const g = row.current!;
+    const place = g.ownerSVGElement!.getBoundingClientRect();
+    const size = (w: number) => Math.min(place.width / w, place.height / (PIECE.height + 2 * PIECE.room));
+    const middle = PIECE.height / 2;
+    const start = new DOMMatrix()
+      .translate(mid, middle)
+      .scale(size(was.width) / size(width))
+      .translate(-was.mid, -middle)
+      .multiply(new DOMMatrix(getComputedStyle(g).transform));
+    for (const moving of g.getAnimations()) moving.cancel();
+    g.animate([{ transform: start.toString() }, { transform: "none" }], { duration: GLIDE_MS, easing: getComputedStyle(g).getPropertyValue("--ease") });
+  }, [mid, width]);
+  return row;
 }
 
 // Three loose scraps of paper at the foot of a round, for the eye only and marked data-cutpaper, so a test can hold them
