@@ -110,8 +110,11 @@ export function letterValue(letter: string, given: Record<string, number>, told:
   return marks.length === 1 ? { value: marks[0], from: "note" } : null;
 }
 
-// "18", "18+" while some of its letters aren't known, or nothing while none is.
-export function runningTotal(word: string, value: (letter: string) => number | null): string {
+// "18", "18+" while some of its letters aren't known, or nothing while none is. A word already guessed has its told total, even
+// where a wrong note adds up to another (human, 2026-12-27).
+export function runningTotal(word: string, value: (letter: string) => number | null, guesses: readonly { word: string; total: number }[]): string {
+  const before = guesses.find((g) => tryKey(g.word) === word);
+  if (before) return String(before.total);
   const known = [...word].map(value).filter((v) => v !== null);
   return known.length === 0 ? "" : `${known.reduce((sum, v) => sum + v, 0)}${known.length < word.length ? "+" : ""}`;
 }
