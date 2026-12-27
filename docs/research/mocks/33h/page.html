@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plor Live page</title>
+<meta name="claude:search" content="A mock of Plor's Live page: a room code line on top, then one full-width row for each live party game, each with a hand-drawn title, a drawn scene, Play and a How to play slideshow. Also shows the hand-cut title for a third game, Overthrown.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Baloo+2:wght@600;700;800&family=Bitter:ital,wght@0,600;1,800&family=Gochi+Hand&family=Patrick+Hand&family=Special+Elite&display=swap">
+<style>
+/* Mock of docs/milestones/M33-33h-live-rows.md. Built by build.mjs, which puts the title drawings in. */
+:root{color-scheme:light dark;--bg:light-dark(#f0f1ec,#151612);--ink:light-dark(#1a1a18,#f2f2ec);--soft:light-dark(#dfe0da,#2c2d28);--muted:light-dark(#575750,#b9b9b0);--accent:light-dark(#2256dd,#86a8ff);--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+main{max-width:960px;margin:0 auto;padding:24px 16px 56px;display:grid;gap:20px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* The room code: a line on the page, not a card. */
+.code{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.code>b{font-size:20px;font-weight:800;white-space:nowrap}
+.cells{position:relative;display:flex;gap:6px}
+.cells input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.cells i{width:44px;height:48px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font:800 24px/1 "Baloo 2",sans-serif;transition:transform .18s var(--ease)}
+.cells i.full{background:var(--ink);color:var(--bg);transform:translateY(-2px)}
+.cells:focus-within i.at{box-shadow:inset 0 0 0 3px var(--accent)}
+.code button{height:48px;padding:0 20px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;transition:opacity .15s}
+.code button:disabled{background:var(--soft);color:var(--muted);cursor:default}
+.code [role=status]{color:var(--muted);white-space:nowrap}
+
+/* A game takes the whole row. */
+.game{container-type:inline-size;border-radius:24px;position:relative;overflow:hidden;isolation:isolate}
+.in{display:grid;gap:14px;padding:22px 20px 24px}
+.ttl{margin:0;line-height:1}.ttl svg{display:block;width:100%;height:auto;overflow:visible}
+.what{margin:0;font-size:22px;line-height:1.2;white-space:nowrap}
+.go{display:flex;align-items:center;gap:12px}
+.go button{height:52px;padding:0 22px;white-space:nowrap;font-size:20px;line-height:1;transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+.seats{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;white-space:nowrap}.seats svg{width:24px;height:24px}
+@media(hover:hover){.go button:hover{transform:translateY(-3px) rotate(var(--lean,0deg))}}
+.go button:active{transform:translateY(1px)}
+.art{position:relative;width:100%;aspect-ratio:480/320;container-type:inline-size}
+.art>*{position:absolute}
+.art{align-self:center}.left{display:contents}.art{order:2}.what{order:3}.seats{order:4}.go{order:5}
+
+/* Biggest Fan */
+.fan{--ground:#f6efe0;background:radial-gradient(circle at 78% 45%,#fffaf0 0,#f6efe0 60%);color:#2a211c;color-scheme:light}
+.fan .ttl{max-width:350px}.fan,.fan button{font-family:"Gochi Hand","Comic Sans MS",cursive;font-weight:400}
+.fan .what{font-size:clamp(23px,7.2cqw,27px)}.fan .seats{font-size:22px}
+.fan .go button{font-size:25px;border-radius:16px 13px 18px 12px/13px 17px 12px 16px;background:#2a211c;color:#fffaf0;--lean:-1deg}
+.fan .go .how{background:none;box-shadow:inset 0 0 0 3px #2a211c;color:#2a211c;--lean:1deg}
+.fan :focus-visible,dialog.fan :focus-visible{outline-color:#2c6fb5}
+.card{left:50%;top:15%;width:31%;aspect-ratio:130/176;margin-left:-15.5%;transform-origin:50% 165%;transform:rotate(var(--t));transition:transform .45s var(--ease)}
+.card>div{position:relative;height:100%;animation:sway 5s ease-in-out infinite alternate;animation-delay:var(--d);will-change:transform}
+.card svg.bg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.card span{position:absolute;left:11%;right:9%;line-height:1}
+.card .a{top:10%;font-size:6.6cqw;white-space:nowrap}
+.card .r{font-family:"Patrick Hand",cursive;font-weight:700;left:9%;right:auto;bottom:7%;font-size:8.5cqw;width:1.35em;height:1.35em;border-radius:52% 48% 50% 50%;background:#fffaf0;display:grid;place-items:center;box-shadow:inset 0 0 0 .5cqw #2a211c}
+.card .r svg{width:.85em;height:.85em}
+@keyframes sway{from{transform:translateY(-1.6%) rotate(-.8deg)}to{transform:translateY(1.6%) rotate(.8deg)}}
+@media(hover:hover){.game:hover .card{transform:rotate(calc(var(--t)*1.16)) translateY(-3%)}}
+.dood{animation:bob 6s ease-in-out infinite alternate;animation-delay:var(--d);will-change:transform}
+.dood svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes bob{from{transform:translateY(-5%) rotate(-5deg)}to{transform:translateY(5%) rotate(5deg)}}
+.heart{transform-box:fill-box;transform-origin:50% 60%;animation:beat 2.6s ease-in-out infinite}
+@keyframes beat{0%,55%,100%{transform:none}65%{transform:scale(1.1)}75%{transform:scale(.98)}85%{transform:scale(1.06)}}
+.line{stroke-dasharray:1200;animation:draw 1.3s var(--ease) both .2s}@keyframes draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+
+/* Planted */
+.news{--paper:#efe7d3;--k:#1c1a16;--red:#d3202f;--marker:#ffe14d;color:#fff;color-scheme:light;background:linear-gradient(#ffffff16 1px,#0000 1px),linear-gradient(90deg,#ffffff16 1px,#0000 1px),radial-gradient(circle at 72% 40%,#2a8270,#1f6a59 65%);background-size:24px 24px,24px 24px,auto}
+.news,.news button{font-family:"Special Elite","Courier New",monospace;font-weight:400}
+.ransom{display:flex;align-items:center;gap:.05em;font-size:clamp(44px,15.4cqw,64px)}
+.ransom span{display:block;padding:.1em .19em .05em;box-shadow:0 3px 0 #0004;text-transform:uppercase}
+@container(min-width:700px){.ransom{font-size:6.7cqw}}
+.news .what{font-size:clamp(16px,5cqw,19px)}.news .go button{font:400 21px/1 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding-top:2px;background:var(--red);color:#fff;box-shadow:0 4px 0 #0005;transform:rotate(-1deg)}
+.news .go .how{background:var(--paper);color:var(--k);transform:rotate(1deg)}
+.news :focus-visible{outline-color:var(--marker)}
+.clip{left:18%;top:2%;width:64%;height:88%;background:var(--paper);color:var(--k);padding:3.2cqw 3.6cqw;transform:rotate(-2.5deg);box-shadow:0 1.2cqw 0 #0003;clip-path:polygon(0 1%,18% 0,40% 1.4%,63% 0,82% 1.2%,100% 0,99.4% 34%,100% 66%,99% 100%,71% 98.8%,44% 100%,21% 98.6%,0 100%,.8% 60%)}
+.clip h3{margin:0;font:400 6.5cqw/1.04 "Abril Fatface",Georgia,serif}
+.clip p{margin:2.2cqw 0 0;border-top:.5cqw double var(--k);padding-top:1.8cqw;font:600 3.35cqw/1.35 Bitter,serif;columns:2;column-gap:3cqw}
+.strip{left:6%;top:59%;width:88%;height:15%;background:#fffdf6;color:var(--k);transform:rotate(1.6deg);box-shadow:0 .8cqw 0 #0003;font-size:4.5cqw;display:flex;align-items:center;justify-content:center;white-space:pre;border-left:2.4cqw solid var(--marker)}
+.strip em{font-style:normal;position:relative}.strip em svg{position:absolute;left:-10%;top:-55%;width:125%;height:200%;overflow:visible}
+.ring{stroke-dasharray:100;animation:ring 6s var(--ease) infinite}@keyframes ring{0%,30%{stroke-dashoffset:100}42%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+.tape{background:#ffe98cd9;width:13%;height:6%}
+.who{will-change:transform;transform-origin:50% 100%}.who img{display:block;width:100%}
+.hop{animation:hop 1.5s ease-in-out infinite alternate}@keyframes hop{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg) translateY(-2%)}}
+.gulp{animation:gulp 6s ease-in-out infinite}@keyframes gulp{0%,38%,94%,100%{transform:none}42%,50%,58%,66%{transform:translateX(-2%) rotate(-1.5deg)}46%,54%,62%,70%{transform:translateX(2%) rotate(1.5deg)}}
+@container(min-width:700px){
+ .in{grid-template-columns:minmax(0,43fr) minmax(0,57fr);column-gap:28px;padding:30px 34px 32px}
+ .left{display:flex;flex-direction:column;gap:14px;align-items:flex-start;justify-content:center}.ttl{width:100%;margin-bottom:6px}.fan .what{font-size:clamp(20px,2.9cqw,27px)}.news .what{font-size:clamp(15px,2.05cqw,19px)}
+}
+
+/* How to play: a slideshow in the game's own look. */
+dialog{border:0;padding:0;width:min(560px,calc(100% - 24px));max-width:none;border-radius:24px;overflow:hidden}
+dialog::backdrop{background:#0009;animation:fade .2s}@keyframes fade{from{opacity:0}}
+dialog[open]{animation:up .32s var(--ease)}@keyframes up{from{opacity:0;transform:translateY(26px) scale(.97)}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 0 24px}.top h2{margin:0;font-size:30px;font-weight:400;line-height:1.1}
+.news .top h2{font-family:Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.x{width:44px;height:44px;background:none;display:grid;place-items:center}.x svg{width:24px}
+.slide{padding:4px 24px 0}.slide[hidden]{display:none}.slide{animation:in .3s var(--ease)}@keyframes in{from{opacity:0;transform:translateX(var(--from,24px))}}
+.slide>svg{display:block;width:100%;height:auto}.slide p{margin:6px 0 0;text-align:center;font-size:25px;line-height:1.15;min-height:2.3em;text-wrap:balance}.news .slide p{font-size:20px;line-height:1.3;min-height:2.6em}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 24px 24px}
+.nav button{height:48px;padding:0 20px;justify-self:start;font-size:19px;background:#2a211c;color:#fffaf0;border-radius:14px 12px 16px 11px}.nav button:last-child{justify-self:end}
+.nav .prev{background:none;box-shadow:inset 0 0 0 3px #2a211c;color:#2a211c}.nav [aria-disabled=true]{opacity:.3;cursor:default}
+.news .nav button{background:var(--red);border-radius:0;font-family:Anton,Impact,sans-serif;text-transform:uppercase;color:#fff}.news .nav .prev{background:var(--paper);color:var(--k);box-shadow:none}
+.dots{display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;background:currentColor;opacity:.25}.dots .on{opacity:1}
+
+.next{border-radius:24px;padding:26px 20px;background:radial-gradient(circle at 50% 45%,#b34583,#7c2659 75%);color:#fff1d6;display:grid;justify-items:center;gap:16px;margin-top:20px}
+.next svg{width:min(560px,100%);height:auto;overflow:visible}.next p{margin:0;font-size:18px;text-align:center}
+.crown{transform-box:fill-box;transform-origin:50% 100%;animation:tip 3.4s ease-in-out infinite}@keyframes tip{0%,60%,100%{transform:none}70%{transform:rotate(9deg) translateY(-5%)}80%{transform:rotate(-4deg)}88%{transform:rotate(2deg)}}
+.pupil{animation:look 5s var(--ease) infinite}@keyframes look{0%,40%{transform:none}46%,80%{transform:translateX(-6.4px)}86%,100%{transform:none}}
+@media(max-width:560px){.top,.nav{padding-inline:16px}.slide{padding-inline:14px}.nav button{padding:0 15px}.code>b{font-size:17px}.code{gap:8px}.cells{gap:4px}.cells i{width:38px}.code button{padding:0 14px}.what{font-size:20px}.go button{padding:0 18px}}
+@media(prefers-reduced-motion:reduce){*,*::backdrop{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wax" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.7"/><feComposite in="SourceGraphic" operator="in"/></filter></svg>
+<main>
+<h1 class="vh">Live</h1>
+<form class="code" id="join" aria-label="Join a room"><b id="cl">Room code</b><span class="cells" id="cells"><i></i><i></i><i></i><i></i><input id="code" aria-labelledby="cl" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4"></span><button disabled>Join</button></form>
+
+<section class="game fan" aria-label="Biggest Fan"><div class="in"><div class="left">
+<h2 class="ttl">{{biggest-fan.svg}}</h2><p class="what">Guess each other's favorites.</p>
+<p class="seats">{{seats}} 3 to 8 players</p>
+<div class="go"><button>Play</button><button class="how" data-how="fan">How to play</button></div></div>
+<div class="art" id="fanart" aria-hidden="true"></div></div></section>
+
+<section class="game news" aria-label="Planted"><div class="in"><div class="left">
+<h2 class="ttl ransom" id="ransom" aria-label="Planted"></h2><p class="what">Sneak a code word into the news.</p>
+<p class="seats">{{seats}} 4 to 8 players</p>
+<div class="go"><button>Play</button><button class="how" data-how="news">How to play</button></div></div>
+<div class="art" aria-hidden="true">
+<div class="clip"><h3>Record pumpkin stuns harvest fair</h3><p>The harvest fair drew its biggest crowd in years. Two thousand came before lunch.</p></div>
+<div class="strip">Judges blamed a rogue <em>trombone<svg viewBox="0 0 100 50" preserveAspectRatio="none"><path class="ring" pathLength="100" d="M18 12C50 1 97 6 96 25C95 45 50 49 24 45C1 40 0 20 30 9C45 4 60 4 74 8" fill="none" stroke="#d3202f" stroke-width="3.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></em>.</div>
+<div class="tape" style="left:9%;top:56%;transform:rotate(-7deg)"></div><div class="tape" style="left:78%;top:57%;transform:rotate(6deg)"></div>
+<div class="who hop" style="left:-3%;top:12%;width:21%"><img src="planted/ink.webp" alt=""></div>
+<div class="who gulp" style="left:82%;top:3%;width:21%"><img src="planted/notepad.webp" alt=""></div>
+<div class="who" style="left:67%;top:75%;width:14%;transform:rotate(8deg)"><img src="planted/prop-stamp.webp" alt=""></div>
+<div class="who hop" style="left:22%;top:75%;width:26%;animation-duration:2.1s;transform-origin:50% 50%"><img src="planted/prop-scissors.webp" alt="" style="rotate:80deg;width:62%"></div>
+</div></div></section>
+
+<section class="next" aria-label="Overthrown's title">{{overthrown.svg}}<p>Overthrown's title, for when it goes live. It isn't on the page yet.</p></section>
+</main>
+<dialog id="how" aria-labelledby="ht"><div class="top"><h2 id="ht">How to play</h2><button class="x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="slides" aria-live="polite"></div><div class="nav"><button class="prev">Previous</button><span class="dots"></span><button class="nxt">Next</button></div></dialog>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),INK='#2a211c';
+const rng=a=>()=>{a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,a|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+// A rounded box drawn by an unsteady hand.
+const box=(w,h,r,seed,amp=1.6)=>{const R=rng(seed),p=[],k=5,arc=(cx,cy,a)=>{for(let i=0;i<=k;i++){const t=a+i/k*Math.PI/2;p.push([cx+Math.cos(t)*r,cy+Math.sin(t)*r])}},ln=(x,y,X,Y)=>{for(const t of[.3,.65])p.push([x+(X-x)*t,y+(Y-y)*t])};
+ arc(w-r,h-r,0);ln(w-r,h,r,h);arc(r,h-r,Math.PI/2);ln(0,h-r,0,r);arc(r,r,Math.PI);ln(r,0,w-r,0);arc(w-r,r,-Math.PI/2);ln(w,r,w,h-r);
+ const q=p.map(([x,y])=>[x+(R()*2-1)*amp,y+(R()*2-1)*amp]),m=(a,b)=>`${((a[0]+b[0])/2).toFixed(1)} ${((a[1]+b[1])/2).toFixed(1)}`;
+ return'M'+m(q.at(-1),q[0])+q.map((a,i)=>`Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${m(a,q[(i+1)%q.length])}`).join('')+'Z'};
+const C={y:['#f7d04a','#b88d0c'],p:['#f49ac1','#c44d86'],b:['#6eb4ee','#2c6fb5'],o:['#f59a45','#c2621a'],g:['#7cc36a','#3d8a34'],r:['#f0685c','#b8322a'],v:['#b091e8','#6f4bb8']};
+const wax=(w,h,c,s,r=13)=>`<path d="${box(w,h,r,s)}" fill="#f6efe0"/><g filter="url(#wax)"><path d="${box(w,h,r,s)}" fill="${C[c][0]}" stroke="${C[c][1]}" stroke-width="5"/><path d="${box(w,h,r,s+40,2.4)}" fill="none" stroke="${C[c][1]}" stroke-width="2.6" opacity=".55"/></g>`;
+const FROWN='<path d="M4 4L20 20M20 4L4 20" stroke="#b8322a" stroke-width="4.5" stroke-linecap="round"/>';
+const HEART='M12 21C3 14 1 9 3 5.5C6 1 11 3 12 7C13 3 18 1 21 5.5C23 9 21 14 12 21Z',STAR='M50 5L62 37L96 39L69 60L79 94L50 74L21 95L31 60L4 40L38 37Z';
+const dood=(l,t,w,d,vb,s)=>`<div class="dood" style="left:${l}%;top:${t}%;width:${w}%;--d:${d}s"><svg viewBox="${vb}" fill="none" stroke-linecap="round" stroke-linejoin="round"><g filter="url(#wax)">${s}</g></svg></div>`;
+const face=(c,mouth,hair)=>`<circle cx="50" cy="52" r="40" fill="${C[c][0]}" stroke="${C[c][1]}" stroke-width="6"/>${hair}<g stroke="${INK}" stroke-width="6"><path d="M36 44v5M64 43v5"/><path d="${mouth}"/></g>`;
+const cards=[['y','Naps','1'],['p','Rain','2'],['b','Cake','4'],['o','Mold','x'],['g','Pickles','1']];
+$('#fanart').innerHTML=
+ dood(1,3,15,-1,'0 0 100 100',`<path d="${STAR}" fill="${C.y[0]}" stroke="${C.y[1]}" stroke-width="6"/>`)+
+ dood(86,2,11,-3,'0 0 24 24',`<path d="${HEART}" fill="${C.r[0]}" stroke="${C.r[1]}" stroke-width="1.6"/>`)+
+ dood(30,0,17,-2,'0 0 120 40',`<path d="M4 26C14 2 22 2 24 20S34 40 44 18S60 2 62 22S76 36 84 18S104 6 114 20" stroke="${C.b[1]}" stroke-width="6"/>`)+
+ dood(66,1,8,-5,'0 0 100 100',`<path d="${STAR}" stroke="${C.v[1]}" stroke-width="9"/>`)+
+ cards.map(([c,a,r],i)=>`<div class="card" style="--t:${(i-2)*17}deg;--d:${-i*1.1}s"><div><svg class="bg" viewBox="0 0 130 176">${wax(130,176,c,i+5)}</svg><span class="a">${a}</span><span class="r">${r==='x'?`<svg viewBox="0 0 24 24">${FROWN}</svg>`:r}</span></div></div>`).join('')+
+ dood(-1,71,18,-2,'0 0 100 100',face('v','M34 64Q50 82 66 63',`<path d="M22 24Q30 2 40 16Q48 -2 56 14Q68 0 76 24" stroke="${C.v[1]}" stroke-width="7"/>`))+
+ dood(83,71,18,-4,'0 0 100 100',face('r','M40 70Q50 58 62 70',`<path d="M12 34Q50 0 88 34M50 14V2" stroke="${C.r[1]}" stroke-width="7"/>`));
+
+const F=['"Abril Fatface"','Anton','"Special Elite"','Anton','Bitter','"Abril Fatface"'],K=[['#efe7d3','#1c1a16'],['#1c1a16','#fff'],['#fff','#1c1a16'],['#d3202f','#fff'],['#ffe14d','#1c1a16'],['#bfe0ee','#12324a']];
+$('#ransom').innerHTML=[..."PLANTED"].map((ch,i)=>{const k=[1,1,4,0,3,5,2][i];return`<span aria-hidden="true" style="font-family:${F[k].replaceAll('"',"'")};background:${K[k][0]};color:${K[k][1]};font-weight:${k===4?800:400};${k===4?'font-style:italic;text-transform:none;':''}transform:rotate(${[-4,2,5,-3,4,-2,5][i]}deg) translateY(${[0,3,-3,2,-2,3,0][i]}px);font-size:${[1.05,.96,1.08,1,1.1,.94,1][i]}em">${k===4?'a':ch}</span>`}).join('');
+
+// The slides' pictures, 480 by 230.
+const T=(x,y,s,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`,mid='text-anchor="middle"';
+const card=(x,y,rot,c,txt,rank,s,k=1)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">${wax(92,124,c,s,11)}${T(46,50,21,txt,mid+` fill="${INK}"`)}${rank?`<circle cx="46" cy="90" r="19" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>${rank==='x'?`<g transform="translate(34 78)">${FROWN}</g>`:T(46,99,27,rank,mid+` fill="${INK}" font-family="'Patrick Hand',cursive" font-weight="700"`)}`:''}</g>`;
+const svg=(ff,s)=>`<svg viewBox="0 0 480 230" aria-hidden="true" font-family="${ff}" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+const G=s=>svg("'Gochi Hand',cursive",s),N=s=>svg("'Special Elite',monospace",s);
+const row=(y,n,t)=>`${T(140,y,25,n,`fill="#8f231c" font-weight="700" font-family="'Patrick Hand',cursive"`)}${T(170,y,25,t,`fill="${INK}"`)}`;
+const paper=(x,y,w,h,r,s='')=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect y="5" width="${w}" height="${h}" fill="#0003"/><rect width="${w}" height="${h}" fill="#efe7d3"/>${s}</g>`;
+const strip=(x,y,w,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect y="4" width="${w}" height="38" fill="#0003"/><rect width="${w}" height="38" fill="#fffdf6"/><rect width="9" height="38" fill="#ffe14d"/>${s}</g>`;
+const lines=(w,ys)=>ys.map(y=>`<path d="M16 ${y}H${w-16}" stroke="#5c564a" stroke-width="4" opacity=".45"/>`).join('');
+const img=(n,x,y,w)=>`<image href="planted/${n}.webp" x="${x}" y="${y}" width="${w}" height="${w*2}" preserveAspectRatio="xMidYMin meet"/>`;
+const HOW={fan:[
+ [G(`<g transform="translate(112 6)">${wax(256,214,'b',3,16)}</g>`+T(240,42,27,'Snacks',mid+` fill="${INK}"`)+row(74,1,'Pickles')+row(100,2,'Popcorn')+row(126,3,'Mango')+row(152,4,'Toast')+row(178,5,'Peanuts')+`<g transform="translate(134 184)">${FROWN}</g>`+T(170,206,25,'Licorice',`fill="${INK}"`)),'Rank your top five, plus one thing you hate.'],
+ [G(card(66,60,-20,'y','Rain')+card(134,34,-10,'p','Pickles')+card(204,26,0,'o','Naps')+card(276,34,10,'g','Dishes')+card(340,58,20,'v','Mango')),"Everyone's answers get shuffled and dealt out."],
+ [G(card(62,64,-7,'y','Rain','3',5)+card(178,22,2,'p','Pickles','1',8,1.32)+card(330,64,8,'g','Dishes','x',11)+`<g transform="translate(300 4) scale(.5)"><path d="${STAR}" fill="${C.y[0]}" stroke="${C.y[1]}" stroke-width="7"/></g>`),'Play the card its writer likes most. Best rank wins.'],
+ [G([['g','1'],['b','2'],['y','4'],['r','x']].map(([c,r],i)=>card(34+i*106,48+i*8,[-2,1,-1,3][i],c,['Naps','Toast','Rain','Dishes'][i],r,i+20)).join('')+`<path d="M40 24C150 6 320 8 430 34M414 20L432 35L410 44" fill="none" stroke="${INK}" stroke-width="5"/>`),'Final round: stack from loved to hated. One slip and it falls.']],
+news:[
+ [N(img('ink',50,34,120)+`<g transform="translate(200 62) rotate(-3)"><rect y="6" width="230" height="104" fill="#0003"/><rect width="230" height="104" fill="#ffe14d"/>${T(115,38,20,'your word',mid+' fill="#1c1a16"')}${T(115,82,38,'trombone',mid+' fill="#d3202f"')}</g>`),'You get a secret code word.'],
+ [N(paper(70,14,320,200,-1.5,T(16,38,23,'Record pumpkin stuns fair','font-family="\'Abril Fatface\',serif" fill="#1c1a16"')+lines(320,[60,76,150,166,182]))+strip(40,92,380,1.5,T(26,26,20,'Judges blamed a rogue trombone.','fill="#1c1a16"'))+img('prop-pencil',392,120,80)),'Hide it in one sentence of a news story.'],
+ [N(paper(60,20,360,186,1,lines(360,[24,40,56,132,148,164]))+strip(40,82,400,-1,T(30,26,20,'Judges blamed a rogue trombone.','fill="#1c1a16"')+'<ellipse cx="343" cy="19" rx="58" ry="24" fill="none" stroke="#d3202f" stroke-width="4.5" transform="rotate(-3 343 19)"/>')+img('prop-lens',360,112,96)),"Read the others' stories. Tap the word you think was planted."],
+ [N(['hat','pudding','trombone'].map((w,i)=>`<g transform="translate(${34+i*142} ${84-i*22}) rotate(${[-3,2,-2][i]})"><rect y="5" width="128" height="${80+i*22}" fill="#0003"/><rect width="128" height="${80+i*22}" fill="${['#efe7d3','#bfe0ee','#ffe14d'][i]}"/>${T(64,32,20,w,mid+' fill="#1c1a16"')}${T(64,76+i*14,40+i*8,'+'+(i+1),mid+' fill="#d3202f" font-family="Anton,sans-serif"')}</g>`).join('')),'Score for every reader you fool. Weirder words pay more.']]};
+const dlg=$('#how');let at=0,n=0;
+const show=(i,dir=1)=>{at=i;dlg.style.setProperty('--from',dir*28+'px');dlg.querySelectorAll('.slide').forEach((e,k)=>e.hidden=k!==at);dlg.querySelectorAll('.dots i').forEach((e,k)=>e.className=k===at?'on':'');$('.prev').setAttribute('aria-disabled',at===0);$('.nxt').textContent=at===n-1?'Close':'Next'};
+document.querySelectorAll('[data-how]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.how;n=HOW[k].length;dlg.className=k;$('#slides').innerHTML=HOW[k].map(([p,t],i)=>`<div class="slide" role="group" aria-label="${i+1} of ${n}">${p}<p>${t}</p></div>`).join('');$('.dots').innerHTML='<i></i>'.repeat(n);show(0);dlg.showModal()}));
+$('.prev').addEventListener('click',()=>at&&show(at-1,-1));$('.nxt').addEventListener('click',()=>at===n-1?dlg.close():show(at+1));$('.x').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>e.target===dlg&&dlg.close());
+const code=$('#code'),cells=[...document.querySelectorAll('.cells i')],jb=$('#join button');
+const draw=()=>{code.value=code.value.toUpperCase().replace(/[^BCDFGHJKLMNPQRSTVWXZ]/g,'').slice(0,4);cells.forEach((c,i)=>{c.textContent=code.value[i]||'';c.className=(code.value[i]?'full':'')+(i===Math.min(code.value.length,3)?' at':'')});jb.disabled=code.value.length!==4};
+code.addEventListener('input',draw);draw();$('#join').addEventListener('submit',e=>e.preventDefault());
+}</script></body></html>

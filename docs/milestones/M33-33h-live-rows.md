@@ -1,0 +1,59 @@
+# M33 33h — The Live page: a row a game, and hand-cut titles
+
+**Status:** in review: the mock (`docs/research/mocks/33h/`). Waits on the human: a look at it, and the word to build. No app code yet. No migration.
+
+## Goal
+Each live game sells itself in a whole row of the Live page, under a title drawn for it, and says how it is played before anyone makes a room.
+
+## Who uses it / what breaks without it
+- Used by: anyone on the Live page or the signed-out front page, which shows the same tiles, choosing a game or typing a friend's room code.
+- Breaks without it: nothing stops working. A visitor can't find out what a live game is without opening it, and Biggest Fan's name is plain text in a font.
+
+## Source
+- The human, 2026-12-26, with the title of the game PEAK (rough hand-cut letters, a mountain standing in the A): "each game should take up the entire row instead of just a single card. the join a room shouldnt be a card but a simple section on the top where you can enter a room code. the cards should be a bit more detailed and playful and show the flavor of the game, and there should be an option to look at a how to play/what the game is about. and then for biggest fan, the title i dont want it to just be a typed font all one thing. it should be a handdrawn font and it should have like a bit of a motif like this example the A looks like a mountain. this should also apply to the overthrown game as well it should have a motif about a crown and/or/ hidden stuff. for favorite things maybe a heart motif, scrbble/writing, or star etc."
+- The human on the boss game's tutorial, 2026-12-26: "more of a slideshow"; on words, the same day: "please get rid of all subtext everywhere."
+- The rules shown: `M33-favorites-live-game.md`, "The match" and "Rules of the cards"; `M36-planted-live-game.md`, Scoring.
+- The looks: `src/app/live/crayon-lines.ts` and `src/app/live/planted/planted.module.css`.
+
+## Readings Claude chose
+1. "favorite things" is Biggest Fan, which was called Favorites.
+2. Planted keeps its cut-out letters: the human asked for those (2026-12-25), and they are not one font.
+3. How to play is a slideshow of four pictures with a sentence each, in the game's own look, opened from the row.
+4. Overthrown isn't on the page until it can be played. Its title is drawn here for M47 to take.
+
+## The design
+- **Room code:** one line on the page's own ground: the label, four boxes, Join.
+- **A row:** the title, one line, the player count, Play and How to play on the left, the game's scene on the right; on a phone the scene comes under the title.
+- **Biggest Fan:** a crayon is the I, a heart stands in the A, a crayon scribble runs under it. Scene: a fan of cards with answers and their ranks, two crayon faces, stars and hearts.
+- **Planted:** a clipping, a pasted sentence with its planted word being circled, the ink bottle watching and the notepad sweating.
+- **Overthrown:** a crown knocked askew is the W; someone hides in the first O, eyes moving.
+- The titles are shapes, written by `titles.py`; no font is added to the app.
+
+## Acceptance criteria (for the build)
+- [ ] `/live` shows a row for each game at 390, 768 and 1280px, nothing scrolls sideways, and no button or line wraps (`e2e/shell.e2e.ts` and a new check).
+- [ ] A whole code opens the room; Join waits for four letters.
+- [ ] How to play opens by keyboard and pointer, Escape closes it, and focus goes back to its button.
+- [ ] A screen reader hears each title as the game's name.
+- [ ] With reduced motion set, nothing in a row moves.
+- [ ] The rooms' own front page wears the new Biggest Fan title too.
+
+## Out of scope
+- Overthrown's row, and its mock's files (M47). The daily games' screens.
+
+## Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| 3 to 8, 4 to 8 | players | `src/config/tunables.ts` |
+| +1, +2, +3 | what a word pays in How to play | `src/config/tunables.ts`, `PLANTED_VALUES` |
+| every size and place in a scene | the drawings | the mock's own |
+
+## Plan
+1. The mock → verify: no sideways scroll and no line cut at 360, 390, 768 and 1280px, light and dark (done, Evidence).
+2. On the human's word, build it in `src/app/live-games.tsx` → verify: the criteria above.
+
+## Removes
+Nothing yet. The build removes the join card, `FanArt`, `ClippingArt`, `CrayonFace` and the tile grid's styles.
+
+---
+## Evidence
+The mock, in Chromium at 360, 390, 768 and 1280px wide and at 1280px in dark (2026-12-27): page width equal to the window's at every size, none of the lines, buttons or player counts cut, no script error; "kx1zb" typed gives "KXZ" with Join off, "kxzb" turns Join on.
