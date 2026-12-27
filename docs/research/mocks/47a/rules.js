@@ -267,10 +267,10 @@ globalThis.Overthrown = (() => {
   const trap = (m, k, b = null) => { k.trap = b ?? Math.floor(roll(m) * m.bounties.length); };
   const trapped = (m, k, list, i) => k.trap !== null && i !== k.answer && fits(m.bounties[k.trap], list, i);
 
-  // Double or nothing, once a reign and before any word lands: if nobody guesses the king's answer, everything the
+  // All in, once a reign and before any word lands: if nobody guesses the king's answer, everything the
   // throws pay them doubles. If anyone does, the throws pay them nothing. Naming who threw a word and the last crown are apart.
   function dare(m, k) {
-    if (k.dared) throw new Error("double or nothing is once a reign");
+    if (k.dared) throw new Error("going all in is once a reign");
     k.dare = k.dared = true;
   }
 

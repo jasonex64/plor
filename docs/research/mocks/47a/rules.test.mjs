@@ -293,7 +293,7 @@ test("bounty auction: the bounty with the most votes pays double, a tie is drawn
   assert.equal(drawn.size, 2);
 });
 
-test("double or nothing: the king's whole round pays twice if nobody guesses it and nothing if anyone does, once a reign", () => {
+test("all in: the king's whole round pays twice if nobody guesses it and nothing if anyone does, once a reign", () => {
   for (const [word, score, extra, lost] of [["yuzu", 2 * (4 + 1 + 1), 6, 0], ["banana", 0, 0, 4 + 1]]) {
     const [m, k] = hid(4, "banana");
     R.trap(m, k, 0); R.dare(m, k);
