@@ -222,6 +222,25 @@
   transition: left 0.55s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
+/* The numbers under the scale, each at its own spot, the two ends inside its edges. */
+.edges {
+  position: relative;
+  height: 14px;
+  max-width: none;
+  margin: -6px 0 0;
+  font-size: var(--text-label);
+  font-weight: 800;
+  line-height: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.edges span {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  translate: calc(var(--at) * -100%) 0;
+}
+
 /* The bands (the mock's .zone): a lit strip a tier, amber, teal and red, its name and its stretch of the scale at its
    top and its stations under them. They share what is left of the set's height. */
 /* The presets (radio.tsx; 44e, this ticket's judgement of "a score somewhere"): a row of the set's buttons, one a
@@ -359,25 +378,58 @@
   color: var(--radio-dark);
 }
 
+/* A band's head (44g): its stars, its name over the tier it holds, and at its right what it has paid. */
 .band p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
   max-width: none;
   margin: 0;
-  font-size: var(--text-label);
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  line-height: 1.15;
 }
 
 .band p b {
   font-family: var(--radio-display);
-  font-size: var(--text-body);
+  font-size: min(var(--text-subheading), 5.6cqi);
   font-weight: 400;
-  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.band p > span {
+  grid-area: 2 / 2;
+  font-size: var(--text-note);
+  font-weight: 700;
+}
+
+.band p > strong {
+  grid-area: 1 / 3 / 3;
+  font-family: var(--radio-display);
+  font-size: var(--text-heading);
+  font-weight: 400;
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: var(--radio-dark);
+}
+
+.stars svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--lit2);
+}
+
+.band .stars {
+  grid-area: 1 / 1 / 3;
+  width: 60px;
+  height: 32px;
 }
 
 .band ul {
@@ -576,6 +628,11 @@
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.sample .stars {
+  height: 20px;
+  margin-bottom: 4px;
 }
 
 .sample b {

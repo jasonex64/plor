@@ -10,7 +10,7 @@ const APP = new URL(".", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1
 // looks as they were proposed, and the signed-out front page's headline (docs/milestones/M27-front-page.md, 27c), and the start card the three games share, whose name and first line are the
 // game's own big type (docs/milestones/M44-bigger-game-screens.md, 44f, Numbers), and the live rooms' crayon screens, at their approved mock's sizes
 // (docs/milestones/M33-33b-rooms.md), and Planted's newsroom screens at theirs (docs/milestones/M36-36b-match.md, "The look").
-const OWN_SIZES = ["kit.module.css", "front-hero.module.css", "game.module.css", "offbeat.module.css", "start-card.module.css", "substrings.module.css", "tilt.module.css", "toy.module.css", "countdown-bar.module.css", "admin/kit/looks.module.css", "live/live.module.css", "live/planted/planted.module.css"];
+const OWN_SIZES = ["kit.module.css", "front-hero.module.css", "game.module.css", "offbeat.module.css", "start-card.module.css", "substrings.module.css", "tilt.module.css", "toy.module.css", "countdown-bar.module.css", "clock-dial.module.css", "admin/kit/looks.module.css", "live/live.module.css", "live/planted/planted.module.css"];
 const SCALE = ["--text-display", "--text-heading", "--text-subheading", "--text-body", "--text-note", "--text-caption", "--text-label"];
 
 function modules(dir: string): string[] {

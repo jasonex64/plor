@@ -30,7 +30,7 @@ export async function finishClockRun(page: Page, onFirst: string[] = []): Promis
   await expect(page.locator("#result")).toBeVisible();
 }
 
-// The countdown both games show (src/app/countdown-bar.tsx, docs/milestones/M14-14c-9-plain-game-2.md, answer 7b): the
+// The countdown Fragments shows (src/app/countdown-bar.tsx; Speed Dial's is a dial, src/app/clock-dial.tsx, docs/milestones/M14-14c-9-plain-game-2.md, answer 7b): the
 // seconds as the timer's own text, "NN seconds left", and a bar for the eye only, aria-hidden, whose fill shrinks.
 export const countdown = (page: Page) => {
   const track = page.locator('div[aria-hidden="true"]').filter({ has: page.locator('div[style*="scaleX"]') });

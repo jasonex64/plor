@@ -70,6 +70,12 @@ const presets = (page: Page) =>
 const radioSet = (page: Page) => look(page).locator('[data-radio="set"]');
 const retuning = (page: Page) =>
   radioSet(page).evaluate((el) => ['[data-radio="dial"]', '[data-radio="needle"]'].map((part) => getComputedStyle(el.querySelector(part)!).animationName !== "none"));
+// What each band's head says, and how many stars each of the things found has.
+const heads = (page: Page) => look(page).locator('[data-radio="set"] li[data-tier]:not([data-radio]) > p').evaluateAll((ps) => ps.map((el) => (el as HTMLElement).innerText.replace(/\s+/g, " ").trim()));
+const stars = (page: Page, of: string) => look(page).locator(of).evaluateAll((els) => els.map((el) => el.querySelectorAll("p > i svg, :scope > i svg").length));
+// The clock's hand in degrees, from -135 at zero to 135 at 180 seconds and more, and how much of its line is lit.
+const clockHand = (page: Page) => look(page).locator('[data-clock="hand"]').evaluate((el) => parseFloat((el as SVGElement).style.rotate));
+const clockLine = (page: Page) => look(page).locator('[data-clock="line"]').evaluate((el) => 1 - Number((el as SVGElement).style.strokeDashoffset));
 // The signal lamps that are lit.
 const lamps = (page: Page) => look(page).locator('[data-radio="lamps"] [data-on="true"]').count();
 const outcome = (page: Page) => page.getByRole("status", { name: "Last answer" });
@@ -89,8 +95,8 @@ async function lowInBoth(page: Page) {
   const low: Record<string, unknown> = {};
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    // A button's colours ease to the new version's (globals.css, the hover rule's transition); read once they have.
-    await look(page).evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((moving) => (moving instanceof CSSTransition ? moving.finished : null))));
+    // A button's colours ease to the new version's (globals.css, the hover rule's transition); read once they have (the clock's hand never rests).
+    await look(page).evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((moving) => (moving instanceof CSSTransition && !(moving.effect as KeyframeEffect).target!.closest("[data-clock]") ? moving.finished : null))));
     low[scheme] = await lowContrast(look(page));
   }
   await page.emulateMedia({ colorScheme: "light" });
@@ -99,8 +105,8 @@ async function lowInBoth(page: Page) {
 const NONE_LOW = { light: [], dark: [] };
 // The animations the look has running or holding their last frame.
 const moving = (page: Page) => look(page).evaluate((el) => el.getAnimations({ subtree: true }).length);
-// Those but the clock's line, which drains the whole time (src/app/countdown-bar.module.css).
-const movingButClock = (page: Page) => look(page).evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation && a.animationName.includes("drain"))).length);
+// Those but the clock's dial, whose line and hand run down the whole time (src/app/clock-dial.module.css).
+const movingButClock = (page: Page) => look(page).evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => !(a.effect as KeyframeEffect).target!.closest("[data-clock]")).length);
 // What a run in play must keep clear of every decoration: the question, the score, the clock, the input, the last
 // answer, the count and the main button, and the frame's own two buttons.
 const kept = (page: Page, prompt: string, points: number, count: string, button: string) => [
@@ -146,8 +152,9 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await expect(look(page).getByRole("button", { name: "Start", exact: true })).toBeVisible();
   expect(await wears(page)).toBe("radio");
   expect(await step(page)).toBe("0");
-  // The three bands as the set's preset keys, for the eye.
-  await expect(look(page).locator('[data-radio="sample"] p')).toHaveText(["Top 4088 to 96", "B-Sides96 to 104", "Pirate Radio104 to 108"]);
+  // The three bands as the set's preset keys, for the eye: each with its stars, its name and its tier.
+  await expect(look(page).locator('[data-radio="sample"] p')).toHaveText(["OverplayedCommon", "UnderratedUncommon", "Unheard OfRare"]);
+  expect(await stars(page, '[data-radio="sample"] p')).toEqual([1, 2, 3]);
   const rules = page.getByText("Every answer adds time.");
   await expectUncovered(look(page), [start, page.getByRole("button", { name: "How to play" }), rules, page.getByText("3 questions, one clock."), page.getByRole("heading", { name: GAME.name, exact: true })], "data-radio");
   // The rules are on the set's own wood (44f), the darker of the two in a dark theme.
@@ -179,7 +186,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   expect(await stations(page)).toEqual([]);
   // The card and the set fill the frame's column (docs/milestones/M44-bigger-game-screens.md, 44c, criterion 1): side by
   // side with no scroll on a window with 760px for them, the card first and the set under it on a phone.
-  const card = (await question.locator("xpath=..").boundingBox())!;
+  const card = (await question.locator("xpath=../..").boundingBox())!;
   const set = (await look(page).locator('[data-radio="set"]').boundingBox())!;
   const { width, height } = page.viewportSize()!;
   if (width >= 760) {
@@ -191,6 +198,17 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
     expect(set.y).toBeGreaterThanOrEqual(card.y + card.height);
     expect(set.width).toBe(card.width);
   }
+  // The clock is a dial beside the question, the seconds in its middle (44g; the human, 2026-12-27: "maybe it can be
+  // displayed as a dial"); with more on it than its face is marked for, the hand waits at the end.
+  const dial = (await look(page).locator('[data-clock="dial"]').boundingBox())!;
+  const asks = (await question.boundingBox())!;
+  const count = (await page.getByRole("timer").boundingBox())!;
+  expect(dial.width).toBeCloseTo(dial.height, 0);
+  expect(dial.x).toBeGreaterThanOrEqual(asks.x + asks.width);
+  expect(Math.abs(asks.y + asks.height / 2 - (dial.y + dial.height / 2))).toBeLessThan(1);
+  expect(Math.abs(count.x + count.width / 2 - (dial.x + dial.width / 2))).toBeLessThan(1);
+  expect(Math.abs(count.y + count.height / 2 - (dial.y + dial.height / 2))).toBeLessThan(1);
+  expect([await clockHand(page), await clockLine(page)]).toEqual([135, 1]);
   // The line on the screen moves by itself, and typing rocks the dial 15 degrees off where it stands (criterion 4).
   const drawn = await line(page);
   await expect.poll(() => line(page)).not.toBe(drawn);
@@ -262,11 +280,16 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   // the scale beside it (docs/milestones/M44-bigger-game-screens.md, answer 8).
   const listed = (band: string) => look(page).getByRole("list", { name: band, exact: true }).getByRole("listitem");
   const named = (...names: string[]) => names.map((name) => new RegExp(`^${name}\\d+\\.\\d$`));
-  await expect(listed("Top 40")).toHaveText(named("bear", "dog"));
-  await expect(listed("B-Sides")).toHaveText(named("cat", "fish", "horse"));
-  await expect(listed("Pirate Radio")).toHaveText(named("horde"));
+  await expect(listed("Overplayed, common answers")).toHaveText(named("bear", "dog"));
+  await expect(listed("Underrated, uncommon answers")).toHaveText(named("cat", "fish", "horse"));
+  await expect(listed("Unheard Of, rare answers")).toHaveText(named("horde"));
   await expectUncovered(look(page), kept(page, "Name an animal", 145, "6 answers", "Next question"), "data-radio");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
+
+  // A band says in words what it holds, has a star more the rarer it is, and adds up what its answers paid (44g; the
+  // human, 2026-12-27: "make it obvious that its to categorize it").
+  expect(await heads(page)).toEqual(["Overplayed Common answers +20", "Underrated Uncommon answers +75", "Unheard Of Rare answers +50"]);
+  expect(await stars(page, '[data-radio="set"] li[data-tier]:not([data-radio])')).toEqual([1, 2, 3]);
 
   // Next question: the bands clear, the question's own; the step stays, the run's own.
   const first = await bandFills(page);
