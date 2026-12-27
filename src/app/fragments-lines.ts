@@ -16,7 +16,7 @@ export const LINES: Record<Tier, readonly string[]> = {
   good: ["Now that's a word.", "Crisp edges on that one.", "Oh, nicely done.", "Somebody reads.", "You had that ready.", "Handsome piece.", "Smooth."],
   great: ["That one left a mark.", "Okay, showing off now.", "The scoreboard felt that.", "Frame that one.", "Straight on the fridge.", "Leave some for us.", "Didn't even blink."],
   huge: ["We're out of paper.", "The scissors gave up.", "Get a bigger table.", "Put that in a museum.", "Who just says that?", "That's a whole poster.", "The dictionary's sweating."],
-  unreal: ["Okay, who ARE you?", "We need to sit down.", "That can't be legal.", "Retire on that one.", "Get that one tattooed.", "The dictionary quit.", "Unreasonable. Do it again."],
+  unreal: ["Okay, who ARE you?", "We need to sit down.", "That can't be legal.", "Retire on that one.", "Get that one tattooed.", "The dictionary quit.", "Unreasonable. Again!"],
 };
 
 export function tierOf(round: { word: string | null; points: number; bonus: number }): Tier {

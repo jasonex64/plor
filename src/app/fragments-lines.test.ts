@@ -42,6 +42,8 @@ describe("lineFor", () => {
   // 26 letters is what fits a 320px phone in the headline's font (measured in a browser at 320, 390 and 1280px).
   it("has no line too long for one line of a phone", () => {
     expect(Object.values(LINES).flat().filter((line) => line.length > 26)).toEqual([]);
+    // An unreal one is larger, and the column is narrowest for it where two columns begin (about 390px).
+    expect(LINES.unreal.filter((line) => line.length > 22)).toEqual([]);
   });
 
   it("has no line in two tiers", () => {
