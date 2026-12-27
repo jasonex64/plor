@@ -40,7 +40,7 @@ let spots = {}, typing = false;   // typing: the kings are hiding an answer
 function place() {
   const { clientWidth: W, clientHeight: H } = $("stage"), wide = W >= 900 && W > H * 1.15, S = wide ? Math.max(W / 1600, H / 900) : Math.max(W / 1600, Math.min(W / 780, H / 1500));
   const dx = W / 2 - 800 * S, low = H < 760, dy = wide ? H - 950 * S : H * (low ? 0.61 : 0.53) - 740 * S, at = (x, y) => ({ x: x * S + dx, y: y * S + dy });
-  spots = { W, H, S, wide, world: at(0, -700), thrones: [], mask: { x: W / 2, y: H + 10, size: 60 } };   // mask: where throws come from when nobody may see who
+  spots = { W, H, S, wide, world: at(0, -700), thrones: [] };
   const gap = m?.kings.length > 1 ? 165 : 0;
   m?.kings.forEach((k, s) => {
     const x = 800 + (s ? gap : -gap), size = Math.round(148 * S);
@@ -53,10 +53,10 @@ function place() {
     if (wide) {   // both sides of the throne, in one row or two
       const half = Math.ceil(n / 2), left = i < half, j = left ? i : i - half, rows = half > 3 ? 2 : 1, per = Math.ceil(half / rows), row = Math.floor(j / per), c = j % per;
       const x = (row ? 125 : 85) + c * (n > 8 ? 118 : 142), y = rows > 1 ? (row ? 822 : 655) - c * 10 : 760 - c * 18;
-      spots[p] = { x: left ? x * S : W - x * S, y: at(0, y).y, size: Math.round(Math.min(104 * S, 96)), cell: (n > 8 ? 118 : 142) * S, tight: 118 * S < 92 };
+      spots[p] = { x: left ? x * S : W - x * S, y: at(0, y).y, size: Math.round(Math.min(104 * S, 96)), tight: 118 * S < 92 };
     } else {   // rows in front of it, down to where the person types
       const per = low ? Math.max(4, Math.ceil(n / 2)) : n > 8 ? 5 : 4, rows = Math.ceil(n / per), row = Math.floor(i / per), inRow = Math.min(per, n - row * per), top = at(0, low ? 850 : 930).y, step = Math.min(104, (H - 134 - top) / Math.max(1, rows - 1));
-      spots[p] = { x: W / 2 + (i % per - (inRow - 1) / 2) * W / per * 0.96, y: top + row * step, size: Math.round(Math.min(W / per * 0.6, 64, step - 24)), cell: W / per * 0.96, tight: true };
+      spots[p] = { x: W / 2 + (i % per - (inRow - 1) / 2) * W / per * 0.96, y: top + row * step, size: Math.round(Math.min(W / per * 0.6, 64, step - 24)), tight: true };
     }
   });
 }
@@ -120,33 +120,37 @@ function pop(p, text, cls = "", side = 0) {   // side: beside them (-1 left, 1 r
 }
 // --- the throws: the main lengths, sizes and counts are here, to tune in one place (milliseconds, unless it says so) ---
 const T = {
-  hold: 260, wind: 280, fly: 340, gap: 160,                                    // a word: held up, wind-up, flight, pause after
+  hold: 140, wind: 260, fly: 340, gap: 140,                                    // a word: held up, wind-up, flight, pause after
   big: 3,                                                                      // from this many times a plain word's points it is worth more
-  bHold: 320, bWind: 520, bFly: 260, bStop: 50, bShake: 380, bPush: 6, bGap: 340,        // worth more: longer wind-up, faster flight, a short freeze, a shake
+  bHold: 180, bWind: 480, bFly: 260, bStop: 50, bShake: 380, bPush: 6, bGap: 280,        // worth more: longer wind-up, faster flight, a short freeze, a shake
   xHush: 300, xWind: 800, xFly: 520, xStop: 120, xFrame: 50, xShake: 600, xPush: 14,      // catches the king: stillness, wind-up, flight, freeze, one flat frame, a shake
   bite: 260, turn: 0.72, fall: 420,                                            // the trap's jaws; a steel trap snaps a word this far (0 to 1) along, and it drops
-  show: 16000, least: 0.45,                                                    // what a round's words should fit in, but never shorter than this much of their own length
+  show: 14000, least: 0.45,                                                    // what a round's words should fit in, but never shorter than this much of their own length
+  read: 1200, readWord: 70, readMost: 3000,                                    // the rack is up: a pause to read it, more for each word, and the longest
+  text: [30, 22, 12],                                                          // the rack's text in px: the largest, the smallest beside the crowd, the smallest in the crowd's place before the rack packs tighter
   sparks: 10, coins: 6, scraps: 16, parts: 28                                  // bits that fly out, and the most in the air at once
 };
 // A thrown word is a weapon: a dart, a sword when it is worth more, a battering ram when it catches a king. The word is the shaft
 // between a tail and a head, which point right, or left with side -1. A long one goes on two lines, and shrinks to fit the screen.
+// The same word from several players is one bundle of roped darts. `from` rides on top: the faces of whoever threw it.
 const INK = 'stroke="#17122b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"', end = (w, art) => `<svg viewBox="0 0 ${w} 40" aria-hidden="true">${art}</svg>`;
 const ENDS = {
+  v: ['<img src="art/volley-tail.svg" alt="">', '<img src="art/volley-head.svg" alt="">'],
   n: [end(30, `<path d="M4 6H18L28 20L18 34H4L12 20Z" fill="#ef4444" ${INK}/><path d="M12 20H30" ${INK}/>`), end(30, `<path d="M3 5L28 20L3 35L8 20Z" fill="#cbd3e2" ${INK}/><path d="M8 20H20" stroke="#f4f7fc" stroke-width="3" stroke-linecap="round"/>`)],
   b: [end(38, `<path d="M10 15H28V25H10Z" fill="#8a4f2a" ${INK}/><circle cx="8" cy="20" r="6" fill="#ffc22e" ${INK}/><path d="M26 3H34V37H26Z" fill="#ffc22e" ${INK}/>`), end(34, `<path d="M0 6.500H12L32 20L12 33.500H0" fill="#e9eef8" ${INK}/><path d="M0 30H12L24 22" stroke="#b9c4d8" stroke-width="4" fill="none"/>`)],
   x: [end(38, `<path d="M36 7Q22 2 4 9Q14 12 12 16Q6 17 1 22Q10 23 12 27Q9 31 7 36Q24 39 36 33Z" fill="#ff7a1a" ${INK}/><path d="M36 14Q26 12 19 16Q24 19 18 22Q24 24 22 28Q30 29 36 27Z" fill="#ffd84a"/>`), end(46, `<path d="M2 6H20Q40 8 43 22Q43 30 34 31Q26 34 2 34Z" fill="#9aa5bd" ${INK}/><path d="M29 10Q12-4 7 10Q5 22 16 22Q23 20 20 14" fill="none" stroke="#17122b" stroke-width="11" stroke-linecap="round"/><path d="M29 10Q12-4 7 10Q5 22 16 22Q23 20 20 14" fill="none" stroke="#ffe2a8" stroke-width="4.500" stroke-linecap="round"/><circle cx="32" cy="18" r="2.500" fill="#17122b"/><path d="M33 26H39" stroke="#17122b" stroke-width="3" stroke-linecap="round"/>`)]
 };
-function weapon(text, cls, side) {
+function weapon(text, cls, side, from = "") {
   const gaps = [...text].flatMap((c, i) => (c === " " ? [i] : [])), at = text.length > 20 && gaps.length ? gaps.reduce((a, b) => (Math.abs(b - text.length / 2) < Math.abs(a - text.length / 2) ? b : a)) : 0;
   const lines = at ? [text.slice(0, at), text.slice(at + 1)] : [text], [tail, head] = ENDS[cls || "n"];
-  return `<span class="weapon ${cls}${at ? " two" : ""}${side < 0 ? " left" : ""}" style="--n:${Math.max(...lines.map((l) => l.length))}">${tail}<span>${lines.map(esc).join("<br>")}</span>${head}</span>`;
+  return `<span class="weapon ${cls}${at ? " two" : ""}${side < 0 ? " left" : ""}" style="--n:${Math.max(...lines.map((l) => l.length))}">${from && `<i class="from">${from}</i>`}${tail}<span>${lines.map(esc).join("<br>")}</span>${head}</span>`;
 }
 const face = (p) => seat(p)?.querySelector(".face");
 const anim = (e, frames, ms, more = {}) => (STILL || !e ? null : e.animate(frames, { duration: ms, fill: "backwards", ...more }));
-const size = (w) => (w.kind === "crit" ? "x" : w.pts >= T.big * R.N.word * R.worth(m) ? "b" : "");
+const size = (v) => (v.crit ? "x" : Math.max(...v.by.map((b) => b.w.pts)) >= T.big * R.N.word * R.worth(m) ? "b" : "");
 // How much shorter every word gets, so that a big crowd's throws don't take a minute. The one that catches the king never does.
-function pacing(words) {
-  const long = words.map(size).filter((s) => s !== "x").reduce((n, s) => n + (s ? T.bHold + T.bWind + T.bFly + T.bStop + T.bGap : T.hold + T.wind + T.fly + T.gap), 0);
+function pacing(all) {
+  const long = all.map(size).filter((s) => s !== "x").reduce((n, s) => n + (s ? T.bHold + T.bWind + T.bFly + T.bStop + T.bGap : T.hold + T.wind + T.fly + T.gap), 0);
   return long > T.show ? Math.max(T.least, T.show / long) : 1;
 }
 function shake(px, ms) {
@@ -179,24 +183,25 @@ function jaws(x, y, width, id = "trap") {   // the trap shuts on a word, and let
   anim(e, [{ transform: "translate(-50%,-50%) scale(.2) rotate(-30deg)" }, { transform: "translate(-50%,-50%) scale(1.25)", offset: 0.5 }, { transform: "translate(-50%,-50%)" }], 180);
   setTimeout(() => e.remove(), 2 * T.bite);
 }
-// One throw, at everyone it hits at once. `cls` is "" for a word, "b" for one worth more, "x" for one that catches a king; each
-// has its own wind-up, flight and landing. targets: [{ p, kind, land }], where kind is how the rules say it ends: word,
-// crit, trap (a steel trap snaps it on the way) or shield. land() shows what it did to them.
-async function toss(from, targets, text, cls = "", q = 1) {
-  const a = spots[from], power = { "": 1, b: 2, x: 3 }[cls], me1 = face(from), side = targets.length && a.x > spots[targets[0].p].x ? -1 : 1;
+// One word thrown, by one player or by several together, at everyone it hits at once. `cls` is "" for a word, "b" for one worth
+// more, "x" for one that catches a king; each has its own wind-up, flight and landing. from: { x, y, size }, where it starts;
+// bodies: what winds up, faces or the word's place on the rack. targets: [{ p, kind, land }], where kind is how the rules say it
+// ends: word, crit, trap (a steel trap snaps it on the way) or shield. land() shows what it did to them. together: roped as one.
+async function toss(from, bodies, targets, text, cls = "", { q = 1, together = false, faces = "", gone = () => {} } = {}) {   // gone: called as it leaves the hand
+  const power = { "": 1, b: 2, x: 3 }[cls], side = targets.length && from.x > spots[targets[0].p].x ? -1 : 1, art = (s) => weapon(text, together && cls !== "x" ? "v" : cls, s, faces);
   const [hold, wind, flight] = { "": [T.hold, T.wind, T.fly], b: [T.bHold, T.bWind, T.bFly], x: [T.xHush, T.xWind, T.xFly] }[cls].map((ms) => ms * (cls === "x" ? 1 : q));
-  const said = bubble(from, weapon(text, cls, side), "arm " + cls);
+  const said = bubble(from, art(side), "arm " + cls);
   if (cls === "x") $("stage").classList.add("hush");
   await wait(hold);
   // The wind-up: a small shake with the word held up, a squash and a lean back, then the release.
-  anim(me1, [{ transform: "none" }, ...Array.from({ length: 6 }, (_, i) => ({ transform: `translateX(${(i % 2 ? -1 : 1) * 2 * power}%)`, offset: 0.08 + i * 0.07 })), { transform: `translate(${-side * 5 * power}%,4%) rotate(${-side * (6 + 4 * power)}deg) scale(${1 + 0.04 * power},${1 - 0.06 * power})`, offset: 0.78 }, { transform: `translate(${side * 12}%,-10%) rotate(${side * 10}deg) scale(.94,1.08)`, offset: 0.92 }, { transform: "none" }], wind * 1.25);
+  for (const e of bodies) anim(e, [{ transform: "none" }, ...Array.from({ length: 6 }, (_, i) => ({ transform: `translateX(${(i % 2 ? -1 : 1) * 2 * power}%)`, offset: 0.08 + i * 0.07 })), { transform: `translate(${-side * 5 * power}%,4%) rotate(${-side * (6 + 4 * power)}deg) scale(${1 + 0.04 * power},${1 - 0.06 * power})`, offset: 0.78 }, { transform: `translate(${side * 12}%,-10%) rotate(${side * 10}deg) scale(.94,1.08)`, offset: 0.92 }, { transform: "none" }], wind * 1.25);
   await wait(wind);
-  said.remove(); $("stage").classList.remove("hush");
-  await Promise.all(targets.map((t, n) => arrive(a, t, text, cls, flight, n === (cls === "x" ? targets.findIndex((z) => z.kind === "crit") : 0))));
+  said.remove(); $("stage").classList.remove("hush"); gone();
+  await Promise.all(targets.map((t, n) => arrive(from, t, art, cls, flight, n === (cls === "x" ? targets.findIndex((z) => z.kind === "crit") : 0))));
   if (cls !== "x") await wait((cls ? T.bGap : T.gap) * q);
 }
-async function arrive(a, { p, kind, land }, text, cls, flight, first) {   // first: of those it hits this hard, so the screen flashes and shakes once
-  const b = spots[p], s = a.x > b.x ? -1 : 1, art = weapon(text, cls, s), y0 = a.y - a.size * 0.8, reach = kind === "trap" ? T.turn : 1, arc = { "": 90, b: 40, x: 130 }[cls];
+async function arrive(a, { p, kind, land }, draw, cls, flight, first) {   // first: of those it hits this hard, so the screen flashes and shakes once
+  const b = spots[p], s = a.x > b.x ? -1 : 1, art = draw(s), y0 = a.y - a.size * 0.8, reach = kind === "trap" ? T.turn : 1, arc = { "": 90, b: 40, x: 130 }[cls];
   let grow = { "": 1, b: 1.2, x: 1.35 }[cls], half = 0;   // it grows on the way, but no wider than the screen; half: of its full width, to keep it on there
   const spot = (t) => ({ x: Math.max(half, Math.min(spots.W - half, a.x + (b.x - a.x) * t)), y: y0 + (b.y - y0) * t - Math.sin(Math.PI * t) * arc }), pose = ({ x, y }, turn, z = 1) => `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${turn}deg) scale(${z})`;
   // The point leads: it turns along the arc as it flies.
@@ -593,13 +598,13 @@ function askClue(k, move) {
 // --- the reveal ---
 let said = [];   // this round's words by player, for the board after it: [{ i, kind, tag }]
 const add = (p, why, pts) => { if (pts) tally[p][why] = (tally[p][why] || 0) + pts; };
-const bubble = (p, html, cls = "") => { const { x, y, size } = spots[p]; const e = put("bubble " + cls, html, 0, y - size * 0.62), half = e.offsetWidth / 2 + 4; e.style.left = Math.max(half, Math.min(spots.W - half, x)) + "px"; return e; };
+const bubble = ({ x, y, size }, html, cls = "") => { const e = put("bubble " + cls, html, 0, y - size * 0.62), half = e.offsetWidth / 2 + 4; e.style.left = Math.max(half, Math.min(spots.W - half, x)) + "px"; return e; };
 const nudge = (p) => { if (!STILL && p !== null) seat(p).animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-50%,-50%) scale(1.35)", offset: 0.4 }, { transform: "translate(-50%,-50%) scale(1.15)" }], { duration: 420 }); };
-function theatre(on) { if (on) { unready(); hand('<div id="log" aria-live="polite"></div>'); } draw(); moving = on; }
-// The words of whoever is throwing now, big, at the bottom. The last word of everyone before them stays over their heads.
-function entry(p, who) {
-  $("log").innerHTML = `<div class="line now">${p === null ? `<i class="nobody">?</i>` : av(p, 52, R.isKing(m, p))}<div><span class="by">${esc(who)}</span><div class="words"></div></div></div>`;
-  const line = $("log").firstChild.querySelector(".words");
+function theatre(on) { if (on) { unready(); hand(); } draw(); moving = on; }
+// A king's words as they throw them back, big, at the bottom.
+function entry(p) {
+  hand(`<div id="log" aria-live="polite"><div class="line now">${av(p, 52, true)}<div><span class="by">${esc(name(p))}</span><div class="words"></div></div></div></div>`);
+  const line = $("log").querySelector(".words");
   return (text) => {   // the word first; what it did is told once it has landed
     line.insertAdjacentHTML("beforeend", `<span class="w">${esc(text)}</span>`);
     const w = line.lastChild;
@@ -610,10 +615,22 @@ function entry(p, who) {
 const mark = (text, cls = "") => `<b class="${cls}">${text}</b>`;
 const kindOf = (w) => (w.kind === "crit" ? "crit" : w.hits.some((h) => h.caught) ? "trap" : w.kind);
 const marks = (w, n) => (w.kind === "crit" ? mark("Got it!") : "") + (w.kind === "shield" ? mark("Shielded") : "") + mark(w.pts ? "+" + pt(w.pts) : "0") + (w.hits.some((h) => h.caught) ? mark(ic("trap"), "pic") : "") + (n > 1 ? mark("×" + n) : "") + (w.drawn ? mark("random") : "");
-// The word that did the most stays over its thrower's head, with everything the throw paid.
-function linger(e) {
-  const best = [...e.words].sort((a, b) => b.pts - a.pts)[0];
-  if (best) seat(e.p).insertAdjacentHTML("beforeend", `<div class="said ${kindOf(best)}" style="max-width:${spots[e.p].cell}px">${esc(word(best.i))}<b>+${pt(e.pts + e.questPts)}</b></div>`);
+// The rack: every word of the round at once, each with the faces of whoever wrote it, under the thrones. The text is as big as
+// fits. When the words don't fit beside the crowd, they take its place, and fly from the rack instead of from their thrower.
+const throwers = (v, masked) => (masked ? (v.by.length > 1 ? rep(Math.min(5, v.by.length), () => '<i class="nobody">?</i>') : "") : v.by.slice(0, 5).map((b) => who(b.p, 0)).join("")) + (v.by.length > 5 ? `<b>+${v.by.length - 5}</b>` : "");
+function rack(all, masked) {
+  const { W, H, wide } = spots, crowd = R.crowd(m).map((p) => spots[p]), top = Math.max(...spots.thrones.map((t) => t.bar.y)) + 22, [big, small, least] = T.text;
+  const e = put("rack", all.map((v) => `<span class="w${v.by.some((b) => b.p === me) ? " mine" : ""}"><i class="from">${throwers(v, masked)}</i><span>${esc(word(v.i))}</span></span>`).join("") || '<span class="w none">Nothing</span>', W / 2, H - 10);
+  e.setAttribute("role", "group"); e.setAttribute("aria-label", "Everyone's words"); e.setAttribute("aria-live", "polite");
+  const fits = (width, height, to) => { e.style.width = width + "px"; for (let px = big; px >= to; px--) { e.style.fontSize = px + "px"; if (e.offsetHeight <= height && e.scrollWidth <= e.clientWidth) return true; } return false; };
+  const beside = wide ? [2 * Math.min(...crowd.map((s) => Math.abs(s.x - W / 2) - s.size / 2)) - 24, H - 10 - top] : [W - 16, H - 10 - Math.max(...crowd.map((s) => s.y + s.size / 2)) - 28], walled = !fits(...beside, small);
+  if (walled) {   // never over the health bars: with many long words on a small phone the rack packs tighter, then the text goes on shrinking
+    const room = [Math.min(W - 16, 1180), H - 10 - top];
+    $("stage").classList.add("walled");
+    if (!fits(...room, least)) { e.classList.add("tight"); fits(...room, 1); }
+  }
+  if (!STILL) [...e.children].forEach((w, i) => anim(w, [{ transform: "translateY(60%) scale(.6)", opacity: 0 }, { transform: "translateY(-8%) scale(1.06)", opacity: 1, offset: 0.7 }, { transform: "none" }], 260, { delay: Math.min(30, 600 / all.length) * i }));
+  return { all, tiles: [...e.children], walled, down: () => { e.remove(); $("stage").classList.remove("walled"); } };
 }
 const answers = (shown) => `<div id="both">${m.kings.map((k) => `<div class="pics">${av(k.p, 48, true)}${boxes(shown ? R.norm(word(k.answer)) : R.seen(k, list) || "???")}</div>`).join("")}</div>`;
 async function drum() {   // the wait before the answer, then the trap springs
@@ -634,38 +651,37 @@ async function drum() {   // the wait before the answer, then the trap springs
   }
   await wait(2000);
 }
-async function show(events, typed = {}) {   // typed: how many words each player came up with; the rest were drawn for them
-  const masked = m.twist === "masks", late = [];   // masked: who threw what, and what it paid, waits for the guessing
-  const count = (i) => events.filter((e) => e.words.some((w) => w.i === i)).length, q = pacing(events.flatMap((e) => e.words)), one = R.N.trap[0] * R.worth(m), sprung = m.kings.map(() => 0);   // sprung: what each king's trap has shown so far
-  // One player at a time: their words come up big, fly one by one, and stay up while everyone reads them.
-  const rest = Math.max(500, Math.min(1200, 8000 / events.length));
-  for (const e of events) {
-    const who = masked ? "mask" : e.p, crit = e.words.some((w) => w.kind === "crit");
-    e.words.forEach((w, n) => { w.drawn = n >= (typed[e.p] ?? Infinity); w.tag = marks(w, count(w.i)); said[e.p].push(w); });
-    if (!e.words.length) { entry(masked ? null : e.p, masked ? "Somebody" : name(e.p))("Nothing")("none", ""); await wait(rest); continue; }
-    const put1 = entry(masked ? null : e.p, masked ? "Somebody" : name(e.p));
-    for (const w of e.words) {
-      const tell = put1(word(w.i));
-      await toss(who, m.kings.map((k, j) => ({ p: k.p, kind: w.hits[j].kind, land: (side) => {
-        const h = w.hits[j];
-        if (h.kind === "word" || h.kind === "crit") hurt(k, h, side);
-        if (h.kind === "shield") pop(k.p, "Shielded!");
-        if (!h.caught) return;   // the king is paid for a trapped word, up to a limit, whether it hurts or not
-        if (h.kind !== "trap") setTimeout(() => jaws(spots[k.p].x - side * spots[k.p].size * 0.62, spots[k.p].y, spots[k.p].size * 0.72), 60);
-        if (k.trapPts > sprung[j]) { sprung[j] += one; pop(k.p, "+" + pt(one), "", -side); }
-      } })), word(w.i), size(w), q);
-      tell(kindOf(w), w.tag);
-      if (w.hits.some((h) => h.caught)) await wait(T.bite * q);
-    }
-    const pay = () => { if (e.pts + e.questPts) pop(e.p, "+" + pt(e.pts + e.questPts)); };
-    if (masked) late.push(pay); else pay();
-    add(e.p, "quest", e.questPts);
-    add(e.p, crit ? "guessed the king" : "damage", e.pts);
-    await wait(rest);
-    if (!masked) linger(e);
+// Everything thrown, one word at a time. Players who wrote the same word throw it together, and its numbers are for all of them.
+async function show(events, { all, tiles, walled, down }) {
+  const masked = m.twist === "masks", q = pacing(all), one = R.N.trap[0] * R.worth(m), sprung = m.kings.map(() => 0);   // masked: who threw what waits for the guessing. sprung: what each king's trap has shown so far
+  for (const [n, v] of all.entries()) {
+    const tile = tiles[n], box = tile.getBoundingClientRect(), stage = $("stage").getBoundingClientRect(), racked = walled || masked, together = v.by.length > 1;
+    const spot = racked || together ? { x: box.left - stage.left + box.width / 2, y: box.top - stage.top + box.height / 2, size: box.height } : spots[v.by[0].p];
+    const targets = m.kings.map((k, j) => {
+      const hits = v.by.map((b) => b.w.hits[j]), open = hits.filter((h) => h.kind !== "shield"), caught = hits[0].caught, kind = open.length ? open[0].kind : "shield";
+      return { p: k.p, kind, land: (side) => {
+        if (open.length < hits.length) pop(k.p, "Shielded!");
+        if (kind === "word" || kind === "crit") hurt(k, { kind, pts: open.reduce((s, h) => s + h.pts, 0), left: open.at(-1).left, last: open.some((h) => h.last) }, side);
+        if (!caught) return;   // the king is paid for a trapped word, up to a limit, whether it hurts or not
+        if (kind !== "trap") setTimeout(() => jaws(spots[k.p].x - side * spots[k.p].size * 0.62, spots[k.p].y, spots[k.p].size * 0.72), 60);
+        const pay = Math.min(k.trapPts - sprung[j], one * hits.length);
+        if (pay > 0) { sprung[j] += pay; pop(k.p, "+" + pt(pay), "", -side); }
+      } };
+    });
+    await toss(spot, [...(racked || together ? [tile] : []), ...(racked ? [] : v.by.map((b) => face(b.p)))], targets, word(v.i), size(v), { q, together, faces: racked || together ? throwers(v, masked) : "", gone: () => tile.classList.add("gone") });
+    tile.classList.replace("gone", v.by.map((b) => kindOf(b.w)).find((id) => id !== "shield") || "shield");
+    tile.insertAdjacentHTML("beforeend", `<b class="tag">${v.pts ? "+" + pt(v.pts) : 0}</b>`);
+    if (v.by[0].w.hits.some((h) => h.caught)) await wait(T.bite * q);
   }
-  await wait(500);
-  if (masked) { await whoThrew(events); for (const pay of late) pay(); await wait(900); }
+  await wait(1200);
+  down();
+  if (masked) await whoThrew(events);
+  for (const e of events) {   // the crowd is back: what each of them made
+    if (e.pts + e.questPts) pop(e.p, "+" + pt(e.pts + e.questPts));
+    add(e.p, "quest", e.questPts);
+    add(e.p, e.words.some((w) => w.kind === "crit") ? "guessed the king" : "damage", e.pts);
+  }
+  await wait(1100);
   if (m.twist === "tale") for (const [j, k] of m.kings.entries()) {
     const right = events.filter((e) => e.calls[j]), one = R.N.call * R.worth(m);
     for (const e of right) { pop(e.p, "+" + pt(one)); add(e.p, "called it", one); }
@@ -716,11 +732,11 @@ async function showStrike(events, thrown) {
   for (const e of events) said[e.p].push({ i: e.i, kind: e.by.length ? "trap" : "word", tag: mark(e.by.length ? "Caught" : "Safe") });
   await wait(900);
   for (const [j, k] of m.kings.entries()) {
-    const put1 = entry(k.p, name(k.p));
+    const put1 = entry(k.p);
     for (const i of thrown[j]) {
       const got = events.filter((e) => e.by.includes(j) && e.i === i);
       const tell = put1(word(i));
-      await toss(k.p, got.map((e) => ({ p: e.p, kind: "crit", land: () => {
+      await toss(spots[k.p], [face(k.p)], got.map((e) => ({ p: e.p, kind: "crit", land: () => {
         seat(e.p).classList.add("out"); pop(e.p, "Caught!", "hit");
         pop(k.p, "+" + pt(R.N.caught)); add(k.p, "caught " + name(e.p, true), R.N.caught);
       } })), word(i), got.length ? "x" : "");
@@ -919,7 +935,7 @@ async function hunt(words, everyone, crowd, mineK) {
     move.answer = mineK.answer;
     if (tale) mineK.clue = move.clue || B.clue(m, R.clues(m, mineK, list));
   }
-  if (tale) for (const k of m.kings) { const b = bubble(k.p, esc(clueText(k.clue)), "royal"); await wait(m.kings.length > 1 ? 2600 : 3200); b.remove(); }
+  if (tale) for (const k of m.kings) { const b = bubble(spots[k.p], esc(clueText(k.clue)), "royal"); await wait(m.kings.length > 1 ? 2600 : 3200); b.remove(); }
   else await shout(mineK ? "They throw now" : "Throw now", pics("", ic(R.stages(m) ? "hint" : "nohint"), num(R.stages(m) ? "Hints coming" : "No hints")), true, 1500);
   const plans = Object.fromEntries(crowd.filter((p) => p !== me).map((p) => [p, B.plan(m, m.throws, kinds[p])]));
   const half = $("word")?.value;   // a word still being typed isn't lost
@@ -933,7 +949,11 @@ async function hunt(words, everyone, crowd, mineK) {
   const typed = Object.fromEntries(throws.map((s) => [s.p, s.is.length]));
   for (const s of throws) R.fill(m, list, s.is, m.throws);   // short of words when time is up: a common one is drawn
   const events = R.land(m, list, throws);
-  await drum(); await show(events, typed); theatre(false);
+  const all = R.volleys(events);
+  for (const e of events) e.words.forEach((w, n) => { w.drawn = n >= typed[e.p]; w.tag = marks(w, all.find((v) => v.i === w.i).by.length); said[e.p].push(w); });
+  const up = rack(all, m.twist === "masks");   // everyone's words are up before the answer is, so there is something to read and hope for
+  await wait(Math.min(T.readMost, T.read + T.readWord * all.length));
+  await drum(); await show(events, up); theatre(false);
 }
 
 // --- who is this? ---

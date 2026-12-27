@@ -292,11 +292,23 @@ globalThis.Overthrown = (() => {
   // A new king beside an older one: the crowd has extra words because of the other king, so only a player's first word reaches them.
   const fresh = (m, k) => k.reign === 0 && m.kings.some((q) => q.reign > 0);
 
+  // What flies at the king, in order: one volley a word, thrown together by everyone who wrote it. The hardest hits come later,
+  // and a king's answer last. [{ i, by: [{ p, w: their word from land }], pts: all of them together, crit }]
+  function volleys(events) {
+    const out = [];
+    for (const e of events) for (const w of e.words) {
+      let v = out.find((x) => x.i === w.i);
+      if (!v) out.push(v = { i: w.i, by: [], pts: 0, crit: false });
+      v.by.push({ p: e.p, w }); v.pts += w.pts; v.crit ||= w.kind === "crit";
+    }
+    return out.sort((a, b) => a.crit - b.crit || a.pts - b.pts || a.i - b.i);
+  }
+
   const stays = (m, reign) => by(N.stay, reign) + (N.few[m.score.length] || 0);   // a king's pay for a round they get through
   // Everyone's throws land, and every word hits every king. throws: [{ p, is: [places in the list], at: [how many
   // hints were out for each word; all of them if not given], calls: [a call for each
-  // king: true, false or null] }]. Returns one event a thrower in the order they throw: drawn, with whoever has a king's
-  // answer last. A word pays its player the most damage it is worth against one king, not both added up. Every word lands before
+  // king: true, false or null] }]. Returns one event a thrower; volleys has the order the words
+  // land in. A word pays its player the most damage it is worth against one king, not both added up. Every word lands before
   // anyone falls, so their order never decides it. Who takes a fallen king's crown is up to endRound.
   // How a word meets each king, its `kind`: a plain word, the king's answer, snapped by a steel trap, stopped by a shield, or
   // `past` when it doesn't reach a new king. A shield stops only the damage: `guess` still says whether it was the answer.
@@ -323,22 +335,21 @@ globalThis.Overthrown = (() => {
         questPts: id && QUESTS[id].done(list, s.is, thrown) ? N.quest * x : 0   // points, not damage
       });
     }
-    const last = (e) => e.words.some((w) => w.kind === "crit");
-    out.sort((a, b) => last(a) - last(b));
-    for (const e of out) {
-      for (const w of e.words) m.kings.forEach((k, j) => {
+    const order = volleys(out).flatMap((v) => v.by);
+    for (const { p, w } of order) {
+      m.kings.forEach((k, j) => {
         const h = w.hits[j];
         if (h.caught) k.trapPts = Math.min(N.trap[1] * x, k.trapPts + N.trap[0] * x);
         if (h.caught && k.perk === "leech") k.drank += N.leech;
         if (h.kind === "word" || h.kind === "crit") k.health -= h.pts;
         h.left = Math.max(0, k.health);   // what the bar shows once this word has landed
-        k.dealt[e.p] = (k.dealt[e.p] || 0) + h.pts;
+        k.dealt[p] = (k.dealt[p] || 0) + h.pts;
       });
-      m.score[e.p] += e.pts + e.callPts + e.questPts;
     }
+    for (const e of out) m.score[e.p] += e.pts + e.callPts + e.questPts;
     for (const [j, k] of m.kings.entries()) {
       k.health = Math.max(0, Math.min(k.full, k.health + k.drank));
-      const last = !k.health && out.flatMap((e) => e.words.map((w) => w.hits[j])).find((h) => !h.left);
+      const last = !k.health && order.map(({ w }) => w.hits[j]).find((h) => !h.left);
       if (last) last.last = true;   // the word that empties the bar for good
     }
     const matched = [...new Set(thrown)].filter((i) => thrown.indexOf(i) !== thrown.lastIndexOf(i)).length;
@@ -485,5 +496,5 @@ globalThis.Overthrown = (() => {
   const hideSecs = (m, k) => (N.hideSecs + (m.twist === "tale" ? N.clueSecs : 0)) * (has(k, "hurry") ? N.hurry : 1);
   const writeSecs = (m) => N.writeSecs * (m.kings.some((q) => q.perk === "clock") ? N.hurry : 1);
 
-  return { N, TWISTS, PERKS, CURSES, UPGRADES, QUESTS, cursing, mask, accuse, damage, boost, fresh, stays, upgrades, upgrade, roll, shuffle, norm, size, find, fits, bounty, newMatch, thrones, spin, isKing, crowd, has, worth, problem, startRound, auction, dare, hide, fill, alike, trap, trapped, clues, stake, land, hunts, strike, endRound, matchOver, quiet, curses, vote, perks, questions, perk, whisper, tells, rushed, hideSecs, writeSecs, hints, stages, hidden, hint, seen, matches };
+  return { N, TWISTS, PERKS, CURSES, UPGRADES, QUESTS, cursing, mask, accuse, volleys, damage, boost, fresh, stays, upgrades, upgrade, roll, shuffle, norm, size, find, fits, bounty, newMatch, thrones, spin, isKing, crowd, has, worth, problem, startRound, auction, dare, hide, fill, alike, trap, trapped, clues, stake, land, hunts, strike, endRound, matchOver, quiet, curses, vote, perks, questions, perk, whisper, tells, rushed, hideSecs, writeSecs, hints, stages, hidden, hint, seen, matches };
 })();
