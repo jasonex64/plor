@@ -65,7 +65,7 @@ function plate(k, left = k.health) {
 }
 // What a king is held to, as badges beside the throne that everyone sees, and their own power, which only they see.
 // A badge carries the letters or the number that count, and `data` lights it up when a typed word breaks or meets it.
-const badge = (k, id, tag, label, data = "") => `<button type="button" class="badge" data-seat="${k.p}"${data} aria-label="${esc(label)}">${ic(id)}${tag ? `<b>${tag}</b>` : ""}</button>`;
+const badge = (k, id, tag, label, data = "") => `<button type="button" class="badge" data-seat="${k.p}"${data} aria-label="${esc(CALLED[id] ? `${CALLED[id]}: ${label}` : label)}">${ic(id)}${tag ? `<b>${tag}</b>` : ""}</button>`;
 function curses(k) {
   if (m.twist === "strike") return [];   // the kings hide nothing, so nothing holds them
   const t = R.tells(m, k, list), out = [], greedy = m.bounties.filter((_, i) => t.greedy?.[i]);
@@ -302,9 +302,10 @@ function hand(html = "") {
   if (html && !STILL) $("hand").animate([{ transform: "translate(-50%,60%)", opacity: 0 }, { transform: "translate(-50%,0)", opacity: 1 }], { duration: 220, easing: "ease-out" });
 }
 // The fuse along the top of the sign burns down with the clock. `left` is 1 to 0, null when nothing is timed.
-function fuse(left = null, low = false) {
+function fuse(left = null, low = false, ms = 0) {   // `ms`: what is really left, for the number
   $("time").hidden = left === null;
   $("time").style.setProperty("--t", Math.max(0, left || 0)); $("time").classList.toggle("low", low);
+  $("secs").textContent = Math.max(0, Math.ceil(ms / 1000));
 }
 // A badge comes up big in the middle, then flies to where it stays: the sign's corner or beside a throne.
 async function splash(id, title, to) {
@@ -343,6 +344,14 @@ async function moment({ art = "", title, steps = [], html = "", gate = false, ms
 const ASKS = { start: (x) => `Starts with ${x.toUpperCase()}`, words: (x) => (x === 2 ? "Two words" : "One word"), double: () => "Double letter", short: (x) => `${x} letters or less`, long: (x) => `${x}+ letters`, parity: (x) => (x ? "Odd length" : "Even length"), rare: () => "Rare answer" };
 const askText = (b) => ASKS[b.kind](b.x);
 // Its picture. The letter to start with and a single word are drawn here, because the drawings can't know them.
+// What each curse, power and upgrade is called. What it does goes beside the name, as a tile of the same weight (`tells`).
+const CALLED = {
+  letter: "Forbidden runes", must: "Chained runes", hurry: "Borrowed time", mouth: "Slip of the tongue", lips: "Open secret", ammo: "Full quiver", strict: "Slim pickings",
+  shield: "Royal guard", whisper: "Court whispers", pick: "Royal decree", double: "King's ransom", bet: "High stakes", steel: "Iron jaw", leech: "Bloodsucker", clock: "Swift justice", armor: "Thick skin", heal: "Second wind",
+  common: "Mob rule", deep: "Deep cuts", piece: "Missing piece", words: "Storyteller", long: "Long shot", greedy: "Bounty hunter", sharp: "Eagle eye",
+  slayer: "Kingslayer", underdog: "Underdog", quest: "Secret quest"
+};
+const tells = (id, does) => `<span class="tells"><b>${esc(CALLED[id])}</b>${wd(does)}</span>`;
 const askPic = (b) => (b.kind === "start" ? boxes(`${b.x}__`) : b.kind === "words" && b.x === 1 ? '<i class="one"></i>' : ic("word-" + ({ words: "two", parity: b.x ? "odd" : "even" }[b.kind] || b.kind)));
 const UPS = {
   common: () => "Common answers", deep: () => "Not common", piece: (x) => `Has ${x.toUpperCase()} in it`, words: () => "2+ words", long: () => "10+ letters", greedy: () => "Fits a bounty", sharp: () => "The king's answer"
@@ -371,7 +380,7 @@ function gear() {
     ...m.upgrades[me].map((u, i) => mineBadge(u.id, u.id === "piece" ? u.x.toUpperCase() : pay(R.UPGRADES[u.id].more), `${UPS[u.id](u.x)} ${pay(R.UPGRADES[u.id].more)}`, ` data-u="${i}"`))];
   return all.length ? `<div class="gear">${all.join("")}</div>` : "";
 }
-const mineBadge = (id, tag, label, data = "") => `<button type="button" class="badge" data-seat="${me}"${data} aria-label="${esc(label.includes(tag) ? label : `${label} ${tag}`)}">${ic(id)}<b>${esc(tag)}</b></button>`;
+const mineBadge = (id, tag, label, data = "") => `<button type="button" class="badge" data-seat="${me}"${data} aria-label="${esc(`${CALLED[id]}: ${label.includes(tag) ? label : `${label} ${tag}`}`)}">${ic(id)}<b>${esc(tag)}</b></button>`;
 // Runs the clock. Resolves once everyone is in (waiting() locks the human) or time is up. When most are in, the last few get
 // only a little longer, unless `calm`. `ready` are the bots' lock times.
 // `alone`: only the bots are waited for, and nothing hurries them.
@@ -392,7 +401,7 @@ function clock(secs, ready = {}, calm = false, alone = false) {
       if (mine && !alone) seat(me)?.classList.add("ready");
       const locked = inNow.length + mine;
       if (!calm && !short && R.rushed(locked, all)) { short = true; end = Math.min(end, now + R.N.lastFew[1] * 1000 * pace); }
-      fuse((end - now) / (secs * 1000 * pace), !calm && end - now < 6000);
+      fuse((end - now) / (secs * 1000 * pace), !calm && end - now < 6000, end - now);
       if (now >= end || locked === all) { waiting = null; fuse(); ok(); } else setTimeout(tick, 60);
     };
     tick();
@@ -420,7 +429,7 @@ function volley(plans, draft, move, mineK) {
       const inNow = Object.keys(ready).filter((p) => t > ready[p]);
       for (const p of inNow) seat(p)?.classList.add("ready");
       seat(me)?.classList.toggle("ready", mine);
-      fuse(1 - t / secs, secs - t < 6000);
+      fuse(1 - t / secs, secs - t < 6000, secs - t);
       if (t >= secs || (mine && inNow.length === Object.keys(ready).length)) { fuse(); ok(); } else setTimeout(tick, 60);
     };
     tick();
@@ -714,7 +723,7 @@ async function showStrike(events, thrown) {
 const ranked = () => m.score.map((_, p) => p).sort((a, b) => m.score[b] - m.score[a] || a - b);
 const made = (p) => Object.values(tally[p]).reduce((a, b) => a + b, 0);
 // What paid besides the words, whose points are on them.
-const WHY = { quest: "quest", "called it": "tale", trap: "trap", "matched words": "word-twin", bet: "bet", "fooled them": "tale", "still king": "crown", bounty: "bounty", "double or nothing": "dare", "knew who": "masks", "got away": "masks", "stayed hidden": "nohint", "took the throne": "crown", "giant slayer": "slayer", "last crown": "crown" };
+const WHY = { quest: "quest", "called it": "tale", trap: "trap", "matched words": "word-twin", bet: "bet", "fooled them": "tale", "still king": "crown", bounty: "bounty", "double or nothing": "dare", "knew who": "masks", "got away": "masks", "stayed hidden": "nohint", "took the throne": "crown", "kingslayer": "slayer", "last crown": "crown" };
 // After every round: what everyone wrote, big, with what it did and who made what. It stays until everyone is ready.
 async function board(button = "Ready") {
   sign(`<h2 class="ask">${num(`Round ${m.round}`)}<span>${esc(C.ask[m.topic])}</span></h2><ol class="board">${ranked().map((p) => {
@@ -732,10 +741,10 @@ async function rest() {
   const mine = m.kings.find((k) => k.p === me), deck = R.curses(m), perks = m.kings.map((k) => R.perks(m, k)), gifts = mine ? perks[mine.seat] : [];
   const ups = m.score.map((_, p) => (R.isKing(m, p) || deck.length ? [] : R.upgrades(m, p)));
   const picks = deck.length ? Object.fromEntries(R.crowd(m).map((p) => [p, B.vote(m, deck)])) : {}, cursed = m.kings.filter((k) => k.reign);
-  const card = (id, art, title, off) => `<button type="button" class="card" id="${id}"${off ? " disabled" : ""}>${art}<span>${esc(title)}</span><span class="votes"></span></button>`;
-  const deal = deck.length ? `<div class="cards">${deck.map((c, i) => card("card" + i, ic(c.id), CURSES[c.id](c), mine)).join("")}</div>` : "", on = both(cursed.map((k) => k.p), true);
-  const gift = gifts.length ? `<div class="opts" id="arg"></div><div class="cards">${gifts.map((id) => card("perk-" + id, ic(id), PERKS[id]())).join("")}</div>` : "";
-  const gear = ups[me].length ? `<div class="cards">${ups[me].map((u, i) => card("up" + i, `${ic(u.id)}${num("+" + pt(R.UPGRADES[u.id].more))}`, UPS[u.id](u.x))).join("")}</div>` : "";
+  const card = (id, art, text, off) => `<button type="button" class="card" id="${id}"${off ? " disabled" : ""}>${art}${text}<span class="votes"></span></button>`;
+  const deal = deck.length ? `<div class="cards">${deck.map((c, i) => card("card" + i, ic(c.id), tells(c.id, CURSES[c.id](c)), mine)).join("")}</div>` : "", on = both(cursed.map((k) => k.p), true);
+  const gift = gifts.length ? `<div class="opts" id="arg"></div><div class="cards">${gifts.map((id) => card("perk-" + id, ic(id), tells(id, PERKS[id]()))).join("")}</div>` : "";
+  const gear = ups[me].length ? `<div class="cards">${ups[me].map((u, i) => card("up" + i, `${ic(u.id)}${num("+" + pt(R.UPGRADES[u.id].more))}`, tells(u.id, UPS[u.id](u.x)))).join("")}</div>` : "";
   const busy = deal || gift || gear;
   if (!busy) await moment({ art: "upgrade", title: "The crowd is picking upgrades", ms: 2600 });
   else {   // a king sees the crowd's vote on the sign, over their own cards
@@ -771,8 +780,8 @@ async function rest() {
   if (deck.length) {
     const won = R.vote(m, deck, Object.values(picks), C.strict), voters = Object.entries(picks).filter(([, i]) => deck[i] === won).map(([p]) => +p);
     draw(); raise();
-    await splash(won.id, CURSES[won.id](won), () => $("cast").querySelector(`.badge img[src$="/${won.id}.svg"]`));
-    await moment({ art: won.id, title: CURSES[won.id](won), html: pics(`On ${on}, picked by ${both(voters)}`, ...voters.map((p) => av(p, 38)), GO, ...cursed.map((k) => av(k.p, 64, true))), ms: 3000 });
+    await splash(won.id, CALLED[won.id], () => $("cast").querySelector(`.badge img[src$="/${won.id}.svg"]`));
+    await moment({ art: won.id, title: CALLED[won.id], html: pics("", wd(CURSES[won.id](won))) + pics(`On ${on}, picked by ${both(voters)}`, ...voters.map((p) => av(p, 38)), GO, ...cursed.map((k) => av(k.p, 64, true))), ms: 3000 });
     raise();
   }
 }
@@ -859,11 +868,11 @@ async function crowning(start) {
   m.kings = old;   // the stage still shows the round's kings while they fall
   draw();
   for (const e of falls) {
-    add(e.heir, "took the throne", e.pts); add(e.heir, "giant slayer", e.slayer);
+    add(e.heir, "took the throne", e.pts); add(e.heir, "kingslayer", e.slayer);
     moving = true; await usurp(e); moving = false;
     m.kings = m.kings.map((k) => (k.seat === e.seat ? now[e.seat] : k)); draw(); hail(e.heir);
     const takes = e.heir === me ? "take" : "takes";
-    if (e.slayer) await shout("Giant slayer!", pics("", av(e.heir, 48, true), num("+" + pt(e.pts + e.slayer))), true, 3000);
+    if (e.slayer) await shout("Kingslayer!", pics("", av(e.heir, 48, true), num("+" + pt(e.pts + e.slayer))), true, 3000);
     else await shout(`${name(e.heir)} ${takes} the throne`, e.guessed ? pics("", wd(word(old[e.seat].answer)), num("+" + pt(e.pts))) : num("Last place"), e.guessed, 2800);
   }
   m.kings = now;
@@ -915,17 +924,17 @@ async function hunt(words, everyone, crowd, mineK) {
 // Tap any face, or My stuff: what that player has, in plain words. The clock keeps running behind it. While words fly
 // it leaves out health and points, which are already the final ones.
 function about(p) {
-  const k = m.kings.find((x) => x.p === p), rows = [], row = (big, text, off = false) => rows.push(`<li${off ? ' class="off"' : ""}><b>${big}</b><span>${esc(text)}</span></li>`);
+  const k = m.kings.find((x) => x.p === p), rows = [], row = (big, text, off = false) => rows.push(`<li${off ? ' class="off"' : ""}><b>${big}</b>${text}</li>`), say = (text) => `<span>${esc(text)}</span>`;
   if (k) {
-    if (k.reign) row(ic("crown"), `${k.reign} round${k.reign > 1 ? "s" : ""} survived`);
-    for (const c of k.curses) row(ic(c.id), c.id === "letter" ? `No ${caps(k.banned.length ? k.banned : c.letters)}` : CURSES[c.id](c));
-    if (p === me && k.perk) row(ic(k.perk), perkText(k));
+    if (k.reign) row(ic("crown"), say(`${k.reign} round${k.reign > 1 ? "s" : ""} survived`));
+    for (const c of k.curses) row(ic(c.id), tells(c.id, c.id === "letter" ? `No ${caps(k.banned.length ? k.banned : c.letters)}` : CURSES[c.id](c)));
+    if (p === me && k.perk) row(ic(k.perk), tells(k.perk, perkText(k)));
   }
-  if (p === me && !k && m.quests?.[me]) row(ic("quest") + "+" + pt(R.N.quest * R.worth(m)), QUESTS[m.quests[me]]);
-  if (m.low?.includes(p) && !k) row(ic("slayer") + "+" + pt(R.N.slayer * R.worth(m)), "Guess the king as they fall");
-  if (m.under[p]) row(ic("underdog") + "+" + pt(m.under[p] * R.worth(m)), "Every word");
-  for (const u of m.upgrades[p]) row(ic(u.id) + "+" + pt(R.UPGRADES[u.id].more * R.worth(m)), `${UPS[u.id](u.x)}${k ? ", off as king" : ""}`, !!k);   // an upgrade rests while its player is king
-  if (!rows.length) row(ic("upgrade"), "No upgrades yet");
+  if (p === me && !k && m.quests?.[me]) row(ic("quest") + "+" + pt(R.N.quest * R.worth(m)), tells("quest", QUESTS[m.quests[me]]));
+  if (m.low?.includes(p) && !k) row(ic("slayer") + "+" + pt(R.N.slayer * R.worth(m)), tells("slayer", "Guess the king as they fall"));
+  if (m.under[p]) row(ic("underdog") + "+" + pt(m.under[p] * R.worth(m)), tells("underdog", "Every word"));
+  for (const u of m.upgrades[p]) row(ic(u.id) + "+" + pt(R.UPGRADES[u.id].more * R.worth(m)), tells(u.id, `${UPS[u.id](u.x)}${k ? ", off as king" : ""}`), !!k);   // an upgrade rests while its player is king
+  if (!rows.length) row(ic("upgrade"), say("No upgrades yet"));
   $("about")?.remove();
   $("game").insertAdjacentHTML("beforeend", `<div id="about"><div role="dialog" aria-label="About ${esc(name(p, true))}"><header>${av(p, 56, !!k)}<h2>${esc(name(p))}</h2>${moving ? "" : `<b class="num">${pt(m.score[p])}</b>`}</header>${k && !moving ? plate(k) : ""}<ul>${rows.join("")}</ul><button id="close">Close</button></div></div>`);
   $("about").addEventListener("click", (e) => { if (e.target.id === "about" || e.target.id === "close") $("about").remove(); });
