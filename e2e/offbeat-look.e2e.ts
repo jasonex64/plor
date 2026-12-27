@@ -99,6 +99,8 @@ async function lowInBoth(page: Page) {
 const NONE_LOW = { light: [], dark: [] };
 // The animations the look has running or holding their last frame.
 const moving = (page: Page) => look(page).evaluate((el) => el.getAnimations({ subtree: true }).length);
+// Those but the clock's line, which drains the whole time (src/app/countdown-bar.module.css).
+const movingButClock = (page: Page) => look(page).evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation && a.animationName.includes("drain"))).length);
 // What a run in play must keep clear of every decoration: the question, the score, the clock, the input, the last
 // answer, the count and the main button, and the frame's own two buttons.
 const kept = (page: Page, prompt: string, points: number, count: string, button: string) => [
@@ -214,7 +216,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await say(page, "dog");
   await expect(outcome(page)).toHaveText("dogCommon+1.5 s+10 points");
   expect(await stations(page)).toEqual(["common"]);
-  expect(await moving(page)).toBeGreaterThan(0);
+  expect(await movingButClock(page)).toBeGreaterThan(0);
   // The needle is at the station, on the first band's two fifths of the scale (88 to 96 of 88 to 108), and the dial has
   // turned to it and stands still: 270 degrees for the whole scale, from 135 left of upright.
   const at = await needle(page);
@@ -248,7 +250,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await expect(page.getByText("145 points", { exact: true })).toBeVisible();
   await expect(outcome(page)).toContainText("Rare");
   expect(await step(page)).toBe("1");
-  expect(await moving(page)).toBeGreaterThan(0);
+  expect(await movingButClock(page)).toBeGreaterThan(0);
   expect(await lamps(page)).toBe(1);
   expect(await stations(page)).toEqual(["common", "common", "uncommon", "uncommon", "uncommon", "rare"]);
   // The bands list the question's answers, each under its tier and in the alphabet's order within it, with its spot on
