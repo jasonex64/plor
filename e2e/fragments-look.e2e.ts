@@ -8,6 +8,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { SUBSTRINGS } from "../src/platform/game";
+import { countdown } from "./game";
 import { expectUncovered, lowContrast } from "./looks";
 import { RUN, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
@@ -133,7 +134,7 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   await expect(reason).toBeVisible();
   // The refused word's pieces are gone and the round's letters lie on the slip again, in the look's font.
   const lying = game(page).locator("[data-pieces]");
-  await expect(lying.locator("g")).toHaveCount(2);
+  await expect(lying.locator("g[data-letter]")).toHaveCount(2);
   expect(await lying.locator("text").first().evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/lilita/i);
   await expectUncovered(look(page), [letters, lying, score, page.getByRole("timer"), box, reason, game(page).getByText("Letters used: 0 of 26"), tryButton], "data-cutpaper");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
@@ -296,4 +297,78 @@ test("in play the word is pieces of paper that follow the typing, beside the let
   // The rounds to come are only their numbers: no letters before a round opens.
   expect((await rounds.allTextContents()).slice(1)).toEqual(["2", "3", "4", "5", "6", "7"]);
   if (wide) expect(await page.locator("[data-look] > div").evaluate((frame) => frame.scrollHeight <= frame.clientHeight)).toBe(true);
+});
+
+// Nothing in play moves in steps (the human, 2026-12-27: "fps looks so choppy"): the clock's line drains between the seconds, and a
+// typed letter, which moves and resizes the whole row, carries the pieces to their new places from where they lay.
+test("in play the clock drains between the seconds and the word glides as a letter is typed", { tag: "@visual" }, async ({ page }) => {
+  await addDay();
+  await page.goto("/");
+  await signInAndPick(page, "dg");
+  await page.goto(SUBSTRINGS.path);
+  await game(page).getByRole("button", { name: "Start", exact: true }).click();
+  const box = page.getByLabel("Your word");
+  await expect(box).toBeFocused();
+
+  // The line's widths over most of a second: one or two when it steps with the number, many when it drains.
+  const widths = await countdown(page).fill.evaluate(async (fill) => {
+    const seen = new Set<number>();
+    for (const end = performance.now() + 700; performance.now() < end; await new Promise(requestAnimationFrame)) seen.add(fill.getBoundingClientRect().width);
+    return seen.size;
+  });
+  expect(widths).toBeGreaterThan(4);
+  // And it is where the seconds say: at most a second past the share set as the number last changed.
+  const { shown, set } = await countdown(page).fill.evaluate((fill) => ({ shown: fill.getBoundingClientRect().width / fill.parentElement!.clientWidth, set: Number(/scaleX\(([\d.e-]+)\)/.exec((fill as HTMLElement).style.transform)![1]) }));
+  expect(shown).toBeLessThanOrEqual(set + 0.01);
+  expect(shown).toBeGreaterThan(set - 0.08);
+
+  // Where the seventh piece's letter is drawn on the screen, before an eighth is added, in the same moment as it is, and once
+  // everything has settled.
+  await box.pressSequentially("abcdefg");
+  const x = () => game(page).locator("[data-pieces] text").nth(6).evaluate((text) => (text as SVGTextElement).getScreenCTM()!.e);
+  const settled = () => game(page).locator("[data-pieces]").evaluate((svg) => Promise.all(svg.getAnimations({ subtree: true }).map((moving) => moving.finished)));
+  await settled();
+  const [before, during] = await box.evaluate(async (input) => {
+    const at = () => document.querySelectorAll<SVGTextElement>("[data-look] [data-pieces] text")[6].getScreenCTM()!.e;
+    const from = at();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "abcdefgh");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await Promise.resolve();
+    if (document.querySelectorAll("[data-look] [data-pieces] g[data-letter]").length !== 8) throw new Error("the letter isn't drawn yet");
+    return [from, at()];
+  });
+  await settled();
+  expect(Math.abs((await x()) - before)).toBeGreaterThan(5);
+  expect(Math.abs(during - before)).toBeLessThan(1);
+
+  // Two letters deleted one right after the other both drop off, and then both are gone.
+  const dropping = await box.evaluate(async (input) => {
+    for (const text of ["abcdefg", "abcdef"]) {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await Promise.resolve();
+    }
+    return [...document.querySelectorAll("[data-look] [data-pieces] g[data-gone]")].map((g) => g.getAttribute("data-letter")).join("");
+  });
+  expect(dropping).toBe("gh");
+  await expect(game(page).locator("[data-pieces] g[data-gone]")).toHaveCount(0);
+
+  // On Enter the word's pieces start to join from where they lay loose.
+  await box.fill("adkb");
+  await settled();
+  await game(page).evaluate((section) => {
+    const at = () => [...section.querySelectorAll<SVGTextElement>("[data-pieces] text")].map((text) => text.getScreenCTM()!.e);
+    const lay = at();
+    new MutationObserver((_, watching) => {
+      if (section.querySelector("form")) return;
+      watching.disconnect();
+      (window as unknown as { jumps: number[] }).jumps = at().map((x, i) => Math.abs(x - lay[i]));
+    }).observe(section, { childList: true, subtree: true });
+  });
+  await box.press("Enter");
+  await expect(game(page).getByRole("button", { name: "Next", exact: true })).toBeVisible();
+  const jumps = await page.evaluate(() => (window as unknown as { jumps: number[] }).jumps);
+  expect(jumps).toHaveLength(4);
+  // A letter stands up to 5 units clear of an end piece's knob, which the snap takes off (cut-paper.tsx).
+  expect(Math.max(...jumps)).toBeLessThan(8);
 });
