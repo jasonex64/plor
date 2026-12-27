@@ -16,6 +16,41 @@
   list-style: none;
 }
 
+/* Today's frames: up to three to a row, a last row that isn't full in the middle (the human, 2026-12-27: "if we have 5 frames,
+   the bottom 2 frames should center across the screen"). Two and three to a row start where .goods' own columns would:
+   240px each with 48px between and 12px at the ends. */
+.today {
+  container-type: inline-size;
+}
+
+.offers {
+  --across: 1;
+  --between: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--between);
+}
+
+.offers > li {
+  flex: 0 0 calc((100% - (var(--across) - 1) * var(--between)) / var(--across));
+}
+
+@container (min-width: 552px) {
+  .offers {
+    --across: 2;
+  }
+}
+
+@container (min-width: 840px) {
+  .offers {
+    --across: 3;
+    /* Room for the art of two neighbours, 12px each (docs/research/mocks/34e/measure.mjs, SIDE), and for a name, its rarity
+       and its price on one line. */
+    --between: 32px;
+  }
+}
+
 .goods > li {
   display: flex;
   flex-direction: column;
@@ -34,9 +69,10 @@
   }
 }
 
-/* On the narrowest phones a rarity's chip is packed closer, so the name beside it keeps its line (M48). */
+/* On the narrowest phones a rarity's chip is packed closer, so the name beside it keeps its line (M48), and two fit side by side in the odds. */
 @media (max-width: 359px) {
-  summary > .tier {
+  summary > .tier,
+  .odds .tier {
     gap: 3px;
     padding-inline: 6px;
   }
@@ -78,6 +114,23 @@
   gap: 6px;
   margin-left: auto;
   font-weight: 700;
+}
+
+/* On a frame the player has: at the far end of its name in the catalog, beside its button in today's frames. */
+.head > .owned {
+  margin-left: auto;
+}
+
+.owned circle {
+  fill: currentColor;
+}
+
+.owned path {
+  fill: none;
+  stroke: var(--safe-bg);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* How a special frame is got: a quiet box, filled and padded as a chip is (kit.module.css, .chip). */
@@ -131,13 +184,26 @@
   color: var(--muted);
 }
 
+/* The four rarities fill the row in equal parts, two by two on a phone (the human, 2026-12-27: "there's too much blank space
+   acrosss the rarity row"). */
 .odds {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.odds .tier {
+  display: flex;
+  justify-content: center;
+}
+
+@container (min-width: 552px) {
+  .odds {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .note {

@@ -56,6 +56,21 @@ export function FrameChip({ frame, tier }: { frame: FrameId; tier: Tier }) {
   return SPECIAL_FRAMES.includes(frame) ? <SpecialChip /> : <TierChip tier={tier} />;
 }
 
+// On a frame the player has, its price gone, so it reads as theirs and no longer for sale (the human, 2026-12-27: "it
+// should show a little thing that clarifies that it is now owned and cannot be purcahsed anymore. a giant X out would be the
+// most obvious but probably not the most tasteful"). fresh: bought just now, so it pops in.
+export function OwnedChip({ fresh = false }: { fresh?: boolean }) {
+  return (
+    <span className={`${kit.chip} ${kit.safe} ${styles.owned}${fresh ? ` ${kit.pop}` : ""}`}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="7" />
+        <path d="M4.800 8.300 7.100 10.500 11.200 5.900" />
+      </svg>
+      Owned
+    </span>
+  );
+}
+
 // A picture of the player's row on a board in a frame, its points made up (docs/research/mocks/34d/index.html).
 function FrameSample({ frame, name }: { frame: FrameId; name: string }) {
   return (
