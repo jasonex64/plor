@@ -1,6 +1,6 @@
 # M33 33h — The Live page: a row a game, and titles drawn by hand
 
-**Status:** built, in review (PR #433), on the human's picks from the mock (`docs/research/mocks/33h/`). Waits on the human: the word to merge. No migration.
+**Status:** built and merged (PR #433), on the human's picks from the mock (`docs/research/mocks/33h/`). The word to merge, of the built page's pictures: "ok looks good" (human, 2026-12-26). No migration.
 
 ## Goal
 Each live game sells itself in a whole row of the Live page, under a title drawn for it, and says how it is played before anyone makes a room.
