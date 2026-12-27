@@ -161,7 +161,7 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   await expect(next).toBeVisible();
   await expect(look(page)).toHaveCount(1);
   expect(await moving(page)).toBeGreaterThan(0);
-  await expectUncovered(look(page), [game(page).locator("p:not([role='status'])", { hasText: "You played adkb" }), score, game(page).getByText("Letters used: 4 of 26"), next], "data-cutpaper");
+  await expectUncovered(look(page), [game(page).locator("p:not([role='status'])", { hasText: "adkb +25" }), score, game(page).getByText("Letters used: 4 of 26"), next], "data-cutpaper");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
   // With Reduce motion on, the same moment has nothing moving (WCAG 2.2 2.3.3).
@@ -187,7 +187,10 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
     await runOut();
     await box.fill("adkb");
     await box.press("Enter");
-    await expect(game(page).locator("p:not([role='status'])", { hasText: "Time's up." })).toBeVisible();
+    await expect(game(page).locator("[data-tier='missed']")).toBeVisible();
+    // The line about the clock lies clear of the bonus piece above it.
+    const [line, bonus] = await Promise.all([game(page).locator("[data-tier='missed']").boundingBox(), game(page).getByText("Bonus letter").first().boundingBox()]);
+    expect(line!.y).toBeGreaterThanOrEqual(bonus!.y + bonus!.height);
   }
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
