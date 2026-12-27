@@ -161,6 +161,12 @@ Each item needs its own ticket. Earlier, longer text is in git at commit `4dc43a
 ## Next revision (deferred)
 These are non-blocking items found during work or review. Record each one here **before** acting on it. Items get pulled into a milestone on purpose; nobody fixes them on the side. **Keep only what someone will act on:** a cosmetic detail, a test nit, a race milliseconds wide or a comment that can't mislead is closed, not parked. The 2026-10-22 triage (Design review, 4) closed or merged most of the earlier items; the full earlier list is in git at commit `c9d2733`. Items are grouped by where they belong.
 
+**From M33 33h** (2026-12-27)
+- [ ] How to play's pictures load with the page, not when it is opened.
+- [ ] What a weirder word pays (+1 to +3) is only drawn; a screen reader hears "Weirder words pay more."
+- [ ] The scenes move without end; only reduced motion stops them.
+- [ ] The kit's main button jumps between two places while the pointer rests on its bottom 2px and something on the page repaints (it rises out from under the pointer; `src/app/kit.module.css`, `.primary:hover`).
+
 **From M44 44d** (2026-12-26)
 - [ ] `src/app/album-step.ts`, `albumStep`, `AlbumStep` and `ALBUM_STEP_POINTS` keep the album's name though only the radio's lamps read them now; a rename touches `clock-game.tsx`, `radio.tsx`, the test and the tunable.
 - [ ] 44d's review: no browser test holds criterion 4 (Fragments' points on a yellow strip, a round's letters on a yellow scrap) or criterion 2's slab round the cream card; the look tests read `data-look`, contrast and what is covered.

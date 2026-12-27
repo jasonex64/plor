@@ -35,7 +35,7 @@ Each live game sells itself in a whole row of the Live page, under a title drawn
 - **Room code:** one line on the page's own ground: the label, four boxes, Join.
 - **A row:** the title, one line, the player count, Play and How to play on the left, the game's scene on the right; on a phone the scene comes under the title.
 - **Biggest Fan:** hand-cut dark letters rubbed in with crayon, over FAN in blue, red and yellow. Two motifs only, a crayon for the i and a heart in the A, over one scribbled line. Scene: a fan of cards with doodles and scribbles, two crayon faces, stars and hearts.
-- **Planted:** a clipping whose print is only bars and lines and a pasted strip with one red word, which a red pen rings. The photo's pumpkin has a small leaf. The ink bottle watches and the notepad sweats.
+- **Planted:** a clipping whose print is only bars and lines and a pasted strip with one red word, with a red ring round it. The photo's pumpkin has a small leaf. The ink bottle watches and the notepad sweats.
 - **Overthrown:** fat round blocks with one ink line, a lit cream face and a wooden side, as its arena and platform are drawn (`docs/research/mocks/47a`, branch `claude/project-thread-rhd4ax`). The arena's own crown is the W, knocked askew, and a dot-eyed purple cat hides in the first O. Checked on that mock's lobby.
 - **No words in a picture:** a row's words are its title, one line and its buttons.
 - The titles are shapes, written by `titles.py`; no font is added to the app.
@@ -57,6 +57,8 @@ Each live game sells itself in a whole row of the Live page, under a title drawn
 | 3 to 8, 4 to 8 | players | `src/config/tunables.ts` |
 | +1, +2, +3 | what a word pays in How to play | `src/config/tunables.ts`, `PLANTED_VALUES` |
 | every size and place in a scene | the drawings | the mock's own |
+| 480px and under: 38px boxes, 8px and 4px gaps; 320px and under: 32px boxes, 14px label, 10px in Join | the room code's line on a phone | measured: with them the line fits a 320px window, without them Join is cut off |
+| 300px and under: 14px beside a button's words; windows to 360px: 12px in How to play | two buttons on one line | measured at 320px |
 
 ## Plan
 1. The mock → verify: no sideways scroll and no line cut at 360, 390, 768 and 1280px, light and dark (done, Evidence).
@@ -69,11 +71,18 @@ The join card, the tiles' pictures (`FanArt`'s still one, `ClippingArt`, `Crayon
 ## Evidence
 The mock, in Chromium at 360, 390, 768 and 1280px wide and at 1280px in dark (2026-12-27): page width equal to the window's at every size, none of the lines, buttons or player counts cut, no script error; "kx1zb" typed gives "KXZ" with Join off, "kxzb" turns Join on.
 
-@@EVIDENCE@@
+The build, 2026-12-27, a built app on the local stack:
+- `npm test`: 98 files, 4,046 tests passed. `npm run lint`: 0 problems.
+- `e2e/live-page.e2e.ts` (new), at 1280 and 390px: rows as wide as the page's column with nothing cut off, Join off until four letters and "kx1zb" opening `/live/KXZB` by keyboard, both How to plays by keyboard and pointer with focus given back, nothing moving under reduced motion. All passed.
+- `e2e/polish.e2e.ts` (no sideways scroll, no button or name on two lines, 320 to 1440px, `/live` among them), `live-friends`, `planted`, `look-bands` and `shell` passed.
+- `shell.e2e.ts` first failed on a sign-in button that never stood still: the red ring, drawn by a growing line, made the browser repaint every frame. The ring and the leaf now move without repainting, and it passes.
+- The browser tests that need Cloudflare's bot check (guests, most of `live-rooms`) can't run in the cloud container; CI runs them.
+- The `reviewer` agent, 2026-12-27: three blocking findings, fixed (a class name nothing defined, a check that couldn't see cut text, numbers with no origin); the rest fixed or in ROADMAP's Next revision.
 
 ## Source diff
 | Source | Built | Why |
 |---|---|---|
 | The mock's Planted title, letters coloured by hand | the rooms' own cut-out letters (`Ransom`), smaller, so all seven fit | one title for the game, not two |
 | How to play in the mock has a dot a picture | "1 of 4", as the daily games' panel | the site has one How to play panel (`src/app/how-to-play.tsx`); this gives it pictures and a look |
+| The mock's red ring is drawn round the word by a line that grows | it lands on the word, a little large and turned, then settles | a growing line repaints the page every frame, which set the sign-in button above it on the front page shaking |
 | The mock's Overthrown title | not in the app | the game isn't live; M47 takes it |
