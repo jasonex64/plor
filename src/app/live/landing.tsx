@@ -10,6 +10,7 @@ import type { Rank } from "@/live/favorites/rules";
 import { Decor, Icon, Outline, Paper } from "./crayon";
 import { crayonEdge, crayonWax } from "./crayon-lines";
 import { Entry } from "./entry";
+import { FanTitle } from "./fan-art";
 import { RankChip } from "./match-parts";
 import { GAME_NAME } from "./name";
 import styles from "./live.module.css";
@@ -65,7 +66,9 @@ export function Front({ children }: { children: ReactNode }) {
   return (
     <section className={styles.screen}>
       <div className={`${styles.col} ${styles.front}`}>
-        <Wordmark />
+        <h1 className={styles.drawn}>
+          <FanTitle />
+        </h1>
         <p>Guess each other&apos;s favorites.</p>
         <FrontCards />
         {children}

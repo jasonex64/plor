@@ -170,7 +170,7 @@ function Friends({ signInOpen }: { signInOpen: boolean }) {
 }
 
 // The live games, which need no account (the human, 2026-12-24: "You don't need to sign in, but you could"): the Live
-// tab's own tiles and its card to join a room (src/app/live-games.tsx), under a heading and one line.
+// tab's own room code and rows (src/app/live-games.tsx), under a heading and one line.
 function Live() {
   const heading = useId();
   return (

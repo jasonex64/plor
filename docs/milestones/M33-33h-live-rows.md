@@ -1,6 +1,6 @@
 # M33 33h — The Live page: a row a game, and titles drawn by hand
 
-**Status:** in review: the mock's fourth version (`docs/research/mocks/33h/`). Waits on the human: a look at it, and the word to build. No app code yet. No migration.
+**Status:** built, in review (PR #433), on the human's picks from the mock (`docs/research/mocks/33h/`). Waits on the human: the word to merge. No migration.
 
 ## Goal
 Each live game sells itself in a whole row of the Live page, under a title drawn for it, and says how it is played before anyone makes a room.
@@ -21,28 +21,32 @@ Each live game sells itself in a whole row of the Live page, under a title drawn
 
 - The human, of the third mock, 2026-12-26: "now you've gone too far with the biggest fan thing, too many motifs and the issue was with the word "biggest" rather than the fan. actually the first iteration was the best so far"
 
+- The human, of the fourth mock's two Biggest Fan titles, one above the other, 2026-12-26: "bottom looks better" (the coloured FAN).
+- The human, of the vine, 2026-12-26: "for planted the plant is too big now :c maybe dont have a plant motif at all and just have like a sneaky one". Then, of A (the red word as a sneaky guy looking over the strip) and B (a small leaf on the pumpkin's stem and a red ring round the word): "no lets go B for planted".
+
 ## Readings Claude chose
 1. "favorite things" is Biggest Fan, which was called Favorites.
 2. Planted keeps its cut-out letters: the human asked for those (2026-12-25), and they are not one font.
 3. How to play is a slideshow of four pictures with a sentence each, in the game's own look, opened from the row.
 4. Overthrown isn't on the page until it can be played. Its title is drawn here for M47 to take.
+5. The room code and the rows are the signed-out front page's too, as the tiles were: it shows the same component.
 
 ## The design
 - **Room code:** one line on the page's own ground: the label, four boxes, Join.
 - **A row:** the title, one line, the player count, Play and How to play on the left, the game's scene on the right; on a phone the scene comes under the title.
-- **Biggest Fan:** the first mock's hand-cut letters, softened and rubbed in with crayon. Two motifs only, a crayon for the i and a heart in the A, over one scribbled line. A second version (`biggest-fan-coloured.svg`) has the second mock's coloured FAN under the same word; the human's pick is open. Scene: a fan of cards with doodles and scribbles, two crayon faces, stars and hearts.
-- **Planted:** a clipping whose print is only bars and lines and a pasted strip with one red word. A vine climbs out of that word, up the clipping and over its top to a flower, in the characters' ink line; the ink bottle watches and the notepad sweats.
+- **Biggest Fan:** hand-cut dark letters rubbed in with crayon, over FAN in blue, red and yellow. Two motifs only, a crayon for the i and a heart in the A, over one scribbled line. Scene: a fan of cards with doodles and scribbles, two crayon faces, stars and hearts.
+- **Planted:** a clipping whose print is only bars and lines and a pasted strip with one red word, which a red pen rings. The photo's pumpkin has a small leaf. The ink bottle watches and the notepad sweats.
 - **Overthrown:** fat round blocks with one ink line, a lit cream face and a wooden side, as its arena and platform are drawn (`docs/research/mocks/47a`, branch `claude/project-thread-rhd4ax`). The arena's own crown is the W, knocked askew, and a dot-eyed purple cat hides in the first O. Checked on that mock's lobby.
 - **No words in a picture:** a row's words are its title, one line and its buttons.
 - The titles are shapes, written by `titles.py`; no font is added to the app.
 
 ## Acceptance criteria (for the build)
-- [ ] `/live` shows a row for each game at 390, 768 and 1280px, nothing scrolls sideways, and no button or line wraps (`e2e/shell.e2e.ts` and a new check).
-- [ ] A whole code opens the room; Join waits for four letters.
-- [ ] How to play opens by keyboard and pointer, Escape closes it, and focus goes back to its button.
-- [ ] A screen reader hears each title as the game's name.
-- [ ] With reduced motion set, nothing in a row moves.
-- [ ] The rooms' own front page wears the new Biggest Fan title too.
+- [x] `/live` shows a row for each game at 390, 768 and 1280px, nothing scrolls sideways, and no button or line wraps (`e2e/shell.e2e.ts` and a new check).
+- [x] A whole code opens the room; Join waits for four letters.
+- [x] How to play opens by keyboard and pointer, Escape closes it, and focus goes back to its button.
+- [x] A screen reader hears each title as the game's name.
+- [x] With reduced motion set, nothing in a row moves.
+- [x] The rooms' own front page wears the new Biggest Fan title too.
 
 ## Out of scope
 - Overthrown's row, and its mock's files (M47). The daily games' screens.
@@ -56,11 +60,20 @@ Each live game sells itself in a whole row of the Live page, under a title drawn
 
 ## Plan
 1. The mock → verify: no sideways scroll and no line cut at 360, 390, 768 and 1280px, light and dark (done, Evidence).
-2. On the human's word, build it in `src/app/live-games.tsx` → verify: the criteria above.
+2. On the human's picks, build it in `src/app/live-games.tsx` → verify: the criteria above.
 
 ## Removes
-Nothing yet. The build removes the join card, `FanArt`, `ClippingArt`, `CrayonFace` and the tile grid's styles.
+The join card, the tiles' pictures (`FanArt`'s still one, `ClippingArt`, `CrayonFace`), the tile grid's styles, the crayon-hand name on the rooms' front page, and the title versions the human didn't pick.
 
 ---
 ## Evidence
 The mock, in Chromium at 360, 390, 768 and 1280px wide and at 1280px in dark (2026-12-27): page width equal to the window's at every size, none of the lines, buttons or player counts cut, no script error; "kx1zb" typed gives "KXZ" with Join off, "kxzb" turns Join on.
+
+@@EVIDENCE@@
+
+## Source diff
+| Source | Built | Why |
+|---|---|---|
+| The mock's Planted title, letters coloured by hand | the rooms' own cut-out letters (`Ransom`), smaller, so all seven fit | one title for the game, not two |
+| How to play in the mock has a dot a picture | "1 of 4", as the daily games' panel | the site has one How to play panel (`src/app/how-to-play.tsx`); this gives it pictures and a look |
+| The mock's Overthrown title | not in the app | the game isn't live; M47 takes it |

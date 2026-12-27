@@ -107,7 +107,7 @@
   white-space: nowrap;
 }
 
-/* ransom letters: under their own class, not the mat's, as the Live tab's tile draws them too (src/app/live-games.tsx) */
+/* ransom letters: under their own class, not the mat's, as the Live tab's row draws them too (src/app/live-games.tsx) */
 .ransom.ransom {
   display: inline-flex;
   flex-wrap: wrap;

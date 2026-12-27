@@ -1,6 +1,6 @@
 """The live games' titles, drawn as shapes and not set in a font (docs/milestones/M33-33h-live-rows.md).
 
-python3 docs/research/mocks/33h/titles.py   writes biggest-fan.svg, biggest-fan-coloured.svg and overthrown.svg beside this file.
+python3 docs/research/mocks/33h/titles.py   writes public/live/biggest-fan.svg, which the app shows, and overthrown.svg beside this file.
 Needs shapely 2 (pip install shapely). The same input always gives the same files: every wobble is seeded.
 Each title is drawn the way its own game is: Biggest Fan in crayon, Overthrown as its arena is built.
 """
@@ -11,6 +11,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 HERE = Path(__file__).parent
+APP = HERE.parents[3] / "public" / "live"
 
 
 def rings(shape):
@@ -37,8 +38,8 @@ def heart(cx, cy, w):
 
 def write(name, label, view, body):
     text = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}" role="img" aria-label="{label}">\n' + "\n".join(body) + "\n</svg>\n"
-    (HERE / name).write_text(text)
-    print(name, len(text), "bytes")
+    name.write_text(text)
+    print(name.name, len(text), "bytes")
 
 
 # ---- Biggest Fan: letters cut by hand and rubbed in with crayon.
@@ -92,23 +93,24 @@ CUT = {
     "E": ([(0, 1), (58, -2), (60, 23), (28, 25), (28, 38), (52, 36), (53, 60), (28, 62), (29, 77), (62, 75), (61, 100), (1, 102)], [], 62),
     "S": ([(64, 8), (57, 31), (38, 23), (29, 28), (35, 37), (58, 46), (70, 65), (63, 90), (39, 102), (10, 98), (-1, 88), (8, 66), (30, 78), (42, 73), (35, 63), (12, 54), (0, 36), (6, 12), (31, -2)], [], 70),
     "T": ([(0, 1), (72, -3), (73, 23), (51, 25), (52, 101), (22, 100), (23, 25), (1, 27)], [], 73),
-    "F": ([(0, 0), (66, -3), (65, 23), (29, 25), (29, 42), (57, 40), (56, 64), (29, 66), (30, 101), (1, 100)], [], 64),
-    "A": ([(41, 0), (69, -2), (111, 100), (80, 102), (55, 40), (31, 101), (-2, 99)], [], 109),
-    "N": ([(0, 0), (29, -2), (57, 48), (56, 0), (84, -1), (85, 100), (59, 102), (28, 52), (29, 101), (1, 100)], [], 85),
 }
 
 
-def letter(ch, x, y, h, lean, soft, wide=1.0):
+def letter(ch, x, y, h, lean, soft):
     outline, holes, w = CUT[ch]
     k = h / 100
-    g = affinity.scale(Polygon(outline, holes), k * wide, k, origin=(0, 0))
-    g = affinity.translate(affinity.rotate(g, lean, origin=(w * k * wide / 2, h / 2)), x, y)
-    return g.buffer(-soft).buffer(2 * soft).buffer(-soft), w * k * wide
+    g = affinity.scale(Polygon(outline, holes), k, k, origin=(0, 0))
+    g = affinity.translate(affinity.rotate(g, lean, origin=(w * k / 2, h / 2)), x, y)
+    return g.buffer(-soft).buffer(2 * soft).buffer(-soft), w * k
 
 
-def biggest_fan(name, coloured):
-    """Two motifs only: a crayon for the i and a heart in the A. coloured: FAN filled in with three crayons instead of ink."""
-    out, (red, dark) = ['<g class="wax" fill="none" stroke-linecap="round" stroke-linejoin="round">'], WAX["red"]
+# The paper's tooth, as src/app/live-games.tsx's Grain.
+GRAIN = '<filter id="wax" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.7"/><feComposite in="SourceGraphic" operator="in"/></filter>'
+
+
+def biggest_fan():
+    """Two motifs only: a crayon for the i and a heart in the A."""
+    out, (red, dark) = [GRAIN, '<g filter="url(#wax)" fill="none" stroke-linecap="round" stroke-linejoin="round">'], WAX["red"]
     solid = lambda g, seed: f'<path d="{closed(g, 5, 0.7, seed)}" fill="{INK}"/>'
     x = 8
     for i, (ch, lean, up) in enumerate(zip("BIGGEST", [-3, 0, 2, -2, 1, -3, 3], [4, 0, 5, 1, 4, 0, 3])):
@@ -123,38 +125,25 @@ def biggest_fan(name, coloured):
         x += w + 6
     right = x - 6
     top, h = 88, 118
-    if coloured:
-        half = 17
-        fat = lambda *lines: unary_union([LineString(l).buffer(half) for l in lines])
-        F = fat([(20, 20), (24, 60), (20, 102)], [(20, 20), (50, 21), (80, 16)], [(22, 62), (66, 59)])
-        A = Polygon([(56, 10), (12, 104), (104, 102)]).buffer(16).difference(Polygon([(42, 124), (58, 100), (76, 124)]).buffer(4))
-        N = fat([(20, 104), (22, 60), (18, 18)], [(18, 18), (52, 64), (84, 104)], [(84, 104), (86, 60), (82, 16)])
-        k = (right - 8) / 344
-        x = 8
-        for i, (shape, colour, w) in enumerate([(F, "blue", 96), (A, "red", 118), (N, "yellow", 104)]):
-            place = lambda g: affinity.translate(affinity.scale(g, k, k, origin=(0, 0)), x, top + [2, 0, 3][i])
-            g = place(affinity.rotate(shape, [-4, 0, 4][i], origin=(50, 60)))
-            hole = place(heart(58, 66, 40)) if i == 1 else None
-            out.append(f'<path d="{closed(g, 7, 0.6, i)}" fill="#fffaf0"/>' + coloured_in((g.difference(hole.buffer(4)) if hole else g).buffer(-2), WAX[colour][0], 70 + i))
-            out.append(f'<path d="{closed(g, 8, 1.1, 10 + i)}" stroke="{INK}" stroke-width="7"/>')
-            if hole:
-                out.append(f'<g class="heart"><path d="{closed(hole, 5, 0.6, 5)}" fill="#fffaf0" stroke="{INK}" stroke-width="5.5"/></g>')
-            x += (w + 8) * k
-    else:
-        gap = 9
-        wide = (right - 8 - 2 * gap) / (sum(CUT[c][2] for c in "FAN") * h / 100)
-        x = 8
-        for i, ch in enumerate("FAN"):
-            g, w = letter(ch, x, top + [2, 0, 3][i], h, [-1.5, 0, 1.5][i], 6.5, wide)
-            if ch == "A":
-                cut = heart(x + w / 2, top + 86, 74)
-                g = g.difference(cut.buffer(6))
-                out.append(f'<g class="heart"><path d="{closed(cut, 5, 0.5, 5)}" fill="{red}"/></g>')
-            out.append(solid(g, 200 + i))
-            x += w + gap
-    y = top + h + (20 if coloured else 14)
+    half = 17
+    fat = lambda *lines: unary_union([LineString(l).buffer(half) for l in lines])
+    F = fat([(20, 20), (24, 60), (20, 102)], [(20, 20), (50, 21), (80, 16)], [(22, 62), (66, 59)])
+    A = Polygon([(56, 10), (12, 104), (104, 102)]).buffer(16).difference(Polygon([(42, 124), (58, 100), (76, 124)]).buffer(4))
+    N = fat([(20, 104), (22, 60), (18, 18)], [(18, 18), (52, 64), (84, 104)], [(84, 104), (86, 60), (82, 16)])
+    k = (right - 8) / 344
+    x = 8
+    for i, (shape, colour, w) in enumerate([(F, "blue", 96), (A, "red", 118), (N, "yellow", 104)]):
+        place = lambda g: affinity.translate(affinity.scale(g, k, k, origin=(0, 0)), x, top + [2, 0, 3][i])
+        g = place(affinity.rotate(shape, [-4, 0, 4][i], origin=(50, 60)))
+        hole = place(heart(58, 66, 40)) if i == 1 else None
+        out.append(f'<path d="{closed(g, 7, 0.6, i)}" fill="#fffaf0"/>' + coloured_in((g.difference(hole.buffer(4)) if hole else g).buffer(-2), WAX[colour][0], 70 + i))
+        out.append(f'<path d="{closed(g, 8, 1.1, 10 + i)}" stroke="{INK}" stroke-width="7"/>')
+        if hole:
+            out.append(f'<g class="heart"><path d="{closed(hole, 5, 0.6, 5)}" fill="#fffaf0" stroke="{INK}" stroke-width="5.5"/></g>')
+        x += (w + 8) * k
+    y = top + h + 20
     out.append(f'<path class="line" d="{curve([(12, y + 4), (110, y - 2), (220, y), (right - 12, y - 3), (right - 20, y + 5), (230, y + 8), (134, y + 13), (210, y + 16), (300, y + 13)], 0.4, 90)}" stroke="{red}" stroke-width="6.5"/></g>')
-    write(name, "Biggest Fan", f"0 -4 {right + 8:.0f} {y + 26:.0f}", out)
+    write(APP / "biggest-fan.svg", "Biggest Fan", f"0 -4 {right + 8:.0f} {y + 26:.0f}", out)
 
 
 # ---- Overthrown: fat, soft-cornered blocks with one ink line, a lit face and a wooden side, as its arena and mascots are drawn.
@@ -243,9 +232,8 @@ def overthrown():
     out.append('<g class="crown">' + path(unary_union([affinity.translate(crown, 0, d) for d in (0, 4, 8)]).buffer(6), INKY) + path(crown, GOLD) + path(crown.intersection(half), AMBER) + path(crown.intersection(band), "#c98a12"))
     gem = affinity.rotate(oval(cx, cy + 14, 9, 9), 9, origin=(cx, cy))
     out.append(path(gem.buffer(3.5), INKY) + path(gem, RED) + "</g>")
-    write("overthrown.svg", "Overthrown", f"{-50} {0} {max(top, x) + 62:.0f} 282", out)
+    write(HERE / "overthrown.svg", "Overthrown", f"{-50} {0} {max(top, x) + 62:.0f} 282", out)
 
 
-biggest_fan("biggest-fan.svg", False)
-biggest_fan("biggest-fan-coloured.svg", True)
+biggest_fan()
 overthrown()

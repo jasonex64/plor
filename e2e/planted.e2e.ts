@@ -104,7 +104,7 @@ test(
     // A press that can't land fails there and then, not at the end of the test's own time.
     for (const p of pages) p.setDefaultTimeout(LIVE_HERE_MS + 5_000);
 
-    // The Live tab's tile opens Planted's own page, which makes a Planted room at an address that says so.
+    // The Live tab's row opens Planted's own page, which makes a Planted room at an address that says so.
     await host.goto("/live");
     await host
       .getByRole("region", { name: "Planted" })

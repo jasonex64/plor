@@ -1,202 +1,402 @@
-/* The Live tab's page (docs/milestones/M33-33e-live-tab.md): a tile for each live game and the card to join a room, in
-   one grid, so every box lines up with the others (the human, 2026-12-24: "the boxes aren't aligned at all and it
-   bothers me"). Its columns follow its own width, not the window's, as the front page's do (front-page.module.css). */
+/* The Live tab's page (docs/milestones/M33-33h-live-rows.md): the room code's line, then a row a game. Every size, place and
+   motion is the approved mock's, docs/research/mocks/33h/page.html, unless it says otherwise. A row lays itself out by its own
+   width, not the window's, as the front page shows the same rows (front-page.tsx). */
 .live {
   container-type: inline-size;
-}
-
-/* One to a row on a phone, 16px apart as cards are everywhere (docs/DESIGN.md, Gaps). From 640px, two columns, and from
-   900px three (the front page's own widths, front-page.module.css, .tiles): the join card takes the place beside the
-   games when there is one, and its own row when there isn't. One game is twice the join card's width, as the front
-   page's friends card is the countdown's (front-page.module.css, .under). */
-.grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 20px;
 }
 
-@container (min-width: 640px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .grid[data-count="1"] {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  }
-
-  .grid[data-count="2"] > .join {
-    grid-column: 1 / -1;
-  }
-}
-
-@container (min-width: 900px) {
-  .grid:is([data-count="2"], [data-count="3"]) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .grid[data-count="2"] > .join {
-    grid-column: auto;
-  }
-
-  .grid[data-count="3"] > .join {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Boxes in a row are one height, as the front page's tiles are. A tile lays itself out by its own width. */
-.cell {
-  container-type: inline-size;
+/* The room code: a line on the page, not a card. */
+.join {
   display: flex;
-  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
 }
 
-/* A tile is the kit's card: its name, its picture, then its line, who it is for and the way in at its foot, level across
-   a row. */
-.cell .tile {
-  flex: 1;
-  min-width: 0;
+.join > label {
+  margin: 0;
+  font-size: var(--text-subheading);
+  font-weight: 800;
+  white-space: nowrap;
 }
 
-.tile > h2 {
-  font-size: var(--text-display);
-  line-height: 1.1;
-}
-
-.art {
-  display: block;
-  width: 100%;
-  max-height: 150px;
-}
-
-.foot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: auto;
-}
-
-.foot > p {
+.join > button {
+  height: 48px;
   margin: 0;
 }
 
+.code {
+  position: relative;
+  display: flex;
+  gap: 6px;
+}
+
+.code > span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--soft);
+  font: 800 24px/1 var(--font);
+  transition: transform var(--quick) var(--ease);
+}
+
+.code > [data-full] {
+  background: var(--text);
+  color: var(--bg);
+  transform: translateY(-2px);
+}
+
+.code:focus-within > [data-next] {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+/* The field itself, over its boxes: 16px, under which iOS zooms the page in (docs/DESIGN.md). */
+.join .code > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  font-size: var(--text-body);
+}
+
+@container (max-width: 480px) {
+  .join {
+    gap: 8px;
+  }
+
+  .code {
+    gap: 4px;
+  }
+
+  .code > span {
+    width: 38px;
+  }
+}
+
+/* A 320px window's page. */
+@container (max-width: 320px) {
+  .join > label {
+    font-size: var(--text-note);
+  }
+
+  .code > span {
+    width: 32px;
+  }
+
+  .join > button {
+    padding: 0 10px;
+  }
+}
+
+/* ---- A game's row ---- */
+.row {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  color-scheme: light;
+  --lean: 0deg;
+}
+
+/* On a phone the picture stands under the title, so the words' box is no box of its own. */
+.inside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 22px 20px 24px;
+}
+
+.words {
+  display: contents;
+}
+
+.words > * {
+  order: 2;
+  margin: 0;
+}
+
+.words > h2 {
+  order: 0;
+}
+
+.art {
+  order: 1;
+  container-type: inline-size;
+  position: relative;
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 480 / 320;
+}
+
+.art > * {
+  position: absolute;
+}
+
+.art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
 .line {
-  font-weight: 700;
+  white-space: nowrap;
 }
 
 .players {
-  font-size: var(--text-note);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
 }
 
-/* The way in, drawn by each game's look below as that game's own main button is; here what they share: one size, so they
-   match across a row (the rooms' 48px, src/app/live/live.module.css, .btn; 96px, M33-33e-live-tab.md, Numbers), and the site's lift of 2px under the
-   pointer (kit.module.css, .primary). */
-.play {
-  position: relative;
-  isolation: isolate;
+.players > svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* The two ways on, one size. */
+.ways {
+  display: flex;
+  gap: 12px;
+}
+
+.ways > :is(a, button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 96px;
-  height: 48px;
-  margin-bottom: 4px;
-  border-radius: 6px;
+  height: 52px;
+  margin: 0;
+  padding: 0 22px;
+  border: 0;
   text-decoration: none;
-  --lean: 0deg;
-  --lift: 0px;
-  --press: 1px;
-  transform: translateY(var(--lift)) rotate(var(--lean));
-  transition:
-    transform var(--quick) var(--ease),
-    box-shadow var(--quick) var(--ease);
+  white-space: nowrap;
+  transition: transform var(--quick) var(--ease);
 }
 
-.face {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ways > :is(a, button):hover {
+    transform: translateY(-3px) rotate(var(--lean));
+  }
+}
+
+.ways > :is(a, button):active {
+  transform: translateY(1px);
+}
+
+@container (max-width: 300px) {
+  .ways > :is(a, button) {
+    padding: 0 14px;
+  }
+}
+
+@container (min-width: 700px) {
+  .inside {
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    column-gap: 28px;
+    padding: 30px 34px 32px;
+  }
+
+  .words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .words > h2 {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+}
+
+/* ---- How to play, in the game's look: the site's own panel (how-to-play.module.css), dressed ---- */
+.row .how {
+  width: min(560px, calc(100% - 24px));
+  max-width: none;
+  border: 0;
+  border-radius: 24px;
+  color: inherit;
+}
+
+.how svg {
+  display: block;
+}
+
+.how [aria-roledescription="slide"] {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.how [aria-roledescription="slide"] > svg {
   width: 100%;
-  height: 100%;
-  overflow: visible;
+  height: auto;
+  margin-bottom: 6px;
 }
 
-@media (hover: hover) {
-  .play:hover {
-    --lift: -2px;
+.how button:not([aria-label]) {
+  height: 48px;
+  border: 0;
+  box-shadow: none;
+  transition: none;
+}
+
+.how button[aria-label] {
+  background: none;
+  color: inherit;
+}
+
+.how button[aria-disabled="true"] {
+  opacity: 0.35;
+}
+
+/* Next is the kit's main button (how-to-play.tsx), whose rise and edge belong to the site's own look. */
+.row .how button:not([aria-disabled], [aria-label]):is(*, :hover, :active) {
+  margin: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+@media (max-width: 360px) {
+  .row .how button:not([aria-label]) {
+    padding: 0 12px;
   }
 }
 
-.play:active {
-  --lift: var(--press);
+.how [aria-roledescription="carousel"] span {
+  color: inherit;
+  white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .play,
-  .play:is(:hover, :active) {
-    --lift: 0px;
-    transition: none;
-  }
-}
-
-/* A wide tile, one game beside the join card: the words at the left, the picture at the right, the mock's 150px taller
-   by half as it has the tile's whole height. 480px is the phone tile's widest (docs/DESIGN.md: the shell's 480px page). */
-@container (min-width: 480px) {
-  .cell .tile {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 16px;
-  }
-
-  .tile > .art {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    align-self: center;
-    max-height: 225px;
-  }
-
-  .tile > .foot {
-    grid-column: 1;
-  }
-}
-
-/* Biggest Fan's look (src/app/live/live.module.css, .frame; docs/research/mocks/33a/favorites-scribble.html): the rooms'
-   cream paper and ink in every theme, the name in the rooms' display hand, and Play as their main button: solid ink in crayon, the word in the
-   same hand (live.module.css, .btn and .pri). */
-.cell .crayon {
-  color-scheme: light;
-  background: #f6efe0;
+/* ---- Biggest Fan: the rooms' cream paper and ink in every theme, in their display hand (src/app/live/live.module.css,
+   .frame). ---- */
+.crayon,
+.row.crayon .how {
+  background: radial-gradient(circle at 78% 45%, #fffaf0 0, #f6efe0 60%);
   color: #2a211c;
 }
 
-/* The focus ring in the tile's ink, as in the rooms: a theme's accent can vanish on the cream. */
+.crayon {
+  --hand: var(--font-live-tile), "Comic Sans MS", "Chalkboard SE", cursive;
+  font: 400 22px/1.2 var(--hand);
+}
+
+/* The focus ring in the row's ink: a theme's accent can vanish on the cream. */
 .crayon :focus-visible {
   outline-color: #2a211c;
 }
 
-.crayon > h2 {
-  font-family: var(--font-live-tile), "Comic Sans MS", "Chalkboard SE", cursive;
-  font-weight: 400;
+.crayon h2 {
+  font: inherit;
 }
 
-.crayon .players {
-  color: #5c5047;
+.crayon .words > h2 > svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
 }
 
-.crayon .play {
+.crayon .line {
+  font: 400 clamp(20px, 7.2cqw, 27px) / 1.2 var(--hand);
+}
+
+.crayon .ways > :is(a, button),
+.crayon .how button:not([aria-label]) {
+  border-radius: 16px 13px 18px 12px / 13px 17px 12px 16px;
+  background: #2a211c;
   color: #fffaf0;
-  font: 400 22px/1 var(--font-live-tile), "Comic Sans MS", "Chalkboard SE", cursive;
+  font: 400 25px/1 var(--hand);
 }
 
-/* Planted's look (src/app/live/planted/planted.module.css, .mat; docs/research/mocks/36a/index.html): the cutting mat
-   and its grid in every theme, the name in cut-out letters, the words in the typewriter's on white. */
-.cell .newsroom {
-  color-scheme: light;
-  background-color: #1f6a59;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 24px 24px;
+.crayon .ways > a {
+  --lean: -1deg;
+}
+
+.crayon .ways > button,
+.crayon .how button[aria-disabled]:not([aria-label]) {
+  --lean: 1deg;
+  background: none;
+  box-shadow: inset 0 0 0 3px #2a211c;
+  color: #2a211c;
+}
+
+.crayon .how h2 {
+  font: 400 30px/1.1 var(--hand);
+}
+
+.crayon .how [aria-roledescription="slide"] {
+  font: 400 25px/1.15 var(--hand);
+}
+
+.card {
+  top: 15%;
+  left: 50%;
+  width: 31%;
+  margin-left: -15.5%;
+  transform: rotate(var(--t));
+  transform-origin: 50% 165%;
+  transition: transform 0.45s var(--ease);
+}
+
+.card > svg {
+  animation: sway 5s var(--d) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes sway {
+  from {
+    transform: translateY(-1.6%) rotate(-0.8deg);
+  }
+
+  to {
+    transform: translateY(1.6%) rotate(0.8deg);
+  }
+}
+
+/* The hand opens a little under the pointer. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .row:hover .card {
+    transform: rotate(calc(var(--t) * 1.16)) translateY(-3%);
+  }
+}
+
+.loose {
+  animation: bob 6s var(--d) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(-5%) rotate(-5deg);
+  }
+
+  to {
+    transform: translateY(5%) rotate(5deg);
+  }
+}
+
+/* ---- Planted: the cutting mat and its grid in every theme (src/app/live/planted/planted.module.css, .mat), the words
+   in the typewriter's on white. ---- */
+.newsroom,
+.row.newsroom .how {
+  background:
+    linear-gradient(#ffffff16 1px, #0000 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #ffffff16 1px, #0000 1px) 0 0 / 24px 24px,
+    radial-gradient(circle at 72% 40%, #2a8270, #1f6a59 65%);
   color: #fff;
+}
+
+.newsroom {
   /* What the cut-out letters read from the mat (planted.module.css, .mat). */
   --paper: #efe7d3;
   --ink: #1c1a16;
@@ -206,61 +406,205 @@
   --body: var(--font-planted-body), Rockwell, serif;
   --type: var(--font-planted-type), "Courier New", monospace;
   --block: var(--font-planted-block), Impact, sans-serif;
+  font: 400 18px/1.2 var(--type);
 }
 
 .newsroom :focus-visible {
-  outline-color: #ffe14d;
+  outline-color: var(--marker);
 }
 
-.newsroom > h2 {
-  font-size: var(--text-display);
+.newsroom .words > h2 {
+  /* Its seven letters take the row's width, less its padding. */
+  font: 400 min(11.6cqw, 58px) / 1 var(--type);
 }
 
 .newsroom .line {
-  font-family: var(--font-planted-type), "Courier New", monospace;
-  font-weight: 400;
+  font: 400 clamp(14px, 5cqw, 19px) / 1.2 var(--type);
 }
 
-.newsroom .players {
-  color: #d8e8e2;
-}
-
-/* Its Play is Planted's own main button (planted.module.css, .btn.go): a red block-letter cutting, stuck on a little
-   askew. The word sits 2px low in it, as there. */
-.newsroom .play {
-  --lean: -1deg;
-  --press: 2px;
-  border-radius: 0;
+.newsroom .ways > :is(a, button),
+.newsroom .how button:not([aria-label]) {
+  /* The block letters sit 2px low in it, as in the game (planted.module.css, .btn.go). */
   padding-top: 2px;
-  background: #d3202f;
-  box-shadow: 0 calc(3px - var(--lift)) 0 rgba(0, 0, 0, 0.35);
+  border-radius: 0;
+  background: var(--red);
   color: #fff;
-  font: 400 19px/1 var(--font-planted-block), Impact, sans-serif;
+  font: 400 21px/1 var(--block);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-/* The join card: its heading, then the code and Join in one row, ending level (kit.module.css, form.chips). The field is
-   as wide as a code needs, not the card. */
-.form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0 10px;
+.newsroom .ways > :is(a, button) {
+  box-shadow: 0 4px 0 #0005;
+  transform: rotate(-1deg);
 }
 
-.label {
-  flex: 1;
-  min-width: 7rem;
-  max-width: 12rem;
-  color: var(--muted);
-  font-size: var(--text-note);
-  font-weight: 700;
+.newsroom .ways > button,
+.newsroom .how button[aria-disabled]:not([aria-label]) {
+  --lean: 1deg;
+  background: var(--paper);
+  color: var(--ink);
 }
 
-/* A code reads as a code: capitals, spaced out (src/app/live/live.module.css, .codefield). */
-.code {
-  font-weight: 700;
-  letter-spacing: 0.25em;
+.newsroom .ways > button {
+  transform: rotate(1deg);
+}
+
+.newsroom .how h2 {
+  font: 400 30px/1.1 var(--block);
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+}
+
+.newsroom .how [aria-roledescription="slide"] {
+  font: 400 20px/1.3 var(--type);
+}
+
+@container (min-width: 700px) {
+  .crayon .line {
+    font-size: min(var(--text-heading), 2.9cqw);
+  }
+
+  .newsroom .words > h2 {
+    font: 400 5.1cqw/1 var(--type);
+  }
+
+  .newsroom .line {
+    font: 400 clamp(15px, 2.05cqw, 19px) / 1.2 var(--type);
+  }
+}
+
+.clip {
+  top: 2%;
+  left: 18%;
+  box-sizing: border-box;
+  width: 64%;
+  height: 88%;
+  padding: 3.2cqw 3.6cqw;
+  background: var(--paper);
+  transform: rotate(-2.5deg);
+  clip-path: polygon(0 1%, 18% 0, 40% 1.4%, 63% 0, 82% 1.2%, 100% 0, 99.4% 34%, 100% 66%, 99% 100%, 71% 98.8%, 44% 100%, 21% 98.6%, 0 100%, 0.8% 60%);
+}
+
+.strip {
+  top: 60%;
+  left: 6%;
+  box-sizing: border-box;
+  width: 88%;
+  height: 19%;
+  border-left: 2.4cqw solid var(--marker);
+  background: #fffdf6;
+  box-shadow: 0 0.8cqw 0 #0003;
+  transform: rotate(1.6deg);
+}
+
+.art .strip > svg {
+  height: 100%;
+}
+
+.tape {
+  width: 13%;
+  height: 6%;
+  background: #ffe98cd9;
+}
+
+/* The pen goes round the code word, rests, and goes round again. */
+.ring {
+  stroke-dasharray: 100;
+  animation: ring 8s var(--ease) infinite;
+}
+
+@keyframes ring {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+
+  12%,
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  98%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.leaf {
+  /* Where it grows from the stem, in the clipping's own drawing. */
+  transform-origin: 64px 93px;
+  animation: leaf 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes leaf {
+  from {
+    transform: rotate(-5deg);
+  }
+
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+.lean,
+.snip {
+  animation: lean 1.5s ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+}
+
+.snip {
+  rotate: 80deg;
+  animation-duration: 2.1s;
+  transform-origin: 50% 50%;
+}
+
+@keyframes lean {
+  from {
+    transform: rotate(-2.5deg);
+  }
+
+  to {
+    transform: rotate(2.5deg) translateY(-2%);
+  }
+}
+
+.stamp {
+  rotate: 8deg;
+}
+
+.shiver {
+  animation: shiver 6s ease-in-out infinite;
+}
+
+@keyframes shiver {
+  0%,
+  38%,
+  70%,
+  100% {
+    transform: none;
+  }
+
+  42%,
+  50%,
+  58%,
+  66% {
+    transform: translateX(-2%) rotate(-1.5deg);
+  }
+
+  46%,
+  54%,
+  62% {
+    transform: translateX(2%) rotate(1.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live .row *,
+  .live .join * {
+    animation: none;
+    transition: none;
+  }
 }

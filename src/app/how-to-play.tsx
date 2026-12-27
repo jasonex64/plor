@@ -6,7 +6,7 @@
 // button. Four steps, one at a time, after the WAI-ARIA APG Carousel pattern (14c-6d, answer 42): each a slide named "N
 // of 4", announced politely as it changes, with Previous and Next, which don't move focus; Next becomes Close on the last
 // step. The words are neutral (docs/milestones/M14-14c-2-neutral-words.md).
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { LETTER_VALUES_DAY, LETTER_VALUES_GUESSES, LETTER_VALUES_POINTS, SUBSTRING_BONUS_LETTER_POINTS, SUBSTRING_ROUNDS } from "@/config/tunables";
 import { CloseButton } from "./close-button";
 import kit from "./kit.module.css";
@@ -38,8 +38,9 @@ export const TILT_STEPS = [
   `A win is worth ${LETTER_VALUES_POINTS.first.toLocaleString("en-US")} points, and your first ${LETTER_VALUES_POINTS.freeMisses} misses are free. After that, each miss costs ${LETTER_VALUES_POINTS.step} points, and in return you get to see what a letter is worth. Run out of guesses, or win after midnight, and you earn nothing.`,
 ];
 
-// steps: the game's four (CLOCK_STEPS, GAME_2_STEPS, TILT_STEPS).
-export function HowToPlay({ steps }: { steps: readonly string[] }) {
+// steps: the game's four (CLOCK_STEPS, GAME_2_STEPS, TILT_STEPS; a live game's are beside its pictures). pictures: one over
+// each step, and look: the panel's class, for a live game's own (docs/milestones/M33-33h-live-rows.md).
+export function HowToPlay({ steps, pictures, look = "" }: { steps: readonly string[]; pictures?: readonly ReactNode[]; look?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [at, setAt] = useState(0);
@@ -54,7 +55,7 @@ export function HowToPlay({ steps }: { steps: readonly string[] }) {
       <button type="button" onClick={open}>
         How to play
       </button>
-      <dialog ref={dialog} aria-labelledby={title} className={styles.dialog}>
+      <dialog ref={dialog} aria-labelledby={title} className={`${styles.dialog} ${look}`}>
         <div className={styles.top}>
           <h2 id={title} className={styles.title}>
             How to play
@@ -64,9 +65,10 @@ export function HowToPlay({ steps }: { steps: readonly string[] }) {
         <div role="group" aria-roledescription="carousel" aria-label="Rules">
           <div className={styles.steps} aria-live="polite" aria-atomic="false">
             {steps.map((text, i) => (
-              <p key={text} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${steps.length}`} hidden={i !== at}>
+              <div key={text} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${steps.length}`} hidden={i !== at}>
+                {pictures?.[i]}
                 {text}
-              </p>
+              </div>
             ))}
           </div>
           <div className={styles.nav}>
