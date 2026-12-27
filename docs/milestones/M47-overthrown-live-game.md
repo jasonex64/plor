@@ -1,6 +1,6 @@
 # M47 — Overthrown, the boss battle live game (working name)
 
-**Status:** in review: 47a, the rules and a playable mock, now its twelfth version: every rule on screen is a full sentence, the king has an attack of their own, and the names and icons the human disliked are gone. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
+**Status:** in review: 47a, the rules and a playable mock, now its thirteenth version: words saved while the king hides look and work the same once the throwing starts, and the banners have colors of their own. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
 
 ## Goal
 3 to 16 friends in a live room fight over one throne: the king hides an answer to a question, and everyone else throws answers at it to take the crown.
@@ -81,6 +81,8 @@ After the eleventh version (2026-12-27):
 - Of the red "Type an answer first" drawn over the thrown words: "this scren is bugged".
 - Of the "Who threw it?" screen, three boxes under each other: "a lot of it is also just too hard to understand like this screen stop presenting things in these like rows of 3, and then for the "upgrades" just be verbose about what is happening for new players to understand like "your answer gets +50 if it isn't common", "your answer gets +x if it's even length" as well as the curses too."
 
+**After the twelfth version (2026-12-27):** "when the game starts, the yellow on yellow for the screen with "all hail the king" is too much yellow, same with the "throw now, no hints" like the color picking needs refinement. saved answers when transitioning to the throw phase should behave the exact same and look the exact same as the ones written after the king picks but rn it behaves differently"
+
 ## Source
 - No outside source: the rules are the human's words above and Claude's design from them, tested in made-up matches (Evidence).
 - The answers are Plor's own researched lists, `content/lists/` (M23).
@@ -88,7 +90,7 @@ After the eleventh version (2026-12-27):
 
 ## The rules
 `docs/research/mocks/47a/rules.js` is the rules in full, `rules.test.mjs` what they promise. The numbers here are the rules' own; the page shows every point, damage and health times 50, so a word does 50 and a winner has around 5,000.
-- **A round:** one question with two bounties, an easy one (+1) and a narrow one (+2). The king hides an answer first (20 seconds) while everyone else writes down ideas. Then the crowd throws 1, 2, then 3 words, more the longer the king has lasted, each an idea picked with a tap or a new word, while hints come out and the king traps one of the two bounties. Everyone locks in, the king's answer is shown, and the words fly one by one.
+- **A round:** one question with two bounties, an easy one (+1) and a narrow one (+2). The king hides an answer first (20 seconds) while everyone else writes down ideas. Then the crowd throws 1, 2, then 3 words, more the longer the king has lasted, the words already written down or new ones, while hints come out and the king traps one of the two bounties. Everyone locks in, the king's answer is shown, and the words fly one by one.
 - **Hints:** none in a king's first round, then 1, 2 and 3 in the next ones, spread over the time to throw. The first is how many letters the answer has, each later one a letter in its place, picked by the king (or for them). The last letter is never given. None on a strict question or in a tall tale. A word keeps the price of the moment it was thrown, so an early guess pays more.
 - **The trap:** every word that fits the trapped bounty pays that king 1, 3 at most, and still does its damage. Two perks make it do more. The crowd knows one of the two is trapped, not which, so a bounty is a hint and a risk. It is set with one tap.
 - **Damage:** every word does 1 damage, plus the bounties it fits and the best one of the thrower's upgrades that fits, and the thrower scores what it does. The king's own answer does 6 more before the first hint and 1 less after each one, plus the bounty the king went for. Rare words pay extra only when rarity is the bounty.
@@ -181,8 +183,11 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 
 8. The fixes from GPT's review (eleventh version) → verify: a test for each rule; `lab.mjs` before and after, with casual players only, on whether the leader at half time wins more than an even share; whole matches by clicks at phone and desktop size with no page error; rounds forced with a shield, a leech trap and a new king beside an older one, where the health bars end on the rules' numbers.
 9. The twelfth version's words and hammer → verify: every sentence on screen checked against `rules.js` by a reviewer who didn't write it; whole matches by clicks at phone and desktop size with no page error; the old names gone from `page.js` (`grep`).
+10. The thirteenth version's saved words and banner colors → verify: the words on the strip read the same before and after the king's answer is in, at three screen sizes; pictures of the banners.
 
 ## Removes
+- With the thirteenth version: the separate lists for saved ideas (`jotted`), their paper note look in the throwing, and the "won't fit" message.
+
 From the eleventh version: the upgrades' names, the three-step lists on the twists, the short tiles beside curses and powers, the stop signs behind five icons, the lips, the "You're behind" screen, the warning for an empty box (the box shakes instead). From the tenth version: the slider, the bonus badges over the text box, the bounty tiles on the sign's edge, the full-width power and curse cards, the row of dots for rounds, the "×3" counts, the title set in type, the doubled Kingslayer in the last round. From the ninth version: the fuse and its spark, the plain tiles for thrown words, the numbered throw slots, and the old names. From the eighth version: the straight throw with its red drops, the old takeover, the copied second throne and crown. From the seventh version: the icons and the arena drawn in code, the "maybe trapped" and player panels under the question, the full-screen moments, and the long lines on upgrades, quests and perks. From the sixth version: the two practice rounds with their coach and spotlight, the written How to play list, the full-screen question, and every small line under a title, tile, card or score. From the fifth version: hiding and throwing at the same time, the tall tale's throw before its clue, the curse that showed the answer's length (now one more hint). From the fourth version: the rule that the last blow takes the crown. From the third version: the trap's block (now the steel perk), the copycats perk, curses that last one round, the king drawings. From the first version of the mock: hearts, waves, stacked curses, pay for rare words, split crowds and kings attacking each other. From the second: the trap word, the points list in the break, the thrown fruit. Nothing from the app.
 
 ---
@@ -199,6 +204,13 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 | "make 20 so that ppl have a few more options" | 25 mascots, and no separate king drawing: a king wears a tilted crown | the human picked the 25 on 2026-12-26 ("lck it there") and said "a tilted crown on their profile is enough" |
 
 ## Evidence
+47a, the thirteenth version, 2026-12-27 (the page only):
+- One list of words serves both phases (`askDraft` in `page.js`). A new word goes in and, past the round's throws, pushes the oldest one out to wait; a tap takes a word out or puts it in. Words saved early keep the full price for a right guess, since no hint is out yet.
+- The round used to speed up when the last throw was filled. Saved words would have done that at once, so a Ready button does it now. Without it the clock runs out as before and the words fly.
+- By clicks at 390 × 844, 360 × 640 and 1280 × 720, rounds 1 and 2 with five saved words: the strip's words are identical before and after the switch (`same: true` six times), and a tap, a typed word and Ready do what they should. Whole matches as crowd and king with a tall tale, a strike and a gold rush: no page error, nothing scrolls sideways.
+- `npx vitest run docs/research/mocks/47a`: 58 passed. `npx eslint docs/research/mocks/47a`: clean.
+- Banners: violet for anything about the crown, teal for "Throw now", green for good news, red for bad news. The wheel's middle is cream instead of gold.
+
 47a, the twelfth version, 2026-12-27:
 - `npx vitest run docs/research/mocks/47a`: 58 passed. `npx eslint docs/research/mocks/47a`: clean.
 - Clicked through (Playwright, a throwaway script, not in the repo) at 390 × 844 with 8 in the crowd and as king, 360 × 640 with 10 as king, 1280 × 720 with 12 in the crowd and as king, with king strikes back, tall tale and who threw it: no page error and no sideways scroll. Every match at phone size with a king ran to the final scores; two others were stopped by the clock in the last round.
@@ -264,6 +276,8 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 - Not checked: real people, a real phone, and movement beyond still frames.
 
 ## Review
+The thirteenth version, one blocking finding, fixed: the "Throw now" banner's class was also the buttons' class, which squeezed its icon and chip. The color is now set by an attribute of its own.
+
 The twelfth version, the page only (the rules changed in two comments' words). Blocking findings, all fixed:
   1. The four clue buttons of a tall tale had lost their styles.
   2. Sentences that left out a limit or weren't quite true: the trap pays for 3 words at most, a tall tale 400 at most, King's ransom also pays whoever guesses the king, only the best upgrade counts, a quest for words nobody else has needs all of them, and Kingslayer needs the king to fall.
