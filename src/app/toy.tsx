@@ -216,7 +216,10 @@ type Spare = [string, "clue" | "guess" | "given", number, 0 | 1];
 const LEFT: Spare[] = [["a", "clue", 6, 0], ["k", "guess", 52, 0], ["e", "given", 30, 1]]; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
 const RIGHT: Spare[] = [["o", "guess", 8, 0], ["z", "given", 56, 0], ["s", "clue", 36, 1]]; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
 
-export function TiltRoom({ name }: { name: string }) {
+// small: the same room on the game's card on Today (src/app/banner.tsx; 44g), too low for the box, so the bird stands on the
+// floor with the toys beside it.
+const FLOOR = 264 - 323; // docs/milestones/M44-bigger-game-screens.md, 44g, Numbers
+export function TiltRoom({ name, small = false }: { name: string; small?: boolean }) {
   const none = () => null;
   const word = name.toLowerCase();
   const half = word.length / 2;
@@ -226,7 +229,7 @@ export function TiltRoom({ name }: { name: string }) {
     </g>
   );
   return (
-    <div className={styles.room}>
+    <div className={small ? `${styles.room} ${styles.small}` : styles.room}>
       <h2 className="sr-only">{name}</h2>
       <svg aria-hidden="true" data-toy="flags" className={styles.flags} viewBox="0 0 960 72">
         <path d="M0 14q120 26 240 0t240 0 240 0 240 0" />
@@ -234,15 +237,23 @@ export function TiltRoom({ name }: { name: string }) {
           <path key={i} data-paint={FLAGS[i % FLAGS.length]} d={`M${onString(i, FLAG.from)}L${onString(i, FLAG.to)}L${onString(i, FLAG.point, FLAG.drop)}z`} />
         ))}
       </svg>
-      <Tower side="left" blocks={LEFT} />
-      <Tower side="right" blocks={RIGHT} />
-      <svg aria-hidden="true" className={styles.scene} viewBox="0 82 360 252">
-        <GivenBox given={{}} />
-        {[-1, 0, 1].map((i) => (
-          <g key={i} className={styles.givenBlock}>
-            <Block letter="?" x={BOX.middle + i * BOX.step - TILE.width / 2} y={BOX.top + BOX.blockAt} value={null} />
+      {!small && <Tower side="left" blocks={LEFT} />}
+      {!small && <Tower side="right" blocks={RIGHT} />}
+      <svg aria-hidden="true" className={styles.scene} viewBox={small ? "0 92 360 173" : "0 82 360 252"}>
+        {small ? (
+          <g transform={`translate(0 ${FLOOR})`}>
+            <Toys />
           </g>
-        ))}
+        ) : (
+          <>
+            <GivenBox given={{}} />
+            {[-1, 0, 1].map((i) => (
+              <g key={i} className={styles.givenBlock}>
+                <Block letter="?" x={BOX.middle + i * BOX.step - TILE.width / 2} y={BOX.top + BOX.blockAt} value={null} />
+              </g>
+            ))}
+          </>
+        )}
         <Bird look={0} happy />
         <g className={styles.board}>
           <rect className={styles.plankBase} x="0" y={SCENE.boardTop} width="360" height="16" rx="8" />
@@ -299,24 +310,5 @@ export function Way({ total, target }: { total: number; target: number }) {
     <svg className={level ? styles.level : styles.way} viewBox="0 0 20 20" role="img" aria-label={level ? "balanced" : total < target ? "too low" : "too high"}>
       {level ? <path d="M3 7h14M3 13h14" /> : <path d="M10 17V4M4 9.5l6-6 6 6" transform={total < target ? undefined : "rotate(180 10 10)"} />}
     </svg>
-  );
-}
-
-// The game's band on its card on Today and the front page (src/app/banner.tsx, Band), as Fragments' has one (src/app/cut-paper.tsx,
-// BAND): the class that gives the band the look's colours and none of the theme's slots, and its two drawings, a painted
-// block at one end and the bird at the other.
-export const BAND = styles.band;
-
-export function BandArt() {
-  return (
-    <>
-      <svg aria-hidden="true" data-toy="band-block" className={`${styles.bandArt} ${styles.bandBlock} ${styles.guess}`} viewBox="0 0 24 26">
-        <rect className={styles.base} width="24" height="26" rx="5" />
-        <rect className={styles.face} width="24" height="23" rx="5" />
-      </svg>
-      <svg aria-hidden="true" data-toy="band-bird" className={`${styles.bandArt} ${styles.bandBird}`} viewBox="146 200 68 64">
-        <Bird look={-1} happy={false} />
-      </svg>
-    </>
   );
 }

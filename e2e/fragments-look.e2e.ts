@@ -71,7 +71,7 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   await page.goto("/");
   await signInAndPick(page, "dq");
   await expect(page.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
-  // Today has asked for no font of the look's: the band of the card there wears the look in the app's own font (20o-3).
+  // Today's cards draw the games' names in the look's font (44g), so it has asked for it already.
   await page.evaluate(() => document.fonts.ready);
   const before = fonts.size;
 
@@ -239,10 +239,10 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   }
   await page.setViewportSize(size);
 
-  // Every font came from the app's own host, and Fragments' screens asked for one more than Today had: the cut paper's.
+  // Every font came from the app's own host, and Fragments' screens asked for none that Today hadn't.
   const host = new URL(localStack().appUrl).host;
   expect([...fonts].map((url) => new URL(url).host).filter((from) => from !== host)).toEqual([]);
-  expect(fonts.size - before).toBe(1);
+  expect(fonts.size - before).toBe(0);
 });
 
 // A guest's game is the same screen (src/app/guest-game.tsx), so it wears the looks too.

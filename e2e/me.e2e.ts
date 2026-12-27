@@ -69,9 +69,11 @@ test("Me shows the header, totals, calendar and Offbeat's card, and counts a run
     "href",
     SUBSTRINGS.path,
   );
-  // Fragments' own colour, #5A2F5E, in its block, whatever the theme (16f-2).
-  const plum = page.getByRole("region", { name: SUBSTRINGS.name, exact: true }).locator("span[aria-hidden='true']").first();
-  expect(await plum.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(90, 47, 94)");
+  // Each game's emblem beside its name, 40px (M44 44g).
+  for (const game of [GAME, SUBSTRINGS]) {
+    const emblem = (await page.getByRole("region", { name: game.name, exact: true }).locator(`svg[data-emblem='${game.id}']`).boundingBox())!;
+    expect([emblem.width, emblem.height]).toEqual([40, 40]);
+  }
 
   // A finished run with no answer, a played day; its points come once the day closes.
   await page.goto("/");
