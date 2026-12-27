@@ -5,6 +5,23 @@
   container-type: inline-size;
 }
 
+/* The result after a run that ended here comes by itself, so it fades in. */
+.arriving {
+  transition: opacity 0.35s ease-out;
+}
+
+@starting-style {
+  .arriving {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arriving {
+    transition: none;
+  }
+}
+
 .title {
   margin: 0;
   font-family: var(--toy-display);
@@ -12,6 +29,11 @@
   font-weight: 400;
   line-height: 1.05;
   white-space: nowrap;
+}
+
+/* The title takes the focus only from the page itself, when a run ends, and does nothing when pressed, so no ring. */
+.title:focus {
+  outline: none;
 }
 
 .top {
@@ -111,16 +133,6 @@
   line-height: 1.3;
   text-align: center;
   text-wrap: balance;
-}
-
-.done {
-  max-width: none;
-  margin: 0 0 14px;
-  text-align: center;
-}
-
-.done button {
-  min-width: 170px;
 }
 
 /* Seven across, so a key is a finger wide on a phone and holds three notes. */

@@ -22,10 +22,33 @@ const look = (page: Page) => page.locator('[data-look="toy"]').filter({ visible:
 const letter = (page: Page, l: string) => game(page).getByRole("button", { name: new RegExp(`^${l}, `) });
 const guesses = (page: Page) => game(page).getByRole("list", { name: "Your guesses" }).getByRole("listitem");
 const start = (page: Page) => game(page).getByRole("button", { name: "Start", exact: true });
+// In the play frame only, so it tells the frame from the result.
+const speaker = (page: Page) => game(page).getByRole("button", { name: "Sound", exact: true });
 async function guess(page: Page, word: string): Promise<void> {
   const box = page.getByLabel("Your word");
   await box.fill(word);
   await box.press("Enter");
+}
+// The guess that ends a run, told with the page's timers stopped, so the frame it is told in stays until `leave`.
+async function endWith(page: Page, word: string): Promise<void> {
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+  await guess(page, word);
+  await expect(page.getByLabel("Your word")).toHaveValue("");
+  await page.clock.runFor(1200);
+  await expect(page.getByLabel("Your word")).toHaveCount(0);
+}
+// The frame of a run just over: the title has the focus, nothing is to be pressed, and in 2.5 seconds the result is there by itself.
+async function leave(page: Page): Promise<void> {
+  const title = game(page).getByRole("heading", { name: LETTER_VALUES.name });
+  await expect(title).toBeFocused();
+  await expect(game(page).getByRole("button", { name: "Done", exact: true })).toHaveCount(0);
+  await page.clock.runFor(2400);
+  await expect(speaker(page)).toBeVisible();
+  await page.clock.runFor(100);
+  await expect(speaker(page)).toHaveCount(0);
+  await expect(title).toBeFocused();
+  await page.clock.resume();
 }
 // The 0.5 seconds between guesses.
 const waited = () => ADMIN.query("with p as (update private.letter_guess set created_at = created_at - interval '1 second') update private.guest_letter_guess set created_at = created_at - interval '1 second'");
@@ -186,28 +209,25 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await expect(guesses(page).last()).toHaveText("2 zbzb 14");
   await expect(letter(page, "z")).toHaveAccessibleName("z, noted 5");
 
-  // The win: level, every value shown, Done to the page.
+  // The win: level, every value shown, then the result by itself.
   await waited();
-  await guess(page, "zqa");
+  await endWith(page, "zqa");
   await expect(guesses(page).last().getByRole("img", { name: "balanced" })).toBeVisible();
   await expect(page.getByLabel("Your word")).toHaveCount(0);
   await expect(game(page).getByRole("group", { name: "Letters" }).getByText("Q 9", { exact: true })).toBeVisible();
   await expect(game(page).getByRole("group", { name: "Letters" }).getByRole("button")).toHaveCount(0);
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
   await expect(game(page).getByText(/free miss/)).toHaveCount(0);
-  const done = game(page).getByRole("button", { name: "Done", exact: true });
-  await expect(done).toBeFocused();
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
-  await done.click();
+  await leave(page);
   await expect(page.getByRole("link", { name: "Today" }).filter({ visible: true }).first()).toBeVisible();
-  await expect(game(page).getByRole("heading", { name: LETTER_VALUES.name })).toBeFocused();
   await expect(guesses(page)).toHaveCount(3);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
   // Opened again it is the result at once, and every font came from the app.
   await page.reload();
   await expect(guesses(page)).toHaveCount(3);
-  await expect(done).toHaveCount(0);
+  await expect(speaker(page)).toHaveCount(0);
   expect([...fonts]).toEqual([new URL(localStack().appUrl).host]);
 });
 
@@ -277,7 +297,7 @@ test("the last guess ends the run, for no points, and shows what every letter wa
   await expect(game(page).getByText("1 guess left", { exact: true })).toBeVisible();
   await expect(game(page).getByText("★ 300 points")).toBeVisible();
 
-  await guess(page, "zqzqb");
+  await endWith(page, "zqzqb");
   await expect(game(page).getByRole("status")).toHaveText("zqzqb weighs 30, too high. Out of guesses. Here is what every letter was worth.");
   await expect(guesses(page)).toHaveCount(20);
   await expect(game(page).getByText("★ 0 points")).toBeVisible();
@@ -288,9 +308,7 @@ test("the last guess ends the run, for no points, and shows what every letter wa
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
   await expectFlat(look(page));
   expect(await sideways(page)).toBe(0);
-  const done = game(page).getByRole("button", { name: "Done", exact: true });
-  await expect(done).toBeFocused();
-  await done.click();
+  await leave(page);
   await expect(page.getByRole("button", { name: "Share", exact: true })).toBeVisible();
 
   // Finished on Today as well.
@@ -439,8 +457,7 @@ test("each letter typed taps, a word knocks in one block at a time whatever it w
   await page.goto(LETTER_VALUES.path);
   await start(page).click();
   expect((await loaded).ok()).toBe(true);
-  const speaker = game(page).getByRole("button", { name: "Sound", exact: true });
-  await expect(speaker).toHaveAttribute("aria-pressed", "true");
+  await expect(speaker(page)).toHaveAttribute("aria-pressed", "true");
   const box = page.getByLabel("Your word");
   await box.click();
   // The recordings are ready once a letter is heard.
@@ -480,10 +497,10 @@ test("each letter typed taps, a word knocks in one block at a time whatever it w
   expect((await heard()).creaks).toBe(0);
 
   // Off, and still off after a reload.
-  await speaker.click();
-  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  await speaker(page).click();
+  await expect(speaker(page)).toHaveAttribute("aria-pressed", "false");
   await page.reload();
-  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  await expect(speaker(page)).toHaveAttribute("aria-pressed", "false");
   await box.click();
   await waited();
   await guess(page, "zan");
@@ -491,7 +508,7 @@ test("each letter typed taps, a word knocks in one block at a time whatever it w
   expect(await heard()).toEqual({ knocks: [], creaks: 0 });
 
   // On again, it answers with one knock; a win knocks for both jumps and doesn't creak, and the result has no speaker.
-  await speaker.click();
+  await speaker(page).click();
   expect(await heard()).toEqual({ knocks: [0], creaks: 0 });
   await waited();
   await guess(page, "zqa");
@@ -499,8 +516,7 @@ test("each letter typed taps, a word knocks in one block at a time whatever it w
   const win = await heard();
   expect(win.creaks).toBe(0);
   expect(win.knocks).toHaveLength(1 + 3 + 2 * 4);
-  await game(page).getByRole("button", { name: "Done", exact: true }).click();
-  await expect(speaker).toHaveCount(0);
+  await expect(speaker(page)).toHaveCount(0);
 });
 
 // What a slow line, a failure or another page can do to a guess.
@@ -548,14 +564,11 @@ test("a guess that is slow, sent twice, too quick, or fails, or whose run is gon
   await start(page).click();
   await guess(page, "zqa");
   await box.fill("bb");
-  const done = game(page).getByRole("button", { name: "Done", exact: true });
-  await expect(done).toBeVisible();
   const board = game(page).getByRole("img", { name: "triangle weighs 16. zqa weighs 16, balanced." });
   await expect(board.getByText("Q", { exact: true })).toBeVisible();
   await expect(board.getByText("B", { exact: true })).toHaveCount(0);
-  await done.click();
 
-  // The next day in the same page, which the app keeps when the player leaves it: a new win has its own Done. The day is
+  // The next day in the same page, which the app keeps when the player leaves it: a new win is told in the frame too. The day is
   // changed in the server's answers, as the database's can't be.
   const tomorrow = "2099-01-01";
   const next = { date: tomorrow, status: "in_progress", top: 9, clue: "triangle", target: 16, given: { a: 2, n: 2, t: 2 }, guesses: [], points: 1000, values: null };
@@ -569,7 +582,9 @@ test("a guess that is slow, sent twice, too quick, or fails, or whose run is gon
   await page.goBack();
   await expect(box).toBeVisible();
   await guess(page, "zqa");
-  await expect(done).toBeFocused();
+  await expect(guesses(page)).toHaveCount(1);
+  await expect(speaker(page)).toBeVisible();
+  await expect(speaker(page)).toHaveCount(0);
 });
 
 // A friend's run with these guesses, written with the rules off; returns their ID.
@@ -622,9 +637,8 @@ test("a player's run shows on Today, the leaderboard, the live board, the feed, 
   await expect(guesses(page)).toHaveCount(7);
   await waited();
   await guess(page, "zqa");
-  await game(page).getByRole("button", { name: "Done", exact: true }).click();
 
-  // The result has Share, whose text gives no word or total away, and the game's own comments, open now.
+  // The result, come by itself, has Share, whose text gives no word or total away, and the game's own comments, open now.
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined }));
   await page.getByRole("button", { name: "Share", exact: true }).click();
@@ -693,7 +707,6 @@ test("a guest plays the same game, to a result with the peek and no Share", { ta
   await guess(page, "zqa");
   await expect(guesses(page).first().getByRole("img", { name: "balanced" })).toBeVisible();
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
-  await game(page).getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByRole("link", { name: "Make an account", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share", exact: true })).toHaveCount(0);
 });

@@ -40,6 +40,9 @@ type RunResponse = { run: LetterValuesRun | null };
 // From a word that counts leaving its place over the board to its total being told: 0.18 seconds' fall, the board coming level
 // by 0.6, then a held breath (toy.module.css, "A guess's drop").
 const BEAT_MS = 1200; // docs/milestones/M28-letter-values.md, 28e, Numbers
+// From a win or a last guess being told to the result taking the frame's place by itself (human, 2026-12-27: "u shouldnt have to
+// click done it should autotransition"): a win's blocks are done jumping by about 2 seconds, then a moment to look (Claude's pick).
+const END_MS = 2500;
 
 // The signed-in player's page: Back to Today, the game, then the day's comments, as Fragments' page is laid out and for its
 // reasons (src/app/fragments.tsx): the thread follows the board's channel, and stays mounted but
@@ -137,16 +140,22 @@ export function TiltGame({
     }
   };
 
-  // The frame stays up after a win or a last guess made here until Done or the ×, so the board is seen to answer it; a page opened on an over
-  // run goes straight to its result.
+  // The frame stays up for END_MS after a win or a last guess made here, so the board is seen to answer it (anew if the player leaves and
+  // comes back before it is up); a page opened on an over run goes straight to its result.
   const playing = run?.status === "in_progress";
   // Each is kept as the day it is true of, as the app keeps this page when the player leaves it and it can open on a new day.
   const [seenOn, setSeenOn] = useState<string | null>(null);
   const [doneOn, setDoneOn] = useState<string | null>(null);
   if (playing && seenOn !== run.date) setSeenOn(run.date);
   const over = run?.status === "won" || run?.status === "lost";
-  const done = over && doneOn === run.date;
-  const inFrame = playing || (over && seenOn === run.date && !done);
+  const endedHere = over && seenOn === run.date;
+  const ending = endedHere && doneOn !== run.date ? run.date : null;
+  const inFrame = playing || ending !== null;
+  useEffect(() => {
+    if (ending === null) return;
+    const timer = setTimeout(() => setDoneOn(ending), END_MS);
+    return () => clearTimeout(timer);
+  }, [ending]);
   useEffect(() => onPlaying(inFrame), [onPlaying, inFrame]);
   useEffect(() => onOver?.(over), [onOver, over]);
 
@@ -166,7 +175,7 @@ export function TiltGame({
       </Toy>
     );
   const game = (
-    <section aria-label={LETTER_VALUES.name} className={styles.game}>
+    <section aria-label={LETTER_VALUES.name} className={endedHere && !inFrame ? `${styles.game} ${styles.arriving}` : styles.game}>
       {error && <p role="alert">{error}</p>}
       {run === undefined ? (
         !error && <LoadingStatus>Loading the game</LoadingStatus>
@@ -177,7 +186,7 @@ export function TiltGame({
         </>
       ) : (
         // Its own component per day, so a new day's run starts with that day's notes and an empty box.
-        <Run key={run.date} run={run} onGuess={guess} onDone={inFrame ? () => setDoneOn(run.date) : null} focus={done} share={family === "account"} />
+        <Run key={run.date} run={run} onGuess={guess} inFrame={inFrame} focus={endedHere} share={family === "account"} />
       )}
     </section>
   );
@@ -204,9 +213,9 @@ const WHY: Partial<Record<GuessOutcome, string>> = {
   locked: "too quick, try again",
 };
 
-// onDone: leaves the frame for the result, null once there. focus: coming from Done, which had the focus and is gone with
-// the frame (WCAG 2.2 2.4.3), so the title takes it. share: a player's result has Share; a guest's has the peek instead.
-function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onGuess: (text: string, beat: () => Promise<void>) => Promise<GuessOutcome | null>; onDone: (() => void) | null; focus: boolean; share: boolean }) {
+// inFrame: in the play frame, not yet on the result. focus: the run ended here, which takes away the word box that had the focus,
+// and then the frame (WCAG 2.2 2.4.3), so the title takes it both times. share: a player's result has Share; a guest's has the peek instead.
+function Run({ run, onGuess, inFrame, focus, share }: { run: LetterValuesRun; onGuess: (text: string, beat: () => Promise<void>) => Promise<GuessOutcome | null>; inFrame: boolean; focus: boolean; share: boolean }) {
   const [text, setText] = useState("");
   const [why, setWhy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Notes>(() => loadNotes(run.date));
@@ -338,7 +347,7 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
           <span className="sr-only"> points</span>
         </p>
         {/* Nothing sounds on the result. */}
-        {onDone && (
+        {inFrame && (
           <button type="button" className={`${kit.close} ${styles.sound}`} aria-label="Sound" aria-pressed={soundOn} onClick={toggleSound}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />
@@ -351,12 +360,12 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
         <div>
           {/* What the last guess told, over the board where the eyes are (28h). The status line under the word box reads it out. It keeps
               its line when empty, so the board doesn't move. */}
-          {onDone && (
+          {inFrame && (
             <p aria-hidden="true" className={styles.worth}>
               {landing === null && worth}
             </p>
           )}
-          <Balance clue={run.clue!} target={target} guess={guess} step={step} given={run.given!} known={known} cheer={won && onDone !== null} label={`${run.clue} weighs ${target}. ${lastSaid ?? ""}`.trim()} />
+          <Balance clue={run.clue!} target={target} guess={guess} step={step} given={run.given!} known={known} cheer={won && inFrame} label={`${run.clue} weighs ${target}. ${lastSaid ?? ""}`.trim()} />
           {!over && (
             <form onSubmit={submit} className={styles.form}>
               {/* Phones shouldn't change what's typed, and the keyboard waits for a tap, as it would cover the letters. */}
@@ -401,14 +410,7 @@ function Run({ run, onGuess, onDone, focus, share }: { run: LetterValuesRun; onG
                 </>
               )))}
           </p>
-          {over && onDone && (
-            <p className={styles.done}>
-              <button type="button" className={kit.primary} autoFocus onClick={onDone}>
-                Done
-              </button>
-            </p>
-          )}
-          {over && !onDone && share && <ShareResult text={letterValuesShareText(run)} />}
+          {over && !inFrame && share && <ShareResult text={letterValuesShareText(run)} />}
         </div>
         <div>
           <Letters top={run.top} given={run.given!} told={told} fresh={fresh} notes={notes} onMark={mark} />

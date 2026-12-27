@@ -312,7 +312,7 @@ The game stays hidden from players until 28d is merged and a day is approved.
 | The mock's Try and note buttons are in Lilita One | They are in Baloo 2 (28c) | DECISIONS, 2026-11-28: a look's font is for the score, the question and drawn labels; controls stay Baloo 2 |
 | The mock's start shows the day's word | It shows "TI" and "LT" on a level board (28c) | The day is sent only once a run starts (28b) |
 | The mock's dark red and teal | A step darker, and the light pencil too (28c) | White on them, and the pencil on a pressed button, were under 4.5 to 1 |
-| The mock has no way out after a win | Done, then the result in the page (28c) | The other games' play screen ends the same way, and the focus needs somewhere to go |
+| The mock has no way out after a win | The result in the page, by itself after 2.5 seconds (a quick fix, 2026-12-27; a Done button from 28c until then) | The human, 2026-12-27: "u shouldnt have to click done it should autotransition" |
 | Plan: guests in 28d | A guest can play at `/play3` too (28c) | The page needs something for a signed-out visitor, and the guest routes were there; the front page's card and what follows a guest's result are 28d's |
 | "Security change (approved, answer 8)" names tables and functions only | Also a trigger that sends a Tilt guess to the live board (28d) | The board moves live for the other two games; the message is the same as theirs, with no word, total or value. Put to the human with the merge |
 | A past day's comments stay shut while the reader's run of that day is open (M08 D6) | A Tilt run that wasn't won doesn't keep them shut (28d) | It is never over, so a player who tried would be locked out for good, while one who never played could read them |
