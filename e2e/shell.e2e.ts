@@ -27,7 +27,7 @@ test.afterAll(async () => {
 // Friends' boards, and Me's stats alone, the account being in the settings sheet (docs/milestones/M14-14a-3b-settings.md).
 const TABS = [
   { name: "Today", path: "/", sections: [GAME.name, "Leaderboard", "Feed"] },
-  { name: "Live", path: "/live", sections: ["Biggest Fan", "Planted", "Join a room"] },
+  { name: "Live", path: "/live", sections: ["Join a room", "Biggest Fan", "Planted"] },
   { name: "Missions", path: "/missions", sections: ["Missions"], wide: true },
   // In the sidebar only: a phone's bar holds five, and the coin by the logo opens the shop there (M34 34g, answer 19).
   { name: "Shop", path: "/shop", sections: ["Shop"], wide: true },

@@ -6,7 +6,7 @@
 // Each constant's name is its font's family name in the page, which e2e tests look for.
 import localFont from "next/font/local";
 
-// Gochi Hand: Biggest Fan's tile on Live, and its rooms' display font (--disp in
+// Gochi Hand: Biggest Fan's row on Live, and its rooms' display font (--disp in
 // docs/research/mocks/33a/favorites-scribble.html).
 export const gochiHandTile = localFont({ src: "./fonts/GochiHand-latin.woff2", weight: "400", variable: "--font-live-tile", preload: false });
 export const gochiHandLive = localFont({ src: "./fonts/GochiHand-latin.woff2", weight: "400", variable: "--font-live-display", preload: false });
