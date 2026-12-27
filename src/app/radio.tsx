@@ -12,15 +12,16 @@ import type { Tier } from "@/content/puzzle";
 import type { AlbumStep } from "./album-step";
 import { TIER_WORD } from "./clock-text";
 import { lilitaOneRadio } from "./look-fonts";
+import { NAME } from "./start-card";
 import styles from "./radio.module.css";
 
-// In play the look covers the window, as the play frame inside it does. sheet: out of a run, a slab of the wood in the
-// page's flow round the game's card, which is the cream card. step: how many of the set's signal lamps the run's points
+// play: the look covers the window, as the play frame inside it does. sheet: out of a run, a slab of the wood in the
+// page's flow round the game's result, which is the cream card. card: the start screen's card (44f). step: how many of the set's signal lamps the run's points
 // have lit (src/app/album-step.ts), which the lamps and the tests read.
-export function Radio({ step, sheet = false, children }: { step: AlbumStep; sheet?: boolean; children: ReactNode }) {
+export function Radio({ step, as, children }: { step: AlbumStep; as: "play" | "sheet" | "card"; children: ReactNode }) {
   return (
-    <div data-look="radio" data-step={step} className={`${lilitaOneRadio.variable} ${styles.look} ${sheet ? styles.sheet : styles.cover}`}>
-      {sheet ? <div className={styles.leaf}>{children}</div> : children}
+    <div data-look="radio" data-step={step} className={`${lilitaOneRadio.variable} ${styles.look} ${styles[as]}`}>
+      {as === "sheet" ? <div className={styles.leaf}>{children}</div> : children}
     </div>
   );
 }
@@ -293,19 +294,45 @@ function Stretches() {
   );
 }
 
-// On the start card, beside the rules that tell the tiers apart: the three bands as small lit strips, each with its
-// name and its stretch of the scale. For the eye only; the rules say the same in words.
-export function Bands() {
+// The start screen's drawing (docs/milestones/M44-bigger-game-screens.md, 44f): the front of the set, with the game's name
+// lit on its glass over the line and a scale with a needle, a loudspeaker and the dial, and under them the three bands as
+// its preset keys, each with its name and its stretch of the scale. As it opens, the needle and the dial tune in once.
+const FRONT = { width: 600, height: 60, step: 6 }; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
+const FRONT_LINE = Array.from({ length: FRONT.width / FRONT.step + 1 }, (_, i) => {
+  const u = (i * FRONT.step) / FRONT.width;
+  const shape = Math.sin(u * WAVE.first.turns * 2) * WAVE.first.share + Math.sin(u * WAVE.second.turns * 2) * WAVE.second.share;
+  return `${i * FRONT.step} ${(FRONT.height / 2 + Math.sin(Math.PI * u) * shape * (FRONT.height / 2 - WAVE.width)).toFixed(1)}`;
+}).join("L");
+
+const FRONT_NUMBERS = [88, 92, 96, 100, 104, 108]; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
+
+export function RadioFront({ name }: { name: string }) {
   return (
-    <div aria-hidden="true" data-radio="sample" className={styles.sample}>
-      {TIERS.map((tier) => (
-        <p key={tier} data-tier={tier}>
-          <b>{BANDS[tier].name}</b>
-          <span>
-            {BANDS[tier].from} to {BANDS[tier].to}
-          </span>
-        </p>
-      ))}
+    <div className={styles.front}>
+      <i aria-hidden="true" data-radio="speaker" className={styles.speaker} />
+      <div className={styles.glass}>
+        <h2 className={NAME}>{name}</h2>
+        <svg aria-hidden="true" data-radio="front-line" className={styles.frontLine} viewBox={`0 0 ${FRONT.width} ${FRONT.height}`} preserveAspectRatio="none">
+          <path d={`M${FRONT_LINE}`} />
+        </svg>
+        <div aria-hidden="true" className={styles.numbers}>
+          {FRONT_NUMBERS.map((mhz) => (
+            <span key={mhz}>{mhz}</span>
+          ))}
+          <i data-radio="front-needle" className={styles.frontNeedle} />
+        </div>
+      </div>
+      <i aria-hidden="true" data-radio="front-dial" className={`${styles.dial} ${styles.frontDial}`} />
+      <div aria-hidden="true" data-radio="sample" className={styles.sample}>
+        {TIERS.map((tier) => (
+          <p key={tier} data-tier={tier}>
+            <b>{BANDS[tier].name}</b>
+            <span>
+              {BANDS[tier].from} to {BANDS[tier].to}
+            </span>
+          </p>
+        ))}
+      </div>
     </div>
   );
 }

@@ -14,18 +14,20 @@ import type { Tier } from "@/content/puzzle";
 import type { ClockAnswer, ClockState, MissedQuestion } from "@/game/clock-state";
 import { clockShareText } from "@/game/share";
 import { api, ApiError } from "@/lib/api-client";
+import { GAME } from "@/platform/game";
 import { albumStep, type AlbumStep } from "./album-step";
 import { GuestPeek } from "./guest-peek";
 import { Banner, BigScore, Facts, pointsText, ResetCountdown } from "./banner";
 import { Countdown } from "./countdown-bar";
 import { answersText, addedText, TIER_WORD } from "./clock-text";
-import { CLOCK_STEPS, HowToPlay } from "./how-to-play";
+import { CLOCK_STEPS } from "./how-to-play";
 import { PlayFrame } from "./play-frame";
-import { Bands, CHANNEL, CHANNELS, Dialled, Lamps, PAGE, Radio, RadioSet, station } from "./radio";
+import { CHANNEL, CHANNELS, Dialled, Lamps, PAGE, Radio, RadioFront, RadioSet, station } from "./radio";
 import { ShareResult } from "./share";
 import { errorText } from "./messages";
 import { startBody, runRoutes, type RunFamily } from "./run-routes";
 import { BACK } from "./slide";
+import { StartCard } from "./start-card";
 import { spendToPlay } from "./to-play";
 import styles from "./clock-game.module.css";
 import game from "./game.module.css";
@@ -149,7 +151,7 @@ export function ClockGame({
 
   if (playing)
     return (
-      <Radio step={step}>
+      <Radio step={step} as="play">
         <PlayFrame steps={CLOCK_STEPS} out="Back to Today" onLeave={leave} className={PAGE}>
           {error && <p role="alert">{error}</p>}
           <Play
@@ -170,35 +172,29 @@ export function ClockGame({
         </PlayFrame>
       </Radio>
     );
+  if (run.status === "not_started")
+    return (
+      <Radio step={step} as="card">
+        {/* The seconds on the clock, the time each tier adds and its points are judged in SQL (private.clock_start_ms,
+            clock_added_ms, clock_points), so the rules say them without numbers. The last is there since a player spent the
+            whole clock on one question, not knowing they could move on (the human, 2026-12-26). */}
+        <StartCard
+          stage={<RadioFront name={GAME.name} />}
+          lead={`${run.total} questions, one clock.`}
+          rules={["Every answer adds time. Rarer answers add more time and more points.", "Stuck? Go to the next question. The clock comes with you."]}
+          error={error}
+          busy={busy}
+          onStart={() => void start()}
+          steps={CLOCK_STEPS}
+        />
+      </Radio>
+    );
   return (
     <div className={game.game}>
-      <Radio step={step} sheet>
+      <Radio step={step} as="sheet">
         {/* One card, as the other games' (docs/milestones/M20-design-rules-and-clean-up.md, 20n-4). */}
         <Banner date={run.date} page>
-          {run.status === "not_started" ? (
-            <>
-              {/* The seconds on the clock, the time each tier adds and its points are judged in SQL (private.clock_start_ms,
-                  clock_added_ms, clock_points), so the rules say them without numbers. */}
-              <div className={styles.intro}>
-                <div className={styles.rules}>
-                  <p>
-                    <strong>{run.total} questions, one clock.</strong>
-                  </p>
-                  <p>Every answer adds time.</p>
-                  <p>Rarer answers add more time and more points.</p>
-                  {/* The human, 2026-12-26: a player spent the whole clock on one question, not knowing they could move on. */}
-                  <p>Stuck? Go to the next question. The clock comes with you.</p>
-                </div>
-                <Bands />
-              </div>
-              <button type="button" className={`${kit.primary} ${game.start}`} disabled={busy} onClick={() => void start()}>
-                Start
-              </button>
-              <HowToPlay steps={CLOCK_STEPS} />
-            </>
-          ) : (
-            <End run={run} focus={seen} />
-          )}
+          <End run={run} focus={seen} />
         </Banner>
       </Radio>
       {over && family === "guest" && <GuestPeek />}

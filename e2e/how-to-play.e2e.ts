@@ -67,9 +67,12 @@ test("How to play opens four chunks one at a time, and Close, × and Escape each
   const page = await player(browser, "howa");
   await page.goto(GAME.path);
   const open = banner(page).getByRole("button", { name: "How to play" });
-  // Under Start, smaller (answer 40).
+  // Beside Start, one size with it (docs/milestones/M44-bigger-game-screens.md, 44f, which replaces M14's answer 40: the human,
+  // 2026-12-24, "if it's in the same like area of the screen, I want it to be the same size", and 2026-12-26, "All buttons
+  // should be on one line").
   const [start, how] = await Promise.all([banner(page).getByRole("button", { name: "Start", exact: true }).boundingBox(), open.boundingBox()]);
-  expect(how!.y).toBeGreaterThan(start!.y + start!.height - 1);
+  expect([how!.y, how!.width, how!.height]).toEqual([start!.y, start!.width, start!.height]);
+  expect(how!.x).toBeGreaterThanOrEqual(start!.x + start!.width);
 
   await open.click();
   const dialog = panel(page);

@@ -8,12 +8,12 @@ import type { CSSProperties, ReactNode } from "react";
 import { lilitaOnePaper } from "./look-fonts";
 import styles from "./cut-paper.module.css";
 
-// In play the look covers the window, as the play frame inside it does. sheet: out of a run, a sheet of the blue paper
-// in the page's flow round the game's card, which is a sheet of the cream (44d).
-export function CutPaper({ sheet = false, children }: { sheet?: boolean; children: ReactNode }) {
+// play: the look covers the window, as the play frame inside it does. card: out of a run, the game's card, which the look
+// colours (src/app/start-card.tsx; 44f).
+export function CutPaper({ as, children }: { as: "play" | "card"; children: ReactNode }) {
   return (
-    <div data-look="cutpaper" className={`${lilitaOnePaper.variable} ${styles.look} ${sheet ? styles.sheet : styles.cover}`}>
-      {sheet ? <div className={styles.leaf}>{children}</div> : children}
+    <div data-look="cutpaper" className={`${lilitaOnePaper.variable} ${styles.look} ${styles[as]}`}>
+      {children}
     </div>
   );
 }
@@ -48,9 +48,9 @@ const PIECE = { height: 84, width: 68, wider: 30, slantX: 24, slantY: 20, bow: 1
 // The word as cut paper pieces in a row, no two the same shape, each one's knob in its neighbour's side (the mock's
 // `pieces`). The round's letters, where the word holds them, are the yellow ones and stay joined. open: the word doesn't
 // count yet, so its ends have knobs too and the other pieces lie loose; from: pieces from here on were just typed, and
-// land; gone: letters just deleted, which drop off (onGone: they have). Closed, the pieces snap together. For the eye
+// land; gone: letters just deleted, which drop off (onGone: they have). start: the row stands at the left of its place. Closed, the pieces snap together. For the eye
 // only: the screen says the letters and the word in text.
-export function Pieces({ word, fragment, bonus, open, from = word.length, gone = "", onGone }: { word: string; fragment: string; bonus: string | null; open: boolean; from?: number; gone?: string; onGone?: () => void }) {
+export function Pieces({ word, fragment, bonus, open, from = word.length, gone = "", onGone, start = false }: { word: string; fragment: string; bonus: string | null; open: boolean; from?: number; gone?: string; onGone?: () => void; start?: boolean }) {
   const letters = [...word];
   const n = letters.length;
   const all = [...letters, ...gone];
@@ -74,8 +74,10 @@ export function Pieces({ word, fragment, bonus, open, from = word.length, gone =
   const off = [0];
   for (let i = 1; i < all.length; i++) off.push(off[i - 1] + (!open || (held(i - 1) && held(i)) ? 0 : PIECE.gap));
   const spread = off[Math.max(0, n - 1)];
+  // At the start of its place the row keeps only a corner's slant clear at its left, so rows of words start at one edge.
+  const left = start ? PIECE.slantX / 2 : PIECE.room;
   return (
-    <svg aria-hidden="true" data-pieces="" className={styles.pieces} viewBox={`${-PIECE.room - spread / 2} ${-PIECE.room} ${joints[n].x + 2 * PIECE.room + spread} ${PIECE.height + 2 * PIECE.room}`}>
+    <svg aria-hidden="true" data-pieces="" className={styles.pieces} preserveAspectRatio={start ? "xMinYMid" : undefined} viewBox={`${-left - spread / 2} ${-PIECE.room} ${joints[n].x + left + PIECE.room + spread} ${PIECE.height + 2 * PIECE.room}`}>
       {all.map((letter, i) => {
         const [L, R] = [joints[i], joints[i + 1]];
         const has = i < n && held(i);
@@ -121,13 +123,112 @@ export function Scraps() {
   );
 }
 
-// On the start card, beside the rule: a word in pieces with a round's letters in the yellow, as a round ends, so the
-// rule is seen as well as read. The word is this ticket's (44d), not a day's. For the eye only.
-export function Sample() {
+// The loose pieces of a jigsaw on the table: where each lies on it (wide: only where the card has the room), and their size
+// and turn, which are by the same steady chance as the letters' pieces.
+const LOOSE: { at: CSSProperties; wide?: boolean }[] = [
+  { at: { left: "-4%", bottom: "5%" } },
+  { at: { right: "-44px", top: "-5%" } },
+  { at: { right: "24%", bottom: "9%" } },
+  { at: { left: "14%", top: "-13%" }, wide: true },
+  { at: { left: "-3%", top: "22%" }, wide: true },
+  { at: { right: "3%", top: "42%" }, wide: true },
+];
+const LYING = { least: 74, more: 20, turn: 60, turnBy: 7, room: 20 } as const; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
+
+// A side from where the path stands along (dx, dy), its knob to the left of the way it goes (1), to the right (-1).
+function side(dx: number, dy: number, way: number) {
+  const at = (t: number, d: number) => `${(dx * t + dy * d * way).toFixed(1)} ${(dy * t - dx * d * way).toFixed(1)}`;
+  return `l${at(0.38, 0)}c${at(0.08, 0.03)} ${at(-0.05, 0.19)} ${at(0.12, 0.19)}c${at(0.17, 0)} ${at(0.04, -0.16)} ${at(0.12, -0.19)}L`;
+}
+function Jigsaw({ i }: { i: number }) {
+  const [w, h] = [LYING.least + rnd(i, 1) * LYING.more, LYING.least + rnd(i, 2) * LYING.more];
+  // Which way each side's knob goes: top, right, bottom, left.
+  const [top, right, bottom, left] = [..."abcd"].map((side) => (rnd(i, side.charCodeAt(0)) < 1 / 2 ? -1 : 1));
+  const shape = `M0 0${side(w, 0, top)}${w} 0${side(0, h, right)}${w} ${h}${side(-w, 0, bottom)}0 ${h}${side(0, -h, left)}0 0z`;
+  const [width, height] = [w + 2 * LYING.room, h + 2 * LYING.room];
   return (
-    <div data-cutpaper="sample" className={styles.sample}>
-      <Pieces word="spark" fragment="ar" bonus={null} open={false} />
+    <svg
+      aria-hidden="true"
+      data-cutpaper="loose"
+      data-wide={LOOSE[i].wide}
+      className={styles.lying}
+      viewBox={`${-LYING.room} ${-LYING.room} ${width} ${height}`}
+      width={width}
+      height={height}
+      style={{ ...LOOSE[i].at, rotate: `${(rnd(i, LYING.turnBy) - 1 / 2) * LYING.turn}deg`, "--paper": PAPER[(i + 1) % PAPER.length] } as CSSProperties}
+    >
+      <path className={styles.under} d={shape} />
+      <path d={shape} />
+    </svg>
+  );
+}
+
+// The blue table the start screen and the result share (docs/milestones/M44-bigger-game-screens.md, 44f): loose pieces
+// lying round what is on it, and at its foot the edge of the cream sheet the rest is on, cut by a pair of scissors that
+// have stopped on the way. For the eye only, but for children.
+export function Table({ children }: { children: ReactNode }) {
+  return (
+    <div data-table="" className={styles.table}>
+      {LOOSE.map((_, i) => (
+        <Jigsaw key={i} i={i} />
+      ))}
+      {children}
+      <svg aria-hidden="true" data-cutpaper="edge" className={styles.edge} viewBox="0 0 800 24" preserveAspectRatio="none">
+        <path d="M0 12L70 6 160 14 240 8 330 15 420 9 500 13 590 6 680 12 740 8 800 13V24H0z" />
+      </svg>
+      <svg aria-hidden="true" data-cutpaper="scissors" className={styles.scissors} viewBox="0 0 120 70">
+        <path className={styles.blade} d="M52 33L112 10q6 0 5 4L60 44z" />
+        <path className={styles.blade} d="M52 37L112 60q6 0 5-4L60 26z" />
+        <path className={styles.grip} d="M58 30L38 22M58 40L38 48" />
+        <ellipse className={styles.grip} cx="24" cy="17" rx="17" ry="11" transform="rotate(18 24 17)" />
+        <ellipse className={styles.grip} cx="24" cy="53" rx="17" ry="11" transform="rotate(-18 24 53)" />
+        <circle cx="58" cy="35" r="3.5" />
+      </svg>
     </div>
+  );
+}
+
+// How many of the name's letters are in its first row.
+const ROW = 4; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
+
+// The start screen's drawing: the game's name as pieces in two rows, with three of its letters in the yellow, as a
+// round's letters are inside a word, so the rule is seen before it is read.
+export function CutTable({ name }: { name: string }) {
+  const word = name.toLowerCase();
+  return (
+    <Table>
+      <h2 className={styles.cutName}>
+        <span className="sr-only">{name}</span>
+        {[word.slice(0, ROW), word.slice(ROW)].map((row, i) => (
+          <span key={row} aria-hidden="true" data-cutpaper="sample">
+            <Pieces word={row} fragment={i === 0 ? "rag" : "?"} bonus={null} open={false} />
+          </span>
+        ))}
+      </h2>
+    </Table>
+  );
+}
+
+// The result's drawing (44f): the points as pieces, snapped together, with their unit on a slip of the yellow paper.
+// children: its heading. The total is read out as one text.
+export function CutScore({ points, children }: { points: number; children: ReactNode }) {
+  return (
+    <Table>
+      <div className={styles.cutScore}>
+        {children}
+        <p>
+          <span className="sr-only">
+            {points} {points === 1 ? "point" : "points"}
+          </span>
+          <span aria-hidden="true" data-digits="" className={styles.digits}>
+            <Pieces word={String(points)} fragment="" bonus={null} open={false} />
+          </span>
+          <span aria-hidden="true" className={styles.unit}>
+            {points === 1 ? "point" : "points"}
+          </span>
+        </p>
+      </div>
+    </Table>
   );
 }
 

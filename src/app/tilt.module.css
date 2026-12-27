@@ -14,25 +14,6 @@
   white-space: nowrap;
 }
 
-.start {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  text-align: center;
-}
-
-.start > p {
-  max-width: 17em;
-  margin: 0;
-  font-size: 1.1875rem;
-  text-wrap: balance;
-}
-
-.start > button {
-  min-width: 170px;
-}
-
 .top {
   display: flex;
   align-items: center;

@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is built and in review in its own PR.
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is built and in review in its own PR.
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -242,7 +242,7 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 | The cream sheet is one colour by day and night (44b) | The same; only the backing paper darkens | As paper is (44b) |
 
 ## 44e, the presets: each question's score kept on the set
-**Status:** built, in review in its own PR.
+**Status:** done, PR 423, merged.
 
 The human, 2026-12-26: "maybe when u switch the question for speed dial it keeps a score somewhere of what the previous questions got u score wise and number of hits so it builds as u keep playing".
 
@@ -280,3 +280,62 @@ Nothing: a new row on the set.
 |---|---|---|
 | The mock's set has no presets | A row of presets between the scale and the bands | The human asked for it after the mock |
 | "score wise" | "85 pts" | The full word wraps on a phone |
+
+## 44f, the start screens, one size, and Fragments' ending
+**Status:** built, in review in its own PR.
+
+**Source:** the human, 2026-12-26, with a picture of Fragments' start card: "this screen is not detailed/stylistic enough ( just looks like the front card) and a different size than the card for tilt and the other game. all 3 should be stylized and the same size"; then "also the ending screen of fragments looks too much like the starting card on the front page, make it look similar to the start page as well". Their standing words on size and buttons: "if it's in the same like area of the screen, I want it to be the same size, roughly" (2026-12-24), "All buttons should be on one line" (2026-12-26), and on the day, "it should be somewhere on the screen that shows one time" (2026-12-24). The three looks' own parts: the mocks `docs/research/mocks/44a/big-screens.html` (setups B and C) and `docs/research/mocks/m28/balance.html`. No mock drew these screens, so how each is laid out is this ticket's judgement, shown to the human in pictures before the merge. WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md).
+
+**Who uses this:** every player of the three daily games, before each run, and every Fragments player after one. **What breaks without it:** the start screens are three sizes, two of them a copy of Today's card inside a frame, so the game's look only starts once Start is pressed.
+
+**Assumptions:** "the other game" is Speed Dial. Only what is drawn changes: how a run starts, is judged and ends is not touched, so no TLA+ model is rechecked; no migration. Fragments' play screen and its motion are another session's (PR 435).
+
+### Acceptance criteria
+1. The three start screens are one card, the same width and height as each other at phone and desktop size.
+2. Each has its game's name drawn in its look (lit on the radio's glass; cut from puzzle pieces; painted on Tilt's blocks), the rules, then Start and How to play, one size, side by side.
+3. Fragments' ending is the same card: the points as pieces on the same blue table over the same cream sheet, then what made them and the rounds, each word in its pieces.
+4. Every text is at 4.5 to 1 in the light and the dark version, and no decoration covers what is read or pressed.
+5. What the screens said they still say, to a screen reader too, but the date, which the start cards and Fragments' ending no longer carry.
+6. Each start screen's name moves once as it opens, and nothing on these screens moves with Reduce motion on.
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| Card at least 580px tall, 500px from 540px of card; 24px corners; changes at 540px and 760px of card | the one size | this ticket's judgement: the height the longest rules (Speed Dial's) and its drawing need at each width; 24px is the radio's corner |
+| Start and How to play 48px tall, 400px across both at most | the buttons | this ticket's judgement |
+| Name blocks 1.9 times a block's size, at 104 and 256 of 360 (`NAME_AT`) | Tilt's drawing | this ticket's judgement: two words' blocks fill the board without touching |
+| 24 flags 40 apart, 28 wide, 32 deep, on a string at 14 sagging 13 over 240 (`FLAG`); the spare blocks' places (`LEFT`, `RIGHT`) | Tilt's drawing | this ticket's judgement |
+| Loose pieces 74 to 94 units, turned up to 30 degrees either way, 20 of room for their knobs (`LYING`) and their places (`LOOSE`) | Fragments' drawing | this ticket's judgement: about a letter piece's size (84), and clear of the heading and the words at both sizes |
+| 4 letters in the name's first row (`ROW`), "rag" yellow | Fragments' drawing | this ticket's judgement: "frag" and "ments" read as the word's halves; "rag" is a word's letters inside a word, the game's rule |
+| The name 2.875rem, 3.5rem and 4.5rem (13.4% of a card narrower than a phone's 343px); the bold line 1.25rem and 1.5rem; the buttons 1.0625rem; the keys' words 3.8% of a narrow card | type (`src/app/font-sizes.test.ts` lists the file) | this ticket's judgement: the name is the drawing's title, as large as its place holds on one line at 320px and up; the buttons' is the kit's main button's |
+| 1.1s after 0.2s, with a small overshoot, from -135 degrees (dial), the scale's low end (needle) and -9 degrees (board); at rest the needle at 56% and the dial at 24 degrees | one move as a start screen opens | this ticket's judgement: Tilt's board takes 0.8s in play, slowed so it is seen from the first paint; -135 is the dial's low end (44c), 56% is under the scale's 100, and 24 its turn there |
+| Dial 84, 124, 150px; loudspeaker 84px tall or 170px wide; glass grid 19px | Speed Dial's drawing | this ticket's judgement: they fill the card at each width |
+| Name row at most 440px, its rows 9% left and 5% right; the ending's points 340 by 148px at most; a round's word 62px tall; scissors 76 and 104px | Fragments' drawing | this ticket's judgement: a word of 12 letters and its points share a 343px line |
+| Scene at most 248px tall; spare blocks 128 by 139px, 5% in | Tilt's drawing | this ticket's judgement: what is left of 500px over the words |
+| A 600 by 60 line in steps of 6 (`FRONT`); 88 to 108 by fours (`FRONT_NUMBERS`) | Speed Dial's drawing | the set's line (`WAVE`) held still; 44c's scale |
+
+### Plan
+1. The shared card (`src/app/start-card.tsx`) and the three drawings (`radio.tsx`, `cut-paper.tsx`, `toy.tsx`) → verify: `npx tsc --noEmit`, `npx eslint src/app e2e`.
+2. Fragments' ending on it (`substrings.tsx`) → verify: `npx playwright test fragments-look e2e/play2`.
+3. The tests hold criteria 1 to 4 (`e2e/today-games.e2e.ts`, "all three one size"; the two look files) → verify: `npx playwright test today-games offbeat-look fragments-look`.
+
+### Evidence (2026-12-27 UTC, the cloud container, local stack)
+- `npx tsc --noEmit`, `npm run lint`: clean. `npm test`: 4046 passed. The browser tests build the app (`next build`) first.
+- `npx playwright test fragments-look offbeat-look today-games how-to-play buttons tilt.e2e e2e/play2 --grep-invert guest`, both sizes: 60 passed, 2 failed, the size check, which read a page before its comments column was in; it now polls: 2 passed.
+- Before the review's fixes, `offbeat.e2e fragments-test-run e2e/clock.e2e look-bands e2e/look.e2e polish controls-and-state calm player-screens paused-note feel first-reads`: passed, but the guest tests, which can't run in the cloud (the bot check's host is blocked); CI runs them.
+- The three cards measured at 23 window widths from 320 to 1920px: the same width and height as each other at every one, and nothing wider than the window.
+- The `reviewer` agent's blocking findings are fixed (the card's height followed the window, not the card, so sizes drifted from 768 to 851px; How to play's text was centred; "Missed" in play had moved; tests for Reduce motion and for Tilt's drawing; the records here and in DECISIONS.md); the rest are in ROADMAP's "Next revision".
+- Pictures: the human's project files, `game-screens/start-screens/`.
+
+### Removes
+`radio.tsx`'s `Bands`; `cut-paper.tsx`'s `Sample`, its `sheet` option and `.leaf`; `toy.tsx`'s `StartBalance`; the band and the big score on Fragments' own screen (`substrings.module.css`, `.big`, `.go`, `.onSheet`); `clock-game.module.css`'s intro and rules; `tilt.module.css`'s and `game.module.css`'s `.start`.
+
+### Source diff
+| Source | Built | Why |
+|---|---|---|
+| The mocks draw no start screen or ending | Each drawn from its game's own parts | The human asked for them after the mocks |
+| M20 answer 83: a start card opens with the band, its name and day | The name drawn in the look, no band and no date | "just looks like the front card"; the date is to show in one place |
+| M20 answers 55 and 57: a result opens with the band and the big score, 30px, popping in | Fragments' ending has the points in pieces, larger, that snap together; Speed Dial's keeps both | "the ending screen of fragments looks too much like the starting card on the front page" |
+| M14 answer 40: How to play under Start, smaller | Beside it, one size | The human's later words on sizes and one line |
+| 44d, criterion 2: the look a slab round a cream card | On a start screen and Fragments' ending the look is the whole card; Speed Dial's and Tilt's results keep the slab | The human asked for the start screens and Fragments' ending only |
+| 44d, criterion 4: the points on a yellow strip, each round's letters on a yellow scrap | The points as pieces, each round's word as pieces with its letters in yellow | "make it look similar to the start page as well" |
