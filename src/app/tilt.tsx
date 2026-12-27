@@ -315,7 +315,7 @@ function Run({ run, onGuess, inFrame, focus, share }: { run: LetterValuesRun; on
   const typed = over ? "" : tryKey(text);
   const step: Step = typed ? "held" : landing !== null ? "landing" : "down";
   const above = typed || (landing ?? "");
-  const guess = above || !last ? { word: above, total: null, running: runningTotal(above, (letter) => known(letter)?.value ?? null) } : { word: tryKey(last.word), total: last.total, running: "" };
+  const guess = above || !last ? { word: above, total: null, running: runningTotal(above, (letter) => known(letter)?.value ?? null, run.guesses) } : { word: tryKey(last.word), total: last.total, running: "" };
   const compared = last && (last.total === target ? "balanced" : last.total < target ? "too low" : "too high");
   const lastSaid = last && `${last.word} weighs ${last.total}, ${compared}.`;
   // What the last miss cost comes before what it told, so the trade is seen as one (28k); nothing earns or costs once the day is over.
