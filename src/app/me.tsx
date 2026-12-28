@@ -3,7 +3,6 @@
 // The Me tab's stats (docs/milestones/M14-14a-3a-me.md; L45): the player's header, totals across games, this month's
 // calendar of days played and a card per game, laid out from round 7's Me boards. The account is
 // in the settings sheet (docs/milestones/M14-14a-3b-settings.md).
-import { ButtonLink } from "./button-link";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Me } from "@/game/me";
 import type { Stats } from "@/game/offbeat";
@@ -16,6 +15,7 @@ import { Collection, useCollection } from "./collection";
 import { FrameArt, framed } from "./frame";
 import kit from "./kit.module.css";
 import { CountUp } from "./count-up";
+import { Cover, OpensArrow } from "./cover";
 import styles from "./me.module.css";
 import { Line, Skeleton } from "./skeleton";
 import { GAME, LETTER_VALUES, SUBSTRINGS, type GameRecord } from "@/platform/game";
@@ -141,13 +141,14 @@ export function StatsCards({
       </section>
       {month && <Calendar month={month} />}
       {/* The game's card, its numbers as chips (mockup 3's "Your <game>" card); plain since 14b-15 (answer 7). */}
-      <section aria-label={GAME.name} className={kit.card}>
+      <section aria-label={GAME.name} className={own ? `${kit.card} ${kit.opens}` : kit.card}>
         <div className={styles.game}>
           {/* The game's emblem in its colour block beside its name (M20 20n-10, answers 115 and 116). */}
           <span className={styles.block} aria-hidden="true">
             <Emblem game={GAME.id} />
           </span>
           <h2>{GAME.name}</h2>
+          {own && <OpensArrow />}
         </div>
         <dl className={styles.stats}>
           <Chip value={me.offbeat.best === null ? "–" : me.offbeat.best.toLocaleString("en-US")} label="best score" />
@@ -155,25 +156,28 @@ export function StatsCards({
         </dl>
         {recent && <PointsChart days={recent} />}
         {own && (
-          <ButtonLink href={GAME.path} transitionTypes={FORWARD}>
+          <Cover href={GAME.path} transitionTypes={FORWARD}>
             Open {GAME.name}
-          </ButtonLink>
+          </Cover>
         )}
       </section>
       {fragments && <LedgerCard game={SUBSTRINGS} colour={styles.plum} numbers={fragments} />}
       {tilt && <LedgerCard game={LETTER_VALUES} colour={styles.teal} numbers={tilt} />}
       {/* Live matches: only once there are any, and never on a stranger's profile (docs/milestones/M33-33f-friends-in-live.md). */}
       {live && live.played > 0 && (
-        <section aria-label="Live games" className={kit.card}>
-          <h2>Live games</h2>
+        <section aria-label="Live games" className={own ? `${kit.card} ${kit.opens}` : kit.card}>
+          <div className={styles.game}>
+            <h2>Live games</h2>
+            {own && <OpensArrow />}
+          </div>
           <dl className={styles.stats}>
             <Chip value={live.played.toLocaleString("en-US")} label="played" />
             <Chip value={live.won.toLocaleString("en-US")} label="won" />
           </dl>
           {own && (
-            <ButtonLink href="/live" transitionTypes={FORWARD}>
-              Live games
-            </ButtonLink>
+            <Cover href="/live" transitionTypes={FORWARD}>
+              Open Live games
+            </Cover>
           )}
         </section>
       )}
@@ -184,21 +188,22 @@ export function StatsCards({
 // A game's card whose numbers come from its ledger rows: Fragments' and Tilt's.
 function LedgerCard({ game, colour, numbers }: { game: GameRecord; colour: string; numbers: Me["fragments"] }) {
   return (
-    <section aria-label={game.name} className={kit.card}>
+    <section aria-label={game.name} className={`${kit.card} ${kit.opens}`}>
       <div className={styles.game}>
         <span className={`${styles.block} ${colour}`} aria-hidden="true">
           <Emblem game={game.id} />
         </span>
         <h2>{game.name}</h2>
+        <OpensArrow />
       </div>
       <dl className={styles.stats}>
         <Chip value={numbers.best === null ? "–" : numbers.best.toLocaleString("en-US")} label="best score" />
         <Chip value={numbers.average === null ? "–" : numbers.average.toFixed(1)} label="average" />
         <Chip value={String(numbers.daysPlayed)} label={numbers.daysPlayed === 1 ? "day played" : "days played"} />
       </dl>
-      <ButtonLink href={game.path} transitionTypes={FORWARD}>
+      <Cover href={game.path} transitionTypes={FORWARD}>
         Open {game.name}
-      </ButtonLink>
+      </Cover>
     </section>
   );
 }

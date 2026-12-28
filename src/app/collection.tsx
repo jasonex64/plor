@@ -10,7 +10,7 @@ import { FRAME_PRICES } from "@/config/tunables";
 import { FRAMES, SPECIAL_FRAMES, type FrameId } from "@/dabloons/frames";
 import type { Shop } from "@/dabloons/shop";
 import { api, lastRead } from "@/lib/api-client";
-import { ButtonLink } from "./button-link";
+import { Cover, OpensArrow } from "./cover";
 import kit from "./kit.module.css";
 import { errorText } from "./messages";
 import { FrameChip, FrameLook } from "./frame-chips";
@@ -52,9 +52,15 @@ export function Collection({ name, onWorn, shop, setShop, error, setError }: { n
   const owned = shop
     ? FRAMES.filter((f) => shop.owned.includes(f.id)).toSorted((a, b) => place(a.id) - place(b.id) || FRAME_PRICES[b.tier] - FRAME_PRICES[a.tier])
     : [];
+  // With no frame yet the card is the way to a first one; after it, the dabloons at the top of every page lead to the shop.
+  const toShop = shop !== null && owned.length === 0;
   return (
-    <section id="collection" aria-label="Collection" className={kit.card}>
-      <h2>Collection</h2>
+    <section id="collection" aria-label="Collection" className={toShop ? `${kit.card} ${kit.opens}` : kit.card}>
+      <div className={kit.head}>
+        <h2>Collection</h2>
+        {toShop && <OpensArrow />}
+      </div>
+      {toShop && <Cover href="/shop">Collection: open the shop</Cover>}
       {error && <p role="alert">{error}</p>}
       {!shop && !error && (
         <Skeleton label="Loading your collection">
@@ -63,7 +69,7 @@ export function Collection({ name, onWorn, shop, setShop, error, setError }: { n
       )}
       {shop && (
         <p className={styles.note}>
-          {owned.length === 0 ? "No frames yet. A frame goes round your row on every leaderboard." : `${owned.length} of ${FRAMES.length} frames`}
+          {owned.length === 0 ? "No frames yet. A frame from the shop goes round your row on every leaderboard." : `${owned.length} of ${FRAMES.length} frames`}
         </p>
       )}
       {owned.length > 0 && (
@@ -91,7 +97,6 @@ export function Collection({ name, onWorn, shop, setShop, error, setError }: { n
           ))}
         </ul>
       )}
-      <ButtonLink href="/shop">Shop</ButtonLink>
       <FramePreview frame={look} name={name} onClose={() => setLook(null)} />
     </section>
   );

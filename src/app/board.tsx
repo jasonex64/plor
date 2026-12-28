@@ -16,7 +16,7 @@ import { PlayedIcons } from "./game-icons";
 import kit from "./kit.module.css";
 import { LiveStatus } from "./live-status";
 import { errorText } from "./messages";
-import { PlayerLink } from "./player-link";
+import { PlayerCover, PlayerLink } from "./player-link";
 import { Line, Skeleton } from "./skeleton";
 
 // betterWithFriends: the words for a player with no friends, on the Friends tab, above Find a player; off on Today,
@@ -65,10 +65,11 @@ export function Board({ betterWithFriends }: { betterWithFriends: boolean }) {
       {board && board.friends.length > 0 && (
         <ul className={kit.rows}>
           {board.friends.map((f) => (
-            <li key={f.username} className={`${kit.row} ${kit.board} ${styles.friend}`}>
+            <li key={f.username} className={`${kit.row} ${kit.opens} ${kit.board} ${styles.friend}`}>
               <PlayerLink name={f.name} username={f.username}>
                 <PlayedIcons played={f.played} of={board.games} />
               </PlayerLink>
+              <PlayerCover username={f.username} />
             </li>
           ))}
         </ul>

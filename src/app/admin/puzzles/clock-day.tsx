@@ -14,6 +14,7 @@ import { api } from "@/lib/api-client";
 import { GAME } from "@/platform/game";
 import admin from "../admin.module.css";
 import { Icon } from "../icons";
+import { CoverButton, OpensArrow } from "../../cover";
 import { Dropdown } from "../../dropdown";
 import kit from "../../kit.module.css";
 import type { ClockDraftDay } from "./drafts";
@@ -172,29 +173,30 @@ function Rows({
             {i + 1}
           </span>
           <div className={styles.clockQuestion}>
-            <span className={admin.strong}>{q.prompt}</span>
-            {unseen?.includes(q.category) && (
-              <>
-                {" "}
-                <span className={`${kit.chip} ${admin.decide}`}>List not approved</span>
-              </>
-            )}
-            <p className={`${admin.muted} ${styles.counts}`}>
-              {q.common} common, {q.uncommon} uncommon, {q.rare} rare
-            </p>
-            <ul className={styles.examples} aria-label="Rare examples">
-              {q.examples.map((name) => (
-                <li key={name} className={kit.chip}>
-                  {name}
-                </li>
-              ))}
-            </ul>
-            <div className={styles.changes}>
-              <button type="button" className={admin.button} onClick={() => onList(q.category)}>
-                <Icon name="lists" /> Open list<span className="sr-only"> of question {i + 1}</span>
-              </button>
-              {actions?.(q, i)}
+            <div className={`${styles.toList} ${kit.opens}`}>
+              <CoverButton onClick={() => onList(q.category)}>{`Open list of question ${i + 1}`}</CoverButton>
+              <div>
+                <span className={admin.strong}>{q.prompt}</span>
+                {unseen?.includes(q.category) && (
+                  <>
+                    {" "}
+                    <span className={`${kit.chip} ${admin.decide}`}>List not approved</span>
+                  </>
+                )}
+                <p className={`${admin.muted} ${styles.counts}`}>
+                  {q.common} common, {q.uncommon} uncommon, {q.rare} rare
+                </p>
+                <ul className={styles.examples} aria-label="Rare examples">
+                  {q.examples.map((name) => (
+                    <li key={name} className={kit.chip}>
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <OpensArrow />
             </div>
+            {actions && <div className={styles.changes}>{actions(q, i)}</div>}
             {below?.(i)}
           </div>
         </li>
