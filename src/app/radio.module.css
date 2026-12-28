@@ -376,7 +376,7 @@
   color: var(--radio-dark);
 }
 
-/* A band's head (44h): its stars, its name over the tier it holds, and at its right what it has paid. */
+/* A band's head (44i): its stars, its name over the tier it holds, and at its right what it has paid. */
 .band p {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -703,6 +703,13 @@
 .small .frontDial {
   width: 64px;
   height: 64px;
+}
+
+/* On a card the width of a tablet, the signed-out front page's (44h), the line would grow the glass past the stage. */
+@container (min-width: 540px) {
+  .small .frontLine {
+    max-height: 40px;
+  }
 }
 
 /* On the narrowest phones every other number, as six don't fit. */

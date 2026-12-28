@@ -57,7 +57,7 @@ div.play {
   outline-color: var(--radio-ink);
 }
 
-/* The top row (44h): one strip of the set's dark glass across the card, with the question's place at its left, the three
+/* The top row (44i): one strip of the set's dark glass across the card, with the question's place at its left, the three
    signal lamps, and the points at its right in the look's font, all in the glow. */
 .head {
   box-sizing: border-box;
@@ -90,7 +90,7 @@ div.play {
   white-space: nowrap;
 }
 
-/* The question with the clock's dial at its right (44h): in the look's font and the card's ink, from the card's left
+/* The question with the clock's dial at its right (44i): in the look's font and the card's ink, from the card's left
    edge, where the box under it starts. */
 .ask {
   display: grid;

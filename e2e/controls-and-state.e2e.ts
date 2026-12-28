@@ -221,7 +221,7 @@ test("from 1200px the game screen's feed column is there from the first paint, n
   expect(await page.evaluate(() => (window as unknown as { gone: number }).gone)).toBe(0);
 });
 
-// Speed Dial's clock is a dial beside the prompt (src/app/clock-dial.tsx; docs/milestones/M44-bigger-game-screens.md, 44h).
+// Speed Dial's clock is a dial beside the prompt (src/app/clock-dial.tsx; docs/milestones/M44-bigger-game-screens.md, 44i).
 // The timer's text is the number and the words screen readers hear; the face is for the eye. The number stands in the
 // middle of a dial of one size, so neither the dial nor the prompt moves when the count loses a digit.
 test("the countdown losing a digit doesn't move its dial or the prompt, and the hand runs down with it", { tag: "@visual" }, async ({ page }) => {

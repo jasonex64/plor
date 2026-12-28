@@ -196,6 +196,14 @@
   height: 48px;
 }
 
+/* A wider card, the signed-out front page's on a tablet (44h), has the start screen's flags, which reach its edges. */
+@container (min-width: 640px) {
+  .small .flags {
+    width: 960px;
+    height: 72px;
+  }
+}
+
 .room.small .scene {
   height: 154px;
   margin-bottom: 8px;
@@ -291,7 +299,7 @@
 
 /* While it waits (28h): now and then the bird glances left at the ball, which rolls a little, then right, and blinks; most of
    the time all is still. Not while a word is typed or lands, when the bird watches that, and not with Reduce motion on. Not
-   on the game's card on Today, which is always on show (44g). */
+   on the game's card on Today and the signed-out front page, which is always on show (44g). */
 @media (prefers-reduced-motion: no-preference) {
   .scene .gaze {
     animation: glance 11s ease-in-out infinite;

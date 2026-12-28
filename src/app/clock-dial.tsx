@@ -1,6 +1,6 @@
 "use client";
 
-// Speed Dial's clock as a gauge of the radio's (docs/milestones/M44-bigger-game-screens.md, 44h; the human, 2026-12-27:
+// Speed Dial's clock as a gauge of the radio's (docs/milestones/M44-bigger-game-screens.md, 44i; the human, 2026-12-27:
 // "the timer is just a plain number rn maybe it can be displayed as a dial"): a face of the set's dark glass in a brass
 // rim, marked from 0 to 180 seconds, the seconds left in its middle, and round its edge a lit line and a hand that run
 // down with them and swing back up when an answer adds time. The number is the main sign of time and what screen
@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useCountdown } from "./countdown";
 import styles from "./clock-dial.module.css";
 
-// The face, in the drawing's own units (docs/milestones/M44-bigger-game-screens.md, 44h, Numbers): how many seconds it is
+// The face, in the drawing's own units (docs/milestones/M44-bigger-game-screens.md, 44i, Numbers): how many seconds it is
 // marked for, more than which the hand waits at its end; the last seconds, marked red; a mark every ten seconds, long
 // and numbered every sixty; its turn, 270 degrees with the gap at the bottom, as the tuning dial's; and its radii.
 const FACE = { size: 200, seconds: 180, low: 20, mark: 10, numbered: 60, sweep: 270, line: 84, marks: 74, short: 69, long: 65, numbers: 57 };
@@ -51,7 +51,7 @@ export function ClockDial({ msLeft, onTimeUp }: { msLeft: number; onTimeUp: () =
             </text>
           );
         })}
-        <path data-clock="hand" className={styles.hand} d={`M${MID} 8L${MID + 6} 30H${MID - 6}Z`} style={{ rotate: `${turn(left / 1000)}deg` }} /* its tip 8 from the edge: docs/milestones/M44-bigger-game-screens.md, 44h, Numbers */ />
+        <path data-clock="hand" className={styles.hand} d={`M${MID} 8L${MID + 6} 30H${MID - 6}Z`} style={{ rotate: `${turn(left / 1000)}deg` }} /* its tip 8 from the edge: docs/milestones/M44-bigger-game-screens.md, 44i, Numbers */ />
       </svg>
       <div className={styles.count}>
         <p role="timer">

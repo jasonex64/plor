@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye"). 44g (Today's cards drawn all over in their games' looks, and the game icons drawn again) is done (PR 446, merged on the human's "good to merge", 2026-12-27). 44h (Speed Dial's bands say they sort answers by rarity, and its clock is a dial) is done (PR 445, merged on the human's "good to merge", 2026-12-27, once its checks passed).
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye"). 44g (Today's cards drawn all over in their games' looks, and the game icons drawn again) is done (PR 446, merged on the human's "good to merge", 2026-12-27). 44h (the signed-out front page's tiles in the looks too) is done, in its own PR, merged once its checks pass on the human's "automerge it after". 44i (Speed Dial's bands say they sort answers by rarity, and its clock is a dial) is done (PR 445, merged on the human's "good to merge", 2026-12-27, once its checks passed).
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -392,7 +392,47 @@ The human, 2026-12-27: "lastly the cards on the carousel should be the themed on
 | M20 answer 115: on Me the emblem stands in a block of the game's colour with an ink edge | The emblem alone, at the same 2.5rem | It brings its own ground |
 | The human, 2026-12-25: the arrows large and on the card | Still, but beside Play in place of the card's middle, and white in every theme | At the middle they stood on the drawing's edge |
 
-## 44h, Speed Dial's bands say what they sort, and its clock is a dial
+## 44h, the signed-out front page's tiles in their looks
+The human, 2026-12-27, of 44g and its offer to do the same here: "good to merge, and theme the logged out front page and automerge it after".
+
+- Used by: everyone who opens Plor without an account, and every signed-out player.
+- Breaks without it: the first page a visitor sees shows the games as flat tiles in looks they no longer have.
+
+**Assumptions.** "Theme the logged out front page" is its three game tiles, which is what the offer named; the headline, the board and the live rows stay.
+
+### Acceptance criteria
+1. Each tile is its game's card as Today draws it, with its one line, Play and How to play; the day stays on the page once (`e2e/guest-play.e2e.ts`, "the signed-out front page is the logo ...").
+2. Every text on it is at 4.5 to 1, one Play is raised, every Play is as wide, and a press on the drawing goes where Play does (the same test).
+3. The three are one size at every width (`e2e/today-games.e2e.ts`, "signed out, the front page's three tiles ...").
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| Play 120px wide at least, 10px from How to play | the buttons | this ticket's judgement: both fit on one line at 320px |
+| Play's fill under 10% black | under the pointer | this ticket's judgement |
+| The radio's line 40px tall at most from 540px of card | Speed Dial's drawing | this ticket's judgement: at 60px (44f) a tablet's wide tile grew the glass past the 176px stage |
+| Flags 960 by 72px from 640px of card | Tilt's drawing | 44f's size; the smaller string ends before a wide tile's edges |
+
+### Plan
+1. The tiles (`front-page.tsx`, `banner.tsx`'s `Banner`) → verify: `npx tsc --noEmit`, `npx playwright test guest-play --grep "front page is the logo"`.
+2. Wide tiles (`radio.module.css`, `toy.module.css`) → verify: a picture at 820px.
+
+### Evidence (2026-12-28 UTC, the cloud container, local stack)
+- `npx tsc --noEmit`, `npx eslint src e2e`: clean.
+- `npx playwright test` over the files that open the signed-out front page or draw these cards (`guest-play covers look-cards today-games text-size paused-note offbeat-look first-reads logo`, their tests on them), both sizes, on the built app: 25 passed, the front page's own among them; 3 failed at Start, which needs Cloudflare's bot check, blocked in the cloud. CI runs those.
+- The `reviewer` agent's blocking findings are fixed: How to play's panel took the buttons' no-wrap and margin, Tilt's colour was left with no use, and stacked tiles could differ in height. A test now opens the panel on a tile, and Tilt's tile is checked with the others.
+- Looked at 320, 390, 820, 940 and 1280px, light, and 390 and 1280px dark. Pictures: the human's project files, `front-page/themed/`.
+
+### Removes
+`src/app/front-art.tsx`; the tiles' own colours, heading, picture and button styles (`front-page.module.css`, `.tile`, `.head`, `.art`, `.foot`, `.main`); Tilt's colour, which only its tile still used (`--tilt`, `--on-tilt`, the kit's `.tilt`, `gameColour`'s line and its test in `colors.test.ts`).
+
+### Source diff
+| Source | Built | Why |
+|---|---|---|
+| M27 27b, the human, 2026-12-24: "the color should kind of be the entire tile", with a picture in white and yellow | The look is the entire tile | "theme the logged out front page" |
+| M20 answer 100: the emblem before the name on a tile | None | The name is the drawing, as on Today |
+
+## 44i, Speed Dial's bands say what they sort, and its clock is a dial
 **Status:** done (PR 445, merged on the human's "good to merge", 2026-12-27, once its checks passed).
 
 **Source:** the human, 2026-12-27: "for speed dial, the channels need to be a bit more informative rn its mostly just flavor like it should be clear that its for diff rarities (of course u can still have flavor, doesnt ahve to be just like rare uncommon common) but at least make it obvious that its to categorize it, make it just a little more informative and stll playful. for speed dial when playing the game, on the left side like its a bit plain like the timer is just a plain number rn maybe it can be displayed as a dial and the overall layout like the 3/3 question looks just not polished." Their standing words: on the MHz, "it should be like a HZ range for each of the tiers (just for flavor)" (2026-12-25); on rarity, "different color symbols, not just text" (2026-12-25). WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md). No mock drew these, so the shapes and the three names are this ticket's judgement, shown to the human in pictures before a merge.

@@ -198,7 +198,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
     expect(set.y).toBeGreaterThanOrEqual(card.y + card.height);
     expect(set.width).toBe(card.width);
   }
-  // The clock is a dial beside the question, the seconds in its middle (44h; the human, 2026-12-27: "maybe it can be
+  // The clock is a dial beside the question, the seconds in its middle (44i; the human, 2026-12-27: "maybe it can be
   // displayed as a dial"); with more on it than its face is marked for, the hand waits at the end.
   const dial = (await look(page).locator('[data-clock="dial"]').boundingBox())!;
   const asks = (await question.boundingBox())!;
@@ -286,7 +286,7 @@ test("Speed Dial's start card, play screen and result wear the radio, light and 
   await expectUncovered(look(page), kept(page, "Name an animal", 145, "6 answers", "Next question"), "data-radio");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
-  // A band says in words what it holds, has a star more the rarer it is, and adds up what its answers paid (44h; the
+  // A band says in words what it holds, has a star more the rarer it is, and adds up what its answers paid (44i; the
   // human, 2026-12-27: "make it obvious that its to categorize it").
   expect(await heads(page)).toEqual(["Overplayed Common answers +20", "Underrated Uncommon answers +75", "Unheard Of Rare answers +50"]);
   expect(await stars(page, '[data-radio="set"] li[data-tier]:not([data-radio])')).toEqual([1, 2, 3]);
