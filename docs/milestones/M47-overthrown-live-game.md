@@ -1,6 +1,6 @@
 # M47 — Overthrown, the boss battle live game (working name)
 
-**Status:** in review: 47a, the rules and a playable mock, now its fourteenth version: hits, blocks, low health, healing, upgrades and buttons have effects picked from the human's pictures. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
+**Status:** in review: 47a, the rules and a playable mock, now its fifteenth version: banners show the king in big, as a showdown, and the sign and the banners tell one thing at a time. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
 
 ## Goal
 3 to 16 friends in a live room fight over one throne: the king hides an answer to a question, and everyone else throws answers at it to take the crown.
@@ -84,6 +84,8 @@ After the eleventh version (2026-12-27):
 **After the twelfth version (2026-12-27):** "when the game starts, the yellow on yellow for the screen with "all hail the king" is too much yellow, same with the "throw now, no hints" like the color picking needs refinement. saved answers when transitioning to the throw phase should behave the exact same and look the exact same as the ones written after the king picks but rn it behaves differently"
 
 **After the thirteenth version (2026-12-28), with ten pictures of small game effects (hits, critical hits, shields, low health, healing, power-ups, buttons):** "these r just ideas but just go off of these"
+
+**After the fourteenth version (2026-12-28), with a picture of the sign saying "The answer" over the king's face and the answer:** "when doing the banner for the king it should feature the profile in big and be a bigger banner kind of like he's initiating a showdown. also the king kiving the hint kinda covers the text at the top idk if its intentional. also some of the animations, mostly the text at the top flipping banner/showing needs some more polish. like for example instead of  this screen, u can have it be like the answer is... and then transition to just the answer so u dont always have to show both pieces of info there. and again theres more spots where it could be changed like that where u can just transition into more info"
 
 ## Source
 - No outside source: the rules are the human's words above and Claude's design from them, tested in made-up matches (Evidence).
@@ -187,8 +189,10 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 9. The twelfth version's words and hammer → verify: every sentence on screen checked against `rules.js` by a reviewer who didn't write it; whole matches by clicks at phone and desktop size with no page error; the old names gone from `page.js` (`grep`).
 10. The thirteenth version's saved words and banner colors → verify: the words on the strip read the same before and after the king's answer is in, at three screen sizes; pictures of the banners.
 11. The fourteenth version's effects → verify: pictures of each one mid-way at phone size; whole matches by clicks with no page error; `T`, the approved lengths of the throwing, unchanged (`git diff`).
+12. The fifteenth version's banners and steps → verify: pictures of each banner and of the sign halfway through turning, with 8 and 14 players on a computer and phones; whole matches to the final scores by clicks with no page error; `T` unchanged.
 
 ## Removes
+- With the fifteenth version: the bubble a king said their clue in, the title over the answer, and the winner's row above the final scores.
 - With the fourteenth version: the health bar's plain slide.
 - With the thirteenth version: the separate lists for saved ideas (`jotted`), their paper note look in the throwing, and the "won't fit" message.
 
@@ -208,6 +212,14 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 | "make 20 so that ppl have a few more options" | 25 mascots, and no separate king drawing: a king wears a tilted crown | the human picked the 25 on 2026-12-26 ("lck it there") and said "a tilted crown on their profile is enough" |
 
 ## Evidence
+47a, the fifteenth version, 2026-12-28 (the page only):
+- Every banner about a king has their face in big with the crown on, sliding in from the side. "Throw now" puts the king on one side and the whole crowd on the other. A fallen king topples over and goes grey. Two kings stand on either side of the words.
+- A banner says one thing, then the next takes its place: "The king has fallen!", then who guessed it; "The gamble...", then how it went; "The clue was...", then "True!" or "A lie!".
+- The sign: "The answer is...", then only the king and the answer, a letter at a time. A new rule shows its name, then what it does. "Thrown by...", then who. "The winner is...", then the winner, then the scores.
+- The king's clue in a tall tale is said on a banner in the middle, so nothing covers the sign any more.
+- The sign turns over with its old words still on it, where the words used to change before it moved. New bounties drop from it one by one, and score rows come in one after another.
+- Pictures at 1280 × 720 and 390 × 844 with 8 players, 360 × 640 and 1280 × 720 with 14. Matches played to the final scores at 1280 × 720 and 390 × 844, one with reduced motion: no page error, nothing scrolls sideways. `T` is unchanged. `npx vitest run docs/research/mocks/47a`: 58 passed; eslint clean.
+
 47a, the fourteenth version, 2026-12-28 (the page only; lengths and names in the table `F` in `page.js`):
 - Health bar: the lost bit stays pale and drains, the number counts, a star marks the new end, a hard hit pops the bar.
 - A word worth more: a sword cut, a ring, and the king tips back and wobbles. A right guess: focus lines, six stars, orange and mint copies. The word that empties the bar cracks the screen. In the last round a big hit shows the plain number, then ×2, then the doubled one.
@@ -288,6 +300,11 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 - Not checked: real people, a real phone, and movement beyond still frames.
 
 ## Review
+The fifteenth version, two blocking findings in the page, both fixed:
+  1. While the sign turned from a rule to the question, the page measured its old side, so the thrones could end up too high. It now measures only the live side.
+  2. The big faces had no name for a screen reader.
+- Fixed too: a banner with twelve faces reached over the bounties, and a tie of three showed only two of them.
+
 The fourteenth version, two blocking findings, both fixed:
   1. Scores never counted up, because the stage was drawn a second time at once. A count now goes on from the number on screen.
   2. The red edges still beat with reduced motion on. The rule now covers them.
