@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye"). 44g (Today's cards drawn all over in their games' looks, and the game icons drawn again) is done (PR 446, merged on the human's "good to merge", 2026-12-27). 44h (the signed-out front page's tiles in the looks too) is done, in its own PR, merged once its checks pass on the human's "automerge it after".
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye"). 44g (Today's cards drawn all over in their games' looks, and the game icons drawn again) is done (PR 446, merged on the human's "good to merge", 2026-12-27). 44h (the signed-out front page's tiles in the looks too) is done, in its own PR, merged once its checks pass on the human's "automerge it after". 44i (Speed Dial's bands say they sort answers by rarity, and its clock is a dial) is done (PR 445, merged on the human's "good to merge", 2026-12-27, once its checks passed).
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -431,3 +431,51 @@ The human, 2026-12-27, of 44g and its offer to do the same here: "good to merge,
 |---|---|---|
 | M27 27b, the human, 2026-12-24: "the color should kind of be the entire tile", with a picture in white and yellow | The look is the entire tile | "theme the logged out front page" |
 | M20 answer 100: the emblem before the name on a tile | None | The name is the drawing, as on Today |
+
+## 44i, Speed Dial's bands say what they sort, and its clock is a dial
+**Status:** done (PR 445, merged on the human's "good to merge", 2026-12-27, once its checks passed).
+
+**Source:** the human, 2026-12-27: "for speed dial, the channels need to be a bit more informative rn its mostly just flavor like it should be clear that its for diff rarities (of course u can still have flavor, doesnt ahve to be just like rare uncommon common) but at least make it obvious that its to categorize it, make it just a little more informative and stll playful. for speed dial when playing the game, on the left side like its a bit plain like the timer is just a plain number rn maybe it can be displayed as a dial and the overall layout like the 3/3 question looks just not polished." Their standing words: on the MHz, "it should be like a HZ range for each of the tiers (just for flavor)" (2026-12-25); on rarity, "different color symbols, not just text" (2026-12-25). WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md). No mock drew these, so the shapes and the three names are this ticket's judgement, shown to the human in pictures before a merge.
+
+**Who uses this / what breaks without it:** every Speed Dial player. Without it a new player reads Top 40, B-Sides and Pirate Radio and can't tell that they sort answers by how rare they are.
+
+**Assumptions:** only what is drawn changes: how a run starts, is judged, timed and ends is not touched, so no TLA+ model is rechecked; no migration. The tiers' points stay out of the screen's code (M23 23d, Numbers): a band adds up what its own answers paid, as the server sent it.
+
+### Acceptance criteria
+1. Each band says in words which answers it holds, has one, two or three stars by its tier, and shows what its answers paid on the question in play; the start card's three keys carry the same stars, names and tiers.
+2. The MHz stay, for flavour: the bands' edges are numbered under the scale and each answer keeps its own.
+3. The clock is a dial beside the question with the seconds in its middle; its hand runs down with them, goes up when an answer adds time, and waits at its end with more than 180 seconds; the last 20 are marked red.
+4. The question's place, the lamps and the points are one strip; nothing moves when the clock loses a digit.
+5. The timer still reads "NN seconds left" to a screen reader; every text is at 4.5 to 1 in both versions; nothing moves with Reduce motion on; at 1280 × 720 the screen needs no scroll.
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| 0 to 180 seconds over 270 degrees; a mark every 10, a number every 60 | the dial's face | 180 is the clock's start (`private.clock_start_ms`; the human, 2026-12-25: "I would say 3 minutes"), used only to draw: more time waits at the end; 270 is the tuning dial's (44c); the marks are this ticket's judgement |
+| The last 20 seconds red | the dial | this ticket's judgement: a mark of the face wide enough to be seen coming; the plain bar's 5 was mock D's for a 20-second round |
+| 200 units across, line at 84, marks 74 to 69 or 65, numbers at 57, the hand 22 long from 8 in | the dial's drawing | this ticket's judgement |
+| 190px in two columns; 132px, or 38% of a narrower card, on a phone; no numbers on the face under 170px | the dial's size | this ticket's judgement: the box stays above a phone's keyboard, and no number is under 11px |
+| A 9-unit line, a hand 12 wide, a 4px rim, the number 26% and its words 7% of the dial's width (11px at least), the words 13% up from its foot | the dial's drawing | this ticket's judgement: the rim is the set's (44c) |
+| 1s even, 0.5s with a spring when time is added | the hand | the number's own second; the set's dial's spring (44c) |
+| Stars 14px on a 60 by 32px label | the bands | this ticket's judgement |
+
+### Plan
+1. The bands and the start card's keys (`radio.tsx`, `radio.module.css`) → verify: `npx playwright test offbeat-look` (criteria 1, 2, 5).
+2. The dial (`clock-dial.tsx`, `clock-dial.module.css`) and the card's layout (`clock-game.tsx`, `clock-game.module.css`) → verify: `npx playwright test offbeat-look controls-and-state e2e/clock.e2e` (criteria 3 to 5).
+
+### Removes
+The names Top 40, B-Sides and Pirate Radio and the MHz in the bands' heads; Speed Dial's use of the shared `Countdown` and its styles (`clock-game.module.css`, `.clock`); the pill round the points; the count's own row (`.last`).
+
+### Evidence (2026-12-27, the cloud container, local stack)
+- `npx tsc --noEmit`, `npx eslint src/app e2e`: clean. `npm test`: 4046 passed.
+- `npx playwright test offbeat-look e2e/clock.e2e controls-and-state --grep-invert guest`, both sizes: 30 passed, 3 failed: `offbeat-look` twice, which looked for the card one level too low in the page and then read the dial's number against the card, not its glass (now its CSS background), and "many answers" once, a reply cut off by the test's own reload. Run again after the fixes: all passed (criteria 1 to 5).
+- `text-size screen-readers feel how-to-play buttons player-screens paused-note e2e/play.e2e e2e/play2 calm --grep-invert guest`: 58 passed. The guest tests need the bot check's host, blocked in the cloud; CI runs them.
+- The `reviewer` agent's blocking findings are fixed (a race in the new dial test, the unused `--radio-pen`, this section, numbers and DESIGN.md cites).
+- Pictures: the human's project files, `game-screens/speed-dial-44g/`.
+
+### Source diff
+| Source | Built | Why |
+|---|---|---|
+| The mock's clock is a number and a bar (setup C) | A dial | The human, 2026-12-27 |
+| The mock's names, Top 40, B-Sides and Pirate Radio | Overplayed, Underrated, Unheard Of | The human, 2026-12-27: each name now says how often its answers are given |
+| 44c: the question centred over the clock | At the card's left, the dial at its right | The two are one row, and the box stays higher on a phone |

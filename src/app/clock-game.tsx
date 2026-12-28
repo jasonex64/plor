@@ -18,7 +18,7 @@ import { GAME } from "@/platform/game";
 import { albumStep, type AlbumStep } from "./album-step";
 import { GuestPeek } from "./guest-peek";
 import { BigScore, Facts, PageBanner, pointsText, ResetCountdown } from "./banner";
-import { Countdown } from "./countdown-bar";
+import { ClockDial } from "./clock-dial";
 import { answersText, addedText, TIER_WORD } from "./clock-text";
 import { CLOCK_STEPS } from "./how-to-play";
 import { PlayFrame } from "./play-frame";
@@ -203,9 +203,9 @@ export function ClockGame({
   );
 }
 
-// The full-screen play: on the card the question's place, the signal lamps and the running points, the prompt, the clock,
-// one input in one place, the last thing typed's outcome with the count of this question's answers beside it, and Next or
-// Finish; beside the card the radio's set, where each answer of this question is listed as a station on its tier's band.
+// The full-screen play: on the card a strip with the question's place, the signal lamps and the running points, the prompt
+// with the clock's dial beside it, one input in one place with the count of this question's answers over it, the last
+// thing typed's outcome, and Next or Finish; beside the card the radio's set, where each answer of this question is listed as a station on its tier's band.
 function Play({
   run,
   step,
@@ -271,18 +271,19 @@ function Play({
     <div className={`${kit.card} ${kit.soft} ${styles.play} ${CHANNEL}`} data-channel={question.index % CHANNELS}>
       <div className={styles.cols}>
         <div className={styles.panel}>
+          {/* The set's own display: the question's place, the signal lamps and the points on one strip of its glass. */}
           <p className={`${kit.head} ${styles.head}`}>
-            <span className={`${kit.chip} ${kit.dark} ${styles.place}`}>
+            <span className={styles.place}>
               Question {question.index + 1} of {run.total}
             </span>
             <Lamps step={step} />
-            <span className={`${kit.chip} ${styles.points}`}>{pointsText(run.points)}</span>
+            <span className={styles.points}>{pointsText(run.points)}</span>
           </p>
-          <h2 className={`${game.prompt} ${styles.question}`}>{question.prompt}</h2>
-          {/* Keyed by each state the server sent, so the count restarts from that state's own time left; at zero the server is
-              asked again and decides (the same as the other games'). */}
-          <div className={styles.clock}>
-            <Countdown key={`${question.index}:${run.msLeft}`} msLeft={run.msLeft!} onTimeUp={onTimeUp} />
+          <div className={styles.ask}>
+            <h2 className={`${game.prompt} ${styles.question}`}>{question.prompt}</h2>
+            {/* The count restarts from each time left the server sends; at zero the server is asked again and decides (the
+                same as the other games'). */}
+            <ClockDial msLeft={run.msLeft!} onTimeUp={onTimeUp} />
           </div>
           <form onSubmit={submit} className={styles.entry}>
             <label>
@@ -301,14 +302,12 @@ function Play({
                 }}
               />
             </label>
+            <span className={styles.count}>{answersText(given.length)}</span>
           </form>
-          <div className={styles.last}>
-            {/* Always on the page, its text put in: a polite live region, so each outcome is announced. */}
-            <p role="status" aria-label="Last answer" className={styles.outcome}>
-              {unsent.length > 0 ? <span className={styles.unsent}>Not sent: {unsent.join(", ")}. Press Enter to try again.</span> : <Said outcome={outcome} />}
-            </p>
-            <span className={`${kit.chip} ${styles.count}`}>{answersText(given.length)}</span>
-          </div>
+          {/* Always on the page, its text put in: a polite live region, so each outcome is announced. */}
+          <p role="status" aria-label="Last answer" className={styles.outcome}>
+            {unsent.length > 0 ? <span className={styles.unsent}>Not sent: {unsent.join(", ")}. Press Enter to try again.</span> : <Said outcome={outcome} />}
+          </p>
           {/* Said on the screen itself, where the button is, as the rules before the run are skipped (the human, 2026-12-26:
               "they dont know they can swtich qudestions i had a person just do all of the time on one question"). */}
           <p className={styles.hint}>{last ? "Last question. Keep going until the clock runs out." : "Stuck? Move on. The clock comes with you."}</p>
@@ -323,7 +322,7 @@ function Play({
           )}
         </div>
         <RadioSet
-          stations={given.map((a) => ({ id: a.answer.id, name: a.answer.name, tier: a.tier, mhz: station(a.answer.name, a.tier) }))}
+          stations={given.map((a) => ({ id: a.answer.id, name: a.answer.name, tier: a.tier, points: a.points, mhz: station(a.answer.name, a.tier) }))}
           typed={typed}
           beat={beat}
           heard={!outcome ? null : outcome.kind === "accepted" ? outcome.answer.tier : "static"}

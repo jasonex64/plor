@@ -1,0 +1,135 @@
+/* Speed Dial's clock (src/app/clock-dial.tsx; docs/milestones/M44-bigger-game-screens.md, 44i), in the radio's colours
+   (radio.module.css, .look): never in the mock, whose clock was a bar, so its shape is this ticket's judgement in the
+   set's parts. It is as wide as its place on the card, and its number grows with it. */
+.dial {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--radio-glass);
+}
+
+.dial svg {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 4px solid var(--radio-brass);
+  border-radius: 50%;
+}
+
+.track,
+.last,
+.line {
+  fill: none;
+  stroke-width: 9;
+}
+
+.track {
+  stroke: #ffcf8a26;
+}
+
+/* The last seconds are marked in the needle's red under the lit line, and the line turns red in them. */
+.last {
+  stroke: #ff3b1f73;
+}
+
+.line {
+  stroke: var(--radio-amber);
+  stroke-dasharray: 1;
+}
+
+.mark {
+  stroke: #ffcf8a99;
+  stroke-width: 2;
+}
+
+/* The face's numbers are left out where it is too small for them to be read (on a phone). */
+.dial text {
+  display: none;
+  fill: var(--radio-glow);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+@container (min-width: 170px) {
+  .dial text {
+    display: inline;
+  }
+}
+
+.hand {
+  fill: #fff6e0;
+  stroke: var(--radio-glass);
+  stroke-width: 2;
+  transform-origin: 50% 50%;
+}
+
+/* The line and the hand run down without a step between the seconds, and swing up with a little spring, as the set's
+   dial does, when an answer adds time. */
+.line,
+.hand {
+  transition-duration: 1s;
+  transition-timing-function: linear;
+}
+
+.line {
+  transition-property: stroke-dashoffset, stroke;
+}
+
+.hand {
+  transition-property: rotate;
+}
+
+.dial[data-gained="true"] .line,
+.dial[data-gained="true"] .hand {
+  transition-duration: 0.5s;
+  transition-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--radio-glow);
+}
+
+/* The number, in the look's font, in the face's middle, with the words under it in the gap at the bottom. */
+.count p {
+  margin: 0;
+  color: var(--radio-on-wood);
+  font-family: var(--radio-display);
+  font-size: 26cqi;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.count > span {
+  position: absolute;
+  bottom: 13%;
+  font-size: max(0.6875rem, 7cqi);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.dial[data-low="true"] .count p {
+  color: #ff9d87;
+}
+
+.dial[data-low="true"] .line {
+  stroke: var(--radio-needle);
+}
+
+/* Nothing moves for a player who asks for less: the line and the hand step with the number (WCAG 2.2 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .hand {
+    transition: none;
+  }
+}

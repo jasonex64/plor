@@ -66,7 +66,7 @@ async function playRun(page: Page): Promise<void> {
   await expect(chip(page, "1 answer")).toBeVisible();
   // The answers given on this question stay listed, each under its tier (docs/milestones/M44-bigger-game-screens.md,
   // answer 8, which replaces M23's answer 41): the first answer is still on the screen, on the common tier's band, with its made-up frequency after it.
-  await expect(page.getByRole("list", { name: "Top 40", exact: true }).getByRole("listitem")).toHaveText([/^dog[\d.]+$/]);
+  await expect(page.getByRole("list", { name: "Overplayed, common answers", exact: true }).getByRole("listitem")).toHaveText([/^dog[\d.]+$/]);
 
   await say(page, "cat");
   await expect(outcome(page)).toContainText("Uncommon");

@@ -31,13 +31,14 @@ export const PAGE = styles.page;
 
 const TIERS: Tier[] = ["common", "uncommon", "rare"];
 
-// The bands, one a tier, each with its name and its stretch of the scale in MHz, for flavour only (human, 2026-12-25:
-// "it should be like a HZ range for each of the tiers (just for flavor)"; the names and ranges are the mock's,
-// docs/research/mocks/44a/big-screens.html, `BAND`).
-const BANDS: Record<Tier, { name: string; from: number; to: number }> = {
-  common: { name: "Top 40", from: 88, to: 96 },
-  uncommon: { name: "B-Sides", from: 96, to: 104 },
-  rare: { name: "Pirate Radio", from: 104, to: 108 },
+// The bands, one a tier: a name that says how often people give its answers (44i; the human, 2026-12-27: "make it obvious
+// that its to categorize it [...] a little more informative and stll playful"), its stars, more for a rarer tier, and its
+// stretch of the scale in MHz, for flavour only (human, 2026-12-25: "it should be like a HZ range for each of the tiers
+// (just for flavor)"; the ranges are the mock's, docs/research/mocks/44a/big-screens.html, `BAND`).
+const BANDS: Record<Tier, { name: string; stars: number; from: number; to: number }> = {
+  common: { name: "Overplayed", stars: 1, from: 88, to: 96 },
+  uncommon: { name: "Underrated", stars: 2, from: 96, to: 104 },
+  rare: { name: "Unheard Of", stars: 3, from: 104, to: 108 },
 };
 const SCALE = { from: BANDS.common.from, to: BANDS.rare.to };
 
@@ -49,7 +50,7 @@ export function station(name: string, tier: Tier): number {
   return from + tenths / 10;
 }
 
-export type Station = { id: string; name: string; tier: Tier; mhz: number };
+export type Station = { id: string; name: string; tier: Tier; points: number; mhz: number };
 
 // The dial's turn for a spot on the scale: its start hard left, its end hard right, 270 degrees apart; and how far
 // typing rocks it either side of where it stands (docs/research/mocks/44a/big-screens.html, `turnFor` and `rock`, whose
@@ -219,6 +220,14 @@ export function RadioSet({ stations, typed, beat, heard, fresh, retune, presets,
         <Stretches />
         <i data-radio="needle" className={styles.needle} style={{ "--at": at } as CSSProperties} />
       </div>
+      {/* Each band's stretch in MHz, its numbers where it starts and ends (44i: they stood in the bands' heads). */}
+      <p aria-hidden="true" className={styles.edges}>
+        {[SCALE.from, BANDS.uncommon.from, BANDS.rare.from, SCALE.to].map((mhz) => (
+          <span key={mhz} style={{ "--at": along(mhz) } as CSSProperties}>
+            {mhz}
+          </span>
+        ))}
+      </p>
       {/* The presets: a button of the set for each question of the run, holding what the questions before this one and
           this one have scored, in each question's own colours (docs/milestones/M44-bigger-game-screens.md, 44e; the
           human, 2026-12-26: "it keeps a score somewhere of what the previous questions got u score wise and number
@@ -243,28 +252,44 @@ export function RadioSet({ stations, typed, beat, heard, fresh, retune, presets,
         ))}
       </ol>
       <ul aria-label="Your answers" className={styles.bands}>
-        {TIERS.map((tier) => (
-          <li key={tier} className={styles.band} data-tier={tier}>
-            <p>
-              <b>{BANDS[tier].name}</b>
-              <span>
-                {TIER_WORD[tier]} · {BANDS[tier].from} to {BANDS[tier].to} MHz
-              </span>
-            </p>
-            <ul aria-label={BANDS[tier].name}>
-              {listed
-                .filter((s) => s.tier === tier)
-                .map((s) => (
+        {TIERS.map((tier) => {
+          const landed = listed.filter((s) => s.tier === tier);
+          return (
+            <li key={tier} className={styles.band} data-tier={tier}>
+              <p>
+                <Stars tier={tier} />
+                <b>{BANDS[tier].name}</b>
+                <span>{TIER_WORD[tier]} answers</span>
+                {/* What the band has paid on this question. */}
+                {landed.length > 0 && <strong>+{landed.reduce((sum, s) => sum + s.points, 0)}</strong>}
+              </p>
+              <ul aria-label={`${BANDS[tier].name}, ${TIER_WORD[tier].toLowerCase()} answers`}>
+                {landed.map((s) => (
                   <li key={s.id} data-radio="station" data-tier={tier} className={s.id === fresh ? `${styles.station} ${styles.fresh}` : styles.station}>
                     {s.name}
                     <small aria-hidden="true">{s.mhz.toFixed(1)}</small>
                   </li>
                 ))}
-            </ul>
-          </li>
-        ))}
+              </ul>
+            </li>
+          );
+        })}
       </ul>
     </div>
+  );
+}
+
+// A tier's stars on a dark label, in its band's colour: one for common, two for uncommon, three for rare (44i).
+const STAR = "M8 .8l2.2 4.7 5.1.6-3.8 3.5 1 5.1L8 12.2l-4.5 2.5 1-5.1L.7 6.1l5.1-.6z";
+function Stars({ tier }: { tier: Tier }) {
+  return (
+    <i aria-hidden="true" className={styles.stars}>
+      {Array.from({ length: BANDS[tier].stars }, (_, i) => (
+        <svg key={i} viewBox="0 0 16 16">
+          <path d={STAR} />
+        </svg>
+      ))}
+    </i>
   );
 }
 
@@ -296,7 +321,7 @@ function Stretches() {
 
 // The start screen's drawing (docs/milestones/M44-bigger-game-screens.md, 44f): the front of the set, with the game's name
 // lit on its glass over the line and a scale with a needle, a loudspeaker and the dial, and under them the three bands as
-// its preset keys, each with its name and its stretch of the scale. As it opens, the needle and the dial tune in once.
+// its preset keys, each with its stars, its name and its tier. As it opens, the needle and the dial tune in once.
 const FRONT = { width: 600, height: 60, step: 6 }; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
 const FRONT_LINE = Array.from({ length: FRONT.width / FRONT.step + 1 }, (_, i) => {
   const u = (i * FRONT.step) / FRONT.width;
@@ -328,10 +353,9 @@ export function RadioFront({ name, small = false }: { name: string; small?: bool
         <div aria-hidden="true" data-radio="sample" className={styles.sample}>
           {TIERS.map((tier) => (
             <p key={tier} data-tier={tier}>
+              <Stars tier={tier} />
               <b>{BANDS[tier].name}</b>
-              <span>
-                {BANDS[tier].from} to {BANDS[tier].to}
-              </span>
+              <span>{TIER_WORD[tier]}</span>
             </p>
           ))}
         </div>

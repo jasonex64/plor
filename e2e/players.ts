@@ -47,9 +47,9 @@ export async function forwardPlayerIp(page: Page, email: string): Promise<void> 
 // on, so the tests' history has that page where it always had it (a Back from a game lands on "/", not "/?sign-in").
 // Once what is opening has come up: a box is measured at its full size, not part of the way there (src/app/globals.css, "Every box
 // over the dimmed page"; docs/milestones/M48-visual-audit.md). Motions without end, as a mascot's, aren't waited for,
-// nor a clock's line, which drains as long as its round lasts (src/app/countdown-bar.module.css).
+// nor a clock's line, which drains as long as its round lasts (src/app/countdown-bar.module.css), or Speed Dial's dial (src/app/clock-dial.module.css).
 export const still = (page: Page) =>
-  expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.effect!.getComputedTiming().endTime !== Infinity && a.playState === "running" && !(a instanceof CSSAnimation && a.animationName.includes("drain"))).length)).toBe(0);
+  expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.effect!.getComputedTiming().endTime !== Infinity && a.playState === "running" && !(a instanceof CSSAnimation && a.animationName.includes("drain")) && !(a.effect as KeyframeEffect).target?.closest("[data-clock]")).length)).toBe(0);
 
 export async function signInAndPick(page: Page, name: string): Promise<void> {
   const email = `${RUN}-${name}@example.test`;
