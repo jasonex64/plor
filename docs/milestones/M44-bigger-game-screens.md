@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye").
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye"). 44g (Today's cards drawn all over in their games' looks, and the game icons drawn again) is done (PR 446, merged on the human's "good to merge", 2026-12-27). 44h (the signed-out front page's tiles in the looks too) is done, in its own PR, merged once its checks pass on the human's "automerge it after".
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -341,3 +341,93 @@ Nothing: a new row on the set.
 | M14 answer 40: How to play under Start, smaller | Beside it, one size | The human's later words on sizes and one line |
 | 44d, criterion 2: the look a slab round a cream card | On a start screen and Fragments' ending the look is the whole card; Speed Dial's and Tilt's results keep the slab | The human asked for the start screens and Fragments' ending only |
 | 44d, criterion 4: the points on a yellow strip, each round's letters on a yellow scrap | The points as pieces, each round's word as pieces with its letters in yellow | "make it look similar to the start page as well" |
+
+## 44g, Today's cards all in their looks, and new game icons
+The human, 2026-12-27: "lastly the cards on the carousel should be the themed ones, not just this barebones looking card we rotated those out. and same with the game icons for like these ones i linked in screenshot, we can do nicer ones that look like the games now." The screenshot shows the three games' 24px icons.
+
+- Used by: every signed-in player, on the first page they see, and wherever a game is shown by its icon.
+- Breaks without it: Today shows three white cards with a strip of the look on top, and icons of games that have looked different since 44b and 44c (answer cards, a broken tile).
+
+**Assumptions.** "The themed ones" are the start screens' cards (44f), which the human had just approved; that is a reading, not their words. The screenshot's icons are the ones to redraw everywhere they appear. The signed-out front page's tiles are not the carousel, so they keep their pictures and get only the new icons. The card for a day with no puzzle, and the one shown while a day loads, are the same card as Speed Dial's on Today, so they wear the radio wherever they show (Today, `/play`, the signed-out front page).
+
+### Acceptance criteria
+1. Each game's card on Today is its look all over, with the start screen's drawing and its name in it, one size for the three, light and dark, every text at 4.5 to 1 and nothing drawn over what is read or pressed (`e2e/look-cards.e2e.ts`).
+2. The arrows stay on the card, cover none of its words or buttons, and can be seen on every look (`e2e/today-games.e2e.ts`).
+3. A card's drawing moves once as it comes to the middle, then stops (Tilt's bird and ball don't idle there), is still at the side, and doesn't move with Reduce motion on (`e2e/look-cards.e2e.ts`).
+4. Each icon is a picture from its game's look on a ground of its own, one size (`e2e/look-cards.e2e.ts`, `e2e/me.e2e.ts`).
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| Drawing 176px tall (`--stage`); name 2.75rem, 9.6% of a narrow card | the cards | this ticket's judgement: the glass, the pieces and the board are readable at it, and the chips, both buttons and the countdown still fit a phone's screen under it; 9.6% keeps "Fragments" and "Speed Dial" on one line at 320px |
+| Space 10px between the lines, 14, 16 and 18px round them | the cards | this ticket's judgement: room for the chips, both buttons and the countdown under the drawing |
+| Dial 64px, 104px from 440px of card; every other scale number under 300px of card | Speed Dial's drawing | this ticket's judgement: from 440px there is room for the larger dial beside the name; six numbers don't fit under 300px |
+| `viewBox` 0 92 360 173, scene 154px tall, the floor at 264; flags 640 by 48px | Tilt's drawing | this ticket's judgement: the part of 44f's scene from the string of flags to the floor, with the tower's box left out |
+| Arrows `#ffffff` with `#1a1a1a`, `#e4e4e0` under the pointer; at the middle of what is under the drawing | the arrows | this ticket's judgement: the theme's own colours were lost on a dark look; 17.4 to 1 |
+| 1.5 of the arrow's edge gap clear of words | the arrows | this ticket's judgement: both buttons still fit on one line between them at 390px |
+| Grounds `#7a4a2b`, `#3b6a8f`, `#f4a88b`, `#1a1a1a`, corners 6.5 of 24; the drawings' own shapes | the icons | the looks' own wood, table and room; 6.5 is this ticket's judgement |
+| 2.5rem | the icon on Me | M20 20n-10, unchanged |
+
+### Plan
+1. The cards (`banner.tsx`, `start-card.tsx`, the three looks' `small`) → verify: `npx tsc --noEmit`, `npx playwright test look-cards`.
+2. The arrows (`today-cards.module.css`) → verify: `npx playwright test e2e/today-games`.
+3. The icons (`emblem.tsx`, `game-icons.tsx`, `me.tsx`) → verify: `npx playwright test look-cards e2e/me.e2e`.
+
+### Evidence (2026-12-27, the cloud container, local stack)
+- `npx tsc --noEmit`, `npx eslint src e2e`: clean. `npx vitest run` without the db tests (no SQL changed): 4046 passed.
+- `npx playwright test today-games e2e/today.e2e offbeat-look fragments-look e2e/me.e2e e2e/look.e2e calm feel how-to-play first-reads text-size boards tilt.e2e polish screen-readers e2e/feed e2e/themes controls-and-state --grep-invert guest`, both sizes, on the built app: 140 passed, 4 failed. All four held the old card or icon: the chips in the theme's ink, a side card's score popping, and Me's colour block (at both sizes). They now hold the new ones, and passed when run again with the rest of `today-games`.
+- `npx playwright test look-cards`: 3 passed. The guest tests can't run in the cloud (the bot check's host is blocked); CI runs them.
+- The `reviewer` agent's blocking findings are fixed: Tilt's bird and ball idled without end on Today, a test of Me's icon held the old block, and three lines of DESIGN.md were stale. The rest are in ROADMAP's "Next revision".
+- Looked at 320, 390 and 1280px, light, and 390px dark, and with a run going. Pictures: the human's project files, `game-carousel/themed/`.
+
+### Removes
+`banner.tsx`'s `Band`, `BAND_LOOKS` and `Banner`'s `page`; each look's `BAND` and `BandArt` with their styles (`.todayBand`, `.bandDial`, `.bandScale`, `.bandScrap`, `.band*` of `toy.module.css`); `game.module.css`'s card and look-band rules; the game's colour behind an icon (`game-icons.module.css`) and Me's block (`me.module.css`, `.block`, `.plum`, `.teal`); `e2e/look-bands.e2e.ts`, now `e2e/look-cards.e2e.ts`.
+
+### Source diff
+| Source | Built | Why |
+|---|---|---|
+| M20 answers 138 and 139, 20o-3: only the band on Today wears the look, on the game's own colour; the card is Plor's | The whole card is the look, with no band | "the cards on the carousel should be the themed ones, not just this barebones looking card" |
+| 20o-3: Today asks for no look's font | It fetches one, 10.6 KB, shared by the three | The name is part of the look |
+| M20 answers 76 and 100 to 103: the emblems, white lines with one yellow on the game's colour, picked from drawings | A picture of each game's look on its own ground; the human has not picked these from drawings | "we can do nicer ones that look like the games now" |
+| M20 answer 115: on Me the emblem stands in a block of the game's colour with an ink edge | The emblem alone, at the same 2.5rem | It brings its own ground |
+| The human, 2026-12-25: the arrows large and on the card | Still, but beside Play in place of the card's middle, and white in every theme | At the middle they stood on the drawing's edge |
+
+## 44h, the signed-out front page's tiles in their looks
+The human, 2026-12-27, of 44g and its offer to do the same here: "good to merge, and theme the logged out front page and automerge it after".
+
+- Used by: everyone who opens Plor without an account, and every signed-out player.
+- Breaks without it: the first page a visitor sees shows the games as flat tiles in looks they no longer have.
+
+**Assumptions.** "Theme the logged out front page" is its three game tiles, which is what the offer named; the headline, the board and the live rows stay.
+
+### Acceptance criteria
+1. Each tile is its game's card as Today draws it, with its one line, Play and How to play; the day stays on the page once (`e2e/guest-play.e2e.ts`, "the signed-out front page is the logo ...").
+2. Every text on it is at 4.5 to 1, one Play is raised, every Play is as wide, and a press on the drawing goes where Play does (the same test).
+3. The three are one size at every width (`e2e/today-games.e2e.ts`, "signed out, the front page's three tiles ...").
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| Play 120px wide at least, 10px from How to play | the buttons | this ticket's judgement: both fit on one line at 320px |
+| Play's fill under 10% black | under the pointer | this ticket's judgement |
+| The radio's line 40px tall at most from 540px of card | Speed Dial's drawing | this ticket's judgement: at 60px (44f) a tablet's wide tile grew the glass past the 176px stage |
+| Flags 960 by 72px from 640px of card | Tilt's drawing | 44f's size; the smaller string ends before a wide tile's edges |
+
+### Plan
+1. The tiles (`front-page.tsx`, `banner.tsx`'s `Banner`) → verify: `npx tsc --noEmit`, `npx playwright test guest-play --grep "front page is the logo"`.
+2. Wide tiles (`radio.module.css`, `toy.module.css`) → verify: a picture at 820px.
+
+### Evidence (2026-12-28 UTC, the cloud container, local stack)
+- `npx tsc --noEmit`, `npx eslint src e2e`: clean.
+- `npx playwright test` over the files that open the signed-out front page or draw these cards (`guest-play covers look-cards today-games text-size paused-note offbeat-look first-reads logo`, their tests on them), both sizes, on the built app: 25 passed, the front page's own among them; 3 failed at Start, which needs Cloudflare's bot check, blocked in the cloud. CI runs those.
+- The `reviewer` agent's blocking findings are fixed: How to play's panel took the buttons' no-wrap and margin, Tilt's colour was left with no use, and stacked tiles could differ in height. A test now opens the panel on a tile, and Tilt's tile is checked with the others.
+- Looked at 320, 390, 820, 940 and 1280px, light, and 390 and 1280px dark. Pictures: the human's project files, `front-page/themed/`.
+
+### Removes
+`src/app/front-art.tsx`; the tiles' own colours, heading, picture and button styles (`front-page.module.css`, `.tile`, `.head`, `.art`, `.foot`, `.main`); Tilt's colour, which only its tile still used (`--tilt`, `--on-tilt`, the kit's `.tilt`, `gameColour`'s line and its test in `colors.test.ts`).
+
+### Source diff
+| Source | Built | Why |
+|---|---|---|
+| M27 27b, the human, 2026-12-24: "the color should kind of be the entire tile", with a picture in white and yellow | The look is the entire tile | "theme the logged out front page" |
+| M20 answer 100: the emblem before the name on a tile | None | The name is the drawing, as on Today |

@@ -585,11 +585,6 @@ button.link {
   --on-game: var(--on-fragments);
 }
 
-.tilt {
-  --game: var(--tilt);
-  --on-game: var(--on-tilt);
-}
-
 /* On a board your own row is in bold on its tint, with no stripe (M30). */
 .board.you {
   font-weight: 700;

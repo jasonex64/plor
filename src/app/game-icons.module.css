@@ -1,26 +1,8 @@
-/* A game's icon (game-icons.tsx; docs/milestones/M29-declutter.md): the emblem's 1.5rem box (emblem.module.css) filled with the
-   game's colour, so its white lines show in every theme. */
+/* A game's icon (game-icons.tsx; docs/milestones/M29-declutter.md): the emblem, which brings its own ground
+   (emblem.tsx). */
 .icon {
   display: grid;
   flex: none;
-  place-items: center;
-  box-sizing: border-box;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 2px;
-  border-radius: var(--r-small);
-  background: var(--game);
-}
-
-/* The overall trophy, which is no one game's: the ink the emblems are drawn with (emblem.tsx), not the colour of the board
-   it is on. */
-.icon.overall {
-  background: #1a1a1a;
-}
-
-.icon > svg {
-  width: 100%;
-  height: 100%;
 }
 
 /* Not finished: grey and faint. The icons' text alternative says which are finished, so it isn't by look alone. */

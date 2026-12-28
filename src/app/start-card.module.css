@@ -110,3 +110,41 @@
     font-size: 4.5rem;
   }
 }
+
+/* A game's card on Today (44g): the stage at one height, so the carousel's arrows stand on the base beside Play whatever
+   the drawing (today-cards.module.css, --stage), and the base takes the rest, its button at its foot, so the cards, one
+   height, hold their buttons level. Said with both classes, as the wider cards' rules above would else size it. */
+.today {
+  height: 100%;
+}
+
+.today .face {
+  min-height: 100%;
+}
+
+.today .stage {
+  flex: none;
+  height: var(--stage, 176px);
+}
+
+.today .name {
+  font-size: min(2.75rem, 9.6cqi);
+}
+
+.day {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 18px;
+  background: var(--start-base);
+  color: var(--start-ink);
+  text-align: center;
+}
+
+.day > a {
+  align-self: center;
+}

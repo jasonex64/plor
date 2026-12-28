@@ -1,19 +1,19 @@
 "use client";
 
-// A game's banner: its band, what the day holds for the player and the time to the next day, on Today's cards, the front page and
-// the games' own screens. Apart from the games themselves (src/app/game.tsx, clock-game.tsx), so Today loads no game's code
+// A game's card on Today, in its look, and Speed Dial's own on its result: what the day holds for the player and the time to the
+// next day. Apart from the games themselves (src/app/game.tsx, clock-game.tsx), so Today loads no game's code
 // (docs/milestones/M46-faster-site.md).
 import type { ReactNode } from "react";
 import { GAME, LETTER_VALUES, SUBSTRINGS, type GameRecord } from "@/platform/game";
-import { BAND as RADIO_BAND, BandArt as RadioBandArt } from "./radio";
 import { useCountdown } from "./countdown";
-import { BAND as PAPER_BAND, BandArt as PaperBandArt } from "./cut-paper";
-import { Emblem } from "./emblem";
+import { CutPaper, CutTable } from "./cut-paper";
 import { gameColour } from "./game-colour";
 import styles from "./game.module.css";
 import kit from "./kit.module.css";
+import { Radio, RadioFront } from "./radio";
 import { Line, Skeleton } from "./skeleton";
-import { BAND as TOY_BAND, BandArt as ToyBandArt } from "./toy";
+import { TodayCard } from "./start-card";
+import { TiltRoom, Toy } from "./toy";
 
 export function NoPuzzleBanner({ msToReset }: { msToReset: number }) {
   return (
@@ -43,7 +43,6 @@ export function Facts({ facts }: { facts: string[] }) {
   );
 }
 
-// Offbeat's banner: the day as a chip, the game's name, then what the day holds for the player (mockup 3).
 // The banner before today's run loads: the real banner, its title, a line where the day goes.
 export function BannerSkeleton() {
   return (
@@ -55,46 +54,41 @@ export function BannerSkeleton() {
   );
 }
 
-// game: Fragments' and Tilt's cards are this banner in their own colours (src/app/today-fragments.tsx, today-tilt.tsx; M16 16f-2).
-// page: the game screen's own card, read from the left at the card's width, as Fragments' is (M20 20n-4).
-export function Banner({ date, game = GAME, page = false, children }: { date?: string; game?: GameRecord; page?: boolean; children?: ReactNode }) {
-  return (
-    <div className={`${kit.card} ${styles.banner} ${gameColour(game.id)}${page ? ` ${styles.page}` : ""}`}>
-      {/* The emblem and the look are on Today's cards; the game's own screen wears its look whole
-          (20n-7, answer 100; 20o-3, answer 138). */}
-      <Band game={game} date={date} card={!page} />
-      {children}
-    </div>
-  );
-}
-
-// Each game's look as its card's band wears it (src/app/radio.tsx, cut-paper.tsx and toy.tsx, BAND and BandArt).
-const BAND_LOOKS = {
-  [GAME.id]: { name: "radio", band: RADIO_BAND, Art: RadioBandArt },
-  [SUBSTRINGS.id]: { name: "cutpaper", band: PAPER_BAND, Art: PaperBandArt },
-  [LETTER_VALUES.id]: { name: "toy", band: TOY_BAND, Art: ToyBandArt },
+// Each game's look round its card on Today, and the look's drawing with the game's name in it: the start screen's, lower
+// (docs/milestones/M44-bigger-game-screens.md, 44g; the human, 2026-12-27: "the cards on the carousel should be the themed ones").
+const LOOKS: Record<GameRecord["id"], (name: string, card: (stage: ReactNode) => ReactNode) => ReactNode> = {
+  [GAME.id]: (name, card) => (
+    <Radio as="card" step={0}>
+      {card(<RadioFront name={name} small />)}
+    </Radio>
+  ),
+  [SUBSTRINGS.id]: (name, card) => <CutPaper as="card">{card(<CutTable name={name} small />)}</CutPaper>,
+  [LETTER_VALUES.id]: (name, card) => <Toy as="card">{card(<TiltRoom name={name} small />)}</Toy>,
 };
 
-// A game's band, the first thing in its card: its name, the card's heading, and the day (M20 20k-3, answers 54 and 55).
-// The card's own game class colours it (kit .offbeat, .fragments).
-// card: the band of a game's card on Today, which has the game's emblem and wears the game's look, the
-// one part of the card that does (docs/milestones/M20-20o-game-looks.md, 20o-3, answer 138): marked data-look-band, with
-// the look's colours and its drawings, which are for the eye only.
-export function Band({ game, date, card = false }: { game: GameRecord; date?: string; card?: boolean }) {
-  const look = card ? BAND_LOOKS[game.id] : null;
+// A game's card on Today: its look all over, the day, then what the day holds for the player.
+export function Banner({ date, game = GAME, children }: { date?: string; game?: GameRecord; children?: ReactNode }) {
+  return LOOKS[game.id](game.name, (stage) => (
+    <TodayCard stage={stage}>
+      {date && <p className={styles.date}>{longDate(date)}</p>}
+      {children}
+    </TodayCard>
+  ));
+}
+
+// The game screen's own card (Speed Dial's result): the kit's card, read from the left at the card's width, as Fragments' is
+// (M20 20n-4), under the game's band: its name, the card's heading, and the day (M20 20k-3, answers 54 and 55). The card's
+// own game class colours it (kit .offbeat).
+export function PageBanner({ date, children }: { date: string; children: ReactNode }) {
   return (
-    <div data-look-band={look?.name} className={look ? `${styles.band} ${look.band}` : styles.band}>
-      {look && <look.Art />}
-      {card && <Emblem game={game.id} />}
-      <h2>{game.name}</h2>
-      {/* "Offbeat · Tuesday 17 November", as the Balanced sample's band reads; the dot is seen, not read, and is its own
-          element so the day's is the day alone. */}
-      {date && (
-        <>
-          <span aria-hidden="true">·</span>
-          <p>{longDate(date)}</p>
-        </>
-      )}
+    <div className={`${kit.card} ${styles.banner} ${gameColour(GAME.id)}`}>
+      <div className={styles.band}>
+        <h2>{GAME.name}</h2>
+        {/* The dot is seen, not read, and is its own element so the day's is the day alone. */}
+        <span aria-hidden="true">·</span>
+        <p>{longDate(date)}</p>
+      </div>
+      {children}
     </div>
   );
 }

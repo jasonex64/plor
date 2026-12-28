@@ -6,6 +6,7 @@
 .cards {
   --arrow: 56px;
   --arrow-edge: 8px;
+  --stage: 176px;
   --peek: 20px;
   --gap: 8px;
   --side: calc(var(--peek) + var(--gap));
@@ -29,11 +30,12 @@
   }
 }
 
-/* The arrows stay put, halfway down the card, while the cards slide under them. */
+/* The arrows stay put, one at each side of Play, halfway down what is under the drawing, while the cards slide under them.
+   White in every theme, as the ground under them is a look's and changes with the card, not the theme's. */
 .arrow {
   position: absolute;
   z-index: 1;
-  top: 50%;
+  top: calc(50% + var(--stage) / 2);
   display: grid;
   place-items: center;
   width: var(--arrow);
@@ -41,6 +43,15 @@
   margin: calc(var(--arrow) / -2) 0 0;
   padding: 0;
   border-radius: 50%;
+  background: #ffffff;
+  color: #1a1a1a;
+}
+
+@media (hover: hover) {
+  .arrow:hover {
+    background: #e4e4e0;
+    color: #1a1a1a;
+  }
 }
 
 .arrow > svg {
@@ -106,10 +117,16 @@
   }
 }
 
-/* What is under the band keeps clear of the arrows, wrapping between them on a narrow phone. How to play's dialog, which
+/* What is under the drawing keeps clear of the arrows, wrapping between them on a narrow phone, but for the day and
+   the chips or the score after it, which are over them. How to play's dialog, which
    stands in the card's markup but opens over the page, keeps its own width. */
-.slide [data-look-band] ~ :not(dialog) {
-  max-width: calc(100% - 2 * (var(--arrow) + 2 * var(--arrow-edge) - var(--pad-card)));
+.slide [data-base] > :not(dialog, :nth-child(-n + 2)) {
+  max-width: calc(100% - 2 * (var(--arrow) + 1.5 * var(--arrow-edge) - 16px));
+}
+
+/* A card's drawing moves once as it comes to the front, as the start screen's does as it opens; at the side it is still. */
+.strip .slide[inert] * {
+  animation: none;
 }
 
 /* The cards are one height whatever they hold (inbox #246; human, 2026-11-17: "the same content"): the slide, its section
