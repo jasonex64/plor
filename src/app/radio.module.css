@@ -377,7 +377,7 @@
   color: var(--radio-dark);
 }
 
-/* A band's head (44g): its stars, its name over the tier it holds, and at its right what it has paid. */
+/* A band's head (44h): its stars, its name over the tier it holds, and at its right what it has paid. */
 .band p {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

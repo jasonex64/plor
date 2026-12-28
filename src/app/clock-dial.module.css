@@ -1,4 +1,4 @@
-/* Speed Dial's clock (src/app/clock-dial.tsx; docs/milestones/M44-bigger-game-screens.md, 44g), in the radio's colours
+/* Speed Dial's clock (src/app/clock-dial.tsx; docs/milestones/M44-bigger-game-screens.md, 44h), in the radio's colours
    (radio.module.css, .look): never in the mock, whose clock was a bar, so its shape is this ticket's judgement in the
    set's parts. It is as wide as its place on the card, and its number grows with it. */
 .dial {

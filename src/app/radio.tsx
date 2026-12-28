@@ -31,7 +31,7 @@ export const PAGE = styles.page;
 
 const TIERS: Tier[] = ["common", "uncommon", "rare"];
 
-// The bands, one a tier: a name that says how often people give its answers (44g; the human, 2026-12-27: "make it obvious
+// The bands, one a tier: a name that says how often people give its answers (44h; the human, 2026-12-27: "make it obvious
 // that its to categorize it [...] a little more informative and stll playful"), its stars, more for a rarer tier, and its
 // stretch of the scale in MHz, for flavour only (human, 2026-12-25: "it should be like a HZ range for each of the tiers
 // (just for flavor)"; the ranges are the mock's, docs/research/mocks/44a/big-screens.html, `BAND`).
@@ -220,7 +220,7 @@ export function RadioSet({ stations, typed, beat, heard, fresh, retune, presets,
         <Stretches />
         <i data-radio="needle" className={styles.needle} style={{ "--at": at } as CSSProperties} />
       </div>
-      {/* Each band's stretch in MHz, its numbers where it starts and ends (44g: they stood in the bands' heads). */}
+      {/* Each band's stretch in MHz, its numbers where it starts and ends (44h: they stood in the bands' heads). */}
       <p aria-hidden="true" className={styles.edges}>
         {[SCALE.from, BANDS.uncommon.from, BANDS.rare.from, SCALE.to].map((mhz) => (
           <span key={mhz} style={{ "--at": along(mhz) } as CSSProperties}>
@@ -279,7 +279,7 @@ export function RadioSet({ stations, typed, beat, heard, fresh, retune, presets,
   );
 }
 
-// A tier's stars on a dark label, in its band's colour: one for common, two for uncommon, three for rare (44g).
+// A tier's stars on a dark label, in its band's colour: one for common, two for uncommon, three for rare (44h).
 const STAR = "M8 .8l2.2 4.7 5.1.6-3.8 3.5 1 5.1L8 12.2l-4.5 2.5 1-5.1L.7 6.1l5.1-.6z";
 function Stars({ tier }: { tier: Tier }) {
   return (

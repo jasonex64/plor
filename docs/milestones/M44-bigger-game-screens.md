@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye"). 44g (Speed Dial's bands say they sort answers by rarity, and its clock is a dial) is done (PR 445, merged on the human's "good to merge", 2026-12-27, once its checks passed).
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye"). 44h (Speed Dial's bands say they sort answers by rarity, and its clock is a dial) is done (PR 445, merged on the human's "good to merge", 2026-12-27, once its checks passed).
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -342,7 +342,7 @@ Nothing: a new row on the set.
 | 44d, criterion 2: the look a slab round a cream card | On a start screen and Fragments' ending the look is the whole card; Speed Dial's and Tilt's results keep the slab | The human asked for the start screens and Fragments' ending only |
 | 44d, criterion 4: the points on a yellow strip, each round's letters on a yellow scrap | The points as pieces, each round's word as pieces with its letters in yellow | "make it look similar to the start page as well" |
 
-## 44g, Speed Dial's bands say what they sort, and its clock is a dial
+## 44h, Speed Dial's bands say what they sort, and its clock is a dial
 **Status:** done (PR 445, merged on the human's "good to merge", 2026-12-27, once its checks passed).
 
 **Source:** the human, 2026-12-27: "for speed dial, the channels need to be a bit more informative rn its mostly just flavor like it should be clear that its for diff rarities (of course u can still have flavor, doesnt ahve to be just like rare uncommon common) but at least make it obvious that its to categorize it, make it just a little more informative and stll playful. for speed dial when playing the game, on the left side like its a bit plain like the timer is just a plain number rn maybe it can be displayed as a dial and the overall layout like the 3/3 question looks just not polished." Their standing words: on the MHz, "it should be like a HZ range for each of the tiers (just for flavor)" (2026-12-25); on rarity, "different color symbols, not just text" (2026-12-25). WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md). No mock drew these, so the shapes and the three names are this ticket's judgement, shown to the human in pictures before a merge.
@@ -381,7 +381,7 @@ The names Top 40, B-Sides and Pirate Radio and the MHz in the bands' heads; Spee
 - `npx playwright test offbeat-look e2e/clock.e2e controls-and-state --grep-invert guest`, both sizes: 30 passed, 3 failed: `offbeat-look` twice, which looked for the card one level too low in the page and then read the dial's number against the card, not its glass (now its CSS background), and "many answers" once, a reply cut off by the test's own reload. Run again after the fixes: all passed (criteria 1 to 5).
 - `text-size screen-readers feel how-to-play buttons player-screens paused-note e2e/play.e2e e2e/play2 calm --grep-invert guest`: 58 passed. The guest tests need the bot check's host, blocked in the cloud; CI runs them.
 - The `reviewer` agent's blocking findings are fixed (a race in the new dial test, the unused `--radio-pen`, this section, numbers and DESIGN.md cites).
-- Pictures: the human's project files, `game-screens/speed-dial-44g/`.
+- Pictures: the human's project files, `game-screens/speed-dial-44h/`.
 
 ### Source diff
 | Source | Built | Why |
