@@ -95,8 +95,10 @@ function place() {
   crowd.forEach((p, i) => { spots[p] = stand(i); });
 }
 function plate(k, left = k.health) {
-  return `<div class="hp${left <= k.full * 0.3 ? " low" : ""}" role="img" aria-label="${pt(left)} of ${pt(k.full)} health"><i style="width:${100 * left / k.full}%"></i><b>${pt(left)}</b></div>`;
+  const at = `style="width:${100 * left / k.full}%"`;
+  return `<div class="hp${faint(k, left) ? " low" : ""}" data-left="${left}" role="img" aria-label="${pt(left)} of ${pt(k.full)} health"><i class="lost" ${at}></i><i class="fill" ${at}></i><b>${pt(left)}</b></div>`;
 }
+const faint = (k, left) => left > 0 && left <= k.full * 0.3;
 // What a king is held to, as badges beside the throne that everyone sees, and their own power, which only they see.
 // A badge carries the letters or the number that count, and `data` lights it up when a typed word breaks or meets it.
 const badge = (k, id, tag, label, data = "") => `<button type="button" class="badge" data-seat="${k.p}"${data} aria-label="${esc(CALLED[id] ? `${CALLED[id]}: ${label}` : label)}">${ic(id)}${tag ? `<b>${tag}</b>` : ""}</button>`;
@@ -144,9 +146,16 @@ function draw() {
   }).join("");
   pose();
   if (!m?.kings.length) return;
+  for (const k of m.kings) ail(k);
   $("round").innerHTML = track();
   $("mine").innerHTML = `${av(me, 26, R.isKing(m, me))}<span>My stuff</span><b>${pt(m.score[me])}</b><span class="place">#${rankOf(me)}</span>`;
+  m.score.forEach((score, p) => {
+    const from = shown[p] ?? score;
+    if (p === me) roll($("mine").querySelector("b"), from, score, F.score);
+    roll(seat(p).querySelector(".who b"), from, score, F.score, (n) => { shown[p] = n; });
+  });
 }
+let shown = [];   // each score as the screen has it: a new one runs up from there, also when the stage is drawn again halfway
 const rankOf = (p) => 1 + m.score.filter((s) => s > m.score[p]).length;   // 1 for the leader
 // Where the match is: this round, the next one with a twist, and the last one.
 function track() {
@@ -167,6 +176,7 @@ function pop(p, text, cls = "", side = 0) {   // side: beside them (-1 left, 1 r
   const { x, y, size } = spots[p], e = put("pop " + cls, esc(text), Math.max(60, Math.min(spots.W - 60, x + side * size * 0.95)), y - size * (side ? -0.1 : 0.45));
   if (!STILL) e.animate([{ transform: "translate(-50%,-10%) scale(.4)" }, { transform: "translate(-50%,-60%) scale(1.15)", offset: 0.2 }, { transform: "translate(-50%,-70%)", offset: 0.75 }, { transform: "translate(-50%,-130%)", opacity: 0 }], { duration: 1300, fill: "forwards", easing: "ease-out" });
   setTimeout(() => e.remove(), 1300);
+  return e;
 }
 // --- the throws: the main lengths, sizes and counts are here, to tune in one place (milliseconds, unless it says so) ---
 const T = {
@@ -200,6 +210,141 @@ function weapon(text, cls, side, from = "") {
   return `<span class="weapon ${cls}${lines.length > 1 ? " two" : ""}${side < 0 ? " left" : ""}" style="--n:${Math.max(...lines.map((l) => l.length))}">${from && `<i class="from">${from}</i>`}${tail}<span>${lines.map(esc).join("<br>")}</span>${head}</span>`;
 }
 const face = (p) => seat(p)?.querySelector(".face");
+// --- what a hit, a heal and an upgrade look like. None of it makes the throwing wait. Lengths in milliseconds ---
+const F = {
+  chip: 300, drain: 300, count: 250,             // the bar: the lost bit stays pale, then drains; the number counts
+  barPop: 480, slash: 300, ring: 260, lines: 180, stars: 600, split: 300, crack: 500, splat: 180, echo: 520,
+  heal: 700, gain: 900, pillar: 380, press: 260, score: 420, confetti: 1700
+};
+const MID = "translate(-50%,-50%)", brief = (e, ms) => setTimeout(() => e.remove(), ms - 20);   // gone just before its last frame ends
+// A number that runs to another. The newest run wins when two meet.
+const runs = new WeakMap();
+function roll(e, from, to, ms, tell = () => {}) {   // tell: hears each number it passes
+  if (!e) return;
+  const key = {}, t0 = performance.now(), step = () => {
+    if (runs.get(e) !== key || !e.isConnected) return;
+    const t = Math.min(1, (performance.now() - t0) / ms), n = Math.round(from + (to - from) * t);
+    e.textContent = pt(n); tell(n);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  runs.set(e, key);
+  if (STILL || from === to) { e.textContent = pt(to); tell(to); } else step();
+}
+// A king's bar goes to `left`. Losing: the bar drops at once, and the lost bit stays pale for a moment before it drains, with a
+// star on the new end. Gaining: a pale bit runs ahead and the bar fills up to it. `power` as in flinch(): a hard hit pops the bar.
+function gauge(k, left, power = 1) {
+  const e = $("plate" + k.seat).firstChild, fill = e.querySelector(".fill"), lost = e.querySelector(".lost"), was = +e.dataset.left, down = left < was, at = 100 * left / k.full + "%", now = lost.offsetWidth / e.clientWidth * 100 + "%";
+  if (left === was) return;
+  e.dataset.left = left; e.setAttribute("aria-label", `${pt(left)} of ${pt(k.full)} health`); e.classList.toggle("low", faint(k, left));
+  fill.style.width = lost.style.width = at;
+  roll(e.querySelector("b"), was, left, F.count);
+  if (down) {
+    anim(lost, [{ width: now }, { width: now, offset: F.chip / (F.chip + F.drain) }, { width: at }], F.chip + F.drain);
+    const { x, y, width } = spots.thrones[k.seat].bar;
+    star(x - width / 2 + width * left / k.full, y, 34, 360);
+    if (power > 1) anim(e, [{ transform: "none" }, { transform: "scale(1.2)", offset: 0.15 }, { transform: "scale(1.2)", offset: 0.6 }, { transform: "scale(.96)", offset: 0.82 }, { transform: "none" }], F.barPop);
+  } else anim(fill, [{ width: 100 * was / k.full + "%" }, { width: at }], F.heal * 0.6, { easing: "ease-in" });
+  anim(e.querySelector("b"), [{ transform: "none" }, { transform: "scale(1.3)", offset: 0.4 }, { transform: "none" }], F.count * 1.4);
+  ail(k, left);
+}
+// A king who is nearly out sweats and pants. If it's you, the edges of your screen beat red.
+function ail(k, left = k.health) {
+  const on = faint(k, left), f = face(k.p);
+  seat(k.p).classList.toggle("weak", on);
+  f.querySelector(".sweat")?.remove();
+  if (on) f.insertAdjacentHTML("beforeend", '<span class="sweat" aria-hidden="true"><i></i><i></i></span>');
+  if (k.p === me) $("stage").classList.toggle("peril", on);
+}
+// A drawing over the stage, its middle at x, y.
+function sketch(cls, art, x, y, size) {
+  const e = put("sketch " + cls, `<svg viewBox="-50 -50 100 100" aria-hidden="true">${art}</svg>`, x, y);
+  e.style.width = e.style.height = size + "px";
+  return e;
+}
+const slab = (d, w, colour) => `<path d="${d}" fill="none" stroke="${INKED}" stroke-width="${w + 4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${colour}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, INKED = "#17122b";
+function ring(x, y, size, colour) {
+  if (STILL) return;
+  const e = put("ripple", "", x, y);
+  e.style.cssText += `;width:${size}px;height:${size}px;border-color:${colour}`;
+  anim(e, [{ transform: MID + " scale(.2)" }, { transform: MID, opacity: 1, offset: 0.75 }, { transform: MID + " scale(1.08)", opacity: 0 }], F.ring, { easing: "ease-out" });
+  brief(e, F.ring);
+}
+function slash({ x, y, size }, side) {   // a sword's cut across the king
+  if (STILL) return;
+  const e = sketch("", '<path d="M-48 -30Q4 -14 48 30Q-4 2 -48 -30Z" fill="#fff" stroke="#17122b" stroke-width="3" stroke-linejoin="round"/>', x, y, size * 1.7), flip = `${MID} scaleX(${side}) `;
+  anim(e, [{ transform: flip + "scale(.1)" }, { transform: flip + "scale(1)", offset: 0.14 }, { transform: flip + "scale(1.05,1)", opacity: 1, offset: 0.4 }, { transform: flip + "rotate(18deg) scale(1.1,.1)", opacity: 0 }], F.slash);
+  brief(e, F.slash);
+}
+function speedLines({ x, y, size }) {   // lines from all around point at the hit, drawn twice
+  if (STILL) return;
+  const reach = Math.hypot(spots.W, spots.H), hole = 100 * size / reach, wedges = (turn) => rep(14, (i) => { const a = (i + turn + 0.3 * Math.random()) / 14 * 2 * Math.PI, w = 0.035 + 0.03 * Math.random(), r = hole * (1.1 + 0.6 * Math.random()), at = (q, d) => `${(Math.cos(q) * d).toFixed(1)} ${(Math.sin(q) * d).toFixed(1)}`; return `<path d="M${at(a, r)}L${at(a - w, 72)}L${at(a + w, 72)}Z" fill="#fff1d6"/>`; });
+  [0, 0.5].forEach((turn, i) => setTimeout(() => { const e = sketch("lines", wedges(turn), x, y, reach * 2); setTimeout(() => e.remove(), F.lines / 2); }, i * F.lines / 2));
+}
+function starRing({ x, y, size }) {   // six stars burst out, go half round, and shrink
+  if (STILL) return;
+  for (let i = 0; i < 6; i++) {
+    const e = put("star", "", x, y), at = (turn, r, z) => ({ transform: `${MID} rotate(${i * 60 + turn}deg) translateX(${size * r}px) scale(${z})` });
+    e.style.width = "34px";
+    anim(e, [at(0, 0.2, 0.3), { ...at(50, 1.05, 1), offset: 0.25 }, { ...at(150, 1.05, 1), offset: 0.75 }, at(180, 0.9, 0)], F.stars, { easing: "ease-out" });
+    brief(e, F.stars);
+  }
+}
+function split(p) {   // orange and mint copies slide back together
+  const two = (d) => ({ filter: `drop-shadow(${d}px 0 0 #ff7a1a) drop-shadow(${-d}px 0 0 #54d6b5)` });
+  anim(face(p), [two(14), { ...two(12), offset: 0.4 }, two(0)], F.split);
+}
+function shatter({ x, y }) {   // the whole screen cracks from the last hit
+  if (STILL) return;
+  const e = sketch("", rep(8, (i) => { let a = i / 8 * 2 * Math.PI + 0.3 * Math.random(), d = "M0 0", r = 0; for (let j = 0; j < 4; j++) { r += 11 + 8 * Math.random(); const b = a + (j % 2 ? 0.13 : -0.13); d += `L${(Math.cos(b) * r).toFixed(1)} ${(Math.sin(b) * r).toFixed(1)}`; } return `<path d="${d}" fill="none" stroke="#17122b" stroke-width="1" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".45" stroke-linejoin="round"/>`; }), x, y, Math.max(spots.W, spots.H) * 1.3);
+  anim(e, [{ transform: MID + " scale(.1)" }, { transform: MID, opacity: 1, offset: 0.08 }, { transform: MID, opacity: 1, offset: 0.5 }, { transform: MID, opacity: 0 }], F.crack);
+  brief(e, F.crack);
+}
+function glow(p, colour) {   // white first, then the colour, then gone
+  const lit = (c, blur, bright) => ({ filter: `brightness(${bright}) drop-shadow(0 0 ${blur}px ${c})` });
+  anim(face(p), [lit("#fff", 4, 2.2), { ...lit(colour, 16, 1.25), offset: 0.2 }, { ...lit(colour, 12, 1.15), offset: 0.6 }, lit(colour, 0, 1)], F.heal);
+}
+function mend(k, up) {   // a king gets health back: pluses rise around them while the bar fills
+  gauge(k, k.health); glow(k.p, "#54d6b5"); pop(k.p, `+${pt(up)} health`, "heal", 1);
+  const { x, y, size } = spots[k.p];
+  for (let i = 0; i < 8 && !STILL; i++) {
+    const e = sketch("", slab("M-22 0H22M0 -22V22", 15, i % 2 ? "#fff" : "#54d6b5"), x + (i / 7 - 0.5) * size * 1.5, y + size * (0.2 + 0.3 * (i % 3)), 26), late = i * 45;
+    anim(e, [{ transform: MID + " scale(.3)", opacity: 0 }, { transform: MID, opacity: 1, offset: 0.2 }, { transform: `${MID} translateY(${-size}px)`, opacity: 0 }], F.heal, { delay: late });
+    brief(e, F.heal + late);
+  }
+}
+function gain(p, id) {   // an upgrade lands: lines rush in, its picture jumps up, and they grow for a moment
+  const { x, y, size } = spots[p], e = put("gain", sm(id), x, y - size * 0.55);
+  if (!STILL) {
+    for (let i = 0; i < 8; i++) { const l = put("rush", "", x, y), at = (r, z) => ({ transform: `${MID} rotate(${i * 45 + 20}deg) translateX(${size * r}px) scaleX(${z})` }); anim(l, [at(1.7, 1), at(0.5, 0.2)], 200, { easing: "ease-in" }); brief(l, 200); }
+    anim(face(p), [{ transform: "none" }, { transform: "scale(1.35)", offset: 0.12 }, { transform: "scale(1.2)", offset: 0.6 }, { transform: "none" }], F.gain, { delay: 180 });
+    anim(e, [{ transform: MID + " scale(.2)", opacity: 0 }, { transform: MID + " scale(1.3)", opacity: 1, offset: 0.2 }, { transform: `${MID} translateY(-14px)`, opacity: 1, offset: 0.75 }, { transform: `${MID} translateY(-24px)`, opacity: 0 }], F.gain, { delay: 180, fill: "both" });
+  }
+  brief(e, F.gain + 180);
+}
+function pillar({ x, y, size }) {   // light comes down on a new king
+  if (STILL) return;
+  const e = put("pillar", "", x, 0);
+  e.style.width = size * 1.3 + "px"; e.style.height = y + size / 2 + "px";
+  anim(e, [{ transform: "translateX(-50%) scaleX(1)" }, { transform: "translateX(-50%) scaleX(1)", offset: 0.3 }, { transform: "translateX(-50%) scaleX(0)" }], F.pillar);
+  brief(e, F.pillar);
+  ring(x, y, size * 2.6, "#fff");
+}
+function confetti() {   // the match is won
+  for (let i = 0; i < 40 && !STILL; i++) {
+    const e = document.createElement("i"), x = spots.W / 2, dx = (Math.random() - 0.5) * spots.W * 1.1, up = spots.H * (0.25 + 0.35 * Math.random()), turn = 720 * (Math.random() - 0.5), at = (u, v, w) => `translate(${x + u}px,${v}px) rotate(${w}deg) rotateX(${w * 3}deg)`;
+    e.className = "confetti"; e.style.background = ["#ff7a1a", "#54d6b5", "#fff1d6", "#8fc8f4", "#ef4444"][i % 5];
+    $("game").append(e);
+    anim(e, [{ transform: at(0, spots.H * 0.75, 0), easing: "cubic-bezier(.1,.7,.4,1)" }, { transform: at(dx * 0.8, spots.H * 0.75 - up, turn), offset: 0.35, easing: "ease-in" }, { transform: at(dx, spots.H + 30, turn * 3) }], F.confetti + 500 * Math.random(), { fill: "both" });
+    setTimeout(() => e.remove(), F.confetti + 500);
+  }
+}
+// Every button answers a tap: it squashes and springs back, and a card you pick flashes.
+$("game").addEventListener("click", (e) => {
+  const b = e.target.closest("button:not(.face)");
+  if (!b || b.disabled) return;
+  const card = b.matches(".pick button, .traps button, .clues button, .dare");
+  anim(b, [{ transform: "scale(1.04,.88)", filter: card ? "brightness(1.6)" : "none" }, { transform: "scale(1.04,.88)", filter: "none", offset: 0.3 }, { transform: "scale(1.05)", offset: 0.65 }, { transform: "none" }], F.press);
+}, true);
 // A king doesn't throw darts: their word is a war hammer in their house's colours. It rises over the throne, long enough to read,
 // then comes straight down on whoever hid that word, or on the bare floor.
 async function slam(k, targets, text) {
@@ -252,7 +397,8 @@ function star(x, y, width, ms) {
   setTimeout(() => e.remove(), ms - 20);
 }
 function flinch(p, side, power) {   // power: 1 a word, 2 one worth more, 3 caught
-  anim(face(p), [{ transform: "none" }, { transform: `translate(${side * 7 * power}%,${-3 * power}%) rotate(${side * 8 * power}deg) scale(${1 - 0.05 * power},${1 + 0.05 * power})`, offset: 0.25 }, { transform: `translate(${-side * 4 * power}%,1%) rotate(${-side * 5 * power}deg)`, offset: 0.6 }, { transform: "none" }], 200 + power * 60);
+  if (power === 2) anim(face(p), [{ transform: "none" }, { transform: `translate(${side * 14}%,-5%) rotate(${side * 20}deg)`, offset: 0.09 }, { transform: `rotate(${-side * 11}deg)`, offset: 0.38 }, { transform: `rotate(${side * 5}deg)`, offset: 0.64 }, { transform: `rotate(${-side * 2}deg)`, offset: 0.84 }, { transform: "none" }], 600);   // tips back on their heel and wobbles upright
+  else anim(face(p), [{ transform: "none" }, { transform: `translate(${side * 7 * power}%,${-3 * power}%) rotate(${side * 8 * power}deg) scale(${1 - 0.05 * power},${1 + 0.05 * power})`, offset: 0.25 }, { transform: `translate(${-side * 4 * power}%,1%) rotate(${-side * 5 * power}deg)`, offset: 0.6 }, { transform: "none" }], 200 + power * 60);
   const k = m.kings.find((q) => q.p === p);
   if (k) anim($("throne" + k.seat), [{ transform: "none" }, { transform: `translate(${side * 4 * power}px,0)` }, { transform: `translate(${-side * 3 * power}px,0)` }, { transform: "none" }], 240);
 }
@@ -303,8 +449,16 @@ async function arrive(a, { p, kind, land }, draw, cls, flight, first) {   // fir
     setTimeout(() => f?.remove(), T.fall);
   };
   if (kind === "trap") { const at = spot(reach); jaws(at.x, at.y, b.size * 0.8, "steel"); drop(at); land(-s); await wait(T.fall); return; }
-  if (kind === "shield") {
-    if (!STILL) { const g = put("guard shield", "", b.x, b.y); g.style.width = g.style.height = b.size * 1.25 + "px"; flash(g); }
+  if (kind === "shield") {   // it splats on the bubble, and the bubble rings outwards
+    if (!STILL) {
+      const g = put("guard shield", "", b.x, b.y); g.style.width = g.style.height = b.size * 1.25 + "px"; flash(g);
+      for (let i = 1; i <= 3; i++) { const w = put("guard", "", b.x, b.y); w.style.width = w.style.height = b.size * 1.25 + "px"; anim(w, [{ transform: MID, opacity: 0.8 }, { transform: MID + " scale(1.6)", opacity: 0 }], F.echo, { delay: i * 70, fill: "none" }); brief(w, F.echo + i * 70); }
+      const edge = { x: Math.max(half, Math.min(spots.W - half, b.x - s * (half + b.size * 0.5))), y: b.y };
+      anim(f, [{ transform: pose(b, 0, grow) }, { transform: pose(b, 0, grow) + " scaleX(.58)", offset: 0.4 }, { transform: pose(edge, 0, grow) }], F.splat);
+      await wait(F.splat);
+      anim(face(p), [{ transform: "none" }, { transform: `rotate(${s * 12}deg)`, offset: 0.25 }, { transform: `rotate(${-s * 5}deg)`, offset: 0.6 }, { transform: "none" }], F.echo);
+      drop(edge); land(-s); await wait(Math.max(0, T.fall - F.splat)); return;
+    }
     drop(b); land(-s); await wait(T.fall); return;
   }
   const caught = kind === "crit", stop = caught ? T.xStop : cls ? T.bStop : 0;
@@ -323,6 +477,8 @@ async function arrive(a, { p, kind, land }, draw, cls, flight, first) {   // fir
   const hit = caught ? 3 : cls ? 2 : 1;
   star(b.x - s * b.size * 0.3, b.y, b.size * [0.55, 1.2, 2.2][hit - 1], [200, 320, 460][hit - 1]);
   land(s); flinch(p, s, hit);
+  if (hit === 2) { slash(b, s); ring(b.x, b.y, b.size * 2, "#fff1d6"); }
+  if (hit === 3) { split(p); starRing(b); if (first) speedLines(b); }
   if (hit === 2) { if (first) shake(T.bPush, T.bShake); burst(b, "spark", T.sparks); burst(b, "coin", T.coins); }
   if (hit === 3) { if (first) shake(T.xPush, T.xShake); burst(b, "spark", T.sparks, 1.5); burst(b, "scrap", T.scraps, 1.6); }
 }
@@ -330,10 +486,16 @@ function flash(g) {
   g.animate([{ opacity: 1, transform: "translate(-50%,-50%) scale(.6)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1.25)", offset: 0.25 }, { opacity: 1, transform: "translate(-50%,-50%)", offset: 0.75 }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.1)" }], { duration: 800 });
   setTimeout(() => g.remove(), 800);
 }
-function hurt(k, h, side) {   // one word lands on a king: the number rises beside the throne, on the far side from the thrower
-  pop(k.p, h.kind === "crit" ? `Got them! -${pt(h.pts)}` : "-" + pt(h.pts), h.kind === "crit" ? "hit" : "dmg", h.kind === "crit" ? 0 : side);
-  $("plate" + k.seat).innerHTML = plate(k, h.left);
-  if (h.last && h.kind !== "crit") { shake(T.xPush, T.xShake); burst(spots[k.p], "scrap", T.scraps, 1.6); }   // the word that empties the bar
+function hurt(k, h, side, power = 1) {   // one word lands on a king: the number rises beside the throne, on the far side from the thrower
+  const crit = h.kind === "crit", twice = power > 1 && R.worth(m) > 1, said = (n) => (crit ? "Got them! -" : "-") + pt(n), e = pop(k.p, said(h.pts), crit ? "hit" : "dmg", crit ? 0 : side);
+  if (twice && !STILL) {   // the last round doubles it: the plain number first, then ×2 slams on and it doubles
+    e.textContent = said(Math.round(h.pts / R.worth(m)));
+    setTimeout(() => e.insertAdjacentHTML("beforeend", `<em>×${R.worth(m)}</em>`), 200);
+    setTimeout(() => { e.textContent = said(h.pts); }, 560);
+  }
+  gauge(k, h.left, h.last ? 3 : power);
+  if (k.p === me && !STILL && !faint(k, h.left)) { const v = put("sting", "", 0, 0); anim(v, [{ opacity: 0.9 }, { opacity: 0 }], 400); brief(v, 400); }
+  if (h.last) { shatter(spots[k.p]); if (!crit) { shake(T.xPush, T.xShake); burst(spots[k.p], "scrap", T.scraps, 1.6); } }   // the word that empties the bar
 }
 // `tone`: crown for anything about the throne, good, go when the throwing starts, or none for bad news.
 async function shout(text, more = "", tone = "", ms = 1900) {
@@ -373,7 +535,7 @@ async function usurp(e) {
   heir.style.zIndex = 9; heir.querySelector(".who").hidden = true;
   anim(heir, [{ transform: mid }, { transform: mid + " translateY(14%) scale(1.2,.75)", offset: 0.2 }, { transform: `${mid} translate(${dx * 0.6}px,${dy - d}px) scale(${d / to.size * 1.1})`, offset: 0.7 }, { transform: `${mid} translate(${dx}px,${dy}px) scale(${d / to.size * 1.12},${d / to.size * 0.84})`, offset: 0.92 }, { transform: `${mid} translate(${dx}px,${dy}px) scale(${d / to.size})` }], 720, { fill: "both", easing: "ease-in-out" });
   await wait(680);
-  shake(7, 280); burst({ x: from.x, y: from.y + d * 0.5 }, "coin", 2 * T.coins, 1.3);
+  pillar(from); shake(7, 280); burst({ x: from.x, y: from.y + d * 0.5 }, "coin", 2 * T.coins, 1.3);
   await wait(Math.max(120, Math.max(body.ms * 0.5, loose.ms - body.ms * 0.5) - 680));
   anim(crown, [{ transform: `${mid} translate(${c1.x - c0.x}px,${c1.y - c0.y}px) rotate(24deg)` }, { transform: `${mid} translate(${(c1.x - c0.x) * 0.4}px,${-d * 0.9}px) rotate(-150deg)`, offset: 0.55, easing: "ease-in" }, { transform: mid + " rotate(24deg)" }], 460, { fill: "both", easing: "ease-out" });
   await wait(460);
@@ -798,7 +960,7 @@ async function show(events, { all, tiles, walled, down }) {
       const open = hits.filter((h) => h.kind !== "shield"), caught = hits[0].caught, kind = open.length ? open[0].kind : "shield";
       return { p: k.p, kind, land: (side) => {
         if (open.length < hits.length) pop(k.p, hits[0].guess ? "Got them, but shielded!" : "Shielded!", hits[0].guess ? "hit" : "");
-        if (kind === "word" || kind === "crit") hurt(k, { kind, pts: open.reduce((s, h) => s + h.pts, 0), left: open.at(-1).left, last: open.some((h) => h.last) }, side);
+        if (kind === "word" || kind === "crit") hurt(k, { kind, pts: open.reduce((s, h) => s + h.pts, 0), left: open.at(-1).left, last: open.some((h) => h.last) }, side, { b: 2, x: 3 }[size(v)] || 1);
         if (!caught) return;   // the king is paid for a trapped word, up to a limit, whether it hurts or not
         if (kind !== "trap") setTimeout(() => jaws(spots[k.p].x - side * spots[k.p].size * 0.62, spots[k.p].y, spots[k.p].size * 0.72), 60);
         const pay = Math.min(k.trapPts - sprung[j], one * hits.length);
@@ -813,7 +975,7 @@ async function show(events, { all, tiles, walled, down }) {
   for (const [j, k] of m.kings.entries()) {   // a Bloodsucker king drinks once, after every word
     const up = k.health - (all.at(-1)?.by.at(-1).w.hits[j].left ?? k.health);
     if (up <= 0) continue;
-    pop(k.p, `+${pt(up)} health`, "heal"); $("plate" + k.seat).innerHTML = plate(k);
+    mend(k, up);
     await wait(900);
   }
   await wait(1200);
@@ -918,6 +1080,7 @@ async function board(button = "Ready") {
 // The break's picks, on one clock: the crowd's curse or upgrades, and the king's secret perk. Then the curse is shown to everyone.
 async function rest() {
   const mine = m.kings.find((k) => k.p === me), deck = R.curses(m), perks = m.kings.map((k) => R.perks(m, k, deck)), gifts = mine ? perks[mine.seat] : [];
+  const hale = m.kings.map((k) => k.health), had = m.upgrades.map((u) => u.length);
   const ups = m.score.map((_, p) => (R.isKing(m, p) || deck.length ? [] : R.upgrades(m, p)));
   const picks = deck.length ? Object.fromEntries(R.crowd(m).map((p) => [p, B.vote(m, deck)])) : {}, cursed = m.kings.filter((k) => k.reign);
   const card = (id, art, title, text) => `<button type="button" id="${id}">${art}<span class="what">${title ? `<b>${esc(title)}</b>` : ""}${say(text)}</span><span class="votes mates"></span></button>`, pick = (cards) => (cards.length ? `<div class="pick">${cards.join("")}</div>` : "");
@@ -957,6 +1120,10 @@ async function rest() {
     ups.forEach((u, p) => { if (u.length) R.upgrade(m, p, u[B.vote(m, u)]); });
     m.kings.forEach((k, j) => { if (k.p !== me && perks[j].length) R.perk(m, k, ...B.perk(m, k, perks[j])); });
   }
+  const gained = m.score.flatMap((_, p) => (m.upgrades[p].length > had[p] ? [p] : [])), healed = m.kings.filter((k) => k.health > hale[k.seat]);
+  for (const p of gained) gain(p, m.upgrades[p].at(-1).id);
+  for (const k of healed) mend(k, k.health - hale[k.seat]);
+  if (gained.length || healed.length) await wait(F.gain + 150);
   if (deck.length) {
     const won = R.vote(m, deck, Object.values(picks), C.strict), voters = Object.entries(picks).filter(([, i]) => deck[i] === won).map(([p]) => +p);
     draw(); raise();
@@ -1183,7 +1350,7 @@ async function opener() {
   moving = false;
 }
 async function match() {
-  live++; moving = resting = false; tapped = null; before = { throws: 1 }; bans = {}; seen.clear(); typing = false;
+  live++; moving = resting = false; shown = []; tapped = null; before = { throws: 1 }; bans = {}; seen.clear(); typing = false;
   $("splash")?.remove(); $("about")?.remove();
   $("lobby").hidden = true; $("game").hidden = false; $("stage").innerHTML = ""; $("hand").inert = false; timer(); raise();
   if (!m.kings.length) { save(); await opener(); }
@@ -1191,7 +1358,7 @@ async function match() {
   const top = Math.max(...m.score), winners = m.score.flatMap((s, p) => (s === top ? [p] : []));
   draw();
   sign(`<h2 class="ask">${winners.length < 2 && winners[0] === me ? "You win!" : winners.length > 1 ? "The winners" : "The winner"}</h2>${pics("", ...winners.map((p) => `<span class="kin">${av(p, 72)}${wd(name(p))}</span>`), num(pt(top), "good"))}<ol class="tally">${mineFirst().map((p) => `<li class="${p === me ? "me" : ""}"><i>#${rankOf(p)}</i>${av(p, 40, R.isKing(m, p))}<span>${esc(name(p))}</span><span class="sum">${pt(m.score[p])}</span></li>`).join("")}</ol>`, "", "tall");
-  hand('<button id="again" class="go">Back to the lobby</button>');
+  hand('<button id="again" class="go">Back to the lobby</button>'); confetti();
   $("again").addEventListener("click", lobby);
 }
 

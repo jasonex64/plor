@@ -1,6 +1,6 @@
 # M47 — Overthrown, the boss battle live game (working name)
 
-**Status:** in review: 47a, the rules and a playable mock, now its thirteenth version: words saved while the king hides look and work the same once the throwing starts, and the banners have colors of their own. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
+**Status:** in review: 47a, the rules and a playable mock, now its fourteenth version: hits, blocks, low health, healing, upgrades and buttons have effects picked from the human's pictures. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
 
 ## Goal
 3 to 16 friends in a live room fight over one throne: the king hides an answer to a question, and everyone else throws answers at it to take the crown.
@@ -82,6 +82,8 @@ After the eleventh version (2026-12-27):
 - Of the "Who threw it?" screen, three boxes under each other: "a lot of it is also just too hard to understand like this screen stop presenting things in these like rows of 3, and then for the "upgrades" just be verbose about what is happening for new players to understand like "your answer gets +50 if it isn't common", "your answer gets +x if it's even length" as well as the curses too."
 
 **After the twelfth version (2026-12-27):** "when the game starts, the yellow on yellow for the screen with "all hail the king" is too much yellow, same with the "throw now, no hints" like the color picking needs refinement. saved answers when transitioning to the throw phase should behave the exact same and look the exact same as the ones written after the king picks but rn it behaves differently"
+
+**After the thirteenth version (2026-12-28), with ten pictures of small game effects (hits, critical hits, shields, low health, healing, power-ups, buttons):** "these r just ideas but just go off of these"
 
 ## Source
 - No outside source: the rules are the human's words above and Claude's design from them, tested in made-up matches (Evidence).
@@ -184,8 +186,10 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 8. The fixes from GPT's review (eleventh version) → verify: a test for each rule; `lab.mjs` before and after, with casual players only, on whether the leader at half time wins more than an even share; whole matches by clicks at phone and desktop size with no page error; rounds forced with a shield, a leech trap and a new king beside an older one, where the health bars end on the rules' numbers.
 9. The twelfth version's words and hammer → verify: every sentence on screen checked against `rules.js` by a reviewer who didn't write it; whole matches by clicks at phone and desktop size with no page error; the old names gone from `page.js` (`grep`).
 10. The thirteenth version's saved words and banner colors → verify: the words on the strip read the same before and after the king's answer is in, at three screen sizes; pictures of the banners.
+11. The fourteenth version's effects → verify: pictures of each one mid-way at phone size; whole matches by clicks with no page error; `T`, the approved lengths of the throwing, unchanged (`git diff`).
 
 ## Removes
+- With the fourteenth version: the health bar's plain slide.
 - With the thirteenth version: the separate lists for saved ideas (`jotted`), their paper note look in the throwing, and the "won't fit" message.
 
 From the eleventh version: the upgrades' names, the three-step lists on the twists, the short tiles beside curses and powers, the stop signs behind five icons, the lips, the "You're behind" screen, the warning for an empty box (the box shakes instead). From the tenth version: the slider, the bonus badges over the text box, the bounty tiles on the sign's edge, the full-width power and curse cards, the row of dots for rounds, the "×3" counts, the title set in type, the doubled Kingslayer in the last round. From the ninth version: the fuse and its spark, the plain tiles for thrown words, the numbered throw slots, and the old names. From the eighth version: the straight throw with its red drops, the old takeover, the copied second throne and crown. From the seventh version: the icons and the arena drawn in code, the "maybe trapped" and player panels under the question, the full-screen moments, and the long lines on upgrades, quests and perks. From the sixth version: the two practice rounds with their coach and spotlight, the written How to play list, the full-screen question, and every small line under a title, tile, card or score. From the fifth version: hiding and throwing at the same time, the tall tale's throw before its clue, the curse that showed the answer's length (now one more hint). From the fourth version: the rule that the last blow takes the crown. From the third version: the trap's block (now the steel perk), the copycats perk, curses that last one round, the king drawings. From the first version of the mock: hearts, waves, stacked curses, pay for rare words, split crowds and kings attacking each other. From the second: the trap word, the points list in the break, the thrown fruit. Nothing from the app.
@@ -204,6 +208,14 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 | "make 20 so that ppl have a few more options" | 25 mascots, and no separate king drawing: a king wears a tilted crown | the human picked the 25 on 2026-12-26 ("lck it there") and said "a tilted crown on their profile is enough" |
 
 ## Evidence
+47a, the fourteenth version, 2026-12-28 (the page only; lengths and names in the table `F` in `page.js`):
+- Health bar: the lost bit stays pale and drains, the number counts, a star marks the new end, a hard hit pops the bar.
+- A word worth more: a sword cut, a ring, and the king tips back and wobbles. A right guess: focus lines, six stars, orange and mint copies. The word that empties the bar cracks the screen. In the last round a big hit shows the plain number, then ×2, then the doubled one.
+- A block: the word squashes on the bubble, which rings outwards. Low health (30% or less): the bar beats, the king sweats, and the screen's edges beat red if the king is you. Healing: pluses and a glow while the bar fills.
+- An upgrade: its picture jumps up over whoever got it, for everyone. A new king: a pillar of light. Buttons squash and spring back, scores count up, confetti for the winners.
+- Left out of the pictures: dimming the world and slowing it down, hearts, guard meters, a timed counter button and coins, since the game has nothing they would stand for.
+- Each effect shot mid-way at 390 × 844, nothing left on the stage afterwards. Whole matches as crowd and king with every kind of twist but the auction forced, at 390 × 844, 360 × 640 and 1280 × 720: no page error, nothing scrolls sideways. `T` is unchanged. `npx vitest run docs/research/mocks/47a`: 58 passed; eslint clean.
+
 47a, the thirteenth version, 2026-12-27 (the page only):
 - One list of words serves both phases (`askDraft` in `page.js`). A new word goes in and, past the round's throws, pushes the oldest one out to wait; a tap takes a word out or puts it in. Words saved early keep the full price for a right guess, since no hint is out yet.
 - The round used to speed up when the last throw was filled. Saved words would have done that at once, so a Ready button does it now. Without it the clock runs out as before and the words fly.
@@ -276,6 +288,11 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 - Not checked: real people, a real phone, and movement beyond still frames.
 
 ## Review
+The fourteenth version, two blocking findings, both fixed:
+  1. Scores never counted up, because the stage was drawn a second time at once. A count now goes on from the number on screen.
+  2. The red edges still beat with reduced motion on. The rule now covers them.
+- Fixed too: the ×2 beside an already doubled number, a blocked word that jumped or left a phone's screen, and two red flashes on top of each other.
+
 The thirteenth version, one blocking finding, fixed: the "Throw now" banner's class was also the buttons' class, which squeezed its icon and chip. The color is now set by an attribute of its own.
 
 The twelfth version, the page only (the rules changed in two comments' words). Blocking findings, all fixed:
