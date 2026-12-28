@@ -1,6 +1,6 @@
 # M47 — Overthrown, the boss battle live game (working name)
 
-**Status:** in review: 47a, the rules and a playable mock, now its fifteenth version: banners show the king in big, as a showdown, and the sign and the banners tell one thing at a time. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
+**Status:** in review: 47a, the rules and a playable mock, now its sixteenth version: the round's results and the final scores fit on one screen without scrolling, as a race between the players. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
 
 ## Goal
 3 to 16 friends in a live room fight over one throne: the king hides an answer to a question, and everyone else throws answers at it to take the crown.
@@ -86,6 +86,8 @@ After the eleventh version (2026-12-27):
 **After the thirteenth version (2026-12-28), with ten pictures of small game effects (hits, critical hits, shields, low health, healing, power-ups, buttons):** "these r just ideas but just go off of these"
 
 **After the fourteenth version (2026-12-28), with a picture of the sign saying "The answer" over the king's face and the answer:** "when doing the banner for the king it should feature the profile in big and be a bigger banner kind of like he's initiating a showdown. also the king kiving the hint kinda covers the text at the top idk if its intentional. also some of the animations, mostly the text at the top flipping banner/showing needs some more polish. like for example instead of  this screen, u can have it be like the answer is... and then transition to just the answer so u dont always have to show both pieces of info there. and again theres more spots where it could be changed like that where u can just transition into more info"
+
+After the fifteenth version (2026-12-28), with a picture of the round's results with a scrollbar: "these displays should never have u scroll, it should compact and show some way, some how, all the information in a more fun way"
 
 ## Source
 - No outside source: the rules are the human's words above and Claude's design from them, tested in made-up matches (Evidence).
@@ -191,7 +193,10 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 11. The fourteenth version's effects → verify: pictures of each one mid-way at phone size; whole matches by clicks with no page error; `T`, the approved lengths of the throwing, unchanged (`git diff`).
 12. The fifteenth version's banners and steps → verify: pictures of each banner and of the sign halfway through turning, with 8 and 14 players on a computer and phones; whole matches to the final scores by clicks with no page error; `T` unchanged.
 
+13. The sixteenth version's results → verify: with 8 and 14 players at 1586 × 916, 1280 × 720, 390 × 844 and 360 × 640, nothing on any round's results or the final scores is cut off, overlaps or needs scrolling; whole matches to the final scores by clicks with no page error; `T` unchanged.
+
 ## Removes
+- With the sixteenth version: the round's results as a scrolling list, and the final scores' list; `art/pin.svg`.
 - With the fifteenth version: the bubble a king said their clue in, the title over the answer, and the winner's row above the final scores.
 - With the fourteenth version: the health bar's plain slide.
 - With the thirteenth version: the separate lists for saved ideas (`jotted`), their paper note look in the throwing, and the "won't fit" message.
@@ -212,6 +217,11 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 | "make 20 so that ppl have a few more options" | 25 mascots, and no separate king drawing: a king wears a tilted crown | the human picked the 25 on 2026-12-26 ("lck it there") and said "a tilted crown on their profile is enough" |
 
 ## Evidence
+47a, the sixteenth version, 2026-12-28 (the page only):
+- Every word stands once, with the faces of whoever threw it and what it made, the king's answer first. Scores are a race: bars grow, players overtake. On a phone the words come first, on more than one page when they would get smaller than 15 px, then the race; a button goes round them.
+- Whole matches of 6 rounds by clicks, each round's results measured and pictured (8 players at 1586 × 916, 390 × 844 with reduced motion and 360 × 640; 14 at 1280 × 720, 390 × 844 and 360 × 640): 0 things outside the sign, 0 overlaps in a bar, the sign always ends above the strip (13 px or more), no page error. Smallest text for names and scores: 12 px, the race of 14 players at 360 × 640 (the reviewer got 11 px with every bonus forced at once).
+- `npx vitest run docs/research/mocks/47a`: 58 passed. `npx eslint docs/research/mocks/47a`: clean.
+
 47a, the fifteenth version, 2026-12-28 (the page only):
 - Every banner about a king has their face in big with the crown on, sliding in from the side. "Throw now" puts the king on one side and the whole crowd on the other. A fallen king topples over and goes grey. Two kings stand on either side of the words.
 - A banner says one thing, then the next takes its place: "The king has fallen!", then who guessed it; "The gamble...", then how it went; "The clue was...", then "True!" or "A lie!".
@@ -300,6 +310,12 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 - Not checked: real people, a real phone, and movement beyond still frames.
 
 ## Review
+The sixteenth version, two blocking findings in the page, both fixed:
+  1. Where the race is tight it shows pictures without names, and three bonuses shared one crown. Bonuses one player can get in the same round now each have their own picture.
+  2. `art/pin.svg` had no user left. Removed.
+- Fixed too: the clock came up after the text was sized; a screen reader read each bonus twice.
+- Open, in ROADMAP's "Next revision": the race on very small or sideways phones, and two kings hiding the same word.
+
 The fifteenth version, two blocking findings in the page, both fixed:
   1. While the sign turned from a rule to the question, the page measured its old side, so the thrones could end up too high. It now measures only the live side.
   2. The big faces had no name for a screen reader.
