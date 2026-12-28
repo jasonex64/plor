@@ -306,10 +306,11 @@ const FRONT_LINE = Array.from({ length: FRONT.width / FRONT.step + 1 }, (_, i) =
 
 const FRONT_NUMBERS = [88, 92, 96, 100, 104, 108]; // docs/milestones/M44-bigger-game-screens.md, 44f, Numbers
 
-export function RadioFront({ name }: { name: string }) {
+// small: the same front on the game's card on Today (src/app/banner.tsx; 44g): the glass and the dial alone.
+export function RadioFront({ name, small = false }: { name: string; small?: boolean }) {
   return (
-    <div className={styles.front}>
-      <i aria-hidden="true" data-radio="speaker" className={styles.speaker} />
+    <div className={small ? `${styles.front} ${styles.small}` : styles.front}>
+      {!small && <i aria-hidden="true" data-radio="speaker" className={styles.speaker} />}
       <div className={styles.glass}>
         <h2 className={NAME}>{name}</h2>
         <svg aria-hidden="true" data-radio="front-line" className={styles.frontLine} viewBox={`0 0 ${FRONT.width} ${FRONT.height}`} preserveAspectRatio="none">
@@ -323,16 +324,18 @@ export function RadioFront({ name }: { name: string }) {
         </div>
       </div>
       <i aria-hidden="true" data-radio="front-dial" className={`${styles.dial} ${styles.frontDial}`} />
-      <div aria-hidden="true" data-radio="sample" className={styles.sample}>
-        {TIERS.map((tier) => (
-          <p key={tier} data-tier={tier}>
-            <b>{BANDS[tier].name}</b>
-            <span>
-              {BANDS[tier].from} to {BANDS[tier].to}
-            </span>
-          </p>
-        ))}
-      </div>
+      {!small && (
+        <div aria-hidden="true" data-radio="sample" className={styles.sample}>
+          {TIERS.map((tier) => (
+            <p key={tier} data-tier={tier}>
+              <b>{BANDS[tier].name}</b>
+              <span>
+                {BANDS[tier].from} to {BANDS[tier].to}
+              </span>
+            </p>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -354,19 +357,5 @@ export function Dialled({ answers }: { answers: { name: string; tier: Tier }[] }
         <span>{SCALE.to}</span>
       </p>
     </div>
-  );
-}
-
-// The game's band on its card on Today (src/app/banner.tsx, Band; M20 20o-3): the class that gives the band the look's
-// colours and none of the theme's slots, and its two drawings, the dial at the left end and a short stretch of the
-// scale with its needle at the right.
-export const BAND = styles.todayBand;
-
-export function BandArt() {
-  return (
-    <>
-      <i aria-hidden="true" data-radio="band-dial" className={styles.bandDial} />
-      <i aria-hidden="true" data-radio="band-scale" className={styles.bandScale} />
-    </>
   );
 }

@@ -36,7 +36,6 @@ const slot = (page: Page, name: string) =>
     probe.remove();
     return color;
   }, name);
-const ink = (page: Page) => slot(page, "--text");
 
 const look = (el: Locator) =>
   el.evaluate((node) => {
@@ -121,8 +120,8 @@ test("a card takes the kit's corners, flat with no outline, and its day is a qui
   expect(await day.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(CLEAR);
 });
 
-// Signed in, Today starts with the game: the introduction is gone (answer 12); since M20 20k-3 the game's card is white
-// with its colour in a band (answer 54), so its chips are the kit's plain chip, soft-filled since 20n-9, their text in the ink; and with no
+// Signed in, Today starts with the game: the introduction is gone (answer 12); since M44 44g the game's card is its
+// look all over, so its chips are the kit's plain chip, soft-filled since 20n-9, their text in the look's ink, as the day's is; and with no
 // friends Today says nothing of it, on a phone or from 768px: "Plor is better with friends" went from Today with the
 // invite link (docs/milestones/M17-profiles-and-friend-requests.md, 17c, answer 34).
 test("signed-in Today: no introduction, the banner's own chips, and no words about friends", async ({ browser }) => {
@@ -133,7 +132,7 @@ test("signed-in Today: no introduction, the banner's own chips, and no words abo
   const chip = banner.getByText("3 questions", { exact: true });
   await expect(chip).toBeVisible();
   await expect(page.getByText("Everyone gets the same puzzles. Play right now, no account needed.")).toBeHidden();
-  const color = await ink(page);
+  const color = await banner.locator("[data-base]").evaluate((el) => getComputedStyle(el).color);
   expect(await chip.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).borderTopColor])).toEqual([color, "rgba(0, 0, 0, 0)"]);
 
   // The feed has loaded, so a card that came after it would be there by now.

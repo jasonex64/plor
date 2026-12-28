@@ -3,7 +3,7 @@ import styles from "./front-page.module.css";
 
 // A picture of each game on its front-page tile, in place of words (docs/milestones/M27-front-page.md, 27b; the human,
 // 2026-12-24: "i think the cards should look more visually appealing there's too much text on it"). Drawn as the human saw them
-// in docs/research/mocks/27a/d-tidied.html, in the emblems' colours: white, one yellow and the dark line, the same in every
+// in docs/research/mocks/27a/d-tidied.html, in white, one yellow and the dark line, the same in every
 // theme, as drawn art keeps its colours (DECISIONS.md: Styling). For the eye only: the tile's name and line say the game.
 const WHITE = "#ffffff";
 const LIT = "#ffd84d";

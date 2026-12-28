@@ -271,18 +271,21 @@ function Block({ word, fragment }: { word: string; fragment: string }) {
 // The start screen's drawing: the game's name as pieces, in one row on a wide card and in a block of three rows on a tall
 // one (cut-paper.module.css shows the one that fits), with three of its letters in the yellow, as a round's letters are
 // inside a word, so the rule is seen before it is read.
-export function CutTable({ name }: { name: string }) {
+// small: the same table on the game's card on Today (src/app/banner.tsx; 44g), wider than tall at every size, so the row alone.
+export function CutTable({ name, small = false }: { name: string; small?: boolean }) {
   const word = name.toLowerCase();
   return (
     <Table>
       <h2 className={styles.cutName}>
         <span className="sr-only">{name}</span>
-        <span aria-hidden="true" data-cutpaper="sample" className={styles.inRow}>
+        <span aria-hidden="true" data-cutpaper="sample" className={small ? styles.row : `${styles.row} ${styles.inRow}`}>
           <Pieces word={word} fragment="rag" bonus={null} open={false} start />
         </span>
-        <span aria-hidden="true" data-cutpaper="sample" className={styles.inBlock}>
-          <Block word={word} fragment="rag" />
-        </span>
+        {!small && (
+          <span aria-hidden="true" data-cutpaper="sample" className={styles.inBlock}>
+            <Block word={word} fragment="rag" />
+          </span>
+        )}
       </h2>
     </Table>
   );
@@ -308,23 +311,5 @@ export function CutScore({ points, children }: { points: number; children: React
         </p>
       </div>
     </Table>
-  );
-}
-
-// The game's band on its card on Today (src/app/banner.tsx, Band; M20 20o-3): the class that gives the band the look's
-// colours and none of the theme's slots, and its two drawings, a scrap of cut paper at each end, two of the foot's
-// (Scraps).
-export const BAND = styles.todayBand;
-
-export function BandArt() {
-  return (
-    <>
-      <svg aria-hidden="true" data-cutpaper="band-scrap" data-end="start" className={styles.bandScrap} viewBox="0 0 30 26">
-        <path style={{ "--paper": PAPER[0] } as CSSProperties} d="M2 5l22-4 3 9c5-1 5 7 0 6l2 9-24 2z" />
-      </svg>
-      <svg aria-hidden="true" data-cutpaper="band-scrap" data-end="end" className={styles.bandScrap} viewBox="0 0 30 26">
-        <path style={{ "--paper": PAPER[1] } as CSSProperties} d="M2 1l24 3-2 8c-5-1-5 7 0 6l-1 7-23-3z" />
-      </svg>
-    </>
   );
 }

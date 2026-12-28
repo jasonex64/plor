@@ -105,26 +105,11 @@
   font-size: var(--text-subheading);
 }
 
-/* The game's block beside its name, its emblem in the middle (src/app/emblem.tsx; M20
-   20n-10, answers 115 and 116). 40px at the default text size; in rem, so it grows with the emblem's 1.5rem. */
-.block {
-  display: grid;
-  place-items: center;
+/* The game's emblem beside its name (src/app/emblem.tsx; M20 20n-10, answers 115 and 116), larger than elsewhere: 40px at
+   the default text size. */
+.game > svg {
   width: 2.5rem;
   height: 2.5rem;
-  flex-shrink: 0;
-  border-radius: var(--r-small);
-  background: var(--offbeat);
-}
-
-/* Fragments' block, in its own colour (M16 16f-2). */
-.plum {
-  background: var(--fragments);
-}
-
-/* Tilt's, likewise (M28 28d). */
-.teal {
-  background: var(--tilt);
 }
 
 /* The calendar: seven columns, 4px apart, its days no taller than their number needs, so a month is not most of a screen (M48). */

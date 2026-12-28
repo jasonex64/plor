@@ -143,10 +143,7 @@ export function StatsCards({
       {/* The game's card, its numbers as chips (mockup 3's "Your <game>" card); plain since 14b-15 (answer 7). */}
       <section aria-label={GAME.name} className={own ? `${kit.card} ${kit.opens}` : kit.card}>
         <div className={styles.game}>
-          {/* The game's emblem in its colour block beside its name (M20 20n-10, answers 115 and 116). */}
-          <span className={styles.block} aria-hidden="true">
-            <Emblem game={GAME.id} />
-          </span>
+          <Emblem game={GAME.id} />
           <h2>{GAME.name}</h2>
           {own && <OpensArrow />}
         </div>
@@ -161,8 +158,8 @@ export function StatsCards({
           </Cover>
         )}
       </section>
-      {fragments && <LedgerCard game={SUBSTRINGS} colour={styles.plum} numbers={fragments} />}
-      {tilt && <LedgerCard game={LETTER_VALUES} colour={styles.teal} numbers={tilt} />}
+      {fragments && <LedgerCard game={SUBSTRINGS} numbers={fragments} />}
+      {tilt && <LedgerCard game={LETTER_VALUES} numbers={tilt} />}
       {/* Live matches: only once there are any, and never on a stranger's profile (docs/milestones/M33-33f-friends-in-live.md). */}
       {live && live.played > 0 && (
         <section aria-label="Live games" className={own ? `${kit.card} ${kit.opens}` : kit.card}>
@@ -186,13 +183,11 @@ export function StatsCards({
 }
 
 // A game's card whose numbers come from its ledger rows: Fragments' and Tilt's.
-function LedgerCard({ game, colour, numbers }: { game: GameRecord; colour: string; numbers: Me["fragments"] }) {
+function LedgerCard({ game, numbers }: { game: GameRecord; numbers: Me["fragments"] }) {
   return (
     <section aria-label={game.name} className={`${kit.card} ${kit.opens}`}>
       <div className={styles.game}>
-        <span className={`${styles.block} ${colour}`} aria-hidden="true">
-          <Emblem game={game.id} />
-        </span>
+        <Emblem game={game.id} />
         <h2>{game.name}</h2>
         <OpensArrow />
       </div>
