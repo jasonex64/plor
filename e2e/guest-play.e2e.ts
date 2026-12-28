@@ -230,7 +230,7 @@ test("the front page shows the sign-in form only at /?sign-in", async ({ page })
 
 // M27 27b and 27c (docs/milestones/M27-front-page.md): the signed-out front page is the logo with Sign in beside it, a
 // headline and one line saying what Plor is, the day once with the time to the next puzzles, then a tile for each game
-// in the game's colour all over, with its emblem and name, a picture, one line, Play and How to play; then "Better with
+// drawn in the game's look with its name, one line, Play and How to play; then "Better with
 // friends" with the link to sign in beside a drawn board, and the live games. At /?sign-in the form is above the tiles
 // and holds the page's one raised button (M20, answer 47).
 test("the signed-out front page is the logo, a headline, the day once, a tile for each game, then friends with Sign in and the live games", { tag: "@visual" }, async ({ page }) => {
@@ -259,23 +259,22 @@ test("the signed-out front page is the logo, a headline, the day once, a tile fo
 
   for (const [tile, game] of tiles) {
     await expect(tile.getByRole("heading", { level: 2, name: game.name, exact: true })).toBeVisible();
-    await expect(tile.locator("svg[data-emblem]")).toHaveCount(1);
     await expect(playAsGuest(page, game)).toHaveAttribute("href", game.path);
     await expect(tile.getByRole("button", { name: "How to play", exact: true })).toHaveCount(1);
     // One line of words, and no chips, day or countdown of the tile's own.
     await expect(tile.locator("p").filter({ visible: true })).toHaveCount(1);
-    // The game's colour is the whole tile, and its words are at 4.5 to 1 on it (WCAG 1.4.3).
-    const card = tile.locator(":scope > div");
-    const drawn = await card.evaluate((el) => {
-      const probe = document.createElement("span");
-      el.append(probe);
-      probe.style.color = "var(--game)";
-      const game = getComputedStyle(probe).color;
-      probe.remove();
-      return { fill: getComputedStyle(el).backgroundColor, game };
-    });
-    expect(drawn.fill, game.name).toBe(drawn.game);
+    // The tile is its game's look all over, as on Today (M44 44h), its words at 4.5 to 1 on it (WCAG 1.4.3).
+    const card = tile.locator("[data-look]");
+    await expect(card).toHaveAttribute("data-look", game === GAME ? "radio" : "cutpaper");
     expect(await lowContrast(card), game.name).toEqual([]);
+    // A press on its drawing goes where Play does (cover.tsx).
+    expect(await card.locator("[data-stage]").evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      window.scrollBy(0, y);
+      const at = document.elementFromPoint(x + width / 2, el.getBoundingClientRect().y + height / 2);
+      window.scrollTo(0, 0);
+      return at?.closest("a")?.getAttribute("href");
+    }), game.name).toBe(game.path);
   }
   // The day is on the page once.
   await expect(page.getByText(/^\w+day \d{1,2} \w+$/)).toHaveCount(1);

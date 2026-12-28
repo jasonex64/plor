@@ -649,6 +649,13 @@
   height: 64px;
 }
 
+/* On a card the width of a tablet, the signed-out front page's (44h), the line would grow the glass past the stage. */
+@container (min-width: 540px) {
+  .small .frontLine {
+    max-height: 40px;
+  }
+}
+
 /* On the narrowest phones every other number, as six don't fit. */
 @container (max-width: 299px) {
   .small .numbers span:nth-child(even) {
