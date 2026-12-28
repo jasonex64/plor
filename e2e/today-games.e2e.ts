@@ -8,6 +8,7 @@ import { Pool } from "pg";
 import { PERCENTILE_MIN_PLAYERS, SUBSTRING_ROUNDS } from "../src/config/tunables";
 import { GAME, LETTER_VALUES, SUBSTRINGS } from "../src/platform/game";
 import { finishClockRun } from "./game";
+import { lowContrast } from "./looks";
 import { RUN, signInAndPick, playToEnd } from "./players";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
@@ -424,8 +425,35 @@ test("signed out, the front page's three tiles are one size at every width", asy
   await expect(tilt(page)).toBeVisible();
   for (const width of [1280, 1100, 800, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    const widths = await Promise.all([offbeat(page), fragments(page), tilt(page)].map(async (tile) => (await tile.boundingBox())!.width));
-    for (const other of widths) expect(other, `at ${width}px`).toBeCloseTo(widths[0], 0);
+    const boxes = await Promise.all([offbeat(page), fragments(page), tilt(page)].map(async (tile) => (await tile.boundingBox())!));
+    for (const other of boxes) {
+      expect(other.width, `at ${width}px`).toBeCloseTo(boxes[0].width, 0);
+      expect(other.height, `at ${width}px`).toBeCloseTo(boxes[0].height, 0);
+    }
+  }
+  // Each in its game's look (M44 44h), read at 4.5 to 1 in the dark too, and its How to play opens in the window's middle
+  // with its words inside it.
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.reload();
+    for (const [tile, look] of [[offbeat(page), "radio"], [fragments(page), "cutpaper"], [tilt(page), "toy"]] as const) {
+      const card = tile.locator(`[data-look="${look}"]`);
+      await expect(card).toBeVisible();
+      expect(await lowContrast(card), `${look}, ${colorScheme}`).toEqual([]);
+      await tile.getByRole("button", { name: "How to play", exact: true }).click();
+      const panel = page.getByRole("dialog");
+      // It moves into place as it opens (M48).
+      await expect(panel).toBeVisible();
+      await panel.evaluate((el) => Promise.all(el.getAnimations().map((moving) => moving.finished)));
+      const { x, y, width, height } = (await panel.boundingBox())!;
+      // At this last width, a phone's, a tile is the page's width, so its middle is the page's, clear of the scrollbar's gutter.
+      const under = (await tile.boundingBox())!;
+      expect(x + width / 2, look).toBeCloseTo(under.x + under.width / 2, 0);
+      expect(y + height / 2, look).toBeCloseTo(page.viewportSize()!.height / 2, 0);
+      expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth), look).toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(panel).toBeHidden();
+    }
   }
 });
 
@@ -561,7 +589,7 @@ test("each game's start is Back to Today and one card with its name, the rules, 
     await expect(main.getByRole("link", { name: "Today", exact: true }).filter({ visible: true })).toHaveAttribute("href", "/");
     await expect(tab).toHaveAttribute("aria-current", "true");
     expect(await cardOf(start), game.name).toEqual({ name: game.name, buttons: ["Start", "How to play"] });
-    // The emblems are on the front page's tiles, not on the game's own screen (20n-7, answer 100).
+    // No emblem on the game's own screen (20n-7, answer 100).
     await expect(main.locator("svg[data-emblem]")).toHaveCount(0);
     // The rules are in the card too, above Start, and the card has its game's look.
     const card = start.locator("xpath=ancestor::section[1]");

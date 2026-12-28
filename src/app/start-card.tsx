@@ -26,7 +26,7 @@ export function GameCard({ name, stage, children }: { name?: string; stage: Reac
   );
 }
 
-// The game's card on Today (src/app/banner.tsx; 44g): the same two parts, lower, with what the day holds for the player on
+// The game's card on Today and the signed-out front page (src/app/banner.tsx; 44g, 44h): the same two parts, lower, with what the day holds for the player on
 // the base.
 export function TodayCard({ stage, children }: { stage: ReactNode; children: ReactNode }) {
   return (
