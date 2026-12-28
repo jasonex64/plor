@@ -13,6 +13,7 @@ import { GAME, LETTER_VALUES, SUBSTRINGS, type GameRecord } from "@/platform/gam
 import { Avatar } from "./avatar";
 import { ButtonLink } from "./button-link";
 import { useCountdown } from "./countdown";
+import { PointerCover } from "./cover";
 import { FrontArt } from "./front-art";
 import { TILE_BUTTON, frontTiles, type Tile } from "./front-tiles";
 import { Emblem } from "./emblem";
@@ -95,9 +96,13 @@ function TopSignIn() {
 
 // main: this tile's way in is the page's one raised button.
 function GameTile({ tile: { game, state, points }, main }: { tile: Tile; main: boolean }) {
+  // Continue opens Offbeat's screen straight onto the run in play (src/app/to-play.ts).
+  const way = { href: game.path, transitionTypes: FORWARD, onClick: state === "going" && game.id === GAME.id ? markToPlay : undefined };
   return (
     <section id={game.id === GAME.id ? "offbeat" : undefined} aria-label={game.name} className={styles.cell}>
       <div className={`${kit.card} ${styles.tile} ${gameColour(game.id)}`}>
+        {/* Anywhere on the tile goes where its button does (cover.tsx). */}
+        <PointerCover {...way} />
         {/* The name across the tile's top, on the colour itself: not Today's band, whose look would be a strip of another
             colour (the human, 2026-12-24: "the color should kind of be the entire tile"). */}
         <div className={styles.head}>
@@ -109,11 +114,8 @@ function GameTile({ tile: { game, state, points }, main }: { tile: Tile; main: b
           {state === "done" ? <BigScore points={points!} /> : <p className={styles.line}>{LINES[game.id]}</p>}
           <div className={styles.acts}>
             <ButtonLink
-              href={game.path}
-              transitionTypes={FORWARD}
+              {...way}
               className={main ? `${kit.primary} ${styles.play} ${styles.main}` : styles.play}
-              // Continue opens Offbeat's screen straight onto the run in play (src/app/to-play.ts).
-              onClick={state === "going" && game.id === GAME.id ? markToPlay : undefined}
             >
               {TILE_BUTTON[state]}
             </ButtonLink>

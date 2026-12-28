@@ -17,7 +17,7 @@ import { api, ApiError } from "@/lib/api-client";
 import { GAME } from "@/platform/game";
 import { albumStep, type AlbumStep } from "./album-step";
 import { GuestPeek } from "./guest-peek";
-import { Banner, BigScore, Facts, pointsText, ResetCountdown } from "./banner";
+import { BigScore, Facts, PageBanner, pointsText, ResetCountdown } from "./banner";
 import { ClockDial } from "./clock-dial";
 import { answersText, addedText, TIER_WORD } from "./clock-text";
 import { CLOCK_STEPS } from "./how-to-play";
@@ -193,9 +193,9 @@ export function ClockGame({
     <div className={game.game}>
       <Radio step={step} as="sheet">
         {/* One card, as the other games' (docs/milestones/M20-design-rules-and-clean-up.md, 20n-4). */}
-        <Banner date={run.date} page>
+        <PageBanner date={run.date}>
           <End run={run} focus={seen} />
-        </Banner>
+        </PageBanner>
       </Radio>
       {over && family === "guest" && <GuestPeek />}
       {error && <p role="alert">{error}</p>}

@@ -171,6 +171,9 @@
 }
 
 .ways > :is(a, button) {
+  /* Over the row's own link (cover.tsx). */
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;

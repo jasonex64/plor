@@ -4,8 +4,7 @@
    setup B). The mock drew no dark version: the backing paper a step darker is this ticket's judgement, and the papers
    laid on it are the same in both, as paper is. Where the mock's colours read under 4.5 to 1 they are changed (44b,
    Numbers): writing on the coral and the pink is the ink, not white, and the warning writing on the blue is paler. */
-.look,
-.todayBand {
+.look {
   --paper-back: light-dark(#3b6a8f, #1e3a52);
   /* A darker sheet of the same blue, for what opens over the page and for a button cut into it. */
   --paper-deep: light-dark(#2c5271, #173046);
@@ -181,12 +180,16 @@
   margin: 0 auto;
 }
 
-.inRow {
-  display: none;
+.row {
+  display: block;
   position: relative;
   /* The row's room is less at its left than at its right (cut-paper.tsx, Pieces' start), so it is set to the middle. */
   left: 1.1%;
   aspect-ratio: 789 / 144;
+}
+
+.inRow {
+  display: none;
 }
 
 @container (min-width: 540px) {
@@ -252,55 +255,6 @@
   font-size: var(--text-heading);
   line-height: 1.2;
   rotate: -2deg;
-}
-
-/* The game's band on its card on Today (src/app/banner.tsx, Band; docs/milestones/M20-20o-game-looks.md, 20o-3,
-   answers 138 and 139; never drawn, so this ticket's judgement). Only the band wears the look, and it keeps the game's
-   own plum as its ground (answer 139; e2e/today-games.e2e.ts holds it): the paper's grain is drawn over it, the game's
-   name is on a slip of the cream paper in the ink, and a scrap of cut paper lies at each end, in the room
-   game.module.css keeps there. The name stays in the app's own font: Today asks for no font of a look's
-   (e2e/fragments-look.e2e.ts). */
-.todayBand[data-look-band] {
-  /* Over the game's colour, the grain and a wash: a little light by day, a deeper shade by night. */
-  background-image:
-    var(--paper-grain),
-    linear-gradient(light-dark(#ffffff14, #00000038), light-dark(#ffffff14, #00000038));
-}
-
-.todayBand[data-look-band] h2 {
-  padding: 0 10px;
-  border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
-  /* The name's slip: cream paper by day, the deeper blue by night, so the band has a light and a dark version
-     (docs/milestones/M20-20o-game-looks.md, 20o-3). */
-  background: light-dark(var(--paper-cream), var(--paper-deep));
-  color: light-dark(var(--paper-ink), var(--paper-light));
-}
-
-.todayBand > .bandScrap {
-  position: absolute;
-  top: 50%;
-  width: 30px;
-  height: 26px;
-  translate: 0 -50%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.todayBand > .bandScrap[data-end="start"] {
-  left: 8px;
-  rotate: -8deg;
-}
-
-.todayBand > .bandScrap[data-end="end"] {
-  right: 8px;
-  rotate: 7deg;
-}
-
-.bandScrap path {
-  fill: var(--paper);
-  stroke: #00000024;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
 }
 
 /* The focus ring in the light cream: the accent is the yellow, the round's own letters' (WCAG 2.2 2.4.7, 1.4.11). */

@@ -137,8 +137,6 @@ test("the settings sheet's buttons are one size, in one column", { tag: "@visual
   const controls = [
     sheet.getByRole("button", { name: "Change username" }),
     sheet.getByRole("button", { name: "Set display name" }),
-    sheet.getByRole("link", { name: /About Plor/ }),
-    sheet.getByRole("link", { name: /[Pp]rivacy/ }),
     sheet.getByRole("button", { name: "Sign out", exact: true }),
     sheet.getByRole("button", { name: "Delete…" }),
   ];
@@ -151,4 +149,12 @@ test("the settings sheet's buttons are one size, in one column", { tag: "@visual
   }
   expect(boxes).toEqual(boxes.map(() => boxes[0]));
   expect(boxes[0].height).toBe(44);
+  // About Plor and Privacy policy have no button: all of the row is the link, and its arrow ends on the buttons' right edge.
+  for (const name of [/About Plor/, /[Pp]rivacy/]) {
+    const link = sheet.getByRole("link", { name });
+    const row = link.locator("..");
+    expect(await link.boundingBox()).toEqual(await row.boundingBox());
+    const arrow = (await row.locator(":scope > [aria-hidden]").boundingBox())!;
+    expect(arrow.x + arrow.width).toBeCloseTo(boxes[0].x + boxes[0].width, 0);
+  }
 });

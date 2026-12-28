@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useId, useState, type Dispatch, type SetStateAction } from "react";
 import type { ListRow } from "@/admin/lists";
 import { api } from "@/lib/api-client";
+import { CoverButton, OpensArrow } from "../../cover";
 import { dayText } from "../../day-text";
 import { errorText } from "../../messages";
 import admin from "../admin.module.css";
@@ -155,20 +156,15 @@ function Overview({ lists, picked, setPicked, tab, setTab, onOpen, onApproved }:
         {shown.length === 0 && <p>{tab === "waiting" ? "Every list is approved." : "No list is approved yet."}</p>}
         <ul className={styles.lists}>
           {shown.map((l) => (
-            <li key={l.category} aria-label={l.prompt} className={styles.list}>
-              {l.seen ? (
-                <div className={styles.pick}>
-                  <Question list={l} />
-                </div>
-              ) : (
-                <label className={styles.pick}>
-                  <input type="checkbox" checked={picked.has(l.category)} disabled={busy} onChange={(e) => pick(l.category, e.target.checked)} />
-                  <Question list={l} />
+            <li key={l.category} aria-label={l.prompt} className={`${styles.list} ${kit.opens}`}>
+              {!l.seen && (
+                <label className={styles.tick}>
+                  <input type="checkbox" aria-label={l.prompt} checked={picked.has(l.category)} disabled={busy} onChange={(e) => pick(l.category, e.target.checked)} />
                 </label>
               )}
-              <button type="button" className={admin.button} onClick={() => onOpen(l.category)}>
-                Open<span className="sr-only"> {l.prompt}</span> <Icon name="open" />
-              </button>
+              <Question list={l} />
+              <OpensArrow />
+              <CoverButton onClick={() => onOpen(l.category)}>{`Open ${l.prompt}`}</CoverButton>
             </li>
           ))}
         </ul>
@@ -179,7 +175,7 @@ function Overview({ lists, picked, setPicked, tab, setTab, onOpen, onApproved }:
 
 function Question({ list: l }: { list: ListRow }) {
   return (
-    <span>
+    <span className={styles.what}>
       <span className={admin.strong}>{l.prompt}</span>
       <br />
       <span className={admin.muted}>

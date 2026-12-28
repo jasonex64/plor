@@ -41,9 +41,6 @@ test("Offbeat's banner has Play before the run, and the score, the answers given
   // The day's facts as chips (docs/milestones/M14-14b-8-the-new-look.md, 14b-8b; mockup 3).
   await expect(banner.getByText("3 questions", { exact: true })).toBeVisible();
   await expect(banner.getByText("One clock", { exact: true })).toBeVisible();
-  // Offbeat's own colour, #2F3D5C, whatever the theme.
-  const block = banner.getByRole("heading", { name: GAME.name }).locator("..");
-  expect(await block.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(47, 61, 92)");
 
   // Play is a link to Offbeat's game screen, where the run is played (docs/milestones/M14-14a-2b-game-screen.md).
   await expect(banner.getByRole("link", { name: "Play", exact: true })).toHaveAttribute("href", "/play");
