@@ -189,6 +189,12 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await expect(guesses(page).last().getByRole("img", { name: "too low" })).toBeVisible();
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
   await expect(game(page).getByText("3 free misses", { exact: true })).toBeVisible();
+  // Typed again, a word shows the total it was told, not what its letters add up to so far (human, 2026-12-27: "it should say 41
+  // and not 31+"); a letter more and it is a new word.
+  await page.getByLabel("Your word").fill("zqzqb");
+  await expect(board.getByText("30", { exact: true })).toBeVisible();
+  await page.getByLabel("Your word").fill("zqzqbe");
+  await expect(board.getByText("30", { exact: true })).toHaveCount(0);
   await guess(page, "zqzqb");
   await expect(game(page).getByRole("status")).toHaveText("already tried");
 
