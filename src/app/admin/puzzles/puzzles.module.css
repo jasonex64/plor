@@ -169,6 +169,18 @@
   margin-top: 8px;
 }
 
+/* What a question is: pressed, it opens the question's list. It lights 10px past its words, its number and the card's edge
+   being further off. */
+.toList {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -8px -10px;
+  padding: 8px 10px;
+  border-radius: var(--r-small);
+}
+
 .clockQuestion {
   flex: 1;
   min-width: 0;

@@ -24,8 +24,10 @@ test("a row a game, one under the other, each as wide as the page's column, its 
   // Nothing written is cut off: a row hides what reaches past it, so no scroll would tell. That each is on one line is
   // polish.e2e.ts's, at five widths.
   const lines = page.locator("main").locator("label, section p, section a, section button").filter({ visible: true });
+  // The link over a whole row (cover.tsx) has no words, so no place for them to be measured.
   const cut = await lines.evaluateAll((all) =>
     all
+      .filter((el) => el.textContent !== "")
       .filter((el) => {
         const text = document.createRange();
         text.selectNodeContents(el);

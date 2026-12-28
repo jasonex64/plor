@@ -20,8 +20,16 @@ test("the Live tab leads to this week's missions, which fill as live games are f
   const name = `mi${project.name[0]}`;
   await page.goto("/");
   await signInAndPick(page, name);
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Live" }).click();
-  await page.getByRole("link", { name: "Weekly missions: 0 of 3 done" }).click();
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.getByRole("link", { name: "Live" }).click();
+  // A phone's bar has no Missions tab, so the Live tab has the way; a computer's sidebar has the tab, so it doesn't.
+  const way = page.getByRole("link", { name: /^Weekly missions/ });
+  if (project.name === "phone") await way.filter({ hasText: "0 of 3 done" }).click();
+  else {
+    await expect(page.getByRole("region", { name: "Join a room" })).toBeVisible();
+    await expect(way).toHaveCount(0);
+    await nav.getByRole("link", { name: "Missions" }).click();
+  }
   await expect(page).toHaveURL("/missions");
   const { rows } = await DB.query<{ monday: string }>("select date_trunc('week', private.today()::timestamp)::date::text as monday");
   const missions = missionsOf(rows[0].monday);

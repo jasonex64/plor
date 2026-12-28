@@ -308,7 +308,7 @@ function NeedsYou({ counts }: { counts: Counts }) {
       <ul className={kit.rows}>
         {rows.map((r, i) => (
           <li key={i}>
-            <Link href={r.href} className={r.danger ? `${kit.row} ${styles.need} ${kit.danger}` : `${kit.row} ${styles.need}`}>
+            <Link href={r.href} className={r.danger ? `${kit.row} ${kit.opens} ${styles.need} ${kit.danger}` : `${kit.row} ${kit.opens} ${styles.need}`}>
               <span className={styles.needIcon}>
                 <Icon name={r.icon} />
               </span>

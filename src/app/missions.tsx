@@ -9,6 +9,7 @@ import type { MissionsNow } from "@/dabloons/missions";
 import { api, lastRead } from "@/lib/api-client";
 import { GAMES } from "@/platform/game";
 import { ButtonLink } from "./button-link";
+import { Cover, OpensArrow } from "./cover";
 import { Coin } from "./dabloons";
 import { PlayedIcons } from "./game-icons";
 import kit from "./kit.module.css";
@@ -72,10 +73,13 @@ export function MissionsScreen() {
       )}
       {now && (
         <>
-          <section aria-label="This week" className={kit.card}>
+          <section aria-label="This week" className={`${kit.card} ${kit.opens}`}>
             <div className={kit.head}>
               <h2>Live games</h2>
-              <span className={styles.note}>{now.left === 1 ? "Last day this week" : `${now.left} days left this week`}</span>
+              <span className={styles.ends}>
+                {now.left === 1 ? "Last day this week" : `${now.left} days left this week`}
+                <OpensArrow />
+              </span>
             </div>
             <ul className={kit.rows}>
               {now.missions.map(({ id, have, need, pay }) => (
@@ -95,11 +99,14 @@ export function MissionsScreen() {
                 </li>
               ))}
             </ul>
-            <ButtonLink href="/live">Play live</ButtonLink>
+            <Cover href="/live">Open Live games</Cover>
           </section>
           {now.daily && (
-            <section aria-label="Today" className={kit.card}>
-              <h2>Daily games</h2>
+            <section aria-label="Today" className={`${kit.card} ${kit.opens}`}>
+              <div className={kit.head}>
+                <h2>Daily games</h2>
+                <OpensArrow />
+              </div>
               <ul className={kit.rows}>
                 <li className={`${kit.row} ${styles.mission}`}>
                   <b className={kit.grow}>Finish one game</b>
@@ -115,7 +122,7 @@ export function MissionsScreen() {
                   </li>
                 )}
               </ul>
-              <ButtonLink href="/">Today&apos;s games</ButtonLink>
+              <Cover href="/">Open Daily games</Cover>
             </section>
           )}
         </>
@@ -124,7 +131,7 @@ export function MissionsScreen() {
   );
 }
 
-// The Live tab's way to the missions, with how many are done.
+// The Live tab's way to the missions on a phone, with how many are done; the sidebar has their tab from 768px.
 export function MissionsLink() {
   const { now, error } = useMissions();
   if (error) return <p role="alert">{error}</p>;

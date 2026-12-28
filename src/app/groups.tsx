@@ -11,7 +11,7 @@ import { api } from "@/lib/api-client";
 import { latestOnly } from "@/lib/latest";
 import { PAYLOAD_VERSION, changesThread, useBoardChannel } from "./board-channel";
 import { LiveStatus } from "./live-status";
-import { PlayerAvatar, PlayerName } from "./player-link";
+import { PlayerAvatar, PlayerCover, PlayerName } from "./player-link";
 import { Box } from "./box";
 import { Comments } from "./comments";
 import { Dropdown } from "./dropdown";
@@ -427,13 +427,12 @@ export function GroupPage({ id, username, name, timeUps, listed }: { id: string;
         >
           <ul className={kit.rows}>
             {group.members.map((m) => (
-              <li key={m.username} className={kit.row}>
+              <li key={m.username} className={`${kit.row} ${kit.opens}`}>
                 <PlayerAvatar name={m.name} username={m.username} me={m.username === username} />
-                <span className={kit.grow}>
-                  <PlayerName username={m.username} me={m.username === username}>
-                    {m.name}
-                  </PlayerName>
-                </span>
+                <PlayerName username={m.username} me={m.username === username} className={kit.grow}>
+                  {m.name}
+                </PlayerName>
+                <PlayerCover username={m.username} me={m.username === username} />
                 {m.creator && <span className={styles.since}>Creator</span>}
                 {group.creator && !m.creator && (
                   <button type="button" className={kit.link} disabled={busy} onClick={() => removeMember(m)}>
@@ -479,9 +478,6 @@ export function JoinGroup({ code }: { code: string }) {
         </>
       )}
       {error && <p role="alert">{error}</p>}
-      <p>
-        <ButtonLink href="/">Go to today&apos;s puzzle</ButtonLink>
-      </p>
     </section>
   );
 }

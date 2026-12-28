@@ -59,6 +59,8 @@
   --under: color-mix(in srgb, var(--game) 65%, #000000);
   --quiet: color-mix(in srgb, var(--game) 85%, #000000);
   --quiet-hover: color-mix(in srgb, var(--game) 75%, #000000);
+  position: relative;
+  isolation: isolate;
   flex: 1;
   background: var(--game);
   color: var(--on-game);
@@ -110,6 +112,9 @@
 
 /* On the colour, a button is a darker shade of it with the game's white words; under the pointer, darker again. */
 .cell .acts > :is(a, button) {
+  /* Over the tile's own link (cover.tsx). */
+  position: relative;
+  z-index: 2;
   margin: 0;
   border-color: transparent;
   background: var(--quiet);

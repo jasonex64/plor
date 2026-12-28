@@ -179,8 +179,10 @@ test("Me's header, totals and days, and /streak's own rank, in the kit", async (
     probe.remove();
     return c;
   });
-  const cards = await page.locator("main section").evaluateAll((all, soft) => all.filter((s) => getComputedStyle(s).backgroundColor === soft).map((s) => s.getAttribute("aria-label")), tinted);
-  expect(cards).toEqual(["All games"]);
+  // The pointer rests where it last pressed, over a card that opens and so takes the tint: off them all, and the tint fades.
+  await page.mouse.move(1, 1);
+  const cards = () => page.locator("main section").evaluateAll((all, soft) => all.filter((s) => getComputedStyle(s).backgroundColor === soft).map((s) => s.getAttribute("aria-label")), tinted);
+  await expect.poll(cards).toEqual(["All games"]);
   expect(await page.getByRole("region", { name: "Calendar" }).locator("[data-date]").first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("6px");
 
   await page.goto("/streak");
