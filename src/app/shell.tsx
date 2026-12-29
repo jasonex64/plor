@@ -18,6 +18,7 @@ import { api } from "@/lib/api-client";
 import { PlayerAvatar } from "./player-link";
 import { useBodyFlag } from "./body-flag";
 import { ButtonLink } from "./button-link";
+import { Cover, OpensArrow } from "./cover";
 import { useCountdown } from "./countdown";
 import { errorText } from "./messages";
 import { useMinWidth } from "./min-width";
@@ -516,6 +517,21 @@ export function ClockBar({ onTimeUp }: { onTimeUp: () => void }) {
   return createPortal(<Clock index={run.question.index} msLeft={run.msLeft} onTimeUp={onTimeUp} />, document.body);
 }
 
+// The bar is one way on, so all of it is pressed (cover.tsx); its word and arrow are drawn at its end.
+function BarWay({ word, href, onClick }: { word: string; href: string; onClick?: () => void }) {
+  return (
+    <>
+      <span className={styles.barWay} aria-hidden="true">
+        {word}
+        <OpensArrow />
+      </span>
+      <Cover href={href} transitionTypes={FORWARD} onClick={onClick}>
+        {word}
+      </Cover>
+    </>
+  );
+}
+
 // At zero the page's parts that wait for the run to be over read it again (the frame's timeUps).
 function Clock({ index, msLeft, onTimeUp }: { index: number; msLeft: number; onTimeUp: () => void }) {
   useBodyFlag("clock", true);
@@ -528,16 +544,12 @@ function Clock({ index, msLeft, onTimeUp }: { index: number; msLeft: number; onT
           <span role="timer">
             Question {index + 1} · {seconds}s left
           </span>
-          <ButtonLink href={GAME.path} transitionTypes={FORWARD} onClick={markToPlay}>
-            Back
-          </ButtonLink>
+          <BarWay word="Back" href={GAME.path} onClick={markToPlay} />
         </>
       ) : (
         <>
           <span role="status">Time&apos;s up on question {index + 1}</span>
-          <ButtonLink href={`${GAME.path}#result`} transitionTypes={FORWARD}>
-            Result
-          </ButtonLink>
+          <BarWay word="Result" href={`${GAME.path}#result`} />
         </>
       )}
     </section>

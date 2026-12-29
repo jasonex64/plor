@@ -4,7 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { LETTER_VALUES } from "../src/platform/game";
-import { expectFlat, lowContrast } from "./looks";
+import { expectFlat, expectUncovered, lowContrast } from "./looks";
 import { RUN, commentBox, postButton, signInAndPick } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
@@ -120,7 +120,15 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await expect(game(page).getByText("Win for 1,000 points. After 5 free misses, each miss costs 50 but shows you a letter.")).toBeVisible();
   await expect(page.getByText(/triangle/i)).toHaveCount(0);
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
-  await expectFlat(look(page));
+  await expectUncovered(look(page), [start(page), game(page).getByRole("button", { name: "How to play" }), game(page).getByText("Every letter has a secret weight.")], "data-toy");
+  // As it opens the board comes level once; with Reduce motion on, nothing moves (WCAG 2.2 2.3.3).
+  const moving = () => look(page).evaluate((el) => el.getAnimations({ subtree: true }).length);
+  await page.reload();
+  await expect(start(page)).toBeVisible();
+  expect(await moving()).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await moving()).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 
   // The run: full screen, the day's word and its total on the board, the given letters fixed, the rest open to notes.
   await start(page).click();
@@ -181,6 +189,12 @@ test("a player guesses, notes letters, reloads and finds it all there, and wins"
   await expect(guesses(page).last().getByRole("img", { name: "too low" })).toBeVisible();
   await expect(game(page).getByText("★ 1000 points")).toBeVisible();
   await expect(game(page).getByText("3 free misses", { exact: true })).toBeVisible();
+  // Typed again, a word shows the total it was told, not what its letters add up to so far (human, 2026-12-27: "it should say 41
+  // and not 31+"); a letter more and it is a new word.
+  await page.getByLabel("Your word").fill("zqzqb");
+  await expect(board.getByText("30", { exact: true })).toBeVisible();
+  await page.getByLabel("Your word").fill("zqzqbe");
+  await expect(board.getByText("30", { exact: true })).toHaveCount(0);
   await guess(page, "zqzqb");
   await expect(game(page).getByRole("status")).toHaveText("already tried");
 

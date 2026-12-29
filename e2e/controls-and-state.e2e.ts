@@ -5,7 +5,7 @@
 // read again at the daily reset and Me after a time-up.
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { answerBox, countdown, expectCountdown, fillScale, finishClockRun } from "./game";
+import { answerBox, finishClockRun } from "./game";
 import { GAME } from "../src/platform/game";
 import { removePuzzle, todayPuzzle, type TodayPuzzle } from "./puzzle";
 import { localStack } from "../scripts/slot.ts";
@@ -221,11 +221,10 @@ test("from 1200px the game screen's feed column is there from the first paint, n
   expect(await page.evaluate(() => (window as unknown as { gone: number }).gone)).toBe(0);
 });
 
-// The countdown is a row under the prompt: the seconds number with the bar beside it (src/app/countdown-bar.tsx; docs/
-// milestones/M14-14c-9-plain-game-2.md, answers 7b and 10). The timer's text is the number and the words screen readers
-// hear; the bar is for the eye. The number's box holds three digits' room, so the bar keeps its place when the count
-// loses a digit, and the prompt above doesn't move either.
-test("the countdown losing a digit doesn't move its row or the prompt", { tag: "@visual" }, async ({ page }) => {
+// Speed Dial's clock is a dial beside the prompt (src/app/clock-dial.tsx; docs/milestones/M44-bigger-game-screens.md, 44i).
+// The timer's text is the number and the words screen readers hear; the face is for the eye. The number stands in the
+// middle of a dial of one size, so neither the dial nor the prompt moves when the count loses a digit.
+test("the countdown losing a digit doesn't move its dial or the prompt, and the hand runs down with it", { tag: "@visual" }, async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await signInAndPick(page, "ck");
@@ -233,25 +232,32 @@ test("the countdown losing a digit doesn't move its row or the prompt", { tag: "
   const clock = page.getByRole("timer").filter({ hasText: /seconds left/ });
   const prompt = page.getByRole("heading", { name: "Name an animal", exact: true });
   await expect(clock).toHaveText(/^\d{3} seconds left$/);
-  await expectCountdown(page);
-  const { track } = countdown(page);
-  const places = async () => ({ prompt: (await prompt.boundingBox())!, clock: (await clock.boundingBox())!, track: (await track.boundingBox())!, scale: await fillScale(page) });
-  let before = await places();
-  // Under the prompt, the number and the bar side by side.
-  expect(before.clock.y).toBeGreaterThanOrEqual(before.prompt.y + before.prompt.height - 0.5);
-  expect(Math.abs(before.track.y + before.track.height / 2 - (before.clock.y + before.clock.height / 2))).toBeLessThan(before.clock.height);
-  expect(before.track.x).toBeGreaterThanOrEqual(before.clock.x + before.clock.width);
-  // The clock starts at 180 seconds: 100 on, two digits are left, and 72 more, one.
-  for (const [pass, digits] of [["01:40", /^\d\d seconds left$/], ["01:12", /^\d seconds left$/]] as const) {
+  const dial = page.locator('[data-clock="dial"]');
+  const hand = () => dial.locator('[data-clock="hand"]').evaluate((el) => parseFloat((el as SVGElement).style.rotate));
+  const places = async () => ({ prompt: (await prompt.boundingBox())!, dial: (await dial.boundingBox())! });
+  const before = await places();
+  let stood = await hand();
+  await expect(dial).toHaveAttribute("data-low", "false");
+  // The clock starts at 180 seconds: 100 on, two digits are left, and 72 more, one, in the last seconds marked red.
+  for (const [pass, digits, low] of [["01:40", /^\d\d seconds left$/, "false"], ["01:12", /^\d seconds left$/, "true"]] as const) {
     await page.clock.fastForward(pass);
     await expect(clock).toHaveText(digits);
+    await expect(dial).toHaveAttribute("data-low", low);
     const after = await places();
-    for (const part of ["prompt", "clock", "track"] as const)
+    for (const part of ["prompt", "dial"] as const)
       for (const edge of ["x", "y", "width", "height"] as const) expect(Math.abs(after[part][edge] - before[part][edge]), `${pass} ${part} ${edge}`).toBeLessThan(0.5);
-    // The bar drained as the seconds did.
-    expect(after.scale).toBeLessThan(before.scale);
-    before = after;
+    // 270 degrees for 180 seconds, from 135 left of upright at zero.
+    const now = await hand();
+    expect(now).toBeLessThan(stood);
+    const shown = parseInt((await clock.textContent())!, 10);
+    expect(Math.abs((now + 135) / 1.5 - shown)).toBeLessThanOrEqual(1);
+    stood = now;
   }
+  // An answer adds time: the hand goes back up.
+  await answerBox(page).fill("dog");
+  await answerBox(page).press("Enter");
+  await expect(page.getByRole("status", { name: "Last answer" })).toContainText("dog");
+  await expect.poll(hand).toBeGreaterThan(stood);
 });
 
 test("a long name on a board row is cut at the default text size, and shown whole with the points under it at 200%", async ({ page }) => {

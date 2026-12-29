@@ -170,11 +170,11 @@ async function playBoth(page: Page, viewerId: string) {
   await game.getByRole("button", { name: "Start", exact: true }).click();
   await box.fill("aqkqmb");
   await box.press("Enter");
-  await expect(sentence("You played aqkqmb: 40 points.")).toBeVisible();
+  await expect(sentence("aqkqmb +40")).toBeVisible();
   await game.getByRole("button", { name: "Next", exact: true }).click();
   await box.fill("aqmjb");
   await box.press("Enter");
-  await expect(sentence("You played aqmjb: 30 points, and 120 for the bonus letter.")).toBeVisible();
+  await expect(sentence("aqmjb +150 with the bonus letter")).toBeVisible();
   await game.getByRole("button", { name: "Next", exact: true }).click();
   for (let round = 2; round < ROUNDS.length; round++) {
     // The round is open in the database once its letters show.
@@ -183,7 +183,7 @@ async function playBoth(page: Page, viewerId: string) {
     await DB.query("update private.question_open set opened_at = opened_at - interval '21 seconds' where user_id = $1 and game_id = 'substrings'", [viewerId]);
     await box.fill("aqmb");
     await box.press("Enter");
-    await expect(sentence("Time's up.")).toBeVisible();
+    await expect(game.locator("[data-tier='missed']")).toBeVisible();
     const last = round === ROUNDS.length - 1;
     await game.getByRole("button", { name: last ? "See results" : "Next", exact: true }).click();
   }
@@ -417,7 +417,7 @@ test("the look audit: every screen, at both sizes, in each theme", async ({ brow
       await shoot(rookie, look, "fragments-word", async () => {
         await rookie.getByLabel("Your word").fill("aqkqmb");
         await rookie.getByLabel("Your word").press("Enter");
-        await expect(rookie.getByRole("region", { name: SUBSTRINGS.name, exact: true }).locator("p:not([role='status'])", { hasText: "You played aqkqmb: 40 points." })).toBeVisible();
+        await expect(rookie.getByRole("region", { name: SUBSTRINGS.name, exact: true }).locator("p:not([role='status'])", { hasText: "aqkqmb +40" })).toBeVisible();
       });
       await shoot(rookie, look, "today-both-started", visit(rookie, "/", seen(rookie.getByRole("region", { name: SUBSTRINGS.name, exact: true }))));
 

@@ -1,6 +1,6 @@
 // Fragments' look, cut paper (docs/milestones/M44-bigger-game-screens.md, 44b and 44d; the look is docs/research/mocks/
 // 44a/big-screens.html, Fragments' setup B), marked data-look="cutpaper" on every screen of the game: out of a run a
-// sheet of the blue paper round the game's cream card, in play the whole window. It is in a light and a dark version by
+// card with the blue paper over the cream (44f), in play the whole window. It is in a light and a dark version by
 // the theme's color-scheme; the round's letters are in the look's own font
 // and the buttons are not; no decoration covers what the player reads or presses; every text is at 4.5 to 1 in both
 // versions; nothing moves for a player who asks for less motion; and the font comes from the app's own host, asked for
@@ -22,7 +22,7 @@ const game = (page: Page) => page.getByRole("region", { name: SUBSTRINGS.name, e
 // The one look on the screen.
 const look = (page: Page) => page.locator("[data-look]").filter({ visible: true });
 const wears = (page: Page) => look(page).getAttribute("data-look");
-const paper = (page: Page) => look(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+const paper = (page: Page) => look(page).locator("[data-table]").evaluate((el) => getComputedStyle(el).backgroundColor);
 // The texts under 4.5 to 1 in each version of the look, the device's light and dark standing for the themes' (a new
 // player follows the device: Paper and Night).
 async function lowInBoth(page: Page) {
@@ -71,7 +71,7 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   await page.goto("/");
   await signInAndPick(page, "dq");
   await expect(page.getByRole("heading", { name: "Plor, Today" })).toBeVisible();
-  // Today has asked for no font of the look's: the band of the card there wears the look in the app's own font (20o-3).
+  // Today's cards draw the games' names in the look's font (44g), so it has asked for it already.
   await page.evaluate(() => document.fonts.ready);
   const before = fonts.size;
 
@@ -82,10 +82,21 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   await expect(look(page)).toHaveCount(1);
   expect(await wears(page)).toBe("cutpaper");
   await expect(look(page).getByRole("button", { name: "Start", exact: true })).toBeVisible();
-  // A word in pieces beside Start, the round's letters the yellow ones, for the eye.
-  await expect(look(page).locator('[data-cutpaper="sample"] [data-letter]')).toHaveCount(5);
-  await expect(look(page).locator('[data-cutpaper="sample"] [data-held]')).toHaveCount(2);
-  await expectUncovered(look(page), [start, game(page).getByRole("button", { name: "How to play" }), game(page).getByText(/7 rounds\./)], "data-cutpaper");
+  // The game's name in pieces, three of its letters the yellow ones as a round's are in a word, for the eye.
+  const sample = look(page).locator('[data-cutpaper="sample"]').filter({ visible: true });
+  await expect(sample.locator("[data-letter]")).toHaveText([..."FRAGMENTS"]);
+  await expect(sample.locator("[data-held]")).toHaveText([..."RAG"]);
+  // On one line on a computer, and FRA over GME over NTS on a phone (the human, 2026-12-26).
+  const lines = await sample.locator("text").evaluateAll((letters) =>
+    letters.reduce<string[]>((rows, letter, i) => {
+      const [box, last] = [letter.getBoundingClientRect(), letters[i - 1]?.getBoundingClientRect()];
+      if (last && box.left > last.left) rows[rows.length - 1] += letter.textContent;
+      else rows.push(letter.textContent!);
+      return rows;
+    }, []),
+  );
+  expect(lines).toEqual(page.viewportSize()!.width < 768 ? ["FRA", "GME", "NTS"] : ["FRAGMENTS"]);
+  await expectUncovered(look(page), [start, game(page).getByRole("button", { name: "How to play" }), game(page).getByText("7 rounds, 20 seconds each.")], "data-cutpaper");
   const light = await paper(page);
   await page.emulateMedia({ colorScheme: "dark" });
   const dark = await paper(page);
@@ -94,6 +105,16 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   const lightness = (rgb: string) => Math.max(...rgb.match(/\d+/g)!.slice(0, 3).map(Number));
   expect(lightness(dark)).toBeLessThan(lightness(light));
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
+  // The name's pieces snap together as it opens; with Reduce motion on, nothing moves (WCAG 2.2 2.3.3).
+  await page.reload();
+  await expect(start).toBeVisible();
+  expect(await moving(page)).toBeGreaterThan(0);
+  // It is on as the card opens, as a player has it: a glide already begun (cut-paper.tsx, useGlide) would play out.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(start).toBeVisible();
+  expect(await moving(page)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 
   // The play screen: the round's letters in the look's font, which the page has loaded, and a button in the app's own.
   await start.click();
@@ -140,7 +161,7 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   await expect(next).toBeVisible();
   await expect(look(page)).toHaveCount(1);
   expect(await moving(page)).toBeGreaterThan(0);
-  await expectUncovered(look(page), [game(page).locator("p:not([role='status'])", { hasText: "You played adkb" }), score, game(page).getByText("Letters used: 4 of 26"), next], "data-cutpaper");
+  await expectUncovered(look(page), [game(page).locator("p:not([role='status'])", { hasText: "adkb +25" }), score, game(page).getByText("Letters used: 4 of 26"), next], "data-cutpaper");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
   // With Reduce motion on, the same moment has nothing moving (WCAG 2.2 2.3.3).
@@ -166,7 +187,10 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
     await runOut();
     await box.fill("adkb");
     await box.press("Enter");
-    await expect(game(page).locator("p:not([role='status'])", { hasText: "Time's up." })).toBeVisible();
+    await expect(game(page).locator("[data-tier='missed']")).toBeVisible();
+    // The line about the clock lies clear of the bonus piece above it.
+    const [line, bonus] = await Promise.all([game(page).locator("[data-tier='missed']").boundingBox(), game(page).getByText("Bonus letter").first().boundingBox()]);
+    expect(line!.y).toBeGreaterThanOrEqual(bonus!.y + bonus!.height);
   }
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
 
@@ -177,8 +201,30 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   await expect(look(page)).toHaveCount(1);
   expect(await wears(page)).toBe("cutpaper");
   await expect(look(page).getByRole("heading", { name: "Your score" })).toBeVisible();
-  await expectUncovered(look(page), [heading, game(page).getByText(/^\d+ points$/), game(page).getByRole("definition").last(), game(page).getByRole("list", { name: "Your rounds" })], "data-cutpaper");
+  // The points are pieces of the paper, on the same blue table as the start screen's name (the human, 2026-12-26: "make it
+  // look similar to the start page as well").
+  const total = (await game(page).getByText(/^\d+ points$/).textContent())!.replace(" points", "");
+  await expect(look(page).locator("[data-table] [data-digits] [data-letter]")).toHaveText([...total]);
+  // Loose pieces may lie under them, never over: the topmost thing at each digit's middle is the digit's own piece.
+  expect(
+    await look(page).locator("[data-digits] [data-letter]").evaluateAll((digits) =>
+      digits.map((digit) => {
+        const box = digit.querySelector("text")!.getBoundingClientRect();
+        const stack = document.elementsFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        // The day's Dabloons may be shown over the whole page just then.
+        return digit.contains(stack.find((el) => el.closest("[data-table]")) ?? null);
+      }),
+    ),
+  ).toEqual([...total].map(() => true));
+  await expectUncovered(look(page), [heading, game(page).getByRole("definition").last(), game(page).getByRole("list", { name: "Your rounds" })], "data-cutpaper");
   expect(await lowInBoth(page)).toEqual(NONE_LOW);
+
+  // With Reduce motion on, the ending's pieces are still too as it opens.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(heading).toBeVisible();
+  expect(await moving(page)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 
   // The rounds' words start at one edge and their points end at one, at every size; the score and the rounds are side by
   // side once the card is wide, and one under the other before that (the human, 2026-12-25: "the unused space").
@@ -196,10 +242,10 @@ test("Fragments' start card, play screen and result wear cut paper, light and da
   }
   await page.setViewportSize(size);
 
-  // Every font came from the app's own host, and Fragments' screens asked for one more than Today had: the cut paper's.
+  // Every font came from the app's own host, and Fragments' screens asked for none that Today hadn't.
   const host = new URL(localStack().appUrl).host;
   expect([...fonts].map((url) => new URL(url).host).filter((from) => from !== host)).toEqual([]);
-  expect(fonts.size - before).toBe(1);
+  expect(fonts.size - before).toBe(0);
 });
 
 // A guest's game is the same screen (src/app/guest-game.tsx), so it wears the looks too.

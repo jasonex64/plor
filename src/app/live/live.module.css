@@ -87,7 +87,8 @@ html:has(.frame) { scrollbar-gutter: auto; }
 /* the way in: the name large, a loose hand of cards, then the form */
 .frame .front { margin-block: auto; gap: 26px; align-items: center; }
 .frame .front .narrow { margin: 0; }
-.frame .front .wordmark { font-size: clamp(54px, 9vw, 92px); padding-bottom: 14px; margin: 0; }
+.frame .front .drawn { width: min(360px, 80vw); margin: 0; } /* docs/research/mocks/33h/page.html, .fan .ttl */
+.frame .front .drawn > svg { display: block; width: 100%; height: auto; }
 .frame .front > p { font: 24px/1.2 var(--disp); }
 .frame .frontcards { display: flex; justify-content: center; }
 .frame .frontcard { width: 118px; height: 146px; margin: 0 -2px; padding: 10px 11px; display: flex; flex-direction: column; rotate: var(--rot); translate: 0 var(--y); }

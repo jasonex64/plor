@@ -244,6 +244,10 @@ export const DRAFT_DAYS_AHEAD = 7;
 export const SUBSTRING_WORD_POINTS = { at: 3, points: 20, growth: 1.25, stepFrom: 10, step: 25, cap: 18 } as const;
 export const SUBSTRING_LETTERS_POINTS = { at: 18, points: 350, growth: 1.15 } as const; // docs/milestones/M16-16e-points-and-boards.md, answers 10, 12 and 13
 export const SUBSTRING_BONUS_LETTER_POINTS = 120; // docs/milestones/M16-16e-points-and-boards.md, answers 12 and 13
+// The points a word makes, the bonus letter's among them, from which its round ends on each louder line (src/app/fragments-lines.ts;
+// human, 2026-12-27: "better text for extremely high scoring words (a few tiers)"). The steps are Claude's: a word of 8, 10, 14 and
+// 16 letters; with the bonus letter in it, any word reaches great, one of 8 letters huge and one of 11 unreal.
+export const SUBSTRING_WORD_TIERS = { good: 60, great: 95, huge: 180, unreal: 240 } as const;
 
 // A day of game 3, Tilt (docs/milestones/M28-letter-values.md, Numbers). maxValue: human, 2026-12-25, "maybe lower the values
 // from 1-9 to maybe 1-7". given: human, 2026-12-24, "1-9 with 3 given". The word's length and its different letters: Claude's,

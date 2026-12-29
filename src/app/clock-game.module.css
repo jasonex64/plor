@@ -7,27 +7,6 @@
    2026-11-28). Every size of text is one of the kit's (kit.module.css; src/app/font-sizes.test.ts), the nearest to
    the mock's. */
 
-/* Before the run: the rules, four short lines, 4px apart, read from the left as the game's card reads, with the three
-   bands beside them, under them on a card too narrow for both. */
-.intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.rules {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.rules p {
-  margin: 0;
-  line-height: 1.4;
-}
-
 /* In play the kit's card is only the place the screen is laid out in: it fills the play frame's column, 960px at most
    (play-frame.module.css, .inner), and measures itself, so the cream card and the set are side by side once it has
    760px, whatever the window (the mock's @container), and one over the other on a phone, the card first, so the input
@@ -78,26 +57,32 @@ div.play {
   outline-color: var(--radio-ink);
 }
 
-/* The top row (the mock's .otop): the question's place, a plain label; the three signal lamps; and the points in the
-   look's font on a pill of the set's dark glass (the mock's .oval). */
+/* The top row (44i): one strip of the set's dark glass across the card, with the question's place at its left, the three
+   signal lamps, and the points at its right in the look's font, all in the glow. */
 .head {
-  min-height: 36px;
+  box-sizing: border-box;
   flex-wrap: nowrap;
+  min-height: 48px;
+  max-width: none;
+  margin: 0;
+  padding: 4px 16px;
+  border-radius: 14px;
+  background: var(--radio-glass);
+  color: var(--radio-glow);
 }
 
 .head .place {
-  padding: 0;
-  background: none;
-  color: var(--radio-ink);
-  font-size: var(--text-caption);
+  font-size: var(--text-note);
+  font-weight: 700;
   white-space: nowrap;
 }
 
+.head [data-radio="lamps"] i {
+  border-color: var(--radio-glow);
+}
+
 .head .points {
-  padding: 2px 14px 0;
-  border-radius: 99px;
-  background: var(--radio-glass);
-  color: var(--radio-glow);
+  color: var(--radio-on-wood);
   font-family: var(--radio-display);
   font-size: var(--text-heading);
   font-weight: 400;
@@ -105,67 +90,31 @@ div.play {
   white-space: nowrap;
 }
 
-/* The question (the mock's .question): in the look's font and the card's ink, centred, at least 70px of the card. */
-h2.question {
-  display: flex;
+/* The question with the clock's dial at its right (44i): in the look's font and the card's ink, from the card's left
+   edge, where the box under it starts. */
+.ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(132px, 38cqi);
   align-items: center;
-  justify-content: center;
-  min-height: 70px;
+  gap: 14px;
+}
+
+h2.question {
   color: var(--radio-ink);
   font-family: var(--radio-display);
-  font-size: var(--text-display);
+  font-size: min(var(--text-display), 8cqi);
   font-weight: 400;
   line-height: 1.1;
-  text-align: center;
-}
-
-/* The clock (the mock's .obar): the shared countdown (src/app/countdown-bar.tsx), its number in the look's font with
-   "seconds left" beside it, and its bar a 12px line in the look's orange on a faint track; in the last seconds
-   (data-low) the number and the line are the look's red. */
-.clock > div {
-  gap: 12px;
-}
-
-.clock > div > div:first-child {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  color: var(--radio-ink);
-  font-size: var(--text-label);
-  font-weight: 700;
   text-align: left;
-}
-
-.clock [role="timer"] {
-  min-width: 1.9em;
-  color: var(--radio-ink);
-  font-family: var(--radio-display);
-  font-size: var(--text-display);
-  font-weight: 400;
-  line-height: 1.1;
-  text-align: right;
-}
-
-.clock > div > div:last-child {
-  height: 12px;
-  border-radius: 6px;
-  background: var(--radio-track);
-}
-
-.clock > div > div:last-child > div {
-  background: var(--radio-pen);
-}
-
-.clock [data-low="true"] [role="timer"] {
-  color: var(--radio-red);
-}
-
-.clock [data-low="true"] > div:last-child > div {
-  background: var(--radio-red);
+  text-wrap: balance;
 }
 
 /* The answer box (the mock's .entry): the card's lighter fill, its writing 24px bold, padded 14px. The label is the
    page's own small bold label. */
+.entry {
+  position: relative;
+}
+
 .entry label {
   display: flex;
   flex-direction: column;
@@ -181,14 +130,18 @@ h2.question {
   font-weight: 700;
 }
 
-/* The last answer's place and the count of this question's answers. The place is a strip of the set's dark glass, the
-   card's width and 48px deep with nothing in it, so Next and Finish don't move when the first answer lands; it is
-   always on the page, as it is the live region each outcome is read from. The count has the line under it, and the
-   move-on line (.hint) shares the next with the main button. */
-.last {
-  display: contents;
+/* The count of this question's answers stands on the box's label line, at the card's right. */
+.entry .count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: var(--text-caption);
+  font-weight: 700;
 }
 
+/* The last answer's place: a strip of the set's dark glass, the card's width and 48px deep with nothing in it, so Next
+   and Finish don't move when the first answer lands; it is always on the page, as it is the live region each outcome is
+   read from. */
 .outcome {
   grid-column: 1 / -1;
   box-sizing: border-box;
@@ -203,15 +156,6 @@ h2.question {
   background: var(--radio-glass);
   color: var(--radio-glow);
   font-weight: 700;
-}
-
-.last .count {
-  grid-column: 1;
-  justify-self: start;
-  padding: 0;
-  background: none;
-  color: var(--radio-ink);
-  font-size: var(--text-note);
 }
 
 /* Beside the main button, what it is for: you can move on and the clock comes with you (the human, 2026-12-26). In
@@ -229,6 +173,11 @@ h2.question {
 .panel > button {
   grid-column: 2;
   justify-self: end;
+}
+
+/* With nothing said yet it is a faint groove in the card. */
+.outcome:empty {
+  background: var(--radio-track);
 }
 
 /* An accepted answer on the glass: its name, its tier on a small label of its band's colour, the seconds it added
@@ -285,8 +234,9 @@ h2.question {
     padding: 24px;
   }
 
-  h2.question {
-    min-height: 110px;
+  .ask {
+    grid-template-columns: minmax(0, 1fr) 190px;
+    gap: 20px;
   }
 }
 

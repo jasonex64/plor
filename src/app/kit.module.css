@@ -99,6 +99,55 @@
   background: var(--surface);
 }
 
+/* A card or a row that is one way on (cover.tsx): its link lies over all of it, and any other control over that. :root puts
+   both over a framed row's own places for its parts (frame.module.css). */
+.opens {
+  position: relative;
+  /* Its own layer, so its link stays under a bar that sticks over the list. */
+  isolation: isolate;
+}
+
+/* With its menu open it lies over the boxes after it, whose links would otherwise take the menu's presses. */
+.opens:has([aria-expanded="true"]) {
+  z-index: 1;
+}
+
+.cover,
+.cover:hover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* Over the card's own rule for a link in it, which would shrink it to its words. */
+  align-self: stretch;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+:root .opens > .cover {
+  position: absolute;
+}
+
+:root .opens > :is(a, button, label, div:has(button)):not(.cover) {
+  position: relative;
+  z-index: 2;
+}
+
+/* The arrow that says a box opens: the kit's chevron, turned to where it goes. */
+.arrow {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: var(--chevron) center / contain no-repeat;
+  transform: rotate(-90deg);
+}
+
 /* A card that is a heading until it is tapped (fold.tsx; M25 25c): the heading, its count at the card's right, then the
    arrow that says the card opens, turned over while it is open; one control, 44px tall. The arrow is not read out: the
    summary says whether it is open itself. Open, its parts are 10px apart, as a card's are. */
@@ -216,11 +265,11 @@
 /* The hover rule (docs/milestones/M20-design-rules-and-clean-up.md, 20a): anything pressable that isn't the main
    button takes the soft fill and the text colour under the pointer, over --quick with --ease, as the sidebar tabs did
    (the human, 2026-11-16: "I want that to be something that's like a design rule"); a state still changes under
-   reduced motion, at once. Written once here for rows (14b-10, answer 12) and .hover on anything else, such as the tabs
+   reduced motion, at once. Written once here for a box that opens (.opens) and .hover on anything else, such as the tabs
    and the links drawn as buttons (button-link.tsx); every button but the main one takes it from globals.css, as a
    module can't name an element alone (answer 37). */
 @media (hover: hover) {
-  .row,
+  .opens,
   .hover:not(.primary) {
     transition:
       background-color var(--quick) var(--ease),
@@ -232,9 +281,24 @@
     color: var(--text);
   }
 
-  .row:hover {
+  .opens:hover {
     background: var(--soft);
     --chip-fill: var(--soft-strong);
+  }
+
+  .card.opens:hover {
+    background: var(--soft-card);
+    --chip-fill: var(--soft-card-chip);
+  }
+
+  /* The box lights, so its link in view doesn't light again on top. */
+  .opens > .hover {
+    --hover-own: transparent;
+  }
+
+  /* A framed row keeps its frame's own fill, so its name lights for all of it. */
+  .opens[data-frame]:hover > .hover {
+    background: var(--chip-fill);
   }
 
   /* A warning keeps its danger text under the pointer: the rule changes the fill, not the warning (20a's review). */
@@ -250,7 +314,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row,
+  .opens,
   .hover {
     transition: none;
   }
@@ -519,11 +583,6 @@ button.link {
 .fragments {
   --game: var(--fragments);
   --on-game: var(--on-fragments);
-}
-
-.tilt {
-  --game: var(--tilt);
-  --on-game: var(--on-tilt);
 }
 
 /* On a board your own row is in bold on its tint, with no stripe (M30). */

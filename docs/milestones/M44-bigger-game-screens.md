@@ -1,6 +1,6 @@
 # M44 — Offbeat and Fragments fill the screen
 
-**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is built and in review in its own PR.
+**Status:** (Numbered M43 until 2026-12-26, when the admin ticket merged under that number first.) 44a, the mock, is done: after six rounds the human picked what to build (answer 7, "yes"): Speed Dial as the radio, Fragments as cut paper. 44b (Fragments) is done (PR 414, merged 2026-12-26); 44c (Speed Dial's radio) is done (PR 415, merged 2026-12-26 on the human's "yerr"); 44d (the start cards, results and Today's bands in the new looks, and the change of station) is done (PR 422, merged 2026-12-26 on the human's "sure good to go everything including frame change"); 44e (the presets: each question's points and hits kept on the set) is merged. 44f (the three start screens drawn in their games' looks, one size, and Fragments' ending to match) is done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye"). 44g (Today's cards drawn all over in their games' looks, and the game icons drawn again) is done (PR 446, merged on the human's "good to merge", 2026-12-27). 44h (the signed-out front page's tiles in the looks too) is done, in its own PR, merged once its checks pass on the human's "automerge it after". 44i (Speed Dial's bands say they sort answers by rarity, and its clock is a dial) is done (PR 445, merged on the human's "good to merge", 2026-12-27, once its checks passed).
 
 ## Goal
 Offbeat's and Fragments' play screens fill the window and read as finished as Tilt's.
@@ -242,7 +242,7 @@ The album's play screen: `clock-game.module.css`'s play rules (the page's parts,
 | The cream sheet is one colour by day and night (44b) | The same; only the backing paper darkens | As paper is (44b) |
 
 ## 44e, the presets: each question's score kept on the set
-**Status:** built, in review in its own PR.
+**Status:** done, PR 423, merged.
 
 The human, 2026-12-26: "maybe when u switch the question for speed dial it keeps a score somewhere of what the previous questions got u score wise and number of hits so it builds as u keep playing".
 
@@ -280,3 +280,202 @@ Nothing: a new row on the set.
 |---|---|---|
 | The mock's set has no presets | A row of presets between the scale and the bands | The human asked for it after the mock |
 | "score wise" | "85 pts" | The full word wraps on a phone |
+
+## 44f, the start screens, one size, and Fragments' ending
+**Status:** done (PR 437, merged 2026-12-26 on the human's "fragments should be on one line otherwise ye", once the name was on one line, on a phone three by three as they asked next, and the checks had passed).
+
+**Source:** the human, 2026-12-26, with a picture of Fragments' start card: "this screen is not detailed/stylistic enough ( just looks like the front card) and a different size than the card for tilt and the other game. all 3 should be stylized and the same size"; then "also the ending screen of fragments looks too much like the starting card on the front page, make it look similar to the start page as well". Their standing words on size and buttons: "if it's in the same like area of the screen, I want it to be the same size, roughly" (2026-12-24), "All buttons should be on one line" (2026-12-26), and on the day, "it should be somewhere on the screen that shows one time" (2026-12-24). The three looks' own parts: the mocks `docs/research/mocks/44a/big-screens.html` (setups B and C) and `docs/research/mocks/m28/balance.html`. No mock drew these screens, so how each is laid out is this ticket's judgement, shown to the human in pictures before the merge. WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md).
+
+**Who uses this:** every player of the three daily games, before each run, and every Fragments player after one. **What breaks without it:** the start screens are three sizes, two of them a copy of Today's card inside a frame, so the game's look only starts once Start is pressed.
+
+**Assumptions:** "the other game" is Speed Dial. Only what is drawn changes: how a run starts, is judged and ends is not touched, so no TLA+ model is rechecked; no migration. Fragments' play screen and its motion are another session's (PR 435).
+
+### Acceptance criteria
+1. The three start screens are one card, the same width and height as each other at phone and desktop size.
+2. Each has its game's name drawn in its look (lit on the radio's glass; cut from puzzle pieces, on one line on a wide card and three by three on a tall one; painted on Tilt's blocks), the rules, then Start and How to play, one size, side by side.
+3. Fragments' ending is the same card: the points as pieces on the same blue table over the same cream sheet, then what made them and the rounds, each word in its pieces.
+4. Every text is at 4.5 to 1 in the light and the dark version, and no decoration covers what is read or pressed.
+5. What the screens said they still say, to a screen reader too, but the date, which the start cards and Fragments' ending no longer carry.
+6. Each start screen's name moves once as it opens, and nothing on these screens moves with Reduce motion on.
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| Card at least 580px tall, 500px from 540px of card; 24px corners; changes at 540px and 760px of card | the one size | this ticket's judgement: the height the longest rules (Speed Dial's) and its drawing need at each width; 24px is the radio's corner |
+| Start and How to play 48px tall, 400px across both at most | the buttons | this ticket's judgement |
+| Name blocks 1.9 times a block's size, at 104 and 256 of 360 (`NAME_AT`) | Tilt's drawing | this ticket's judgement: two words' blocks fill the board without touching |
+| 24 flags 40 apart, 28 wide, 32 deep, on a string at 14 sagging 13 over 240 (`FLAG`); the spare blocks' places (`LEFT`, `RIGHT`) | Tilt's drawing | this ticket's judgement |
+| Loose pieces 74 to 94 units, turned up to 30 degrees either way, 20 of room for their knobs (`LYING`) and their places (`LOOSE`) | Fragments' drawing | this ticket's judgement: about a letter piece's size (84), and clear of the heading and the words at both sizes |
+| The name in one row, 820px at most; "rag" yellow | Fragments' drawing | the human, 2026-12-26, of two rows, FRAG over MENTS: "fragments should be on one line otherwise ye"; 820px is a piece at about its drawn size; "rag" is a word's letters inside a word, the game's rule |
+| The name's block: 3 across, pieces 96 by 88 with corners up to 7 off the square, 13 apart and turned up to 4 degrees before they snap, 16 of room (`BLOCK`); 76% of the table, 300px at most; the row in its place from 540px of card | Fragments' drawing on a tall card | the human, 2026-12-26: "well if its vertical would it be too much work to have it be like fra gme nts vertical column 3x3 style"; the piece sizes are this ticket's judgement from a row's (`PIECE`), and 540px is where the card turns wider than tall (its own height, above) |
+| The name 2.875rem, 3.5rem and 4.5rem (13.4% of a card narrower than a phone's 343px); the bold line 1.25rem and 1.5rem; the buttons 1.0625rem; the keys' words 3.8% of a narrow card | type (`src/app/font-sizes.test.ts` lists the file) | this ticket's judgement: the name is the drawing's title, as large as its place holds on one line at 320px and up; the buttons' is the kit's main button's |
+| 1.1s after 0.2s, with a small overshoot, from -135 degrees (dial), the scale's low end (needle) and -9 degrees (board); at rest the needle at 56% and the dial at 24 degrees | one move as a start screen opens | this ticket's judgement: Tilt's board takes 0.8s in play, slowed so it is seen from the first paint; -135 is the dial's low end (44c), 56% is under the scale's 100, and 24 its turn there |
+| Dial 84, 124, 150px; loudspeaker 84px tall or 170px wide; glass grid 19px | Speed Dial's drawing | this ticket's judgement: they fill the card at each width |
+| The ending's points 340 by 148px at most; a round's word 62px tall; scissors 76 and 104px | Fragments' drawing | this ticket's judgement: a word of 12 letters and its points share a 343px line |
+| Scene at most 248px tall; spare blocks 128 by 139px, 5% in | Tilt's drawing | this ticket's judgement: what is left of 500px over the words |
+| A 600 by 60 line in steps of 6 (`FRONT`); 88 to 108 by fours (`FRONT_NUMBERS`) | Speed Dial's drawing | the set's line (`WAVE`) held still; 44c's scale |
+
+### Plan
+1. The shared card (`src/app/start-card.tsx`) and the three drawings (`radio.tsx`, `cut-paper.tsx`, `toy.tsx`) → verify: `npx tsc --noEmit`, `npx eslint src/app e2e`.
+2. Fragments' ending on it (`substrings.tsx`) → verify: `npx playwright test fragments-look e2e/play2`.
+3. The tests hold criteria 1 to 4 (`e2e/today-games.e2e.ts`, "all three one size"; the two look files) → verify: `npx playwright test today-games offbeat-look fragments-look`.
+
+### Evidence (2026-12-27 UTC, the cloud container, local stack)
+- `npx tsc --noEmit`, `npm run lint`: clean. `npm test`: 4046 passed. The browser tests build the app (`next build`) first.
+- `npx playwright test fragments-look offbeat-look today-games how-to-play buttons tilt.e2e e2e/play2 --grep-invert guest`, both sizes: 60 passed, 2 failed, the size check, which read a page before its comments column was in; it now polls: 2 passed.
+- Before the review's fixes, `offbeat.e2e fragments-test-run e2e/clock.e2e look-bands e2e/look.e2e polish controls-and-state calm player-screens paused-note feel first-reads`: passed, but the guest tests, which can't run in the cloud (the bot check's host is blocked); CI runs them.
+- The three cards measured at 23 window widths from 320 to 1920px: the same width and height as each other at every one, and nothing wider than the window.
+- The `reviewer` agent's blocking findings are fixed (the card's height followed the window, not the card, so sizes drifted from 768 to 851px; How to play's text was centred; "Missed" in play had moved; tests for Reduce motion and for Tilt's drawing; the records here and in DECISIONS.md); the rest are in ROADMAP's "Next revision".
+- After the name went on one line, and three by three on a tall card: `npx playwright test fragments-look today-games --grep "wear cut paper, light|one card" --grep-invert guest`, both sizes: 6 passed, the one-size check at 820, 1200 and the test's own width among them. Fragments' card measured 273 by 580px at a 320px window, 343 by 580 at 390, 513 by 580 at 1200 and 593 by 500 at 1280, as before. After main's Tilt change was merged in, `tilt.e2e` at desktop size: 11 passed; `npm test`: 4046 passed.
+- Pictures: the human's project files, `game-screens/start-screens/`.
+
+### Removes
+`radio.tsx`'s `Bands`; `cut-paper.tsx`'s `Sample`, its `sheet` option and `.leaf`; `toy.tsx`'s `StartBalance`; the band and the big score on Fragments' own screen (`substrings.module.css`, `.big`, `.go`, `.onSheet`); `clock-game.module.css`'s intro and rules; `tilt.module.css`'s and `game.module.css`'s `.start`.
+
+### Source diff
+| Source | Built | Why |
+|---|---|---|
+| The mocks draw no start screen or ending | Each drawn from its game's own parts | The human asked for them after the mocks |
+| M20 answer 83: a start card opens with the band, its name and day | The name drawn in the look, no band and no date | "just looks like the front card"; the date is to show in one place |
+| M20 answers 55 and 57: a result opens with the band and the big score, 30px, popping in | Fragments' ending has the points in pieces, larger, that snap together; Speed Dial's keeps both | "the ending screen of fragments looks too much like the starting card on the front page" |
+| M14 answer 40: How to play under Start, smaller | Beside it, one size | The human's later words on sizes and one line |
+| 44d, criterion 2: the look a slab round a cream card | On a start screen and Fragments' ending the look is the whole card; Speed Dial's and Tilt's results keep the slab | The human asked for the start screens and Fragments' ending only |
+| 44d, criterion 4: the points on a yellow strip, each round's letters on a yellow scrap | The points as pieces, each round's word as pieces with its letters in yellow | "make it look similar to the start page as well" |
+
+## 44g, Today's cards all in their looks, and new game icons
+The human, 2026-12-27: "lastly the cards on the carousel should be the themed ones, not just this barebones looking card we rotated those out. and same with the game icons for like these ones i linked in screenshot, we can do nicer ones that look like the games now." The screenshot shows the three games' 24px icons.
+
+- Used by: every signed-in player, on the first page they see, and wherever a game is shown by its icon.
+- Breaks without it: Today shows three white cards with a strip of the look on top, and icons of games that have looked different since 44b and 44c (answer cards, a broken tile).
+
+**Assumptions.** "The themed ones" are the start screens' cards (44f), which the human had just approved; that is a reading, not their words. The screenshot's icons are the ones to redraw everywhere they appear. The signed-out front page's tiles are not the carousel, so they keep their pictures and get only the new icons. The card for a day with no puzzle, and the one shown while a day loads, are the same card as Speed Dial's on Today, so they wear the radio wherever they show (Today, `/play`, the signed-out front page).
+
+### Acceptance criteria
+1. Each game's card on Today is its look all over, with the start screen's drawing and its name in it, one size for the three, light and dark, every text at 4.5 to 1 and nothing drawn over what is read or pressed (`e2e/look-cards.e2e.ts`).
+2. The arrows stay on the card, cover none of its words or buttons, and can be seen on every look (`e2e/today-games.e2e.ts`).
+3. A card's drawing moves once as it comes to the middle, then stops (Tilt's bird and ball don't idle there), is still at the side, and doesn't move with Reduce motion on (`e2e/look-cards.e2e.ts`).
+4. Each icon is a picture from its game's look on a ground of its own, one size (`e2e/look-cards.e2e.ts`, `e2e/me.e2e.ts`).
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| Drawing 176px tall (`--stage`); name 2.75rem, 9.6% of a narrow card | the cards | this ticket's judgement: the glass, the pieces and the board are readable at it, and the chips, both buttons and the countdown still fit a phone's screen under it; 9.6% keeps "Fragments" and "Speed Dial" on one line at 320px |
+| Space 10px between the lines, 14, 16 and 18px round them | the cards | this ticket's judgement: room for the chips, both buttons and the countdown under the drawing |
+| Dial 64px, 104px from 440px of card; every other scale number under 300px of card | Speed Dial's drawing | this ticket's judgement: from 440px there is room for the larger dial beside the name; six numbers don't fit under 300px |
+| `viewBox` 0 92 360 173, scene 154px tall, the floor at 264; flags 640 by 48px | Tilt's drawing | this ticket's judgement: the part of 44f's scene from the string of flags to the floor, with the tower's box left out |
+| Arrows `#ffffff` with `#1a1a1a`, `#e4e4e0` under the pointer; at the middle of what is under the drawing | the arrows | this ticket's judgement: the theme's own colours were lost on a dark look; 17.4 to 1 |
+| 1.5 of the arrow's edge gap clear of words | the arrows | this ticket's judgement: both buttons still fit on one line between them at 390px |
+| Grounds `#7a4a2b`, `#3b6a8f`, `#f4a88b`, `#1a1a1a`, corners 6.5 of 24; the drawings' own shapes | the icons | the looks' own wood, table and room; 6.5 is this ticket's judgement |
+| 2.5rem | the icon on Me | M20 20n-10, unchanged |
+
+### Plan
+1. The cards (`banner.tsx`, `start-card.tsx`, the three looks' `small`) → verify: `npx tsc --noEmit`, `npx playwright test look-cards`.
+2. The arrows (`today-cards.module.css`) → verify: `npx playwright test e2e/today-games`.
+3. The icons (`emblem.tsx`, `game-icons.tsx`, `me.tsx`) → verify: `npx playwright test look-cards e2e/me.e2e`.
+
+### Evidence (2026-12-27, the cloud container, local stack)
+- `npx tsc --noEmit`, `npx eslint src e2e`: clean. `npx vitest run` without the db tests (no SQL changed): 4046 passed.
+- `npx playwright test today-games e2e/today.e2e offbeat-look fragments-look e2e/me.e2e e2e/look.e2e calm feel how-to-play first-reads text-size boards tilt.e2e polish screen-readers e2e/feed e2e/themes controls-and-state --grep-invert guest`, both sizes, on the built app: 140 passed, 4 failed. All four held the old card or icon: the chips in the theme's ink, a side card's score popping, and Me's colour block (at both sizes). They now hold the new ones, and passed when run again with the rest of `today-games`.
+- `npx playwright test look-cards`: 3 passed. The guest tests can't run in the cloud (the bot check's host is blocked); CI runs them.
+- The `reviewer` agent's blocking findings are fixed: Tilt's bird and ball idled without end on Today, a test of Me's icon held the old block, and three lines of DESIGN.md were stale. The rest are in ROADMAP's "Next revision".
+- Looked at 320, 390 and 1280px, light, and 390px dark, and with a run going. Pictures: the human's project files, `game-carousel/themed/`.
+
+### Removes
+`banner.tsx`'s `Band`, `BAND_LOOKS` and `Banner`'s `page`; each look's `BAND` and `BandArt` with their styles (`.todayBand`, `.bandDial`, `.bandScale`, `.bandScrap`, `.band*` of `toy.module.css`); `game.module.css`'s card and look-band rules; the game's colour behind an icon (`game-icons.module.css`) and Me's block (`me.module.css`, `.block`, `.plum`, `.teal`); `e2e/look-bands.e2e.ts`, now `e2e/look-cards.e2e.ts`.
+
+### Source diff
+| Source | Built | Why |
+|---|---|---|
+| M20 answers 138 and 139, 20o-3: only the band on Today wears the look, on the game's own colour; the card is Plor's | The whole card is the look, with no band | "the cards on the carousel should be the themed ones, not just this barebones looking card" |
+| 20o-3: Today asks for no look's font | It fetches one, 10.6 KB, shared by the three | The name is part of the look |
+| M20 answers 76 and 100 to 103: the emblems, white lines with one yellow on the game's colour, picked from drawings | A picture of each game's look on its own ground; the human has not picked these from drawings | "we can do nicer ones that look like the games now" |
+| M20 answer 115: on Me the emblem stands in a block of the game's colour with an ink edge | The emblem alone, at the same 2.5rem | It brings its own ground |
+| The human, 2026-12-25: the arrows large and on the card | Still, but beside Play in place of the card's middle, and white in every theme | At the middle they stood on the drawing's edge |
+
+## 44h, the signed-out front page's tiles in their looks
+The human, 2026-12-27, of 44g and its offer to do the same here: "good to merge, and theme the logged out front page and automerge it after".
+
+- Used by: everyone who opens Plor without an account, and every signed-out player.
+- Breaks without it: the first page a visitor sees shows the games as flat tiles in looks they no longer have.
+
+**Assumptions.** "Theme the logged out front page" is its three game tiles, which is what the offer named; the headline, the board and the live rows stay.
+
+### Acceptance criteria
+1. Each tile is its game's card as Today draws it, with its one line, Play and How to play; the day stays on the page once (`e2e/guest-play.e2e.ts`, "the signed-out front page is the logo ...").
+2. Every text on it is at 4.5 to 1, one Play is raised, every Play is as wide, and a press on the drawing goes where Play does (the same test).
+3. The three are one size at every width (`e2e/today-games.e2e.ts`, "signed out, the front page's three tiles ...").
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| Play 120px wide at least, 10px from How to play | the buttons | this ticket's judgement: both fit on one line at 320px |
+| Play's fill under 10% black | under the pointer | this ticket's judgement |
+| The radio's line 40px tall at most from 540px of card | Speed Dial's drawing | this ticket's judgement: at 60px (44f) a tablet's wide tile grew the glass past the 176px stage |
+| Flags 960 by 72px from 640px of card | Tilt's drawing | 44f's size; the smaller string ends before a wide tile's edges |
+
+### Plan
+1. The tiles (`front-page.tsx`, `banner.tsx`'s `Banner`) → verify: `npx tsc --noEmit`, `npx playwright test guest-play --grep "front page is the logo"`.
+2. Wide tiles (`radio.module.css`, `toy.module.css`) → verify: a picture at 820px.
+
+### Evidence (2026-12-28 UTC, the cloud container, local stack)
+- `npx tsc --noEmit`, `npx eslint src e2e`: clean.
+- `npx playwright test` over the files that open the signed-out front page or draw these cards (`guest-play covers look-cards today-games text-size paused-note offbeat-look first-reads logo`, their tests on them), both sizes, on the built app: 25 passed, the front page's own among them; 3 failed at Start, which needs Cloudflare's bot check, blocked in the cloud. CI runs those.
+- The `reviewer` agent's blocking findings are fixed: How to play's panel took the buttons' no-wrap and margin, Tilt's colour was left with no use, and stacked tiles could differ in height. A test now opens the panel on a tile, and Tilt's tile is checked with the others.
+- Looked at 320, 390, 820, 940 and 1280px, light, and 390 and 1280px dark. Pictures: the human's project files, `front-page/themed/`.
+
+### Removes
+`src/app/front-art.tsx`; the tiles' own colours, heading, picture and button styles (`front-page.module.css`, `.tile`, `.head`, `.art`, `.foot`, `.main`); Tilt's colour, which only its tile still used (`--tilt`, `--on-tilt`, the kit's `.tilt`, `gameColour`'s line and its test in `colors.test.ts`).
+
+### Source diff
+| Source | Built | Why |
+|---|---|---|
+| M27 27b, the human, 2026-12-24: "the color should kind of be the entire tile", with a picture in white and yellow | The look is the entire tile | "theme the logged out front page" |
+| M20 answer 100: the emblem before the name on a tile | None | The name is the drawing, as on Today |
+
+## 44i, Speed Dial's bands say what they sort, and its clock is a dial
+**Status:** done (PR 445, merged on the human's "good to merge", 2026-12-27, once its checks passed).
+
+**Source:** the human, 2026-12-27: "for speed dial, the channels need to be a bit more informative rn its mostly just flavor like it should be clear that its for diff rarities (of course u can still have flavor, doesnt ahve to be just like rare uncommon common) but at least make it obvious that its to categorize it, make it just a little more informative and stll playful. for speed dial when playing the game, on the left side like its a bit plain like the timer is just a plain number rn maybe it can be displayed as a dial and the overall layout like the 3/3 question looks just not polished." Their standing words: on the MHz, "it should be like a HZ range for each of the tiers (just for flavor)" (2026-12-25); on rarity, "different color symbols, not just text" (2026-12-25). WCAG 2.2 1.4.3 and 2.3.3 (SOURCES.md). No mock drew these, so the shapes and the three names are this ticket's judgement, shown to the human in pictures before a merge.
+
+**Who uses this / what breaks without it:** every Speed Dial player. Without it a new player reads Top 40, B-Sides and Pirate Radio and can't tell that they sort answers by how rare they are.
+
+**Assumptions:** only what is drawn changes: how a run starts, is judged, timed and ends is not touched, so no TLA+ model is rechecked; no migration. The tiers' points stay out of the screen's code (M23 23d, Numbers): a band adds up what its own answers paid, as the server sent it.
+
+### Acceptance criteria
+1. Each band says in words which answers it holds, has one, two or three stars by its tier, and shows what its answers paid on the question in play; the start card's three keys carry the same stars, names and tiers.
+2. The MHz stay, for flavour: the bands' edges are numbered under the scale and each answer keeps its own.
+3. The clock is a dial beside the question with the seconds in its middle; its hand runs down with them, goes up when an answer adds time, and waits at its end with more than 180 seconds; the last 20 are marked red.
+4. The question's place, the lamps and the points are one strip; nothing moves when the clock loses a digit.
+5. The timer still reads "NN seconds left" to a screen reader; every text is at 4.5 to 1 in both versions; nothing moves with Reduce motion on; at 1280 × 720 the screen needs no scroll.
+
+### Numbers
+| Value | Used for | Origin |
+|---|---|---|
+| 0 to 180 seconds over 270 degrees; a mark every 10, a number every 60 | the dial's face | 180 is the clock's start (`private.clock_start_ms`; the human, 2026-12-25: "I would say 3 minutes"), used only to draw: more time waits at the end; 270 is the tuning dial's (44c); the marks are this ticket's judgement |
+| The last 20 seconds red | the dial | this ticket's judgement: a mark of the face wide enough to be seen coming; the plain bar's 5 was mock D's for a 20-second round |
+| 200 units across, line at 84, marks 74 to 69 or 65, numbers at 57, the hand 22 long from 8 in | the dial's drawing | this ticket's judgement |
+| 190px in two columns; 132px, or 38% of a narrower card, on a phone; no numbers on the face under 170px | the dial's size | this ticket's judgement: the box stays above a phone's keyboard, and no number is under 11px |
+| A 9-unit line, a hand 12 wide, a 4px rim, the number 26% and its words 7% of the dial's width (11px at least), the words 13% up from its foot | the dial's drawing | this ticket's judgement: the rim is the set's (44c) |
+| 1s even, 0.5s with a spring when time is added | the hand | the number's own second; the set's dial's spring (44c) |
+| Stars 14px on a 60 by 32px label | the bands | this ticket's judgement |
+
+### Plan
+1. The bands and the start card's keys (`radio.tsx`, `radio.module.css`) → verify: `npx playwright test offbeat-look` (criteria 1, 2, 5).
+2. The dial (`clock-dial.tsx`, `clock-dial.module.css`) and the card's layout (`clock-game.tsx`, `clock-game.module.css`) → verify: `npx playwright test offbeat-look controls-and-state e2e/clock.e2e` (criteria 3 to 5).
+
+### Removes
+The names Top 40, B-Sides and Pirate Radio and the MHz in the bands' heads; Speed Dial's use of the shared `Countdown` and its styles (`clock-game.module.css`, `.clock`); the pill round the points; the count's own row (`.last`).
+
+### Evidence (2026-12-27, the cloud container, local stack)
+- `npx tsc --noEmit`, `npx eslint src/app e2e`: clean. `npm test`: 4046 passed.
+- `npx playwright test offbeat-look e2e/clock.e2e controls-and-state --grep-invert guest`, both sizes: 30 passed, 3 failed: `offbeat-look` twice, which looked for the card one level too low in the page and then read the dial's number against the card, not its glass (now its CSS background), and "many answers" once, a reply cut off by the test's own reload. Run again after the fixes: all passed (criteria 1 to 5).
+- `text-size screen-readers feel how-to-play buttons player-screens paused-note e2e/play.e2e e2e/play2 calm --grep-invert guest`: 58 passed. The guest tests need the bot check's host, blocked in the cloud; CI runs them.
+- The `reviewer` agent's blocking findings are fixed (a race in the new dial test, the unused `--radio-pen`, this section, numbers and DESIGN.md cites).
+- Pictures: the human's project files, `game-screens/speed-dial-44g/`.
+
+### Source diff
+| Source | Built | Why |
+|---|---|---|
+| The mock's clock is a number and a bar (setup C) | A dial | The human, 2026-12-27 |
+| The mock's names, Top 40, B-Sides and Pirate Radio | Overplayed, Underrated, Unheard Of | The human, 2026-12-27: each name now says how often its answers are given |
+| 44c: the question centred over the clock | At the card's left, the dial at its right | The two are one row, and the box stays higher on a phone |

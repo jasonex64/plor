@@ -1,8 +1,8 @@
 "use client";
 
 // The signed-out front page's own part (docs/milestones/M27-front-page.md, 27b; the mock the human said "Yes, you can build
-// it" to, docs/research/mocks/27a/d-tidied.html): a tile for each game with a day, the game's colour all over, its name
-// across the top, a picture, one line and the way in. Since 27c (the human, 2026-12-25, of docs/research/mocks/27c:
+// it" to, docs/research/mocks/27a/d-tidied.html): a tile for each game with a day, drawn in
+// its game's look with its name (the human, 2026-12-27: "theme the logged out front page"; M44 44h), one line and the way in. Since 27c (the human, 2026-12-25, of docs/research/mocks/27c:
 // "looks good") the page reads as a landing page: Sign in beside the logo, the day and the time to the next puzzles as
 // two chips over the tiles, then what an account adds, shown as a board with frames on it, and the live games.
 // The tiles read the visitor's own guest runs, as Today's cards read a player's (src/app/today-cards.tsx).
@@ -13,12 +13,10 @@ import { GAME, LETTER_VALUES, SUBSTRINGS, type GameRecord } from "@/platform/gam
 import { Avatar } from "./avatar";
 import { ButtonLink } from "./button-link";
 import { useCountdown } from "./countdown";
-import { FrontArt } from "./front-art";
+import { PointerCover } from "./cover";
 import { TILE_BUTTON, frontTiles, type Tile } from "./front-tiles";
-import { Emblem } from "./emblem";
-import { BannerSkeleton, BigScore, NoPuzzleBanner, longDate } from "./banner";
+import { Banner, BannerSkeleton, BigScore, NoPuzzleBanner, longDate } from "./banner";
 import { FrameArt, framed } from "./frame";
-import { gameColour } from "./game-colour";
 import { CLOCK_STEPS, GAME_2_STEPS, HowToPlay, TILT_STEPS } from "./how-to-play";
 import kit from "./kit.module.css";
 import { LiveGames } from "./live-games";
@@ -95,32 +93,22 @@ function TopSignIn() {
 
 // main: this tile's way in is the page's one raised button.
 function GameTile({ tile: { game, state, points }, main }: { tile: Tile; main: boolean }) {
+  // Continue opens Offbeat's screen straight onto the run in play (src/app/to-play.ts).
+  const way = { href: game.path, transitionTypes: FORWARD, onClick: state === "going" && game.id === GAME.id ? markToPlay : undefined };
   return (
     <section id={game.id === GAME.id ? "offbeat" : undefined} aria-label={game.name} className={styles.cell}>
-      <div className={`${kit.card} ${styles.tile} ${gameColour(game.id)}`}>
-        {/* The name across the tile's top, on the colour itself: not Today's band, whose look would be a strip of another
-            colour (the human, 2026-12-24: "the color should kind of be the entire tile"). */}
-        <div className={styles.head}>
-          <Emblem game={game.id} />
-          <h2>{game.name}</h2>
+      {/* Anywhere on the tile goes where its button does (cover.tsx). */}
+      <PointerCover {...way} />
+      {/* The game's card as Today draws it (M44 44h), without the day, which the page says once. */}
+      <Banner game={game}>
+        {state === "done" ? <BigScore points={points!} /> : <p className={styles.line}>{LINES[game.id]}</p>}
+        <div className={styles.acts}>
+          <ButtonLink {...way} className={main ? `${kit.primary} ${styles.play}` : styles.play}>
+            {TILE_BUTTON[state]}
+          </ButtonLink>
+          {state === "new" && <HowToPlay steps={STEPS[game.id]} />}
         </div>
-        <FrontArt game={game.id} />
-        <div className={styles.foot}>
-          {state === "done" ? <BigScore points={points!} /> : <p className={styles.line}>{LINES[game.id]}</p>}
-          <div className={styles.acts}>
-            <ButtonLink
-              href={game.path}
-              transitionTypes={FORWARD}
-              className={main ? `${kit.primary} ${styles.play} ${styles.main}` : styles.play}
-              // Continue opens Offbeat's screen straight onto the run in play (src/app/to-play.ts).
-              onClick={state === "going" && game.id === GAME.id ? markToPlay : undefined}
-            >
-              {TILE_BUTTON[state]}
-            </ButtonLink>
-            {state === "new" && <HowToPlay steps={STEPS[game.id]} />}
-          </div>
-        </div>
-      </div>
+      </Banner>
     </section>
   );
 }
@@ -170,7 +158,7 @@ function Friends({ signInOpen }: { signInOpen: boolean }) {
 }
 
 // The live games, which need no account (the human, 2026-12-24: "You don't need to sign in, but you could"): the Live
-// tab's own tiles and its card to join a room (src/app/live-games.tsx), under a heading and one line.
+// tab's own room code and rows (src/app/live-games.tsx), under a heading and one line.
 function Live() {
   const heading = useId();
   return (

@@ -126,11 +126,12 @@ test("a name opens its profile on the board, the leaderboard, the feed and a gro
   await board.getByRole("radiogroup", { name: "Period", exact: true }).getByText("This week", { exact: true }).click();
   await toProfile(board, friend, `/u/${friend}`);
   await toProfile(board, `${me} (you)`, "/me");
-  // The avatar is part of the way in, and not a second stop for the keyboard or a screen reader.
-  await expect(board.locator(`a[href="/u/${friend}"]`)).toHaveCount(2);
+  // The avatar and the rest of the row are part of the way in, and not more stops for the keyboard or a screen reader.
+  await expect(board.locator(`a[href="/u/${friend}"]`)).toHaveCount(3);
+  await expect(board.locator(`a[href="/u/${friend}"]:not([aria-hidden])`)).toHaveCount(1);
   await expect(board.locator(`a[href="/u/${friend}"][aria-hidden="true"][tabindex="-1"] [data-initial]`)).toHaveCount(1);
   // The initial isn't underlined as a link's text is.
-  expect(await board.locator(`a[href="/u/${friend}"][aria-hidden="true"]`).evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe("none");
+  expect(await board.locator(`a[href="/u/${friend}"][aria-hidden="true"]:has([data-initial])`).evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe("none");
 
   // The picture beside a comment opens the profile as the name does, which says how many friends they have; so does Me.
   const feed = page.getByRole("region", { name: "Feed" });

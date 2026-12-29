@@ -1,10 +1,8 @@
 /* Tilt's own look, the wooden toy (src/app/toy.tsx; docs/milestones/M28-letter-values.md, answers 6 to 8). Drawn art keeps its own
    colours (DECISIONS.md, Styling, and the 2026-11-28 entry): declared once here, each in a light and a dark version picked by
    the theme's own color-scheme. The values are the mock's (docs/research/mocks/m28/balance.html, :root and .dark), but the dark
-   red and teal are a step darker than drawn, so white on them is at 4.5 to 1. The game's band on its card on Today and the
-   front page (.band, below; 28d) takes the same colours and none of the theme's slots, so the card under it stays Plor's own. */
-.look,
-.band {
+   red and teal are a step darker than drawn, so white on them is at 4.5 to 1. */
+.look {
   --toy-bg: light-dark(#ffd2bd, #35172b);
   --toy-floor: light-dark(#f4a88b, #241020);
   --toy-ink: light-dark(#43182c, #ffeadb);
@@ -54,7 +52,7 @@
 }
 
 /* In play the look covers the window, as the play frame inside it does (play-frame.module.css, .frame). */
-.cover {
+.play {
   position: fixed;
   inset: 0;
 }
@@ -62,6 +60,15 @@
 .sheet {
   padding: 16px;
   border-radius: 20px;
+}
+
+/* The start screen (toy.tsx, TiltRoom; src/app/start-card.module.css): the toy's room, its wall behind the drawing and its
+   floor under the words. */
+.card {
+  --start-ground: var(--toy-bg);
+  --start-base: var(--toy-floor);
+  --start-ink: var(--toy-ink);
+  border-radius: 24px;
 }
 
 .scene {
@@ -128,6 +135,105 @@
   font-size: 22px;
 }
 
+/* The start screen's room (toy.tsx, TiltRoom): a string of flags along the wall, then the bird on its box with the game's name
+   on its board, standing on the floor under it. The board starts tipped and comes level once. */
+.room {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  min-height: 0;
+  background: linear-gradient(var(--toy-floor), var(--toy-floor)) 0 100% / 100% 34px no-repeat;
+}
+
+.flags {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 960px;
+  height: 72px;
+  translate: -50% 0;
+}
+
+.flags path:first-child {
+  fill: none;
+  stroke: var(--toy-dim);
+  stroke-width: 3;
+}
+
+.flags [data-paint="red"] {
+  fill: var(--toy-red);
+}
+
+.flags [data-paint="teal"] {
+  fill: var(--toy-teal);
+}
+
+.flags [data-paint="yellow"] {
+  fill: var(--toy-yellow);
+}
+
+.room .scene {
+  position: relative;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 248px;
+}
+
+.room .board {
+  animation: level 1.1s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s backwards;
+}
+
+@keyframes level {
+  from {
+    transform: rotate(-9deg);
+  }
+}
+
+/* On the game's card on Today (44g): lower, so the flags are smaller and the bird stands on the floor. */
+.small .flags {
+  width: 640px;
+  height: 48px;
+}
+
+/* A wider card, the signed-out front page's on a tablet (44h), has the start screen's flags, which reach its edges. */
+@container (min-width: 640px) {
+  .small .flags {
+    width: 960px;
+    height: 72px;
+  }
+}
+
+.room.small .scene {
+  height: 154px;
+  margin-bottom: 8px;
+}
+
+/* A tower of blocks at each side of the room, where the card is wide enough for them. */
+.room .tower {
+  display: none;
+  position: absolute;
+  bottom: 10px;
+  width: 128px;
+  height: 139px;
+  max-width: none;
+  margin: 0;
+}
+
+.room .tower[data-side="left"] {
+  left: 5%;
+}
+
+.room .tower[data-side="right"] {
+  right: 5%;
+}
+
+@container (min-width: 760px) {
+  .room .tower {
+    display: block;
+  }
+}
+
 /* The board turns on the bird's head, over the mock's 0.8 seconds with a small overshoot. */
 .board {
   transform-origin: 180px 196px;
@@ -192,8 +298,8 @@
 }
 
 /* While it waits (28h): now and then the bird glances left at the ball, which rolls a little, then right, and blinks; most of
-   the time all is still. Not while a word is typed or lands, when the bird watches that, and not with Reduce motion on. Only
-   in the game's own scene, not on its card's band. */
+   the time all is still. Not while a word is typed or lands, when the bird watches that, and not with Reduce motion on. Not
+   on the game's card on Today and the signed-out front page, which is always on show (44g). */
 @media (prefers-reduced-motion: no-preference) {
   .scene .gaze {
     animation: glance 11s ease-in-out infinite;
@@ -216,7 +322,10 @@
   .held .ball,
   .landing .gaze,
   .landing .eye,
-  .landing .ball {
+  .landing .ball,
+  .small .gaze,
+  .small .eye,
+  .small .ball {
     animation: none;
   }
 }
@@ -309,6 +418,7 @@
 
   .held .weight,
   .held .guess .tile,
+  .room .board,
   .hop {
     animation: none;
   }
@@ -429,41 +539,4 @@
 
 .level {
   stroke: currentColor;
-}
-
-/* The game's band on its card on Today and the signed-out front page (src/app/game.tsx, Band; docs/milestones/
-   M28-letter-values.md, 28d, after Fragments' band, cut-paper.module.css): the game's own teal as its ground, with the board's red
-   plank along its foot and the game's name on a slip of the toy's card. The name stays in the app's own font, as Today
-   asks for no font of a look's. */
-.band[data-look-band] {
-  background-image: linear-gradient(var(--toy-red) 60%, var(--toy-red-deep) 60%);
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 100% 5px;
-}
-
-.band[data-look-band] h2 {
-  padding: 0 10px;
-  border-radius: 6px;
-  background: var(--toy-card);
-  color: var(--toy-ink);
-}
-
-/* The band's two drawings, standing on the plank 10px in from an end. */
-.bandArt {
-  position: absolute;
-  bottom: 5px;
-  pointer-events: none;
-}
-
-.bandBlock {
-  left: 10px;
-  width: 22px;
-  height: 24px;
-}
-
-.bandBird {
-  right: 10px;
-  width: 26px;
-  height: 25px;
 }

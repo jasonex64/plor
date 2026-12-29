@@ -1,6 +1,6 @@
 # M47 — Overthrown, the boss battle live game (working name)
 
-**Status:** in review: 47a, the rules and a playable mock, now its seventeenth version: titles and the king's answer are in the logo's lettering, and hints stand on lines instead of yellow cards. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
+**Status:** 47a, the rules and a playable mock, is done (#424): its seventeenth version: titles and the king's answer are in the logo's lettering, and hints stand on lines instead of yellow cards. The rules are the eleventh version's. Next is 47b, building it into rooms, on the human's word. No migration in 47a.
 
 ## Goal
 3 to 16 friends in a live room fight over one throne: the king hides an answer to a question, and everyone else throws answers at it to take the crown.

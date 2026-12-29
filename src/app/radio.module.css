@@ -4,8 +4,7 @@
    setup C). The mock drew no dark version: the wood a step darker and the card as dark wood with cream writing are this
    ticket's judgement; the set itself is the same in both, as a lit radio is. Where the mock's colours read under 4.5 to
    1 they are changed (44c, Numbers): the main button is the amber with ink on it, not white on the orange. */
-.look,
-.todayBand {
+.look {
   --radio-wood: light-dark(#7a4a2b, #3d2415);
   --radio-wood-deep: light-dark(#55301a, #24140b);
   --radio-on-wood: #fbeed3;
@@ -14,7 +13,6 @@
   --radio-faint: light-dark(#5f4a3b, #d8c3a5);
   --radio-field: light-dark(#fffaf0, #1d1410);
   --radio-track: light-dark(#2b1a1026, #f6ecd633);
-  --radio-pen: light-dark(#c2410c, #ffb54d);
   --radio-red: light-dark(#b3200b, #ff9d87);
   /* The set: its cabinet, its brass, the glass of its screen and the glow of what is written on the glass. */
   --radio-cabinet: #1d1410;
@@ -56,7 +54,7 @@
 }
 
 /* In play it covers the window, as the play frame inside it does (play-frame.module.css, .frame). */
-.cover {
+.play {
   position: fixed;
   inset: 0;
 }
@@ -222,6 +220,25 @@
   transition: left 0.55s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
+/* The numbers under the scale, each at its own spot, the two ends inside its edges. */
+.edges {
+  position: relative;
+  height: 14px;
+  max-width: none;
+  margin: -6px 0 0;
+  font-size: var(--text-label);
+  font-weight: 800;
+  line-height: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.edges span {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  translate: calc(var(--at) * -100%) 0;
+}
+
 /* The bands (the mock's .zone): a lit strip a tier, amber, teal and red, its name and its stretch of the scale at its
    top and its stations under them. They share what is left of the set's height. */
 /* The presets (radio.tsx; 44e, this ticket's judgement of "a score somewhere"): a row of the set's buttons, one a
@@ -359,25 +376,58 @@
   color: var(--radio-dark);
 }
 
+/* A band's head (44i): its stars, its name over the tier it holds, and at its right what it has paid. */
 .band p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
   max-width: none;
   margin: 0;
-  font-size: var(--text-label);
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  line-height: 1.15;
 }
 
 .band p b {
   font-family: var(--radio-display);
-  font-size: var(--text-body);
+  font-size: min(var(--text-subheading), 5.6cqi);
   font-weight: 400;
-  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.band p > span {
+  grid-area: 2 / 2;
+  font-size: var(--text-note);
+  font-weight: 700;
+}
+
+.band p > strong {
+  grid-area: 1 / 3 / 3;
+  font-family: var(--radio-display);
+  font-size: var(--text-heading);
+  font-weight: 400;
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: var(--radio-dark);
+}
+
+.stars svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--lit2);
+}
+
+.band .stars {
+  grid-area: 1 / 1 / 3;
+  width: 60px;
+  height: 32px;
 }
 
 .band ul {
@@ -427,37 +477,257 @@
   }
 }
 
-/* On the start card, beside the rules: the three bands as small lit strips, one over the other 4px apart, each with
-   its name in the look's font and its stretch of the scale. */
-.sample {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
+/* The start screen (radio.tsx, RadioFront; src/app/start-card.module.css): the whole card is the wood, and the front of
+   the set is let into it, the dark cabinet with its brass rim. On a phone the glass is over the loudspeaker and the
+   dial; from 540px the dial is beside it, and from 760px the loudspeaker too. The three preset keys are under them all. */
+.card {
+  --start-ground: var(--radio-grain), radial-gradient(120% 120% at 50% 0, var(--radio-wood), var(--radio-wood-deep)) var(--radio-wood-deep);
+  --start-base: none;
+  --start-ink: var(--radio-on-wood);
+  border-radius: 24px;
 }
 
-.sample p {
+.front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  grid-template-areas:
+    "glass glass"
+    "speaker dial"
+    "keys keys";
+  grid-template-rows: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 14px 0;
+  padding: 14px;
+  border: 4px solid var(--radio-brass);
+  border-radius: 20px;
+  background: var(--radio-cabinet);
+  color: var(--radio-glow);
+}
+
+.glass {
+  grid-area: glass;
+  align-self: stretch;
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  max-width: none;
-  margin: 0;
-  padding: 3px 8px 1px;
-  border-radius: 8px;
-  background: radial-gradient(90% 130% at 50% 0, var(--lit), var(--lit2)) var(--lit2);
-  color: var(--radio-dark);
-  font-size: var(--text-label);
+  min-width: 0;
+  padding: 14px 14px 8px;
+  border: 2px solid #3a2a1e;
+  border-radius: 14px;
+  background:
+    linear-gradient(#ffffff0d 1px, #0000 1px) 0 0 / 100% 19px,
+    linear-gradient(90deg, #ffffff0d 1px, #0000 1px) 0 0 / 19px 100%,
+    radial-gradient(80% 90% at 50% 40%, #4a2c10, #0000) var(--radio-glass);
+  text-align: center;
+  overflow: hidden;
+}
+
+.glass h2 {
+  font-family: var(--radio-display);
+  text-shadow: 0 0 22px #ff9d2e8c;
+}
+
+.frontLine {
+  flex: 1;
+  width: 100%;
+  min-height: 24px;
+  max-height: 60px;
+  overflow: visible;
+}
+
+.frontLine path {
+  fill: none;
+  stroke: var(--radio-amber);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The scale's numbers over its marks, and the needle at 100 MHz. */
+.numbers {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  font-size: var(--text-note);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+.numbers::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--radio-glow) 0 2px, #0000 2px 12px);
+}
+
+.frontNeedle {
+  position: absolute;
+  top: 20px;
+  bottom: -4px;
+  left: 56%;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--radio-needle);
+  animation: tune-in 1.1s cubic-bezier(0.3, 1.3, 0.5, 1) 0.2s backwards;
+}
+
+@keyframes tune-in {
+  from {
+    left: 0;
+  }
+}
+
+/* The loudspeaker: holes in a pressed panel. */
+.speaker {
+  grid-area: speaker;
+  box-sizing: border-box;
+  height: 84px;
+  border: 2px solid #3a2a1e;
+  border-radius: 14px;
+  background: radial-gradient(circle, #0b0705 0 3px, #0000 3.6px) 50% 50% / 13px 13px, #4a3222;
+}
+
+.frontDial {
+  grid-area: dial;
+  width: 84px;
+  height: 84px;
+  rotate: 24deg;
+  animation: spin-in 1.1s cubic-bezier(0.3, 1.3, 0.5, 1) 0.2s backwards;
+}
+
+@keyframes spin-in {
+  from {
+    rotate: -135deg;
+  }
+}
+
+.sample {
+  grid-area: keys;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sample p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: none;
+  margin: 0;
+  padding: 7px 4px 5px;
+  border-radius: 10px;
+  background: radial-gradient(90% 130% at 50% 0, var(--lit), var(--lit2)) var(--lit2);
+  color: var(--radio-dark);
+  font-size: min(var(--text-caption), 3.8cqi);
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sample .stars {
+  height: 20px;
+  margin-bottom: 4px;
+}
+
 .sample b {
   font-family: var(--radio-display);
-  font-size: var(--text-note);
+  font-size: min(var(--text-note), 3.8cqi);
   font-weight: 400;
+}
+
+@container (min-width: 540px) {
+  .front {
+    grid-template-columns: minmax(0, 1fr) 124px;
+    grid-template-areas:
+      "glass dial"
+      "keys keys";
+    grid-template-rows: 1fr auto;
+    gap: 14px 18px;
+    margin: 18px 18px 0;
+    padding: 16px 18px;
+  }
+
+  .speaker {
+    display: none;
+  }
+
+  .sample b {
+    font-size: var(--text-body);
+  }
+
+  .frontDial {
+    width: 124px;
+    height: 124px;
+  }
+}
+
+@container (min-width: 760px) {
+  .front {
+    grid-template-columns: 170px minmax(0, 1fr) 150px;
+    grid-template-areas:
+      "speaker glass dial"
+      "keys keys keys";
+  }
+
+  .speaker {
+    display: block;
+    height: 100%;
+  }
+
+  .frontDial {
+    width: 150px;
+    height: 150px;
+  }
+}
+
+/* The front on the game's card on Today (44g): the glass with the dial beside it at every width. Said with both classes, as
+   the wider cards' rules above would else lay it out. */
+.front.small {
+  grid-template-columns: minmax(0, 1fr) 64px;
+  grid-template-areas: "glass dial";
+  grid-template-rows: minmax(0, 1fr);
+  gap: 12px;
+  margin: 10px 10px 0;
+  padding: 8px 12px 8px 8px;
+}
+
+.small .glass {
+  padding: 10px 12px 6px;
+}
+
+.small .frontDial {
+  width: 64px;
+  height: 64px;
+}
+
+/* On a card the width of a tablet, the signed-out front page's (44h), the line would grow the glass past the stage. */
+@container (min-width: 540px) {
+  .small .frontLine {
+    max-height: 40px;
+  }
+}
+
+/* On the narrowest phones every other number, as six don't fit. */
+@container (max-width: 299px) {
+  .small .numbers span:nth-child(even) {
+    display: none;
+  }
+}
+
+@container (min-width: 440px) {
+  .front.small {
+    grid-template-columns: minmax(0, 1fr) 104px;
+  }
+
+  .small .frontDial {
+    width: 104px;
+    height: 104px;
+  }
 }
 
 /* On the result: the scale on a strip of the set's cabinet, with a mark for each answer at its own spot, 3px wide in
@@ -493,59 +763,6 @@
   border: 1px solid var(--radio-cabinet);
   border-radius: 2px;
   background: #fff6e0;
-}
-
-/* The game's band on its card on Today (src/app/banner.tsx, Band; docs/milestones/M20-20o-game-looks.md, 20o-3,
-   answers 138 and 139; never drawn, so this ticket's judgement). Only the band wears the look, and it keeps the game's
-   own colour as its ground (answer 139; e2e/today-games.e2e.ts holds it): the wood's grain is drawn over it, the game's
-   name is on a plate of the set's dark glass in the glow, and the dial stands at the left end and a short stretch of
-   the scale with its needle at the right, in the room game.module.css keeps there. The name stays in the app's own
-   font: Today asks for no font of a look's (e2e/offbeat-look.e2e.ts). */
-.todayBand[data-look-band] {
-  /* Over the game's colour, the grain and a wash: a little light by day, a deeper shade by night. */
-  background-image:
-    var(--radio-grain),
-    linear-gradient(light-dark(#ffffff14, #00000038), light-dark(#ffffff14, #00000038));
-}
-
-.todayBand[data-look-band] h2 {
-  padding: 0 12px;
-  border-radius: 99px;
-  /* The name's plate: the cream of the dial's face by day, the screen's glass by night, so the band has a light and a
-     dark version (docs/milestones/M20-20o-game-looks.md, 20o-3). */
-  background: light-dark(var(--radio-on-wood), var(--radio-glass));
-  color: light-dark(#2b1a10, var(--radio-glow));
-}
-
-.bandDial,
-.bandScale {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  pointer-events: none;
-}
-
-.todayBand > .bandDial {
-  left: 9px;
-  box-sizing: border-box;
-  width: 28px;
-  height: 28px;
-  border: 1.5px solid #5c4424;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 16%, var(--radio-needle) 0 2.5px, #0000 3px), radial-gradient(circle, #e9d3a6 0 44%, #0000 45%),
-    repeating-conic-gradient(var(--radio-brass) 0 10deg, #8a6a3a 10deg 20deg);
-  rotate: -40deg;
-}
-
-.todayBand > .bandScale {
-  right: 8px;
-  width: 30px;
-  height: 12px;
-  border-radius: 3px;
-  background:
-    linear-gradient(var(--radio-needle), var(--radio-needle)) 62% 0 / 2.5px 100% no-repeat,
-    linear-gradient(90deg, #ffb54d 0 40%, #63cdb6 40% 80%, #ff5c3c 80%) 0 50% / 100% 6px no-repeat;
 }
 
 /* The signal lamps: three small round lamps in the card's top row, dark until the run's points light them. */
@@ -619,6 +836,8 @@
   }
 
   .fresh,
+  .frontNeedle,
+  .frontDial,
   .retune .dial,
   .retune .needle {
     animation: none;

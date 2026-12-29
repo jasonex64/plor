@@ -15,10 +15,10 @@ import { ApiError, api } from "@/lib/api-client";
 import { substringShareText } from "@/game/share";
 import { SUBSTRINGS } from "@/platform/game";
 import { Countdown } from "./countdown-bar";
-import { CutPaper, PAGE, Pieces, Sample, Scraps } from "./cut-paper";
-import { GAME_2_STEPS, HowToPlay } from "./how-to-play";
+import { CutPaper, CutScore, CutTable, PAGE, Pieces, Scraps } from "./cut-paper";
+import { GAME_2_STEPS } from "./how-to-play";
+import { lineFor } from "./fragments-lines";
 import kit from "./kit.module.css";
-import { Band, BigScore } from "./banner";
 import { gameColour } from "./game-colour";
 import { errorText, PAUSED_NOTE } from "./messages";
 import { ordinal } from "./ordinal";
@@ -28,6 +28,7 @@ import { PlayFrame, StatusMessage } from "./play-frame";
 import { ShareResult } from "./share";
 import { BACK } from "./slide";
 import { LoadingStatus } from "./skeleton";
+import { GameCard, StartCard } from "./start-card";
 import styles from "./substrings.module.css";
 
 type RunResponse = { run: SubstringRun | null };
@@ -139,58 +140,59 @@ export function SubstringsScreen({
   useEffect(() => onPlaying?.(inFrame), [onPlaying, inFrame]);
   const over = run?.status === "finished";
   useEffect(() => onOver?.(over), [onOver, over]);
-  const card = (
-    <section aria-label={SUBSTRINGS.name} className={`${kit.card} ${gameColour(SUBSTRINGS.id)} ${inFrame ? styles.onPaper : styles.onSheet}`}>
-      {/* Once the run is over, the top of the card is Today's: the band and the big score, as Offbeat's screen is
-          (docs/milestones/M20-design-rules-and-clean-up.md, answer 55); the score is in Results, over what made it. */}
-      {over && !inFrame ? (
-        <Band game={SUBSTRINGS} date={run!.date} />
-      ) : run?.status === "not_started" ? (
-        // Before the run the card opens with the band too, as Offbeat's does (answer 83).
-        <Band game={SUBSTRINGS} date={run.date} />
-      ) : (
-        <h2 className={styles.title}>{SUBSTRINGS.name}</h2>
-      )}
-      {error && <p role="alert">{error}</p>}
-      {run === undefined ? (
-        !error && <LoadingStatus>Loading the game</LoadingStatus>
-      ) : run === null ? (
-        <p>{PAUSED_NOTE}</p>
-      ) : run.status === "not_started" ? (
-        <>
-          <p>{run.total} rounds. Each gives you a few letters and 20 seconds to type a word that holds them.</p>
-          <div className={styles.go}>
-            <button type="button" className={kit.primary} disabled={starting} onClick={() => void startRun()}>
-              Start
-            </button>
-            <Sample />
-          </div>
-          <HowToPlay steps={GAME_2_STEPS} />
-        </>
-      ) : run.status === "finished" ? (
-        inFrame ? <Between run={run} onNext={() => setDone(true)} /> : <Results run={run} focus={seen && done} share={family === "account" && !test} />
-      ) : run.open ? (
-        <Round key={run.open.index} run={run} tryWord={source.tryWord} onChange={setRun} onTimeUp={() => settle(() => source.timeUp(run.open!.index))} />
-      ) : (
-        <Between run={run} onNext={() => send(source.next)} />
-      )}
-    </section>
-  );
-  // In play the frame is a page of blue paper (44b); out of a run the card is a cream sheet on a sheet of the same blue
-  // (44d).
-  return inFrame ? (
-    <CutPaper>
-      <PlayFrame steps={GAME_2_STEPS} out={test ? "Back to Puzzles" : "Back to Today"} onLeave={test ? test.onLeave : () => router.push("/", { transitionTypes: BACK })} className={PAGE}>
-        {test?.label}
-        {card}
-      </PlayFrame>
+  if (run?.status === "not_started")
+    return (
+      <CutPaper as="card">
+        <StartCard
+          name={SUBSTRINGS.name}
+          stage={<CutTable name={SUBSTRINGS.name} />}
+          lead={`${run.total} rounds, 20 seconds each.`}
+          rules={["Each gives you a few letters. Type a word that holds them."]}
+          error={error}
+          busy={starting}
+          onStart={() => void startRun()}
+          steps={GAME_2_STEPS}
+        />
+      </CutPaper>
+    );
+  // In play the frame is a page of blue paper (44b); out of a run the game is a card, the same paper with the cream sheet
+  // on it (44f).
+  if (inFrame)
+    return (
+      <CutPaper as="play">
+        <PlayFrame steps={GAME_2_STEPS} out={test ? "Back to Puzzles" : "Back to Today"} onLeave={test ? test.onLeave : () => router.push("/", { transitionTypes: BACK })} className={PAGE}>
+          {test?.label}
+          <section aria-label={SUBSTRINGS.name} className={`${kit.card} ${gameColour(SUBSTRINGS.id)} ${styles.onPaper}`}>
+            <h2 className={styles.title}>{SUBSTRINGS.name}</h2>
+            {error && <p role="alert">{error}</p>}
+            {run!.status === "finished" ? (
+              <Between run={run!} onNext={() => setDone(true)} />
+            ) : run!.open ? (
+              <Round key={run!.open.index} run={run!} tryWord={source.tryWord} onChange={setRun} onTimeUp={() => settle(() => source.timeUp(run!.open!.index))} />
+            ) : (
+              <Between run={run!} onNext={() => send(source.next)} />
+            )}
+          </section>
+        </PlayFrame>
+      </CutPaper>
+    );
+  if (run)
+    return (
+      <>
+        <CutPaper as="card">
+          <Results run={run} focus={seen && done} share={family === "account" && !test} error={error} />
+        </CutPaper>
+        {/* Under a guest's result (docs/milestones/M18-guest-play.md, answer 2). */}
+        {family === "guest" && <GuestPeek />}
+      </>
+    );
+  // The day's run before it is known, or a day with none: the same card, so nothing changes size as it loads.
+  return (
+    <CutPaper as="card">
+      <GameCard name={SUBSTRINGS.name} stage={<CutTable name={SUBSTRINGS.name} />}>
+        {error ? <p role="alert">{error}</p> : run === null ? <p>{PAUSED_NOTE}</p> : <LoadingStatus>Loading the game</LoadingStatus>}
+      </GameCard>
     </CutPaper>
-  ) : (
-    <>
-      <CutPaper sheet>{card}</CutPaper>
-      {/* Under a guest's result (docs/milestones/M18-guest-play.md, answer 2). */}
-      {run?.status === "finished" && family === "guest" && <GuestPeek />}
-    </>
   );
 }
 
@@ -345,7 +347,9 @@ function Top({ round, total, score }: { round: number; total: number; score: num
 
 function Between({ run, onNext }: { run: SubstringRun; onNext: () => void }) {
   const last = run.rounds[run.rounds.length - 1];
-  const sentence = last.word === null ? "Time's up." : `You played ${last.word}: ${scored(last)}.`;
+  const { tier, line } = lineFor(run.rounds);
+  // For a screen reader, the same line after what happened in plain words, as the pieces and the tag say it to the eye.
+  const sentence = `${last.word === null ? "Time's up." : `You played ${last.word}: ${scored(last)}.`} ${line}`;
   return (
     <>
       <Top round={run.rounds.length} total={run.total} score={run.score!.total} />
@@ -355,19 +359,25 @@ function Between({ run, onNext }: { run: SubstringRun; onNext: () => void }) {
           {last.word === null ? (
             <div className={styles.slip}>
               <Bonus letter={run.bonusLetter} held={false} />
-              <p className={`${styles.played} ${styles.missed}`}>{sentence}</p>
+              <p data-tier={tier} className={styles.line}>
+                {line}
+              </p>
             </div>
           ) : (
             <>
-              {/* The word that counted, its pieces snapped together, and the same in words under it. */}
+              {/* The word that counted, its pieces snapped together, then its line and what it made. */}
               <div className={styles.slip}>
                 <Bonus letter={run.bonusLetter} held={last.bonus > 0} />
                 <div className={styles.lie}>
                   <Pieces word={typedOf(last.word)} fragment={last.letters} bonus={run.bonusLetter} open={false} />
                 </div>
               </div>
+              <p data-tier={tier} className={styles.line}>
+                {line}
+              </p>
               <p className={styles.played}>
-                You played <mark>{last.word}</mark>: {scored(last)}.
+                <mark>{last.word}</mark> +{last.points + last.bonus}
+                {last.bonus > 0 && " with the bonus letter"}
               </p>
             </>
           )}
@@ -423,14 +433,21 @@ function Tracker({ used, bonus }: { used: string; bonus: string | null }) {
       <p className={styles.count}>
         Letters used: {used.length} of {ALPHABET.length}
       </p>
-      <p aria-hidden="true" className={styles.alphabet}>
-        {[...ALPHABET].map((letter) => (
-          <span key={letter} className={used.includes(letter) ? styles.used : undefined} data-bonus={letter === bonus || undefined}>
-            {letter}
-          </span>
-        ))}
-      </p>
+      <Alphabet used={used} bonus={bonus} />
     </>
+  );
+}
+
+// The 26 letters, those used on their squares and the bonus letter on its own, in play and on the result.
+function Alphabet({ used, bonus }: { used: string; bonus: string | null }) {
+  return (
+    <p aria-hidden="true" className={styles.alphabet}>
+      {[...ALPHABET].map((letter) => (
+        <span key={letter} className={used.includes(letter) ? styles.used : undefined} data-bonus={letter === bonus || undefined}>
+          {letter}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -464,55 +481,69 @@ function Points({ points }: { points: number }) {
 // says a guest's should.
 // focus: coming from round 7's sentence, whose See results had focus and is gone with the frame (WCAG 2.2 2.4.3), as game 1's
 // results heading takes it.
-function Results({ run, focus, share }: { run: SubstringRun; focus: boolean; share: boolean }) {
+function Results({ run, focus, share, error }: { run: SubstringRun; focus: boolean; share: boolean; error: string | null }) {
   const score = run.score!;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (focus) heading.current!.focus();
   }, [focus]);
   const bonusWords = run.rounds.filter((round) => round.bonus > 0).length;
-  // Two parts, side by side once the card is wide enough: the score and what made it, then the rounds (the human,
-  // 2026-12-25: "the points being same text as the word and the unused space"). The big number is the total, so the lines
-  // under it don't say it again.
+  // The points on the table; on the sheet, two parts, side by side once the card is wide enough: what made the points, then
+  // the rounds (the human, 2026-12-25: "the points being same text as the word and the unused space").
   return (
-    <div className={styles.result}>
-      <div>
-        <h3 ref={heading} tabIndex={-1} className={styles.heading}>
-          Your score
-        </h3>
-        <div className={styles.big}>
-          <BigScore points={score.total} />
-          <Scraps />
+    <GameCard
+      name={SUBSTRINGS.name}
+      stage={
+        <CutScore points={score.total}>
+          <h2 className="sr-only">{SUBSTRINGS.name}</h2>
+          <h3 ref={heading} tabIndex={-1}>
+            Your score
+          </h3>
+        </CutScore>
+      }
+    >
+      {error && <p role="alert">{error}</p>}
+      <div className={styles.result}>
+        <div>
+          <dl className={styles.score}>
+            <dt>Words</dt>
+            <dd>{score.words}</dd>
+            <dt>
+              Bonus letter {run.bonusLetter}, in {bonusWords === 1 ? "1 word" : `${bonusWords} words`}
+            </dt>
+            <dd>{score.bonus}</dd>
+            <dt>
+              Different letters, {score.used.length} of {ALPHABET.length}
+            </dt>
+            <dd>{score.letters}</dd>
+          </dl>
+          <Alphabet used={score.used} bonus={run.bonusLetter} />
+          {run.standing && <Standing standing={run.standing} />}
+          {share && <ShareResult text={substringShareText(run)} />}
         </div>
-        <dl className={styles.score}>
-          <dt>Words</dt>
-          <dd>{score.words}</dd>
-          <dt>Bonus letter {run.bonusLetter}, in {bonusWords === 1 ? "1 word" : `${bonusWords} words`}</dt>
-          <dd>{score.bonus}</dd>
-          <dt>Different letters, {score.used.length} of {ALPHABET.length}</dt>
-          <dd>{score.letters}</dd>
-        </dl>
-        {run.standing && <Standing standing={run.standing} />}
-        {share && <ShareResult text={substringShareText(run)} />}
+        <div>
+          <h3 className={styles.heading}>Your rounds</h3>
+          {/* Each word in its pieces, the round's letters the yellow ones, as it was played; a missed round is its letters alone. */}
+          <ol aria-label="Your rounds" className={styles.results}>
+            {run.rounds.map((round) => (
+              <li key={round.letters}>
+                <span className="sr-only">{round.letters}</span>{" "}
+                <b className={styles.word}>
+                  {round.word !== null && <span className="sr-only">{round.word}</span>}
+                  <Pieces word={round.word ?? round.letters} fragment={round.letters} bonus={run.bonusLetter} open={false} start />
+                </b>{" "}
+                {round.word === null ? <span className={styles.none}>Missed</span> : <Points points={round.points + round.bonus} />}
+                {round.bonus > 0 && (
+                  <p className={styles.under}>
+                    {round.points} and {round.bonus} for the bonus letter
+                  </p>
+                )}
+                {round.examples.length > 0 && <p className={styles.under}>You could have played {round.examples.join(", ")}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
-      <div>
-        <h3 className={styles.heading}>Your rounds</h3>
-        <ol aria-label="Your rounds" className={styles.results}>
-          {run.rounds.map((round) => (
-            <li key={round.letters}>
-              <span className={`${kit.chip} ${styles.fragment}`}>{round.letters}</span>{" "}
-              {round.word === null ? <span className={styles.none}>Missed</span> : <b className={styles.word}>{round.word}</b>}{" "}
-              {round.word !== null && <Points points={round.points + round.bonus} />}
-              {round.bonus > 0 && (
-                <p className={styles.under}>
-                  {round.points} and {round.bonus} for the bonus letter
-                </p>
-              )}
-              {round.examples.length > 0 && <p className={styles.under}>You could have played {round.examples.join(", ")}</p>}
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
+    </GameCard>
   );
 }

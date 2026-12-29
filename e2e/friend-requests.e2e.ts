@@ -5,7 +5,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { PROTOCOL_VERSION } from "../src/lib/protocol";
-import { RUN, befriend, openCard, signInAndPick } from "./players";
+import { RUN, befriend, openCard, signInAndPick, still } from "./players";
 import { localStack } from "../scripts/slot.ts";
 
 const DB = new Pool({ connectionString: localStack().databaseUrl, max: 1 });
@@ -88,6 +88,8 @@ test("a request shows on the Friends tab and its page, is accepted, and a block 
     const { x, width, height } = (await page.getByRole("dialog", { name: "Settings" }).getByRole("button", { name, exact: true }).boundingBox())!;
     return { x, width, height };
   };
+  // Measured once the sheet has slid in (globals.css, dialog): mid-slide the second is read further along than the first.
+  await still(page);
   expect(await sizeOf("Unblock")).toEqual(await sizeOf("Sign out"));
   await blocked.getByRole("button", { name: "Unblock" }).click();
   await expect(blocked.getByText("You haven't blocked anyone.")).toBeVisible();

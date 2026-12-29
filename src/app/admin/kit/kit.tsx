@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 import admin from "../admin.module.css";
 import kit from "../../kit.module.css";
 import { ButtonLink } from "../../button-link";
+import { Cover, OpensArrow } from "../../cover";
 import { Dropdown } from "../../dropdown";
 import { Fold } from "../../fold";
 import { FRAMES } from "@/dabloons/frames";
@@ -119,7 +120,7 @@ export function Kit() {
           <p>Its parts are drawn only while it is open.</p>
         </Fold>
       </Piece>
-      <Piece name="Row" when="One item in a list. Your own row takes the soft tint; any row takes it under the pointer.">
+      <Piece name="Row" when="One item in a list. Your own row takes the soft tint; a row lights under the pointer only when it opens something.">
         <ul className={kit.rows}>
           <li className={kit.row}>
             <span className={kit.badge} data-place="1" />
@@ -132,6 +133,15 @@ export function Kit() {
             <span className={kit.chip}>620</span>
           </li>
         </ul>
+      </Piece>
+      <Piece name="Card or row that opens" when="A box with one place to go: all of it is the link, an arrow says so, and there is no Open button. Another control in it lies above the link.">
+        <div className={`${kit.card} ${kit.opens}`}>
+          <div className={kit.head}>
+            <h2>A game</h2>
+            <OpensArrow />
+          </div>
+          <Cover href="/admin/kit">Open A game</Cover>
+        </div>
       </Piece>
       <Piece name="Board row" when="A row on a board: your own is tinted and in bold.">
         <ul className={kit.rows}>

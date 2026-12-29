@@ -55,7 +55,7 @@ async function player(browser: Browser, name: string, viewport = PHONE) {
 }
 
 // Criteria 1 and 3.
-test("Play opens the game screen: the day, the rules, Start and How to play", async ({ browser }) => {
+test("Play opens the game screen: the rules, Start and How to play", async ({ browser }) => {
   const page = await player(browser, "oa");
   await page.getByRole("region", { name: GAME.name }).getByRole("link", { name: "Play", exact: true }).click();
   await expect(page).toHaveURL("/play");
@@ -64,9 +64,7 @@ test("Play opens the game screen: the day, the rules, Start and How to play", as
   await expect(nav.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "true");
 
   const game = page.getByRole("region", { name: GAME.name, exact: true });
-  // "Saturday 24 October".
-  await expect(game.getByText(/^[A-Z][a-z]+day \d{1,2} [A-Z][a-z]+$/)).toBeVisible();
-  // The rules in four lines, with no number typed into them but the questions'.
+  // The rules in three lines, with no number typed into them but the questions'.
   await expect(game.getByText("3 questions, one clock.")).toBeVisible();
   await expect(game.getByText("Every answer adds time.")).toBeVisible();
   await expect(game.getByText("Rarer answers add more time and more points.")).toBeVisible();

@@ -1,18 +1,10 @@
-/* A game's card (docs/milestones/M14-14a-2a-today.md; since M20 20k-3 the Balanced look, answers 34 and 54; src/app/admin/
-   kit/looks.module.css .balanced): the kit's white card, centred, with a band in the game's colour across its top
-   holding its name and date (the game's colour from kit .offbeat or .fragments). The band reaches the card's edges
-   through its padding (globals.css, --pad-card). */
+/* The game screen's own card (banner.tsx, PageBanner; since M20 20k-3 the Balanced look, answers 34 and 54): the kit's card
+   with a band in the game's colour across its top holding its name and date (the game's colour from kit .offbeat). The band
+   reaches the card's edges through its padding (globals.css, --pad-card). Its parts are the card's width and read from the
+   left, as Fragments' card is. */
 .banner {
-  align-items: center;
-  /* The band at the top and Play, Continue or Result at the bottom (L25), so Today's cards, one height since
-     inbox #246, hold their buttons level. */
-  justify-content: space-between;
-  text-align: center;
-}
-
-/* Its button stands in the middle, between Today's arrows (kit.module.css puts a plain card's link at the start). */
-.banner > a {
-  align-self: center;
+  align-items: stretch;
+  text-align: left;
 }
 
 .band {
@@ -49,9 +41,20 @@
   font-weight: 700;
 }
 
-.banner .facts {
+.facts {
   justify-content: center;
   margin: 0;
+}
+
+.banner .facts {
+  justify-content: flex-start;
+}
+
+/* The day on a card on Today. */
+.date {
+  margin: 0;
+  font-size: var(--text-note);
+  font-weight: 700;
 }
 
 /* Play, Continue and Result, centred at the bottom of the card (L25), at least 140px wide (M14 14b-8b). Play is a
@@ -61,18 +64,12 @@
   margin: 0;
 }
 
-/* The game screen (docs/milestones/M14-14a-2b-game-screen.md; round 5): the banner, then the stakes, Start and How to
-   play, full width. */
+/* The game screen (docs/milestones/M14-14a-2b-game-screen.md; round 5): the result's banner and what is
+   under it. */
 .game {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-/* Start, full width under the stakes: mockup 3's main button (kit.module.css's .primary). */
-.start {
-  width: 100%;
-  margin: 0;
 }
 
 .prompt {
@@ -97,19 +94,8 @@
   font-size: 1.5rem;
 }
 
-/* The game screen's own card (Banner's page): not Today's centred card but a page's, its parts the card's width and
-   read from the left, as Fragments' card is. */
-.banner.page {
-  align-items: stretch;
-  text-align: left;
-}
-
-.banner.page .facts {
-  justify-content: flex-start;
-}
-
 /* The time to the next puzzle stays a chip, its own width, at the card's left. */
-.banner.page > [role="timer"] {
+.banner > [role="timer"] {
   align-self: flex-start;
 }
 
@@ -131,33 +117,4 @@
 .small {
   color: var(--muted);
   font-size: var(--text-note);
-}
-
-/* A card's band wears its game's look (M20 20o-3; src/app/game.tsx, Band): the look's own module draws it (radio.module.css and
-   cut-paper.module.css, .todayBand; toy.module.css, .band), and here it keeps 46px clear at each end for the look's drawings, which are placed
-   from the band's own box: the widest, a scrap of the cut paper's, is 30px wide and lies 8px in, so 46px holds it tilted. The band's
-   text can't reach them at any width or text size. */
-.band[data-look-band] {
-  position: relative;
-  padding-inline: 46px;
-}
-
-/* A card too narrow for its band's one line (the emblem, the longest name and the longest day, "Wednesday 30
-   September", come to about 324px at 16px text, worked out from the type, not measured; M20 20n-7) holds the day on its
-   own line under the name, with no dot left hanging at a line's end. The query reads the card's inside, so 20.5rem
-   there was a card about 360px wide with its 14px padding and 2px border; since 20o-3 the line is 84px longer, the
-   band's two ends each 32px deeper and the name's slip 20px wider, so a card about 444px wide. Not the game's own
-   screen, whose band has no emblem and keeps its one line on a phone. */
-.banner:not(.page) {
-  container-type: inline-size;
-}
-
-@container (max-width: calc(20.5rem + 84px)) {
-  .band[data-look-band] > span {
-    display: none;
-  }
-
-  .band[data-look-band] > p {
-    flex-basis: 100%;
-  }
 }
