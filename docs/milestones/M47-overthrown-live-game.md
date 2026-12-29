@@ -1,6 +1,6 @@
 # M47 — Overthrown, the boss battle live game (working name)
 
-**Status:** in review: 47a, the rules and a playable mock, now its sixteenth version: the round's results and the final scores fit on one screen without scrolling, as a race between the players. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
+**Status:** in review: 47a, the rules and a playable mock, now its seventeenth version: titles and the king's answer are in the logo's lettering, and hints stand on lines instead of yellow cards. The rules are the eleventh version's. Waits on the human: playing it, and the word to go on. No migration.
 
 ## Goal
 3 to 16 friends in a live room fight over one throne: the king hides an answer to a question, and everyone else throws answers at it to take the crown.
@@ -88,6 +88,8 @@ After the eleventh version (2026-12-27):
 **After the fourteenth version (2026-12-28), with a picture of the sign saying "The answer" over the king's face and the answer:** "when doing the banner for the king it should feature the profile in big and be a bigger banner kind of like he's initiating a showdown. also the king kiving the hint kinda covers the text at the top idk if its intentional. also some of the animations, mostly the text at the top flipping banner/showing needs some more polish. like for example instead of  this screen, u can have it be like the answer is... and then transition to just the answer so u dont always have to show both pieces of info there. and again theres more spots where it could be changed like that where u can just transition into more info"
 
 After the fifteenth version (2026-12-28), with a picture of the round's results with a scrollbar: "these displays should never have u scroll, it should compact and show some way, some how, all the information in a more fun way"
+
+After the sixteenth version (2026-12-29), with the final scores as the third of three pictures: "not the biggest fan of the yellow cards that reveal the letters, and some of the titles look like they could be more like title-like, esp in the third screenshot u feel me"; then: "add personality everywhere u seem fit but yes after this we r good to merge i thinjk"
 
 ## Source
 - No outside source: the rules are the human's words above and Claude's design from them, tested in made-up matches (Evidence).
@@ -195,7 +197,10 @@ Every value is in `N`, `docs/research/mocks/47a/rules.js`.
 
 13. The sixteenth version's results → verify: with 8 and 14 players at 1586 × 916, 1280 × 720, 390 × 844 and 360 × 640, nothing on any round's results or the final scores is cut off, overlaps or needs scrolling; whole matches to the final scores by clicks with no page error; `T` unchanged.
 
+14. The seventeenth version's lettering → verify: pictures of the answer, the hints, titles, banners and final scores at 1280 × 720, 390 × 844 and 360 × 640, with a four-word answer, nothing cut off; whole matches to the final scores by clicks with no page error; `T` unchanged.
+
 ## Removes
+- With the seventeenth version: the cards behind revealed letters, the box behind a twist's name, the black pill with the round's number.
 - With the sixteenth version: the round's results as a scrolling list, and the final scores' list; `art/pin.svg`.
 - With the fifteenth version: the bubble a king said their clue in, the title over the answer, and the winner's row above the final scores.
 - With the fourteenth version: the health bar's plain slide.
@@ -217,6 +222,12 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 | "make 20 so that ppl have a few more options" | 25 mascots, and no separate king drawing: a king wears a tilted crown | the human picked the 25 on 2026-12-26 ("lck it there") and said "a tilted crown on their profile is enough" |
 
 ## Evidence
+47a, the seventeenth version, 2026-12-29 (the page only):
+- Hints are letters standing on lines. The king's answer drops in letter by letter in the logo's lettering. Short titles, banners, twists and the lobby use it too; questions and whole sentences stay plain so they read fast.
+- Final scores: a crown on the title, medals for the first three places (a shared place shares its medal), the winner's face bounces. In every race, whoever overtakes wiggles.
+- Pictures at 1280 × 720, 390 × 844 and 360 × 640, "salted caramel apple pie" as the answer: nothing cut off. Matches to the final scores at 1440 × 810 and 390 × 844 with 8 players, 1280 × 720 with 14, 360 × 640 with 8 as the king: no page error, 0 overlaps in a bar.
+- `npx vitest run docs/research/mocks/47a`: 58 passed. `npx eslint docs/research/mocks/47a`: clean.
+
 47a, the sixteenth version, 2026-12-28 (the page only):
 - Every word stands once, with the faces of whoever threw it and what it made, the king's answer first. Scores are a race: bars grow, players overtake. On a phone the words come first, on more than one page when they would get smaller than 15 px, then the race; a button goes round them.
 - Whole matches of 6 rounds by clicks, each round's results measured and pictured (8 players at 1586 × 916, 390 × 844 with reduced motion and 360 × 640; 14 at 1280 × 720, 390 × 844 and 360 × 640): 0 things outside the sign, 0 overlaps in a bar, the sign always ends above the strip (13 px or more), no page error. Smallest text for names and scores: 12 px, the race of 14 players at 360 × 640 (the reviewer got 11 px with every bonus forced at once).
@@ -310,6 +321,9 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 - Not checked: real people, a real phone, and movement beyond still frames.
 
 ## Review
+The seventeenth version, one blocking finding, fixed: on the king's own row, a letter already given away was dark on brown and hard to see. It's cream now.
+- Fixed too: a very wide word spilled 9 px over the sign on a computer, "You've been overthrown!" had missed the lettering, screen readers get the titles as text, and a leftover style.
+
 The sixteenth version, two blocking findings in the page, both fixed:
   1. Where the race is tight it shows pictures without names, and three bonuses shared one crown. Bonuses one player can get in the same round now each have their own picture.
   2. `art/pin.svg` had no user left. Removed.
