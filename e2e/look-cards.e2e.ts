@@ -79,6 +79,11 @@ test("on Today each game's card is its look all over, light and dark, moves as i
     await scheme(page, "light");
     const light = await ground();
     await expectUncovered(card, kept, mark);
+    // Nor of the longest day there is, whatever today's is: from 2026-12-28 a longer one reached a loose piece.
+    const today = (await day.textContent())!;
+    await day.evaluate((el, longest) => void (el.textContent = longest), "Wednesday 23 September");
+    await expectUncovered(card, [day], mark);
+    await day.evaluate((el, back) => void (el.textContent = back), today);
     expect(await lowContrast(card)).toEqual([]);
     await scheme(page, "dark");
     expect(await ground()).not.toBe(light);
