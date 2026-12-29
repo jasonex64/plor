@@ -225,7 +225,7 @@ From the eleventh version: the upgrades' names, the three-step lists on the twis
 47a, the seventeenth version, 2026-12-29 (the page only):
 - Hints are letters standing on lines. The king's answer drops in letter by letter in the logo's lettering. Short titles, banners, twists and the lobby use it too; questions and whole sentences stay plain so they read fast.
 - Final scores: a crown on the title, medals for the first three places (a shared place shares its medal), the winner's face bounces. In every race, whoever overtakes wiggles.
-- Pictures at 1280 × 720, 390 × 844 and 360 × 640, "salted caramel apple pie" as the answer: nothing cut off. Matches to the final scores at 1440 × 810 and 390 × 844 with 8 players, 1280 × 720 with 14, 360 × 640 with 8 as the king: no page error, 0 overlaps in a bar.
+- Pictures at 1280 × 720, 390 × 844 and 360 × 640, "salted caramel apple pie" as the answer: nothing cut off. Matches to the final scores at 1440 × 810 and 390 × 844 with 8 players, 1280 × 720 with 14, 360 × 640 with 8 as the king: no page error, and nothing in a bar overlaps by more than 1 px.
 - `npx vitest run docs/research/mocks/47a`: 58 passed. `npx eslint docs/research/mocks/47a`: clean.
 
 47a, the sixteenth version, 2026-12-28 (the page only):

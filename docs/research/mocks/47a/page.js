@@ -1157,7 +1157,7 @@ function run(was) {
 }
 // The biggest text that fits, down to `least`, with every bar as wide as what stands on it.
 function shrink(e, height, most, least) {
-  for (let px = most; px >= least; px--) { e.style.fontSize = px + "px"; if (e.scrollHeight <= height && e.scrollWidth <= e.clientWidth && [...e.querySelectorAll(".heat > *")].every((x) => x.offsetLeft + x.offsetWidth < x.parentNode.clientWidth)) return true; }
+  for (let px = most; px >= least; px--) { e.style.fontSize = px + "px"; if (e.scrollHeight <= height && e.scrollWidth <= e.clientWidth && [...e.querySelectorAll(".heat > *")].every((x) => x.offsetLeft + x.offsetWidth <= x.parentNode.clientWidth)) return true; }
   return false;
 }
 // Words onto as many pages as they need at a size that reads.
