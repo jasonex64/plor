@@ -1,12 +1,15 @@
 // Whole matches of the Favorites engine (docs/milestones/M33-33c-match.md, Acceptance criteria): the deal, who is shown
 // what, replay, and that no seat's view holds what it may not. The card rules alone are in rules.test.ts.
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FAVORITES_LISTS, FAVORITES_OPENING, FAVORITES_REST, FAVORITES_ROUND_2_DRAW, FAVORITES_STACK_PAY, LIVE_MIN_PLAYERS, LIVE_SEATS } from "@/config/tunables";
 import { close, isIn, move, movesOf, RAN_OUT, startMatch, stepMs, turnOf, type Match } from "./match";
 import { roundPlan, stackFall } from "./rules";
 import { DEFAULT_SETTINGS, SETTINGS, type Move, type Phase, type Settings, type ShownCard } from "./state";
 import { viewFor, type StateView } from "./view";
+
+// These tests play hundreds of matches: up to 2.4 s each on a quick machine, over Vitest's 5 s limit on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 // The 1,000 of the ticket were run once (docs/milestones/M33-33c-match.md, Evidence); every run plays a hundred, for speed.
 const SEEDS = 100;

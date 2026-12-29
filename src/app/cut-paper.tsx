@@ -162,7 +162,7 @@ export function Scraps() {
 // The loose pieces of a jigsaw on the table: where each lies on it (wide: only where the card has the room), and their size
 // and turn, which are by the same steady chance as the letters' pieces.
 const LOOSE: { at: CSSProperties; wide?: boolean }[] = [
-  { at: { left: "-44px", bottom: "1%" } },
+  { at: { left: "-44px", bottom: "4%" } }, // its room too stays above the longest day under it on Today
   { at: { right: "-44px", top: "-5%" } },
   { at: { right: "24%", bottom: "3%" }, wide: true },
   { at: { left: "-44px", top: "-11%" } },
