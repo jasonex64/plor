@@ -74,7 +74,8 @@ describe("the missions' pay", () => {
   it("comes once for each mission done, this week's and last week's, and never for an older week or one before the launch", async () => {
     await inWorld(async ({ client, mondays, player, finish, build }) => {
       const [user, friend] = [await player(), await player()];
-      await build("insert into private.friendship (user_a, user_b) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))", [user, friend]);
+      // Friends since before last week, as its friend mission asks for a friend by its end.
+      await build("insert into private.friendship (user_a, user_b, created_at) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid), $3)", [user, friend, LONG_AGO]);
       for (const [w, monday] of mondays.entries())
         for (const [day, match] of ALL.entries()) for (const who of [user, friend]) await finish(who, monday, day, { ...match, match: -1 - w * 10 - day });
       const paid = async (from: string) => (await collectDabloons(client, user, from)).unseen.map((p) => [p.reason, p.day, p.amount]);
